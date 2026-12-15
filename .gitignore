@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project: broadcast footage and extracted frames stay local (large, Night Shift's footage)
+*.mp4
+*.mkv
+screenshots/
+data/raw/
+data/vods/

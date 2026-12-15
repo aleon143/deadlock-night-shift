@@ -1,0 +1,55 @@
+map,timestamp,event_type,team,lane,game_clock,player,note
+1,00:22:00,first_blood,amber,,6:11,,api first death hero 67; hand: first_blood
+1,00:23:11,guardian,amber,left,7:22,,api Tier1Lane1 lost by Team1; not hand-labeled
+1,00:24:43,guardian,amber,right,8:54,,api Tier1Lane4 lost by Team1; hand: right_outer_guardian
+1,00:25:36,guardian,amber,center,9:47,,api Tier1Lane3 lost by Team1; not hand-labeled
+1,00:26:20,guardian,sapphire,right,10:31,,api Tier1Lane4 lost by Team0; hand: guardian_trade
+1,00:26:49,urn,,,11:00,,TODO set team; hand: urn_turn_in
+1,00:27:25,guardian,sapphire,left,11:36,,api Tier1Lane1 lost by Team0; VOD time uncertain (pause nearby); not hand-labeled
+1,00:29:10,rift,,,13:11,,TODO set team; hand: rift_and_guardian_trade
+1,00:29:13,guardian,sapphire,center,13:14,,api Tier1Lane3 lost by Team0; hand: rift_and_guardian_trade
+1,00:31:46,walker,sapphire,left,15:47,,api Tier2Lane1 lost by Team0; hand: walkers_destroyed
+1,00:31:49,walker,amber,right,15:50,,api Tier2Lane4 lost by Team1; hand: walkers_destroyed
+1,00:32:24,urn,,,16:25,,TODO set team; hand: urn_delivery
+1,00:34:34,mid_boss,amber,,18:35,,api mid boss; hand: mid_boss_and_rejuvenators
+1,00:35:36,base_guardian,sapphire,left,19:37,,api BarrackBossLane1 lost by Team0; not hand-labeled
+1,00:36:12,rift,,,20:13,,TODO set team; hand: rift_claimed
+1,00:36:49,walker,amber,center,20:50,,api Tier2Lane3 lost by Team1; hand: mid_walker
+1,00:43:06,urn,,,27:07,,TODO set team; hand: urn_into_rift
+1,00:44:10,mid_boss,amber,,28:11,,api mid boss; not hand-labeled
+1,00:44:54,base_guardian,amber,center,28:55,,api BarrackBossLane3 lost by Team1; hand: base_guardians
+1,00:45:59,walker,amber,left,30:00,,api Tier2Lane1 lost by Team1; hand: walker_cleared
+1,00:48:32,walker,sapphire,right,32:33,,api Tier2Lane4 lost by Team0; not hand-labeled
+1,00:49:26,walker,sapphire,center,33:27,,api Tier2Lane3 lost by Team0; hand: final_walker_and_base_guardians
+1,00:49:39,base_guardian,sapphire,center,33:40,,api BarrackBossLane3 lost by Team0; hand: final_walker_and_base_guardians+shrine_falls
+1,00:49:49,shrine,sapphire,,33:50,,api TitanShieldGenerator1 lost by Team0; hand: shrine_falls
+1,00:50:27,mid_boss,sapphire,,34:28,,api mid boss; hand: mid_boss_uncontested
+1,00:52:06,base_guardian,sapphire,right,36:07,,api BarrackBossLane4 lost by Team0; hand: base_guardians_cleared
+1,00:52:32,shrine,sapphire,,36:33,,api TitanShieldGenerator2 lost by Team0; hand: second_shrine
+1,00:53:36,patron_phase,sapphire,,37:37,,api Titan lost by Team0; hand: hidden_king_phase_1
+1,00:56:35,mid_boss,sapphire,,40:36,,api mid boss; hand: mid_boss_and_rejuvenators_2
+1,00:59:10,patron_destroyed,sapphire,,43:11,,api Core lost by Team0; hand: hidden_king_destroyed_map1_end
+2,01:19:03,first_blood,amber,,3:08,,api first death hero 88; hand: first_blood
+2,01:23:40,guardian,amber,center,7:45,,api Tier1Lane3 lost by Team1; not hand-labeled
+2,01:24:12,guardian,amber,left,8:17,,api Tier1Lane1 lost by Team1; not hand-labeled
+2,01:24:20,guardian,amber,right,8:25,,api Tier1Lane4 lost by Team1; hand: outer_guardian
+2,01:24:29,guardian,sapphire,left,8:34,,api Tier1Lane1 lost by Team0; hand: outer_guardian
+2,01:25:46,guardian,sapphire,right,9:51,,api Tier1Lane4 lost by Team0; hand: right_guardian
+2,01:26:49,urn,,,10:54,,TODO set team; hand: urn_contested
+2,01:28:26,guardian,sapphire,center,12:31,,api Tier1Lane3 lost by Team0; hand: mid_guardian_and_rift
+2,01:28:41,rift,,,12:46,,TODO set team; hand: mid_guardian_and_rift
+2,01:31:11,urn,,,15:16,,TODO set team; hand: urn_delivery
+2,01:36:52,rift,,,20:28,,TODO set team; hand: rift_claimed
+2,01:39:20,mid_boss,amber,,22:56,,api mid boss; stolen; hand: mid_boss_down+rejuvenators_stolen
+2,01:42:41,walker,sapphire,center,26:17,,api Tier2Lane3 lost by Team0; hand: rift_and_mid_walker
+2,01:42:44,rift,,,26:20,,TODO set team; hand: rift_and_mid_walker
+2,01:44:54,walker,sapphire,left,28:30,,api Tier2Lane1 lost by Team0; hand: left_walker
+2,01:48:03,mid_boss,sapphire,,31:39,,api mid boss; hand: mid_boss_clean_sweep
+2,01:48:12,walker,amber,center,31:48,,api Tier2Lane3 lost by Team1; hand: mid_boss_clean_sweep
+2,01:48:34,walker,sapphire,right,32:10,,api Tier2Lane4 lost by Team0; not hand-labeled
+2,01:49:12,base_guardian,sapphire,center,32:48,,api BarrackBossLane3 lost by Team0; hand: amber_shrines
+2,01:49:30,shrine,sapphire,,33:06,,api TitanShieldGenerator2 lost by Team0; hand: amber_shrines
+2,01:49:37,shrine,sapphire,,33:13,,api TitanShieldGenerator1 lost by Team0; hand: amber_shrines
+2,01:49:55,patron_phase,sapphire,,33:31,,api Titan lost by Team0; hand: patron_destroyed_map2_end
+2,01:50:19,base_guardian,sapphire,right,33:55,,api BarrackBossLane4 lost by Team0; hand: patron_destroyed_map2_end
+2,01:50:21,patron_destroyed,sapphire,,33:57,,api Core lost by Team0; hand: patron_destroyed_map2_end
