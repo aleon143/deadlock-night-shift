@@ -1,0 +1,428 @@
+import { describe, expect, it } from 'vitest';
+import type { FactsHeroMatch, ScopeDimensions } from '../src/lib/contracts.gen';
+import {
+  groupRows,
+  isLowSample,
+  kda,
+  perGame,
+  perMinute,
+  percentileRanks,
+  pickRate,
+  rate,
+  sideWinRates,
+  summarizeHeroes,
+  summarizePlayerRows,
+  summarizeTeamRows,
+  wilson,
+  type HeroMatchRow,
+  type PlayerMatchRow,
+  type ScopeMatch,
+  type TeamMatchRow,
+} from '../src/lib/metrics';
+
+/** Scope keys of an ordinary eligible game; the metrics under test do not read them. */
+const KEYS = {
+  status: 'eligible',
+  event_id: 'shift06',
+  region: 'APAC',
+  stage: 'finals',
+  series_id: null,
+  patch_id: null,
+} as const;
+
+function playerRow(overrides: Partial<PlayerMatchRow>): PlayerMatchRow {
+  return {
+    ...KEYS,
+    match_id: 1,
+    account_id: 100,
+    hero_id: 25,
+    team_id: 'auskr',
+    side: 'amber',
+    games: 1,
+    wins: 0,
+    kills: 0,
+    deaths: 0,
+    assists: 0,
+    net_worth: 0,
+    last_hits: 0,
+    denies: 0,
+    damage: 0,
+    healing: 0,
+    duration_s: 1800,
+    abandoned: 0,
+    ...overrides,
+  };
+}
+
+function teamRow(overrides: Partial<TeamMatchRow>): TeamMatchRow {
+  return {
+    ...KEYS,
+    match_id: 1,
+    team_id: 'auskr',
+    opponent_team_id: 'team-focus',
+    side: 'amber',
+    games: 1,
+    wins: 0,
+    kills: 0,
+    deaths: 0,
+    assists: 0,
+    net_worth: 0,
+    damage: 0,
+    healing: 0,
+    duration_s: 1800,
+    objectives_taken: 0,
+    objectives_lost: 0,
+    guardians_taken: 0,
+    objective_damage: 0,
+    first_guardian_decided: 0,
+    first_guardian: 0,
+    mid_boss_claims: 0,
+    match_mid_boss_claims: 0,
+    soul_lead_720: null,
+    comeback_wins: 0,
+    comeback_decided_wins: 0,
+    ...overrides,
+  };
+}
+
+/**
+ * Three games of one player, chosen so every exclusion rule changes a number:
+ * a win, a loss without recorded damage, and a loss the player abandoned.
+ */
+const PLAYER_ROWS = [
+  playerRow({ wins: 1, kills: 5, deaths: 2, assists: 10, net_worth: 30000, last_hits: 200, denies: 4, damage: 20000, healing: 1000, duration_s: 1800 }),
+  playerRow({ kills: 3, deaths: 4, assists: 5, net_worth: 18000, last_hits: 100, denies: 2, damage: null, healing: 500, duration_s: 1200 }),
+  playerRow({ kills: 0, deaths: 6, assists: 1, net_worth: 5000, last_hits: 20, denies: 0, damage: 3000, healing: 0, duration_s: 2400, abandoned: 1 }),
+];
+
+describe('wilson', () => {
+  it('matches a known 95% interval', () => {
+    const [low, high] = wilson(26, 38) ?? [];
+    expect(low).toBeCloseTo(0.525442, 6);
+    expect(high).toBeCloseTo(0.809154, 6);
+  });
+  it('has a lower bound of exactly 0 at 0/n and an upper bound z²/(n + z²)', () => {
+    const [low, high] = wilson(0, 10) ?? [];
+    expect(low).toBe(0);
+    expect(high).toBeCloseTo(0.277533, 6);
+  });
+  it('has an upper bound of exactly 1 at n/n and a lower bound n/(n + z²)', () => {
+    const [low, high] = wilson(10, 10) ?? [];
+    expect(low).toBeCloseTo(0.722467, 6);
+    expect(high).toBe(1);
+  });
+  it('is symmetric: the interval of k/n mirrors that of (n - k)/n', () => {
+    const [low, high] = wilson(1, 3) ?? [];
+    const [mirrorLow, mirrorHigh] = wilson(2, 3) ?? [];
+    expect(low).toBeCloseTo(0.061492, 6);
+    expect(high).toBeCloseTo(0.79234, 6);
+    expect(mirrorLow).toBeCloseTo(1 - (high ?? 0), 12);
+    expect(mirrorHigh).toBeCloseTo(1 - (low ?? 0), 12);
+  });
+  it('returns null without trials', () => {
+    expect(wilson(0, 0)).toBeNull();
+  });
+});
+
+describe('rate', () => {
+  it('carries counts, value, interval and the low-sample flag', () => {
+    const r = rate(1, 2);
+    expect(r.value).toBe(0.5);
+    expect(r).toMatchObject({ numerator: 1, denominator: 2, low_sample: true });
+    expect(r.interval?.level).toBe(0.95);
+    expect(r.interval?.low).toBeCloseTo(0.094531, 6);
+    expect(r.interval?.high).toBeCloseTo(0.905469, 6);
+    expect('unavailable_reason' in r).toBe(false);
+  });
+  it('is unavailable with a reason, not 0 or NaN, when the denominator is 0', () => {
+    expect(rate(0, 0)).toEqual({
+      value: null,
+      numerator: 0,
+      denominator: 0,
+      interval: null,
+      low_sample: true,
+      unavailable_reason: 'no_games',
+    });
+    expect(rate(0, 0, { emptyReason: 'no_snapshot' }).unavailable_reason).toBe('no_snapshot');
+  });
+  it('flags a denominator under the threshold and not one at it', () => {
+    expect(rate(4, 9).low_sample).toBe(true);
+    expect(rate(4, 10).low_sample).toBe(false);
+    expect(rate(4, 9, { lowSampleThreshold: 5 }).low_sample).toBe(false);
+    expect(rate(0, 0, { lowSampleThreshold: null }).low_sample).toBe(false);
+  });
+  it('omits the interval on request and keeps the value', () => {
+    expect(rate(3, 6, { interval: false })).toMatchObject({ value: 0.5, interval: null });
+  });
+  it('rejects counts that are not a proportion', () => {
+    expect(() => rate(3, 2)).toThrow(RangeError);
+    expect(() => rate(-1, 2)).toThrow(RangeError);
+  });
+});
+
+describe('isLowSample', () => {
+  it('uses a threshold of 10 games by default', () => {
+    expect(isLowSample(9)).toBe(true);
+    expect(isLowSample(10)).toBe(false);
+    expect(isLowSample(3, 3)).toBe(false);
+  });
+});
+
+describe('kda', () => {
+  it('divides summed kills and assists by summed deaths', () => {
+    // (8 + 16) / 12, not the mean of 7.5, 2 and 1/6.
+    expect(kda(PLAYER_ROWS)).toEqual({ value: 2, n: 3 });
+  });
+  it('divides by 1 when nobody died', () => {
+    expect(kda([playerRow({ kills: 4, assists: 3 })])).toEqual({ value: 7, n: 1 });
+  });
+  it('is unavailable without games', () => {
+    expect(kda([])).toEqual({ value: null, n: 0, unavailable_reason: 'no_games' });
+  });
+});
+
+describe('perMinute', () => {
+  it('is a ratio of sums over rows that were not abandoned', () => {
+    // (30000 + 18000) souls over (1800 + 1200) s = 50 min; the abandoned game is left out.
+    expect(perMinute(PLAYER_ROWS, (row) => row.net_worth)).toEqual({ value: 960, n: 2 });
+  });
+  it('drops a row without the stat from the minutes as well', () => {
+    // Only the first game has damage and was finished: 20000 over 30 min.
+    const stat = perMinute(PLAYER_ROWS, (row) => row.damage);
+    expect(stat.n).toBe(1);
+    expect(stat.value).toBeCloseTo(666.666667, 6);
+  });
+  it('says why it is unavailable', () => {
+    const abandoned = [playerRow({ abandoned: 1, net_worth: 9000 })];
+    const unrecorded = [playerRow({ damage: null })];
+    expect(perMinute([], (row: PlayerMatchRow) => row.net_worth)).toEqual({ value: null, n: 0, unavailable_reason: 'no_games' });
+    expect(perMinute(abandoned, (row) => row.net_worth)).toEqual({ value: null, n: 0, unavailable_reason: 'not_applicable' });
+    expect(perMinute(unrecorded, (row) => row.damage)).toEqual({ value: null, n: 0, unavailable_reason: 'not_recorded' });
+  });
+  it('counts a recorded zero as a value', () => {
+    expect(perMinute([playerRow({ healing: 0 })], (row) => row.healing)).toEqual({ value: 0, n: 1 });
+  });
+});
+
+describe('perGame', () => {
+  it('averages over rows that have the stat', () => {
+    expect(perGame([{ v: 4 }, { v: null }, { v: 8 }], (row) => row.v)).toEqual({ value: 6, n: 2 });
+  });
+  it('is unavailable without games or without any recorded value', () => {
+    expect(perGame([], (row: { v: number }) => row.v)).toEqual({ value: null, n: 0, unavailable_reason: 'no_games' });
+    expect(perGame([{ v: null }], (row) => row.v, 'no_snapshot')).toEqual({ value: null, n: 0, unavailable_reason: 'no_snapshot' });
+  });
+});
+
+describe('summarizePlayerRows', () => {
+  const summary = summarizePlayerRows(PLAYER_ROWS);
+
+  it('counts games, wins and losses, abandoned games included', () => {
+    expect(summary).toMatchObject({ games: 3, wins: 1, losses: 2, low_sample: true });
+  });
+  it('gives the win rate with its Wilson interval', () => {
+    expect(summary.win_rate).toMatchObject({ numerator: 1, denominator: 3, low_sample: true });
+    expect(summary.win_rate.value).toBeCloseTo(1 / 3, 12);
+    expect(summary.win_rate.interval?.low).toBeCloseTo(0.061492, 6);
+    expect(summary.win_rate.interval?.high).toBeCloseTo(0.79234, 6);
+  });
+  it('gives per-game and per-minute averages', () => {
+    expect(summary.kda).toEqual({ value: 2, n: 3 });
+    expect(summary.kills_per_game.value).toBeCloseTo(8 / 3, 12);
+    expect(summary.deaths_per_game).toEqual({ value: 4, n: 3 });
+    expect(summary.assists_per_game.value).toBeCloseTo(16 / 3, 12);
+    expect(summary.souls_per_min).toEqual({ value: 960, n: 2 });
+    expect(summary.healing_per_min).toEqual({ value: 30, n: 2 });
+    expect(summary.last_hits_per_min).toEqual({ value: 6, n: 2 });
+    expect(summary.denies_per_min).toEqual({ value: 0.12, n: 2 });
+    expect(summary.damage_per_min.n).toBe(1);
+  });
+  it('honours an adjusted low-sample threshold', () => {
+    const relaxed = summarizePlayerRows(PLAYER_ROWS, { lowSampleThreshold: 3 });
+    expect(relaxed.low_sample).toBe(false);
+    expect(relaxed.win_rate.low_sample).toBe(false);
+  });
+  it('returns unavailable values, not zeros, for an empty scope', () => {
+    const empty = summarizePlayerRows([]);
+    expect(empty).toMatchObject({ games: 0, wins: 0, losses: 0, low_sample: true });
+    expect(empty.win_rate).toMatchObject({ value: null, interval: null, unavailable_reason: 'no_games' });
+    for (const stat of [empty.kda, empty.kills_per_game, empty.souls_per_min, empty.damage_per_min]) {
+      expect(stat).toEqual({ value: null, n: 0, unavailable_reason: 'no_games' });
+    }
+  });
+});
+
+describe('summarizeTeamRows', () => {
+  /** A win with everything decided, a loss where nothing can be told, and a comeback win. */
+  const rows = [
+    teamRow({ wins: 1, side: 'amber', kills: 30, deaths: 20, assists: 60, net_worth: 240000, damage: 200000, healing: 50000, duration_s: 2400, objective_damage: 30000, first_guardian_decided: 1, first_guardian: 1, mid_boss_claims: 2, match_mid_boss_claims: 4, soul_lead_720: 1750 }),
+    teamRow({ wins: 0, side: 'sapphire', kills: 10, deaths: 25, assists: 15, net_worth: 90000, damage: null, healing: 20000, duration_s: 1200, objective_damage: 10000 }),
+    teamRow({ wins: 1, side: 'sapphire', kills: 20, deaths: 5, assists: 45, net_worth: 180000, damage: 150000, healing: null, duration_s: 1800, objective_damage: 20000, first_guardian_decided: 1, first_guardian: 0, mid_boss_claims: 1, match_mid_boss_claims: 2, soul_lead_720: -750, comeback_wins: 1, comeback_decided_wins: 1 }),
+  ];
+  const summary = summarizeTeamRows(rows);
+
+  it('counts the record', () => {
+    expect(summary).toMatchObject({ games: 3, wins: 2, losses: 1, low_sample: true });
+    expect(summary.win_rate).toMatchObject({ numerator: 2, denominator: 3 });
+  });
+  it('gives team KDA and per-minute rates as ratios of sums', () => {
+    expect(summary.kda).toEqual({ value: (60 + 120) / 50, n: 3 });
+    expect(summary.souls_per_min).toEqual({ value: 510000 / 90, n: 3 });
+    // The game with a player lacking damage leaves the minutes too: 350000 over 70 min.
+    expect(summary.damage_per_min).toEqual({ value: 5000, n: 2 });
+    expect(summary.healing_per_min).toEqual({ value: 70000 / 60, n: 2 });
+  });
+  it('averages objective damage over games', () => {
+    expect(summary.objective_damage_per_game).toEqual({ value: 20000, n: 3 });
+  });
+  it('divides first guardians by decided games only', () => {
+    expect(summary.first_guardian_rate).toMatchObject({ numerator: 1, denominator: 2, value: 0.5 });
+  });
+  it('gives mid boss control as a share of claims, without an interval', () => {
+    expect(summary.mid_boss_control).toMatchObject({ numerator: 3, denominator: 6, value: 0.5, interval: null });
+  });
+  it('averages the soul lead at 12:00 over games that have the snapshot', () => {
+    expect(summary.soul_lead_720).toEqual({ value: 500, n: 2 });
+  });
+  it('divides comeback wins by wins the snapshots can judge', () => {
+    expect(summary.comeback_rate).toMatchObject({ numerator: 1, denominator: 1, value: 1 });
+    expect(summary.comeback_rate.interval?.low).toBeCloseTo(0.206549, 6);
+    expect(summary.comeback_rate.interval?.high).toBe(1);
+  });
+  it('splits the record by side', () => {
+    expect(summary.side_split.amber).toMatchObject({ numerator: 1, denominator: 1, value: 1 });
+    expect(summary.side_split.sapphire).toMatchObject({ numerator: 1, denominator: 2, value: 0.5 });
+    expect(sideWinRates(rows)).toEqual(summary.side_split);
+  });
+
+  it('gives the reason when games exist but none can decide a metric', () => {
+    const undecided = summarizeTeamRows([teamRow({ wins: 1 }), teamRow({ wins: 0 })]);
+    expect(undecided.first_guardian_rate).toMatchObject({ value: null, denominator: 0, unavailable_reason: 'not_destroyed' });
+    expect(undecided.mid_boss_control).toMatchObject({ value: null, unavailable_reason: 'not_applicable' });
+    expect(undecided.soul_lead_720).toEqual({ value: null, n: 0, unavailable_reason: 'no_snapshot' });
+    expect(undecided.comeback_rate).toMatchObject({ value: null, unavailable_reason: 'no_snapshot' });
+    expect(undecided.side_split.sapphire).toMatchObject({ value: null, unavailable_reason: 'no_games' });
+    // An objective damage of 0 is a recorded value.
+    expect(undecided.objective_damage_per_game).toEqual({ value: 0, n: 2 });
+  });
+  it('says a comeback rate does not apply to a team without wins', () => {
+    const winless = summarizeTeamRows([teamRow({ wins: 0 })]);
+    expect(winless.comeback_rate).toMatchObject({ value: null, unavailable_reason: 'not_applicable' });
+  });
+  it('reports no_games for every metric of an empty scope', () => {
+    const empty = summarizeTeamRows([]);
+    expect(empty).toMatchObject({ games: 0, wins: 0, losses: 0 });
+    for (const r of [empty.win_rate, empty.first_guardian_rate, empty.mid_boss_control, empty.comeback_rate, empty.side_split.amber]) {
+      expect(r).toMatchObject({ value: null, interval: null, unavailable_reason: 'no_games' });
+    }
+    for (const stat of [empty.kda, empty.souls_per_min, empty.objective_damage_per_game, empty.soul_lead_720]) {
+      expect(stat).toEqual({ value: null, n: 0, unavailable_reason: 'no_games' });
+    }
+  });
+});
+
+describe('hero metrics', () => {
+  const dimensions: ScopeDimensions = { events: [], regions: [], stages: [], patches: [] };
+  const match = (match_id: number, status: ScopeMatch['status']): ScopeMatch => ({ ...KEYS, match_id, status, duration_s: 1800 });
+  const pick = (match_id: number, hero_id: number, side: HeroMatchRow['side'], wins: 0 | 1, status: HeroMatchRow['status'] = 'eligible'): HeroMatchRow => ({
+    ...KEYS,
+    status,
+    match_id,
+    hero_id,
+    side,
+    picks: 1,
+    wins,
+    kills: 2,
+    deaths: 1,
+    assists: 4,
+    net_worth: 30000,
+    damage: 15000,
+    healing: 0,
+    duration_s: 1800,
+    abandoned: 0,
+  });
+  /** Hero 25: amber win, sapphire loss, amber win in a no-sides game. Hero 67: sapphire only. */
+  const facts: Pick<FactsHeroMatch, 'dimensions' | 'rows' | 'scope_matches'> = {
+    dimensions,
+    scope_matches: [match(1, 'eligible'), match(2, 'eligible'), match(3, 'eligible_no_sides')],
+    rows: [
+      pick(1, 25, 'amber', 1),
+      pick(1, 67, 'sapphire', 0),
+      pick(2, 25, 'sapphire', 0),
+      pick(3, 25, 'amber', 1, 'eligible_no_sides'),
+    ],
+  };
+
+  it('counts picks on either side over all matches when no side is filtered', () => {
+    const [warden, paige] = summarizeHeroes(facts, {});
+    expect(warden).toMatchObject({ hero_id: 25, picks: 3, wins: 2, low_sample: true });
+    expect(warden?.pick_rate).toMatchObject({ numerator: 3, denominator: 3, value: 1, low_sample: false });
+    expect(warden?.win_rate).toMatchObject({ numerator: 2, denominator: 3, low_sample: true });
+    expect(paige?.pick_rate.value).toBeCloseTo(1 / 3, 12);
+    expect(warden?.kda).toEqual({ value: 6, n: 3 });
+    expect(warden?.souls_per_min).toEqual({ value: 1000, n: 3 });
+  });
+  it('under a side filter counts picks on that side over eligible matches only', () => {
+    const amber = summarizeHeroes(facts, { side: 'amber' });
+    expect(amber.map((hero) => hero.hero_id)).toEqual([25]);
+    expect(amber[0]?.pick_rate).toMatchObject({ numerator: 1, denominator: 2, value: 0.5 });
+    expect(amber[0]?.win_rate).toMatchObject({ numerator: 1, denominator: 1, value: 1 });
+
+    const [warden, paige] = summarizeHeroes(facts, { side: 'sapphire' });
+    expect(warden?.pick_rate).toMatchObject({ numerator: 1, denominator: 2 });
+    expect(warden?.win_rate).toMatchObject({ numerator: 0, denominator: 1, value: 0 });
+    expect(paige?.pick_rate).toMatchObject({ numerator: 1, denominator: 2 });
+  });
+  it('gives an interval to the pick rate and no low-sample flag', () => {
+    const [warden] = summarizeHeroes(facts, { side: 'amber' });
+    expect(warden?.pick_rate.interval?.low).toBeCloseTo(0.094531, 6);
+    expect(warden?.pick_rate.low_sample).toBe(false);
+  });
+  it('is unavailable when the scope has no matches', () => {
+    expect(summarizeHeroes(facts, { region: 'SA' })).toEqual([]);
+    expect(pickRate([], [])).toMatchObject({ value: null, denominator: 0, unavailable_reason: 'no_games' });
+  });
+});
+
+describe('percentileRanks', () => {
+  const entries = [
+    { key: 'a', games: 12, value: 10 },
+    { key: 'b', games: 12, value: 20 },
+    { key: 'c', games: 12, value: 20 },
+    { key: 'd', games: 12, value: 30 },
+    { key: 'few', games: 5, value: 99 },
+    { key: 'none', games: 0, value: null },
+    { key: 'unrecorded', games: 12, value: null },
+  ];
+
+  it('ranks among entries with at least 10 games by default, ties sharing a percentile', () => {
+    const ranks = percentileRanks(entries);
+    // Pool: 10, 20, 20, 30. Mid-rank: (below + tied / 2) / 4.
+    expect(ranks.get('a')).toEqual({ value: 12.5, rank: 4, pool: 4 });
+    expect(ranks.get('b')).toEqual({ value: 50, rank: 2, pool: 4 });
+    expect(ranks.get('c')).toEqual({ value: 50, rank: 2, pool: 4 });
+    expect(ranks.get('d')).toEqual({ value: 87.5, rank: 1, pool: 4 });
+  });
+  it('says why an entry is outside the pool', () => {
+    const ranks = percentileRanks(entries);
+    expect(ranks.get('few')).toEqual({ value: null, rank: null, pool: 4, unavailable_reason: 'not_applicable' });
+    expect(ranks.get('none')).toEqual({ value: null, rank: null, pool: 4, unavailable_reason: 'no_games' });
+    expect(ranks.get('unrecorded')).toEqual({ value: null, rank: null, pool: 4, unavailable_reason: 'not_recorded' });
+  });
+  it('lets the threshold be adjusted', () => {
+    const ranks = percentileRanks(entries, 5);
+    expect(ranks.get('few')).toEqual({ value: 90, rank: 1, pool: 5 });
+    expect(ranks.get('d')).toEqual({ value: 70, rank: 2, pool: 5 });
+  });
+  it('gives the middle to a pool of one', () => {
+    expect(percentileRanks([{ key: 'solo', games: 10, value: 3 }]).get('solo')).toEqual({ value: 50, rank: 1, pool: 1 });
+  });
+});
+
+describe('groupRows', () => {
+  it('groups by key in first-seen order', () => {
+    const groups = groupRows([{ k: 'b', v: 1 }, { k: 'a', v: 2 }, { k: 'b', v: 3 }], (row) => row.k);
+    expect([...groups.keys()]).toEqual(['b', 'a']);
+    expect(groups.get('b')).toEqual([{ k: 'b', v: 1 }, { k: 'b', v: 3 }]);
+  });
+});
