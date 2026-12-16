@@ -42,6 +42,8 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# pytest skips folders named "build" by default, which would hide tests/build/.
+norecursedirs = [".*", "*.egg", "dist", "node_modules", "venv", "__pycache__"]
 addopts = "-ra --strict-markers"
 markers = ["network: test needs live network access (deselected in CI)"]
 
