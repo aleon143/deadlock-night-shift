@@ -4,13 +4,16 @@ The ingest job turns registry games with a `match_id` into archived, validated m
 implements plan §10: it fetches match metadata from deadlock-api, keeps every payload in a
 raw archive, checks each match, and writes the games' new statuses back to the registry.
 
-Code: `src/dlns/api/client.py` (HTTP), `src/dlns/ingest/` (archive, enrichment, sync, CLI).
+Code: `src/dlns/api/client.py` (HTTP), `src/dlns/ingest/` (archive, enrichment, sync, side
+rules, re-enrichment, CLI), `src/dlns/domain/match_shape.py` (the lineup check shared with the
+build).
 
 ## Modes
 
 ```sh
 uv run python -m dlns.ingest sync              # every pending game whose retry is due
 uv run python -m dlns.ingest sync --new-only   # only games never attempted
+uv run python -m dlns.ingest reenrich          # offline: revisit archived games, settle sides
 uv run python -m dlns.ingest reset GAME_KEY... # give unavailable games a fresh start
 ```
 
@@ -18,11 +21,12 @@ uv run python -m dlns.ingest reset GAME_KEY... # give unavailable games a fresh 
 |---|---|
 | Merge to `main` that changes `data/nightshift/` | `sync --new-only` |
 | Weekly schedule (Thu 06:00 UTC) or manual dispatch | `sync` |
+| After every `sync`, and after a merge that changes teams or sides of archived games | `reenrich` (no network) |
 | PR CI, code-only merges | none: `build` runs offline |
 
 Common options: `--registry DIR` (before the subcommand, default `data/nightshift`).
-`sync` also takes `--archive DIR` (default `data/archive`), `--json PATH` (write the run
-summary as JSON) and `--step-summary PATH` (append the Markdown summary, e.g.
+`sync` and `reenrich` also take `--archive DIR` (default `data/archive`), `--json PATH` (write
+the run summary as JSON) and `--step-summary PATH` (append the Markdown summary, e.g.
 `--step-summary "$GITHUB_STEP_SUMMARY"`). The Markdown summary is always printed.
 
 Exit code 0 means the run completed, even if some fetches failed: failures are normal and stay
@@ -59,18 +63,26 @@ API calls. Each game's outcome is recorded on its own; one bad game never blocks
 
 ### Enrichment
 
-A served match must be a **12-player Normal private lobby**:
+A served match must be a **Normal private lobby with a 6 vs 6 lineup**:
 
 | Check | Field | Required value | Evidence |
 |---|---|---|---|
 | Private lobby | `match_info.match_mode` | `2` (`PrivateLobby`) | All three fixture matches; data lake enum `match_mode` |
 | Normal game | `match_info.game_mode` | `1` (`Normal`) | All three fixture matches; data lake enum `game_mode` |
-| Full lobby | `len(match_info.players)` | `12` | Plan §9 |
 | Right match | `match_info.match_id` | the game's `match_id` | |
+| Six per side | `players[].team` | six `0` and six `1` | Plan §9 |
+| No repeated account | `players[].account_id` | 12 distinct | The fact views count a player once per match |
+| No repeated hero | `players[].hero_id` | 12 distinct | A hero row is "the pick" of that hero |
+
+The three lineup checks are `dlns.domain.match_shape.shape_problems`, the same function the
+build calls before it writes a match. A match that enrichment accepts can therefore never stop
+a build; before this was shared, one malformed match could become `eligible` and block every
+later build.
 
 A failing game becomes `rejected`, and its `note` gets `rejected: <reason>` (appended after an
-existing note), for example `rejected: not a 12-player Normal private lobby: match mode is
-Unranked (1)`. A passing game becomes `eligible` if the registry names both teams, otherwise
+existing note), for example `rejected: not a Normal private lobby: match mode is Unranked (1)`
+or `rejected: unusable lineup: duplicate hero id 67; statistics assume each hero appears once
+per match`. A passing game becomes `eligible` if the registry names both teams, otherwise
 `eligible_no_sides`.
 
 A body that is not JSON (an error page served with status 200) is not archived and counts as a
@@ -80,13 +92,73 @@ next due run enriches the game without calling the API.
 
 ### Side check
 
-For a game with both teams, the job pools the accounts each team fielded in its last three
-earlier archived games (by match start time) and compares them with the new match's rosters.
-If a team's known players sit on the opposite side to the one the registry gives it, and
-neither team's players support the registry's sides, the game appears under **Side flags** in
-the summary. The registry is not changed: check the VOD and swap `amber_team` and
-`sapphire_team` by hand if the flag is right. Games without earlier appearances give no
-evidence and are never flagged.
+For a game with both teams, sync counts the roster votes described under
+[Side rules](#side-rules) and lists the game under **Side flags** when more known players sit
+on the reverse sides than on the registry's. Sync never changes sides; `reenrich` does.
+
+## Re-enrichment (`reenrich`)
+
+Sync looks at a game once, when its match is first served. `reenrich` revisits every
+`eligible` and `eligible_no_sides` game from the archive, without calling the API, and brings
+the row up to date:
+
+| Finding | Change to the row | Summary column |
+|---|---|---|
+| The registry now names both sides (discovery filled them) | status `eligible` | Promoted |
+| Blank sides of a series game, and the roster majority decides | sides filled, status `eligible`, note `sides inferred from rosters: 9 vs 1 known players` | Sides inferred |
+| Stated sides that are clear-cut reversed | sides exchanged, note `sides swapped from source: 11 vs 0 known players` | Sides swapped |
+| Stated sides with weaker evidence against them | none | Side flags |
+| A named team with earlier games fields none of its known players | none (blank sides stay blank) | Side flags, or Undecided |
+| Blank sides, and the votes do not decide | none | Undecided |
+| The match fails the enrichment checks | status `rejected`, note `rejected: <reason>` | Rejected |
+| The match is not archived or cannot be read | none | Skipped |
+
+Games are read in the order their matches started, so each decision rests only on earlier
+games, including those settled a moment before in the same run. The result does not depend on
+the row order of `games.csv`, and a second run changes nothing. `games.csv` is rewritten
+atomically and only if a game changed; `fetch_state.csv` and `game_key` are never touched.
+Pending games are left to sync, and rejected ones to a person (below). Ungrouped games have no
+teams to place and stay `eligible_no_sides`.
+
+A sync job runs `sync`, then `reenrich`: sync accepts the new matches, `reenrich` gives them
+sides and corrects clear-cut swaps.
+
+### Side rules
+
+The sources name a game's two teams more reliably than its sides: week pages give no usable
+side, and the feed has games with amber and sapphire exchanged (five in weeks 1 to 59). The
+payload says which six accounts played each side, so players seen before show which team is
+where. One rule (`src/dlns/ingest/sides.py`) serves the sync flag, the inference and the swap.
+
+1. **Known players.** A team's known players are the accounts it fielded in its last
+   **3 `eligible` games that started earlier**. Three is one evening's best of three; rosters
+   change weekly, so older lineups mostly add players who have left. (On the December 2026
+   archive a lookback of 6, or of all earlier games, gives the same sides for every game.)
+   Later games never count.
+2. **One vote per player.** Each of the 12 players votes for the team, of the game's two, they
+   appeared for most recently; a player seen for neither does not vote. A vote supports the
+   orientation that puts the player's team on the side the player is on.
+3. **Blank sides are filled** when the winning orientation has **at least 3** votes and **at
+   least twice** the other's: 3 vs 1, 4 vs 2 and 9 vs 1 decide; 2 vs 0 and 3 vs 2 do not. Three
+   is half a side, enough that stand-ins cannot decide; the ratio keeps an evenly split roster
+   (a merger, a mix-up) undecided.
+4. **Stated sides are swapped** only when the reverse orientation has **at least 6** votes and
+   the stated one **at most 1** (6 vs 0, 11 vs 1). Contradicting a source needs a full side's
+   worth of players. Any smaller lead of the reverse sides (4 vs 1, 5 vs 3) is a **weak flag**:
+   listed, not changed.
+5. **Wrong team named.** Votes compare only the game's two teams, so six strangers look like a
+   new roster even when the source named the wrong team. If a named team has earlier games and
+   none of its known players is in the lobby, the game is flagged and blank sides are not
+   filled. (The feed did this three times: see `docs/research/discovery-review.md`.)
+
+Every inferred or swapped side is recorded in the row's `note` with its vote, so a reviewer
+can find them (`grep "sides inferred\|sides swapped" data/nightshift/games.csv`) and revert
+one by editing the row. To make a hand-checked row stick, put **`sides confirmed`** in its
+`note` (for example `sides confirmed on the VOD, 2026-12-20`): the robot then neither flags
+nor swaps that game. Without the mark, the next `reenrich` would swap a clear-cut game again.
+
+Discovery compares the feed with the registry, so a swapped or corrected game appears under
+its **Conflicts** on later runs. That is expected: the registry is the reviewed record.
 
 ## Failure handling
 
@@ -98,7 +170,7 @@ evidence and are never flagged.
 | Served a body that is not JSON | `pending_api` (nothing archived) | failure streak +1 | automatic |
 | Payload does not fit the models | `pending_api` | failure streak +1 | fix the models; no refetch needed |
 | Fourth failed week in a row | `unavailable` | `last_error` kept, no further retries | reset when there is reason to retry |
-| Match checks failed | `rejected` | streak cleared | review the reason in `note` |
+| Match checks failed (in `sync` or `reenrich`) | `rejected` | streak cleared by `sync`, untouched by `reenrich` | review the reason in `note` |
 
 `last_error` in `fetch_state.csv` always holds the latest error. The run summary lists every
 rejected and failed game with its reason; `(now unavailable)` marks games that just gave up.
@@ -142,8 +214,9 @@ Neither direction replaces an existing file or asset. Settings: `ARCHIVE_DIR` (d
 `data/archive`), `ARCHIVE_TAG` (default `match-archive`) and, outside a clone, `GH_REPO`.
 In GitHub Actions set `GH_TOKEN`; `push` needs `contents: write`.
 
-A sync job in CI runs `pull`, then `python -m dlns.ingest sync ...`, then `push`, and opens a
-pull request with the changed registry CSVs. GitHub allows up to 1000 assets per release; at
+A sync job in CI runs `pull`, then `python -m dlns.ingest sync ...` and
+`python -m dlns.ingest reenrich ...`, then `push`, and opens a pull request with the changed
+registry CSVs. GitHub allows up to 1000 assets per release; at
 about 470 matches today that leaves room, and a second tag can take over later.
 
 ## Running the historical backfill
@@ -152,6 +225,8 @@ about 470 matches today that leaves room, and a second tag can take over later.
 2. `tools/archive_release.sh pull` (no-op the first time).
 3. `uv run python -m dlns.ingest sync`: about 470 requests at
    5 per second, under two minutes.
-4. `tools/archive_release.sh push`, then commit `games.csv` and `fetch_state.csv` in a pull
+4. `uv run python -m dlns.ingest reenrich`: fills the sides the sources leave blank (weeks 60
+   on, Open 1 series) and swaps clear-cut reversed sides; read its summary.
+5. `tools/archive_release.sh push`, then commit `games.csv` and `fetch_state.csv` in a pull
    request. Two ids are known to be missing from the API (51316473 and 85629356); they stay
    `pending_api` and follow the weekly retry rules.

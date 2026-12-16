@@ -7,13 +7,10 @@ import pytest
 from ingest_helpers import fixture_payload, modified_payload
 
 from dlns.api import MatchInfo, parse_match
-from dlns.ingest.enrich import (
-    Lineup,
-    RosterHistory,
-    SideFlag,
-    check_sides,
-    enrich,
-)
+from dlns.build.errors import BuildError
+from dlns.build.rows import check_match_shape
+from dlns.ingest.enrich import ArchivedRosterHistory, SideFlag, check_sides, enrich
+from dlns.ingest.sides import Lineup
 from dlns.registry.enums import GameStatus, Source
 from dlns.registry.models import Game
 
@@ -37,15 +34,15 @@ def match(match_id: int, change: Callable[[dict[str, Any]], None] | None = None)
     return parse_match(raw).match_info
 
 
-def no_history() -> RosterHistory:
-    return RosterHistory([], lambda _match_id: None)
+def no_history() -> ArchivedRosterHistory:
+    return ArchivedRosterHistory([], lambda _match_id: None)
 
 
-def history_of(games: list[Game], matches: dict[int, MatchInfo]) -> RosterHistory:
+def history_of(games: list[Game], matches: dict[int, MatchInfo]) -> ArchivedRosterHistory:
     def load(match_id: int) -> Lineup | None:
         return Lineup.of(matches[match_id]) if match_id in matches else None
 
-    return RosterHistory(games, load)
+    return ArchivedRosterHistory(games, load)
 
 
 @pytest.mark.parametrize("match_id", [APAC_MAP_1, APAC_MAP_2, WEEK_1])
@@ -81,7 +78,6 @@ def other_id(info: dict[str, Any]) -> None:
 @pytest.mark.parametrize(
     ("change", "expected"),
     [
-        (drop_player, "11 players, not 12"),
         (unranked, "match mode is Unranked (1)"),
         (street_brawl, "game mode is StreetBrawl (4)"),
         (other_id, f"API returned match 1 for match_id {APAC_MAP_1}"),
@@ -93,8 +89,58 @@ def test_failing_matches_are_rejected_with_the_reason(
     result = enrich(game(APAC_MAP_1), match(APAC_MAP_1, change), no_history())
     assert result.status is GameStatus.REJECTED
     assert result.reason is not None
-    assert result.reason.startswith("not a 12-player Normal private lobby: ")
+    assert result.reason.startswith("not a Normal private lobby: ")
     assert expected in result.reason
+
+
+def duplicate_hero(info: dict[str, Any]) -> None:
+    info["players"][1]["hero_id"] = info["players"][0]["hero_id"]
+
+
+def seven_against_five(info: dict[str, Any]) -> None:
+    next(p for p in info["players"] if p["team"] == 0)["team"] = 1
+
+
+def repeated_account(info: dict[str, Any]) -> None:
+    info["players"][1]["account_id"] = info["players"][0]["account_id"]
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        (duplicate_hero, "duplicate hero id "),
+        (seven_against_five, "expected 6 players per side, found 5 amber and 7 sapphire"),
+        (repeated_account, "duplicate account id "),
+        (drop_player, "expected 6 players per side, found "),
+    ],
+)
+def test_lineups_the_build_would_refuse_are_rejected(
+    change: Callable[[dict[str, Any]], None], expected: str
+) -> None:
+    """Regression: these passed enrichment, became eligible and then stopped every build."""
+    changed = match(APAC_MAP_1, change)
+    result = enrich(game(APAC_MAP_1), changed, no_history())
+    assert result.status is GameStatus.REJECTED
+    assert result.reason is not None
+    assert result.reason.startswith("unusable lineup: ")
+    assert expected in result.reason
+    with pytest.raises(BuildError):
+        check_match_shape(changed, "test-g1")
+
+
+@pytest.mark.parametrize("match_id", [APAC_MAP_1, APAC_MAP_2, WEEK_1])
+def test_what_enrichment_accepts_the_build_accepts(match_id: int) -> None:
+    check_match_shape(match(match_id), "test-g1")
+
+
+def test_lobby_and_lineup_problems_are_both_listed() -> None:
+    def both(info: dict[str, Any]) -> None:
+        unranked(info)
+        duplicate_hero(info)
+
+    result = enrich(game(APAC_MAP_1), match(APAC_MAP_1, both), no_history())
+    assert result.reason is not None
+    assert "match mode is Unranked (1); unusable lineup: duplicate hero id" in result.reason
 
 
 def test_every_failed_check_is_listed() -> None:
@@ -125,28 +171,33 @@ def test_lineup_splits_players_by_side() -> None:
 
 
 @pytest.fixture
-def apac_history() -> RosterHistory:
+def apac_history() -> ArchivedRosterHistory:
     """Map 1 of the APAC final, registered with AUSKR on amber (as the broadcast shows)."""
     return history_of([game(APAC_MAP_1)], {APAC_MAP_1: match(APAC_MAP_1)})
 
 
-def test_consistent_sides_are_not_flagged(apac_history: RosterHistory) -> None:
+def test_consistent_sides_are_not_flagged(apac_history: ArchivedRosterHistory) -> None:
     result = enrich(game(APAC_MAP_2), match(APAC_MAP_2), apac_history)
     assert result.status is GameStatus.ELIGIBLE
     assert result.side_flag is None
 
 
-def test_swapped_sides_are_flagged_not_fixed(apac_history: RosterHistory) -> None:
+def test_swapped_sides_are_flagged_not_fixed(apac_history: ArchivedRosterHistory) -> None:
     swapped = game(APAC_MAP_2, amber="team-focus", sapphire="auskr")
     result = enrich(swapped, match(APAC_MAP_2), apac_history)
     assert result.status is GameStatus.ELIGIBLE
     assert result.side_flag == SideFlag(
         swapped.game_key,
         APAC_MAP_2,
-        "sides look swapped: team-focus (registry: amber) has 6 recent players on sapphire "
-        "and 0 on amber; auskr (registry: sapphire) has 6 recent players on amber "
-        "and 0 on sapphire",
+        "sides look swapped: 12 known players support auskr on amber and team-focus on "
+        "sapphire, 0 the registry's sides (clear-cut: `dlns ingest reenrich` swaps them)",
     )
+
+
+def test_confirmed_sides_are_not_flagged(apac_history: ArchivedRosterHistory) -> None:
+    swapped = game(APAC_MAP_2, amber="team-focus", sapphire="auskr")
+    confirmed = swapped.model_copy(update={"note": "sides confirmed on the VOD"})
+    assert enrich(confirmed, match(APAC_MAP_2), apac_history).side_flag is None
 
 
 def test_only_earlier_games_count_as_history() -> None:
@@ -161,12 +212,11 @@ def test_one_team_with_history_is_enough_to_flag() -> None:
     swapped = game(APAC_MAP_2, amber="team-focus", sapphire="auskr")
     flag = check_sides(swapped, Lineup.of(match(APAC_MAP_2)), history)
     assert flag is not None
-    assert "auskr (registry: sapphire)" in flag.message
-    assert "team-focus" not in flag.message
+    assert flag.message.startswith("sides look swapped: 6 known players support auskr on amber")
 
 
 def test_unloadable_history_gives_no_evidence() -> None:
-    history = RosterHistory([game(APAC_MAP_1)], lambda _match_id: None)
+    history = ArchivedRosterHistory([game(APAC_MAP_1)], lambda _match_id: None)
     swapped = game(APAC_MAP_2, amber="team-focus", sapphire="auskr")
     assert enrich(swapped, match(APAC_MAP_2), history).side_flag is None
 
@@ -179,7 +229,7 @@ def test_history_lineups_are_loaded_once() -> None:
         calls.append(match_id)
         return map_1
 
-    history = RosterHistory([game(APAC_MAP_1)], load)
-    history.known_roster("auskr", before=map_1.start_time + 1)
-    history.known_roster("team-focus", before=map_1.start_time + 1)
+    history = ArchivedRosterHistory([game(APAC_MAP_1)], load)
+    assert len(history.recent("auskr", before=map_1.start_time + 1)) == 1
+    assert len(history.recent("team-focus", before=map_1.start_time + 1)) == 1
     assert calls == [APAC_MAP_1]

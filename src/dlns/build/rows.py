@@ -6,7 +6,6 @@ refuses to update a row another table references, so nothing is patched after in
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 
@@ -22,14 +21,12 @@ from dlns.domain import (
     observed_lane,
     side_of_team,
 )
+from dlns.domain.match_shape import shape_problems
 from dlns.domain.objectives import OBJECTIVE_SPECS
 from dlns.registry.enums import GameStatus
 from dlns.registry.models import Game
 
 type Row = tuple[object, ...]
-
-PLAYERS_PER_MATCH = 12
-PLAYERS_PER_SIDE = 6
 
 #: Columns filled per derived table, in the order the row builders emit values.
 COLUMNS: Mapping[str, tuple[str, ...]] = {
@@ -133,27 +130,13 @@ def objective_kind_rows() -> list[Row]:
 def check_match_shape(info: MatchInfo, game_key: str) -> None:
     """Stop on a payload the fact views cannot count correctly.
 
-    The views assume twelve players, six per side, each account and each hero once per match
-    (a hero row is "the pick" of that hero). The registry status already claims this; checking
-    again here turns a wrong claim into a named error instead of skewed statistics.
+    Enrichment rejects such a match with the same check (:func:`shape_problems`), so the
+    registry status already claims the lineup is sound; checking again here turns a wrong
+    claim (a row edited by hand) into a named error instead of skewed statistics.
     """
-    where = f"game {game_key} (match {info.match_id})"
-    per_side = Counter(player.team for player in info.players)
-    if len(info.players) != PLAYERS_PER_MATCH or set(per_side.values()) != {PLAYERS_PER_SIDE}:
-        raise BuildError(
-            f"{where}: expected {PLAYERS_PER_SIDE} players per side, "
-            f"found {per_side[0]} amber and {per_side[1]} sapphire"
-        )
-    for label, values in (
-        ("hero", [player.hero_id for player in info.players]),
-        ("account", [player.account_id for player in info.players]),
-    ):
-        repeated = sorted(value for value, count in Counter(values).items() if count > 1)
-        if repeated:
-            raise BuildError(
-                f"{where}: duplicate {label} id {', '.join(map(str, repeated))}; "
-                f"statistics assume each {label} appears once per match"
-            )
+    problems = shape_problems(info)
+    if problems:
+        raise BuildError(f"game {game_key} (match {info.match_id}): {'; '.join(problems)}")
 
 
 def _none_if_zero(value: int | None) -> int | None:

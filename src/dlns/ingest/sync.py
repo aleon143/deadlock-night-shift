@@ -31,13 +31,14 @@ from dlns.api import MatchInfo, parse_match
 from dlns.api.client import FetchResult, NotFound, PermanentError, Served, TransientFailure
 from dlns.ingest.archive import Archive
 from dlns.ingest.enrich import (
-    Lineup,
+    ArchivedRosterHistory,
     LineupLoader,
-    RosterHistory,
     SideFlag,
+    add_note,
     enrich,
     rejection_reason,
 )
+from dlns.ingest.sides import Lineup
 from dlns.registry import errors_only, load_registry, validate_registry
 from dlns.registry.csvio import write_table
 from dlns.registry.enums import GameStatus
@@ -192,7 +193,7 @@ def run_sync(
     Raises :class:`InvalidRegistryError` before touching anything if the registry has
     structural errors: rows that fail to parse would otherwise be dropped on rewrite.
     """
-    registry = _load_valid(registry_dir)
+    registry = load_valid_registry(registry_dir)
     games = [row.value for row in registry.games]
     states = {row.value.game_key: row.value for row in registry.fetch_state}
     due_keys = set(due_games(games, states, now))
@@ -201,7 +202,7 @@ def run_sync(
         due = [game for game in due if _never_attempted(states.get(game.game_key))]
 
     fetched = _archive_due(due, archive, fetcher)
-    history = RosterHistory(games, _lineup_loader(games, archive))
+    history = ArchivedRosterHistory(games, _lineup_loader(games, archive))
     updated: dict[str, Game] = {}
     reports: list[GameReport] = []
     flags: list[SideFlag] = []
@@ -236,7 +237,7 @@ def reset_games(registry_dir: Path, game_keys: Iterable[str]) -> list[str]:
     attempt history kept. Refuses (writing nothing) if any key is unknown, is not
     ``unavailable``, or has no match_id to fetch. Returns the keys reset.
     """
-    registry = _load_valid(registry_dir)
+    registry = load_valid_registry(registry_dir)
     games = [row.value for row in registry.games]
     states = {row.value.game_key: row.value for row in registry.fetch_state}
     by_key = {game.game_key: game for game in games}
@@ -257,7 +258,7 @@ def reset_games(registry_dir: Path, game_keys: Iterable[str]) -> list[str]:
     return keys
 
 
-def _load_valid(registry_dir: Path) -> Registry:
+def load_valid_registry(registry_dir: Path) -> Registry:
     """Load the registry, refusing one with structural errors.
 
     Rows that fail to parse are left out of a loaded registry, so rewriting an invalid one
@@ -289,10 +290,8 @@ def _never_attempted(state: FetchState | None) -> bool:
 
 def _with_status(game: Game, status: GameStatus, detail: str | None) -> Game:
     """``game`` with its new status; a rejection's reason is added to the note (required)."""
-    note = game.note
-    if status is GameStatus.REJECTED:
-        reason = f"rejected: {detail}"
-        note = reason if note is None else f"{note}; {reason}"
+    rejected = status is GameStatus.REJECTED
+    note = add_note(game.note, f"rejected: {detail}") if rejected else game.note
     return game.model_copy(update={"status": status, "note": note})
 
 
@@ -337,13 +336,13 @@ def _is_json(payload: bytes) -> bool:
 
 
 def _enrich_one(
-    game: Game, archive: Archive, history: RosterHistory, fetched: dict[str, str | None]
+    game: Game, archive: Archive, history: ArchivedRosterHistory, fetched: dict[str, str | None]
 ) -> tuple[Outcome, Result, str | None, SideFlag | None]:
     """Pass two for one game: its fetch outcome, result, reason or error, and any side flag."""
     error = fetched.get(game.game_key)
     if error is not None:
         return FetchFailed(error), Result.FAILED, error, None
-    match = _parse_archived(archive, _match_id(game))
+    match = parse_archived(archive, _match_id(game))
     if isinstance(match, str):
         return FetchFailed(match), Result.FAILED, match, None
     enrichment = enrich(game, match, history)
@@ -351,7 +350,7 @@ def _enrich_one(
     return Fetched(enrichment.status), result, enrichment.reason, enrichment.side_flag
 
 
-def _parse_archived(archive: Archive, match_id: int) -> MatchInfo | str:
+def parse_archived(archive: Archive, match_id: int) -> MatchInfo | str:
     """The archived match, or why it cannot be used (an error, recorded as a failed attempt).
 
     The bytes stay archived either way: once the parser is fixed, the next due run enriches
@@ -377,7 +376,7 @@ def _lineup_loader(games: Iterable[Game], archive: Archive) -> LineupLoader:
         game = by_match.get(match_id)
         if game is None or game.status in EXCLUDED_FROM_HISTORY or not archive.has(match_id):
             return None
-        match = _parse_archived(archive, match_id)
+        match = parse_archived(archive, match_id)
         if isinstance(match, str) or rejection_reason(game, match) is not None:
             return None
         return Lineup.of(match)
