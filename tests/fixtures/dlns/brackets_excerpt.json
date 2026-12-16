@@ -1,0 +1,309 @@
+{
+  "events": [
+    {
+      "id": "night-shift-w1-na",
+      "title": "Night Shift",
+      "week": 1,
+      "region": "NA",
+      "created_at": 1791225821,
+      "format": "gauntlet",
+      "rounds": [
+        {
+          "round": 1,
+          "name": "Challenger",
+          "best_of": 1
+        },
+        {
+          "round": 2,
+          "name": "Finals",
+          "best_of": 3
+        }
+      ],
+      "series": [
+        {
+          "id": "R1M1",
+          "round": 1,
+          "team_a": "Valhalla",
+          "team_b": "PKP",
+          "winner_to": {
+            "series": "R2M1",
+            "slot": "team_b"
+          },
+          "loser_to": null,
+          "vod": "https://www.youtube.com/watch?v=UNI7d3h4f5E",
+          "games": [
+            {
+              "game": 1,
+              "match_id": 38786382,
+              "winner": "team_b"
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "id": "R2M1",
+          "round": 2,
+          "team_a": "Hydra Nation",
+          "team_b": "PKP",
+          "winner_to": null,
+          "loser_to": null,
+          "vod": "https://www.youtube.com/watch?v=O6CLG-6Vufw",
+          "games": [
+            {
+              "game": 1,
+              "match_id": 38787362,
+              "winner": "team_a"
+            },
+            {
+              "game": 2,
+              "match_id": 38788265,
+              "winner": "team_a"
+            }
+          ],
+          "outcome": null
+        }
+      ],
+      "edited_at": 1791226558
+    },
+    {
+      "id": "night-shift-w40-na",
+      "title": "Night Shift",
+      "week": 40,
+      "region": "NA",
+      "created_at": 1791225821,
+      "format": "gauntlet",
+      "rounds": [
+        {
+          "round": 1,
+          "name": "Challenger",
+          "best_of": 1
+        },
+        {
+          "round": 2,
+          "name": "Finals",
+          "best_of": 3
+        }
+      ],
+      "series": [
+        {
+          "id": "R1M1",
+          "round": 1,
+          "team_a": "MELEE CREEPS",
+          "team_b": "FPS LOUNGE",
+          "winner_to": {
+            "series": "R2M1",
+            "slot": "team_b"
+          },
+          "loser_to": null,
+          "vod": "https://www.youtube.com/watch?v=jhVqZ55MsFg",
+          "games": [
+            {
+              "game": 1,
+              "match_id": 85246298,
+              "winner": "team_a"
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "id": "R2M1",
+          "round": 2,
+          "team_a": "floormen",
+          "team_b": "melee creeps",
+          "winner_to": null,
+          "loser_to": null,
+          "vod": "https://www.youtube.com/watch?v=vIq9GDAKJO4&pp=0gcJCR4LAYcqIYzv",
+          "games": [
+            {
+              "game": 1,
+              "match_id": null,
+              "forfeit": true,
+              "winner": "team_b",
+              "placeholder_id": -791232009000
+            },
+            {
+              "game": 2,
+              "match_id": null,
+              "forfeit": true,
+              "placeholder_id": -1780498501917,
+              "winner": "team_b"
+            }
+          ],
+          "outcome": null
+        }
+      ],
+      "edited_at": 1791232009
+    },
+    {
+      "id": "night-shift-w46-na",
+      "title": "Night Shift",
+      "week": 46,
+      "region": "NA",
+      "created_at": 1791225821,
+      "format": "gauntlet",
+      "rounds": [
+        {
+          "round": 1,
+          "name": "Qualifiers",
+          "best_of": 3
+        },
+        {
+          "round": 2,
+          "name": "Challenger",
+          "best_of": 1
+        },
+        {
+          "round": 3,
+          "name": "Finals",
+          "best_of": 3
+        }
+      ],
+      "series": [
+        {
+          "id": "R1M1",
+          "round": 1,
+          "team_a": "GET CANDY",
+          "team_b": "WORK IN PROGRESS",
+          "winner_to": {
+            "series": "R2M1",
+            "slot": "team_b"
+          },
+          "loser_to": null,
+          "vod": "",
+          "games": [
+            {
+              "game": 1,
+              "match_id": null,
+              "unavailable": true,
+              "placeholder_id": -783717274388,
+              "winner": "team_a"
+            },
+            {
+              "game": 2,
+              "match_id": null,
+              "unavailable": true,
+              "placeholder_id": -783717274389,
+              "winner": "team_a"
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "id": "R2M1",
+          "round": 2,
+          "team_a": "GET CANDY",
+          "team_b": "FPS LOUNGE",
+          "winner_to": {
+            "series": "R3M1",
+            "slot": "team_b"
+          },
+          "loser_to": null,
+          "vod": "https://www.youtube.com/watch?v=6poYRxGnMT8",
+          "games": [
+            {
+              "game": 1,
+              "match_id": 92912944,
+              "winner": "team_b"
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "id": "R3M1",
+          "round": 3,
+          "team_a": "MELEE CREEPS",
+          "team_b": "FPS LOUNGE",
+          "winner_to": null,
+          "loser_to": null,
+          "vod": "https://www.youtube.com/watch?v=zvLNPwnXDVY",
+          "games": [
+            {
+              "game": 1,
+              "match_id": 92921624,
+              "winner": "team_a"
+            },
+            {
+              "game": 2,
+              "match_id": 92931815,
+              "winner": "team_b"
+            },
+            {
+              "game": 3,
+              "match_id": 92940068,
+              "winner": "team_a"
+            }
+          ],
+          "outcome": null
+        }
+      ],
+      "edited_at": 1791232518
+    },
+    {
+      "id": "night-shift-w57-na",
+      "title": "Night Shift",
+      "week": 57,
+      "region": "NA",
+      "created_at": 1791225821,
+      "format": "gauntlet",
+      "rounds": [
+        {
+          "round": 1,
+          "name": "Challenger",
+          "best_of": 1
+        },
+        {
+          "round": 2,
+          "name": "Finals",
+          "best_of": 3
+        }
+      ],
+      "series": [
+        {
+          "id": "R1M1",
+          "round": 1,
+          "team_a": "MELEE CREEPS",
+          "team_b": "PULSAR ESPORTS",
+          "winner_to": {
+            "series": "R2M1",
+            "slot": "team_b"
+          },
+          "loser_to": null,
+          "vod": "https://www.youtube.com/watch?v=mALd-gdHnHQ",
+          "games": [
+            {
+              "game": 1,
+              "match_id": 107374334,
+              "winner": "team_a"
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "id": "R2M1",
+          "round": 2,
+          "team_a": "POPPERS' PUPILS",
+          "team_b": "MELEE CREEPS",
+          "winner_to": null,
+          "loser_to": null,
+          "vod": "https://www.youtube.com/watch?v=QC_iVZFiJ1I",
+          "games": [
+            {
+              "game": 1,
+              "match_id": 107383018,
+              "winner": "team_a"
+            },
+            {
+              "game": 2,
+              "match_id": 1073892640,
+              "unavailable": true,
+              "winner": "team_a",
+              "placeholder_id": -791233410367
+            }
+          ],
+          "outcome": null
+        }
+      ],
+      "edited_at": 1791233410
+    }
+  ]
+}
