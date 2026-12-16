@@ -12,6 +12,7 @@
     "preview": "astro preview",
     "check": "astro check && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human && tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
+    "gen:types": "node scripts/gen-contract-types.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --project=chromium",

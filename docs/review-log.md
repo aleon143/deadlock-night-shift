@@ -31,6 +31,12 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P1-9 | Phase 1 r1 | P2 | `--border-strong` 2.78:1 on `--surface-3` | Fixed (recomputed) | Token `#628097` (≥ 3.2:1 on all surfaces); site contrast test now covers surface-3 | r2: resolved |
 | P1-10 | Phase 1 r2 | P2 | Chart left blank after "Show as table" then "Show as chart" | Fixed | Chart host stays mounted (hidden) and redraws on resize; Playwright test both ways | r3: resolved |
 | P1-11 | Phase 1 r2 | P2 | Tooltip closed when the pointer moved onto it (WCAG 1.4.13) | Fixed | Hover bridge, bubble takes pointer events, Escape from anywhere; Playwright test | r3: resolved |
+| P2-1 | Phase 2 r1 | P1 | Reversed sides in week 4 EU finals g2 and week 8 NA finals g1 flip series results | Fix (verified by Codex on rosters; owner decision: fix clear-cut swaps) | Roster rule in `dlns.ingest.sides`; 5 clear-cut swaps (incl. both finals) with evidence notes; week 14 and 25 opponents corrected; cross-check agrees | r2: resolved |
+| P2-2 | Phase 2 r1 | P1 | Games whose sides become known later are never promoted from `eligible_no_sides` | Fix | `dlns ingest reenrich` (offline, idempotent); 77 grouped games got sides | r2: resolved |
+| P2-3 | Phase 2 r1 | P1 | Enrichment accepts matches the build refuses (side counts, duplicate hero/account), so one bad match blocks every build | Fix (reproduced) | `dlns.domain.match_shape` used by enrichment (reject) and build (defensive) | r2: resolved |
+| P2-4 | Phase 2 r1 | P2 | Long `Retry-After` not carried to later requests | Fix (reproduced) | Client-level cooldown, run wait budget, deferred games keep fetch state | r2: resolved |
+| P2-5 | Phase 2 r1 | P2 | Matches payload has scores in team_a/team_b order but no team ids for that order | Fix | `page-matches` rows name `team_a`/`team_b` next to the score | r2: resolved |
+| P2-6 | Phase 2 r1 | P2 | Ten-match statistical cross-check (plan §11, §17, §20) missing | Fix | 10 matches, ~2,400 values agree with dlns-stats and API analytics; only side attribution differed (fixed under P2-1) | r2: resolved |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
@@ -40,3 +46,7 @@ Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 par
 | 2026-12-16 | AI is used for UI as well as code (owner keeps the organizers' permission on record) | §6, §13 rewritten (visual system), §14, §16, §17, §18, §20, open questions | Phase 1 r1: §13 reviewed, one finding (P1-9, fixed) |
 | 2026-12-16 | Using dlns-stats data (and its week pages) is cleared | §10, §18, open questions | Not needed (no technical change) |
 | 2026-12-16 | Visual design inspired by the Archmother hall reference image (mood only; image not used) | §13 visual system: tokens, signature details, typography | Phase 1 r1: §13 reviewed, one finding (P1-9, fixed) |
+| 2026-12-16 | Shift #06 APAC final was a best of 3 (from the broadcast) | data/nightshift/series.csv | Not needed (data) |
+| 2026-12-16 | Grouped games without sides get sides by roster majority (≥ 3 supporting players and ≥ 2× the opposing count), recorded as inferred in the game note | §9, §10 enrichment | Phase 2 r2: implemented as decided, leak-free |
+| 2026-12-16 | Clear-cut side swaps in the source (e.g. 6 vs 0 known players) are corrected with the evidence in the note; weak flags stay as recorded and are listed | §10 enrichment ("flagged, not auto-fixed" relaxed for clear-cut cases) | Phase 2 r2: implemented as decided |
+| 2026-12-16 | Main session on Opus 5.5; phase 2 statistics-heavy agents on Fable, mechanical ones on Opus 5.5 | §14 | Not needed |

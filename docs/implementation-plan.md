@@ -368,7 +368,7 @@ Additive facts come from `src/dlns/stats/*.sql`; every final formula below lives
 | Ban rate | **Not available** (no data); column omitted, explained in glossary |
 | Percentile | Rank among players with ≥ 10 games in scope (threshold user-adjustable on leaderboards) |
 | Elo (P2) | Team rating, start 1500, K = 32 per game, no margin; documented as illustrative, not predictive |
-| Patch of a match | Latest gameplay patch with `effective_utc ≤ start_time` (UTC timestamps, so same-day boundaries resolve: build 6913 went live ~10 h after match 152324662 [V]). Effective times come from build history (`steam-info/all`), not news `pub_date`, which can lag by weeks (`06-30-2026 Update` published 2026-07-28 [V]). Matches before the first covered patch get `patch = unknown`. Boundary tests just before and after an update |
+| Patch of a match | Latest gameplay patch with `effective_utc ≤ start_time` (compared as UTC timestamps, so same-day boundaries resolve; `steam-info` build times carry no zone and are US Pacific, checked against big-day and news timestamps: build 6913 went live 2026-12-12 04:14 UTC, about 18 h after match 152324662 [V], see `docs/build.md`). Effective times come from build history (`steam-info/all`), not news `pub_date`, which can lag by weeks (`06-30-2026 Update` published 2026-07-28 [V]). Matches before the first covered patch get `patch = unknown`. Boundary tests just before and after an update |
 
 Missing values: a stat absent from a match is `NULL`, excluded from both numerator and denominator, and the denominator shown is the number of matches that had it. Abandoned players (`abandon_match_time_s > 0`) are kept in results and excluded from per-minute averages for that match.
 

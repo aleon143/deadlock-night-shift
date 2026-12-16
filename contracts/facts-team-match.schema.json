@@ -161,7 +161,7 @@
               0,
               1
             ],
-            "description": "1 if any guardian was destroyed in the match."
+            "description": "1 if the first guardian is decided: a guardian was destroyed and not one by each side in the same first second."
           },
           "first_guardian": {
             "type": "integer",

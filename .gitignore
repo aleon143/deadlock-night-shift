@@ -9,12 +9,17 @@ __pycache__/
 # Distribution / packaging
 .Python
 build/
+# Project: the build package and its tests are source, not packaging output
+!src/dlns/build/
+!tests/build/
 develop-eggs/
 dist/
 downloads/
 eggs/
 .eggs/
 lib/
+# The Python template's lib/ rule must not hide the site's TypeScript library.
+!site/src/lib/
 lib64/
 parts/
 sdist/
@@ -239,3 +244,6 @@ test-results/
 
 # Claude Code agent worktrees
 .claude/worktrees/
+
+# Exported JSON (python -m dlns.export); rebuilt from the database on every build
+site/public/data/

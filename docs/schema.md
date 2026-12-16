@@ -120,7 +120,8 @@ no player id (plan §4, PLAN-4).
 Samples are taken at 180, 360, 540, 720 and 900 s, then every 300 s, plus one at the end. **There
 is no 600 s sample**, so "at 12:00" uses `t_s = 720`. Columns: `net_worth`, `kills`, `deaths`,
 `assists` (required); `last_hits`, `denies`, `level`, `player_damage`, `player_healing`,
-`boss_damage` (nullable). `boss_damage` is kept for validation but **not exported** until its
+`boss_damage` (nullable). `last_hits` is NULL for every row today: samples carry `creep_kills`
+and `neutral_kills`, whose sum is not the top-level `last_hits`. `boss_damage` is kept for validation but **not exported** until its
 meaning is understood (it does not equal the objective totals: 30,505 vs 39,995 for amber in
 match 152324662).
 
@@ -142,10 +143,10 @@ Primary key: `(match_id, raw_team, raw_objective_id)`.
 | Table | Key | Columns |
 |---|---|---|
 | `mid_boss` | (`match_id`, `kill_index`) | `t_s`, raw and side values for killer and claimer (`team_killed`, `team_claimed`) |
-| `death` | (`match_id`, `account_id`, `death_index`) | `t_s`, `killer_slot` (0 = non-hero unit), `time_to_kill_s`, `death_duration_s`, death position |
+| `death` | (`match_id`, `account_id`, `death_index`) | `t_s`, `killer_slot` (0 = non-hero unit), `time_to_kill_s` (raw −1 = not recorded → NULL), `death_duration_s`, death position |
 | `pause` | (`match_id`, `pause_index`) | `t_s`, `duration_s` (0 = unpause/ready event), `player_slot` |
-| `hero` | `hero_id` | `name`, `class_name`, `image_small_url` (pinned copy, nullable) |
-| `roster_spell` | (`team_id`, `account_id`, `first_match_id`) | One contiguous stint of a player on a team: first/last match and start time, `games` |
+| `hero` | `hero_id` | `name`, `class_name` from the pinned `data/assets/heroes.json`; `image_small_url` (path of a portrait copy shipped with the site; NULL until use of the art is cleared, see [build.md](build.md)) |
+| `roster_spell` | (`team_id`, `account_id`, `first_match_id`) | One contiguous stint of a player on a team: first/last match and start time, `games`. Built from `eligible` games in start order; an appearance for another team ends the stint (A, B, A = three rows) |
 
 ### DuckDB note for loaders
 
@@ -196,7 +197,7 @@ through `dimensions.events[].order`.
 All schemas are JSON Schema 2020-12. Each has an `$id` under
 `https://aleon143.github.io/deadlock-night-shift/contracts/`, which is also where the site
 publishes them. Each also has an `x-export-path` annotation with the file it describes. Tests
-resolve `$ref`s through an offline registry (`tests/contracts/conftest.py`). Every document
+resolve `$ref`s through an offline registry (`dlns.contracts`). Every document
 carries `schema_version` (`1.x.y`; a breaking change bumps the major version).
 
 ### Unavailable is not zero

@@ -1,4 +1,8 @@
-"""Typed models of the deadlock-api match metadata response (the subset the pipeline uses)."""
+"""deadlock-api access: typed models of the match metadata response.
+
+The HTTP client lives in :mod:`dlns.api.client` and is not re-exported here, so that the offline
+build can import the models without loading an HTTP library.
+"""
 
 from dlns.api.match import MatchInfo, MatchMetadata, MatchPause, MidBossKill, Objective
 from dlns.api.parse import load_match, parse_match
