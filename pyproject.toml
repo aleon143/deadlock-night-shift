@@ -12,6 +12,9 @@ dependencies = [
     "pydantic>=2.9",
 ]
 
+[project.scripts]
+dlns = "dlns.cli:main"
+
 [dependency-groups]
 dev = [
     "mypy>=1.13",
