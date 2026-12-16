@@ -145,13 +145,16 @@ don't matter. A team's `team_id` always works on its own and needs no alias row.
 | `valid_from` | no | `2026-11-12` | First day the name was used (empty: since forever) |
 | `valid_to` | no | `2026-11-11` | Last day the name was used (empty: still used) |
 
-Example: Melee Creeps became Cloud9 from week 64.
+Example: Melee Creeps became Cloud9 from week 64, which began on 2026-11-11.
 
 ```csv
 alias,team_id,valid_from,valid_to
-Melee Creeps,cloud9,,2026-11-11
-Cloud9,cloud9,2026-11-12,
+Melee Creeps,cloud9,,2026-11-10
+Cloud9,cloud9,2026-11-11,
 ```
+
+A name that is the same as the `team_id` apart from upper/lower case (`Cloud9` for
+`cloud9`) always means that team, whatever its dates say.
 
 The same name may not point to two teams on the same day, and an alias may not be another
 team's `team_id`. If you type a name instead of an id in `series.csv` or `games.csv`, the
@@ -194,9 +197,129 @@ Each game is tried at most once per ISO week. After four failed weeks in a row t
 becomes `unavailable` and the error is kept. To try again, a maintainer sets the game back
 to `pending_api` and clears `consecutive_failed_weeks` and `last_attempt_week` in its row.
 
+## How games get here: discovery
+
+Most rows are proposed by the import job, `python -m dlns.discover`, and then reviewed by
+a person in a pull request. It reads two sources, both from
+[dlns-stats](https://dlns-stats.co.uk), a community site that has recorded Night Shift
+results since week 1:
+
+| Source (`source` column) | What it reads | What it knows |
+|---|---|---|
+| `dlns_repo` | `data/matches.json` and `data/brackets.json` of [Jonesyboy07/dlns-stats-site](https://github.com/Jonesyboy07/dlns-stats-site) at one fixed commit | Match ids, teams, sides, region, stage, best-of, forfeits. Weeks 1 to 59 and Open 1 |
+| `dlns_week_pages` | The results table on `https://dlns-stats.co.uk/week/<n>` | Match ids, teams, game numbers, dates. Every week, including the newest |
+
+**Credit and licence.** The tournament metadata (which match belongs to which week, the
+teams, sides and stages) is the work of dlns-stats and its volunteers, used under the MIT
+licence: Copyright (c) 2025 DLNS Stats. Match statistics themselves come from
+deadlock-api.com.
+
+**Good manners towards the site.** Only `/week` pages are requested, at most one per
+second, with a User-Agent that names this tool and carries no personal data. The site's
+`/db/` API is disallowed by its robots.txt and is never called; the code refuses any other
+path.
+
+### What the job does with what it finds
+
+Every game found is compared with the registry:
+
+- **New** games, series, events, teams and aliases are added. New games start as
+  `pending_api`; games the source marks with a placeholder id become `forfeit` or
+  `unavailable` rows without a `match_id`.
+- **Blank cells are filled**: sides, region, a link, a format that was `unknown`. A game
+  first seen without a series is attached to its series on the same row (same `game_key`).
+  A series that was `in_progress` moves to `completed` once its last game is a week old.
+- **Anything that contradicts the registry is a conflict.** It is printed and nothing is
+  changed. The registry is the reviewed record; a source never overwrites it.
+- A game the registry already has, described the same way, is skipped. Running the job
+  twice in a row changes nothing.
+
+What the job never does: change a `game_key`, touch `patches.csv`, `fetch_state.csv` or
+`players.csv`, set `awarded_winner`, or guess. In particular:
+
+- **Format** is set only when the source states a best-of (the bracket file does); the
+  number of games listed is not evidence. Otherwise it stays `unknown`.
+- **Sides** come only from the repository feed. The week pages print "A vs B", usually
+  amber first, but that order is wrong for some games, so games known only from a week
+  page have teams on the series and blank `amber_team` / `sapphire_team`.
+- **Stage and region** are blank on week pages. The series gets stage `other` and no
+  region until a person or the feed fills them in.
+- **Dates.** A new event takes its first and last day from the week page. The feed has no
+  dates, so an event that only the feed knows (Open 1) needs its row in `events.csv`
+  written by hand first; until then its games are held back and listed.
+
+New series ids are built as `<event>-<region>-<stage>` (`ns-week-01-na-finals`), with the
+two team ids added when the event has several series of that region and stage, or when
+region and stage are unknown (`ns-week-66-yfp-cloud9`).
+
+### Reading the summary
+
+```text
+Discovery summary
+  new: 0 events, 0 series, 0 games, 0 teams, 0 aliases
+  filled or updated cells: 0
+  conflicts (not applied): 1
+  ...
+Conflicts (registry kept; edit the CSV if the source is right):
+  games ns-week-40-na-finals-g1: match_id is 'none (forfeit)', source says '85256685'  [https://dlns-stats.co.uk/week/40]
+```
+
+For each section:
+
+- **New teams**: check each against `teams.csv`. A rename or an abbreviation looks like a
+  new team to the job. If it is an existing team, delete the new team row and point its
+  alias row at the existing `team_id` (with dates if the name changed), and replace the id
+  in the new series and game rows.
+- **Conflicts**: decide which side is right. If the registry is, do nothing; the line will
+  appear again on later runs that read the same source page. If the source is, edit the
+  row by hand in the same pull request. Never change a `game_key`.
+- **Held back**: the job could not place the game; the line says what is missing (usually
+  an event row without a date, or a team name whose alias dates do not cover the event).
+- **Placeholders ignored**: the source lists "no data" for a game the registry has a match
+  for. Nothing to do.
+- **Page rows skipped**: rows without team names or game number. Add them by hand if they
+  are real tournament games.
+
+The findings of the first full run, including the open conflicts, are in
+[research/discovery-review.md](research/discovery-review.md).
+
+### Running it
+
+```sh
+python -m dlns.discover              # weekly run: pinned feed + last four weeks and open series
+python -m dlns.discover --dry-run    # print the summary, write nothing
+python -m dlns.discover --weeks 1-66 # re-read a range of week pages (one request per second)
+python -m dlns.discover --sources pages
+```
+
+`--feed-dir` and `--pages-dir` read saved copies (`matches.json`, `brackets.json`,
+`week<N>.html`) instead of the network. The job refuses to run on a registry that has
+errors and refuses to write one that would.
+
+### The pinned commit and how to advance it
+
+The feed is read at the commit in `PINNED_COMMIT` in
+[`src/dlns/discover/dlns_repo.py`](../src/dlns/discover/dlns_repo.py), currently
+`bf667cf2e7cf6c75684f602ae98a99ccbb04b42d` (2026-12-13). Upstream edits therefore cannot
+change the registry unnoticed. To take a newer upstream state:
+
+1. Look at what changed upstream:
+   `https://github.com/Jonesyboy07/dlns-stats-site/compare/<old>...<new>` (files
+   `data/matches.json`, `data/brackets.json`).
+2. Set `PINNED_COMMIT` (and the date next to it, and the line above) to the new commit.
+3. Run `python -m dlns.discover` and read the summary.
+4. Open one pull request with the new pin and the registry diff together, and paste the
+   summary into its description.
+
 ## For developers
+
 
 `dlns.registry.load_registry(path)` reads all files; `validate_registry(registry)` returns
 every problem as a typed `Issue` (severity, code, file, line, message) without stopping at
 the first. Series results: `dlns.registry.series_result`. Retry rules:
 `dlns.registry.fetch_state`.
+
+Discovery lives in `dlns.discover`: each adapter (`dlns_repo`, `dlns_week_pages`) turns its
+source into `Candidate` records, and `merge(draft, candidates)` applies them to a
+`RegistryDraft` and returns a `MergeReport`. A new source is a new module that produces
+candidates; the merge rules stay in one place.

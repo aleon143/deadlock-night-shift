@@ -28,12 +28,17 @@ def test_committed_files_have_the_documented_headers() -> None:
 
 
 def test_committed_registry_is_valid() -> None:
-    assert issues_in(DATA_REGISTRY) == []
+    # Diagnostics (numbering gaps, forfeits without an official winner) are allowed.
+    assert errors(issues_in(DATA_REGISTRY)) == []
 
 
 def test_seed_holds_the_two_shift06_apac_games() -> None:
     registry = load_registry(DATA_REGISTRY)
-    games = {row.value.match_id: row.value for row in registry.games}
+    games = {
+        row.value.match_id: row.value
+        for row in registry.games
+        if row.value.event_id == "shift06-apac"
+    }
     assert set(games) == {152324662, 152343093}
     for number, match_id in enumerate((152324662, 152343093), start=1):
         game = games[match_id]
@@ -42,7 +47,7 @@ def test_seed_holds_the_two_shift06_apac_games() -> None:
         assert (game.amber_team, game.sapphire_team) == ("auskr", "team-focus")
         assert game.reported_winner is Side.SAPPHIRE
         assert game.status is GameStatus.PENDING_API
-    [event] = registry.events
+    [event] = [row for row in registry.events if row.value.event_id == "shift06-apac"]
     assert (event.value.event_id, event.value.regions) == ("shift06-apac", ("APAC",))
     assert str(event.value.start_date) == "2026-12-11"
 
