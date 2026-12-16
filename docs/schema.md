@@ -161,7 +161,7 @@ Do not patch rows after insertion.
 | `v_player_match_facts` | player × match | → `facts/player_match.json` |
 | `v_hero_match_facts` | hero × match | → `facts/hero_match.json` |
 | `v_team_match_facts` | team × match (`eligible` only) | → `facts/team_match.json` |
-| `v_first_guardian` | match | Destroyed guardian with the smallest `destroyed_s` and its `taken_by_side` |
+| `v_first_guardian` | match | Destroyed guardian with the smallest `destroyed_s` and its `taken_by_side`; no row if both sides took one in that second |
 | `v_side_souls_720` | side × match | Team souls at the 720 s snapshot |
 | `v_side_max_deficit` | side × match | Largest `(opponent − own) / combined` souls share over complete snapshots |
 
@@ -182,7 +182,7 @@ through `dimensions.events[].order`.
 | | `first_guardian`, `first_guardian_decided` | first guardian rate = Σ first_guardian / Σ decided |
 | | `mid_boss_claims`, `match_mid_boss_claims` | mid boss control = Σ claims / Σ match claims |
 | | `soul_lead_720` | soul lead at 12:00 = mean over non-NULL rows |
-| | `comeback_wins` | comeback rate = Σ comeback_wins / Σ wins (threshold 10% [A]) |
+| | `comeback_wins`, `comeback_decided_wins` | comeback rate = Σ comeback_wins / Σ comeback_decided_wins (threshold 10% [A]). A win with missing or incomplete snapshots and no comeback seen is in neither |
 | | `objectives_taken`, `objectives_lost`, `guardians_taken` | objective habits |
 | hero_match | `picks`, `wins`, `side`, `status` + `scope_matches` | pick rate, hero win rate (see below) |
 

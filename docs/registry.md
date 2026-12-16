@@ -77,7 +77,7 @@ How the site decides who won a series:
 | `game_key` | yes | `shift06-apac-finals-g1` | Id of the game, see below |
 | `event_id` | yes | `shift06-apac` | Event it belongs to (same as the series' event) |
 | `series_id` | no | `shift06-apac-finals` | Empty for a game that isn't part of a known series |
-| `game_number` | in a series | `1` | Game number as the source numbers it. Gaps are fine (a series may only list Game 3); the same number twice is not |
+| `game_number` | in a series | `1` | Game number as the source numbers it, 1 to 99. Gaps are fine (a series may only list Game 3), but a series with a gap has no result unless `awarded_winner` is set; the same number twice is not allowed |
 | `match_id` | depends on `status` | `152324662` | The in-game match id (on screen as `MATCH: ...`). Never a negative number: sources use those as placeholders, leave the cell empty instead |
 | `amber_team` | no | `auskr` | Team on amber (the API's Team0, bottom of the minimap) |
 | `sapphire_team` | no | `team-focus` | Team on sapphire (Team1). Fill both team cells or neither; both must be the series' teams |

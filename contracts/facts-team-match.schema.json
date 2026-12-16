@@ -198,6 +198,14 @@
               1
             ],
             "description": "Won after trailing by >= 10% of combined souls at a snapshot."
+          },
+          "comeback_decided_wins": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "Won, and the snapshots show whether it was a comeback. Denominator of the comeback rate."
           }
         },
         "required": [
@@ -229,7 +237,8 @@
           "mid_boss_claims",
           "match_mid_boss_claims",
           "soul_lead_720",
-          "comeback_wins"
+          "comeback_wins",
+          "comeback_decided_wins"
         ],
         "additionalProperties": false
       }

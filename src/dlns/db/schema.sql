@@ -82,7 +82,7 @@ CREATE TABLE game (
     game_key          VARCHAR PRIMARY KEY,
     event_id          VARCHAR NOT NULL REFERENCES event (event_id),
     series_id         VARCHAR REFERENCES series (series_id),
-    game_number       SMALLINT CHECK (game_number >= 1),
+    game_number       SMALLINT CHECK (game_number BETWEEN 1 AND 99),
     match_id          BIGINT UNIQUE CHECK (match_id > 0),
     amber_team_id     VARCHAR REFERENCES team (team_id),
     sapphire_team_id  VARCHAR REFERENCES team (team_id),
@@ -213,11 +213,10 @@ CREATE TABLE objective (
     CHECK (lost_by_side = CASE raw_team WHEN 0 THEN 'amber' ELSE 'sapphire' END),
     CHECK (taken_by_side <> lost_by_side),
     -- Objective lane numbering 1/3/4 maps to left/center/right (plan section 9).
+    -- IS NOT DISTINCT FROM, because a CHECK that evaluates to NULL would pass.
     CHECK (
-        (raw_objective_lane IS NULL AND lane IS NULL)
-        OR (raw_objective_lane = 1 AND lane = 'left')
-        OR (raw_objective_lane = 3 AND lane = 'center')
-        OR (raw_objective_lane = 4 AND lane = 'right')
+        lane IS NOT DISTINCT FROM
+        CASE raw_objective_lane WHEN 1 THEN 'left' WHEN 3 THEN 'center' WHEN 4 THEN 'right' END
     )
 );
 
@@ -366,29 +365,47 @@ WHERE sn.t_s = 720
 GROUP BY sn.match_id, pm.side;
 
 -- Largest soul deficit share a side faced at any snapshot (used for comeback wins).
--- Share = (opponent souls - own souls) / (combined souls); only complete snapshots count.
+-- Share = (opponent souls - own souls) / (combined souls); only complete snapshots count, and
+-- all_complete says whether every recorded snapshot was (a gap could hide a larger deficit).
 CREATE VIEW v_side_max_deficit AS
-WITH side_t AS (
-    SELECT sn.match_id, sn.t_s, pm.side, SUM(sn.net_worth) AS nw, COUNT(*) AS players
+WITH match_t AS (
+    SELECT
+        sn.match_id,
+        sn.t_s,
+        SUM(sn.net_worth) FILTER (WHERE pm.side = 'amber') AS amber_nw,
+        SUM(sn.net_worth) FILTER (WHERE pm.side = 'sapphire') AS sapphire_nw,
+        COUNT(*) FILTER (WHERE pm.side = 'amber') = 6
+            AND COUNT(*) FILTER (WHERE pm.side = 'sapphire') = 6 AS complete
     FROM snapshot AS sn
     JOIN player_match AS pm ON pm.match_id = sn.match_id AND pm.account_id = sn.account_id
-    GROUP BY sn.match_id, sn.t_s, pm.side
+    GROUP BY sn.match_id, sn.t_s
 )
 SELECT
-    a.match_id,
-    a.side,
-    MAX((b.nw - a.nw) / NULLIF(a.nw + b.nw, 0)) AS max_deficit_share
-FROM side_t AS a
-JOIN side_t AS b ON b.match_id = a.match_id AND b.t_s = a.t_s AND b.side <> a.side
-WHERE a.players = 6 AND b.players = 6
-GROUP BY a.match_id, a.side;
+    t.match_id,
+    s.side,
+    MAX(
+        CASE s.side WHEN 'amber' THEN t.sapphire_nw - t.amber_nw ELSE t.amber_nw - t.sapphire_nw END
+        / NULLIF(t.amber_nw + t.sapphire_nw, 0)
+    ) FILTER (WHERE t.complete) AS max_deficit_share,
+    BOOL_AND(t.complete) AS all_complete
+FROM match_t AS t
+CROSS JOIN (VALUES ('amber'), ('sapphire')) AS s (side)
+GROUP BY t.match_id, s.side;
 
--- First guardian per match: the destroyed guardian with the smallest destroyed_s.
+-- First guardian per match: the destroyed guardian with the smallest destroyed_s. No row when
+-- both sides took one in that same second: times are whole seconds, so nobody was first.
+-- Same rule as dlns.domain.objectives.first_guardian.
 CREATE VIEW v_first_guardian AS
-SELECT match_id, arg_min(taken_by_side, destroyed_s) AS taken_by_side, MIN(destroyed_s) AS t_s
-FROM objective
-WHERE kind = 'guardian' AND destroyed_s IS NOT NULL
-GROUP BY match_id;
+WITH earliest AS (
+    SELECT match_id, taken_by_side, destroyed_s
+    FROM objective
+    WHERE kind = 'guardian' AND destroyed_s IS NOT NULL
+    QUALIFY destroyed_s = MIN(destroyed_s) OVER (PARTITION BY match_id)
+)
+SELECT match_id, MIN(taken_by_side) AS taken_by_side, MIN(destroyed_s) AS t_s
+FROM earliest
+GROUP BY match_id
+HAVING COUNT(DISTINCT taken_by_side) = 1;
 
 -- One row per team per eligible match (eligible_no_sides games have no team identity).
 CREATE VIEW v_team_match_facts AS
@@ -473,7 +490,13 @@ SELECT
         THEN own.net_worth_720 - opp.net_worth_720 END AS soul_lead_720,
     -- Comeback: won after trailing by >= 10% of combined souls at some snapshot [A, tune].
     CAST(COALESCE(s.side = s.winning_side AND md.max_deficit_share >= 0.10, FALSE) AS INTEGER)
-        AS comeback_wins
+        AS comeback_wins,
+    -- Wins where we can tell: a comeback was seen, or no snapshot was missing or incomplete.
+    CAST(
+        COALESCE(
+            s.side = s.winning_side AND (md.max_deficit_share >= 0.10 OR md.all_complete), FALSE
+        ) AS INTEGER
+    ) AS comeback_decided_wins
 FROM sides AS s
 JOIN player_totals AS pt ON pt.match_id = s.match_id AND pt.side = s.side
 LEFT JOIN objective_totals AS ot ON ot.match_id = s.match_id AND ot.side = s.side

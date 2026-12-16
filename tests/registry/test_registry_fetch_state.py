@@ -110,3 +110,15 @@ def test_due_games_selects_pending_games_not_tried_this_week() -> None:
     tried = record_attempt(default_fetch_state("e-m2"), FetchFailed("x"), THURSDAY).state
     assert due_games(games, {"e-m2": tried}, THURSDAY) == ["e-m1"]
     assert due_games(games, {"e-m2": tried}, week(1)) == ["e-m1", "e-m2"]
+
+
+def test_a_later_retry_time_is_respected() -> None:
+    """A deferral past the next ISO week holds until that moment, then the game is due."""
+    retry = THURSDAY + timedelta(weeks=2)
+    state = default_fetch_state("e-m1").model_copy(
+        update={"last_attempt_week": "2026-W01", "next_retry_utc": retry}
+    )
+    assert not is_due(state, retry - timedelta(seconds=1))
+    assert is_due(state, retry)
+    with pytest.raises(ValueError, match="must not be retried before"):
+        record_attempt(state, FetchFailed("x"), THURSDAY)

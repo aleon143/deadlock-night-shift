@@ -7,6 +7,7 @@ from dlns.registry.enums import GameStatus
 from dlns.registry.issues import Issue, IssueCode, diagnostic
 from dlns.registry.loader import GAMES, SERIES
 from dlns.registry.models import Game
+from dlns.registry.series_result import missing_game_numbers
 from dlns.registry.validation.context import Context, duplicate_issues
 
 FILE = GAMES.filename
@@ -55,7 +56,7 @@ def series_diagnostics(ctx: Context) -> list[Issue]:
             continue
         line = lines[series_id]
         numbers = sorted({n for row in rows if (n := row.value.game_number) is not None})
-        missing = sorted(set(range(1, numbers[-1] + 1)) - set(numbers)) if numbers else []
+        missing = missing_game_numbers(row.value for row in rows)
         if missing:
             listed = ", ".join(str(n) for n in missing)
             message = f"series {series_id} has no row for game {listed} (gaps are allowed)"

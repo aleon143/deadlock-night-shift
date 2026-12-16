@@ -97,8 +97,12 @@ def test_zero_destroyed_time_means_not_destroyed() -> None:
     assert first_guardian([_objective(1, 0, 0), _objective(4, 1, 0)]) is None
 
 
-def test_first_guardian_tie_breaks_on_raw_id() -> None:
-    first = first_guardian([_objective(4, 0, 300), _objective(1, 1, 300)])
+def test_first_guardian_is_undecided_when_both_sides_take_one_in_the_same_second() -> None:
+    assert first_guardian([_objective(4, 0, 300), _objective(1, 1, 300)]) is None
+
+
+def test_two_guardians_by_one_side_in_the_same_second_still_count() -> None:
+    first = first_guardian([_objective(4, 1, 300), _objective(1, 1, 300)])
     assert first is not None
     assert (first.spec.raw_id, first.taken_by) == (1, Side.AMBER)
 

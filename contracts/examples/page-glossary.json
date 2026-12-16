@@ -208,14 +208,14 @@
       "metric_id": "comeback_rate",
       "name": "Comeback wins",
       "definition": "Wins after trailing by at least 10% of combined souls at any snapshot.",
-      "formula": "\u03a3 comeback_wins / \u03a3 wins",
+      "formula": "\u03a3 comeback_wins / \u03a3 comeback_decided_wins",
       "unit": "proportion",
       "eligibility": [
         "eligible"
       ],
       "facts_source": [
         "team_match.comeback_wins",
-        "team_match.wins"
+        "team_match.comeback_decided_wins"
       ],
       "low_sample_threshold": 10,
       "available": true,

@@ -890,7 +890,15 @@
           "$ref": "#/$defs/event_ref"
         },
         "region": {
-          "$ref": "#/$defs/region"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/region"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null when the registry does not state the region."
         },
         "stage": {
           "$ref": "#/$defs/stage"
@@ -1027,7 +1035,15 @@
       "type": "object",
       "properties": {
         "region": {
-          "$ref": "#/$defs/region"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/region"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null when the registry does not state the region."
         },
         "rows": {
           "type": "array",

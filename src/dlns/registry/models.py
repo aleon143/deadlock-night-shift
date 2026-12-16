@@ -17,6 +17,7 @@ from pydantic import (
     BaseModel,
     BeforeValidator,
     ConfigDict,
+    Field,
     NonNegativeInt,
     PositiveInt,
     StringConstraints,
@@ -66,6 +67,10 @@ def _split_list(value: object) -> object:
     return () if value is None else value
 
 
+#: Highest game number accepted; far above any series, low enough to catch a pasted match id.
+MAX_GAME_NUMBER = 99
+
+GameNumber = Annotated[int, Field(ge=1, le=MAX_GAME_NUMBER)]
 MatchId = Annotated[int, AfterValidator(_positive_match_id)]
 UtcDatetime = Annotated[AwareDatetime, AfterValidator(_require_utc)]
 RegionList = Annotated[tuple[Region, ...], BeforeValidator(_split_list)]
@@ -146,7 +151,7 @@ class Game(CsvModel):
     game_key: GameKey
     event_id: Slug
     series_id: Slug | None = None
-    game_number: PositiveInt | None = None
+    game_number: GameNumber | None = None
     match_id: MatchId | None = None
     amber_team: Text | None = None
     sapphire_team: Text | None = None

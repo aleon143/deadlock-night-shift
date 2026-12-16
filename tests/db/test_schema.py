@@ -72,6 +72,13 @@ BAD_ROWS = {
     "objective lane mismatch": (
         f"UPDATE objective SET lane = 'right' WHERE match_id = {M1} AND raw_objective_id = 1"
     ),
+    "objective lane missing for a known raw lane": (
+        f"UPDATE objective SET lane = NULL WHERE match_id = {M1} AND raw_objective_id = 1"
+    ),
+    "objective lane without a raw lane": (
+        f"UPDATE objective SET raw_objective_lane = NULL WHERE match_id = {M1}"
+        " AND raw_objective_id = 1"
+    ),
     "taken by the side that lost it": (
         f"UPDATE objective SET taken_by_side = lost_by_side WHERE match_id = {M1}"
     ),

@@ -72,7 +72,9 @@ def next_week_start(moment: datetime) -> datetime:
 
 
 def is_due(state: FetchState, now: datetime) -> bool:
-    """True if the game has not been attempted in ``now``'s ISO week."""
+    """True if the game was not attempted in ``now``'s ISO week and no later retry is set."""
+    if state.next_retry_utc is not None and _as_utc(now) < state.next_retry_utc:
+        return False
     return state.last_attempt_week != iso_week(now)
 
 
@@ -87,9 +89,11 @@ def due_games(games: Iterable[Game], states: Mapping[str, FetchState], now: date
 
 
 def record_attempt(state: FetchState, outcome: Outcome, now: datetime) -> AttemptResult:
-    """Apply one attempt's outcome. Raises ``ValueError`` if already attempted this week."""
+    """Apply one attempt's outcome. Raises ``ValueError`` if the game is not due."""
     if not is_due(state, now):
-        raise ValueError(f"{state.game_key} was already attempted in {iso_week(now)}")
+        if state.last_attempt_week == iso_week(now):
+            raise ValueError(f"{state.game_key} was already attempted in {iso_week(now)}")
+        raise ValueError(f"{state.game_key} must not be retried before {state.next_retry_utc}")
     attempted: dict[str, object] = {
         "attempts": state.attempts + 1,
         "last_attempt_week": iso_week(now),

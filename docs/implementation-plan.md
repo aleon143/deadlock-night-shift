@@ -359,9 +359,9 @@ Additive facts come from `src/dlns/stats/*.sql`; every final formula below lives
 | Damage, healing | Last stats snapshot `player_damage`, `player_healing`; [A] confirm against dlns-stats on 3 matches |
 | Objective damage | **Team level only**: Σ `objectives[].player_damage` of objectives the team attacked. No per-player objective damage until `boss_damage` semantics are validated (§4) |
 | Soul lead at 12:00 | Team Σ`net_worth` difference at the 720 s snapshot (no 600 s snapshot exists [V]) |
-| First guardian | `taken_by_side` of the destroyed objective of kind `guardian` with the smallest non-null `destroyed_s` (raw `destroyed_time_s = 0` means not destroyed and is excluded). Regression fixture: match 152324662, Team0 took the first guardian at 442 s [V] |
+| First guardian | `taken_by_side` of the destroyed objective of kind `guardian` with the smallest non-null `destroyed_s` (raw `destroyed_time_s = 0` means not destroyed and is excluded); undecided if both sides took one in that same second. Regression fixture: match 152324662, Team0 took the first guardian at 442 s [V] |
 | Mid boss control | Share of mid boss claims by a team, over matches where any mid boss was claimed |
-| Comeback win | Win by a team behind by ≥ X souls at any snapshot; X = 10% of combined team souls at that snapshot [A, tune] |
+| Comeback win | Win by a team behind by ≥ X souls at any snapshot; X = 10% of combined team souls at that snapshot [A, tune]. Rate = comeback wins ÷ wins where the snapshots can tell |
 | Side win rate | Amber (Team0) vs Sapphire (Team1) wins, with interval |
 | Pick rate (hero) | No side filter: eligible matches with the hero on either side ÷ eligible matches in scope. Side filter (amber or sapphire): eligible matches with the hero **on that side** ÷ eligible matches in scope; `eligible_no_sides` games are excluded from both numerator and denominator when a side filter is set. Both cases are in the differential tests (fixture: match 152324662, hero 25 is amber-only and hero 67 is sapphire-only) |
 | Hero win rate | Wins ÷ picks, with interval; heroes under 10 picks marked "low sample" |
@@ -432,7 +432,7 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 | `--surface-2` | `#18232e` | Raised: table header, hovered row | — |
 | `--surface-3` | `#203040` | Popover, tooltip, menus | — |
 | `--border` | `#2a3b48` | Hairline ribs (decorative) | — |
-| `--border-strong` | `#58758a` | Input and control outlines | 3.6:1 on surface-1 (UI ≥ 3:1) |
+| `--border-strong` | `#628097` | Input and control outlines | ≥ 3.2:1 on every surface (UI ≥ 3:1) |
 | `--text` | `#e6eef2` | Ice-white text | ≥ 11.5:1 |
 | `--text-muted` | `#93a7b4` | Labels, secondary | ≥ 5.4:1 |
 | `--accent` | `#6ee7e0` | Spectral teal: links, focus, selection, active tab | ≥ 9.1:1 |

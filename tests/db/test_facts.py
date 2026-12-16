@@ -96,6 +96,7 @@ def test_team_facts_for_real_match(toy_db: duckdb.DuckDBPyConnection) -> None:
         "match_mid_boss_claims": 4,
         "soul_lead_720": 1750,
         "comeback_wins": 0,
+        "comeback_decided_wins": 0,
     }
     sapphire = _one(toy_db, sql, M1, "team-focus")
     assert (sapphire["wins"], sapphire["first_guardian"], sapphire["soul_lead_720"]) == (
@@ -105,7 +106,7 @@ def test_team_facts_for_real_match(toy_db: duckdb.DuckDBPyConnection) -> None:
     )
     assert (sapphire["objective_damage"], sapphire["objectives_taken"]) == (21520, 4)
     # Sapphire trailed by at most 4.7% of combined souls: not a comeback.
-    assert sapphire["comeback_wins"] == 0
+    assert (sapphire["comeback_wins"], sapphire["comeback_decided_wins"]) == (0, 1)
 
 
 def test_team_facts_comeback_and_incomplete_damage(toy_db: duckdb.DuckDBPyConnection) -> None:
@@ -175,3 +176,47 @@ def test_hero_pick_rate_inputs_follow_side_rule(
 def test_first_guardian_regression_fixture(toy_db: duckdb.DuckDBPyConnection) -> None:
     row = _one(toy_db, "SELECT * FROM v_first_guardian WHERE match_id = ?", M1)
     assert row == {"match_id": M1, "taken_by_side": "amber", "t_s": 442}
+
+
+def _comeback(con: duckdb.DuckDBPyConnection, match_id: int) -> tuple[int, int]:
+    row = _one(
+        con,
+        "SELECT * FROM v_team_match_facts WHERE match_id = ? AND team_id = ?",
+        match_id,
+        "team-focus",
+    )
+    return row["comeback_wins"], row["comeback_decided_wins"]
+
+
+def test_comeback_is_undecided_without_complete_snapshots(
+    toy_db: duckdb.DuckDBPyConnection,
+) -> None:
+    """Team Focus won both games: M1 without a comeback, M2 with one."""
+    one_player = "(SELECT MIN(account_id) FROM player_match WHERE match_id = ?)"
+    toy_db.execute(
+        f"DELETE FROM snapshot WHERE match_id = ? AND t_s = 1800 AND account_id = {one_player}",
+        [M1, M1],
+    )
+    assert _comeback(toy_db, M1) == (0, 0)
+    toy_db.execute("DELETE FROM snapshot WHERE match_id = ?", [M1])
+    assert _comeback(toy_db, M1) == (0, 0)
+    assert _comeback(toy_db, M2) == (1, 1)
+
+
+def test_first_guardian_is_undecided_when_both_sides_take_one_in_the_same_second(
+    toy_db: duckdb.DuckDBPyConnection,
+) -> None:
+    toy_db.execute(
+        "UPDATE objective SET destroyed_s = 400 WHERE match_id = ? AND kind = 'guardian'", [M1]
+    )
+    sides = toy_db.execute(
+        "SELECT COUNT(DISTINCT taken_by_side) FROM objective WHERE match_id = ?"
+        " AND kind = 'guardian' AND destroyed_s = 400",
+        [M1],
+    ).fetchone()
+    assert sides == (2,)
+    assert toy_db.execute(
+        "SELECT SUM(first_guardian), SUM(first_guardian_decided) FROM v_team_match_facts"
+        " WHERE match_id = ?",
+        [M1],
+    ).fetchone() == (0, 0)

@@ -53,7 +53,8 @@
       "mid_boss_claims": 2,
       "match_mid_boss_claims": 4,
       "soul_lead_720": 1750,
-      "comeback_wins": 0
+      "comeback_wins": 0,
+      "comeback_decided_wins": 0
     },
     {
       "match_id": 152324662,
@@ -84,7 +85,8 @@
       "mid_boss_claims": 2,
       "match_mid_boss_claims": 4,
       "soul_lead_720": -1750,
-      "comeback_wins": 0
+      "comeback_wins": 0,
+      "comeback_decided_wins": 1
     }
   ]
 }

@@ -114,9 +114,11 @@ def taken_objectives(objectives: Iterable[Objective]) -> list[ObjectiveTaken]:
 
 
 def first_guardian(objectives: Iterable[Objective]) -> ObjectiveTaken | None:
-    """The first destroyed objective of kind ``guardian`` (plan §11), or ``None`` if none fell.
+    """The first destroyed objective of kind ``guardian`` (plan §11), or ``None`` if undecided.
 
-    Ties on time resolve to the lower raw id, so the result is deterministic.
+    Undecided means that no guardian fell, or that both sides took one in the same second (times
+    are whole seconds, so nobody was first). The SQL view ``v_first_guardian`` uses the same rule.
     """
     guardians = [t for t in taken_objectives(objectives) if t.spec.kind is ObjectiveKind.GUARDIAN]
-    return guardians[0] if guardians else None
+    earliest = [t for t in guardians if t.destroyed_s == guardians[0].destroyed_s]
+    return earliest[0] if len({t.taken_by for t in earliest}) == 1 else None

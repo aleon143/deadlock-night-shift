@@ -1,12 +1,13 @@
 """Series result rule (plan §11).
 
 ``awarded_winner`` if set; otherwise a winner is inferred only when the series is
-``completed`` and exactly one team reached the format's win condition from eligible
-games; otherwise the series is unresolved and left out of records and standings.
+``completed``, its game numbering has no gaps, and exactly one team reached the format's win
+condition from eligible games; otherwise the series is unresolved and left out of records and
+standings.
 """
 
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -32,12 +33,28 @@ class SeriesResult:
     reason: str
 
 
-def series_result(series: Series, game_winners: Iterable[str]) -> SeriesResult:
-    """Decide ``series``. ``game_winners`` holds the winning team id of each eligible game."""
+def missing_game_numbers(games: Iterable[Game]) -> list[int]:
+    """Numbers skipped by one series' games, e.g. ``[2]`` when only games 1 and 3 are known."""
+    numbers = {game.game_number for game in games if game.game_number is not None}
+    return sorted(set(range(1, max(numbers, default=0) + 1)) - numbers)
+
+
+def series_result(
+    series: Series, game_winners: Iterable[str], missing_games: Collection[int]
+) -> SeriesResult:
+    """Decide ``series``.
+
+    ``game_winners`` holds the winning team id of each eligible game
+    (:func:`eligible_game_winners`); ``missing_games`` the gaps in the numbering
+    (:func:`missing_game_numbers`).
+    """
     if series.awarded_winner is not None:
         return SeriesResult(series.awarded_winner, ResultBasis.AWARDED, "official result")
     if series.status is not SeriesStatus.COMPLETED:
         return _unresolved(f"series is {series.status}, not completed")
+    if missing_games:
+        listed = ", ".join(str(n) for n in sorted(missing_games))
+        return _unresolved(f"no row for game {listed}")
     needed = series.format.wins_needed
     if needed is None:
         return _unresolved("format is unknown")
