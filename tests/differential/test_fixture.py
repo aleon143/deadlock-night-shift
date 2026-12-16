@@ -10,8 +10,9 @@ from typing import Any
 
 import duckdb
 import pytest
-from contracts.conftest import Contracts
 from db.conftest import M1, M2, M3
+
+from dlns.contracts import Contracts
 
 from .reference import FIXTURE_PATH, SCOPES, build_fixture, render_fixture
 from .scenario import M5, M6, M7, build_database

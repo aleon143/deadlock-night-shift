@@ -543,10 +543,7 @@ export type PageMatch = PayloadBase & {
       kills: number;
       deaths: number;
       assists: number;
-      /** (kills + assists) / max(1, deaths). */
-      kda: number;
       net_worth: number;
-      souls_per_min: MaybeNumber;
       damage: MaybeInteger;
       healing: MaybeInteger;
       last_hits: number;

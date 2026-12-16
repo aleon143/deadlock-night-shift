@@ -18,6 +18,8 @@ downloads/
 eggs/
 .eggs/
 lib/
+# The Python template's lib/ rule must not hide the site's TypeScript library.
+!site/src/lib/
 lib64/
 parts/
 sdist/
