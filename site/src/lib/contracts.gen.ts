@@ -615,6 +615,11 @@ export type PageMatches = PayloadBase & {
     series: {
       series_id: SeriesId;
       game_number: number | null;
+      /** The registry's team A; not necessarily amber. */
+      team_a: TeamRef;
+      /** The registry's team B; not necessarily sapphire. */
+      team_b: TeamRef;
+      /** Eligible game wins of the whole series, by team_a and team_b (not by side). */
       score: {
         team_a: number;
         team_b: number;
