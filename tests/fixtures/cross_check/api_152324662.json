@@ -1,0 +1,509 @@
+{
+ "game_stats": [
+  {
+   "total_matches": 1,
+   "total_players": 12,
+   "avg_duration_s": 2591.0,
+   "avg_player_healing": 8252.75,
+   "avg_ending_level": 34.916666666666664,
+   "team0_wins": 0,
+   "team1_wins": 1
+  }
+ ],
+ "hero_stats": [
+  {
+   "hero_id": 10,
+   "wins": 0,
+   "losses": 1,
+   "matches": 1,
+   "total_kills": 0,
+   "total_deaths": 9,
+   "total_assists": 12,
+   "total_net_worth": 39200,
+   "total_last_hits": 187,
+   "total_denies": 4,
+   "total_player_damage": 29165
+  },
+  {
+   "hero_id": 14,
+   "wins": 1,
+   "losses": 0,
+   "matches": 1,
+   "total_kills": 3,
+   "total_deaths": 6,
+   "total_assists": 21,
+   "total_net_worth": 44041,
+   "total_last_hits": 123,
+   "total_denies": 1,
+   "total_player_damage": 27145
+  },
+  {
+   "hero_id": 16,
+   "wins": 0,
+   "losses": 1,
+   "matches": 1,
+   "total_kills": 5,
+   "total_deaths": 6,
+   "total_assists": 13,
+   "total_net_worth": 41775,
+   "total_last_hits": 98,
+   "total_denies": 1,
+   "total_player_damage": 31697
+  },
+  {
+   "hero_id": 19,
+   "wins": 0,
+   "losses": 1,
+   "matches": 1,
+   "total_kills": 11,
+   "total_deaths": 4,
+   "total_assists": 8,
+   "total_net_worth": 54646,
+   "total_last_hits": 261,
+   "total_denies": 2,
+   "total_player_damage": 42863
+  },
+  {
+   "hero_id": 25,
+   "wins": 0,
+   "losses": 1,
+   "matches": 1,
+   "total_kills": 3,
+   "total_deaths": 5,
+   "total_assists": 10,
+   "total_net_worth": 46770,
+   "total_last_hits": 315,
+   "total_denies": 2,
+   "total_player_damage": 26100
+  },
+  {
+   "hero_id": 31,
+   "wins": 1,
+   "losses": 0,
+   "matches": 1,
+   "total_kills": 3,
+   "total_deaths": 6,
+   "total_assists": 19,
+   "total_net_worth": 45940,
+   "total_last_hits": 115,
+   "total_denies": 5,
+   "total_player_damage": 38634
+  },
+  {
+   "hero_id": 50,
+   "wins": 1,
+   "losses": 0,
+   "matches": 1,
+   "total_kills": 10,
+   "total_deaths": 1,
+   "total_assists": 13,
+   "total_net_worth": 64405,
+   "total_last_hits": 304,
+   "total_denies": 0,
+   "total_player_damage": 91775
+  },
+  {
+   "hero_id": 52,
+   "wins": 1,
+   "losses": 0,
+   "matches": 1,
+   "total_kills": 8,
+   "total_deaths": 4,
+   "total_assists": 10,
+   "total_net_worth": 54711,
+   "total_last_hits": 216,
+   "total_denies": 5,
+   "total_player_damage": 32291
+  },
+  {
+   "hero_id": 65,
+   "wins": 1,
+   "losses": 0,
+   "matches": 1,
+   "total_kills": 6,
+   "total_deaths": 6,
+   "total_assists": 15,
+   "total_net_worth": 50603,
+   "total_last_hits": 194,
+   "total_denies": 6,
+   "total_player_damage": 34073
+  },
+  {
+   "hero_id": 67,
+   "wins": 1,
+   "losses": 0,
+   "matches": 1,
+   "total_kills": 0,
+   "total_deaths": 4,
+   "total_assists": 22,
+   "total_net_worth": 45809,
+   "total_last_hits": 230,
+   "total_denies": 7,
+   "total_player_damage": 24877
+  },
+  {
+   "hero_id": 72,
+   "wins": 0,
+   "losses": 1,
+   "matches": 1,
+   "total_kills": 4,
+   "total_deaths": 5,
+   "total_assists": 15,
+   "total_net_worth": 45925,
+   "total_last_hits": 151,
+   "total_denies": 2,
+   "total_player_damage": 27547
+  },
+  {
+   "hero_id": 85,
+   "wins": 0,
+   "losses": 1,
+   "matches": 1,
+   "total_kills": 4,
+   "total_deaths": 1,
+   "total_assists": 13,
+   "total_net_worth": 46066,
+   "total_last_hits": 210,
+   "total_denies": 7,
+   "total_player_damage": 50707
+  }
+ ],
+ "per_account": {
+  "147680253": [
+   [
+    {
+     "hero_id": 16,
+     "wins": 0,
+     "losses": 1,
+     "matches": 1,
+     "total_kills": 5,
+     "total_deaths": 6,
+     "total_assists": 13,
+     "total_net_worth": 41775,
+     "total_last_hits": 98,
+     "total_denies": 1,
+     "total_player_damage": 31697
+    }
+   ],
+   [
+    {
+     "total_matches": 1,
+     "total_players": 1,
+     "avg_duration_s": 2591.0,
+     "avg_player_healing": 8657.0,
+     "avg_ending_level": 33.0,
+     "team0_wins": 0,
+     "team1_wins": 1
+    }
+   ]
+  ],
+  "164010109": [
+   [
+    {
+     "hero_id": 10,
+     "wins": 0,
+     "losses": 1,
+     "matches": 1,
+     "total_kills": 0,
+     "total_deaths": 9,
+     "total_assists": 12,
+     "total_net_worth": 39200,
+     "total_last_hits": 187,
+     "total_denies": 4,
+     "total_player_damage": 29165
+    }
+   ],
+   [
+    {
+     "total_matches": 1,
+     "total_players": 1,
+     "avg_duration_s": 2591.0,
+     "avg_player_healing": 1765.0,
+     "avg_ending_level": 33.0,
+     "team0_wins": 0,
+     "team1_wins": 1
+    }
+   ]
+  ],
+  "1810436837": [
+   [
+    {
+     "hero_id": 50,
+     "wins": 1,
+     "losses": 0,
+     "matches": 1,
+     "total_kills": 10,
+     "total_deaths": 1,
+     "total_assists": 13,
+     "total_net_worth": 64405,
+     "total_last_hits": 304,
+     "total_denies": 0,
+     "total_player_damage": 91775
+    }
+   ],
+   [
+    {
+     "total_matches": 1,
+     "total_players": 1,
+     "avg_duration_s": 2591.0,
+     "avg_player_healing": 1882.0,
+     "avg_ending_level": 36.0,
+     "team0_wins": 0,
+     "team1_wins": 1
+    }
+   ]
+  ],
+  "1834819806": [
+   [
+    {
+     "hero_id": 25,
+     "wins": 0,
+     "losses": 1,
+     "matches": 1,
+     "total_kills": 3,
+     "total_deaths": 5,
+     "total_assists": 10,
+     "total_net_worth": 46770,
+     "total_last_hits": 315,
+     "total_denies": 2,
+     "total_player_damage": 26100
+    }
+   ],
+   [
+    {
+     "total_matches": 1,
+     "total_players": 1,
+     "avg_duration_s": 2591.0,
+     "avg_player_healing": 15713.0,
+     "avg_ending_level": 35.0,
+     "team0_wins": 0,
+     "team1_wins": 1
+    }
+   ]
+  ],
+  "1920728237": [
+   [
+    {
+     "hero_id": 65,
+     "wins": 1,
+     "losses": 0,
+     "matches": 1,
+     "total_kills": 6,
+     "total_deaths": 6,
+     "total_assists": 15,
+     "total_net_worth": 50603,
+     "total_last_hits": 194,
+     "total_denies": 6,
+     "total_player_damage": 34073
+    }
+   ],
+   [
+    {
+     "total_matches": 1,
+     "total_players": 1,
+     "avg_duration_s": 2591.0,
+     "avg_player_healing": 3559.0,
+     "avg_ending_level": 36.0,
+     "team0_wins": 0,
+     "team1_wins": 1
+    }
+   ]
+  ],
+  "24362522": [
+   [
+    {
+     "hero_id": 72,
+     "wins": 0,
+     "losses": 1,
+     "matches": 1,
+     "total_kills": 4,
+     "total_deaths": 5,
+     "total_assists": 15,
+     "total_net_worth": 45925,
+     "total_last_hits": 151,
+     "total_denies": 2,
+     "total_player_damage": 27547
+    }
+   ],
+   [
+    {
+     "total_matches": 1,
+     "total_players": 1,
+     "avg_duration_s": 2591.0,
+     "avg_player_healing": 14069.0,
+     "avg_ending_level": 35.0,
+     "team0_wins": 0,
+     "team1_wins": 1
+    }
+   ]
+  ],
+  "257532919": [
+   [
+    {
+     "hero_id": 14,
+     "wins": 1,
+     "losses": 0,
+     "matches": 1,
+     "total_kills": 3,
+     "total_deaths": 6,
+     "total_assists": 21,
+     "total_net_worth": 44041,
+     "total_last_hits": 123,
+     "total_denies": 1,
+     "total_player_damage": 27145
+    }
+   ],
+   [
+    {
+     "total_matches": 1,
+     "total_players": 1,
+     "avg_duration_s": 2591.0,
+     "avg_player_healing": 5506.0,
+     "avg_ending_level": 34.0,
+     "team0_wins": 0,
+     "team1_wins": 1
+    }
+   ]
+  ],
+  "348149028": [
+   [
+    {
+     "hero_id": 67,
+     "wins": 1,
+     "losses": 0,
+     "matches": 1,
+     "total_kills": 0,
+     "total_deaths": 4,
+     "total_assists": 22,
+     "total_net_worth": 45809,
+     "total_last_hits": 230,
+     "total_denies": 7,
+     "total_player_damage": 24877
+    }
+   ],
+   [
+    {
+     "total_matches": 1,
+     "total_players": 1,
+     "avg_duration_s": 2591.0,
+     "avg_player_healing": 6509.0,
+     "avg_ending_level": 35.0,
+     "team0_wins": 0,
+     "team1_wins": 1
+    }
+   ]
+  ],
+  "446919781": [
+   [
+    {
+     "hero_id": 85,
+     "wins": 0,
+     "losses": 1,
+     "matches": 1,
+     "total_kills": 4,
+     "total_deaths": 1,
+     "total_assists": 13,
+     "total_net_worth": 46066,
+     "total_last_hits": 210,
+     "total_denies": 7,
+     "total_player_damage": 50707
+    }
+   ],
+   [
+    {
+     "total_matches": 1,
+     "total_players": 1,
+     "avg_duration_s": 2591.0,
+     "avg_player_healing": 203.0,
+     "avg_ending_level": 35.0,
+     "team0_wins": 0,
+     "team1_wins": 1
+    }
+   ]
+  ],
+  "685742997": [
+   [
+    {
+     "hero_id": 31,
+     "wins": 1,
+     "losses": 0,
+     "matches": 1,
+     "total_kills": 3,
+     "total_deaths": 6,
+     "total_assists": 19,
+     "total_net_worth": 45940,
+     "total_last_hits": 115,
+     "total_denies": 5,
+     "total_player_damage": 38634
+    }
+   ],
+   [
+    {
+     "total_matches": 1,
+     "total_players": 1,
+     "avg_duration_s": 2591.0,
+     "avg_player_healing": 14776.0,
+     "avg_ending_level": 35.0,
+     "team0_wins": 0,
+     "team1_wins": 1
+    }
+   ]
+  ],
+  "896290672": [
+   [
+    {
+     "hero_id": 52,
+     "wins": 1,
+     "losses": 0,
+     "matches": 1,
+     "total_kills": 8,
+     "total_deaths": 4,
+     "total_assists": 10,
+     "total_net_worth": 54711,
+     "total_last_hits": 216,
+     "total_denies": 5,
+     "total_player_damage": 32291
+    }
+   ],
+   [
+    {
+     "total_matches": 1,
+     "total_players": 1,
+     "avg_duration_s": 2591.0,
+     "avg_player_healing": 10668.0,
+     "avg_ending_level": 36.0,
+     "team0_wins": 0,
+     "team1_wins": 1
+    }
+   ]
+  ],
+  "907919993": [
+   [
+    {
+     "hero_id": 19,
+     "wins": 0,
+     "losses": 1,
+     "matches": 1,
+     "total_kills": 11,
+     "total_deaths": 4,
+     "total_assists": 8,
+     "total_net_worth": 54646,
+     "total_last_hits": 261,
+     "total_denies": 2,
+     "total_player_damage": 42863
+    }
+   ],
+   [
+    {
+     "total_matches": 1,
+     "total_players": 1,
+     "avg_duration_s": 2591.0,
+     "avg_player_healing": 15726.0,
+     "avg_ending_level": 36.0,
+     "team0_wins": 0,
+     "team1_wins": 1
+    }
+   ]
+  ]
+ }
+}
