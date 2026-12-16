@@ -44,9 +44,7 @@ from pathlib import Path
 TEAMS = ("amber", "sapphire")
 API_TEAM = {"amber": "Team0", "sapphire": "Team1"}
 TEAM_ALIASES = {
-    **dict.fromkeys(
-        ["amber", "team0", "left", "orange", "gold", "yellow", "hidden_king"], "amber"
-    ),
+    **dict.fromkeys(["amber", "team0", "left", "orange", "gold", "yellow", "hidden_king"], "amber"),
     **dict.fromkeys(["sapphire", "team1", "right", "blue", "archmother"], "sapphire"),
 }
 
@@ -119,9 +117,7 @@ class MapInfo:
     vod_start: float | None = None
     vod_end: float | None = None
     layout: str = ""
-    minimap_bottom: str = (
-        "amber"  # whose base is at the bottom of the broadcast minimap
-    )
+    minimap_bottom: str = "amber"  # whose base is at the bottom of the broadcast minimap
 
     def team_name(self, team: str) -> str:
         return {"amber": self.amber_name, "sapphire": self.sapphire_name}.get(team, "")
@@ -233,17 +229,14 @@ def _parse_event(row: dict[str, str]) -> Event:
     event_type = slugify(row["event_type"]) if row["event_type"] else ""
     if event_type not in EVENT_TYPES:
         raise ValueError(
-            f"unknown event_type {row['event_type']!r}; "
-            f"use one of {sorted(EVENT_TYPES)}"
+            f"unknown event_type {row['event_type']!r}; use one of {sorted(EVENT_TYPES)}"
         )
     team = normalize_team(row["team"])
     lane = row.get("lane", "").lower()
     if event_type in LANE_EVENTS and lane not in LANES:
         raise ValueError(f"{event_type} needs lane left/center/right, got {lane!r}")
     if event_type not in LANE_EVENTS and lane:
-        raise ValueError(
-            f"lane is only used for {sorted(LANE_EVENTS)}, not {event_type}"
-        )
+        raise ValueError(f"lane is only used for {sorted(LANE_EVENTS)}, not {event_type}")
     return Event(
         event_id="",  # assigned after sorting
         map=map_no,
@@ -271,9 +264,7 @@ def read_events(csv_path: Path) -> list[Event]:
     events = []
     for ev in parsed:
         counters[ev.map] = counters.get(ev.map, 0) + 1
-        events.append(
-            Event(**{**ev.__dict__, "event_id": f"m{ev.map}_e{counters[ev.map]:03d}"})
-        )
+        events.append(Event(**{**ev.__dict__, "event_id": f"m{ev.map}_e{counters[ev.map]:03d}"}))
     return events
 
 
@@ -505,9 +496,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("video", type=Path)
     ap.add_argument("events", type=Path, help="events CSV (see docs/labeling.md)")
-    ap.add_argument(
-        "--maps", type=Path, help="optional maps CSV with match ids and team names"
-    )
+    ap.add_argument("--maps", type=Path, help="optional maps CSV with match ids and team names")
     ap.add_argument("--out", type=Path, default=Path("screenshots"))
     ap.add_argument(
         "--window",
@@ -541,25 +530,19 @@ def main(argv: list[str] | None = None) -> int:
         default=15.0,
         help="background frames stay this many seconds from any event",
     )
-    ap.add_argument(
-        "--seed", type=int, default=0, help="random seed for background frames"
-    )
+    ap.add_argument("--seed", type=int, default=0, help="random seed for background frames")
     ap.add_argument(
         "--dry-run",
         action="store_true",
         help="validate labels and write the manifest without extracting frames",
     )
-    ap.add_argument(
-        "--overwrite", action="store_true", help="re-extract frames that already exist"
-    )
+    ap.add_argument("--overwrite", action="store_true", help="re-extract frames that already exist")
     args = ap.parse_args(argv)
 
     try:
         events = read_events(args.events)
         maps = read_maps(args.maps) if args.maps else {}
-        offsets = args.offsets or window_offsets(
-            args.window[0], args.window[1], fps=args.fps
-        )
+        offsets = args.offsets or window_offsets(args.window[0], args.window[1], fps=args.fps)
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

@@ -190,9 +190,7 @@ def test_window_offsets_rejects_bad_args() -> None:
         ee.window_offsets(-1, 1, fps=0)
 
 
-@pytest.mark.parametrize(
-    ("offset", "phase"), [(-0.5, "before"), (0.0, "at"), (2.0, "after")]
-)
+@pytest.mark.parametrize(("offset", "phase"), [(-0.5, "before"), (0.0, "at"), (2.0, "after")])
 def test_phase(offset: float, phase: str) -> None:
     assert ee.phase_of(offset) == phase
 
@@ -345,16 +343,12 @@ def test_plan_background_requires_some_range(tmp_path: Path) -> None:
         ("", "amber", "amber", ""),
     ],
 )
-def test_lane_from_owner_view(
-    lane: str, owner: str, bottom: str, expected: str
-) -> None:
+def test_lane_from_owner_view(lane: str, owner: str, bottom: str, expected: str) -> None:
     assert ee.lane_from_owner_view(lane, owner=owner, minimap_bottom=bottom) == expected
 
 
 def test_read_maps_minimap_bottom_defaults_to_amber(tmp_path: Path) -> None:
-    path = write_csv(
-        tmp_path / "maps.csv", ["map", "minimap_bottom"], [["1", ""], ["2", "blue"]]
-    )
+    path = write_csv(tmp_path / "maps.csv", ["map", "minimap_bottom"], [["1", ""], ["2", "blue"]])
     maps = ee.read_maps(path)
     assert maps[1].minimap_bottom == "amber"
     assert maps[2].minimap_bottom == "sapphire"

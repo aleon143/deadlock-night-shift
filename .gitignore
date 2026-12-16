@@ -228,3 +228,13 @@ __marimo__/
 screenshots/
 data/raw/
 data/vods/
+
+# Project: build outputs and local databases
+site/dist/
+site/.astro/
+node_modules/
+*.duckdb
+*.duckdb.wal
+data/archive/
+playwright-report/
+test-results/
