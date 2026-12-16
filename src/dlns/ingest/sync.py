@@ -27,15 +27,8 @@ from typing import Any, Protocol
 
 from pydantic import ValidationError
 
-from dlns.api import (
-    FetchResult,
-    MatchInfo,
-    NotFound,
-    PermanentError,
-    Served,
-    TransientFailure,
-    parse_match,
-)
+from dlns.api import MatchInfo, parse_match
+from dlns.api.client import FetchResult, NotFound, PermanentError, Served, TransientFailure
 from dlns.ingest.archive import Archive
 from dlns.ingest.enrich import (
     Lineup,

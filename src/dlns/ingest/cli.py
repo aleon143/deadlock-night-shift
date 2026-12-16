@@ -16,7 +16,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from dlns.api import MatchClient
+from dlns.api.client import MatchClient
 from dlns.ingest.archive import DEFAULT_ARCHIVE_ROOT, Archive
 from dlns.ingest.sync import (
     InvalidRegistryError,

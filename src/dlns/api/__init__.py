@@ -1,14 +1,9 @@
-"""deadlock-api access: typed models of the match metadata response and the HTTP client."""
+"""deadlock-api access: typed models of the match metadata response.
 
-from dlns.api.client import (
-    FetchResult,
-    MatchClient,
-    NotFound,
-    PermanentError,
-    RetryPolicy,
-    Served,
-    TransientFailure,
-)
+The HTTP client lives in :mod:`dlns.api.client` and is not re-exported here, so that the offline
+build can import the models without loading an HTTP library.
+"""
+
 from dlns.api.match import MatchInfo, MatchMetadata, MatchPause, MidBossKill, Objective
 from dlns.api.parse import load_match, parse_match
 from dlns.api.paths import MatchPaths, PlayerPath
@@ -16,23 +11,16 @@ from dlns.api.player import DeathDetail, Player, Position, StatsSnapshot
 
 __all__ = [
     "DeathDetail",
-    "FetchResult",
-    "MatchClient",
     "MatchInfo",
     "MatchMetadata",
     "MatchPaths",
     "MatchPause",
     "MidBossKill",
-    "NotFound",
     "Objective",
-    "PermanentError",
     "Player",
     "PlayerPath",
     "Position",
-    "RetryPolicy",
-    "Served",
     "StatsSnapshot",
-    "TransientFailure",
     "load_match",
     "parse_match",
 ]
