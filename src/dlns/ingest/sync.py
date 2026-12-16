@@ -12,7 +12,9 @@ crash between archiving and writing the registry costs no API call on the next r
 
 Retry rules come from :mod:`dlns.registry.fetch_state`: a game is attempted at most once per
 ISO week, so a second run in the same week makes no API calls. Every outcome is recorded per
-game, so one bad game never blocks the others.
+game, so one bad game never blocks the others. The one exception is a server cooldown the run
+cannot wait out: the client then stops, and the games it did not fetch are *deferred*, with no
+attempt recorded, so they stay due for the next run.
 """
 
 from __future__ import annotations
@@ -28,7 +30,14 @@ from typing import Any, Protocol
 from pydantic import ValidationError
 
 from dlns.api import MatchInfo, parse_match
-from dlns.api.client import FetchResult, NotFound, PermanentError, Served, TransientFailure
+from dlns.api.client import (
+    Deferred,
+    FetchResult,
+    NotFound,
+    PermanentError,
+    Served,
+    TransientFailure,
+)
 from dlns.ingest.archive import Archive
 from dlns.ingest.enrich import (
     Lineup,
@@ -106,14 +115,27 @@ class GameReport:
 
 
 @dataclass(frozen=True, slots=True)
+class DeferredGame:
+    """A due game left untouched because the API asked the run to wait longer than it may."""
+
+    game_key: str
+    match_id: int
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
 class SyncReport:
-    """Everything a run did, for the logs and the GitHub Actions job summary."""
+    """Everything a run did, for the logs and the GitHub Actions job summary.
+
+    ``games`` are the attempted games; ``deferred`` ones were due but not attempted.
+    """
 
     mode: Mode
     iso_week: str
     api_fetches: int
     games: tuple[GameReport, ...]
     side_flags: tuple[SideFlag, ...] = field(default=())
+    deferred: tuple[DeferredGame, ...] = field(default=())
 
     def of(self, result: Result) -> list[GameReport]:
         """The games that ended with ``result``."""
@@ -141,6 +163,10 @@ class SyncReport:
             "accepted": [entry(g, "detail") for g in self.of(Result.ACCEPTED)],
             "rejected": [entry(g, "reason") for g in self.of(Result.REJECTED)],
             "failed": [entry(g, "error") for g in self.of(Result.FAILED)],
+            "deferred": [
+                {"game_key": d.game_key, "match_id": d.match_id, "reason": d.reason}
+                for d in self.deferred
+            ],
             "side_flags": [
                 {"game_key": f.game_key, "match_id": f.match_id, "message": f.message}
                 for f in self.side_flags
@@ -153,14 +179,18 @@ class SyncReport:
         lines = [
             f"## Ingest `{self.mode.value}` ({self.iso_week})",
             "",
-            "| Attempted | API fetches | Accepted | Rejected | Failed | Side flags |",
-            "|---:|---:|---:|---:|---:|---:|",
+            "| Attempted | API fetches | Accepted | Rejected | Failed | Deferred | Side flags |",
+            "|---:|---:|---:|---:|---:|---:|---:|",
             f"| {len(self.games)} | {self.api_fetches} | {len(accepted)} | {len(rejected)} "
-            f"| {len(failed)} | {len(self.side_flags)} |",
+            f"| {len(failed)} | {len(self.deferred)} | {len(self.side_flags)} |",
         ]
         sections: list[tuple[str, list[tuple[str, int, str | None]]]] = [
             ("Rejected", [(g.game_key, g.match_id, g.detail) for g in rejected]),
             ("Failed", [(g.game_key, g.match_id, _failure_text(g)) for g in failed]),
+            (
+                "Deferred (no attempt recorded; due again next run)",
+                [(d.game_key, d.match_id, d.reason) for d in self.deferred],
+            ),
             (
                 "Side flags (review the registry)",
                 [(f.game_key, f.match_id, f.message) for f in self.side_flags],
@@ -170,7 +200,7 @@ class SyncReport:
             if rows:
                 lines += ["", f"### {title}", "", "| Game | Match | Reason |", "|---|---:|---|"]
                 lines += [f"| `{key}` | {mid} | {_cell(text)} |" for key, mid, text in rows]
-        if not self.games:
+        if not self.games and not self.deferred:
             lines += ["", "Nothing was due."]
         return "\n".join(lines) + "\n"
 
@@ -200,7 +230,8 @@ def run_sync(
     if mode is Mode.NEW_ONLY:
         due = [game for game in due if _never_attempted(states.get(game.game_key))]
 
-    fetched = _archive_due(due, archive, fetcher)
+    fetched, deferred = _archive_due(due, archive, fetcher)
+    due = [game for game in due if game.game_key not in deferred]  # no attempt: still due
     history = RosterHistory(games, _lineup_loader(games, archive))
     updated: dict[str, Game] = {}
     reports: list[GameReport] = []
@@ -226,7 +257,14 @@ def run_sync(
 
     if due:
         _write_back(registry_dir, games, updated, states)
-    return SyncReport(mode, iso_week(now), len(fetched), tuple(reports), tuple(flags))
+    return SyncReport(
+        mode,
+        iso_week(now),
+        len(fetched),
+        tuple(reports),
+        tuple(flags),
+        deferred=tuple(deferred.values()),
+    )
 
 
 def reset_games(registry_dir: Path, game_keys: Iterable[str]) -> list[str]:
@@ -296,12 +334,16 @@ def _with_status(game: Game, status: GameStatus, detail: str | None) -> Game:
     return game.model_copy(update={"status": status, "note": note})
 
 
-def _archive_due(due: Iterable[Game], archive: Archive, fetcher: Fetcher) -> dict[str, str | None]:
+def _archive_due(
+    due: Iterable[Game], archive: Archive, fetcher: Fetcher
+) -> tuple[dict[str, str | None], dict[str, DeferredGame]]:
     """Pass one: archive every due game's match, calling the API only for unarchived ones.
 
-    Returns the games that needed the API, each with its fetch error or ``None`` if served.
+    Returns the games that needed the API, each with its fetch error or ``None`` if served,
+    and the games deferred because the client stopped for this run.
     """
     fetched: dict[str, str | None] = {}
+    deferred: dict[str, DeferredGame] = {}
     for game in due:
         match_id = _match_id(game)
         if archive.has(match_id):
@@ -318,8 +360,11 @@ def _archive_due(due: Iterable[Game], archive: Archive, fetcher: Fetcher) -> dic
                 error = f"{message} after {attempts} attempt(s)"
             case PermanentError(error=message):
                 error = message
+            case Deferred(reason=reason):
+                deferred[game.game_key] = DeferredGame(game.game_key, match_id, reason)
+                continue
         fetched[game.game_key] = error
-    return fetched
+    return fetched, deferred
 
 
 def _is_json(payload: bytes) -> bool:

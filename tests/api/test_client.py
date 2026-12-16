@@ -12,6 +12,7 @@ import pytest
 from dlns.api import parse_match
 from dlns.api.client import (
     USER_AGENT,
+    Deferred,
     MatchClient,
     NotFound,
     PermanentError,
@@ -152,14 +153,68 @@ def test_retries_are_bounded(clock: FakeClock) -> None:
     assert len(recorder.requests) == 3
 
 
-def test_long_retry_after_gives_up_at_once(clock: FakeClock) -> None:
-    recorder = Recorder(clock, [httpx.Response(429, headers={"Retry-After": "3600"})] * 4)
+def ok() -> httpx.Response:
+    return httpx.Response(200, content=b"{}")
+
+
+def limited(seconds: int) -> httpx.Response:
+    return httpx.Response(429, headers={"Retry-After": str(seconds)})
+
+
+def test_long_retry_after_stops_the_run_without_waiting(clock: FakeClock) -> None:
+    recorder = Recorder(clock, [limited(3600)] + [ok()] * 3)
     with make_client(clock, recorder, retry=RetryPolicy(max_wait_s=60.0)) as client:
-        result = client.fetch_metadata(7)
-    assert isinstance(result, TransientFailure)
-    assert result.attempts == 1
-    assert "3600" in result.error
+        results = [client.fetch_metadata(match_id) for match_id in (7, 8, 9)]
+    assert all(isinstance(result, Deferred) for result in results)
+    assert [result.match_id for result in results] == [7, 8, 9]
+    assert results[0] == Deferred(
+        7, "HTTP 429 with Retry-After 3600 s: over the 60 s limit per wait"
+    )
+    assert len(recorder.requests) == 1, "nothing is sent during the server's cooldown"
     assert clock.sleeps == []
+
+
+def test_retry_after_holds_back_the_next_match(clock: FakeClock) -> None:
+    recorder = Recorder(clock, [limited(30), ok(), ok()])
+    with make_client(clock, recorder) as client:
+        assert client.fetch_metadata(7) == Served(7, b"{}")
+        assert client.fetch_metadata(8) == Served(8, b"{}")
+    assert recorder.times[1] - recorder.times[0] == pytest.approx(30.0)
+    assert recorder.times[2] - recorder.times[1] == pytest.approx(0.2)
+
+
+def test_retry_after_on_the_final_attempt_holds_back_the_next_match(clock: FakeClock) -> None:
+    recorder = Recorder(clock, [httpx.Response(500), limited(45), ok()])
+    with make_client(clock, recorder, retry=RetryPolicy(max_attempts=2)) as client:
+        assert client.fetch_metadata(7) == TransientFailure(7, "HTTP 429", 2)
+        assert client.fetch_metadata(8) == Served(8, b"{}")
+    assert recorder.times[2] - recorder.times[1] == pytest.approx(45.0)
+
+
+def test_long_retry_after_on_the_final_attempt_defers_the_next_matches(clock: FakeClock) -> None:
+    recorder = Recorder(clock, [limited(120), ok()])
+    with make_client(clock, recorder, retry=RetryPolicy(max_attempts=1)) as client:
+        first = client.fetch_metadata(7)
+        later = [client.fetch_metadata(match_id) for match_id in (8, 9)]
+    assert first == TransientFailure(7, "HTTP 429", 1)
+    assert later == [
+        Deferred(m, "HTTP 429 with Retry-After 120 s: over the 60 s limit per wait") for m in (8, 9)
+    ]
+    assert len(recorder.requests) == 1
+
+
+def test_waits_beyond_the_run_budget_defer_the_rest(clock: FakeClock) -> None:
+    recorder = Recorder(clock, [limited(40), ok(), limited(40), ok()])
+    retry = RetryPolicy(max_wait_s=60.0, run_wait_budget_s=50.0)
+    with make_client(clock, recorder, retry=retry) as client:
+        assert client.fetch_metadata(7) == Served(7, b"{}")
+        result = client.fetch_metadata(8)
+        assert isinstance(client.fetch_metadata(9), Deferred)
+    assert result == Deferred(
+        8, "HTTP 429 with Retry-After 40 s: the run's 50 s wait budget is spent"
+    )
+    assert [s for s in clock.sleeps if s > 1.0] == [pytest.approx(40.0)], "rate spacing aside"
+    assert len(recorder.requests) == 3
 
 
 def test_connection_errors_are_retried(clock: FakeClock) -> None:
@@ -212,6 +267,11 @@ def test_no_wait_when_requests_are_already_spread_out(clock: FakeClock) -> None:
 def test_retry_policy_needs_one_attempt() -> None:
     with pytest.raises(ValueError, match="at least 1"):
         RetryPolicy(max_attempts=0)
+
+
+def test_retry_policy_refuses_negative_wait_limits() -> None:
+    with pytest.raises(ValueError, match="negative"):
+        RetryPolicy(run_wait_budget_s=-1.0)
 
 
 @pytest.mark.network

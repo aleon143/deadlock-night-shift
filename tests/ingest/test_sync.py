@@ -6,9 +6,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 from ingest_helpers import NO_SIDES_MATCH, FakeApi, fixture_payload, modified_payload, week
 
+from dlns.api.client import MatchClient, RetryPolicy
 from dlns.ingest.archive import Archive
 from dlns.ingest.cli import main
 from dlns.ingest.sync import (
@@ -285,14 +287,119 @@ def test_summary_json(registry_dir: Path, archive: Archive, api: FakeApi) -> Non
         }
     ]
     assert summary["side_flags"] == []
+    assert summary["deferred"] == []
     json.dumps(summary)
 
 
 def test_summary_markdown(registry_dir: Path, archive: Archive, api: FakeApi) -> None:
     markdown = sync(registry_dir, archive, api, week(0)).to_markdown()
     assert markdown.startswith("## Ingest `sync` (2026-W51)\n")
-    assert "| 5 | 5 | 4 | 0 | 1 | 0 |" in markdown
+    assert "| 5 | 5 | 4 | 0 | 1 | 0 | 0 |" in markdown
     assert f"| `{MISSING}` | {MISSING_MATCH} | not served by the API" in markdown
+
+
+class CooldownApi:
+    """The fake API, except that ``limited`` answers 429 with ``Retry-After: seconds``.
+
+    The client runs on a fake clock that only moves when it sleeps, so waits are visible.
+    """
+
+    def __init__(self, api: FakeApi, limited: int, seconds: int) -> None:
+        self.api, self.limited, self.seconds = api, limited, seconds
+        self.now = 0.0
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        if request.url.path == f"/v1/matches/{self.limited}/metadata":
+            self.api.requests.append(self.limited)
+            return httpx.Response(429, headers={"Retry-After": str(self.seconds)})
+        return self.api(request)
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+    def client(self, retry: RetryPolicy) -> MatchClient:
+        return MatchClient(
+            transport=httpx.MockTransport(self),
+            retry=retry,
+            clock=lambda: self.now,
+            sleep=self.sleep,
+        )
+
+
+LATER = ["open-1-m85619599", "shift06-apac-finals-g1"]
+"""The unarchived games after ``MISSING`` in registry order (g2 is archived in these tests)."""
+
+
+def test_long_cooldown_defers_the_remaining_games(
+    registry_dir: Path, archive: Archive, api: FakeApi
+) -> None:
+    archive.write(152343093, api.payloads[152343093])
+    cooldown = CooldownApi(api, MISSING_MATCH, 3600)
+    with cooldown.client(RetryPolicy(max_attempts=2)) as client:
+        report = run_sync(registry_dir, archive, client, week(0), Mode.SYNC)
+
+    assert api.requests == [38787362, MISSING_MATCH], "nothing sent after the 429"
+    assert [d.game_key for d in report.deferred] == [MISSING, *LATER]
+    assert report.deferred[0].reason == (
+        "HTTP 429 with Retry-After 3600 s: over the 60 s limit per wait"
+    )
+    assert [g.game_key for g in report.games] == [
+        "ns-week-01-na-finals-g1",
+        "shift06-apac-finals-g2",
+    ], "an archived match needs no request and is still enriched"
+    assert set(rows(registry_dir, "fetch_state.csv")) == {g.game_key for g in report.games}
+    assert statuses(registry_dir)[MISSING] == "pending_api"
+
+    api.requests.clear()
+    sync(registry_dir, archive, api, week(0).replace(hour=23))
+    assert api.requests == [MISSING_MATCH, NO_SIDES_MATCH, 152324662], "deferred games stay due"
+
+
+def test_cooldown_on_the_final_attempt_defers_the_later_games(
+    registry_dir: Path, archive: Archive, api: FakeApi
+) -> None:
+    archive.write(152343093, api.payloads[152343093])
+    cooldown = CooldownApi(api, MISSING_MATCH, 120)
+    with cooldown.client(RetryPolicy(max_attempts=1)) as client:
+        report = run_sync(registry_dir, archive, client, week(0), Mode.SYNC)
+
+    assert api.requests == [38787362, MISSING_MATCH]
+    failed = report.of(Result.FAILED)
+    assert [(g.game_key, g.detail) for g in failed] == [(MISSING, "HTTP 429 after 1 attempt(s)")]
+    assert [d.game_key for d in report.deferred] == LATER
+    state = rows(registry_dir, "fetch_state.csv")
+    assert state[MISSING]["consecutive_failed_weeks"] == "1"
+    assert not set(LATER) & set(state), "deferred games get no fetch state"
+
+
+def test_a_short_cooldown_is_waited_out(registry_dir: Path, archive: Archive, api: FakeApi) -> None:
+    cooldown = CooldownApi(api, MISSING_MATCH, 30)
+    with cooldown.client(RetryPolicy(max_attempts=1)) as client:
+        report = run_sync(registry_dir, archive, client, week(0), Mode.SYNC)
+
+    assert report.deferred == ()
+    assert len(report.games) == 5
+    assert cooldown.now >= 30.0, "the games after the 429 waited for the cooldown"
+
+
+def test_summary_counts_deferred_games(registry_dir: Path, archive: Archive, api: FakeApi) -> None:
+    state_before = (registry_dir / "fetch_state.csv").read_bytes()
+    cooldown = CooldownApi(api, 38787362, 3600)
+    with cooldown.client(RetryPolicy()) as client:
+        report = run_sync(registry_dir, archive, client, week(0), Mode.SYNC)
+
+    summary = report.to_json()
+    assert (summary["attempted"], summary["api_fetches"], len(summary["deferred"])) == (0, 0, 5)
+    assert summary["deferred"][1] == {
+        "game_key": MISSING,
+        "match_id": MISSING_MATCH,
+        "reason": "HTTP 429 with Retry-After 3600 s: over the 60 s limit per wait",
+    }
+    markdown = report.to_markdown()
+    assert "| 0 | 0 | 0 | 0 | 0 | 5 | 0 |" in markdown
+    assert "### Deferred (no attempt recorded; due again next run)" in markdown
+    assert "Nothing was due." not in markdown
+    assert (registry_dir / "fetch_state.csv").read_bytes() == state_before
 
 
 def make_unavailable(registry_dir: Path, archive: Archive, api: FakeApi) -> None:

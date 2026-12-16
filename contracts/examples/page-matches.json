@@ -46,6 +46,14 @@
       "series": {
         "series_id": "shift06-finals-auskr-focus",
         "game_number": 1,
+        "team_a": {
+          "team_id": "auskr",
+          "name": "AUSKR"
+        },
+        "team_b": {
+          "team_id": "team-focus",
+          "name": "Team Focus"
+        },
         "score": {
           "team_a": 0,
           "team_b": 1

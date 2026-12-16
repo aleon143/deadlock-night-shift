@@ -53,9 +53,27 @@ API calls. Each game's outcome is recorded on its own; one bad game never blocks
 - At most 5 requests per second, retries included.
 - Timeouts: 10 s to connect, 60 s to read.
 - Connection errors, timeouts, 429 and 5xx are retried up to 4 requests per match, waiting
-  `Retry-After` seconds when given, otherwise 1, 2, 4 s. A `Retry-After` above 60 s ends the
-  retries for this run.
+  `Retry-After` seconds when given, otherwise 1, 2, 4 s.
 - User-Agent `dlns-ingest/0.1`; no personal data is sent. No API key is needed.
+
+### Server cooldown and deferred games
+
+A `Retry-After` is a cooldown for the whole run, not only for the match that received it: the
+client holds back every later request until it has passed, including after a match's final
+attempt. Waiting is bounded by `RetryPolicy` in `src/dlns/api/client.py`:
+
+| Limit | Default | Meaning |
+|---|---:|---|
+| `max_wait_s` | 60 s | Longest single wait (cooldown or backoff) |
+| `run_wait_budget_s` | 300 s | Total retry and cooldown waiting per run; rate-limit spacing excluded |
+
+When the next wait would break either limit, the client stops calling the API for the rest of
+the run. The games it has not fetched yet, including the one whose retries were cut short, are
+**deferred**: no attempt is recorded, so no failed week is counted and they stay due for the
+next run. A rate limit says nothing about a match, so it must not push games towards
+`unavailable`. Games whose match is already archived need no request and are still enriched.
+The summary lists deferred games with the reason, for example `HTTP 429 with Retry-After
+3600 s: over the 60 s limit per wait`.
 
 ### Enrichment
 
@@ -97,6 +115,7 @@ evidence and are never flagged.
 | Other HTTP error (e.g. 400) | `pending_api` | failure streak +1 | check `last_error` |
 | Served a body that is not JSON | `pending_api` (nothing archived) | failure streak +1 | automatic |
 | Payload does not fit the models | `pending_api` | failure streak +1 | fix the models; no refetch needed |
+| Server cooldown longer than the run may wait | `pending_api` | untouched (deferred) | automatic, next run |
 | Fourth failed week in a row | `unavailable` | `last_error` kept, no further retries | reset when there is reason to retry |
 | Match checks failed | `rejected` | streak cleared | review the reason in `note` |
 

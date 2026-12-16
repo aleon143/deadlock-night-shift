@@ -6,12 +6,16 @@ exception, so one missing match never stops a batch:
 * :class:`Served`: the raw JSON bytes, archived as-is before anything parses them;
 * :class:`NotFound`: HTTP 404, the API does not hold the match (yet);
 * :class:`TransientFailure`: connection errors, timeouts, 429 or 5xx that outlasted the retries;
-* :class:`PermanentError`: any other answer, which retrying would not change.
+* :class:`PermanentError`: any other answer, which retrying would not change;
+* :class:`Deferred`: the run's waiting allowance cannot cover a cooldown, so no answer.
 
 ``disable_steam=true`` is always sent: a match missing from the API's storage then fails fast
 with a 404 instead of spending the 2 requests per hour Steam fallback budget.
-Requests, including retries, share one rate limit; the clock and sleep are injectable so
-tests run instantly and deterministically.
+Requests, including retries, share one rate limit and one cooldown: a ``Retry-After`` holds
+back every later request of the client, not only the match that received it. One client
+serves one run; once a cooldown would take longer than the run may wait, the client stops
+calling the API and answers :class:`Deferred` for the rest of the run. The clock and sleep are
+injectable so tests run instantly and deterministically.
 """
 
 from __future__ import annotations
@@ -72,25 +76,47 @@ class PermanentError:
     error: str
 
 
-FetchResult = Served | NotFound | TransientFailure | PermanentError
+@dataclass(frozen=True, slots=True)
+class Deferred:
+    """The client stopped calling the API for this run; nothing was learned about the match.
+
+    Returned once a server-directed cooldown (or backoff) would exceed what the run may wait.
+    A rate limit says nothing about the match, so callers leave it due for the next run
+    instead of counting a failed attempt.
+    """
+
+    match_id: int
+    reason: str
+
+
+FetchResult = Served | NotFound | TransientFailure | PermanentError | Deferred
 
 
 @dataclass(frozen=True, slots=True)
 class RetryPolicy:
-    """How long to keep trying a transient failure within one run.
+    """How long to keep trying transient failures within one run.
 
     ``max_attempts`` counts every request for one match, the first included. Without a
-    ``Retry-After`` header the wait doubles from ``backoff_s``. A ``Retry-After`` longer than
-    ``max_wait_s`` ends the retries at once: the weekly retry is the better place to wait.
+    ``Retry-After`` header the wait doubles from ``backoff_s``. Two limits bound the waiting,
+    because a run in CI should finish and the weekly retry is the better place for long waits:
+
+    * ``max_wait_s``: the longest single wait; a ``Retry-After`` above it stops the run's
+      fetching at once rather than sleeping through it;
+    * ``run_wait_budget_s``: the total of all retry and cooldown waits for one client (one
+      run). Rate-limit spacing is not counted: it is the client's own politeness, not a wait
+      the server imposed.
     """
 
     max_attempts: int = 4
     backoff_s: float = 1.0
     max_wait_s: float = 60.0
+    run_wait_budget_s: float = 300.0
 
     def __post_init__(self) -> None:
         if self.max_attempts < 1:
             raise ValueError("max_attempts must be at least 1")
+        if self.max_wait_s < 0 or self.run_wait_budget_s < 0:
+            raise ValueError("wait limits must not be negative")
 
     def backoff(self, retry: int) -> float:
         """Wait before retry number ``retry`` (1-based) when the server gave no hint."""
@@ -121,8 +147,8 @@ class MatchClient:
     """Fetches match metadata payloads politely: rate limited, bounded, never raising.
 
     ``transport`` replaces the network (``httpx.MockTransport`` in tests); ``clock`` and
-    ``sleep`` drive both the rate limit and the retry waits. Use as a context manager, or call
-    :meth:`close`.
+    ``sleep`` drive both the rate limit and the retry waits. Use one client per run, as a
+    context manager or calling :meth:`close`: the cooldown and the wait budget live here.
     """
 
     def __init__(
@@ -143,7 +169,14 @@ class MatchClient:
         )
         self._limiter = RateLimiter(max_per_second, clock, sleep)
         self._retry = retry or RetryPolicy()
+        self._clock = clock
         self._sleep = sleep
+        self._hold_until: float | None = None
+        """No request may start before this time (a cooldown or a backoff)."""
+        self._hold_cause = ""
+        self._waited_s = 0.0
+        self._stopped: str | None = None
+        """Why the client stopped calling the API; set once, for the rest of the run."""
 
     def __enter__(self) -> MatchClient:
         return self
@@ -163,15 +196,18 @@ class MatchClient:
     def fetch_metadata(self, match_id: int) -> FetchResult:
         """Fetch one match's full metadata, retrying transient failures within the policy."""
         policy = self._retry
+        error = ""
         for attempt in range(1, policy.max_attempts + 1):
+            if (stopped := self._wait_for_hold()) is not None:
+                return Deferred(match_id, stopped)
             self._limiter.wait()
+            hinted: float | None = None
             try:
                 response = self._http.get(
                     f"/v1/matches/{match_id}/metadata", params={"disable_steam": "true"}
                 )
             except httpx.TransportError as exc:
                 error = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
-                wait = policy.backoff(attempt)
             except httpx.HTTPError as exc:
                 return PermanentError(match_id, f"{type(exc).__name__}: {exc}")
             else:
@@ -183,15 +219,35 @@ class MatchClient:
                     return PermanentError(match_id, _describe(response))
                 error = _describe(response)
                 hinted = _retry_after(response)
-                wait = policy.backoff(attempt) if hinted is None else hinted
-            if attempt == policy.max_attempts:
-                break
-            if wait > policy.max_wait_s:
-                return TransientFailure(
-                    match_id, f"{error} (server asked to wait {wait:g} s)", attempt
-                )
-            self._sleep(wait)
+            if hinted is not None:
+                # Even after the last attempt: the server's cooldown covers every request.
+                self._hold(hinted, f"{error} with Retry-After {hinted:g} s")
+            elif attempt < policy.max_attempts:
+                self._hold(policy.backoff(attempt), f"backing off after {error}")
         return TransientFailure(match_id, error, policy.max_attempts)
+
+    def _hold(self, seconds: float, cause: str) -> None:
+        """Hold back every later request for ``seconds``; a longer hold already set wins."""
+        until = self._clock() + seconds
+        if self._hold_until is None or until > self._hold_until:
+            self._hold_until, self._hold_cause = until, cause
+
+    def _wait_for_hold(self) -> str | None:
+        """Sit out the current hold, or stop for good if the run cannot; returns why stopped."""
+        if self._stopped is not None or self._hold_until is None:
+            return self._stopped
+        wait = max(self._hold_until - self._clock(), 0.0)
+        policy = self._retry
+        if wait > policy.max_wait_s:
+            self._stopped = f"{self._hold_cause}: over the {policy.max_wait_s:g} s limit per wait"
+        elif self._waited_s + wait > policy.run_wait_budget_s:
+            budget = policy.run_wait_budget_s
+            self._stopped = f"{self._hold_cause}: the run's {budget:g} s wait budget is spent"
+        else:
+            self._sleep(wait)
+            self._waited_s += wait
+            self._hold_until = None
+        return self._stopped
 
 
 def _retry_after(response: httpx.Response) -> float | None:

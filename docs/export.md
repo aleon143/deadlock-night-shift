@@ -39,8 +39,8 @@ the events, regions, stages and patches that at least one counted match has. Eve
 | Topic | Rule |
 |---|---|
 | Teams | Named only for `eligible` games. An `eligible_no_sides` match has `team: null` on both sides of its match page, and `amber`/`sapphire` are `null` in the matches list, even when the registry row guesses teams |
-| Series score | Eligible game wins of the whole series, from `dlns.registry.series_result.eligible_game_winners`. The same score is shown on every game's row |
-| Series strip | Every registered game of the series in game-number order. A winner (team) is named only for `eligible` games. The winning side is also given for `eligible_no_sides` games. Ungrouped games have an empty strip |
+| Series score | Eligible game wins of the whole series, from `dlns.registry.series_result.eligible_game_winners`. The same score is shown on every game's row. It is keyed by the registry's `team_a`/`team_b`, not by side (team A plays sapphire in about two games out of five), so `series.team_a` and `series.team_b` name the teams next to the score, the same shape as `series_summary`. Named team refs rather than scores keyed by team id: a fixed shape types cleanly in the site, and an `eligible_no_sides` row (no `amber`/`sapphire` team) can still show whose score is whose |
+| Series strip | Every registered game of the series in game-number order. Each game names its `winner` team directly, so no side-to-team mapping is needed. A winner (team) is named only for `eligible` games. The winning side is also given for `eligible_no_sides` games. Ungrouped games have an empty strip |
 | VOD | The game's VOD, else the series VOD |
 | Souls lead | Team net worth at each snapshot where all six players of both sides were recorded, with `lead` = amber − sapphire. A partial snapshot would show a false swing, so it is left out |
 | Objectives | Destroyed objectives first, in destruction order. The others follow, by first damage, then owner and raw id. Missing values: `not_destroyed`, `not_damaged`; objectives without a lane: `not_applicable` |

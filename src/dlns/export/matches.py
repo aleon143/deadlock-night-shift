@@ -47,16 +47,25 @@ def matches_page(
     series: dict[str, SeriesRecord],
     dimensions: JsonObject,
 ) -> JsonObject:
-    """The matches list; ``series.score`` is the whole series' eligible game wins."""
+    """The matches list; ``series.score`` is the whole series' eligible game wins.
+
+    The score follows the registry's ``team_a``/``team_b`` order, which is not the side order:
+    in about two games out of five team A plays sapphire. So the series reference names both
+    teams next to the score, as ``series_summary`` does, and needs no amber/sapphire lookup,
+    which an ``eligible_no_sides`` game could not answer anyway.
+    """
     heroes = match_heroes(con)
     rows = []
     for row in fetch_dicts(con, MATCHES_SQL):
         series_ref = None
         if row["series_id"] is not None:
-            team_a, team_b = series[row["series_id"]].score()
+            record = series[row["series_id"]]
+            team_a, team_b = record.score()
             series_ref = {
                 "series_id": row["series_id"],
                 "game_number": row["game_number"],
+                "team_a": refs.team(record.series.team_a),
+                "team_b": refs.team(record.series.team_b),
                 "score": {"team_a": team_a, "team_b": team_b},
             }
         rows.append(

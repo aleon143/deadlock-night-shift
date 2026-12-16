@@ -236,10 +236,21 @@ def test_matches_rows_newest_first_with_series_score(load: Loader) -> None:
     assert m1["series"] == {
         "series_id": SERIES,
         "game_number": 1,
+        "team_a": AUSKR,
+        "team_b": FOCUS,
         "score": {"team_a": 0, "team_b": 2},
     }
     assert m1["heroes"] == {"amber": [85, 72, 19, 10, 16, 25], "sapphire": [52, 31, 65, 14, 50, 67]}
     assert M4 not in [r["match_id"] for r in rows]
+
+
+def test_series_score_names_its_teams_when_amber_is_team_b(load: Loader) -> None:
+    """M2 swaps sides: amber is Team Focus, the registry's team B, so side order would mislead."""
+    m2 = next(r for r in load("pages/matches.json")["rows"] if r["match_id"] == M2)
+    assert (m2["amber"], m2["sapphire"], m2["winning_side"]) == (FOCUS, AUSKR, "amber")
+    series = m2["series"]
+    assert (series["team_a"], series["team_b"]) == (AUSKR, FOCUS)
+    assert series["score"] == {"team_a": 0, "team_b": 2}
 
 
 # Coverage page --------------------------------------------------------------------------------

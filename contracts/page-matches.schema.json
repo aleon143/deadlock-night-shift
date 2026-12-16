@@ -71,8 +71,17 @@
                       }
                     ]
                   },
+                  "team_a": {
+                    "$ref": "defs.schema.json#/$defs/team_ref",
+                    "description": "The registry's team A; not necessarily amber."
+                  },
+                  "team_b": {
+                    "$ref": "defs.schema.json#/$defs/team_ref",
+                    "description": "The registry's team B; not necessarily sapphire."
+                  },
                   "score": {
                     "type": "object",
+                    "description": "Eligible game wins of the whole series, by team_a and team_b (not by side).",
                     "properties": {
                       "team_a": {
                         "type": "integer",
@@ -93,6 +102,8 @@
                 "required": [
                   "series_id",
                   "game_number",
+                  "team_a",
+                  "team_b",
                   "score"
                 ],
                 "additionalProperties": false
