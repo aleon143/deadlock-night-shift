@@ -1,0 +1,416 @@
+{
+ "header": {
+  "match_id": 152324662,
+  "duration_s": 2591,
+  "winning_side": "sapphire",
+  "start_time": "2026-12-11T10:31:37Z"
+ },
+ "sides": [
+  {
+   "players": [
+    {
+     "abandoned_s": null,
+     "assists": 13,
+     "damage": {
+      "value": 50707
+     },
+     "deaths": 1,
+     "denies": 7,
+     "healing": {
+      "value": 203
+     },
+     "hero": {
+      "hero_id": 85,
+      "name": "Solomon",
+      "portrait": null
+     },
+     "kills": 4,
+     "lane": {
+      "value": "right"
+     },
+     "last_hits": 210,
+     "level": 35,
+     "net_worth": 46066,
+     "player": {
+      "account_id": 446919781,
+      "name": "446919781",
+      "name_source": "account_id"
+     },
+     "player_slot": 1,
+     "raw_assigned_lane": 4
+    },
+    {
+     "abandoned_s": null,
+     "assists": 15,
+     "damage": {
+      "value": 27547
+     },
+     "deaths": 5,
+     "denies": 2,
+     "healing": {
+      "value": 14069
+     },
+     "hero": {
+      "hero_id": 72,
+      "name": "Billy",
+      "portrait": null
+     },
+     "kills": 4,
+     "lane": {
+      "value": "right"
+     },
+     "last_hits": 151,
+     "level": 35,
+     "net_worth": 45925,
+     "player": {
+      "account_id": 24362522,
+      "name": "24362522",
+      "name_source": "account_id"
+     },
+     "player_slot": 2,
+     "raw_assigned_lane": 4
+    },
+    {
+     "abandoned_s": null,
+     "assists": 8,
+     "damage": {
+      "value": 42863
+     },
+     "deaths": 4,
+     "denies": 2,
+     "healing": {
+      "value": 15726
+     },
+     "hero": {
+      "hero_id": 19,
+      "name": "Shiv",
+      "portrait": null
+     },
+     "kills": 11,
+     "lane": {
+      "value": "left"
+     },
+     "last_hits": 261,
+     "level": 36,
+     "net_worth": 54646,
+     "player": {
+      "account_id": 907919993,
+      "name": "907919993",
+      "name_source": "account_id"
+     },
+     "player_slot": 3,
+     "raw_assigned_lane": 6
+    },
+    {
+     "abandoned_s": null,
+     "assists": 12,
+     "damage": {
+      "value": 29165
+     },
+     "deaths": 9,
+     "denies": 4,
+     "healing": {
+      "value": 1765
+     },
+     "hero": {
+      "hero_id": 10,
+      "name": "Paradox",
+      "portrait": null
+     },
+     "kills": 0,
+     "lane": {
+      "value": "center"
+     },
+     "last_hits": 187,
+     "level": 33,
+     "net_worth": 39200,
+     "player": {
+      "account_id": 164010109,
+      "name": "164010109",
+      "name_source": "account_id"
+     },
+     "player_slot": 4,
+     "raw_assigned_lane": 1
+    },
+    {
+     "abandoned_s": null,
+     "assists": 13,
+     "damage": {
+      "value": 31697
+     },
+     "deaths": 6,
+     "denies": 1,
+     "healing": {
+      "value": 8657
+     },
+     "hero": {
+      "hero_id": 16,
+      "name": "Calico",
+      "portrait": null
+     },
+     "kills": 5,
+     "lane": {
+      "value": "center"
+     },
+     "last_hits": 98,
+     "level": 33,
+     "net_worth": 41775,
+     "player": {
+      "account_id": 147680253,
+      "name": "147680253",
+      "name_source": "account_id"
+     },
+     "player_slot": 5,
+     "raw_assigned_lane": 6
+    },
+    {
+     "abandoned_s": null,
+     "assists": 10,
+     "damage": {
+      "value": 26100
+     },
+     "deaths": 5,
+     "denies": 2,
+     "healing": {
+      "value": 15713
+     },
+     "hero": {
+      "hero_id": 25,
+      "name": "Warden",
+      "portrait": null
+     },
+     "kills": 3,
+     "lane": {
+      "value": "left"
+     },
+     "last_hits": 315,
+     "level": 35,
+     "net_worth": 46770,
+     "player": {
+      "account_id": 1834819806,
+      "name": "1834819806",
+      "name_source": "account_id"
+     },
+     "player_slot": 6,
+     "raw_assigned_lane": 1
+    }
+   ],
+   "side": "amber",
+   "team": {
+    "name": "AUSKR",
+    "team_id": "auskr"
+   },
+   "totals": {
+    "assists": 71,
+    "deaths": 30,
+    "kills": 27,
+    "net_worth": 274382,
+    "objective_damage": 39995
+   },
+   "won": false
+  },
+  {
+   "players": [
+    {
+     "abandoned_s": null,
+     "assists": 10,
+     "damage": {
+      "value": 32291
+     },
+     "deaths": 4,
+     "denies": 5,
+     "healing": {
+      "value": 10668
+     },
+     "hero": {
+      "hero_id": 52,
+      "name": "Mirage",
+      "portrait": null
+     },
+     "kills": 8,
+     "lane": {
+      "value": "center"
+     },
+     "last_hits": 216,
+     "level": 36,
+     "net_worth": 54711,
+     "player": {
+      "account_id": 896290672,
+      "name": "896290672",
+      "name_source": "account_id"
+     },
+     "player_slot": 7,
+     "raw_assigned_lane": 1
+    },
+    {
+     "abandoned_s": null,
+     "assists": 19,
+     "damage": {
+      "value": 38634
+     },
+     "deaths": 6,
+     "denies": 5,
+     "healing": {
+      "value": 14776
+     },
+     "hero": {
+      "hero_id": 31,
+      "name": "Lash",
+      "portrait": null
+     },
+     "kills": 3,
+     "lane": {
+      "value": "left"
+     },
+     "last_hits": 115,
+     "level": 35,
+     "net_worth": 45940,
+     "player": {
+      "account_id": 685742997,
+      "name": "685742997",
+      "name_source": "account_id"
+     },
+     "player_slot": 8,
+     "raw_assigned_lane": 4
+    },
+    {
+     "abandoned_s": null,
+     "assists": 15,
+     "damage": {
+      "value": 34073
+     },
+     "deaths": 6,
+     "denies": 6,
+     "healing": {
+      "value": 3559
+     },
+     "hero": {
+      "hero_id": 65,
+      "name": "Venator",
+      "portrait": null
+     },
+     "kills": 6,
+     "lane": {
+      "value": "right"
+     },
+     "last_hits": 194,
+     "level": 36,
+     "net_worth": 50603,
+     "player": {
+      "account_id": 1920728237,
+      "name": "1920728237",
+      "name_source": "account_id"
+     },
+     "player_slot": 9,
+     "raw_assigned_lane": 4
+    },
+    {
+     "abandoned_s": null,
+     "assists": 21,
+     "damage": {
+      "value": 27145
+     },
+     "deaths": 6,
+     "denies": 1,
+     "healing": {
+      "value": 5506
+     },
+     "hero": {
+      "hero_id": 14,
+      "name": "Holliday",
+      "portrait": null
+     },
+     "kills": 3,
+     "lane": {
+      "value": "center"
+     },
+     "last_hits": 123,
+     "level": 34,
+     "net_worth": 44041,
+     "player": {
+      "account_id": 257532919,
+      "name": "257532919",
+      "name_source": "account_id"
+     },
+     "player_slot": 10,
+     "raw_assigned_lane": 6
+    },
+    {
+     "abandoned_s": null,
+     "assists": 13,
+     "damage": {
+      "value": 91775
+     },
+     "deaths": 1,
+     "denies": 0,
+     "healing": {
+      "value": 1882
+     },
+     "hero": {
+      "hero_id": 50,
+      "name": "Pocket",
+      "portrait": null
+     },
+     "kills": 10,
+     "lane": {
+      "value": "left"
+     },
+     "last_hits": 304,
+     "level": 36,
+     "net_worth": 64405,
+     "player": {
+      "account_id": 1810436837,
+      "name": "1810436837",
+      "name_source": "account_id"
+     },
+     "player_slot": 11,
+     "raw_assigned_lane": 6
+    },
+    {
+     "abandoned_s": null,
+     "assists": 22,
+     "damage": {
+      "value": 24877
+     },
+     "deaths": 4,
+     "denies": 7,
+     "healing": {
+      "value": 6509
+     },
+     "hero": {
+      "hero_id": 67,
+      "name": "Paige",
+      "portrait": null
+     },
+     "kills": 0,
+     "lane": {
+      "value": "right"
+     },
+     "last_hits": 230,
+     "level": 35,
+     "net_worth": 45809,
+     "player": {
+      "account_id": 348149028,
+      "name": "348149028",
+      "name_source": "account_id"
+     },
+     "player_slot": 12,
+     "raw_assigned_lane": 1
+    }
+   ],
+   "side": "sapphire",
+   "team": {
+    "name": "Team Focus",
+    "team_id": "team-focus"
+   },
+   "totals": {
+    "assists": 100,
+    "deaths": 27,
+    "kills": 30,
+    "net_worth": 305509,
+    "objective_damage": 72509
+   },
+   "won": true
+  }
+ ]
+}
