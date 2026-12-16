@@ -126,7 +126,7 @@ sides and corrects clear-cut swaps.
 ### Side rules
 
 The sources name a game's two teams more reliably than its sides: week pages give no usable
-side, and the feed has games with amber and sapphire exchanged (five in weeks 1 to 59). The
+side, and the feed has games with amber and sapphire exchanged (six in weeks 1 to 59). The
 payload says which six accounts played each side, so players seen before show which team is
 where. One rule (`src/dlns/ingest/sides.py`) serves the sync flag, the inference and the swap.
 

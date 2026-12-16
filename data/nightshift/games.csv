@@ -18,10 +18,10 @@ ns-week-03-eu-finals-g2,ns-week-03,ns-week-03-eu-finals,2,39933352,buff-enjoyers
 ns-week-03-eu-finals-g1,ns-week-03,ns-week-03-eu-finals,1,39923394,buff-enjoyers,abrahams,eligible,dlns_repo,matches.json#/series/0/weeks/2/games/0/matches/1,https://www.youtube.com/watch?v=SgfBmPjHZso,,
 ns-week-03-na-finals-g2,ns-week-03,ns-week-03-na-finals,2,39955841,hydra-nation,lil-troops,eligible,dlns_repo,matches.json#/series/0/weeks/2/games/1/matches/0,,,
 ns-week-03-na-finals-g1,ns-week-03,ns-week-03-na-finals,1,39950076,hydra-nation,lil-troops,eligible,dlns_repo,matches.json#/series/0/weeks/2/games/1/matches/1,https://www.youtube.com/watch?v=n3TS3FYw5ek,,
-ns-week-03-na-challenger-g1,ns-week-03,ns-week-03-na-challenger,1,39943414,lil-troops,pkp,eligible,dlns_repo,matches.json#/series/0/weeks/2/games/2/matches/0,https://www.youtube.com/watch?v=OokpkfiyjZM,,
+ns-week-03-na-challenger-g1,ns-week-03,ns-week-03-na-challenger,1,39943414,pkp,lil-troops,eligible,dlns_repo,matches.json#/series/0/weeks/2/games/2/matches/0,https://www.youtube.com/watch?v=OokpkfiyjZM,,sides swapped from source: 11 vs 0 known players
 ns-week-03-eu-challenger-g1,ns-week-03,ns-week-03-eu-challenger,1,39915107,abrahams,lotos,eligible,dlns_repo,matches.json#/series/0/weeks/2/games/3/matches/0,https://www.youtube.com/watch?v=JIm2SB6K8hY,,
 ns-week-04-eu-finals-g1,ns-week-04,ns-week-04-eu-finals,1,40943703,buff-enjoyers,abrahams,eligible,dlns_repo,matches.json#/series/0/weeks/3/games/0/matches/0,,,
-ns-week-04-eu-finals-g2,ns-week-04,ns-week-04-eu-finals,2,40948993,abrahams,buff-enjoyers,eligible,dlns_repo,matches.json#/series/0/weeks/3/games/0/matches/1,,,
+ns-week-04-eu-finals-g2,ns-week-04,ns-week-04-eu-finals,2,40948993,buff-enjoyers,abrahams,eligible,dlns_repo,matches.json#/series/0/weeks/3/games/0/matches/1,,,sides swapped from source: 12 vs 0 known players
 ns-week-04-eu-finals-g3,ns-week-04,ns-week-04-eu-finals,3,40953951,buff-enjoyers,abrahams,eligible,dlns_repo,matches.json#/series/0/weeks/3/games/0/matches/2,,,
 ns-week-04-na-finals-g2,ns-week-04,ns-week-04-na-finals,2,40973442,hydra-nation,lil-troops,eligible,dlns_repo,matches.json#/series/0/weeks/3/games/1/matches/0,,,
 ns-week-04-na-finals-g1,ns-week-04,ns-week-04-na-finals,1,40968590,hydra-nation,lil-troops,eligible,dlns_repo,matches.json#/series/0/weeks/3/games/1/matches/1,,,
@@ -51,7 +51,7 @@ ns-week-07-na-challenger-g1,ns-week-07,ns-week-07-na-challenger,1,43176704,hydra
 ns-week-08-eu-finals-g1,ns-week-08,ns-week-08-eu-finals,1,43821414,abrahams,buff-enjoyers,eligible,dlns_repo,matches.json#/series/0/weeks/7/games/0/matches/0,,,
 ns-week-08-eu-finals-g2,ns-week-08,ns-week-08-eu-finals,2,43824716,abrahams,buff-enjoyers,eligible,dlns_repo,matches.json#/series/0/weeks/7/games/0/matches/1,,,
 ns-week-08-eu-finals-g3,ns-week-08,ns-week-08-eu-finals,3,43828397,abrahams,buff-enjoyers,eligible,dlns_repo,matches.json#/series/0/weeks/7/games/0/matches/2,,,
-ns-week-08-na-finals-g1,ns-week-08,ns-week-08-na-finals,1,43837373,hydra-nation,the-baroness-hotel,eligible,dlns_repo,matches.json#/series/0/weeks/7/games/1/matches/0,,,
+ns-week-08-na-finals-g1,ns-week-08,ns-week-08-na-finals,1,43837373,the-baroness-hotel,hydra-nation,eligible,dlns_repo,matches.json#/series/0/weeks/7/games/1/matches/0,,,sides swapped from source: 11 vs 0 known players
 ns-week-08-na-finals-g2,ns-week-08,ns-week-08-na-finals,2,43842378,the-baroness-hotel,hydra-nation,eligible,dlns_repo,matches.json#/series/0/weeks/7/games/1/matches/1,,,
 ns-week-08-eu-challenger-g1,ns-week-08,ns-week-08-eu-challenger,1,43817512,abrahams,lotos,eligible,dlns_repo,matches.json#/series/0/weeks/7/games/2/matches/0,https://www.youtube.com/watch?v=JmWJMHh79uQ,,
 ns-week-08-na-challenger-g1,ns-week-08,ns-week-08-na-challenger,1,43832797,hydra-nation,chain-gang,eligible,dlns_repo,matches.json#/series/0/weeks/7/games/3/matches/0,https://www.youtube.com/watch?v=oFbHwWJdfIE,,
@@ -123,7 +123,7 @@ ns-week-18-eu-finals-g2,ns-week-18,ns-week-18-eu-finals,2,48756744,abrahams,levi
 ns-week-18-na-finals-g1,ns-week-18,ns-week-18-na-finals,1,48761952,bird-with-clock,cloud9,eligible,dlns_repo,matches.json#/series/0/weeks/17/games/1/matches/0,,,
 ns-week-18-na-finals-g2,ns-week-18,ns-week-18-na-finals,2,48764237,bird-with-clock,cloud9,eligible,dlns_repo,matches.json#/series/0/weeks/17/games/1/matches/1,,,
 ns-week-18-eu-challenger-g1,ns-week-18,ns-week-18-eu-challenger,1,48751843,lowkey-w,leviathan,eligible,dlns_repo,matches.json#/series/0/weeks/17/games/2/matches/0,https://www.youtube.com/watch?v=IxIeBtXcaa4,,
-ns-week-18-na-challenger-g1,ns-week-18,ns-week-18-na-challenger,1,48759374,bird-with-clock,sneaky-golem,eligible,dlns_repo,matches.json#/series/0/weeks/17/games/3/matches/0,https://www.youtube.com/watch?v=53WEqQaQ_rI,,
+ns-week-18-na-challenger-g1,ns-week-18,ns-week-18-na-challenger,1,48759374,sneaky-golem,bird-with-clock,eligible,dlns_repo,matches.json#/series/0/weeks/17/games/3/matches/0,https://www.youtube.com/watch?v=53WEqQaQ_rI,,sides swapped from source: 10 vs 0 known players
 ns-week-19-eu-finals-g1,ns-week-19,ns-week-19-eu-finals,1,49154386,abrahams,leviathan,eligible,dlns_repo,matches.json#/series/0/weeks/18/games/0/matches/0,,,
 ns-week-19-eu-finals-g2,ns-week-19,ns-week-19-eu-finals,2,49156735,abrahams,leviathan,eligible,dlns_repo,matches.json#/series/0/weeks/18/games/0/matches/1,,,
 ns-week-19-na-finals-g1,ns-week-19,ns-week-19-na-finals,1,49162210,cloud9,bird-with-clock,eligible,dlns_repo,matches.json#/series/0/weeks/18/games/1/matches/0,,,
@@ -167,7 +167,7 @@ ns-week-25-eu-finals-g1,ns-week-25,ns-week-25-eu-finals,1,57604636,leviathan,abr
 ns-week-25-eu-finals-g2,ns-week-25,ns-week-25-eu-finals,2,57615842,abrahams,leviathan,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/0/matches/1,,,team corrected by hand from source (lowkey-w): this six is Leviathan's week 24 roster and won the week 25 challenger; Lowkey W's six lost it
 ns-week-25-na-finals-g1,ns-week-25,ns-week-25-na-finals,1,57649894,cloud9,floormen,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/1/matches/0,,,
 ns-week-25-na-finals-g2,ns-week-25,ns-week-25-na-finals,2,57665798,cloud9,floormen,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/1/matches/1,,,
-ns-week-25-eu-challenger-g1,ns-week-25,ns-week-25-eu-challenger,1,57586402,leviathan,lowkey-w,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/2/matches/0,https://www.youtube.com/watch?v=BXSIO_15edA,,
+ns-week-25-eu-challenger-g1,ns-week-25,ns-week-25-eu-challenger,1,57586402,lowkey-w,leviathan,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/2/matches/0,https://www.youtube.com/watch?v=BXSIO_15edA,,sides swapped from source: 12 vs 0 known players
 ns-week-25-na-challenger-g1,ns-week-25,ns-week-25-na-challenger,1,57633259,bird-with-clock,floormen,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/3/matches/0,https://www.youtube.com/watch?v=EvR1i-44hQQ&pp=0gcJCcMKAYcqIYzv,,
 ns-week-26-eu-finals-g1,ns-week-26,ns-week-26-eu-finals,1,59809638,lowkey-w,abrahams,eligible,dlns_repo,matches.json#/series/0/weeks/25/games/0/matches/0,,,
 ns-week-26-eu-finals-g2,ns-week-26,ns-week-26-eu-finals,2,59826592,lowkey-w,abrahams,eligible,dlns_repo,matches.json#/series/0/weeks/25/games/0/matches/1,,,
@@ -460,85 +460,85 @@ open-1-m85799258,open-1,,,85799258,,,eligible_no_sides,dlns_repo,matches.json#/s
 open-1-m85799486,open-1,,,85799486,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/43,,,flat record: Group Stage · match-4
 open-1-m85811171,open-1,,,85811171,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/44,,,flat record: Group Stage · match-5
 open-1-m85809077,open-1,,,85809077,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/45,,,flat record: Group Stage · match-6
-open-1-m85822371,open-1,open-1-on-stream-cloud9-abrahams,2,85822371,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/46,,,flat record: Group Stage · match-7
+open-1-m85822371,open-1,open-1-on-stream-cloud9-abrahams,2,85822371,cloud9,abrahams,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/46,,,flat record: Group Stage · match-7; sides inferred from rosters: 12 vs 0 known players
 open-1-m85629356,open-1,,,85629356,,,pending_api,dlns_repo,matches.json#/series/1/weeks/0/games/47,,,flat record: match-34
 open-1-m85820137,open-1,,,85820137,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/48,,,flat record: Group Stage · unlabelled-1
 open-1-m85818100,open-1,,,85818100,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/49,,,flat record: Group Stage · unlabelled-2
-open-1-on-stream-lowkey-w-bird-with-clock-g1,open-1,open-1-on-stream-lowkey-w-bird-with-clock,1,85800473,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/50/matches/0,,,series team corrected by hand from source (bird-with-clock): the opponents of Lowkey W are Leviathan's six of weeks 39 to 41
-open-1-on-stream-cloud9-abrahams-g1,open-1,open-1-on-stream-cloud9-abrahams,1,85811699,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/51/matches/0,,,
-open-1-on-stream-lowkey-w-floormen-g3,open-1,open-1-on-stream-lowkey-w-floormen,3,85835174,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/52/matches/0,,,
-open-1-on-stream-cloud9-bird-with-clock-g1,open-1,open-1-on-stream-cloud9-bird-with-clock,1,85847276,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/53/matches/0,,,
-open-1-on-stream-cloud9-bird-with-clock-g2,open-1,open-1-on-stream-cloud9-bird-with-clock,2,85856135,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/53/matches/1,,,
-open-1-on-stream-cloud9-bird-with-clock-g3,open-1,open-1-on-stream-cloud9-bird-with-clock,3,85864001,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/53/matches/2,,,
-open-1-on-stream-floormen-leviathan-g1,open-1,open-1-on-stream-floormen-leviathan,1,85874532,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/54/matches/0,,,
-open-1-on-stream-floormen-leviathan-g2,open-1,open-1-on-stream-floormen-leviathan,2,85883575,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/54/matches/1,,,
-open-1-finals-abrahams-leviathan-g1,open-1,open-1-finals-abrahams-leviathan,1,86025639,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/55/matches/0,,,
-open-1-finals-abrahams-leviathan-g2,open-1,open-1-finals-abrahams-leviathan,2,86038944,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/55/matches/1,,,
-open-1-finals-lowkey-w-cloud9-g1,open-1,open-1-finals-lowkey-w-cloud9,1,86052756,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/56/matches/0,,,
-open-1-finals-lowkey-w-cloud9-g2,open-1,open-1-finals-lowkey-w-cloud9,2,86066035,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/56/matches/1,,,
-open-1-finals-abrahams-lowkey-w-g1,open-1,open-1-finals-abrahams-lowkey-w,1,86081409,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/57/matches/0,,,
-open-1-finals-abrahams-lowkey-w-g2,open-1,open-1-finals-abrahams-lowkey-w,2,86090653,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/57/matches/1,,,
-ns-week-60-vanguard-pulsar-esports-g1,ns-week-60,ns-week-60-vanguard-pulsar-esports,1,115709548,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,
-ns-week-60-vanguard-pulsar-esports-g2,ns-week-60,ns-week-60-vanguard-pulsar-esports,2,115737957,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,
-ns-week-60-abrahams-kastalia-g1,ns-week-60,ns-week-60-abrahams-kastalia,1,116137293,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,
-ns-week-60-abrahams-kastalia-g2,ns-week-60,ns-week-60-abrahams-kastalia,2,116161224,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,
-ns-week-60-leviathan-abrahams-g1,ns-week-60,ns-week-60-leviathan-abrahams,1,116932951,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,
-ns-week-60-buff-enjoyers-leviathan-g1,ns-week-60,ns-week-60-buff-enjoyers-leviathan,1,116967430,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,
-ns-week-60-buff-enjoyers-leviathan-g2,ns-week-60,ns-week-60-buff-enjoyers-leviathan,2,117005792,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,
-ns-week-60-buff-enjoyers-leviathan-g3,ns-week-60,ns-week-60-buff-enjoyers-leviathan,3,117036438,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,
-ns-week-60-pulsar-esports-new-legacy-g1,ns-week-60,ns-week-60-pulsar-esports-new-legacy,1,117083573,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,
-ns-week-60-new-legacy-cloud9-g1,ns-week-60,ns-week-60-new-legacy-cloud9,1,117124932,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,
-ns-week-60-new-legacy-cloud9-g2,ns-week-60,ns-week-60-new-legacy-cloud9,2,117154266,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,
+open-1-on-stream-lowkey-w-bird-with-clock-g1,open-1,open-1-on-stream-lowkey-w-bird-with-clock,1,85800473,lowkey-w,leviathan,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/50/matches/0,,,series team corrected by hand from source (bird-with-clock): the opponents of Lowkey W are Leviathan's six of weeks 39 to 41; sides inferred from rosters: 12 vs 0 known players
+open-1-on-stream-cloud9-abrahams-g1,open-1,open-1-on-stream-cloud9-abrahams,1,85811699,cloud9,abrahams,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/51/matches/0,,,sides inferred from rosters: 12 vs 0 known players
+open-1-on-stream-lowkey-w-floormen-g3,open-1,open-1-on-stream-lowkey-w-floormen,3,85835174,lowkey-w,floormen,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/52/matches/0,,,sides inferred from rosters: 10 vs 0 known players
+open-1-on-stream-cloud9-bird-with-clock-g1,open-1,open-1-on-stream-cloud9-bird-with-clock,1,85847276,bird-with-clock,cloud9,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/53/matches/0,,,sides inferred from rosters: 11 vs 0 known players
+open-1-on-stream-cloud9-bird-with-clock-g2,open-1,open-1-on-stream-cloud9-bird-with-clock,2,85856135,cloud9,bird-with-clock,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/53/matches/1,,,sides inferred from rosters: 12 vs 0 known players
+open-1-on-stream-cloud9-bird-with-clock-g3,open-1,open-1-on-stream-cloud9-bird-with-clock,3,85864001,bird-with-clock,cloud9,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/53/matches/2,,,sides inferred from rosters: 12 vs 0 known players
+open-1-on-stream-floormen-leviathan-g1,open-1,open-1-on-stream-floormen-leviathan,1,85874532,floormen,leviathan,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/54/matches/0,,,sides inferred from rosters: 12 vs 0 known players
+open-1-on-stream-floormen-leviathan-g2,open-1,open-1-on-stream-floormen-leviathan,2,85883575,floormen,leviathan,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/54/matches/1,,,sides inferred from rosters: 12 vs 0 known players
+open-1-finals-abrahams-leviathan-g1,open-1,open-1-finals-abrahams-leviathan,1,86025639,leviathan,abrahams,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/55/matches/0,,,sides inferred from rosters: 12 vs 0 known players
+open-1-finals-abrahams-leviathan-g2,open-1,open-1-finals-abrahams-leviathan,2,86038944,abrahams,leviathan,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/55/matches/1,,,sides inferred from rosters: 12 vs 0 known players
+open-1-finals-lowkey-w-cloud9-g1,open-1,open-1-finals-lowkey-w-cloud9,1,86052756,lowkey-w,cloud9,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/56/matches/0,,,sides inferred from rosters: 12 vs 0 known players
+open-1-finals-lowkey-w-cloud9-g2,open-1,open-1-finals-lowkey-w-cloud9,2,86066035,cloud9,lowkey-w,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/56/matches/1,,,sides inferred from rosters: 12 vs 0 known players
+open-1-finals-abrahams-lowkey-w-g1,open-1,open-1-finals-abrahams-lowkey-w,1,86081409,abrahams,lowkey-w,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/57/matches/0,,,sides inferred from rosters: 12 vs 0 known players
+open-1-finals-abrahams-lowkey-w-g2,open-1,open-1-finals-abrahams-lowkey-w,2,86090653,abrahams,lowkey-w,eligible,dlns_repo,matches.json#/series/1/weeks/0/games/57/matches/1,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-60-vanguard-pulsar-esports-g1,ns-week-60,ns-week-60-vanguard-pulsar-esports,1,115709548,vanguard,pulsar-esports,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-60-vanguard-pulsar-esports-g2,ns-week-60,ns-week-60-vanguard-pulsar-esports,2,115737957,pulsar-esports,vanguard,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-60-abrahams-kastalia-g1,ns-week-60,ns-week-60-abrahams-kastalia,1,116137293,abrahams,kastalia,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,sides inferred from rosters: 9 vs 1 known players
+ns-week-60-abrahams-kastalia-g2,ns-week-60,ns-week-60-abrahams-kastalia,2,116161224,abrahams,kastalia,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-60-leviathan-abrahams-g1,ns-week-60,ns-week-60-leviathan-abrahams,1,116932951,leviathan,abrahams,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-60-buff-enjoyers-leviathan-g1,ns-week-60,ns-week-60-buff-enjoyers-leviathan,1,116967430,buff-enjoyers,leviathan,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-60-buff-enjoyers-leviathan-g2,ns-week-60,ns-week-60-buff-enjoyers-leviathan,2,117005792,leviathan,buff-enjoyers,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-60-buff-enjoyers-leviathan-g3,ns-week-60,ns-week-60-buff-enjoyers-leviathan,3,117036438,buff-enjoyers,leviathan,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-60-pulsar-esports-new-legacy-g1,ns-week-60,ns-week-60-pulsar-esports-new-legacy,1,117083573,pulsar-esports,new-legacy,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-60-new-legacy-cloud9-g1,ns-week-60,ns-week-60-new-legacy-cloud9,1,117124932,new-legacy,cloud9,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-60-new-legacy-cloud9-g2,ns-week-60,ns-week-60-new-legacy-cloud9,2,117154266,cloud9,new-legacy,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/60,,,sides inferred from rosters: 12 vs 0 known players
 ns-week-61-buff-enjoyers-leviathan-g4,ns-week-61,ns-week-61-buff-enjoyers-leviathan,4,,,,unavailable,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,REVIEW: unflagged source placeholder id -1797127013656
-ns-week-61-vanguard-team-serious-g1,ns-week-61,ns-week-61-vanguard-team-serious,1,119938837,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-61-vanguard-team-serious-g2,ns-week-61,ns-week-61-vanguard-team-serious,2,119965531,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-61-vanguard-team-serious-g3,ns-week-61,ns-week-61-vanguard-team-serious,3,119991336,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-61-abrahams-kastalia-g1,ns-week-61,ns-week-61-abrahams-kastalia,1,121059043,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-61-abrahams-kastalia-g2,ns-week-61,ns-week-61-abrahams-kastalia,2,121085991,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-61-abrahams-kastalia-g3,ns-week-61,ns-week-61-abrahams-kastalia,3,121116982,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-61-leviathan-kastalia-g1,ns-week-61,ns-week-61-leviathan-kastalia,1,121839019,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-61-buff-enjoyers-leviathan-g1,ns-week-61,ns-week-61-buff-enjoyers-leviathan,1,121880956,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-61-buff-enjoyers-leviathan-g2,ns-week-61,ns-week-61-buff-enjoyers-leviathan,2,121917141,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-61-buff-enjoyers-leviathan-g3,ns-week-61,ns-week-61-buff-enjoyers-leviathan,3,121952072,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-61-team-serious-new-legacy-g1,ns-week-61,ns-week-61-team-serious-new-legacy,1,121996487,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-61-cloud9-new-legacy-g1,ns-week-61,ns-week-61-cloud9-new-legacy,1,122038886,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-61-cloud9-new-legacy-g2,ns-week-61,ns-week-61-cloud9-new-legacy,2,122069248,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,
-ns-week-62-leviathan-kastalia-g1,ns-week-62,ns-week-62-leviathan-kastalia,1,126695015,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/62,,,
-ns-week-62-leviathan-buff-enjoyers-g1,ns-week-62,ns-week-62-leviathan-buff-enjoyers,1,126740473,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/62,,,
-ns-week-62-leviathan-buff-enjoyers-g2,ns-week-62,ns-week-62-leviathan-buff-enjoyers,2,126786518,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/62,,,
-ns-week-62-requiem-yfp-g1,ns-week-62,ns-week-62-requiem-yfp,1,126823012,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/62,,,
-ns-week-62-cloud9-yfp-g1,ns-week-62,ns-week-62-cloud9-yfp,1,126859006,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/62,,,
-ns-week-62-cloud9-yfp-g2,ns-week-62,ns-week-62-cloud9-yfp,2,126889709,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/62,,,
-ns-week-63-kastalia-buff-enjoyers-g1,ns-week-63,ns-week-63-kastalia-buff-enjoyers,1,131339108,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,
-ns-week-63-buff-enjoyers-leviathan-g1,ns-week-63,ns-week-63-buff-enjoyers-leviathan,1,131372855,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,
-ns-week-63-buff-enjoyers-leviathan-g2,ns-week-63,ns-week-63-buff-enjoyers-leviathan,2,131404823,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,
-ns-week-63-buff-enjoyers-leviathan-g3,ns-week-63,ns-week-63-buff-enjoyers-leviathan,3,131432548,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,
-ns-week-63-yfp-pulsar-esports-g1,ns-week-63,ns-week-63-yfp-pulsar-esports,1,131470384,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,
-ns-week-63-cloud9-pulsar-esports-g1,ns-week-63,ns-week-63-cloud9-pulsar-esports,1,131504793,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,
-ns-week-63-cloud9-pulsar-esports-g2,ns-week-63,ns-week-63-cloud9-pulsar-esports,2,131528730,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,
-ns-week-64-buff-enjoyers-kastalia-g1,ns-week-64,ns-week-64-buff-enjoyers-kastalia,1,135703465,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,
-ns-week-64-buff-enjoyers-leviathan-g1,ns-week-64,ns-week-64-buff-enjoyers-leviathan,1,135739176,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,
-ns-week-64-buff-enjoyers-leviathan-g2,ns-week-64,ns-week-64-buff-enjoyers-leviathan,2,135772053,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,
-ns-week-64-buff-enjoyers-leviathan-g3,ns-week-64,ns-week-64-buff-enjoyers-leviathan,3,135801973,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,
-ns-week-64-aimerz-yfp-g1,ns-week-64,ns-week-64-aimerz-yfp,1,135842221,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,
-ns-week-64-cloud9-yfp-g1,ns-week-64,ns-week-64-cloud9-yfp,1,135874317,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,
-ns-week-64-cloud9-yfp-g2,ns-week-64,ns-week-64-cloud9-yfp,2,135900348,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,
-ns-week-65-kastalia-leviathan-g1,ns-week-65,ns-week-65-kastalia-leviathan,1,139846567,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,
-ns-week-65-buff-enjoyers-leviathan-g1,ns-week-65,ns-week-65-buff-enjoyers-leviathan,1,139878037,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,
-ns-week-65-buff-enjoyers-leviathan-g2,ns-week-65,ns-week-65-buff-enjoyers-leviathan,2,139909077,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,
-ns-week-65-aimerz-yfp-g1,ns-week-65,ns-week-65-aimerz-yfp,1,139939172,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,
-ns-week-65-cloud9-yfp-g1,ns-week-65,ns-week-65-cloud9-yfp,1,139972372,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,
-ns-week-65-cloud9-yfp-g2,ns-week-65,ns-week-65-cloud9-yfp,2,139999621,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,
-ns-week-65-cloud9-yfp-g3,ns-week-65,ns-week-65-cloud9-yfp,3,140025286,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,
+ns-week-61-vanguard-team-serious-g1,ns-week-61,ns-week-61-vanguard-team-serious,1,119938837,vanguard,team-serious,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 6 vs 0 known players
+ns-week-61-vanguard-team-serious-g2,ns-week-61,ns-week-61-vanguard-team-serious,2,119965531,vanguard,team-serious,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-61-vanguard-team-serious-g3,ns-week-61,ns-week-61-vanguard-team-serious,3,119991336,team-serious,vanguard,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-61-abrahams-kastalia-g1,ns-week-61,ns-week-61-abrahams-kastalia,1,121059043,abrahams,kastalia,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-61-abrahams-kastalia-g2,ns-week-61,ns-week-61-abrahams-kastalia,2,121085991,abrahams,kastalia,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-61-abrahams-kastalia-g3,ns-week-61,ns-week-61-abrahams-kastalia,3,121116982,abrahams,kastalia,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-61-leviathan-kastalia-g1,ns-week-61,ns-week-61-leviathan-kastalia,1,121839019,leviathan,kastalia,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-61-buff-enjoyers-leviathan-g1,ns-week-61,ns-week-61-buff-enjoyers-leviathan,1,121880956,buff-enjoyers,leviathan,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-61-buff-enjoyers-leviathan-g2,ns-week-61,ns-week-61-buff-enjoyers-leviathan,2,121917141,buff-enjoyers,leviathan,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-61-buff-enjoyers-leviathan-g3,ns-week-61,ns-week-61-buff-enjoyers-leviathan,3,121952072,leviathan,buff-enjoyers,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-61-team-serious-new-legacy-g1,ns-week-61,ns-week-61-team-serious-new-legacy,1,121996487,team-serious,new-legacy,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-61-cloud9-new-legacy-g1,ns-week-61,ns-week-61-cloud9-new-legacy,1,122038886,cloud9,new-legacy,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-61-cloud9-new-legacy-g2,ns-week-61,ns-week-61-cloud9-new-legacy,2,122069248,cloud9,new-legacy,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/61,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-62-leviathan-kastalia-g1,ns-week-62,ns-week-62-leviathan-kastalia,1,126695015,leviathan,kastalia,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/62,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-62-leviathan-buff-enjoyers-g1,ns-week-62,ns-week-62-leviathan-buff-enjoyers,1,126740473,leviathan,buff-enjoyers,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/62,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-62-leviathan-buff-enjoyers-g2,ns-week-62,ns-week-62-leviathan-buff-enjoyers,2,126786518,leviathan,buff-enjoyers,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/62,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-62-requiem-yfp-g1,ns-week-62,ns-week-62-requiem-yfp,1,126823012,requiem,yfp,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/62,,,sides inferred from rosters: 5 vs 0 known players
+ns-week-62-cloud9-yfp-g1,ns-week-62,ns-week-62-cloud9-yfp,1,126859006,cloud9,yfp,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/62,,,sides inferred from rosters: 11 vs 0 known players
+ns-week-62-cloud9-yfp-g2,ns-week-62,ns-week-62-cloud9-yfp,2,126889709,cloud9,yfp,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/62,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-63-kastalia-buff-enjoyers-g1,ns-week-63,ns-week-63-kastalia-buff-enjoyers,1,131339108,kastalia,buff-enjoyers,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-63-buff-enjoyers-leviathan-g1,ns-week-63,ns-week-63-buff-enjoyers-leviathan,1,131372855,buff-enjoyers,leviathan,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,sides inferred from rosters: 11 vs 0 known players
+ns-week-63-buff-enjoyers-leviathan-g2,ns-week-63,ns-week-63-buff-enjoyers-leviathan,2,131404823,leviathan,buff-enjoyers,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-63-buff-enjoyers-leviathan-g3,ns-week-63,ns-week-63-buff-enjoyers-leviathan,3,131432548,buff-enjoyers,leviathan,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-63-yfp-pulsar-esports-g1,ns-week-63,ns-week-63-yfp-pulsar-esports,1,131470384,yfp,pulsar-esports,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,sides inferred from rosters: 11 vs 0 known players
+ns-week-63-cloud9-pulsar-esports-g1,ns-week-63,ns-week-63-cloud9-pulsar-esports,1,131504793,cloud9,pulsar-esports,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-63-cloud9-pulsar-esports-g2,ns-week-63,ns-week-63-cloud9-pulsar-esports,2,131528730,cloud9,pulsar-esports,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/63,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-64-buff-enjoyers-kastalia-g1,ns-week-64,ns-week-64-buff-enjoyers-kastalia,1,135703465,buff-enjoyers,kastalia,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,sides inferred from rosters: 11 vs 0 known players
+ns-week-64-buff-enjoyers-leviathan-g1,ns-week-64,ns-week-64-buff-enjoyers-leviathan,1,135739176,buff-enjoyers,leviathan,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-64-buff-enjoyers-leviathan-g2,ns-week-64,ns-week-64-buff-enjoyers-leviathan,2,135772053,buff-enjoyers,leviathan,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-64-buff-enjoyers-leviathan-g3,ns-week-64,ns-week-64-buff-enjoyers-leviathan,3,135801973,leviathan,buff-enjoyers,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-64-aimerz-yfp-g1,ns-week-64,ns-week-64-aimerz-yfp,1,135842221,aimerz,yfp,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,sides inferred from rosters: 5 vs 0 known players
+ns-week-64-cloud9-yfp-g1,ns-week-64,ns-week-64-cloud9-yfp,1,135874317,cloud9,yfp,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-64-cloud9-yfp-g2,ns-week-64,ns-week-64-cloud9-yfp,2,135900348,cloud9,yfp,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/64,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-65-kastalia-leviathan-g1,ns-week-65,ns-week-65-kastalia-leviathan,1,139846567,kastalia,leviathan,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-65-buff-enjoyers-leviathan-g1,ns-week-65,ns-week-65-buff-enjoyers-leviathan,1,139878037,buff-enjoyers,leviathan,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-65-buff-enjoyers-leviathan-g2,ns-week-65,ns-week-65-buff-enjoyers-leviathan,2,139909077,leviathan,buff-enjoyers,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-65-aimerz-yfp-g1,ns-week-65,ns-week-65-aimerz-yfp,1,139939172,aimerz,yfp,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,sides inferred from rosters: 11 vs 0 known players
+ns-week-65-cloud9-yfp-g1,ns-week-65,ns-week-65-cloud9-yfp,1,139972372,cloud9,yfp,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-65-cloud9-yfp-g2,ns-week-65,ns-week-65-cloud9-yfp,2,139999621,cloud9,yfp,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-65-cloud9-yfp-g3,ns-week-65,ns-week-65-cloud9-yfp,3,140025286,yfp,cloud9,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/65,,,sides inferred from rosters: 12 vs 0 known players
 ns-week-66-aimerz-ntmr-g3,ns-week-66,ns-week-66-aimerz-ntmr,3,,,,unavailable,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,REVIEW: unflagged source placeholder id -796084319417
-ns-week-66-kastalia-lost-whisper-g1,ns-week-66,ns-week-66-kastalia-lost-whisper,1,142592828,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,
-ns-week-66-kastalia-lost-whisper-g2,ns-week-66,ns-week-66-kastalia-lost-whisper,2,142617065,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,
-ns-week-66-aimerz-ntmr-g1,ns-week-66,ns-week-66-aimerz-ntmr,1,142742481,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,
-ns-week-66-aimerz-ntmr-g2,ns-week-66,ns-week-66-aimerz-ntmr,2,142764911,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,
-ns-week-66-kastalia-buff-enjoyers-g1,ns-week-66,ns-week-66-kastalia-buff-enjoyers,1,143684336,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,
-ns-week-66-buff-enjoyers-leviathan-g1,ns-week-66,ns-week-66-buff-enjoyers-leviathan,1,143715272,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,
-ns-week-66-buff-enjoyers-leviathan-g2,ns-week-66,ns-week-66-buff-enjoyers-leviathan,2,143741712,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,
-ns-week-66-buff-enjoyers-leviathan-g3,ns-week-66,ns-week-66-buff-enjoyers-leviathan,3,143765824,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,
-ns-week-66-yfp-ntmr-g1,ns-week-66,ns-week-66-yfp-ntmr,1,143802104,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,
-ns-week-66-yfp-cloud9-g1,ns-week-66,ns-week-66-yfp-cloud9,1,143834373,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,
-ns-week-66-yfp-cloud9-g2,ns-week-66,ns-week-66-yfp-cloud9,2,143856448,,,eligible_no_sides,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,
+ns-week-66-kastalia-lost-whisper-g1,ns-week-66,ns-week-66-kastalia-lost-whisper,1,142592828,kastalia,lost-whisper,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,sides inferred from rosters: 6 vs 0 known players
+ns-week-66-kastalia-lost-whisper-g2,ns-week-66,ns-week-66-kastalia-lost-whisper,2,142617065,kastalia,lost-whisper,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-66-aimerz-ntmr-g1,ns-week-66,ns-week-66-aimerz-ntmr,1,142742481,aimerz,ntmr,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,sides inferred from rosters: 6 vs 0 known players
+ns-week-66-aimerz-ntmr-g2,ns-week-66,ns-week-66-aimerz-ntmr,2,142764911,ntmr,aimerz,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-66-kastalia-buff-enjoyers-g1,ns-week-66,ns-week-66-kastalia-buff-enjoyers,1,143684336,kastalia,buff-enjoyers,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-66-buff-enjoyers-leviathan-g1,ns-week-66,ns-week-66-buff-enjoyers-leviathan,1,143715272,buff-enjoyers,leviathan,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-66-buff-enjoyers-leviathan-g2,ns-week-66,ns-week-66-buff-enjoyers-leviathan,2,143741712,buff-enjoyers,leviathan,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-66-buff-enjoyers-leviathan-g3,ns-week-66,ns-week-66-buff-enjoyers-leviathan,3,143765824,leviathan,buff-enjoyers,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-66-yfp-ntmr-g1,ns-week-66,ns-week-66-yfp-ntmr,1,143802104,yfp,ntmr,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-66-yfp-cloud9-g1,ns-week-66,ns-week-66-yfp-cloud9,1,143834373,yfp,cloud9,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-66-yfp-cloud9-g2,ns-week-66,ns-week-66-yfp-cloud9,2,143856448,yfp,cloud9,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/66,,,sides inferred from rosters: 12 vs 0 known players
