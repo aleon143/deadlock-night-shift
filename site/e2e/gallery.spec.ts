@@ -64,7 +64,8 @@ test.describe('component gallery', () => {
 
   test('tooltip stays open while the pointer moves onto it, and Escape closes it', async ({ page }) => {
     await page.goto(GALLERY);
-    await waitForIslands(page);
+    // The tooltip is a client:visible island: hovering before it hydrates does nothing.
+    await waitForIslands(page, true);
     const trigger = page.getByRole('button', { name: /first guardian rate/ });
     const bubble = page.getByRole('tooltip');
     await trigger.hover();
