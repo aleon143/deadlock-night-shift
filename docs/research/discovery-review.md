@@ -158,9 +158,9 @@ including later games, and each row's `note` says so.
 
 | Game(s) | Feed said | Now | Evidence |
 |---|---|---|---|
-| `ns-week-14-eu-challenger-g1` (47054324) | amber fearless-furies, sapphire leviathan | amber leviathan, sapphire fearless-furies | Rule: 4 vs 1 for the swap, a weak flag. Sapphire holds four of Fearless Furies' players of weeks 12 and 13; amber holds three of Gooballs' week 13 six and one Fearless Furies player, and five of the amber six are Leviathan's roster in weeks 16 and 17. Leviathan has no earlier game. Fearless Furies won |
+| `ns-week-14-eu-challenger-g1` (47054324) | amber fearless-furies, sapphire leviathan | amber leviathan, sapphire fearless-furies | Rule: 4 vs 1 for the swap, a weak flag. Sapphire holds four of Fearless Furies' players of weeks 12 and 13; amber holds three of Gooballs' week 13 six and one Fearless Furies player, and five of the amber six play for Leviathan afterwards (four of them in weeks 16 and 17). Leviathan has no earlier game. Fearless Furies won |
 | `ns-week-14-eu-finals-g1`, `-g2` (47057479, 47059353), series `team_b` | Abrahams vs leviathan | Abrahams vs fearless-furies | The opponents are exactly the six who won the challenger an hour earlier (above). The week page says Fearless Furies. Abrahams still win 2–0 |
-| `ns-week-25-eu-finals-g1`, `-g2` (57604636, 57615842), series `team_b` | Abrahams vs lowkey-w | Abrahams vs leviathan | The opponents are exactly Leviathan's six of week 24 (and the winners of the week 25 challenger once its sides are swapped); Lowkey W's six of weeks 24, 26 and 27 are the challenger's losers. The feed exchanged the two names for the whole evening. Abrahams still win 2–0 |
+| `ns-week-25-eu-finals-g1`, `-g2` (57604636, 57615842), series `team_b` | Abrahams vs lowkey-w | Abrahams vs leviathan | The opponents are exactly Leviathan's six of week 24 (and the winners of the week 25 challenger once its sides are swapped); Lowkey W's six of week 24 are the challenger's losers. The feed exchanged the two names for the whole evening. Abrahams still win 2–0 |
 | `open-1-on-stream-lowkey-w-bird-with-clock-g1` (85800473), series `team_b` | Lowkey W vs bird-with-clock | Lowkey W vs leviathan; then inferred amber lowkey-w, sapphire leviathan, 12 vs 0 | The opponents are exactly Leviathan's six of weeks 39 to 41 and of its other Open 1 games; Bird with Clock plays three other Open 1 games that evening with a different six. The series id keeps the old name (ids never change) |
 | `ns-week-40-na-finals-g1` | forfeit, no match | match 85256685, amber cloud9, sapphire floormen, `pending_api` | The week page lists 85256685. It is a 12-player Normal private lobby, started 2026-05-28T01:41:46Z, 1652 s, won by amber. Amber is exactly Cloud9's (then Melee Creeps') six of the challenger 85246298 an hour earlier; sapphire is exactly Floormen's six of Open 1 (85874532) and five of their week 39 six. The next sync fetches it |
 | `ns-week-40-na-finals-g2` | forfeit | unchanged | None of the six Cloud9 players is in another private lobby that night: their next matches, from 02:45Z, are Unranked. Game 2 was not played; the series still has no `awarded_winner` |
@@ -168,7 +168,7 @@ including later games, and each row's `note` says so.
 ### Sides inferred for games without them (at least 3 votes and twice the other count)
 
 All 77 series games that had teams but no sides now have sides: 76 unanimous, 1 by majority,
-0 undecided. 61 are 12 vs 0; the rest:
+0 undecided. 64 are 12 vs 0; the rest:
 
 | Votes | Games |
 |---|---|
