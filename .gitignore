@@ -9,6 +9,9 @@ __pycache__/
 # Distribution / packaging
 .Python
 build/
+# Project: the build package and its tests are source, not packaging output
+!src/dlns/build/
+!tests/build/
 develop-eggs/
 dist/
 downloads/
