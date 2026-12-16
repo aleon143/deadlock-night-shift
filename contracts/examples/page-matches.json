@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-16T06:00:00Z",
+  "page": "matches",
+  "scope": {
+    "event_id": null,
+    "region": null,
+    "stage": null,
+    "patch_id": null,
+    "side": null,
+    "last_n_events": null,
+    "label": "All events"
+  },
+  "dimensions": {
+    "events": [
+      {
+        "event_id": "shift06",
+        "name": "Night Shift #06",
+        "kind": "shift",
+        "regions": [
+          "APAC"
+        ],
+        "start_date": "2026-12-11",
+        "order": 0
+      }
+    ],
+    "regions": [
+      "APAC"
+    ],
+    "stages": [
+      "finals"
+    ],
+    "patches": []
+  },
+  "rows": [
+    {
+      "match_id": 152324662,
+      "game_key": "shift06-finals-auskr-focus-g1",
+      "start_time": "2026-12-11T10:31:37Z",
+      "event": {
+        "event_id": "shift06",
+        "name": "Night Shift #06"
+      },
+      "region": "APAC",
+      "stage": "finals",
+      "series": {
+        "series_id": "shift06-finals-auskr-focus",
+        "game_number": 1,
+        "score": {
+          "team_a": 0,
+          "team_b": 1
+        }
+      },
+      "amber": {
+        "team_id": "auskr",
+        "name": "AUSKR"
+      },
+      "sapphire": {
+        "team_id": "team-focus",
+        "name": "Team Focus"
+      },
+      "winning_side": "sapphire",
+      "duration_s": 2591,
+      "patch": {
+        "value": null,
+        "unavailable_reason": "patch_unknown"
+      },
+      "status": "eligible",
+      "heroes": {
+        "amber": [
+          85,
+          72,
+          19,
+          10,
+          16,
+          25
+        ],
+        "sapphire": [
+          52,
+          31,
+          65,
+          14,
+          50,
+          67
+        ]
+      }
+    }
+  ]
+}

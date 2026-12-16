@@ -1,0 +1,507 @@
+<script lang="ts">
+  import type { Cell, CellKind, Column, RichCell, TableRow } from '../lib/table-types';
+  import { nextSort, pageCount, paginate, sortRows, type SortState } from '../lib/sort';
+  import {
+    DASH,
+    formatDecimal,
+    formatDuration,
+    formatInt,
+    formatPercent,
+    formatSigned,
+    formatSouls,
+  } from '../lib/format';
+  import EmptyState from './EmptyState.svelte';
+  import LowSampleBadge from './LowSampleBadge.svelte';
+
+  interface Props {
+    /** Accessible name of the table; visible unless `hideCaption`. */
+    caption: string;
+    columns: Column[];
+    rows: TableRow[];
+    initialSort?: SortState | null;
+    /** Rows per page; 0 disables pagination. */
+    pageSize?: number;
+    hideCaption?: boolean;
+    emptyTitle?: string;
+    emptyMessage?: string;
+    /** Scroll container height so the header can stick (CSS length). */
+    maxHeight?: string;
+    /** Extra line under the caption, e.g. sample size and threshold. */
+    note?: string;
+    id?: string;
+  }
+
+  let {
+    caption,
+    columns,
+    rows,
+    initialSort = null,
+    pageSize = 25,
+    hideCaption = false,
+    emptyTitle = 'No rows',
+    emptyMessage = 'Nothing matches the current filters.',
+    maxHeight = '70vh',
+    note,
+    id = 'table',
+  }: Props = $props();
+
+  // Initial values only: later changes come from user interaction.
+  // svelte-ignore state_referenced_locally
+  let sort = $state<SortState | null>(initialSort);
+  let page = $state(1);
+  let moreColumns = $state(false);
+  let announcement = $state('');
+
+  const sorted = $derived(sortRows(rows, sort));
+  const pages = $derived(pageSize > 0 ? pageCount(sorted.length, pageSize) : 1);
+  const visible = $derived(pageSize > 0 ? paginate(sorted, Math.min(page, pages), pageSize) : sorted);
+  const firstIndex = $derived(sorted.length === 0 ? 0 : (Math.min(page, pages) - 1) * pageSize + 1);
+  const lastIndex = $derived(pageSize > 0 ? Math.min(sorted.length, firstIndex + pageSize - 1) : sorted.length);
+  const hasSecondary = $derived(columns.some((c) => c.priority === 'secondary'));
+
+  function onSort(col: Column) {
+    sort = nextSort(sort, col.key, col.defaultDirection ?? (isNumeric(col.kind) ? 'descending' : 'ascending'));
+    page = 1;
+    announcement = `Sorted by ${col.title ?? col.label}, ${sort.direction}`;
+  }
+
+  function isNumeric(kind: CellKind | undefined): boolean {
+    return kind !== undefined && kind !== 'text' && kind !== 'entity';
+  }
+
+  function ariaSort(col: Column): 'ascending' | 'descending' | 'none' | undefined {
+    if (!col.sortable) return undefined;
+    return sort?.key === col.key ? sort.direction : 'none';
+  }
+
+  function align(col: Column): string {
+    return col.align ?? (isNumeric(col.kind) ? 'end' : 'start');
+  }
+
+  function rich(cell: Cell | undefined): RichCell | null {
+    return cell !== null && typeof cell === 'object' ? cell : null;
+  }
+
+  function formatCell(cell: Cell | undefined, kind: CellKind = 'text'): string {
+    if (cell === null || cell === undefined) return DASH;
+    if (typeof cell === 'object') return cell.text;
+    if (typeof cell === 'string') return cell;
+    switch (kind) {
+      case 'int':
+        return formatInt(cell);
+      case 'dec1':
+        return formatDecimal(cell, 1);
+      case 'dec2':
+        return formatDecimal(cell, 2);
+      case 'pct':
+        return formatPercent(cell);
+      case 'duration':
+        return formatDuration(cell);
+      case 'souls':
+        return formatSouls(cell);
+      case 'signed':
+        return formatSigned(cell);
+      default:
+        return String(cell);
+    }
+  }
+
+  function signClass(cell: Cell | undefined, kind: CellKind | undefined): string {
+    if (kind !== 'signed' || typeof cell !== 'number') return '';
+    return cell > 0 ? 'pos' : cell < 0 ? 'neg' : '';
+  }
+
+  function goTo(p: number) {
+    page = Math.max(1, Math.min(pages, p));
+  }
+</script>
+
+<div class="dt" class:more={moreColumns}>
+  {#if !hideCaption || hasSecondary}
+    <div class="dt-top">
+      {#if !hideCaption}
+        <div>
+          <h3 class="dt-caption" id="{id}-caption">{caption}</h3>
+          {#if note}<p class="dt-note">{note}</p>{/if}
+        </div>
+      {/if}
+      {#if hasSecondary}
+        <button
+          type="button"
+          class="btn more-toggle"
+          aria-pressed={moreColumns}
+          aria-controls="{id}-scroll"
+          onclick={() => (moreColumns = !moreColumns)}
+        >
+          {moreColumns ? 'Fewer columns' : 'More columns'}
+        </button>
+      {/if}
+    </div>
+  {/if}
+
+  <div class="scroll" id="{id}-scroll" style:max-height={maxHeight}>
+    <table aria-labelledby={hideCaption ? undefined : `${id}-caption`} aria-label={hideCaption ? caption : undefined}>
+      <thead>
+        <tr>
+          {#each columns as col, ci (col.key)}
+            <th
+              scope="col"
+              class="a-{align(col)}"
+              class:sticky-col={ci === 0}
+              class:secondary={col.priority === 'secondary'}
+              class:sorted={sort?.key === col.key}
+              aria-sort={ariaSort(col)}
+            >
+              {#if col.sortable}
+                <button type="button" class="sort" onclick={() => onSort(col)} title={col.title}>
+                  <span>{col.label}</span>
+                  <svg class="sort-icon" aria-hidden="true" viewBox="0 0 8 12" width="8" height="12">
+                    <path class="up" d="M4 1 7 5H1Z" />
+                    <path class="down" d="M4 11 1 7h6Z" />
+                  </svg>
+                  {#if col.title && col.title !== col.label}<span class="visually-hidden">({col.title})</span>{/if}
+                </button>
+              {:else}
+                <span class="th-label" title={col.title}>{col.label}</span>
+              {/if}
+            </th>
+          {/each}
+        </tr>
+      </thead>
+      <tbody>
+        {#if visible.length === 0}
+          <tr class="empty-row">
+            <td colspan={columns.length}>
+              <EmptyState title={emptyTitle} message={emptyMessage} />
+            </td>
+          </tr>
+        {:else}
+          {#each visible as row (row.id)}
+            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}">
+              {#each columns as col, ci (col.key)}
+                {@const cell = row.cells[col.key]}
+                {@const r = rich(cell)}
+                {#if ci === 0}
+                  <th scope="row" class="sticky-col a-{align(col)}">
+                    <span class="first">
+                      {#if r?.portrait !== undefined}
+                        <span class="portrait" aria-hidden="true">
+                          {#if r.portrait}<img src={r.portrait} alt="" width="20" height="20" loading="lazy" />{:else}{r.text.slice(0, 2)}{/if}
+                        </span>
+                      {/if}
+                      {#if r?.href}
+                        <a class="entity" href={r.href}>{r.text}</a>
+                      {:else}
+                        <span>{formatCell(cell, col.kind)}</span>
+                      {/if}
+                      {#if r?.sub}<span class="sub">{r.sub}</span>{/if}
+                      {#if row.lowSample}<LowSampleBadge compact />{/if}
+                    </span>
+                  </th>
+                {:else}
+                  <td
+                    class="a-{align(col)} {signClass(cell, col.kind)}"
+                    class:secondary={col.priority === 'secondary'}
+                    class:missing={cell === null || cell === undefined}
+                  >
+                    {#if r?.href}
+                      <a class="entity" href={r.href}>{r.text}</a>
+                    {:else}
+                      {formatCell(cell, col.kind)}
+                    {/if}
+                    {#if r?.sub && ci !== 0}<span class="sub">{r.sub}</span>{/if}
+                    {#if cell === null || cell === undefined}<span class="visually-hidden">not available</span>{/if}
+                  </td>
+                {/if}
+              {/each}
+            </tr>
+          {/each}
+        {/if}
+      </tbody>
+    </table>
+  </div>
+
+  {#if pageSize > 0 && sorted.length > 0}
+    <nav class="pager" aria-label="{caption} pages">
+      <p class="range num">
+        Rows <strong>{firstIndex}–{lastIndex}</strong> of {sorted.length}
+      </p>
+      {#if pages > 1}
+        <div class="pager-buttons">
+          <button type="button" class="btn" disabled={page <= 1} onclick={() => goTo(page - 1)}>
+            <span aria-hidden="true">‹</span> Previous
+          </button>
+          {#each Array.from({ length: pages }, (_, i) => i + 1) as p (p)}
+            <button
+              type="button"
+              class="btn page-btn"
+              aria-current={p === page ? 'page' : undefined}
+              aria-label="Page {p}"
+              onclick={() => goTo(p)}>{p}</button
+            >
+          {/each}
+          <button type="button" class="btn" disabled={page >= pages} onclick={() => goTo(page + 1)}>
+            Next <span aria-hidden="true">›</span>
+          </button>
+        </div>
+      {/if}
+    </nav>
+  {/if}
+  <p class="visually-hidden" aria-live="polite">{announcement}</p>
+</div>
+
+<style>
+  .dt {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .dt-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .dt-caption {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text);
+  }
+  .dt-note {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  .more-toggle {
+    display: none;
+  }
+
+  .scroll {
+    position: relative;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    box-shadow: var(--lit-edge);
+    overscroll-behavior-x: contain;
+  }
+  table {
+    width: 100%;
+    font-size: var(--text-sm);
+  }
+  th,
+  td {
+    height: var(--row-height);
+    padding: 0 var(--space-3);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+    text-align: start;
+  }
+  .a-end {
+    text-align: end;
+  }
+  .a-center {
+    text-align: center;
+  }
+
+  /* Header */
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 34px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border-strong);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  thead th.sticky-col {
+    z-index: 3;
+  }
+  .th-label {
+    cursor: default;
+  }
+  .sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    margin-inline: -6px;
+    padding: 0 6px;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  .a-end .sort {
+    flex-direction: row-reverse;
+  }
+  .sort:hover {
+    color: var(--text);
+  }
+  .sort-icon path {
+    fill: currentColor;
+    opacity: 0.35;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+  th[aria-sort='ascending'] .sort,
+  th[aria-sort='descending'] .sort {
+    color: var(--accent);
+  }
+  th[aria-sort='ascending'] .up,
+  th[aria-sort='descending'] .down {
+    opacity: 1;
+  }
+  th[aria-sort='ascending'] .down,
+  th[aria-sort='descending'] .up {
+    opacity: 0.15;
+  }
+  /* Active sort column: accent underline on the header (interaction state). */
+  thead th.sorted {
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  /* Body */
+  tbody tr {
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  tbody tr:hover > * {
+    background-color: var(--surface-2);
+  }
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  tbody th {
+    font-weight: 500;
+    color: var(--text);
+  }
+  td {
+    color: var(--text);
+  }
+  td.missing {
+    color: var(--text-muted);
+  }
+  td.pos {
+    color: var(--positive);
+  }
+  td.neg {
+    color: var(--negative);
+  }
+  .sub {
+    margin-left: 6px;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  .first {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .first .sub {
+    margin-left: 0;
+  }
+  .portrait {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-3);
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text-muted);
+    overflow: hidden;
+  }
+
+  /* Sticky first column with a hairline rib. */
+  .sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface-1);
+    box-shadow: inset -1px 0 0 var(--border);
+  }
+  thead .sticky-col {
+    background: var(--surface-2);
+  }
+  thead th.sticky-col.sorted {
+    box-shadow:
+      inset -1px 0 0 var(--border),
+      inset 0 -2px 0 var(--accent);
+  }
+
+  /* Side rows (scoreboards): a 2 px side rule on the first cell. */
+  tr.side-amber > .sticky-col {
+    box-shadow:
+      inset 2px 0 0 var(--amber),
+      inset -1px 0 0 var(--border);
+  }
+  tr.side-sapphire > .sticky-col {
+    box-shadow:
+      inset 2px 0 0 var(--sapphire),
+      inset -1px 0 0 var(--border);
+  }
+
+  .empty-row td {
+    height: auto;
+    white-space: normal;
+  }
+
+  /* Pager */
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .range {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  .range strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .pager-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+  .pager .btn {
+    height: 28px;
+    padding-inline: var(--space-2);
+    font-size: var(--text-xs);
+  }
+  .page-btn {
+    min-width: 28px;
+    justify-content: center;
+  }
+  .page-btn[aria-current='page'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  @media (max-width: 640px) {
+    .more-toggle {
+      display: inline-flex;
+    }
+    .secondary {
+      display: none;
+    }
+    .more .secondary {
+      display: table-cell;
+    }
+  }
+</style>

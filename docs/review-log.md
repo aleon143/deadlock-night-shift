@@ -1,0 +1,42 @@
+# Review log
+
+Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: medium (P2) or higher. Raw reviews are in [reviews/](reviews/).
+
+| ID | Phase | Sev | Finding | Decision | Change | Codex verified |
+|---|---|---|---|---|---|---|
+| PLAN-1 | Plan r1 | P0 | AI-rule fallback still let AI write markup if organizers count markup as UI | Fixed | §13 eligibility gate with outcomes A/B/C; frontend agent only under A; Dec 18 fallback to B | r2: resolved |
+| PLAN-2 | Plan r1 | P1 | "≥450 matches" target conflated API availability with usable tournament metadata (Open 1 has no sides; 50 flat records lack teams) | Fixed (claim re-verified: 407 weekly games with teams+sides+API; 0 of 65 Open 1 with sides) | Baseline 407; `eligible_no_sides` status; both feed shapes parsed; acceptance ≥400 | r2: partial (Open count off by one) → fixed in r2 edits: 63 Open + 1 pending; acceptance after enrichment | 
+| PLAN-3 | Plan r1 | P1 | Series winner inferred from "more game wins" mis-awards partial and forfeited series | Fixed | Series status + `awarded_winner`; inference only on completed series meeting the format's win condition | r2: resolved |
+| PLAN-4 | Plan r1 | P1 | Objective damage attributed to players from an objective-level field with no player id | Fixed | Objective damage team-level only; `boss_damage` withheld until validated | r2: resolved |
+| PLAN-5 | Plan r1 | P1 | Arbitrary filters had no aggregation model; formulas would be implemented twice | Fixed | Finite scopes; additive facts from SQL; one `metrics.ts` used at build and in browser; SQL-vs-TS differential tests | r2: resolved |
+| PLAN-6 | Plan r1 | P1 | Pre-merge API validation conflicts with pending recovery and placeholder ids | Fixed | `games` keyed by `game_key` with nullable match_id; structural vs enrichment validation; status lifecycle | r2: resolved |
+| PLAN-7 | Plan r1 | P2 | Numeric objective ids and lane numbering not mapped | Fixed (re-verified ids 0–15 in raw payload) | `objective_kinds` enum, raw 0 time → NULL, first-guardian fixture (Team0, 442 s) | r2: partial (no lane translation) → fixed: canonical left/center/right table, player mapping derived from paths + map geometry in phase 1, lane stats disabled until verified |
+| PLAN-8 | Plan r1 | P2 | Discovery skipped late additions to existing weeks; pin refresh undefined | Fixed | Rolling 4-week reconcile + unresolved events; pin advanced via reviewed PR | r2: resolved |
+| PLAN-9 | Plan r1 | P2 | Patch attribution used dates/news pub_date | Fixed | `effective_utc` from build history, provenance, gameplay flag, unknown patch, boundary tests | r2: resolved |
+| PLAN-10 | Plan r2 | P1 | "No gaps in game numbers" rejects a real Open 1 series that only has Game 3 (85835174) | Fixed (re-checked in the source feed) | Gaps allowed with source numbering, duplicates rejected, coverage diagnostics, regression fixture | r3: see below |
+| PLAN-11 | Plan r2 | P2 | Phase 3 acceptance needed journeys from phases 4–5 and from features cut under outcome B | Fixed | Journey matrix J1–J8 by phase and gate outcome; cumulative suite | r3: see below |
+| PLAN-12 | Plan r2 | P2 | "Four weekly retries" had no persisted state and clashed with "rerun makes zero calls" | Fixed | `build` (offline) vs `sync` modes; `fetch_state.csv`; once-per-ISO-week attempts; tests | r3: see below |
+| PLAN-11b | Plan r3 | P2 | Fallback B/C still required F13 exports that §13 had made stretch | Fixed | F12 and F13 explicitly in B scope (exports are pipeline output) | r4: resolved |
+| PLAN-12b | Plan r3 | P2 | Diagram fetched on every merge, contradicting offline `build` | Fixed | One authoritative trigger table: only merges changing `data/nightshift/` run `sync --new-only` | r4: resolved |
+| PLAN-13 | Plan r3 | P2 | Hero pick rate counted either side under a side filter | Fixed | Side-specific numerator; `eligible_no_sides` excluded under side filter; fixture heroes 25/67 | r4: resolved |
+| PLAN-14 | Plan r3 | P2 | Flat Open records had no registry form (no series, no teams) | Fixed | Ungrouped games: nullable series_id, `<event_id>-m<match_id>` key, attach-later rule, fixture 85619599 | r4: partial (ER diagram still required a series) → fixed: series membership optional, every game belongs to an event; one-line diagram edit, checked by Claude, not re-reviewed |
+| P1-1 | Phase 1 r1 | P1 | API package has no HTTP client, rate limiting or retries | Deferred to phase 2 (plan §16 puts ingest there; phase 1 delivers models and parsing) | Phase 2 ingest agent owns it; test with mocked HTTP and a fake clock | r2: deferral accepted |
+| P1-2 | Phase 1 r1 | P1 | Series result inferred despite gaps in game numbering (plan §10 says unresolved) | Fixed (reproduced) | `missing_game_numbers` passed into `series_result`; regression test | r2: resolved |
+| P1-3 | Phase 1 r1 | P1 | Wins with missing snapshots counted as non-comebacks | Fixed (reproduced) | `comeback_decided_wins` denominator in SQL, contract, glossary, docs; tests | r2: partial (a wholly missing timestamp went unseen) → fixed: `v_expected_snapshot` from the real cadence; regression test; r3: resolved |
+| P1-4 | Phase 1 r1 | P2 | Contracts required a region the registry may leave blank | Fixed | `series_summary.region` and `standings_group.region` nullable | r2: resolved |
+| P1-5 | Phase 1 r1 | P2 | First-guardian tie rule differed between Python and SQL | Fixed | Same rule both sides: undecided when both sides take one in the same second; tests both layers | r2: resolved |
+| P1-6 | Phase 1 r1 | P2 | Objective lane CHECK let one NULL through | Fixed (reproduced) | `IS NOT DISTINCT FROM` check; two negative tests | r2: resolved |
+| P1-7 | Phase 1 r1 | P2 | Unbounded game numbers (memory, SMALLINT overflow) | Fixed | Game numbers 1–99 in model and SQL; shared gap helper; test | r2: resolved |
+| P1-8 | Phase 1 r1 | P2 | `is_due` ignored `next_retry_utc` | Fixed | Retry time honoured; test | r2: resolved |
+| P1-9 | Phase 1 r1 | P2 | `--border-strong` 2.78:1 on `--surface-3` | Fixed (recomputed) | Token `#628097` (≥ 3.2:1 on all surfaces); site contrast test now covers surface-3 | r2: resolved |
+| P1-10 | Phase 1 r2 | P2 | Chart left blank after "Show as table" then "Show as chart" | Fixed | Chart host stays mounted (hidden) and redraws on resize; Playwright test both ways | r3: resolved |
+| P1-11 | Phase 1 r2 | P2 | Tooltip closed when the pointer moved onto it (WCAG 1.4.13) | Fixed | Hover bridge, bubble takes pointer events, Escape from anywhere; Playwright test | r3: resolved |
+Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
+
+## Decisions by the project owner
+
+| Date | Decision | Plan sections changed | Codex re-review |
+|---|---|---|---|
+| 2026-12-16 | AI is used for UI as well as code (owner keeps the organizers' permission on record) | §6, §13 rewritten (visual system), §14, §16, §17, §18, §20, open questions | Phase 1 r1: §13 reviewed, one finding (P1-9, fixed) |
+| 2026-12-16 | Using dlns-stats data (and its week pages) is cleared | §10, §18, open questions | Not needed (no technical change) |
+| 2026-12-16 | Visual design inspired by the Archmother hall reference image (mood only; image not used) | §13 visual system: tokens, signature details, typography | Phase 1 r1: §13 reviewed, one finding (P1-9, fixed) |

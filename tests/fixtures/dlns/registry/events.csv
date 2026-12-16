@@ -1,0 +1,6 @@
+event_id,name,kind,regions,start_date,end_date
+ns-week-01,Night Shift Week 1,week,NA;EU,2025-08-14,2025-08-14
+ns-week-40,Night Shift Week 40,week,NA;EU,2026-05-28,2026-05-28
+ns-week-46,Night Shift Week 46,week,NA;EU,2026-07-09,2026-07-09
+ns-week-57,Night Shift Week 57,week,NA;EU,2026-09-24,2026-09-24
+open-1,Night Shift Open 1,open,,2026-05-29,2026-05-31

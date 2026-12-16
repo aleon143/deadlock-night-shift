@@ -1,0 +1,3 @@
+game_key,event_id,series_id,game_number,match_id,amber_team,sapphire_team,status,source,source_ref,vod,reported_winner,note
+shift06-apac-finals-g1,shift06-apac,shift06-apac-finals,1,152324662,auskr,team-focus,pending_api,manual,broadcast VOD (match id on screen); data/labels/dlns_shift06_apac/maps.csv,,sapphire,
+shift06-apac-finals-g2,shift06-apac,shift06-apac-finals,2,152343093,auskr,team-focus,pending_api,manual,broadcast VOD (match id on screen); data/labels/dlns_shift06_apac/maps.csv,,sapphire,

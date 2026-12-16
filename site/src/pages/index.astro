@@ -1,0 +1,69 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import PageHeader from '../components/PageHeader.astro';
+import RuneRing from '../components/RuneRing.svelte';
+import EmptyState from '../components/EmptyState.svelte';
+import { href } from '../lib/nav';
+---
+
+<AppShell title="Home" current="home">
+  <PageHeader
+    eyebrow="Deadlock Night Shift"
+    title="Night Shift Stats"
+    subtitle="Match, player, team and hero statistics for the Night Shift community tournaments."
+  />
+  <div class="container home">
+    <section class="counters" aria-label="Coverage">
+      {
+        [
+          ['Eligible games', '—'],
+          ['Events covered', '—'],
+          ['Players', '—'],
+        ].map(([label, value]) => (
+          <div class="counter">
+            <RuneRing size={72} decorative />
+            <div>
+              <p class="value num">{value}</p>
+              <p class="eyebrow">{label}</p>
+            </div>
+          </div>
+        ))
+      }
+    </section>
+    <section class="card placeholder">
+      <EmptyState title="The archive is being built" message="Latest series, standings and top performers appear here once the data pipeline lands (phase 2)." />
+    </section>
+    <p class="muted dev">Reviewing the design? See the <a href={href('dev/components/')}>component gallery</a>.</p>
+  </div>
+</AppShell>
+
+<style>
+  .home {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+  .counters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-4);
+  }
+  .counter {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    box-shadow: var(--lit-edge);
+  }
+  .value {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .dev {
+    font-size: var(--text-xs);
+  }
+</style>

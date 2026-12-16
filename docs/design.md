@@ -1,6 +1,6 @@
 # Design: Night Shift stats dashboard and win-probability model
 
-Status: draft v3, 2026-12-15. Deadline: submit by 2026-12-30 (one day of buffer before Jan 1, 2027).
+Status: draft v3, 2026-12-15. **Phase 1 is superseded by [implementation-plan.md](implementation-plan.md)**, including its UI decision: as of 2026-12-16 the project owner decided AI is used for the UI too, so the "person does all the visual design" constraint below no longer applies. Deadline: submit by 2026-12-30 (one day of buffer before Jan 1, 2027).
 
 ## Goal
 

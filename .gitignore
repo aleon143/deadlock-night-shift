@@ -169,8 +169,6 @@ conda-meta/
 # Rope project settings
 .ropeproject
 
-# mkdocs/Zensical documentation
-/site
 
 # mypy
 .mypy_cache/
@@ -228,3 +226,16 @@ __marimo__/
 screenshots/
 data/raw/
 data/vods/
+
+# Project: build outputs and local databases
+site/dist/
+site/.astro/
+node_modules/
+*.duckdb
+*.duckdb.wal
+data/archive/
+playwright-report/
+test-results/
+
+# Claude Code agent worktrees
+.claude/worktrees/

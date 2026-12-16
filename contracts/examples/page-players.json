@@ -1,0 +1,461 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-16T06:00:00Z",
+  "page": "players",
+  "scope": {
+    "event_id": null,
+    "region": null,
+    "stage": null,
+    "patch_id": null,
+    "side": null,
+    "last_n_events": null,
+    "label": "All events"
+  },
+  "min_games_default": 10,
+  "rows": [
+    {
+      "player": {
+        "account_id": 446919781,
+        "name": "446919781",
+        "name_source": "account_id"
+      },
+      "current_team": {
+        "team_id": "auskr",
+        "name": "AUSKR"
+      },
+      "games": 1,
+      "wins": 0,
+      "win_rate": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "interval": {
+          "low": 0.0,
+          "high": 0.7935,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 17.0,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 1066.75,
+        "n": 1
+      },
+      "damage_per_min": {
+        "value": 1174.23,
+        "n": 1
+      },
+      "low_sample": true
+    },
+    {
+      "player": {
+        "account_id": 24362522,
+        "name": "24362522",
+        "name_source": "account_id"
+      },
+      "current_team": {
+        "team_id": "auskr",
+        "name": "AUSKR"
+      },
+      "games": 1,
+      "wins": 0,
+      "win_rate": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "interval": {
+          "low": 0.0,
+          "high": 0.7935,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 3.8,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 1063.49,
+        "n": 1
+      },
+      "damage_per_min": {
+        "value": 637.91,
+        "n": 1
+      },
+      "low_sample": true
+    },
+    {
+      "player": {
+        "account_id": 907919993,
+        "name": "907919993",
+        "name_source": "account_id"
+      },
+      "current_team": {
+        "team_id": "auskr",
+        "name": "AUSKR"
+      },
+      "games": 1,
+      "wins": 0,
+      "win_rate": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "interval": {
+          "low": 0.0,
+          "high": 0.7935,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 4.75,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 1265.44,
+        "n": 1
+      },
+      "damage_per_min": {
+        "value": 992.58,
+        "n": 1
+      },
+      "low_sample": true
+    },
+    {
+      "player": {
+        "account_id": 164010109,
+        "name": "164010109",
+        "name_source": "account_id"
+      },
+      "current_team": {
+        "team_id": "auskr",
+        "name": "AUSKR"
+      },
+      "games": 1,
+      "wins": 0,
+      "win_rate": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "interval": {
+          "low": 0.0,
+          "high": 0.7935,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 1.33,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 907.76,
+        "n": 1
+      },
+      "damage_per_min": {
+        "value": 675.38,
+        "n": 1
+      },
+      "low_sample": true
+    },
+    {
+      "player": {
+        "account_id": 147680253,
+        "name": "147680253",
+        "name_source": "account_id"
+      },
+      "current_team": {
+        "team_id": "auskr",
+        "name": "AUSKR"
+      },
+      "games": 1,
+      "wins": 0,
+      "win_rate": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "interval": {
+          "low": 0.0,
+          "high": 0.7935,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 3.0,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 967.39,
+        "n": 1
+      },
+      "damage_per_min": {
+        "value": 734.01,
+        "n": 1
+      },
+      "low_sample": true
+    },
+    {
+      "player": {
+        "account_id": 1834819806,
+        "name": "1834819806",
+        "name_source": "account_id"
+      },
+      "current_team": {
+        "team_id": "auskr",
+        "name": "AUSKR"
+      },
+      "games": 1,
+      "wins": 0,
+      "win_rate": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "interval": {
+          "low": 0.0,
+          "high": 0.7935,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 2.6,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 1083.06,
+        "n": 1
+      },
+      "damage_per_min": {
+        "value": 604.4,
+        "n": 1
+      },
+      "low_sample": true
+    },
+    {
+      "player": {
+        "account_id": 896290672,
+        "name": "896290672",
+        "name_source": "account_id"
+      },
+      "current_team": {
+        "team_id": "team-focus",
+        "name": "Team Focus"
+      },
+      "games": 1,
+      "wins": 1,
+      "win_rate": {
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "interval": {
+          "low": 0.2065,
+          "high": 1.0,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 4.5,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 1266.95,
+        "n": 1
+      },
+      "damage_per_min": {
+        "value": 747.77,
+        "n": 1
+      },
+      "low_sample": true
+    },
+    {
+      "player": {
+        "account_id": 685742997,
+        "name": "685742997",
+        "name_source": "account_id"
+      },
+      "current_team": {
+        "team_id": "team-focus",
+        "name": "Team Focus"
+      },
+      "games": 1,
+      "wins": 1,
+      "win_rate": {
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "interval": {
+          "low": 0.2065,
+          "high": 1.0,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 3.67,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 1063.84,
+        "n": 1
+      },
+      "damage_per_min": {
+        "value": 894.65,
+        "n": 1
+      },
+      "low_sample": true
+    },
+    {
+      "player": {
+        "account_id": 1920728237,
+        "name": "1920728237",
+        "name_source": "account_id"
+      },
+      "current_team": {
+        "team_id": "team-focus",
+        "name": "Team Focus"
+      },
+      "games": 1,
+      "wins": 1,
+      "win_rate": {
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "interval": {
+          "low": 0.2065,
+          "high": 1.0,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 3.5,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 1171.82,
+        "n": 1
+      },
+      "damage_per_min": {
+        "value": 789.03,
+        "n": 1
+      },
+      "low_sample": true
+    },
+    {
+      "player": {
+        "account_id": 257532919,
+        "name": "257532919",
+        "name_source": "account_id"
+      },
+      "current_team": {
+        "team_id": "team-focus",
+        "name": "Team Focus"
+      },
+      "games": 1,
+      "wins": 1,
+      "win_rate": {
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "interval": {
+          "low": 0.2065,
+          "high": 1.0,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 4.0,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 1019.86,
+        "n": 1
+      },
+      "damage_per_min": {
+        "value": 628.6,
+        "n": 1
+      },
+      "low_sample": true
+    },
+    {
+      "player": {
+        "account_id": 1810436837,
+        "name": "1810436837",
+        "name_source": "account_id"
+      },
+      "current_team": {
+        "team_id": "team-focus",
+        "name": "Team Focus"
+      },
+      "games": 1,
+      "wins": 1,
+      "win_rate": {
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "interval": {
+          "low": 0.2065,
+          "high": 1.0,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 23.0,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 1491.43,
+        "n": 1
+      },
+      "damage_per_min": {
+        "value": 2125.24,
+        "n": 1
+      },
+      "low_sample": true
+    },
+    {
+      "player": {
+        "account_id": 348149028,
+        "name": "348149028",
+        "name_source": "account_id"
+      },
+      "current_team": {
+        "team_id": "team-focus",
+        "name": "Team Focus"
+      },
+      "games": 1,
+      "wins": 1,
+      "win_rate": {
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "interval": {
+          "low": 0.2065,
+          "high": 1.0,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 5.5,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 1060.8,
+        "n": 1
+      },
+      "damage_per_min": {
+        "value": 576.08,
+        "n": 1
+      },
+      "low_sample": true
+    }
+  ]
+}

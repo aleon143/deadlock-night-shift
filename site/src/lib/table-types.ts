@@ -1,0 +1,53 @@
+/**
+ * Serializable table model. Island props cross the Astro→browser boundary as
+ * JSON, so columns carry a formatting *kind* instead of a formatter function.
+ */
+import type { Side } from '../fixtures/types';
+
+export type CellKind =
+  | 'text'
+  | 'int'
+  | 'dec1'
+  | 'dec2'
+  | 'pct'
+  | 'duration'
+  | 'souls'
+  | 'signed'
+  | 'entity';
+
+export interface RichCell {
+  text: string;
+  /** Link target; every entity name is a link (§13 interaction principles). */
+  href?: string;
+  /** Value used for sorting when it differs from the text. */
+  sort?: number | string;
+  /** Secondary text under or beside the value, e.g. "±6.1" or a team tag. */
+  sub?: string;
+  /** Portrait for hero chips; text fallback is always rendered. */
+  portrait?: string | null;
+  side?: Side;
+}
+
+export type Cell = string | number | null | RichCell;
+
+export interface Column {
+  key: string;
+  label: string;
+  /** Full name for screen readers and the header tooltip, e.g. "Souls per minute". */
+  title?: string;
+  kind?: CellKind;
+  align?: 'start' | 'end' | 'center';
+  sortable?: boolean;
+  /** First click direction; numbers usually want "descending" (best first). */
+  defaultDirection?: 'ascending' | 'descending';
+  /** Hidden on phones until "More columns" is toggled. */
+  priority?: 'primary' | 'secondary';
+}
+
+export interface TableRow {
+  id: string;
+  cells: Record<string, Cell>;
+  /** Flagged in text ("Low sample") as well as styling. */
+  lowSample?: boolean;
+  side?: Side;
+}

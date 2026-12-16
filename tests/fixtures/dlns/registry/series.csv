@@ -1,0 +1,7 @@
+series_id,event_id,region,stage,team_a,team_b,format,status,awarded_winner,vod
+ns-week-01-na-finals,ns-week-01,NA,finals,hydra-nation,pkp,bo3,completed,,https://www.youtube.com/watch?v=O6CLG-6Vufw
+ns-week-40-na-finals,ns-week-40,NA,finals,floormen,cloud9,bo3,completed,,https://www.youtube.com/watch?v=vIq9GDAKJO4
+ns-week-46-na-qualifier,ns-week-46,NA,qualifier,get-candy,work-in-progress,unknown,unresolved,,
+ns-week-57-na-finals,ns-week-57,NA,finals,poppers-pupils,cloud9,bo3,completed,,https://www.youtube.com/watch?v=QC_iVZFiJ1I
+open-1-on-stream-cloud9-abrahams,open-1,,on_stream,cloud9,abrahams,unknown,completed,,
+open-1-on-stream-lowkey-w-floormen,open-1,,on_stream,lowkey-w,floormen,unknown,completed,,

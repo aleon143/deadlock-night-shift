@@ -1,0 +1,525 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-match.schema.json",
+  "title": "Match detail",
+  "description": "Header, series strip, scoreboard per side, souls lead, objectives, mid boss and pauses.",
+  "x-export-path": "pages/match/{match_id}.json",
+  "$ref": "defs.schema.json#/$defs/payload_base",
+  "type": "object",
+  "properties": {
+    "page": {
+      "const": "match"
+    },
+    "header": {
+      "type": "object",
+      "properties": {
+        "match_id": {
+          "$ref": "defs.schema.json#/$defs/match_id"
+        },
+        "game_key": {
+          "$ref": "defs.schema.json#/$defs/game_key"
+        },
+        "event": {
+          "$ref": "defs.schema.json#/$defs/event_ref"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "$ref": "defs.schema.json#/$defs/region"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "$ref": "defs.schema.json#/$defs/stage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "series_id": {
+          "anyOf": [
+            {
+              "$ref": "defs.schema.json#/$defs/series_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "game_number": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "duration_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "patch": {
+          "$ref": "defs.schema.json#/$defs/maybe_patch"
+        },
+        "status": {
+          "$ref": "defs.schema.json#/$defs/fact_status"
+        },
+        "winning_side": {
+          "$ref": "defs.schema.json#/$defs/side"
+        },
+        "vod_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "match_id",
+        "game_key",
+        "event",
+        "region",
+        "stage",
+        "series_id",
+        "game_number",
+        "start_time",
+        "duration_s",
+        "patch",
+        "status",
+        "winning_side",
+        "vod_url"
+      ],
+      "additionalProperties": false
+    },
+    "series_strip": {
+      "type": "array",
+      "description": "Every game of the series, this one included.",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/game_summary"
+      }
+    },
+    "sides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "$ref": "defs.schema.json#/$defs/side"
+          },
+          "team": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/team_ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "won": {
+            "type": "boolean"
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "kills": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "deaths": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "assists": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "net_worth": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "objective_damage": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Team level: damage to enemy objectives."
+              }
+            },
+            "required": [
+              "kills",
+              "deaths",
+              "assists",
+              "net_worth",
+              "objective_damage"
+            ],
+            "additionalProperties": false
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "player": {
+                  "$ref": "defs.schema.json#/$defs/player_ref"
+                },
+                "player_slot": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "hero": {
+                  "$ref": "defs.schema.json#/$defs/hero_ref"
+                },
+                "lane": {
+                  "$ref": "defs.schema.json#/$defs/maybe_lane"
+                },
+                "raw_assigned_lane": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "kills": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "deaths": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "assists": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "kda": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "(kills + assists) / max(1, deaths)."
+                },
+                "net_worth": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "souls_per_min": {
+                  "$ref": "defs.schema.json#/$defs/maybe_number"
+                },
+                "damage": {
+                  "$ref": "defs.schema.json#/$defs/maybe_integer"
+                },
+                "healing": {
+                  "$ref": "defs.schema.json#/$defs/maybe_integer"
+                },
+                "last_hits": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "denies": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "level": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "abandoned_s": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "player",
+                "player_slot",
+                "hero",
+                "lane",
+                "raw_assigned_lane",
+                "kills",
+                "deaths",
+                "assists",
+                "kda",
+                "net_worth",
+                "souls_per_min",
+                "damage",
+                "healing",
+                "last_hits",
+                "denies",
+                "level",
+                "abandoned_s"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "side",
+          "team",
+          "won",
+          "totals",
+          "players"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "souls_lead": {
+      "type": "object",
+      "description": "Team souls at each stats snapshot (180, 360, 540, 720, 900, then every 300 s, end).",
+      "properties": {
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "t_s": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "amber_net_worth": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sapphire_net_worth": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "lead": {
+                "type": "integer",
+                "description": "amber minus sapphire."
+              }
+            },
+            "required": [
+              "t_s",
+              "amber_net_worth",
+              "sapphire_net_worth",
+              "lead"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "objectives": {
+      "type": "array",
+      "description": "In order of destruction; never-destroyed last.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Bulk-endpoint objective name, e.g. Tier1Lane1."
+          },
+          "kind": {
+            "$ref": "defs.schema.json#/$defs/objective_kind"
+          },
+          "lane": {
+            "$ref": "defs.schema.json#/$defs/maybe_lane"
+          },
+          "lost_by_side": {
+            "$ref": "defs.schema.json#/$defs/side"
+          },
+          "taken_by_side": {
+            "$ref": "defs.schema.json#/$defs/side"
+          },
+          "destroyed_s": {
+            "$ref": "defs.schema.json#/$defs/maybe_integer"
+          },
+          "first_damage_s": {
+            "$ref": "defs.schema.json#/$defs/maybe_integer"
+          },
+          "player_damage": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Damage players dealt to this objective (no player attribution)."
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "lane",
+          "lost_by_side",
+          "taken_by_side",
+          "destroyed_s",
+          "first_damage_s",
+          "player_damage"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "first_guardian": {
+      "type": "object",
+      "description": "Side that destroyed the first guardian; unavailable if none fell.",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "side": {
+                  "$ref": "defs.schema.json#/$defs/side"
+                },
+                "t_s": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "lane": {
+                  "$ref": "defs.schema.json#/$defs/maybe_lane"
+                }
+              },
+              "required": [
+                "side",
+                "t_s",
+                "lane"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "$ref": "defs.schema.json#/$defs/unavailable_reason"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unavailable_reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "unavailable_reason"
+          ]
+        }
+      }
+    },
+    "mid_boss": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "t_s": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "killed_by_side": {
+            "$ref": "defs.schema.json#/$defs/side"
+          },
+          "claimed_by_side": {
+            "$ref": "defs.schema.json#/$defs/side"
+          }
+        },
+        "required": [
+          "t_s",
+          "killed_by_side",
+          "claimed_by_side"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "pauses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "t_s": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration_s": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "0 = an unpause or ready event."
+          },
+          "player": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/player_ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "player_slot": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "t_s",
+          "duration_s",
+          "player",
+          "player_slot"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "header",
+    "series_strip",
+    "sides",
+    "souls_lead",
+    "objectives",
+    "first_guardian",
+    "mid_boss",
+    "pauses"
+  ],
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-16T06:00:00Z",
+  "kind": "team_match",
+  "dimensions": {
+    "events": [
+      {
+        "event_id": "shift06",
+        "name": "Night Shift #06",
+        "kind": "shift",
+        "regions": [
+          "APAC"
+        ],
+        "start_date": "2026-12-11",
+        "order": 0
+      }
+    ],
+    "regions": [
+      "APAC"
+    ],
+    "stages": [
+      "finals"
+    ],
+    "patches": []
+  },
+  "rows": [
+    {
+      "match_id": 152324662,
+      "team_id": "auskr",
+      "opponent_team_id": "team-focus",
+      "side": "amber",
+      "status": "eligible",
+      "event_id": "shift06",
+      "region": "APAC",
+      "stage": "finals",
+      "series_id": "shift06-finals-auskr-focus",
+      "patch_id": null,
+      "games": 1,
+      "wins": 0,
+      "kills": 27,
+      "deaths": 30,
+      "assists": 71,
+      "net_worth": 274382,
+      "damage": 208079,
+      "healing": 56133,
+      "duration_s": 2591,
+      "objectives_taken": 7,
+      "objectives_lost": 13,
+      "guardians_taken": 3,
+      "objective_damage": 39995,
+      "first_guardian_decided": 1,
+      "first_guardian": 1,
+      "mid_boss_claims": 2,
+      "match_mid_boss_claims": 4,
+      "soul_lead_720": 1750,
+      "comeback_wins": 0,
+      "comeback_decided_wins": 0
+    },
+    {
+      "match_id": 152324662,
+      "team_id": "team-focus",
+      "opponent_team_id": "auskr",
+      "side": "sapphire",
+      "status": "eligible",
+      "event_id": "shift06",
+      "region": "APAC",
+      "stage": "finals",
+      "series_id": "shift06-finals-auskr-focus",
+      "patch_id": null,
+      "games": 1,
+      "wins": 1,
+      "kills": 30,
+      "deaths": 27,
+      "assists": 100,
+      "net_worth": 305509,
+      "damage": 248795,
+      "healing": 42900,
+      "duration_s": 2591,
+      "objectives_taken": 13,
+      "objectives_lost": 7,
+      "guardians_taken": 3,
+      "objective_damage": 72509,
+      "first_guardian_decided": 1,
+      "first_guardian": 0,
+      "mid_boss_claims": 2,
+      "match_mid_boss_claims": 4,
+      "soul_lead_720": -1750,
+      "comeback_wins": 0,
+      "comeback_decided_wins": 1
+    }
+  ]
+}

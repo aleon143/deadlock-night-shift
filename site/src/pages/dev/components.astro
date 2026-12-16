@@ -1,0 +1,620 @@
+---
+/**
+ * Component gallery (§13 design process). Not linked from the main nav,
+ * noindex, and to be excluded from any sitemap integration.
+ */
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DataTable from '../../components/DataTable.svelte';
+import StatTile from '../../components/StatTile.svelte';
+import EntityChip from '../../components/EntityChip.svelte';
+import SideBadge from '../../components/SideBadge.svelte';
+import Scoreboard from '../../components/Scoreboard.svelte';
+import FilterBar from '../../components/FilterBar.svelte';
+import Tabs from '../../components/Tabs.svelte';
+import Tooltip from '../../components/Tooltip.svelte';
+import SoulLeadChart from '../../components/SoulLeadChart.svelte';
+import RuneRing from '../../components/RuneRing.svelte';
+import EmptyState from '../../components/EmptyState.svelte';
+import LoadingState from '../../components/LoadingState.svelte';
+import ErrorState from '../../components/ErrorState.svelte';
+import PartialDataNotice from '../../components/PartialDataNotice.svelte';
+import LowSampleBadge from '../../components/LowSampleBadge.svelte';
+import { SAMPLE_NOTICE, heroes, match, playerSummaries, teams } from '../../fixtures/sample';
+import { playerColumns, playerRows } from '../../fixtures/tables';
+import { formatDuration } from '../../lib/format';
+import { wilson } from '../../lib/metrics';
+import { href } from '../../lib/nav';
+import type { FilterDef } from '../../lib/filters';
+
+const amberPlayers = match.players.filter((p) => p.side === 'amber');
+const sapphirePlayers = match.players.filter((p) => p.side === 'sapphire');
+const firstGuardian = match.objectives.find((o) => o.kind === 'guardian');
+const rows = playerRows(playerSummaries);
+const vesper = playerSummaries.find((s) => s.player.handle === 'Vesper');
+if (!vesper) throw new Error('fixture: Vesper missing');
+const vesperCi = wilson(vesper.wins, vesper.games);
+
+const filters: FilterDef[] = [
+  {
+    key: 'event',
+    label: 'Event',
+    options: [
+      { value: '', label: 'All events' },
+      { value: 'ns-sample-s1', label: 'Sample Event S1' },
+      { value: 'ns-sample-s2', label: 'Sample Event S2' },
+    ],
+  },
+  {
+    key: 'region',
+    label: 'Region',
+    options: [
+      { value: '', label: 'All regions' },
+      { value: 'eu', label: 'Europe' },
+      { value: 'na', label: 'North America' },
+      { value: 'sa', label: 'South America' },
+      { value: 'asia', label: 'Asia' },
+    ],
+  },
+  {
+    key: 'stage',
+    label: 'Stage',
+    options: [
+      { value: '', label: 'All stages' },
+      { value: 'groups', label: 'Groups' },
+      { value: 'playoffs', label: 'Playoffs' },
+    ],
+  },
+  {
+    key: 'side',
+    label: 'Side',
+    options: [
+      { value: '', label: 'Both sides' },
+      { value: 'amber', label: 'Amber' },
+      { value: 'sapphire', label: 'Sapphire' },
+    ],
+  },
+  {
+    key: 'last',
+    label: 'Last N events',
+    options: [
+      { value: '', label: 'All time' },
+      { value: '1', label: 'Last event' },
+      { value: '3', label: 'Last 3 events' },
+    ],
+  },
+];
+
+const swatches = [
+  ['--bg', 'Hall darkness'],
+  ['--surface-1', 'Stone'],
+  ['--surface-2', 'Raised'],
+  ['--surface-3', 'Popover'],
+  ['--border', 'Hairline'],
+  ['--border-strong', 'Control outline'],
+  ['--text', 'Text'],
+  ['--text-muted', 'Muted text'],
+  ['--accent', 'Spectral accent'],
+  ['--amber', 'Amber side'],
+  ['--sapphire', 'Sapphire side'],
+  ['--positive', 'Positive'],
+  ['--negative', 'Negative'],
+  ['--warning', 'Warning'],
+] as const;
+
+const sections = [
+  ['foundations', 'Foundations'],
+  ['match', 'Match'],
+  ['tiles', 'Stat tiles'],
+  ['entities', 'Entities'],
+  ['tables', 'Tables & filters'],
+  ['navigation', 'Tabs & tooltip'],
+  ['states', 'States'],
+] as const;
+
+const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<AppShell
+  title="Component gallery"
+  current="dev"
+  noindex
+  description="Design review: every component and state from sample data."
+  breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Dev' }, { label: 'Components' }]}
+>
+  <PageHeader eyebrow="Design system · Phase 1" title="Component Gallery" subtitle="Every component and state of the Patron's hall visual system, rendered from local sample data.">
+    <Fragment slot="meta">
+      <span><span class="eyebrow">Components</span> <b class="num">17</b></span>
+      <span><span class="eyebrow">Tokens</span> <b class="num">{swatches.length}</b></span>
+    </Fragment>
+  </PageHeader>
+
+  <div class="container gallery">
+    <PartialDataNotice title="Sample data" message={SAMPLE_NOTICE} />
+
+    <nav class="toc" aria-label="Gallery sections">
+      {sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+    </nav>
+
+    <!-- ── Foundations ─────────────────────────────────────────── -->
+    <section id="foundations" class="block" aria-labelledby="h-foundations">
+      <h2 id="h-foundations">Foundations</h2>
+      <div class="grid-2">
+        <div class="card pad">
+          <h3 class="sub-h">Colour tokens</h3>
+          <ul class="swatches">
+            {
+              swatches.map(([token, role]) => (
+                <li>
+                  <span class="chip-swatch" style={`background: var(${token})`} />
+                  <code>{token}</code>
+                  <span class="muted">{role}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="card pad type">
+          <h3 class="sub-h">Type scale</h3>
+          <p class="display t40">Cinzel 40 · Page title</p>
+          <p class="display t28">Cinzel 28 · Section</p>
+          <p class="display t20">Cinzel 20 · Heading</p>
+          <p class="t16">Inter 16 · Lead paragraph text for summaries.</p>
+          <p class="t14">Inter 14 · Body and data, tabular figures: <span class="num">1,218.4 · 43:11 · 57.3%</span></p>
+          <p class="t12 muted">Inter 12 · Labels, footnotes, sample sizes (n = 38 games)</p>
+          <hr class="rule" />
+          <div class="controls">
+            <button type="button" class="btn">Button</button>
+            <button type="button" class="btn" aria-pressed="true">Pressed</button>
+            <button type="button" class="btn" disabled>Disabled</button>
+            <a href="#foundations">Text link</a>
+            <a class="entity" href="#foundations">Entity link</a>
+          </div>
+          <p class="t12 muted">Tab through the controls to see the focus ring: 2 px accent plus 8 px glow.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Match ───────────────────────────────────────────────── -->
+    <section id="match" class="block" aria-labelledby="h-match">
+      <h2 id="h-match">Match</h2>
+
+      <div class="match-head card">
+        <div class="mh-team amber">
+          <SideBadge side="amber" />
+          <p class="mh-name display">{match.teams.amber.name}</p>
+          <p class="mh-tag muted">{match.teams.amber.tag} · First guardian {formatDuration(firstGuardian?.t)}</p>
+        </div>
+        <div class="mh-centre">
+          <p class="eyebrow">{match.stage} · Game {match.game}</p>
+          <p class="mh-result"><span class="loss">Defeat</span><span class="vs" aria-hidden="true"></span><span class="win">Victory</span></p>
+          <p class="mh-meta num">
+            <span>Match <b>{match.matchId}</b></span>
+            <span>Duration <b>{formatDuration(match.durationS)}</b></span>
+            <span>{date}</span>
+            <span>Patch {match.patch}</span>
+          </p>
+        </div>
+        <div class="mh-team sapphire">
+          <SideBadge side="sapphire" won />
+          <p class="mh-name display">{match.teams.sapphire.name}</p>
+          <p class="mh-tag muted">{match.teams.sapphire.tag} · Series {match.seriesLabel.split(' ')[1]}</p>
+        </div>
+      </div>
+
+      <div class="grid-2 boards">
+        <Scoreboard side="amber" team={match.teams.amber} players={amberPlayers} won={match.winner === 'amber'} />
+        <Scoreboard side="sapphire" team={match.teams.sapphire} players={sapphirePlayers} won={match.winner === 'sapphire'} />
+      </div>
+
+      <SoulLeadChart
+        client:visible
+        data={match.soulLead}
+        objectives={match.objectives}
+        teams={match.teams}
+        title="Souls lead · match 152324662"
+        footnote="Sample data. Lead = Amber net worth − Sapphire net worth, sampled per minute."
+      />
+    </section>
+
+    <!-- ── Stat tiles ──────────────────────────────────────────── -->
+    <section id="tiles" class="block" aria-labelledby="h-tiles">
+      <h2 id="h-tiles">Stat tiles</h2>
+      <div class="tiles">
+        <StatTile label="Win rate" value={(vesper.wins / vesper.games) * 100} display={`${((vesper.wins / vesper.games) * 100).toFixed(1)}`} unit="%" n={vesper.games} interval={vesperCi} />
+        <StatTile label="Souls per minute" value={1218.4} digits={1} unit="souls/min" n={38} delta={84.2} deltaLabel="vs. event average" />
+        <StatTile label="Deaths" value={0} unit="per game" n={1} lowSample />
+        <StatTile label="Mid boss control" value={null} n={38} unavailableReason="Mid boss events not recorded for this event" />
+        <StatTile label="Damage per minute" value={1004.4} digits={1} n={38} delta={-61.5} deltaLabel="vs. role average" />
+        <StatTile label="Win rate" value={71.4} display="71.4" unit="%" n={7} interval={wilson(5, 7)} lowSample />
+      </div>
+      <p class="caption">Zero (<em>Deaths</em>) renders as a value; unavailable (<em>Mid boss control</em>) renders as a dash with a reason. Changes carry a sign and arrow, never colour alone.</p>
+    </section>
+
+    <!-- ── Entities ────────────────────────────────────────────── -->
+    <section id="entities" class="block" aria-labelledby="h-entities">
+      <h2 id="h-entities">Entities and sides</h2>
+      <div class="grid-2">
+        <div class="card pad stack">
+          <h3 class="sub-h">Entity chips</h3>
+          <div class="row-wrap">
+            <EntityChip kind="hero" name={heroes.seven.name} href={href(`heroes/${heroes.seven.id}/`)} />
+            <EntityChip kind="hero" name={heroes.moKrill.name} href={href(`heroes/${heroes.moKrill.id}/`)} side="amber" />
+            <EntityChip client:visible kind="hero" name="Grey Talon" portrait={href("missing-portrait.png")} side="sapphire" />
+          </div>
+          <div class="row-wrap">
+            <EntityChip name="Vesper" href={href('players/220001/')} teamTag={teams.focus.tag} teamName={teams.focus.name} />
+            <EntityChip kind="hero" name="Kestrel" sub="Haze" href={href('players/110001/')} side="amber" teamTag={teams.auskr.tag} teamName={teams.auskr.name} />
+            <EntityChip name="Wren" href={href('players/330003/')} sub="Free agent" />
+          </div>
+          <div class="row-wrap">
+            <EntityChip kind="team" name={teams.auskr.name} teamTag={teams.auskr.tag} href={href(`teams/${teams.auskr.id}/`)} />
+            <EntityChip kind="team" name={teams.focus.name} teamTag={teams.focus.tag} href={href(`teams/${teams.focus.id}/`)} />
+          </div>
+          <p class="caption">Portraits are official deadlock-api assets (added later); until then, and on load failure, initials stand in.</p>
+        </div>
+        <div class="card pad stack">
+          <h3 class="sub-h">Side badges</h3>
+          <div class="row-wrap">
+            <SideBadge side="amber" />
+            <SideBadge side="sapphire" />
+            <SideBadge side="amber" label="AUSKR" />
+            <SideBadge side="sapphire" label="Team Focus" won />
+            <SideBadge side="amber" size="sm" />
+            <SideBadge side="sapphire" size="sm" />
+          </div>
+          <h3 class="sub-h">Low-sample flag</h3>
+          <div class="row-wrap">
+            <LowSampleBadge n={4} />
+            <LowSampleBadge compact />
+          </div>
+          <p class="caption">Sides differ by shape (diamond / circle) and label as well as hue.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Tables & filters ────────────────────────────────────── -->
+    <section id="tables" class="block" aria-labelledby="h-tables">
+      <h2 id="h-tables">Tables and filters</h2>
+      <FilterBar client:load filters={filters} label="Player filters" />
+      <div id="players-table">
+        <DataTable
+          client:load
+          id="players"
+          caption="Players · sample data"
+          note="Default scope · threshold 10 games for unflagged rates · win rate shown with 95% Wilson interval"
+          columns={playerColumns}
+          rows={rows}
+          pageSize={10}
+          initialSort={{ key: 'spm', direction: 'descending' }}
+          maxHeight="480px"
+        />
+      </div>
+      <DataTable
+        client:load
+        id="empty"
+        caption="Matches · empty state"
+        columns={playerColumns.slice(0, 5)}
+        rows={[]}
+        emptyTitle="No matches in this scope"
+        emptyMessage="No games match Region: Asia and Stage: Groups. Clear a filter to widen the scope."
+      />
+    </section>
+
+    <!-- ── Tabs & tooltip ──────────────────────────────────────── -->
+    <section id="navigation" class="block" aria-labelledby="h-navigation">
+      <h2 id="h-navigation">Tabs and tooltip</h2>
+      <div class="card pad">
+        <Tabs
+          client:load
+          label="Team sections"
+          tabs={[
+            { id: 'overview', label: 'Overview' },
+            { id: 'roster', label: 'Roster', count: 6 },
+            { id: 'series', label: 'Series', count: 14 },
+          ]}
+        >
+          <div slot="overview" class="panel-copy">
+            <p>
+              Team Focus took <b class="num">26</b> of <b class="num">38</b> sample games. Their{' '}
+              <Tooltip client:visible id="tt-fg" label="first guardian rate" text="Share of games in which the team destroyed the first lane guardian of the match. n = games in scope." />{' '}
+              is <b class="num">44.7%</b>.
+            </p>
+          </div>
+          <div slot="roster" class="panel-copy row-wrap">
+            {sapphirePlayers.map((p) => <EntityChip kind="hero" name={p.player.handle} sub={p.hero.name} side="sapphire" href={href(`players/${p.player.accountId}/`)} />)}
+          </div>
+          <div slot="series" class="panel-copy">
+            <EmptyState title="Series list arrives in phase 3" message="This panel shows how tab content keeps its own empty state." />
+          </div>
+        </Tabs>
+      </div>
+    </section>
+
+    <!-- ── States ──────────────────────────────────────────────── -->
+    <section id="states" class="block" aria-labelledby="h-states">
+      <h2 id="h-states">States</h2>
+      <div class="grid-2">
+        <div class="card pad stack">
+          <h3 class="sub-h">Loading · rune ring</h3>
+          <div class="row-wrap rings">
+            <RuneRing size={32} label="Loading matches" />
+            <RuneRing size={48} label="Loading players" showLabel />
+            <RuneRing size={72} decorative />
+          </div>
+          <p class="caption">The only looping animation on the site; static under reduced motion.</p>
+        </div>
+        <div class="card pad">
+          <h3 class="sub-h">Loading · skeleton</h3>
+          <LoadingState variant="table" rows={4} label="Loading table" />
+        </div>
+        <div class="card pad">
+          <h3 class="sub-h">Empty</h3>
+          <EmptyState title="No players above the threshold" message="Lower the minimum games or widen the event filter." />
+        </div>
+        <div class="card pad stack">
+          <h3 class="sub-h">Error and partial data</h3>
+          <ErrorState detail="GET data/facts/player_match.json → 404" retryHref="#states" />
+          <PartialDataNotice coverage="8 of 11 games" message="Three games have no replay yet; objective timings exclude them." />
+        </div>
+        <div class="card pad span-2">
+          <h3 class="sub-h">Loading · tiles</h3>
+          <LoadingState variant="tiles" label="Loading summary" />
+        </div>
+      </div>
+    </section>
+  </div>
+</AppShell>
+
+<style>
+  .gallery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: calc(var(--space-4) * -1);
+  }
+  .toc a {
+    padding: 4px var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+  .toc a:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    scroll-margin-top: 80px;
+  }
+  .block > h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .block > h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .span-2 {
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 960px) {
+    .grid-2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .pad {
+    padding: var(--space-4);
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .sub-h {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .stack > .sub-h {
+    margin-bottom: 0;
+  }
+  .row-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+  .caption {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  /* Foundations */
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-2) var(--space-4);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-xs);
+  }
+  .swatches li {
+    display: grid;
+    grid-template-columns: 28px auto 1fr;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .chip-swatch {
+    width: 28px;
+    height: 20px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+  .swatches code {
+    color: var(--text);
+  }
+  .type {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .type .sub-h {
+    margin-bottom: var(--space-1);
+  }
+  .t40 {
+    font-size: var(--text-2xl);
+  }
+  .t28 {
+    font-size: var(--text-xl);
+  }
+  .t20 {
+    font-size: var(--text-lg);
+  }
+  .t16 {
+    font-size: var(--text-md);
+  }
+  .t14 {
+    font-size: var(--text-sm);
+  }
+  .t12 {
+    font-size: var(--text-xs);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  /* Match header: symmetric amber | centre | sapphire */
+  .match-head {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-5) var(--space-6);
+    position: relative;
+    overflow: hidden;
+  }
+  .match-head::before,
+  .match-head::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+  }
+  .match-head::before {
+    left: 0;
+    background: var(--amber);
+  }
+  .match-head::after {
+    right: 0;
+    background: var(--sapphire);
+  }
+  .mh-team {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .mh-team.amber {
+    align-items: flex-start;
+  }
+  .mh-team.sapphire {
+    align-items: flex-end;
+    text-align: right;
+  }
+  .mh-name {
+    font-size: var(--text-xl);
+  }
+  .mh-tag {
+    font-size: var(--text-xs);
+  }
+  .mh-centre {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    text-align: center;
+  }
+  .mh-result {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+  }
+  .mh-result .loss {
+    color: var(--text-muted);
+  }
+  .mh-result .win {
+    color: var(--text);
+  }
+  .vs {
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--border-strong);
+    transform: rotate(45deg);
+  }
+  .mh-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-1) var(--space-4);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  .mh-meta b {
+    color: var(--text);
+    font-weight: 600;
+  }
+  @media (max-width: 760px) {
+    .match-head {
+      grid-template-columns: 1fr 1fr;
+    }
+    .mh-centre {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: var(--space-3);
+  }
+  .panel-copy {
+    font-size: var(--text-sm);
+  }
+  .rings {
+    gap: var(--space-8);
+  }
+</style>
