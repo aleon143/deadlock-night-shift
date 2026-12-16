@@ -1,0 +1,6 @@
+game_key,event_id,series_id,game_number,match_id,amber_team,sapphire_team,status,source,source_ref,vod,reported_winner,note
+ns-week-01-na-finals-g1,ns-week-01,ns-week-01-na-finals,1,38787362,hydra-nation,pkp,pending_api,dlns_repo,matches.json#/series/0/weeks/0/games/0/matches/0,,,
+ns-week-01-na-finals-g2,ns-week-01,ns-week-01-na-finals,2,38788265,hydra-nation,pkp,pending_api,dlns_repo,matches.json#/series/0/weeks/0/games/0/matches/1,,,
+open-1-m85619599,open-1,,,85619599,,,pending_api,dlns_repo,matches.json#/series/1/weeks/0/games/0,,,flat record: Qualifier R1 match-3
+shift06-apac-finals-g1,shift06-apac,shift06-apac-finals,1,152324662,auskr,team-focus,pending_api,manual,broadcast VOD,,sapphire,
+shift06-apac-finals-g2,shift06-apac,shift06-apac-finals,2,152343093,auskr,team-focus,pending_api,manual,broadcast VOD,,sapphire,
