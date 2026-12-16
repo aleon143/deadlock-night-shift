@@ -18,14 +18,14 @@
         "name": "Night Shift #06",
         "kind": "shift",
         "regions": [
-          "apac"
+          "APAC"
         ],
         "start_date": "2026-12-11",
         "order": 0
       }
     ],
     "regions": [
-      "apac"
+      "APAC"
     ],
     "stages": [
       "finals"
@@ -41,7 +41,7 @@
         "event_id": "shift06",
         "name": "Night Shift #06"
       },
-      "region": "apac",
+      "region": "APAC",
       "stage": "finals",
       "series": {
         "series_id": "shift06-finals-auskr-focus",

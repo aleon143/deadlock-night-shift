@@ -195,11 +195,7 @@
                   "anyOf": [
                     {
                       "type": "integer",
-                      "enum": [
-                        1,
-                        4,
-                        6
-                      ]
+                      "minimum": 0
                     },
                     {
                       "type": "null"

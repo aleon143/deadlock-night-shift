@@ -10,7 +10,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
-from dlns.registry.enums import GameStatus, SeriesStatus, Side
+from dlns.domain.sides import Side
+from dlns.registry.enums import GameStatus, SeriesStatus
 from dlns.registry.models import Game, Series
 
 

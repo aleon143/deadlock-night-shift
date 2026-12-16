@@ -18,7 +18,7 @@
         "event_id": "shift06",
         "name": "Night Shift #06"
       },
-      "region": "apac",
+      "region": "APAC",
       "stage": "finals",
       "format": "bo3",
       "status": "unresolved",
@@ -60,7 +60,7 @@
     },
     "standings": [
       {
-        "region": "apac",
+        "region": "APAC",
         "rows": [
           {
             "rank": 1,

@@ -17,7 +17,7 @@ raw archive ───┘                                          └─► page
 | Topic | Rule |
 |---|---|
 | Sides | `amber` = API `Team0` (Hidden King), `sapphire` = API `Team1` (Archmother). The raw value (`raw_team`, `raw_winning_team`, …) is stored next to the side, and a CHECK keeps the two consistent. |
-| Lanes | Canonical `left` / `center` / `right` as seen on the broadcast minimap, with amber at the bottom. Objective lanes map raw `1/3/4` to `left/center/right` (enforced by a CHECK). Player `assigned_lane` (raw `1/4/6`) has **no mapping yet**, so `player_match.lane` stays NULL until the mapping is verified (plan §9). |
+| Lanes | Canonical `left` / `center` / `right` as seen on the broadcast minimap, with amber at the bottom. Objective lanes map raw `1/3/4` to `left/center/right` (enforced by a CHECK). Player lanes are **observed** from minimap positions in the first minutes; they are NULL when the player did not hold one lane. The API's `assigned_lane` does not predict the played lane and is kept for reference only (`research/lane-mapping.md`). |
 | Times | Times inside a match are whole seconds since the match started (`_s` suffix). Wall-clock times are `TIMESTAMPTZ` in the database and RFC 3339 UTC strings in JSON. |
 | Missing values | NULL in SQL and `null` in facts mean "not recorded". They are never 0. API sentinel zeros (`destroyed_time_s = 0`, `first_damage_time_s = 0`, `abandon_match_time_s = 0`) become NULL, and CHECKs (`> 0`) reject a stored 0. |
 | Ids | `match_id`, `account_id` and `hero_id` come from the API. `team_id`, `event_id`, `series_id` and `game_key` are our lowercase slugs and are never reused. |
@@ -62,19 +62,19 @@ registry code owns the CSV formats, and these tables mirror them.
 | `team_alias` | (`alias`, `team_id`, `valid_from`) | Date-bounded names, e.g. Melee Creeps → Cloud9. Lookup is case-insensitive in the registry code |
 | `player` | `account_id` | `handle`: curated display name; NULL falls back to the Steam name, then to the account id |
 | `patch` | `patch_id` | `label`, `effective_utc` (build time, not news date), `build_id`, `notes_url`, `is_gameplay` |
-| `series` | `series_id` | `event_id`; `region` ∈ eu, na, apac, sa, global; `stage` ∈ groups, qualifiers, challenger, playoffs, finals, showmatch, other; `team_a` ≠ `team_b`; `format` ∈ bo1, bo3, bo5, unknown; `status` ∈ scheduled, in_progress, completed, unresolved; `awarded_winner` (official only, must be one of the two teams) |
-| `game` | `game_key` | `event_id` (required); `series_id` + `game_number` (both NULL for ungrouped games; unique within a series, gaps allowed); `match_id` (unique, nullable); `amber_team_id`, `sapphire_team_id`; `status`; `status_reason`; `source`, `source_ref`, `vod_url` |
+| `series` | `series_id` | `event_id`; `region` ∈ EU, NA, APAC, SA, GLOBAL (NULL if unknown); `stage` ∈ qualifier, group_stage, challenger, on_stream, playoffs, finals, other; `team_a` ≠ `team_b`; `format` ∈ bo1, bo3, bo5, unknown; `status` ∈ scheduled, in_progress, completed, unresolved; `awarded_winner` (official only, must be one of the two teams) |
+| `game` | `game_key` | `event_id` (required); `series_id` + `game_number` (both NULL for ungrouped games; unique within a series, gaps allowed); `match_id` (unique, nullable); `amber_team_id`, `sapphire_team_id`; `status`; `note`; `source`, `source_ref`, `vod_url`; `reported_winner` (side, as the source states it); `last_fetch_error` (from `fetch_state.csv`) |
 | `objective_kind` | `raw_objective_id` | `name` (bulk-endpoint name, unique), `kind`, `raw_objective_lane` ∈ 1, 3, 4 or NULL. An unknown raw id fails to load into `objective` because of the foreign key |
 
 **Game status rules** (CHECKs on `game`, plan §9):
 
-| Status | match_id | Teams | Reason | Counts in |
+| Status | match_id | Teams | Note | Counts in |
 |---|---|---|---|---|
-| `pending_api` | required | optional | required | coverage only |
+| `pending_api` | required | optional | — | coverage only |
 | `eligible` | required | **both required** | — | all stats |
 | `eligible_no_sides` | required | optional | — | player and hero stats only |
-| `forfeit` | **must be NULL** | optional | required | series result only (via `awarded_winner`) |
-| `unavailable` | optional | optional | required | coverage only |
+| `forfeit` | **must be NULL** | optional | — | series result only (via `awarded_winner`) |
+| `unavailable` | optional | optional | — | coverage only |
 | `rejected` | optional | optional | required | nothing |
 
 ## Derived tables
@@ -105,7 +105,7 @@ These tables are rebuilt from the raw archive on every `build`. Field sources re
 | `account_id`, `player_slot` (1–12) | id | `players[]` | — |
 | `raw_team`, `side`, `team_id` | | `players[].team`; team from `match_side` | team rollups |
 | `hero_id` | id | unique per match | pick rate, hero win rate |
-| `raw_assigned_lane`, `lane` | 1/4/6, canonical | `assigned_lane`; `lane` NULL until verified | lane stats (disabled) |
+| `raw_assigned_lane`, `lane` | raw integer, canonical | `assigned_lane` (reference only); `lane` observed from `match_paths`, NULL if unclear | lane stats |
 | `kills`, `deaths`, `assists` | count | **top-level** values, which agree with `death_details` (plan §4) | KDA |
 | `net_worth` | souls | top-level `net_worth` | Souls, souls/min |
 | `last_hits`, `denies`, `level` | count | top-level | |
@@ -207,7 +207,7 @@ A value that may be missing is an object `{ "value": …, "unavailable_reason": 
 - a real value **forbids** `unavailable_reason`, so `{ "value": 0, "unavailable_reason": … }` is invalid.
 
 Reasons are listed in `defs.schema.json#/$defs/unavailable_reason`: `not_recorded`,
-`no_snapshot`, `lane_unverified`, `patch_unknown`, `no_sides`, `not_destroyed`, `not_damaged`,
+`no_snapshot`, `lane_unclear`, `patch_unknown`, `no_sides`, `not_destroyed`, `not_damaged`,
 `no_games`, `no_data_source`, `withheld_unvalidated`, `pending_api`, `not_applicable`.
 
 In the facts files, which are compact row data, a measure is simply `null` when not recorded. The
@@ -262,7 +262,7 @@ mid boss and pauses). These documents are fixtures, so they are honest about wha
 
 - player names are account ids (`name_source: account_id`);
 - the patch is unavailable (`patch_unknown`);
-- lanes are unavailable (`lane_unverified`);
+- lanes are the observed ones (see `research/lane-mapping.md`);
 - the series is `unresolved` (game 2 is not registered).
 
 Every rate there has n = 1 and is flagged `low_sample`.

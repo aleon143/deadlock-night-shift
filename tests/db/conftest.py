@@ -58,6 +58,12 @@ HEROES = {
     67: "Paige",
 }
 
+# Curated game columns the toy rows fill, in order.
+GAME = (
+    "game (game_key, event_id, series_id, game_number, match_id, amber_team_id, sapphire_team_id,"
+    " status, note, source, source_ref, vod_url)"
+)
+
 # Test-only objective ids. Only 0 (Core) and 1/3/4 (Tier1Lane1/3/4) are verified raw ids; the
 # full 0-15 table is built from bulk-endpoint names by the registry (plan section 9).
 OBJECTIVE_KINDS = [
@@ -75,19 +81,19 @@ def _side(raw_team: int) -> str:
 
 def _insert_curated(con: duckdb.DuckDBPyConnection) -> None:
     con.execute(
-        "INSERT INTO event VALUES ('shift06', 'Night Shift #06', 'shift', ['apac'], "
-        "'2026-12-11', '2026-12-11'), ('open1', 'Night Shift Open 1', 'open', ['eu', 'na'], "
-        "NULL, NULL)"
+        "INSERT INTO event VALUES ('shift06', 'Night Shift #06', 'shift', ['APAC'], "
+        "'2026-12-11', '2026-12-11'), ('open1', 'Night Shift Open 1', 'open', ['EU', 'NA'], "
+        "'2026-11-28', NULL)"
     )
     con.execute("INSERT INTO team VALUES ('auskr', 'AUSKR'), ('team-focus', 'Team Focus')")
     con.executemany("INSERT INTO player VALUES (?, NULL)", [[a] for a in ACCOUNTS])
     con.execute(
-        "INSERT INTO series VALUES ('shift06-finals-auskr-focus', 'shift06', 'apac', 'finals', "
+        "INSERT INTO series VALUES ('shift06-finals-auskr-focus', 'shift06', 'APAC', 'finals', "
         "'auskr', 'team-focus', 'bo3', 'in_progress', NULL, NULL)"
     )
     con.execute(
-        """
-        INSERT INTO game VALUES
+        f"""
+        INSERT INTO {GAME} VALUES
           ('shift06-finals-auskr-focus-g1', 'shift06', 'shift06-finals-auskr-focus', 1, ?,
            'auskr', 'team-focus', 'eligible', NULL, 'manual', 'labels/dlns_shift06_apac', NULL),
           ('shift06-finals-auskr-focus-g2', 'shift06', 'shift06-finals-auskr-focus', 2, ?,

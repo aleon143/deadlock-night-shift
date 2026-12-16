@@ -18,7 +18,7 @@
       "event_id": "shift06",
       "name": "Night Shift #06"
     },
-    "region": "apac",
+    "region": "APAC",
     "stage": "finals",
     "series_id": "shift06-finals-auskr-focus",
     "game_number": 1,
@@ -75,8 +75,7 @@
             "portrait": null
           },
           "lane": {
-            "value": null,
-            "unavailable_reason": "lane_unverified"
+            "value": "right"
           },
           "raw_assigned_lane": 4,
           "kills": 4,
@@ -111,8 +110,7 @@
             "portrait": null
           },
           "lane": {
-            "value": null,
-            "unavailable_reason": "lane_unverified"
+            "value": "right"
           },
           "raw_assigned_lane": 4,
           "kills": 4,
@@ -147,8 +145,7 @@
             "portrait": null
           },
           "lane": {
-            "value": null,
-            "unavailable_reason": "lane_unverified"
+            "value": "left"
           },
           "raw_assigned_lane": 6,
           "kills": 11,
@@ -183,8 +180,7 @@
             "portrait": null
           },
           "lane": {
-            "value": null,
-            "unavailable_reason": "lane_unverified"
+            "value": "center"
           },
           "raw_assigned_lane": 1,
           "kills": 0,
@@ -219,8 +215,7 @@
             "portrait": null
           },
           "lane": {
-            "value": null,
-            "unavailable_reason": "lane_unverified"
+            "value": "center"
           },
           "raw_assigned_lane": 6,
           "kills": 5,
@@ -255,8 +250,7 @@
             "portrait": null
           },
           "lane": {
-            "value": null,
-            "unavailable_reason": "lane_unverified"
+            "value": "left"
           },
           "raw_assigned_lane": 1,
           "kills": 3,
@@ -308,8 +302,7 @@
             "portrait": null
           },
           "lane": {
-            "value": null,
-            "unavailable_reason": "lane_unverified"
+            "value": "center"
           },
           "raw_assigned_lane": 1,
           "kills": 8,
@@ -344,8 +337,7 @@
             "portrait": null
           },
           "lane": {
-            "value": null,
-            "unavailable_reason": "lane_unverified"
+            "value": "left"
           },
           "raw_assigned_lane": 4,
           "kills": 3,
@@ -380,8 +372,7 @@
             "portrait": null
           },
           "lane": {
-            "value": null,
-            "unavailable_reason": "lane_unverified"
+            "value": "right"
           },
           "raw_assigned_lane": 4,
           "kills": 6,
@@ -416,8 +407,7 @@
             "portrait": null
           },
           "lane": {
-            "value": null,
-            "unavailable_reason": "lane_unverified"
+            "value": "center"
           },
           "raw_assigned_lane": 6,
           "kills": 3,
@@ -452,8 +442,7 @@
             "portrait": null
           },
           "lane": {
-            "value": null,
-            "unavailable_reason": "lane_unverified"
+            "value": "left"
           },
           "raw_assigned_lane": 6,
           "kills": 10,
@@ -488,8 +477,7 @@
             "portrait": null
           },
           "lane": {
-            "value": null,
-            "unavailable_reason": "lane_unverified"
+            "value": "right"
           },
           "raw_assigned_lane": 1,
           "kills": 0,

@@ -12,6 +12,16 @@ class EventKind(StrEnum):
     OTHER = "other"
 
 
+class Region(StrEnum):
+    """Region a series is played in."""
+
+    EU = "EU"
+    NA = "NA"
+    APAC = "APAC"
+    SA = "SA"
+    GLOBAL = "GLOBAL"
+
+
 class Stage(StrEnum):
     """Normalized stage of a series within its event."""
 
@@ -65,13 +75,6 @@ class GameStatus(StrEnum):
     FORFEIT = "forfeit"
     UNAVAILABLE = "unavailable"
     REJECTED = "rejected"
-
-
-class Side(StrEnum):
-    """Map side: amber is the API's Team0, sapphire is Team1."""
-
-    AMBER = "amber"
-    SAPPHIRE = "sapphire"
 
 
 class Source(StrEnum):

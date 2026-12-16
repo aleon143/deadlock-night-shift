@@ -4,8 +4,9 @@ from pathlib import Path
 
 from registry_helpers import DATA_REGISTRY, Edit, error_codes, errors, issues_in
 
+from dlns.domain.sides import Side
 from dlns.registry import IssueCode, load_registry
-from dlns.registry.enums import GameStatus, Side
+from dlns.registry.enums import GameStatus
 from dlns.registry.loader import (
     EVENTS,
     FETCH_STATE,

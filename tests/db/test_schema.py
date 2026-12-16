@@ -9,7 +9,7 @@ import pytest
 
 from dlns.db import FACT_VIEWS, TABLES, create_database, schema_sql
 
-from .conftest import M1
+from .conftest import GAME, M1
 
 
 def _names(con: duckdb.DuckDBPyConnection, table_type: str) -> set[str]:
@@ -45,7 +45,7 @@ def _series(stage: str, status: str, awarded: str) -> str:
     """A new series row with the given stage, status and awarded winner (SQL literal)."""
     return (
         "INSERT INTO team VALUES ('other', 'Other');"
-        f"INSERT INTO series VALUES ('s2', 'shift06', 'apac', '{stage}', 'auskr', 'team-focus',"
+        f"INSERT INTO series VALUES ('s2', 'shift06', 'APAC', '{stage}', 'auskr', 'team-focus',"
         f" 'bo3', '{status}', {awarded}, NULL)"
     )
 
@@ -59,9 +59,6 @@ BAD_ROWS = {
     "zero duration": "INSERT INTO match VALUES (1, '2026-01-01', 0, 0, 'amber', 2, 1, NULL, false)",
     "bad canonical lane": (
         f"UPDATE player_match SET lane = 'top' WHERE match_id = {M1} AND player_slot = 1"
-    ),
-    "bad raw assigned lane": (
-        f"UPDATE player_match SET raw_assigned_lane = 3 WHERE match_id = {M1} AND player_slot = 1"
     ),
     "duplicate slot": (
         "INSERT INTO hero VALUES (1, 'Infernus', 'hero_inferno', NULL);"
@@ -91,27 +88,27 @@ BAD_ROWS = {
         "UPDATE game SET amber_team_id = NULL WHERE game_key = 'shift06-finals-auskr-focus-g1'"
     ),
     "eligible game without match id": (
-        "INSERT INTO game VALUES ('x', 'shift06', NULL, NULL, NULL, 'auskr', 'team-focus',"
+        f"INSERT INTO {GAME} VALUES ('x', 'shift06', NULL, NULL, NULL, 'auskr', 'team-focus',"
         " 'eligible', NULL, 'manual', NULL, NULL)"
     ),
     "forfeit with match id": (
-        "INSERT INTO game VALUES ('x', 'shift06', NULL, NULL, 5, NULL, NULL, 'forfeit', 'ff',"
+        f"INSERT INTO {GAME} VALUES ('x', 'shift06', NULL, NULL, 5, NULL, NULL, 'forfeit', 'ff',"
         " 'manual', NULL, NULL)"
     ),
-    "excluded game without reason": (
-        "INSERT INTO game VALUES ('x', 'shift06', NULL, NULL, NULL, NULL, NULL, 'unavailable',"
+    "rejected game without note": (
+        f"INSERT INTO {GAME} VALUES ('x', 'shift06', NULL, NULL, NULL, NULL, NULL, 'rejected',"
         " NULL, 'manual', NULL, NULL)"
     ),
     "ungrouped game with game number": (
-        "INSERT INTO game VALUES ('x', 'shift06', NULL, 2, 6, NULL, NULL, 'eligible_no_sides',"
+        f"INSERT INTO {GAME} VALUES ('x', 'shift06', NULL, 2, 6, NULL, NULL, 'eligible_no_sides',"
         " NULL, 'manual', NULL, NULL)"
     ),
     "duplicate game number in series": (
-        "INSERT INTO game VALUES ('x', 'shift06', 'shift06-finals-auskr-focus', 1, 7, 'auskr',"
+        f"INSERT INTO {GAME} VALUES ('x', 'shift06', 'shift06-finals-auskr-focus', 1, 7, 'auskr',"
         " 'team-focus', 'eligible', NULL, 'manual', NULL, NULL)"
     ),
     "duplicate match id across games": (
-        f"INSERT INTO game VALUES ('x', 'shift06', NULL, NULL, {M1}, NULL, NULL,"
+        f"INSERT INTO {GAME} VALUES ('x', 'shift06', NULL, NULL, {M1}, NULL, NULL,"
         " 'eligible_no_sides', NULL, 'manual', NULL, NULL)"
     ),
     "awarded winner not in series": _series("finals", "completed", "'other'"),

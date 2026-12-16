@@ -23,12 +23,13 @@ from pydantic import (
     model_validator,
 )
 
+from dlns.domain.sides import Side
 from dlns.registry.enums import (
     EventKind,
     GameStatus,
+    Region,
     SeriesFormat,
     SeriesStatus,
-    Side,
     Source,
     Stage,
 )
@@ -39,7 +40,6 @@ ISO_WEEK_PATTERN = r"^[0-9]{4}-W(0[1-9]|[1-4][0-9]|5[0-3])$"
 
 Slug = Annotated[str, StringConstraints(pattern=SLUG_PATTERN)]
 Text = Annotated[str, StringConstraints(min_length=1)]
-Region = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,5}$")]
 Url = Annotated[str, StringConstraints(pattern=r"^https?://\S+$")]
 IsoWeek = Annotated[str, StringConstraints(pattern=ISO_WEEK_PATTERN)]
 GameKey = Annotated[str, StringConstraints(pattern=GAME_KEY_RE.pattern)]

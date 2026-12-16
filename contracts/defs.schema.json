@@ -129,22 +129,22 @@
     "region": {
       "type": "string",
       "enum": [
-        "eu",
-        "na",
-        "apac",
-        "sa",
-        "global"
+        "EU",
+        "NA",
+        "APAC",
+        "SA",
+        "GLOBAL"
       ]
     },
     "stage": {
       "type": "string",
       "enum": [
-        "groups",
-        "qualifiers",
+        "qualifier",
+        "group_stage",
         "challenger",
+        "on_stream",
         "playoffs",
         "finals",
-        "showmatch",
         "other"
       ]
     },
@@ -162,7 +162,7 @@
       "enum": [
         "not_recorded",
         "no_snapshot",
-        "lane_unverified",
+        "lane_unclear",
         "patch_unknown",
         "no_sides",
         "not_destroyed",

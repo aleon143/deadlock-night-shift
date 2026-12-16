@@ -2,7 +2,7 @@
 
 import pytest
 
-from dlns.registry.enums import Side
+from dlns.domain.sides import Side
 from dlns.registry.models import Game, Series
 from dlns.registry.series_result import ResultBasis, eligible_game_winners, series_result
 

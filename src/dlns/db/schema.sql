@@ -24,9 +24,9 @@ CREATE TABLE event (
     name        VARCHAR NOT NULL,
     kind        VARCHAR NOT NULL CHECK (kind IN ('week', 'shift', 'open', 'other')),
     regions     VARCHAR[] NOT NULL,
-    start_date  DATE,
+    start_date  DATE NOT NULL,
     end_date    DATE,
-    CHECK (end_date IS NULL OR start_date IS NULL OR end_date >= start_date)
+    CHECK (end_date IS NULL OR end_date >= start_date)
 );
 
 CREATE TABLE team (
@@ -39,7 +39,7 @@ CREATE TABLE team_alias (
     team_id     VARCHAR NOT NULL REFERENCES team (team_id),
     valid_from  DATE,
     valid_to    DATE,
-    PRIMARY KEY (alias, team_id, valid_from),
+    UNIQUE (alias, team_id, valid_from),  -- not a primary key: open-ended bounds are NULL
     CHECK (valid_to IS NULL OR valid_from IS NULL OR valid_to >= valid_from)
 );
 
@@ -60,9 +60,11 @@ CREATE TABLE patch (
 CREATE TABLE series (
     series_id       VARCHAR PRIMARY KEY,
     event_id        VARCHAR NOT NULL REFERENCES event (event_id),
-    region          VARCHAR NOT NULL CHECK (region IN ('eu', 'na', 'apac', 'sa', 'global')),
+    region          VARCHAR CHECK (region IN ('EU', 'NA', 'APAC', 'SA', 'GLOBAL')),
     stage           VARCHAR NOT NULL CHECK (
-        stage IN ('groups', 'qualifiers', 'challenger', 'playoffs', 'finals', 'showmatch', 'other')
+        stage IN (
+            'qualifier', 'group_stage', 'challenger', 'on_stream', 'playoffs', 'finals', 'other'
+        )
     ),
     team_a          VARCHAR NOT NULL REFERENCES team (team_id),
     team_b          VARCHAR NOT NULL REFERENCES team (team_id),
@@ -87,10 +89,12 @@ CREATE TABLE game (
     status            VARCHAR NOT NULL CHECK (status IN (
         'pending_api', 'eligible', 'eligible_no_sides', 'forfeit', 'unavailable', 'rejected'
     )),
-    status_reason     VARCHAR,
+    note              VARCHAR,
     source            VARCHAR NOT NULL,
     source_ref        VARCHAR,
     vod_url           VARCHAR,
+    reported_winner   VARCHAR CHECK (reported_winner IN ('amber', 'sapphire')),  -- by the source
+    last_fetch_error  VARCHAR,  -- from fetch_state.csv: why the API data is still missing
     UNIQUE (series_id, game_number),
     -- Ungrouped games (no series) carry no game number.
     CHECK (series_id IS NOT NULL OR game_number IS NULL),
@@ -100,8 +104,8 @@ CREATE TABLE game (
     CHECK (status <> 'forfeit' OR match_id IS NULL),
     -- Fully eligible games have both teams resolved.
     CHECK (status <> 'eligible' OR (amber_team_id IS NOT NULL AND sapphire_team_id IS NOT NULL)),
-    -- Every game that does not count in stats says why.
-    CHECK (status IN ('eligible', 'eligible_no_sides') OR status_reason IS NOT NULL)
+    -- The other statuses explain themselves; a rejection needs a person's or the robot's reason.
+    CHECK (status <> 'rejected' OR note IS NOT NULL)
 );
 
 CREATE TABLE objective_kind (
@@ -154,8 +158,8 @@ CREATE TABLE player_match (
     side               VARCHAR NOT NULL CHECK (side IN ('amber', 'sapphire')),
     team_id            VARCHAR REFERENCES team (team_id),
     hero_id            INTEGER NOT NULL REFERENCES hero (hero_id),
-    raw_assigned_lane  SMALLINT CHECK (raw_assigned_lane IN (1, 4, 6)),
-    lane               VARCHAR CHECK (lane IN ('left', 'center', 'right')),  -- NULL until verified
+    raw_assigned_lane  SMALLINT,  -- reference only: does not predict the played lane
+    lane               VARCHAR CHECK (lane IN ('left', 'center', 'right')),  -- observed, NULL if unclear
     kills              INTEGER NOT NULL CHECK (kills >= 0),
     deaths             INTEGER NOT NULL CHECK (deaths >= 0),
     assists            INTEGER NOT NULL CHECK (assists >= 0),

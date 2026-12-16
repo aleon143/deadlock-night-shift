@@ -17,13 +17,13 @@
   },
   "kind": "shift",
   "regions": [
-    "apac"
+    "APAC"
   ],
   "start_date": "2026-12-11",
   "end_date": "2026-12-11",
   "standings": [
     {
-      "region": "apac",
+      "region": "APAC",
       "rows": [
         {
           "rank": 1,
@@ -59,7 +59,7 @@
         "event_id": "shift06",
         "name": "Night Shift #06"
       },
-      "region": "apac",
+      "region": "APAC",
       "stage": "finals",
       "format": "bo3",
       "status": "unresolved",

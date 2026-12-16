@@ -22,8 +22,8 @@ def test_scope_keeps_only_eligible_statuses(toy_db: duckdb.DuckDBPyConnection) -
         "SELECT match_id, status, region, stage FROM v_match_scope ORDER BY match_id"
     ).fetchall()
     assert rows == [
-        (M1, "eligible", "apac", "finals"),
-        (M2, "eligible", "apac", "finals"),
+        (M1, "eligible", "APAC", "finals"),
+        (M2, "eligible", "APAC", "finals"),
         # Ungrouped game of a two-region event: region and stage are unknown.
         (M3, "eligible_no_sides", None, None),
     ]
@@ -74,7 +74,7 @@ def test_team_facts_for_real_match(toy_db: duckdb.DuckDBPyConnection) -> None:
         "opponent_team_id": "team-focus",
         "side": "amber",
         "status": "eligible",
-        "region": "apac",
+        "region": "APAC",
         "stage": "finals",
         "patch_id": None,
         "games": 1,
