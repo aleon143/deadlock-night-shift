@@ -1,0 +1,4 @@
+event_id,name,kind,regions,start_date,end_date
+ns-week-01,Night Shift Week 1,week,NA;EU,2025-08-14,2025-08-14
+open-1,Night Shift Open 1,open,,2026-05-29,2026-05-31
+shift06-apac,Night Shift #06 APAC,shift,APAC,2026-12-11,2026-12-11
