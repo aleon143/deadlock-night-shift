@@ -29,3 +29,4 @@ Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 par
 |---|---|---|---|
 | 2026-12-16 | AI is used for UI as well as code (owner keeps the organizers' permission on record) | §6, §13 rewritten (visual system), §14, §16, §17, §18, §20, open questions | Not yet; scheduled with the phase 1 architecture review |
 | 2026-12-16 | Using dlns-stats data (and its week pages) is cleared | §10, §18, open questions | Not needed (no technical change) |
+| 2026-12-16 | Visual design inspired by the Archmother hall reference image (mood only; image not used) | §13 visual system: tokens, signature details, typography | Not yet; with the phase 1 architecture review |

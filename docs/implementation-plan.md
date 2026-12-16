@@ -417,17 +417,51 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 
 **Decision (project owner, 2026-12-16): AI is used for the UI as well as the code.** Claude designs and builds the interface: visual system, components, pages, charts. This overrides the earlier split in design.md and draft v1 of this plan. The published rule still reads "any (suspected) use of AI for assets, UI, art, etc. will lead to disqualification" [V, hackathon.dlns.gg], so the owner keeps the organizers' permission on record (see §18). No AI-generated *images* (logos, illustrations, hero art) are used: imagery is limited to official game assets from deadlock-api and text.
 
-### Visual system
+### Visual system: "the Patron's hall"
 
-- **Dark-first.** Near-black, slightly cool neutral background with 3 surface elevations (page, card, raised/popover) distinguished by lightness, not shadows. A light theme is not in scope.
-- **Colour roles, not raw colours.** Design tokens as CSS custom properties: `--bg`, `--surface-1/2`, `--border`, `--text`, `--text-muted`, `--accent` (one restrained accent for links, focus and selection), `--positive`, `--negative`, `--warning`, plus the two **game-semantic team colours** `--amber` and `--sapphire` used only to mean "this side". Every text/background pair meets WCAG AA (4.5:1; 3:1 for large text and UI marks), checked by a token test in CI.
-- **Data colours.** Charts use the side colours for side comparisons, a single-hue ramp for magnitude, and a diverging ramp (sapphire ↔ amber through neutral) for leads. Never more than 6 categorical colours; colour is never the only carrier of meaning (labels, patterns or position as well).
-- **Typography.** One sans-serif family, self-hosted (Inter, OFL licence), with `font-variant-numeric: tabular-nums` on every number so columns align. Type scale of 6 steps; headings set tight, body 14–15 px on data pages for density.
-- **Density and layout.** High information density: compact table rows (~36 px), 4 px spacing grid, content max width ~1280 px, a 12-column grid that collapses to one column under 640 px. Wide tables scroll horizontally with a sticky first column (player or team).
-- **Components** (built once, reused everywhere): app shell with top navigation and global search; data table (sort, filter, paginate, sticky header, low-sample badge); stat tile (value, unit, sample size, interval); entity chip (hero portrait 24 px + name, team mark = text badge); side-coloured scoreboard; filter bar bound to URL; tabs; tooltip; chart frame (title, legend, "show as table" toggle); empty / loading (skeleton) / error / partial-data states.
-- **Hero imagery.** Small official hero portraits from deadlock-api assets in tables and chips; larger hero art only on hero pages. Copied into the build at a pinned version, with a text-only fallback.
-- **Motion.** 120–200 ms transitions for hover, tab and filter changes; no decorative animation; everything disabled under `prefers-reduced-motion`.
-- **Responsive.** Desktop is the primary target (analysts, casters); tablet keeps the full tables with horizontal scroll; mobile shows prioritised columns with a "more columns" toggle.
+**Mood reference** (owner, 2026-12-16): the Archmother in her hall. A dark, cool stone interior with a tall robed figure in pale spectral teal, a beam of icy light falling from above onto a glowing ring of runes on the floor. We take three things from it: **cool slate darkness**, **spectral light as the only bright thing on screen**, and **thin architectural linework**. The image itself is Valve art and is **not** used on the site; everything below is made with CSS.
+
+**Team neutrality.** The Archmother is the Sapphire side's patron. So the spectral teal accent is kept clearly distinct from the sapphire side colour (contrast between them 2.1:1, different hue). Amber (warm gold) is the only warm hue on the page, so both sides stand out equally against the cool theme. Side colours are always used symmetrically.
+
+**Tokens** (all text pairs verified for WCAG AA against every surface they appear on, 2026-12-16; a CI test keeps it that way):
+
+| Token | Value | Role | Contrast |
+|---|---|---|---|
+| `--bg` | `#0a0f14` | Hall darkness (page) | — |
+| `--surface-1` | `#111a22` | Stone: cards, tables | — |
+| `--surface-2` | `#18232e` | Raised: table header, hovered row | — |
+| `--surface-3` | `#203040` | Popover, tooltip, menus | — |
+| `--border` | `#2a3b48` | Hairline ribs (decorative) | — |
+| `--border-strong` | `#58758a` | Input and control outlines | 3.6:1 on surface-1 (UI ≥ 3:1) |
+| `--text` | `#e6eef2` | Ice-white text | ≥ 11.5:1 |
+| `--text-muted` | `#93a7b4` | Labels, secondary | ≥ 5.4:1 |
+| `--accent` | `#6ee7e0` | Spectral teal: links, focus, selection, active tab | ≥ 9.1:1 |
+| `--glow` | `rgb(110 231 224 / 0.35)` | Focus and active-state glow | — |
+| `--amber` | `#f29a3a` | Amber side (Hidden King) | ≥ 6.1:1 |
+| `--sapphire` | `#6b97ff` | Sapphire side (Archmother) | ≥ 4.8:1 |
+| `--positive` / `--negative` | `#5ad19a` / `#ff6b6b` | Gains and losses (always with a sign or arrow) | ≥ 7.1 / ≥ 4.9:1 |
+| `--warning` | `#e9d66b` | Low-sample and partial-data notes (always with text) | ≥ 9.2:1 |
+
+**Signature details** (CSS only, used sparingly):
+
+- **The beam.** Page headers carry a soft, narrow radial gradient of `--accent` at about 6% opacity falling from the top centre, like the light shaft in the hall. One per page, never behind data.
+- **The rune ring.** A thin circular frame with tick marks (`conic-gradient` + border) used in exactly three places: the loading indicator (slow rotation, static under reduced motion), the headline counters on the home page, and the win-probability gauge if F18 ships.
+- **Lit edges.** Cards are flat `--surface-1` with a 1 px `--border` and a 1 px lighter top edge (`inset 0 1px 0 rgb(255 255 255 / 0.04)`), like stone edges catching light from above. No drop shadows.
+- **Spectral glow** marks interaction only: the focus ring (2 px `--accent` + 8 px `--glow`), the active tab underline and the selected row. A static page has no glow, so the glow always means "you are here".
+
+**Typography.** Page titles and section headings use **Cinzel** (OFL, self-hosted), a carved, inscription-style capital face that echoes the hall's stonework. It's used only at 20 px and above, with letter-spacing +0.04em. Everything else uses **Inter** (OFL) with `tabular-nums` on all numbers. 6-step type scale (12 / 14 / 16 / 20 / 28 / 40 px); data pages use 14 px body text for density.
+
+**Data colours.** Side comparisons use amber and sapphire. Magnitude uses a single teal ramp from `--surface-2` to `--accent`. Leads use a diverging sapphire ↔ neutral ↔ amber ramp. At most 6 categorical colours, and colour is never the only carrier of meaning.
+
+**Unchanged from the base spec:** dark only (no light theme); compact tables (~36 px rows) on a 4 px spacing grid; max content width ~1280 px; a 12-column grid that collapses to 1 column under 640 px; sticky first column on wide tables.
+
+**Components** (built once, reused everywhere): app shell (top navigation and global search); data table (sort, filter, paginate, sticky header, low-sample badge); stat tile (value, unit, sample size, interval); entity chip (24 px official hero portrait + name; team as a text badge); side-coloured scoreboard; URL-bound filter bar; tabs; tooltip; chart frame (title, legend, "show as table" toggle); empty, loading, error and partial-data states.
+
+**Hero imagery.** Small official hero portraits from deadlock-api assets, copied into the build at a pinned version, with a text-only fallback. No AI-generated images anywhere.
+
+**Motion.** 120–200 ms ease-out on hover, tab and filter changes; the beam and glow fade in over 200 ms; nothing decorative loops except the loading ring; everything stops under `prefers-reduced-motion`.
+
+**Responsive.** Desktop first (analysts, casters). Tablets keep full tables with horizontal scroll. Phones show prioritised columns with a "more columns" toggle.
 
 ### Interaction principles
 
