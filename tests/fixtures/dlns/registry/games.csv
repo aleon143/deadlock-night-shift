@@ -1,0 +1,13 @@
+game_key,event_id,series_id,game_number,match_id,amber_team,sapphire_team,status,source,source_ref,vod,reported_winner,note
+ns-week-01-na-finals-g1,ns-week-01,ns-week-01-na-finals,1,38787362,hydra-nation,pkp,pending_api,dlns_repo,matches.json#/series/0/weeks/0/games/0/matches/0,https://www.youtube.com/watch?v=O6CLG-6Vufw,,
+ns-week-01-na-finals-g2,ns-week-01,ns-week-01-na-finals,2,38788265,hydra-nation,pkp,pending_api,dlns_repo,matches.json#/series/0/weeks/0/games/0/matches/1,https://www.youtube.com/watch?v=O6CLG-6Vufw,,
+ns-week-40-na-finals-g1,ns-week-40,ns-week-40-na-finals,1,,floormen,cloud9,forfeit,dlns_repo,matches.json#/series/0/weeks/39/games/3/matches/1,,,source placeholder id -791232009000 flagged forfeit
+ns-week-40-na-finals-g2,ns-week-40,ns-week-40-na-finals,2,,floormen,cloud9,forfeit,dlns_repo,matches.json#/series/0/weeks/39/games/3/matches/0,,,source placeholder id -1780498501917 flagged forfeit
+ns-week-46-na-qualifier-g1,ns-week-46,ns-week-46-na-qualifier,1,,get-candy,work-in-progress,unavailable,dlns_repo,matches.json#/series/0/weeks/45/games/3/matches/0,,,REVIEW: unflagged source placeholder id -783717274388
+ns-week-46-na-qualifier-g2,ns-week-46,ns-week-46-na-qualifier,2,,get-candy,work-in-progress,unavailable,dlns_repo,matches.json#/series/0/weeks/45/games/3/matches/1,,,REVIEW: unflagged source placeholder id -783717274389
+ns-week-57-na-finals-g1,ns-week-57,ns-week-57-na-finals,1,107383018,cloud9,poppers-pupils,pending_api,dlns_repo,matches.json#/series/0/weeks/56/games/3/matches/0,,,
+ns-week-57-na-finals-g2,ns-week-57,ns-week-57-na-finals,2,,poppers-pupils,cloud9,unavailable,dlns_repo,matches.json#/series/0/weeks/56/games/3/matches/1,,,source placeholder id -791233410367 flagged unavailable
+open-1-m85619599,open-1,,,85619599,,,pending_api,dlns_repo,matches.json#/series/1/weeks/0/games/0,,,flat record: Qualifier R1 match-3
+open-1-on-stream-cloud9-abrahams-g1,open-1,open-1-on-stream-cloud9-abrahams,1,85811699,,,pending_api,dlns_repo,matches.json#/series/1/weeks/0/games/51/matches/0,,,
+open-1-m85822371,open-1,open-1-on-stream-cloud9-abrahams,2,85822371,,,pending_api,dlns_repo,matches.json#/series/1/weeks/0/games/51/matches/1,,,also a flat record at matches.json#/series/1/weeks/0/games/46; key kept from when it was ungrouped
+open-1-on-stream-lowkey-w-floormen-g3,open-1,open-1-on-stream-lowkey-w-floormen,3,85835174,,,pending_api,dlns_repo,matches.json#/series/1/weeks/0/games/52/matches/0,,,source lists only Game 3

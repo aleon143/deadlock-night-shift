@@ -1,0 +1,2 @@
+game_key,attempts,consecutive_failed_weeks,last_attempt_week,next_retry_utc,last_error
+ns-week-01-na-finals-g1,1,1,2026-W50,2026-12-14T00:00:00Z,HTTP 404

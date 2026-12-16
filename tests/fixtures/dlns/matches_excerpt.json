@@ -1,0 +1,168 @@
+{
+  "series": [
+    {
+      "title": "Night Shift",
+      "weeks": [
+        {
+          "week": 1,
+          "games": [
+            {
+              "team_a": "Hydra Nation",
+              "team_b": "PKP",
+              "matches": [
+                {
+                  "game": "Game 1",
+                  "match_id": 38787362,
+                  "team_a_side": 0,
+                  "match_vod": "https://www.youtube.com/watch?v=O6CLG-6Vufw"
+                },
+                {
+                  "game": "Game 2",
+                  "match_id": 38788265,
+                  "team_a_side": 0,
+                  "match_vod": "https://www.youtube.com/watch?v=O6CLG-6Vufw"
+                }
+              ],
+              "region": "NA",
+              "match_vod": "https://www.youtube.com/watch?v=O6CLG-6Vufw",
+              "title": "Finals"
+            }
+          ],
+          "vod_link": "https://www.youtube.com/live/Rw7dSjhC8lY?si=-AlGwES9mySQY9Bq"
+        },
+        {
+          "week": 40,
+          "games": [
+            {
+              "team_a": "floormen",
+              "team_b": "melee creeps",
+              "matches": [
+                {
+                  "match_id": -1780498501917,
+                  "game": "Game 2",
+                  "team_a_side": 0,
+                  "match_vod": "https://www.youtube.com/watch?v=vIq9GDAKJO4&pp=0gcJCR4LAYcqIYzv",
+                  "forfeit": true
+                },
+                {
+                  "game": "Game 1",
+                  "team_a_side": 0,
+                  "match_id": -791232009000,
+                  "forfeit": true
+                }
+              ],
+              "match_vod": "https://www.youtube.com/watch?v=vIq9GDAKJO4&pp=0gcJCR4LAYcqIYzv",
+              "region": "NA",
+              "title": "Finals"
+            }
+          ],
+          "vod_link": "https://www.youtube.com/watch?v=1UNNg2o-JIs"
+        },
+        {
+          "week": 46,
+          "games": [
+            {
+              "team_a": "GET CANDY",
+              "team_b": "WORK IN PROGRESS",
+              "matches": [
+                {
+                  "game": "Game 1",
+                  "team_a_side": 0,
+                  "match_id": -783717274388
+                },
+                {
+                  "game": "Game 2",
+                  "team_a_side": 0,
+                  "match_id": -783717274389
+                }
+              ],
+              "region": "NA",
+              "title": "NA QUALIFIERS"
+            }
+          ],
+          "vod_links": [
+            {
+              "title": "",
+              "url": "https://www.youtube.com/watch?v=RWciLtkp8so"
+            }
+          ]
+        },
+        {
+          "week": 57,
+          "games": [
+            {
+              "team_a": "POPPERS' PUPILS",
+              "team_b": "MELEE CREEPS",
+              "matches": [
+                {
+                  "game": "Game 1",
+                  "team_a_side": 1,
+                  "match_id": 107383018
+                },
+                {
+                  "game": "Game 2",
+                  "team_a_side": 0,
+                  "match_id": -791233410367,
+                  "unavailable": true
+                }
+              ],
+              "match_vod": "https://www.youtube.com/watch?v=QC_iVZFiJ1I",
+              "region": "NA",
+              "title": "Finals"
+            }
+          ],
+          "vod_links": [
+            {
+              "title": "",
+              "url": "https://www.youtube.com/watch?v=W7CoJiNcbdI"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Night Shift Open 1",
+      "weeks": [
+        {
+          "week": 1,
+          "games": [
+            {
+              "game": "Qualifier R1 · match-3",
+              "match_id": 85619599
+            },
+            {
+              "game": "Group Stage · match-7",
+              "match_id": 85822371
+            },
+            {
+              "team_a": "Melee Creeps",
+              "team_b": "Abrahams",
+              "matches": [
+                {
+                  "game": "Game 1",
+                  "match_id": 85811699
+                },
+                {
+                  "game": "Game 2",
+                  "match_id": 85822371
+                }
+              ],
+              "title": "On Stream"
+            },
+            {
+              "team_a": "Lowkey W",
+              "team_b": "Floormen",
+              "matches": [
+                {
+                  "game": "Game 3",
+                  "match_id": 85835174
+                }
+              ],
+              "title": "On Stream"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
