@@ -1,0 +1,317 @@
+---
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/cinzel/latin-600.css';
+import '@fontsource/cinzel/latin-700.css';
+import '../styles/base.css';
+import { NAV, href, type NavKey } from '../lib/nav';
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Highlights the matching top-nav item. */
+  current?: NavKey;
+  breadcrumbs?: Crumb[];
+  /** Keep the page out of search engines (dev pages). */
+  noindex?: boolean;
+}
+
+const { title, description = 'Deadlock Night Shift statistics: matches, players, teams and heroes.', current, breadcrumbs = [], noindex = false } = Astro.props;
+const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Shift Stats`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0f14" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <title>{fullTitle}</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+      <div class="container bar">
+        <a class="brand" href={href()} aria-label="Night Shift Stats, home">
+          <span class="mark" aria-hidden="true"></span>
+          <span class="brand-text">Night Shift <span class="brand-sub">Stats</span></span>
+        </a>
+        <nav aria-label="Main">
+          <ul class="nav">
+            {
+              NAV.map((item) => (
+                <li>
+                  <a href={href(item.path)} aria-current={current === item.key ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <form class="search" role="search" action={href('search/')} method="get">
+          <label for="global-search" class="visually-hidden">Search players, teams and matches</label>
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+          <input id="global-search" name="q" type="search" placeholder="Search players, teams, match ids" autocomplete="off" disabled aria-describedby="search-soon" />
+          <span id="search-soon" class="soon">Soon</span>
+        </form>
+      </div>
+    </header>
+
+    {
+      breadcrumbs.length > 0 && (
+        <nav class="container crumbs" aria-label="Breadcrumb">
+          <ol>
+            {breadcrumbs.map((c, i) => (
+              <li>
+                {c.href && i < breadcrumbs.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div class="container foot">
+        <p>
+          Data: <a href="https://deadlock-api.com" rel="external">deadlock-api.com</a> and dlns-stats. Night Shift Stats is a community project, not affiliated with Valve. Deadlock is a trademark of Valve Corporation.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: var(--space-4);
+    top: -100px;
+    z-index: 100;
+    padding: var(--space-2) var(--space-4);
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+  }
+  .skip:focus {
+    top: var(--space-2);
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-nav);
+    background: rgb(10 15 20 / 0.88);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  /* A hairline of light on the lintel. */
+  .topbar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 10%, rgb(147 167 180 / 0.25) 50%, transparent 90%);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    height: 56px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--text);
+    text-decoration: none;
+    flex: none;
+  }
+  /* CSS-only mark: a lozenge inside a thin ring (no logo artwork). */
+  .mark {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+  }
+  .mark::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px solid var(--text);
+    transform: rotate(45deg);
+  }
+  .brand-text {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    letter-spacing: var(--tracking-display);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .nav {
+    display: flex;
+    gap: var(--space-1);
+    padding: 0;
+    list-style: none;
+  }
+  .nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 56px;
+    padding: 0 var(--space-3);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  .nav a:hover {
+    color: var(--text);
+  }
+  .nav a[aria-current='page'] {
+    color: var(--text);
+  }
+  .nav a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 8px 1px var(--glow);
+  }
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    width: 280px;
+    max-width: 100%;
+  }
+  .search svg {
+    position: absolute;
+    left: 10px;
+    color: var(--text-muted);
+  }
+  .search input {
+    width: 100%;
+    height: var(--control-height);
+    padding: 0 52px 0 32px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+  }
+  .search input::placeholder {
+    color: var(--text-muted);
+  }
+  .search input:disabled {
+    cursor: not-allowed;
+  }
+  .soon {
+    position: absolute;
+    right: 8px;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-4) 0 0;
+    list-style: none;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: var(--space-2);
+    color: var(--border-strong);
+  }
+  .crumbs a {
+    color: var(--text-muted);
+  }
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+  .crumbs [aria-current] {
+    color: var(--text);
+  }
+  main {
+    min-height: 60vh;
+    padding-bottom: var(--space-16);
+  }
+  main:focus {
+    outline: none;
+  }
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: var(--space-6) 0 var(--space-10);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  @media (max-width: 1080px) {
+    .search {
+      width: 200px;
+    }
+    .nav a {
+      padding: 0 var(--space-2);
+    }
+  }
+  @media (max-width: 640px) {
+    /* The wrapped bar is tall on phones: let it scroll away. */
+    .topbar {
+      position: static;
+    }
+  }
+  @media (max-width: 880px) {
+    .bar {
+      flex-wrap: wrap;
+      height: auto;
+      padding-block: var(--space-2);
+      gap: var(--space-2) var(--space-4);
+    }
+    nav[aria-label='Main'] {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+    }
+    .nav a {
+      height: 40px;
+    }
+    .search {
+      width: auto;
+      flex: 1;
+      min-width: 160px;
+    }
+  }
+</style>

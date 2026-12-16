@@ -1,0 +1,100 @@
+---
+/**
+ * Page header with "the beam": a narrow, soft shaft of accent light falling
+ * from the top centre (~6% opacity). One per page, never behind data.
+ */
+interface Props {
+  title: string;
+  eyebrow?: string;
+  subtitle?: string;
+}
+const { title, eyebrow, subtitle } = Astro.props;
+---
+
+<header class="page-header">
+  <div class="beam" aria-hidden="true"></div>
+  <div class="container inner">
+    <div class="titles">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h1>{title}</h1>
+      {subtitle && <p class="subtitle">{subtitle}</p>}
+    </div>
+    {Astro.slots.has('meta') && <div class="meta"><slot name="meta" /></div>}
+  </div>
+  <div class="container"><div class="rib" aria-hidden="true"><span></span></div></div>
+</header>
+
+<style>
+  .page-header {
+    position: relative;
+    padding-top: var(--space-10);
+    margin-bottom: var(--space-8);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .beam {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(18% 100% at 50% 0%, var(--beam) 0%, transparent 100%),
+      radial-gradient(6% 70% at 50% 0%, rgb(110 231 224 / 0.05) 0%, transparent 100%);
+    animation: beam-in var(--duration-slow) var(--ease-out) both;
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-8);
+    padding-bottom: var(--space-6);
+  }
+  .titles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .subtitle {
+    max-width: 70ch;
+    color: var(--text-muted);
+    font-size: var(--text-md);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+  /* Architectural rib: hairline with a centred lozenge under the beam. */
+  .rib {
+    position: relative;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), var(--border) 46%, transparent 48%, transparent 52%, var(--border) 54%, var(--border));
+  }
+  .rib span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--border-strong);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  @keyframes beam-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 640px) {
+    .page-header {
+      padding-top: var(--space-6);
+    }
+    h1 {
+      font-size: var(--text-xl);
+    }
+  }
+</style>

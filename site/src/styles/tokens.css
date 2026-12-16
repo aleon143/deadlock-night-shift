@@ -1,0 +1,105 @@
+/*
+ * Design tokens: "the Patron's hall" (implementation plan §13).
+ *
+ * Colour values are copied exactly from the §13 tokens table. The contrast
+ * test in tests/tokens.test.ts parses this file and fails CI if any listed
+ * text/background pair drops below WCAG AA. Change values only together
+ * with §13.
+ */
+:root {
+  color-scheme: dark;
+
+  /* ── Colour: surfaces ─────────────────────────────────────────── */
+  --bg: #0a0f14;
+  --surface-1: #111a22;
+  --surface-2: #18232e;
+  --surface-3: #203040;
+  --border: #2a3b48;
+  --border-strong: #58758a;
+
+  /* ── Colour: text and accent ──────────────────────────────────── */
+  --text: #e6eef2;
+  --text-muted: #93a7b4;
+  --accent: #6ee7e0;
+  --glow: rgb(110 231 224 / 0.35);
+
+  /* ── Colour: sides and semantics ──────────────────────────────── */
+  --amber: #f29a3a;
+  --sapphire: #6b97ff;
+  --positive: #5ad19a;
+  --negative: #ff6b6b;
+  --warning: #e9d66b;
+
+  /* Derived tints (decorative fills only, never text) */
+  --amber-tint: rgb(242 154 58 / 0.1);
+  --sapphire-tint: rgb(107 151 255 / 0.1);
+  --accent-tint: rgb(110 231 224 / 0.08);
+  --warning-tint: rgb(233 214 107 / 0.08);
+  --negative-tint: rgb(255 107 107 / 0.08);
+  --beam: rgb(110 231 224 / 0.06);
+  --lit-edge: inset 0 1px 0 rgb(255 255 255 / 0.04);
+
+  /* ── Typography ───────────────────────────────────────────────── */
+  --font-display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --tracking-display: 0.04em;
+  --tracking-label: 0.06em;
+
+  /* 6-step scale: 12 / 14 / 16 / 20 / 28 / 40 px */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+
+  /* ── Spacing: 4 px grid ───────────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ── Shape ────────────────────────────────────────────────────── */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-full: 999px;
+
+  /* ── Density ──────────────────────────────────────────────────── */
+  --row-height: 36px;
+  --control-height: 32px;
+  --content-max: 1280px;
+  --portrait-size: 24px;
+
+  /* ── Motion: 120–200 ms ease-out ──────────────────────────────── */
+  --duration-fast: 120ms;
+  --duration-base: 160ms;
+  --duration-slow: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --ring-spin: 2.4s;
+
+  /* ── Interaction ──────────────────────────────────────────────── */
+  --focus-ring: 0 0 0 2px var(--accent), 0 0 8px 2px var(--glow);
+
+  /* ── Layering ─────────────────────────────────────────────────── */
+  --z-sticky: 10;
+  --z-nav: 20;
+  --z-popover: 30;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
