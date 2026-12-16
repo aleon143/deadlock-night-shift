@@ -46,7 +46,8 @@ def test_seed_holds_the_two_shift06_apac_games() -> None:
         assert game.game_number == number
         assert (game.amber_team, game.sapphire_team) == ("auskr", "team-focus")
         assert game.reported_winner is Side.SAPPHIRE
-        assert game.status is GameStatus.PENDING_API
+        # Fetched by the 2026-12-16 backfill: both teams known, so fully eligible.
+        assert game.status is GameStatus.ELIGIBLE
     [event] = [row for row in registry.events if row.value.event_id == "shift06-apac"]
     assert (event.value.event_id, event.value.regions) == ("shift06-apac", ("APAC",))
     assert str(event.value.start_date) == "2026-12-11"
