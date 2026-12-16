@@ -11,9 +11,10 @@ from pathlib import Path
 
 import duckdb
 
+from dlns.build.steam_names import load_steam_names
 from dlns.contracts import ContractError
 from dlns.export.pipeline import export
-from dlns.export.refs import STEAM_NAMES_PATH, load_steam_names
+from dlns.export.refs import STEAM_NAMES_PATH
 
 DEFAULT_OUT = Path("site/public/data")
 TIMESTAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"

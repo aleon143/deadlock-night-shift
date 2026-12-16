@@ -9,9 +9,11 @@ import duckdb
 import pytest
 from db.conftest import M1
 
+from dlns.build.errors import BuildError
+from dlns.build.steam_names import load_steam_names
 from dlns.contracts import Contracts
 from dlns.export import export
-from dlns.export.refs import Refs, load_steam_names
+from dlns.export.refs import Refs
 
 from .conftest import GENERATED_AT
 
@@ -43,14 +45,19 @@ def test_known_patch_is_a_reference(toy_db: duckdb.DuckDBPyConnection) -> None:
     assert refs.patch(None) == {"value": None, "unavailable_reason": "patch_unknown"}
 
 
-def test_steam_names_file(tmp_path: Path) -> None:
+def test_steam_names_file_uses_the_pinned_format(tmp_path: Path) -> None:
+    """The export reads the file the build's refresh tool writes (dlns.build.steam_names)."""
     path = tmp_path / "steam_names.json"
     assert load_steam_names(path) == {}
-    path.write_text(json.dumps({"24362522": " Billy Main ", "1": "  "}), encoding="utf-8")
+    pinned = {
+        "source": "test",
+        "fetched_at": "2026-12-16T00:00:00Z",
+        "names": {"24362522": "Billy Main"},
+    }
+    path.write_text(json.dumps(pinned), encoding="utf-8")
     assert load_steam_names(path) == {24362522: "Billy Main"}
-    path.write_text(json.dumps({"not-an-id": "x"}), encoding="utf-8")
-    with pytest.raises(ValueError, match="bad entry"):
-        load_steam_names(path)
-    path.write_text("[]", encoding="utf-8")
-    with pytest.raises(ValueError, match="expected an object"):
+    path.write_text(
+        json.dumps({"24362522": "flat maps are not the pinned format"}), encoding="utf-8"
+    )
+    with pytest.raises(BuildError, match="cannot read pinned Steam names"):
         load_steam_names(path)

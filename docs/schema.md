@@ -197,7 +197,7 @@ through `dimensions.events[].order`.
 All schemas are JSON Schema 2020-12. Each has an `$id` under
 `https://aleon143.github.io/deadlock-night-shift/contracts/`, which is also where the site
 publishes them. Each also has an `x-export-path` annotation with the file it describes. Tests
-resolve `$ref`s through an offline registry (`tests/contracts/conftest.py`). Every document
+resolve `$ref`s through an offline registry (`dlns.contracts`). Every document
 carries `schema_version` (`1.x.y`; a breaking change bumps the major version).
 
 ### Unavailable is not zero

@@ -94,7 +94,7 @@ Caveat: the data lake shows about **887 private-lobby matches on 2026-12-11 alon
 | `/v1/assets/ranks`, `/ranks/{tier}`, `/ranks/{tier}/{subrank}/image` | 12 tiers (0 = Obscurus … 11 = Eternus). Fields: name, color, images{large, small, chalk, `large_subrankN` …}. | [V] |
 | `/v1/assets/ranked-seasons`, `/accolades`, `/build-tags`, `/generic-data`, `/map` (objective positions, map image), `/misc-entities`, `/npc-units`, `/modifiers`, `/colors`, `/convars`, `/icons`, `/images`, `/sounds`, `/fonts`, `/models` | Lookup tables. `/accolades` decodes `players[].accolades[].accolade_id`. `/map` maps objective ids to positions and holds map bounds for `match_paths`. | [D] |
 | `/v1/assets/client-versions` | List of game builds that have asset data (… 6911, 6912, 6913). | [V] |
-| `/v1/assets/steam-info` (`/all`) | Current build: client_version 6913, version_datetime 2026-12-11T20:14:24 (later on the same day as the match). `/all` gives the history, which lets you map a match `start_time` to a build. | [V] |
+| `/v1/assets/steam-info` (`/all`) | Current build: client_version 6913, version_datetime 2026-12-11T20:14:24, which is US Pacific time (no zone given), i.e. 2026-12-12 04:14 UTC (correction from phase 2, evidence in `docs/build.md`). `/all` gives the history, which lets you map a match `start_time` to a build. | [V] |
 | `/v2/patches` | 30 entries from forum plus Steam news: title, pub_date, link, guid, content (HTML), source. | [V] |
 | `/v1/patches/big-days` | Major patch dates. | [D] |
 | `/v1/leaderboard/{region}[/{hero_id}]` | Ranked leaderboard. | [D] |
@@ -139,7 +139,7 @@ Caveat: the data lake shows about **887 private-lobby matches on 2026-12-11 alon
 - **Bans/draft:** `banned_hero_ids` is empty and `pregame_hero_ids` is empty. These come from demo analysis only, and this match has no demo. There is no pick order in the metadata.
 - **Player names: NO.** Only `account_id`. Use `/v1/players/steam` (current Steam personaname). The data lake table `steam_profile_observed_names` stores in-game names seen per match, but it has **0 rows** for this match [V via MCP].
 - **Team / lobby names: NO.** There are only team 0/1 numbers. `party` is null in the data lake. Team identities must come from our curated list.
-- **Patch / game version: NO.** There is only `game_mode_version` (2). Map `start_time` to a build with `/v1/assets/steam-info/all` or `/v2/patches`. The current build 6913 was published 2026-12-11 20:14 UTC, about 10 hours **after** this match, so the match ran on an earlier build.
+- **Patch / game version: NO.** There is only `game_mode_version` (2). Map `start_time` to a build with `/v1/assets/steam-info/all` or `/v2/patches`. The current build 6913 was published 2026-12-11 20:14 Pacific (2026-12-12 04:14 UTC), about 18 hours **after** this match, so the match ran on an earlier build (6909). Phase 1 read the time as UTC; corrected in phase 2 (`docs/build.md`).
 
 ---
 

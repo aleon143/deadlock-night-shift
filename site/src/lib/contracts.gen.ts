@@ -399,7 +399,7 @@ export type FactsTeamMatch = {
     guardians_taken: number;
     /** Player damage dealt to enemy objectives (objective grain, team level only). */
     objective_damage: number;
-    /** 1 if any guardian was destroyed in the match. */
+    /** 1 if the first guardian is decided: a guardian was destroyed and not one by each side in the same first second. */
     first_guardian_decided: 0 | 1;
     /** 1 if this team destroyed the match's first guardian. */
     first_guardian: 0 | 1;

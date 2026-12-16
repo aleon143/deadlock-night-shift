@@ -6,7 +6,6 @@ joining the same tables again in every query.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -14,29 +13,9 @@ import duckdb
 
 from dlns.export.common import JsonObject, maybe
 
-#: Where the build may pin current Steam names: a JSON object ``{"<account_id>": "<name>"}``.
+#: Where ``tools/refresh_assets.py steam-names`` pins Steam names (format owned by
+#: :mod:`dlns.build.steam_names`, which also reads it).
 STEAM_NAMES_PATH = Path("data/assets/steam_names.json")
-
-
-def load_steam_names(path: Path) -> dict[int, str]:
-    """Read the pinned Steam names, or nothing when the file is absent.
-
-    Steam names are only a fallback for players without a curated handle (plan section 18), so a
-    missing file is normal; a malformed one is an error, because it would silently rename
-    players.
-    """
-    if not path.exists():
-        return {}
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(raw, dict):
-        raise ValueError(f"{path}: expected an object of account id to name")
-    names: dict[int, str] = {}
-    for key, name in raw.items():
-        if not (isinstance(key, str) and key.isdigit() and isinstance(name, str)):
-            raise ValueError(f"{path}: bad entry {key!r}: {name!r}")
-        if name.strip():
-            names[int(key)] = name.strip()
-    return names
 
 
 class Refs:

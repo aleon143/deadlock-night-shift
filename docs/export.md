@@ -51,7 +51,7 @@ the events, regions, stages and patches that at least one counted match has. Eve
 
 ## Steam names
 
-`--steam-names` points at a JSON object `{"<account_id>": "<name>"}`. The file is optional: when
+`--steam-names` points at the file `tools/refresh_assets.py steam-names` pins (format and reader in `dlns.build.steam_names`: `{source, fetched_at, names: {"<account_id>": "<name>"}}`). The file is optional: when
 it is missing, players without a handle show their account id. A malformed file fails the
 export, because it would silently rename players.
 
