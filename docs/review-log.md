@@ -22,3 +22,10 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | PLAN-14 | Plan r3 | P2 | Flat Open records had no registry form (no series, no teams) | Fixed | Ungrouped games: nullable series_id, `<event_id>-m<match_id>` key, attach-later rule, fixture 85619599 | r4: partial (ER diagram still required a series) → fixed: series membership optional, every game belongs to an event; one-line diagram edit, checked by Claude, not re-reviewed |
 
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
+
+## Decisions by the project owner
+
+| Date | Decision | Plan sections changed | Codex re-review |
+|---|---|---|---|
+| 2026-12-16 | AI is used for UI as well as code (owner keeps the organizers' permission on record) | §6, §13 rewritten (visual system), §14, §16, §17, §18, §20, open questions | Not yet; scheduled with the phase 1 architecture review |
+| 2026-12-16 | Using dlns-stats data (and its week pages) is cleared | §10, §18, open questions | Not needed (no technical change) |

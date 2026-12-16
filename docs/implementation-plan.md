@@ -1,6 +1,6 @@
 # Implementation plan: Night Shift analytics dashboard
 
-Status: **draft for approval**, 2026-12-16; independently reviewed by Codex in four rounds (14 findings, all resolved; see [review-log.md](review-log.md)). Submission target 2026-12-30 (hackathon deadline 2027-01-01).
+Status: **draft v2 for approval**, 2026-12-16 (AI-for-UI and dlns-stats decisions applied); independently reviewed by Codex in four rounds (14 findings, all resolved; see [review-log.md](review-log.md)). Submission target 2026-12-30 (hackathon deadline 2027-01-01).
 Supersedes phase 1 of [design.md](design.md) once approved; design.md phases 2–3 (win probability, OCR) stay as stretch goals.
 
 Evidence markers used throughout:
@@ -161,7 +161,7 @@ P0 = needed for a submittable product; P1 = full dashboard; P2 = advanced; P3 = 
 
 ## 6. MVP scope and subsequent enhancements
 
-**MVP (target Dec 22, deployed):** F1–F8 on the historical baseline (407 weekly-league games with teams and sides; Open 1 games in player and hero stats only) plus every newer match we can source, with the user's first-pass styling.
+**MVP (target Dec 22, deployed):** F1–F8 on the historical baseline (407 weekly-league games with teams and sides; Open 1 games in player and hero stats only) plus every newer match we can source, in the visual system from §13.
 
 **Then, in cut order from last to first:** F9 and F12 (Dec 23–24), F10, F11, F13, F14 (Dec 24–26), F15–F17 (Dec 26–27), F18 only if everything else is done.
 
@@ -179,7 +179,7 @@ The dataset is small: about 500 matches, about 6,000 player-match rows, about 60
 | Stats | **DuckDB SQL produces additive facts** (counts and sums per player-match, team-match, hero-match); **final formulas (ratios, Wilson intervals, percentiles) live in one TypeScript `metrics` module** used both at build time and in the browser | Filtered views need recomputation in the browser; additive sums make that exact, and one formula module means one implementation (see "Filtering model" below) | Formulas in SQL *and* in the browser (two implementations that drift); DuckDB-WASM (several MB of JS for a few thousand rows) |
 | Data contract | **JSON files + JSON Schema**, generated per page and entity | The site, bots and overlays read the same files | A REST server |
 | Frontend | **Astro** (static output, TypeScript) with small **Svelte** islands for interactive tables, filters, charts, search, comparison | Pre-renders hundreds of entity pages from JSON at build time; ships JS only where interaction is needed; first-class TypeScript | Next.js/SvelteKit SPA (more JS, more moving parts); Jinja2 + hand-rolled JS (re-invents tables, routing, type safety) |
-| Charts | **Observable Plot** with its defaults | Small, declarative, accessible SVG; restyled by hand | Chart.js (canvas, harder to make accessible), D3 directly (more code) |
+| Charts | **Observable Plot**, themed from the §13 tokens | Small, declarative, accessible SVG | Chart.js (canvas, harder to make accessible), D3 directly (more code) |
 | Tables | Small in-house sortable/filterable table component (Svelte), URL-state helper | Few hundred rows: no virtualisation library needed | AG Grid (heavy, opinionated look) |
 | Search | Prebuilt JSON index + **MiniSearch** in the browser | Under 1,000 entities | Algolia (external service) |
 | Tests | pytest (pipeline), Vitest (components, URL state), **Playwright** (critical journeys, axe accessibility checks) | | |
@@ -321,7 +321,7 @@ sequenceDiagram
 
 - **Discovery adapters** (each a small, tested module producing the same `Candidate` record):
   1. `dlns_repo`: reads `data/matches.json` from the MIT repo at a pinned commit. The feed has **two record shapes** [V]: nested (`games[].matches[]` with `team_a_side`, all 408 weekly entries) and flat (a game carrying `match_id` directly, 50 of the 65 Open 1 entries, no teams or sides). Both are parsed; flat records become `eligible_no_sides` candidates. `team_a_side` 0/1 maps to amber/sapphire. Negative placeholder ids become `forfeit` or `unavailable` games without a match_id; placeholders without a flag (two in week 46 [V]) become `unavailable` with a note for review. The pin is advanced by a weekly PR showing the upstream diff, never silently. Credit in README and on the site.
-  2. `dlns_week_pages`: reads `/week/{n}` HTML (robots allows it; `/db/` is never called). Each run **reconciles a rolling window** of the last four weeks plus every event with an unresolved or in-progress series, so games added late to an existing week are picked up, and metadata corrections show as diffs. At most one page per second, a descriptive User-Agent without personal data. **Used only after asking the site owner** [Q: user asks Jonesy on Discord].
+  2. `dlns_week_pages`: reads `/week/{n}` HTML (robots allows it; `/db/` is never called). Each run **reconciles a rolling window** of the last four weeks plus every event with an unresolved or in-progress series, so games added late to an existing week are picked up, and metadata corrections show as diffs. At most one page per second, a descriptive User-Agent without personal data. Use cleared by the project owner (2026-12-16).
   3. `manual`: rows typed from organizers or VODs (our two Shift #06 APAC matches).
 - **Deduplication:** `match_id` (when present) and `game_key` are both unique across all adapters; an identical candidate already in the registry is skipped; a conflicting one (different teams or side for the same id) goes into the PR as a visible change for review, never applied silently. Known case: match 85822371 appears in both feed shapes [V] and must collapse to one game.
 - **Two-stage validation:**
@@ -413,31 +413,29 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 - **Compare**: two players (or teams) side by side, shared-scope filters, percentile bars.
 - **Glossary / Coverage / About**: every metric's formula; coverage table per event; credits (deadlock-api, dlns-stats data), Valve disclaimer.
 
-## 13. UI/UX design direction (and the AI rule)
+## 13. UI/UX design direction
 
-The hackathon rules say AI may be used **for code only**, and "any (suspected) use of AI for assets, UI, art, etc. will lead to disqualification" [V, hackathon.dlns.gg]. A dashboard is mostly UI, so this plan splits the work:
+**Decision (project owner, 2026-12-16): AI is used for the UI as well as the code.** Claude designs and builds the interface: visual system, components, pages, charts. This overrides the earlier split in design.md and draft v1 of this plan. The published rule still reads "any (suspected) use of AI for assets, UI, art, etc. will lead to disqualification" [V, hackathon.dlns.gg], so the owner keeps the organizers' permission on record (see §18). No AI-generated *images* (logos, illustrations, hero art) are used: imagery is limited to official game assets from deadlock-api and text.
 
-| Claude (code) | The user (by hand) |
-|---|---|
-| Semantic HTML structure, components and their behaviour (sorting, filters, URL state, search, comparisons, keyboard handling, focus management) | Visual identity: colour system (dark-first, as the brief asks), typography, spacing scale, layout composition, iconography |
-| Accessibility mechanics: landmarks, labels, table semantics, `aria-sort`, focus order, reduced-motion respect, axe tests | Component styling, chart styling, responsive breakpoints and layouts, transitions |
-| A **neutral unstyled baseline**: browser defaults plus only functional CSS (e.g. `overflow-x: auto` on wide tables, visually-hidden text) | Any logo or graphic; choice of which hero art to show |
-| Design-token **slots** (CSS custom properties with placeholder values) that the user fills in | The values of those tokens |
-| A written checklist of required states (loading, empty, error, partial data, low sample) and contrast targets (WCAG AA) | How those states look |
+### Visual system
 
-Interaction principles (behavioural, so Claude implements them): every entity name is a link; filters persist in the URL and survive reload and sharing; tables sort on header click with keyboard support; numbers carry units and sample sizes; low-sample values are visibly flagged in text, not only by colour; charts have text alternatives (a data table toggle).
+- **Dark-first.** Near-black, slightly cool neutral background with 3 surface elevations (page, card, raised/popover) distinguished by lightness, not shadows. A light theme is not in scope.
+- **Colour roles, not raw colours.** Design tokens as CSS custom properties: `--bg`, `--surface-1/2`, `--border`, `--text`, `--text-muted`, `--accent` (one restrained accent for links, focus and selection), `--positive`, `--negative`, `--warning`, plus the two **game-semantic team colours** `--amber` and `--sapphire` used only to mean "this side". Every text/background pair meets WCAG AA (4.5:1; 3:1 for large text and UI marks), checked by a token test in CI.
+- **Data colours.** Charts use the side colours for side comparisons, a single-hue ramp for magnitude, and a diverging ramp (sapphire ↔ amber through neutral) for leads. Never more than 6 categorical colours; colour is never the only carrier of meaning (labels, patterns or position as well).
+- **Typography.** One sans-serif family, self-hosted (Inter, OFL licence), with `font-variant-numeric: tabular-nums` on every number so columns align. Type scale of 6 steps; headings set tight, body 14–15 px on data pages for density.
+- **Density and layout.** High information density: compact table rows (~36 px), 4 px spacing grid, content max width ~1280 px, a 12-column grid that collapses to one column under 640 px. Wide tables scroll horizontally with a sticky first column (player or team).
+- **Components** (built once, reused everywhere): app shell with top navigation and global search; data table (sort, filter, paginate, sticky header, low-sample badge); stat tile (value, unit, sample size, interval); entity chip (hero portrait 24 px + name, team mark = text badge); side-coloured scoreboard; filter bar bound to URL; tabs; tooltip; chart frame (title, legend, "show as table" toggle); empty / loading (skeleton) / error / partial-data states.
+- **Hero imagery.** Small official hero portraits from deadlock-api assets in tables and chips; larger hero art only on hero pages. Copied into the build at a pinned version, with a text-only fallback.
+- **Motion.** 120–200 ms transitions for hover, tab and filter changes; no decorative animation; everything disabled under `prefers-reduced-motion`.
+- **Responsive.** Desktop is the primary target (analysts, casters); tablet keeps the full tables with horizontal scroll; mobile shows prioritised columns with a "more columns" toggle.
 
-### Eligibility gate (hard dependency)
+### Interaction principles
 
-The table above is our reading of the rule, **not** a confirmed interpretation. AI-authored frontend work (`site/` markup, components, pages) does **not start until the organizers answer** [Q1, asked Dec 16]. Until then Claude works only on clearly-code parts: pipeline, stats, contracts, exported JSON, `metrics.ts` and its tests, URL-state and search logic as plain TypeScript modules with no markup.
+Every entity name is a link; filters persist in the URL and survive reload and sharing; tables sort on header click with keyboard support and `aria-sort`; numbers carry units and sample sizes; low-sample values are flagged in text, not only by colour; charts have text alternatives (the table toggle); focus is always visible; keyboard-only use is a tested journey (§17).
 
-| Organizer answer | What changes |
-|---|---|
-| **A. Code incl. HTML/JS is fine; visual design must be human** | Plan as written (table above) |
-| **B. Markup/components also count as UI** | The user hand-writes all Astro/Svelte markup, components and CSS. Claude supplies only non-visual code: data loading, `metrics.ts`, URL state, search index, sorting/filter logic as headless TypeScript functions, plus tests and Playwright journeys the user's pages must pass. Scope shrinks to the P0 pages (F3–F8) plus F12 search and F13 JSON exports (pipeline output, not UI); F10, F11 and F14–F17 become stretch |
-| **C. No answer by Dec 18, 12:00 UTC** | Treat as **B** (the safe reading) and continue; switch to A only on a written answer |
+### Design process
 
-Decision point Dec 18 so frontend scope is re-planned before phase 3 starts (Dec 19). Budget under A: user styling Dec 22–29. Under B: user frontend work Dec 19–29, which is why B cuts scope.
+Phase 1 produces the token file and a component gallery page (`/dev/components`, excluded from the sitemap) rendered from fixture data, so every component and state can be reviewed in one place before pages are built. Codex reviews accessibility and consistency issues at the phase 3 checkpoint; visual taste is the owner's call.
 
 ## 14. Agent responsibilities and coordination
 
@@ -449,10 +447,10 @@ The brief's seven-agent swarm is more than a two-week, one-person project needs;
 | Research agent | Phase 0 (done) | DLNS Stats audit, API matrix | — |
 | Data agent | Phase 2 | `src/dlns/registry`, `src/dlns/discover`, `src/dlns/ingest` | Registry CSV schema, raw archive layout, pydantic models |
 | Analytics agent | Phase 2–4 | `src/dlns/stats` SQL and its fixture tests | DuckDB schema (§9), metric table (§11) |
-| Frontend agent | Phase 3–5, **only under gate outcome A** (§13) | `site/` components and pages | JSON contract schemas in `contracts/` |
-| Headless-logic agent | Phase 2–3 (any gate outcome) | `site/src/lib/` (metrics, URL state, search, table logic), no markup | Contracts; differential tests |
+| Frontend agent | Phase 3–5 | `site/` components and pages | JSON contract schemas in `contracts/`, tokens and component gallery |
+| Headless-logic agent | Phase 2–3 | `site/src/lib/` (metrics, URL state, search, table logic), no markup | Contracts; differential tests |
 | QA agent | End of phases 3, 4, 6 | Playwright journeys, axe checks, cross-check script vs dlns-stats | Built site, contracts |
-| UI/UX agent | **Not used** | Visual design is the user's (rule, §13) | — |
+| UI/UX agent | Phase 1 and 3 | Design tokens, component specs and gallery, accessibility review of each page template | §13 visual system; WCAG AA |
 
 Coordination rules: contracts (`contracts/*.schema.json`, `docs/schema.md`) are written and reviewed **before** parallel work; each agent works in its own git worktree and branch, touching only its directories; Claude merges and runs the full check suite after each hand-off. Parallel agents run only where work is independent (data and frontend can run in parallel once contracts and fixture JSON exist).
 
@@ -482,13 +480,13 @@ flowchart LR
 | 0 Discovery | Dec 15–16 (done) | This plan, audit, API matrix, availability check | — |
 | 1 Architecture | Dec 16–17 | Scaffold (uv, ruff, mypy, pytest, Astro, Vitest, Playwright, CI); `contracts/` JSON Schemas; `docs/schema.md`; registry CSV formats; fixture matches (2–3 trimmed real matches); Codex architecture review | Plan approved |
 | 2 Data foundation | Dec 17–19 | Discovery adapters, registry import of dlns-stats data with team normalization, validation, ingest + archive, DuckDB build, core stats SQL with tests, coverage report | Phase 1 |
-| 3 Core dashboard | Dec 19–22 | Site shell, home, matches, match, players, player, teams, team, events, glossary, coverage; URL filters; deploy to Pages; scheduled sync. Who writes the markup depends on the eligibility gate (§13) | Phase 2 contracts; fixture JSON; **organizer answer or Dec 18 fallback** |
+| 3 Core dashboard | Dec 19–22 | Site shell, home, matches, match, players, player, teams, team, events, glossary, coverage; URL filters; deploy to Pages; scheduled sync. | Phase 2 contracts; fixture JSON; tokens and component gallery from phase 1 |
 | 4 Entity analytics | Dec 23–25 | Heroes, hero, leaderboards, records, search, head-to-head, series preview, JSON exports | Phase 3 |
 | 5 Advanced | Dec 26–27 | Comparisons, percentiles, Elo, trends; (stretch) win-probability chart | Phase 4 |
 | 6 Production readiness | Dec 28–29 | Full Playwright and axe pass, stats cross-check, performance budget, docs, demo video, final Codex review | All |
 | Submit | Dec 30 | Form submission | User |
 
-User tracks in parallel: ask organizers and Jonesy (Dec 16), styling (Dec 22–29), demo recording (Dec 29).
+User tracks in parallel: keep the organizers' UI permission and Jonesy's data permission on record (Dec 16); ask organizers for weeks 60+ and Shift match IDs; review the component gallery (Dec 18) and each deployed phase; demo recording (Dec 29).
 
 ## 17. Testing and quality assurance
 
@@ -498,16 +496,16 @@ User tracks in parallel: ask organizers and Jonesy (Dec 16), styling (Dec 22–2
 - **Statistical cross-check:** script compares ten real matches with dlns-stats and the API's analytics (tight id window + roster filter); differences must be explained in the log.
 - **Frontend:** Vitest for table sorting, filter/URL state, search. Playwright journeys are added in the phase that delivers their pages, and each phase must pass the **cumulative** suite for what it delivered:
 
-| Journey | Phase | Outcome A | Outcome B/C |
-|---|---|---|---|
-| J1 home → match → player → team | 3 | Required | Required |
-| J2 matches filtered by team and event via URL, reload keeps filters | 3 | Required | Required |
-| J3 empty state for a filter with no results; low-sample flag visible | 3 | Required | Required |
-| J4 event page standings → series → match | 3 | Required | Required |
-| J5 search finds a player alias, a team alias and a match id | 4 | Required | Required |
-| J6 match → hero page → top player | 4 | Required | Stretch |
-| J7 series preview from an event page | 4 | Required | Stretch |
-| J8 compare two players, URL shared and reloaded | 5 | Required | Stretch |
+| Journey | Phase |
+|---|---|
+| J1 home → match → player → team | 3 |
+| J2 matches filtered by team and event via URL, reload keeps filters | 3 |
+| J3 empty state for a filter with no results; low-sample flag visible | 3 |
+| J4 event page standings → series → match | 3 |
+| J5 search finds a player alias, a team alias and a match id | 4 |
+| J6 match → hero page → top player | 4 |
+| J7 series preview from an event page | 4 |
+| J8 compare two players, URL shared and reloaded | 5 |
 - **Accessibility:** axe-core in Playwright on every page template; keyboard-only journey.
 - **Performance:** Lighthouse CI budget on three templates (home, match, player): JS ≤ 100 KB gzipped per page, LCP ≤ 2.5 s on mobile emulation.
 - **Static checks:** ruff, mypy `--strict` on `src/`, `tsc --noEmit`, `astro check`, eslint.
@@ -516,8 +514,8 @@ User tracks in parallel: ask organizers and Jonesy (Dec 16), styling (Dec 22–2
 
 | Risk / assumption | Impact | Mitigation |
 |---|---|---|
-| AI-written UI judged a rule breach | Disqualification | Hard gate in §13: no AI-authored markup before a written answer; fallback B (user writes all markup) by default from Dec 18 |
-| Using dlns-stats data without the owner's blessing feels like copying, even though MIT allows it | Community goodwill, judging | Credit prominently; ask Jonesy first; offer our cleaned team identities back as a PR [Q] |
+| AI-made UI conflicts with the published rule text | Disqualification | Owner's decision (§13), based on permission the owner reports; keep that permission in writing and link it in the submission; no AI-generated images |
+| Building on dlns-stats data could read as copying | Community goodwill, judging | Use is cleared (project owner, 2026-12-16; data is MIT); credit prominently on the site and README; offer our cleaned team identities back as a PR |
 | Judges see a duplicate of dlns-stats | Weak entry | Lead with standings, broadcast kit, honest stats, APAC coverage, exports (§1) |
 | Matches after week 59 and Shift events lack an ID source | Incomplete recent data | Week pages (with permission), organizers, VODs; coverage page shows gaps [Q] |
 | A new match isn't in deadlock-api storage yet | Pending matches | `disable_steam`, retry weekly, show as pending |
@@ -542,18 +540,18 @@ User tracks in parallel: ask organizers and Jonesy (Dec 16), styling (Dec 22–2
 |---|---|
 | 1 | CI green on a clean clone (ruff, mypy strict, pytest, tsc, astro check, Vitest, one Playwright smoke test); JSON Schemas for every page payload exist; Codex architecture review has no open medium+ findings |
 | 2 | Registry passes structural validation with zero errors and holds the verified baseline: ≥ 400 `eligible` weekly-league games (407 available today) plus the Open 1 games as `eligible_no_sides`; every game has a status, and every non-eligible game has a reason; the counts are reached **after enrichment** (ids that fail full-payload validation are `rejected` with a reason and reduce the count; the gate is ≥ 400 eligible weekly games); growth beyond the baseline depends on new ID sources (Q2, Q3); a `build` rerun makes zero API calls, and a second `sync` in the same week makes zero calls; stats tests pass; ten-match cross-check documented with all differences explained |
-| 3 | Site deployed at a public URL; every P0 page renders for every entity; URL filters survive reload; journeys J1–J4 pass; no axe violations of serious or critical impact; Codex review clean |
-| 4 | **A:** heroes, leaderboards, search, head-to-head, series preview and JSON exports live; J1–J7 pass. **B/C:** search and JSON exports live; J1–J5 pass. Both: search finds any player handle, team name or alias, hero, or match id; Codex review clean |
-| 5 | **A:** comparison works for any two players with shareable URLs; J1–J8 pass; trends render per patch; Elo documented. **B/C:** phase 5 is stretch; nothing here is required for submission. Codex review clean on whatever ships |
+| 3 | Site deployed at a public URL; every page uses only §13 tokens and gallery components; token contrast test passes; every P0 page renders for every entity; URL filters survive reload; journeys J1–J4 pass; no axe violations of serious or critical impact; Codex review clean |
+| 4 | Heroes, leaderboards, search, head-to-head, series preview and JSON exports live; J1–J7 pass; search finds any player handle, team name or alias, hero, or match id; Codex review clean |
+| 5 | Comparison works for any two players with shareable URLs; J1–J8 pass; trends render per patch; Elo documented; Codex review clean |
 | 6 | Lighthouse budgets met; every glossary metric has a test; README, operations doc, model/metric docs and demo done; final Codex review clean; submitted |
 
 ## Open questions
 
 | # | Question | Who | Blocking |
 |---|---|---|---|
-| 1 | Does AI-written HTML/CSS/JS count as "UI" if a person does all visual design? | Organizers (#hackathon) | Yes, for styling split |
+| 1 | ~~Can AI be used for UI?~~ **Answered 2026-12-16: yes (project owner); keep the permission on record** | — | — |
 | 2 | Can they share match IDs and team names for weeks 60+ and the Shift events (EU/NA/APAC)? | Organizers | Recent data |
-| 3 | OK to build on dlns-stats data (MIT, credited) and read `/week/{n}` pages weekly? | Jonesy (`j0nesy_`) | Adapter 2 |
+| 3 | ~~OK to build on dlns-stats data?~~ **Answered 2026-12-16: yes (project owner)** | — | — |
 | 4 | Can we show hero portraits from the game files? | Organizers | No (text fallback) |
 | 5 | Does the form want a live URL, a demo video, or both? | Organizers | No |
 | 6 | Event taxonomy: how do "weeks" relate to "Shifts" (Shift #06 APAC, Dec 2026)? | Organizers | Event pages |
