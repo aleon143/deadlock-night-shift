@@ -90,12 +90,12 @@ ns-week-13-na-finals-g1,ns-week-13,ns-week-13-na-finals,1,46615071,cloud9,the-un
 ns-week-13-na-finals-g2,ns-week-13,ns-week-13-na-finals,2,46617666,cloud9,the-uncs,eligible,dlns_repo,matches.json#/series/0/weeks/12/games/1/matches/1,,,
 ns-week-13-eu-challenger-g1,ns-week-13,ns-week-13-eu-challenger,1,46601607,fearless-furies,gooballs,eligible,dlns_repo,matches.json#/series/0/weeks/12/games/2/matches/0,https://www.youtube.com/watch?v=VeY1yZiUL7g,,
 ns-week-13-na-challenger-g1,ns-week-13,ns-week-13-na-challenger,1,46611968,the-uncs,bird-with-clock,eligible,dlns_repo,matches.json#/series/0/weeks/12/games/3/matches/0,https://www.youtube.com/watch?v=nTrDBEIW36I,,
-ns-week-14-eu-finals-g1,ns-week-14,ns-week-14-eu-finals,1,47057479,abrahams,leviathan,eligible,dlns_repo,matches.json#/series/0/weeks/13/games/0/matches/0,,,
-ns-week-14-eu-finals-g2,ns-week-14,ns-week-14-eu-finals,2,47059353,abrahams,leviathan,eligible,dlns_repo,matches.json#/series/0/weeks/13/games/0/matches/1,,,
+ns-week-14-eu-finals-g1,ns-week-14,ns-week-14-eu-finals,1,47057479,abrahams,fearless-furies,eligible,dlns_repo,matches.json#/series/0/weeks/13/games/0/matches/0,,,team corrected by hand from source (leviathan): this six won the week 14 challenger and four of them were Fearless Furies in weeks 12-13; the week page says Fearless Furies
+ns-week-14-eu-finals-g2,ns-week-14,ns-week-14-eu-finals,2,47059353,abrahams,fearless-furies,eligible,dlns_repo,matches.json#/series/0/weeks/13/games/0/matches/1,,,team corrected by hand from source (leviathan): this six won the week 14 challenger and four of them were Fearless Furies in weeks 12-13; the week page says Fearless Furies
 ns-week-14-na-finals-g1,ns-week-14,ns-week-14-na-finals,1,47065490,cloud9,sneaky-golem,eligible,dlns_repo,matches.json#/series/0/weeks/13/games/1/matches/0,,,
 ns-week-14-na-finals-g2,ns-week-14,ns-week-14-na-finals,2,47067505,cloud9,sneaky-golem,eligible,dlns_repo,matches.json#/series/0/weeks/13/games/1/matches/1,,,
 ns-week-14-na-finals-g3,ns-week-14,ns-week-14-na-finals,3,47070001,cloud9,sneaky-golem,eligible,dlns_repo,matches.json#/series/0/weeks/13/games/1/matches/2,,,
-ns-week-14-eu-challenger-g1,ns-week-14,ns-week-14-eu-challenger,1,47054324,fearless-furies,leviathan,eligible,dlns_repo,matches.json#/series/0/weeks/13/games/2/matches/0,https://www.youtube.com/watch?v=ZubnVOrpJII,,
+ns-week-14-eu-challenger-g1,ns-week-14,ns-week-14-eu-challenger,1,47054324,leviathan,fearless-furies,eligible,dlns_repo,matches.json#/series/0/weeks/13/games/2/matches/0,https://www.youtube.com/watch?v=ZubnVOrpJII,,"sides swapped by hand from source: 4 vs 1 known players, and five of the amber six are Leviathan's roster from week 16 on"
 ns-week-14-na-challenger-g1,ns-week-14,ns-week-14-na-challenger,1,47062957,sneaky-golem,bird-with-clock,eligible,dlns_repo,matches.json#/series/0/weeks/13/games/3/matches/0,https://www.youtube.com/watch?v=dq99i6Rm_sE,,
 ns-week-15-eu-finals-g1,ns-week-15,ns-week-15-eu-finals,1,47474460,abrahams,buff-enjoyers,eligible,dlns_repo,matches.json#/series/0/weeks/14/games/0/matches/0,,,
 ns-week-15-eu-finals-g2,ns-week-15,ns-week-15-eu-finals,2,47476135,abrahams,buff-enjoyers,eligible,dlns_repo,matches.json#/series/0/weeks/14/games/0/matches/1,,,
@@ -163,8 +163,8 @@ ns-week-24-na-finals-g3,ns-week-24,ns-week-24-na-finals,3,55377634,cloud9,floorm
 ns-week-24-na-finals-g1,ns-week-24,ns-week-24-na-finals,1,55344908,floormen,cloud9,eligible,dlns_repo,matches.json#/series/0/weeks/23/games/1/matches/2,https://www.youtube.com/watch?v=-NiTws3XE6g&pp=0gcJCcMKAYcqIYzv,,
 ns-week-24-eu-challenger-g1,ns-week-24,ns-week-24-eu-challenger,1,55276851,leviathan,lowkey-w,eligible,dlns_repo,matches.json#/series/0/weeks/23/games/2/matches/0,https://www.youtube.com/watch?v=JK5Ww2kKpG4,,
 ns-week-24-na-challenger-g1,ns-week-24,ns-week-24-na-challenger,1,55326187,floormen,bird-with-clock,eligible,dlns_repo,matches.json#/series/0/weeks/23/games/3/matches/0,https://www.youtube.com/watch?v=AnTXesU5Y2g,,
-ns-week-25-eu-finals-g1,ns-week-25,ns-week-25-eu-finals,1,57604636,lowkey-w,abrahams,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/0/matches/0,,,
-ns-week-25-eu-finals-g2,ns-week-25,ns-week-25-eu-finals,2,57615842,abrahams,lowkey-w,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/0/matches/1,,,
+ns-week-25-eu-finals-g1,ns-week-25,ns-week-25-eu-finals,1,57604636,leviathan,abrahams,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/0/matches/0,,,team corrected by hand from source (lowkey-w): this six is Leviathan's week 24 roster and won the week 25 challenger; Lowkey W's six lost it
+ns-week-25-eu-finals-g2,ns-week-25,ns-week-25-eu-finals,2,57615842,abrahams,leviathan,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/0/matches/1,,,team corrected by hand from source (lowkey-w): this six is Leviathan's week 24 roster and won the week 25 challenger; Lowkey W's six lost it
 ns-week-25-na-finals-g1,ns-week-25,ns-week-25-na-finals,1,57649894,cloud9,floormen,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/1/matches/0,,,
 ns-week-25-na-finals-g2,ns-week-25,ns-week-25-na-finals,2,57665798,cloud9,floormen,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/1/matches/1,,,
 ns-week-25-eu-challenger-g1,ns-week-25,ns-week-25-eu-challenger,1,57586402,leviathan,lowkey-w,eligible,dlns_repo,matches.json#/series/0/weeks/24/games/2/matches/0,https://www.youtube.com/watch?v=BXSIO_15edA,,
@@ -268,7 +268,7 @@ ns-week-40-eu-finals-g2,ns-week-40,ns-week-40-eu-finals,2,85225088,lowkey-w,levi
 ns-week-40-eu-finals-g3,ns-week-40,ns-week-40-eu-finals,3,85234319,leviathan,lowkey-w,eligible,dlns_repo,matches.json#/series/0/weeks/39/games/1/matches/2,,,
 ns-week-40-na-challenger-g1,ns-week-40,ns-week-40-na-challenger,1,85246298,fps-lounge,cloud9,eligible,dlns_repo,matches.json#/series/0/weeks/39/games/2/matches/0,,,
 ns-week-40-na-finals-g2,ns-week-40,ns-week-40-na-finals,2,,floormen,cloud9,forfeit,dlns_repo,matches.json#/series/0/weeks/39/games/3/matches/0,https://www.youtube.com/watch?v=vIq9GDAKJO4&pp=0gcJCR4LAYcqIYzv,,source placeholder id -1780498501917 flagged forfeit
-ns-week-40-na-finals-g1,ns-week-40,ns-week-40-na-finals,1,,floormen,cloud9,forfeit,dlns_repo,matches.json#/series/0/weeks/39/games/3/matches/1,,,source placeholder id -791232009000 flagged forfeit
+ns-week-40-na-finals-g1,ns-week-40,ns-week-40-na-finals,1,85256685,cloud9,floormen,pending_api,dlns_repo,matches.json#/series/0/weeks/39/games/3/matches/1,,,"source placeholder id -791232009000 flagged forfeit; played, not a forfeit: match 85256685 from the week 40 page is Cloud9 (amber, the six of the challenger an hour earlier) against Floormen (sapphire, their six of Open 1); sides set by hand from those rosters"
 ns-week-41-eu-challenger-g1,ns-week-41,ns-week-41-eu-challenger,1,86651825,lowkey-w,abrahams,eligible,dlns_repo,matches.json#/series/0/weeks/40/games/0/matches/0,,,
 ns-week-41-eu-finals-g1,ns-week-41,ns-week-41-eu-finals,1,86664959,lowkey-w,leviathan,eligible,dlns_repo,matches.json#/series/0/weeks/40/games/1/matches/0,,,
 ns-week-41-eu-finals-g2,ns-week-41,ns-week-41-eu-finals,2,86673919,lowkey-w,leviathan,eligible,dlns_repo,matches.json#/series/0/weeks/40/games/1/matches/1,,,
@@ -464,7 +464,7 @@ open-1-m85822371,open-1,open-1-on-stream-cloud9-abrahams,2,85822371,,,eligible_n
 open-1-m85629356,open-1,,,85629356,,,pending_api,dlns_repo,matches.json#/series/1/weeks/0/games/47,,,flat record: match-34
 open-1-m85820137,open-1,,,85820137,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/48,,,flat record: Group Stage · unlabelled-1
 open-1-m85818100,open-1,,,85818100,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/49,,,flat record: Group Stage · unlabelled-2
-open-1-on-stream-lowkey-w-bird-with-clock-g1,open-1,open-1-on-stream-lowkey-w-bird-with-clock,1,85800473,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/50/matches/0,,,
+open-1-on-stream-lowkey-w-bird-with-clock-g1,open-1,open-1-on-stream-lowkey-w-bird-with-clock,1,85800473,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/50/matches/0,,,series team corrected by hand from source (bird-with-clock): the opponents of Lowkey W are Leviathan's six of weeks 39 to 41
 open-1-on-stream-cloud9-abrahams-g1,open-1,open-1-on-stream-cloud9-abrahams,1,85811699,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/51/matches/0,,,
 open-1-on-stream-lowkey-w-floormen-g3,open-1,open-1-on-stream-lowkey-w-floormen,3,85835174,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/52/matches/0,,,
 open-1-on-stream-cloud9-bird-with-clock-g1,open-1,open-1-on-stream-cloud9-bird-with-clock,1,85847276,,,eligible_no_sides,dlns_repo,matches.json#/series/1/weeks/0/games/53/matches/0,,,
