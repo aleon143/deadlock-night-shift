@@ -238,3 +238,6 @@ node_modules/
 data/archive/
 playwright-report/
 test-results/
+
+# Claude Code agent worktrees
+.claude/worktrees/

@@ -29,7 +29,7 @@ packages = ["src/dlns"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["site"]
+extend-exclude = ["site", ".claude"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PT", "N"]
