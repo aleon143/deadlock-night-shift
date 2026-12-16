@@ -2,28 +2,30 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import pytest
 from jsonschema import Draft202012Validator
 
-from .conftest import EXAMPLES, Contracts, contract_name, load_json, schema_paths
+from dlns.contracts import CONTRACTS_DIR, SCHEMA_SUFFIX, Contracts
 
-NAMES = [contract_name(p) for p in schema_paths()]
-DOCUMENT_NAMES = [n for n in NAMES if n != "defs"]
+SCHEMA_PATHS = sorted(CONTRACTS_DIR.glob(f"*{SCHEMA_SUFFIX}"))
+DOCUMENT_NAMES = Contracts().document_names
 
 
-@pytest.mark.parametrize("path", schema_paths(), ids=lambda p: p.name)
-def test_schema_is_valid_draft_2020_12(path: Any) -> None:
-    schema = load_json(path)
+@pytest.mark.parametrize("path", SCHEMA_PATHS, ids=lambda p: p.name)
+def test_schema_is_valid_draft_2020_12(path: Path) -> None:
+    schema = json.loads(path.read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
     assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
     assert schema["$id"].endswith("/" + path.name)
 
 
 def test_every_contract_has_one_example_and_back() -> None:
-    examples = {p.name.removesuffix(".json") for p in EXAMPLES.glob("*.json")}
+    examples = {p.name.removesuffix(".json") for p in (CONTRACTS_DIR / "examples").glob("*.json")}
     assert examples == set(DOCUMENT_NAMES)
 
 

@@ -81,11 +81,7 @@
           "kills": 4,
           "deaths": 1,
           "assists": 13,
-          "kda": 17.0,
           "net_worth": 46066,
-          "souls_per_min": {
-            "value": 1066.75
-          },
           "damage": {
             "value": 50707
           },
@@ -116,11 +112,7 @@
           "kills": 4,
           "deaths": 5,
           "assists": 15,
-          "kda": 3.8,
           "net_worth": 45925,
-          "souls_per_min": {
-            "value": 1063.49
-          },
           "damage": {
             "value": 27547
           },
@@ -151,11 +143,7 @@
           "kills": 11,
           "deaths": 4,
           "assists": 8,
-          "kda": 4.75,
           "net_worth": 54646,
-          "souls_per_min": {
-            "value": 1265.44
-          },
           "damage": {
             "value": 42863
           },
@@ -186,11 +174,7 @@
           "kills": 0,
           "deaths": 9,
           "assists": 12,
-          "kda": 1.33,
           "net_worth": 39200,
-          "souls_per_min": {
-            "value": 907.76
-          },
           "damage": {
             "value": 29165
           },
@@ -221,11 +205,7 @@
           "kills": 5,
           "deaths": 6,
           "assists": 13,
-          "kda": 3.0,
           "net_worth": 41775,
-          "souls_per_min": {
-            "value": 967.39
-          },
           "damage": {
             "value": 31697
           },
@@ -256,11 +236,7 @@
           "kills": 3,
           "deaths": 5,
           "assists": 10,
-          "kda": 2.6,
           "net_worth": 46770,
-          "souls_per_min": {
-            "value": 1083.06
-          },
           "damage": {
             "value": 26100
           },
@@ -308,11 +284,7 @@
           "kills": 8,
           "deaths": 4,
           "assists": 10,
-          "kda": 4.5,
           "net_worth": 54711,
-          "souls_per_min": {
-            "value": 1266.95
-          },
           "damage": {
             "value": 32291
           },
@@ -343,11 +315,7 @@
           "kills": 3,
           "deaths": 6,
           "assists": 19,
-          "kda": 3.67,
           "net_worth": 45940,
-          "souls_per_min": {
-            "value": 1063.84
-          },
           "damage": {
             "value": 38634
           },
@@ -378,11 +346,7 @@
           "kills": 6,
           "deaths": 6,
           "assists": 15,
-          "kda": 3.5,
           "net_worth": 50603,
-          "souls_per_min": {
-            "value": 1171.82
-          },
           "damage": {
             "value": 34073
           },
@@ -413,11 +377,7 @@
           "kills": 3,
           "deaths": 6,
           "assists": 21,
-          "kda": 4.0,
           "net_worth": 44041,
-          "souls_per_min": {
-            "value": 1019.86
-          },
           "damage": {
             "value": 27145
           },
@@ -448,11 +408,7 @@
           "kills": 10,
           "deaths": 1,
           "assists": 13,
-          "kda": 23.0,
           "net_worth": 64405,
-          "souls_per_min": {
-            "value": 1491.43
-          },
           "damage": {
             "value": 91775
           },
@@ -483,11 +439,7 @@
           "kills": 0,
           "deaths": 4,
           "assists": 22,
-          "kda": 5.5,
           "net_worth": 45809,
-          "souls_per_min": {
-            "value": 1060.8
-          },
           "damage": {
             "value": 24877
           },

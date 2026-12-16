@@ -11,13 +11,12 @@ from enum import StrEnum
 import duckdb
 import pytest
 
+from dlns.contracts import Contracts
 from dlns.db import create_database
 from dlns.domain.lanes import CanonicalLane
 from dlns.domain.objectives import ObjectiveKind
 from dlns.domain.sides import Side
 from dlns.registry.enums import EventKind, GameStatus, Region, SeriesFormat, SeriesStatus, Stage
-
-from .conftest import CONTRACTS, load_json
 
 # Vocabulary, its name in defs.schema.json, and the SQL columns restricted to it.
 VOCABULARIES: list[tuple[type[StrEnum], str, list[tuple[str, str]]]] = [
@@ -56,9 +55,9 @@ def _allowed_in_sql(con: duckdb.DuckDBPyConnection, table: str, column: str) -> 
 
 @pytest.mark.parametrize(("enum", "name", "columns"), VOCABULARIES, ids=IDS)
 def test_contract_matches_enum(
-    enum: type[StrEnum], name: str, columns: list[tuple[str, str]]
+    contracts: Contracts, enum: type[StrEnum], name: str, columns: list[tuple[str, str]]
 ) -> None:
-    defs = load_json(CONTRACTS / "defs.schema.json")["$defs"]
+    defs = contracts.schemas["defs"]["$defs"]
     assert set(defs[name]["enum"]) == set(enum)
 
 
