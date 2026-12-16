@@ -214,17 +214,9 @@
                   "type": "integer",
                   "minimum": 0
                 },
-                "kda": {
-                  "type": "number",
-                  "minimum": 0,
-                  "description": "(kills + assists) / max(1, deaths)."
-                },
                 "net_worth": {
                   "type": "integer",
                   "minimum": 0
-                },
-                "souls_per_min": {
-                  "$ref": "defs.schema.json#/$defs/maybe_number"
                 },
                 "damage": {
                   "$ref": "defs.schema.json#/$defs/maybe_integer"
@@ -265,9 +257,7 @@
                 "kills",
                 "deaths",
                 "assists",
-                "kda",
                 "net_worth",
-                "souls_per_min",
                 "damage",
                 "healing",
                 "last_hits",
@@ -275,7 +265,8 @@
                 "level",
                 "abandoned_s"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Recorded values only. Per-player rates (KDA, souls per minute) are computed by site/src/lib/metrics.ts from these counts and header.duration_s."
             },
             "minItems": 1
           }
