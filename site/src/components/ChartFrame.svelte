@@ -82,9 +82,9 @@
           </tbody>
         </table>
       </div>
-    {:else}
-      <div class="chart" aria-hidden="true">{#if children}{@render children()}{/if}</div>
     {/if}
+    <!-- Kept mounted while the table shows: charts draw imperatively into their host once. -->
+    <div class="chart" aria-hidden="true" hidden={asTable}>{#if children}{@render children()}{/if}</div>
   </div>
   {#if footnote}<figcaption class="foot">{footnote}</figcaption>{/if}
 </figure>
@@ -151,6 +151,9 @@
   }
   .chart {
     min-height: 240px;
+  }
+  .chart[hidden] {
+    display: none;
   }
   .table-wrap {
     max-height: 320px;

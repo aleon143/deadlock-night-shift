@@ -105,8 +105,8 @@ def test_team_facts_for_real_match(toy_db: duckdb.DuckDBPyConnection) -> None:
         -1750,
     )
     assert (sapphire["objective_damage"], sapphire["objectives_taken"]) == (21520, 4)
-    # Sapphire trailed by at most 4.7% of combined souls: not a comeback.
-    assert (sapphire["comeback_wins"], sapphire["comeback_decided_wins"]) == (0, 1)
+    # The toy rows hold 3 of the 11 snapshots the API records, so a non-comeback is not decided.
+    assert (sapphire["comeback_wins"], sapphire["comeback_decided_wins"]) == (0, 0)
 
 
 def test_team_facts_comeback_and_incomplete_damage(toy_db: duckdb.DuckDBPyConnection) -> None:
@@ -220,3 +220,47 @@ def test_first_guardian_is_undecided_when_both_sides_take_one_in_the_same_second
         " WHERE match_id = ?",
         [M1],
     ).fetchone() == (0, 0)
+
+
+REAL_SNAPSHOT_TIMES = [180, 360, 540, 720, 900, 1200, 1500, 1800, 2100, 2400, 2591]
+
+
+def test_expected_snapshot_times_match_the_real_payload(
+    toy_db: duckdb.DuckDBPyConnection,
+) -> None:
+    """Match 152324662 (2591 s) has exactly these stats[] timestamps in the full API payload."""
+    times = toy_db.execute(
+        "SELECT t_s FROM v_expected_snapshot WHERE match_id = ? ORDER BY t_s", [M1]
+    ).fetchall()
+    assert [t for (t,) in times] == REAL_SNAPSHOT_TIMES
+
+
+def _fill_m1_snapshots(con: duckdb.DuckDBPyConnection) -> None:
+    """Copy the 720 s rows to every expected time M1 lacks, so its history is complete."""
+    con.execute(
+        """
+        INSERT INTO snapshot (match_id, account_id, t_s, net_worth, kills, deaths, assists)
+        SELECT s.match_id, s.account_id, e.t_s, s.net_worth, 0, 0, 0
+        FROM snapshot AS s
+        JOIN v_expected_snapshot AS e ON e.match_id = s.match_id
+        WHERE s.match_id = ? AND s.t_s = 720
+          AND e.t_s NOT IN (SELECT DISTINCT t_s FROM snapshot WHERE match_id = ?)
+        """,
+        [M1, M1],
+    )
+
+
+def test_complete_history_decides_a_win_without_comeback(
+    toy_db: duckdb.DuckDBPyConnection,
+) -> None:
+    _fill_m1_snapshots(toy_db)
+    assert _comeback(toy_db, M1) == (0, 1)
+
+
+def test_one_missing_snapshot_time_leaves_the_win_undecided(
+    toy_db: duckdb.DuckDBPyConnection,
+) -> None:
+    """Codex round 2: removing every row of one timestamp hid the gap."""
+    _fill_m1_snapshots(toy_db)
+    toy_db.execute("DELETE FROM snapshot WHERE match_id = ? AND t_s = 1500", [M1])
+    assert _comeback(toy_db, M1) == (0, 0)

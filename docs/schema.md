@@ -182,7 +182,7 @@ through `dimensions.events[].order`.
 | | `first_guardian`, `first_guardian_decided` | first guardian rate = Σ first_guardian / Σ decided |
 | | `mid_boss_claims`, `match_mid_boss_claims` | mid boss control = Σ claims / Σ match claims |
 | | `soul_lead_720` | soul lead at 12:00 = mean over non-NULL rows |
-| | `comeback_wins`, `comeback_decided_wins` | comeback rate = Σ comeback_wins / Σ comeback_decided_wins (threshold 10% [A]). A win with missing or incomplete snapshots and no comeback seen is in neither |
+| | `comeback_wins`, `comeback_decided_wins` | comeback rate = Σ comeback_wins / Σ comeback_decided_wins (threshold 10% [A]). A win is decided when a comeback was seen, or when every expected snapshot (`v_expected_snapshot`: 180, 360, 540, 720, 900 s, every 300 s, and the end) has all 12 players; otherwise it is in neither |
 | | `objectives_taken`, `objectives_lost`, `guardians_taken` | objective habits |
 | hero_match | `picks`, `wins`, `side`, `status` + `scope_matches` | pick rate, hero win rate (see below) |
 

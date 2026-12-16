@@ -365,10 +365,23 @@ WHERE sn.t_s = 720
 GROUP BY sn.match_id, pm.side;
 
 -- Largest soul deficit share a side faced at any snapshot (used for comeback wins).
+-- Snapshot times the API records for a match: 180, 360, 540, 720, 900 s, then every 300 s,
+-- plus the end of the match (plan section 4; checked on match 152324662).
+CREATE VIEW v_expected_snapshot AS
+SELECT m.match_id, t.t_s
+FROM match AS m
+CROSS JOIN LATERAL (
+    SELECT DISTINCT unnest(
+        list_filter([180, 360, 540, 720, 900] || range(1200, m.duration_s, 300), lambda x: x < m.duration_s)
+        || [m.duration_s]
+    ) AS t_s
+) AS t;
+
 -- Share = (opponent souls - own souls) / (combined souls); only complete snapshots count, and
--- all_complete says whether every recorded snapshot was (a gap could hide a larger deficit).
+-- all_complete says whether every expected snapshot is there with all 12 players (a missing one
+-- could hide a larger deficit).
 CREATE VIEW v_side_max_deficit AS
-WITH match_t AS (
+WITH recorded AS (
     SELECT
         sn.match_id,
         sn.t_s,
@@ -379,6 +392,11 @@ WITH match_t AS (
     FROM snapshot AS sn
     JOIN player_match AS pm ON pm.match_id = sn.match_id AND pm.account_id = sn.account_id
     GROUP BY sn.match_id, sn.t_s
+),
+match_t AS (
+    SELECT e.match_id, e.t_s, r.amber_nw, r.sapphire_nw, COALESCE(r.complete, FALSE) AS complete
+    FROM v_expected_snapshot AS e
+    LEFT JOIN recorded AS r ON r.match_id = e.match_id AND r.t_s = e.t_s
 )
 SELECT
     t.match_id,

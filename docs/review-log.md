@@ -20,15 +20,17 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | PLAN-12b | Plan r3 | P2 | Diagram fetched on every merge, contradicting offline `build` | Fixed | One authoritative trigger table: only merges changing `data/nightshift/` run `sync --new-only` | r4: resolved |
 | PLAN-13 | Plan r3 | P2 | Hero pick rate counted either side under a side filter | Fixed | Side-specific numerator; `eligible_no_sides` excluded under side filter; fixture heroes 25/67 | r4: resolved |
 | PLAN-14 | Plan r3 | P2 | Flat Open records had no registry form (no series, no teams) | Fixed | Ungrouped games: nullable series_id, `<event_id>-m<match_id>` key, attach-later rule, fixture 85619599 | r4: partial (ER diagram still required a series) → fixed: series membership optional, every game belongs to an event; one-line diagram edit, checked by Claude, not re-reviewed |
-| P1-1 | Phase 1 r1 | P1 | API package has no HTTP client, rate limiting or retries | Deferred to phase 2 (plan §16 puts ingest there; phase 1 delivers models and parsing) | Phase 2 ingest agent owns it; test with mocked HTTP and a fake clock | — |
-| P1-2 | Phase 1 r1 | P1 | Series result inferred despite gaps in game numbering (plan §10 says unresolved) | Fixed (reproduced) | `missing_game_numbers` passed into `series_result`; regression test | Not yet |
-| P1-3 | Phase 1 r1 | P1 | Wins with missing snapshots counted as non-comebacks | Fixed (reproduced) | `comeback_decided_wins` denominator in SQL, contract, glossary, docs; tests | Not yet |
-| P1-4 | Phase 1 r1 | P2 | Contracts required a region the registry may leave blank | Fixed | `series_summary.region` and `standings_group.region` nullable | Not yet |
-| P1-5 | Phase 1 r1 | P2 | First-guardian tie rule differed between Python and SQL | Fixed | Same rule both sides: undecided when both sides take one in the same second; tests both layers | Not yet |
-| P1-6 | Phase 1 r1 | P2 | Objective lane CHECK let one NULL through | Fixed (reproduced) | `IS NOT DISTINCT FROM` check; two negative tests | Not yet |
-| P1-7 | Phase 1 r1 | P2 | Unbounded game numbers (memory, SMALLINT overflow) | Fixed | Game numbers 1–99 in model and SQL; shared gap helper; test | Not yet |
-| P1-8 | Phase 1 r1 | P2 | `is_due` ignored `next_retry_utc` | Fixed | Retry time honoured; test | Not yet |
-| P1-9 | Phase 1 r1 | P2 | `--border-strong` 2.78:1 on `--surface-3` | Fixed (recomputed) | Token `#628097` (≥ 3.2:1 on all surfaces); site contrast test now covers surface-3 | Not yet |
+| P1-1 | Phase 1 r1 | P1 | API package has no HTTP client, rate limiting or retries | Deferred to phase 2 (plan §16 puts ingest there; phase 1 delivers models and parsing) | Phase 2 ingest agent owns it; test with mocked HTTP and a fake clock | r2: deferral accepted |
+| P1-2 | Phase 1 r1 | P1 | Series result inferred despite gaps in game numbering (plan §10 says unresolved) | Fixed (reproduced) | `missing_game_numbers` passed into `series_result`; regression test | r2: resolved |
+| P1-3 | Phase 1 r1 | P1 | Wins with missing snapshots counted as non-comebacks | Fixed (reproduced) | `comeback_decided_wins` denominator in SQL, contract, glossary, docs; tests | r2: partial (a wholly missing timestamp went unseen) → fixed: `v_expected_snapshot` from the real cadence; regression test |
+| P1-4 | Phase 1 r1 | P2 | Contracts required a region the registry may leave blank | Fixed | `series_summary.region` and `standings_group.region` nullable | r2: resolved |
+| P1-5 | Phase 1 r1 | P2 | First-guardian tie rule differed between Python and SQL | Fixed | Same rule both sides: undecided when both sides take one in the same second; tests both layers | r2: resolved |
+| P1-6 | Phase 1 r1 | P2 | Objective lane CHECK let one NULL through | Fixed (reproduced) | `IS NOT DISTINCT FROM` check; two negative tests | r2: resolved |
+| P1-7 | Phase 1 r1 | P2 | Unbounded game numbers (memory, SMALLINT overflow) | Fixed | Game numbers 1–99 in model and SQL; shared gap helper; test | r2: resolved |
+| P1-8 | Phase 1 r1 | P2 | `is_due` ignored `next_retry_utc` | Fixed | Retry time honoured; test | r2: resolved |
+| P1-9 | Phase 1 r1 | P2 | `--border-strong` 2.78:1 on `--surface-3` | Fixed (recomputed) | Token `#628097` (≥ 3.2:1 on all surfaces); site contrast test now covers surface-3 | r2: resolved |
+| P1-10 | Phase 1 r2 | P2 | Chart left blank after "Show as table" then "Show as chart" | Fixed | Chart host stays mounted (hidden) and redraws on resize; Playwright test both ways | Not yet |
+| P1-11 | Phase 1 r2 | P2 | Tooltip closed when the pointer moved onto it (WCAG 1.4.13) | Fixed | Hover bridge, bubble takes pointer events, Escape from anywhere; Playwright test | Not yet |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

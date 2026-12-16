@@ -64,7 +64,8 @@
   ]);
 
   async function draw() {
-    if (!host) return;
+    // Hidden behind the table view: redraw when it is shown again (ResizeObserver).
+    if (!host || (ready && host.clientWidth === 0)) return;
     const Plot = await import('../lib/plot');
     const css = getComputedStyle(document.documentElement);
     const v = (name: string) => css.getPropertyValue(name).trim();

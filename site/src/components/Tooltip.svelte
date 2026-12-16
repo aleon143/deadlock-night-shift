@@ -14,6 +14,7 @@
   let { label, text, icon = true, id, children }: Props = $props();
   let open = $state(false);
 
+  // WCAG 1.4.13: Escape dismisses the tooltip wherever focus is, also when opened by hover.
   function onKeydown(e: KeyboardEvent) {
     if (e.key === 'Escape' && open) {
       open = false;
@@ -21,6 +22,8 @@
     }
   }
 </script>
+
+<svelte:window onkeydown={onKeydown} />
 
 <span
   class="tip"
@@ -34,7 +37,6 @@
     aria-describedby={id}
     onfocus={() => (open = true)}
     onblur={() => (open = false)}
-    onkeydown={onKeydown}
   >
     {#if children}{@render children()}{:else}{label}{/if}
     {#if icon}
@@ -95,6 +97,16 @@
       visibility 0s linear var(--duration-fast);
     pointer-events: none;
   }
+  /* Transparent bridge over the gap to the trigger, so the pointer can move onto the bubble
+     (WCAG 1.4.13 hoverable) without leaving the .tip hover area. */
+  .bubble::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 10px;
+  }
   .bubble::after {
     content: '';
     position: absolute;
@@ -112,5 +124,6 @@
     visibility: visible;
     transform: translate(-50%, 0);
     transition-delay: 0s;
+    pointer-events: auto;
   }
 </style>

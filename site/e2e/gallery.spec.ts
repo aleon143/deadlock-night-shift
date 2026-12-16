@@ -56,6 +56,28 @@ test.describe('component gallery', () => {
     await page.getByRole('button', { name: 'Show as table' }).click();
     await expect(page.getByRole('table', { name: /Souls lead/ })).toBeVisible();
     await expect(page.getByRole('cell', { name: /First guardian \(yellow\): AUSKR/ })).toBeVisible();
+    // And back: the chart is drawn again, not left blank.
+    await page.getByRole('button', { name: 'Show as chart' }).click();
+    await expect(page.locator('.plot svg')).toBeVisible();
+    expect(await page.locator('.plot svg').evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(100);
+  });
+
+  test('tooltip stays open while the pointer moves onto it, and Escape closes it', async ({ page }) => {
+    await page.goto(GALLERY);
+    await waitForIslands(page);
+    const trigger = page.getByRole('button', { name: /first guardian rate/ });
+    const bubble = page.getByRole('tooltip');
+    await trigger.hover();
+    await expect(bubble).toBeVisible();
+    const t = await trigger.boundingBox();
+    const b = await bubble.boundingBox();
+    if (!t || !b) throw new Error('tooltip trigger or bubble has no layout box');
+    // Walk straight up from the trigger, across the gap, into the bubble.
+    const x = t.x + t.width / 2;
+    for (let y = t.y; y >= b.y + b.height / 2; y -= 2) await page.mouse.move(x, y);
+    await expect(bubble).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(bubble).toBeHidden();
   });
 
   test('has no serious or critical axe violations', async ({ page }) => {
