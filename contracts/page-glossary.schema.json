@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-glossary.schema.json",
+  "title": "Metric glossary",
+  "description": "Definition, formula, unit and eligibility of every metric (plan section 11).",
+  "x-export-path": "pages/glossary.json",
+  "$ref": "defs.schema.json#/$defs/payload_base",
+  "type": "object",
+  "properties": {
+    "page": {
+      "const": "glossary"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "metric_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "formula": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "count",
+              "ratio",
+              "proportion",
+              "souls",
+              "souls_per_min",
+              "damage",
+              "per_min",
+              "seconds",
+              "rating",
+              "percentile",
+              "label"
+            ]
+          },
+          "eligibility": {
+            "type": "array",
+            "items": {
+              "$ref": "defs.schema.json#/$defs/fact_status"
+            },
+            "minItems": 1
+          },
+          "facts_source": {
+            "type": "array",
+            "description": "facts file and columns, e.g. team_match.wins.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "low_sample_threshold": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/unavailable_reason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "metric_id",
+          "name",
+          "definition",
+          "formula",
+          "unit",
+          "eligibility",
+          "facts_source",
+          "low_sample_threshold",
+          "available",
+          "unavailable_reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "entries"
+  ],
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,1122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/defs.schema.json",
+  "title": "Shared definitions",
+  "description": "Ids, enums, the unavailable-value convention and reusable objects shared by every contract. Convention: a value that may be missing is an object {value, unavailable_reason}; value null requires a reason, a real value forbids one.",
+  "$defs": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+      "description": "Contract version (semver). Major 1 for this set of schemas; a breaking change bumps the major and every $id."
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "UTC time the pipeline wrote the file."
+    },
+    "match_id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Deadlock match id (API)."
+    },
+    "account_id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Steam account id (SteamID3, API)."
+    },
+    "hero_id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Hero id (API)."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Our stable lowercase identifier; never reused."
+    },
+    "team_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Curated team id (teams.csv)."
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Curated event id (events.csv)."
+    },
+    "series_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Curated series id (series.csv)."
+    },
+    "game_key": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Opaque game id: '<series_id>-g<n>' or '<event_id>-m<match_id>'. Never changes."
+    },
+    "patch_id": {
+      "type": "string",
+      "description": "Curated patch id (patches.csv)."
+    },
+    "side": {
+      "type": "string",
+      "enum": [
+        "amber",
+        "sapphire"
+      ],
+      "description": "amber = API Team0 (Hidden King), sapphire = API Team1 (Archmother)."
+    },
+    "lane": {
+      "type": "string",
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ],
+      "description": "Canonical lane as seen on the broadcast minimap (amber at the bottom)."
+    },
+    "objective_kind": {
+      "type": "string",
+      "enum": [
+        "guardian",
+        "walker",
+        "base_guardian",
+        "shrine",
+        "patron_phase",
+        "patron"
+      ],
+      "description": "Tier1 = guardian, Tier2 = walker, BarrackBoss = base_guardian, TitanShieldGenerator = shrine, Titan = patron_phase, Core = patron."
+    },
+    "game_status": {
+      "type": "string",
+      "enum": [
+        "pending_api",
+        "eligible",
+        "eligible_no_sides",
+        "forfeit",
+        "unavailable",
+        "rejected"
+      ],
+      "description": "Registry game status (plan section 9)."
+    },
+    "fact_status": {
+      "type": "string",
+      "enum": [
+        "eligible",
+        "eligible_no_sides"
+      ],
+      "description": "Statuses that reach the facts files. Team, standings, head-to-head and side metrics use only 'eligible'; player and hero metrics use both."
+    },
+    "series_status": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "in_progress",
+        "completed",
+        "unresolved"
+      ]
+    },
+    "series_format": {
+      "type": "string",
+      "enum": [
+        "bo1",
+        "bo3",
+        "bo5",
+        "unknown"
+      ]
+    },
+    "region": {
+      "type": "string",
+      "enum": [
+        "eu",
+        "na",
+        "apac",
+        "sa",
+        "global"
+      ]
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "groups",
+        "qualifiers",
+        "challenger",
+        "playoffs",
+        "finals",
+        "showmatch",
+        "other"
+      ]
+    },
+    "event_kind": {
+      "type": "string",
+      "enum": [
+        "week",
+        "shift",
+        "open",
+        "other"
+      ]
+    },
+    "unavailable_reason": {
+      "type": "string",
+      "enum": [
+        "not_recorded",
+        "no_snapshot",
+        "lane_unverified",
+        "patch_unknown",
+        "no_sides",
+        "not_destroyed",
+        "not_damaged",
+        "no_games",
+        "no_data_source",
+        "withheld_unvalidated",
+        "pending_api",
+        "not_applicable"
+      ],
+      "description": "Why a value is missing. Unavailable is never encoded as 0."
+    },
+    "maybe_number": {
+      "type": "object",
+      "description": "A number that may be unavailable.",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "$ref": "#/$defs/unavailable_reason"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unavailable_reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "unavailable_reason"
+          ]
+        }
+      }
+    },
+    "maybe_integer": {
+      "type": "object",
+      "description": "An integer that may be unavailable.",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "$ref": "#/$defs/unavailable_reason"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unavailable_reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "unavailable_reason"
+          ]
+        }
+      }
+    },
+    "maybe_lane": {
+      "type": "object",
+      "description": "A canonical lane that may be unavailable.",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lane"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "$ref": "#/$defs/unavailable_reason"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unavailable_reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "unavailable_reason"
+          ]
+        }
+      }
+    },
+    "maybe_side": {
+      "type": "object",
+      "description": "A side that may be unavailable.",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/side"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "$ref": "#/$defs/unavailable_reason"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unavailable_reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "unavailable_reason"
+          ]
+        }
+      }
+    },
+    "maybe_patch": {
+      "type": "object",
+      "description": "The match's patch, if known.",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/patch_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "$ref": "#/$defs/unavailable_reason"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unavailable_reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "unavailable_reason"
+          ]
+        }
+      }
+    },
+    "wilson_interval": {
+      "type": "object",
+      "description": "Wilson score interval for a proportion.",
+      "properties": {
+        "low": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "high": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "level": {
+          "const": 0.95
+        }
+      },
+      "required": [
+        "low",
+        "high",
+        "level"
+      ],
+      "additionalProperties": false
+    },
+    "stat": {
+      "type": "object",
+      "description": "A value with its sample size: n is the number of games behind it (the denominator actually used, after excluding games without the stat).",
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unavailable_reason": {
+          "$ref": "#/$defs/unavailable_reason"
+        }
+      },
+      "required": [
+        "value",
+        "n"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unavailable_reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "unavailable_reason"
+          ]
+        }
+      }
+    },
+    "rate": {
+      "type": "object",
+      "description": "A proportion with numerator, denominator, Wilson interval and a low-sample flag. value is null (with a reason) when the denominator is 0 or the data is missing.",
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "interval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/wilson_interval"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "low_sample": {
+          "type": "boolean",
+          "description": "True when the denominator is under the metric's threshold."
+        },
+        "unavailable_reason": {
+          "$ref": "#/$defs/unavailable_reason"
+        }
+      },
+      "required": [
+        "value",
+        "numerator",
+        "denominator",
+        "interval",
+        "low_sample"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unavailable_reason"
+        ],
+        "properties": {
+          "interval": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "unavailable_reason"
+          ]
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "description": "A finite filter scope (plan section 7). null = not filtered on that dimension. A side filter drops eligible_no_sides games from numerators and denominators.",
+      "properties": {
+        "event_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/event_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "region": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/region"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/stage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "patch_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/patch_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "side": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/side"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_n_events": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "label": {
+          "type": "string",
+          "description": "Human-readable description, e.g. 'All events'."
+        }
+      },
+      "required": [
+        "event_id",
+        "region",
+        "stage",
+        "patch_id",
+        "side",
+        "last_n_events",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "scope_dimensions": {
+      "type": "object",
+      "description": "Values the scope filter offers. Matches with patch_id null are 'unknown patch'.",
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event_id": {
+                "$ref": "#/$defs/event_id"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "$ref": "#/$defs/event_kind"
+              },
+              "regions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/region"
+                }
+              },
+              "start_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "order": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Chronological position; 'last N events' uses it."
+              }
+            },
+            "required": [
+              "event_id",
+              "name",
+              "kind",
+              "regions",
+              "start_date",
+              "order"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/region"
+          }
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stage"
+          }
+        },
+        "patches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "patch_id": {
+                "$ref": "#/$defs/patch_id"
+              },
+              "label": {
+                "type": "string"
+              },
+              "effective_utc": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+              }
+            },
+            "required": [
+              "patch_id",
+              "label",
+              "effective_utc"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "events",
+        "regions",
+        "stages",
+        "patches"
+      ],
+      "additionalProperties": false
+    },
+    "team_ref": {
+      "type": "object",
+      "properties": {
+        "team_id": {
+          "$ref": "#/$defs/team_id"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "team_id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "player_ref": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "$ref": "#/$defs/account_id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_source": {
+          "type": "string",
+          "enum": [
+            "curated",
+            "steam",
+            "account_id"
+          ],
+          "description": "Curated handle, else current Steam name, else the account id as text."
+        }
+      },
+      "required": [
+        "account_id",
+        "name",
+        "name_source"
+      ],
+      "additionalProperties": false
+    },
+    "hero_ref": {
+      "type": "object",
+      "properties": {
+        "hero_id": {
+          "$ref": "#/$defs/hero_id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "portrait": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Site-relative path of the pinned portrait; null = text only."
+        }
+      },
+      "required": [
+        "hero_id",
+        "name",
+        "portrait"
+      ],
+      "additionalProperties": false
+    },
+    "event_ref": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/event_id"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "patch_ref": {
+      "type": "object",
+      "properties": {
+        "patch_id": {
+          "$ref": "#/$defs/patch_id"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patch_id",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "game_summary": {
+      "type": "object",
+      "description": "One game of a series. winner and duration are null unless the game is eligible.",
+      "properties": {
+        "game_key": {
+          "$ref": "#/$defs/game_key"
+        },
+        "game_number": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "match_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/match_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/game_status"
+        },
+        "winning_side": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/side"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "winner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/team_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration_s": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "game_key",
+        "game_number",
+        "match_id",
+        "status",
+        "winning_side",
+        "winner",
+        "duration_s"
+      ],
+      "additionalProperties": false
+    },
+    "series_summary": {
+      "type": "object",
+      "properties": {
+        "series_id": {
+          "$ref": "#/$defs/series_id"
+        },
+        "event": {
+          "$ref": "#/$defs/event_ref"
+        },
+        "region": {
+          "$ref": "#/$defs/region"
+        },
+        "stage": {
+          "$ref": "#/$defs/stage"
+        },
+        "format": {
+          "$ref": "#/$defs/series_format"
+        },
+        "status": {
+          "$ref": "#/$defs/series_status"
+        },
+        "team_a": {
+          "$ref": "#/$defs/team_ref"
+        },
+        "team_b": {
+          "$ref": "#/$defs/team_ref"
+        },
+        "score": {
+          "type": "object",
+          "description": "Eligible game wins.",
+          "properties": {
+            "team_a": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "team_b": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "team_a",
+            "team_b"
+          ],
+          "additionalProperties": false
+        },
+        "winner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/team_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result_source": {
+          "type": "string",
+          "enum": [
+            "awarded",
+            "inferred",
+            "none"
+          ],
+          "description": "awarded = official awarded_winner; inferred = completed series that reached the format's win condition; none = no counted result (excluded from records)."
+        },
+        "first_start_time": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "games": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/game_summary"
+          }
+        }
+      },
+      "required": [
+        "series_id",
+        "event",
+        "region",
+        "stage",
+        "format",
+        "status",
+        "team_a",
+        "team_b",
+        "score",
+        "winner",
+        "result_source",
+        "first_start_time",
+        "games"
+      ],
+      "additionalProperties": false
+    },
+    "standings_row": {
+      "type": "object",
+      "description": "Ranked by series wins, then game difference, then game wins; ties share a rank.",
+      "properties": {
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "team": {
+          "$ref": "#/$defs/team_ref"
+        },
+        "series_wins": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "series_losses": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "game_wins": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "game_losses": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "game_diff": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rank",
+        "team",
+        "series_wins",
+        "series_losses",
+        "game_wins",
+        "game_losses",
+        "game_diff"
+      ],
+      "additionalProperties": false
+    },
+    "standings_group": {
+      "type": "object",
+      "properties": {
+        "region": {
+          "$ref": "#/$defs/region"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/standings_row"
+          }
+        }
+      },
+      "required": [
+        "region",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "top_performer": {
+      "type": "object",
+      "properties": {
+        "metric_id": {
+          "type": "string",
+          "description": "Glossary metric id."
+        },
+        "player": {
+          "$ref": "#/$defs/player_ref"
+        },
+        "team": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/team_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stat": {
+          "$ref": "#/$defs/stat"
+        }
+      },
+      "required": [
+        "metric_id",
+        "player",
+        "team",
+        "stat"
+      ],
+      "additionalProperties": false
+    },
+    "hero_pick_row": {
+      "type": "object",
+      "properties": {
+        "hero": {
+          "$ref": "#/$defs/hero_ref"
+        },
+        "pick_rate": {
+          "$ref": "#/$defs/rate"
+        },
+        "win_rate": {
+          "$ref": "#/$defs/rate"
+        }
+      },
+      "required": [
+        "hero",
+        "pick_rate",
+        "win_rate"
+      ],
+      "additionalProperties": false
+    },
+    "payload_base": {
+      "type": "object",
+      "description": "Fields every page payload carries. Page schemas extend this with unevaluatedProperties: false.",
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/generated_at"
+        },
+        "page": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        }
+      },
+      "required": [
+        "schema_version",
+        "generated_at",
+        "page",
+        "scope"
+      ]
+    }
+  }
+}

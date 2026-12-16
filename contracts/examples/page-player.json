@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-16T06:00:00Z",
+  "page": "player",
+  "scope": {
+    "event_id": null,
+    "region": null,
+    "stage": null,
+    "patch_id": null,
+    "side": null,
+    "last_n_events": null,
+    "label": "All events"
+  },
+  "player": {
+    "account_id": 1810436837,
+    "name": "1810436837",
+    "name_source": "account_id"
+  },
+  "current_team": {
+    "team_id": "team-focus",
+    "name": "Team Focus"
+  },
+  "teams": [
+    {
+      "team": {
+        "team_id": "team-focus",
+        "name": "Team Focus"
+      },
+      "first_start": "2026-12-11T10:31:37Z",
+      "last_start": "2026-12-11T10:31:37Z",
+      "games": 1
+    }
+  ],
+  "record": {
+    "games": 1,
+    "wins": 1,
+    "losses": 0,
+    "win_rate": {
+      "value": 1.0,
+      "numerator": 1,
+      "denominator": 1,
+      "interval": {
+        "low": 0.2065,
+        "high": 1.0,
+        "level": 0.95
+      },
+      "low_sample": true
+    }
+  },
+  "averages": {
+    "kda": {
+      "value": 23.0,
+      "n": 1
+    },
+    "kills_per_game": {
+      "value": 10,
+      "n": 1
+    },
+    "deaths_per_game": {
+      "value": 1,
+      "n": 1
+    },
+    "assists_per_game": {
+      "value": 13,
+      "n": 1
+    },
+    "souls_per_min": {
+      "value": 1491.43,
+      "n": 1
+    },
+    "damage_per_min": {
+      "value": 2125.24,
+      "n": 1
+    },
+    "healing_per_min": {
+      "value": 43.58,
+      "n": 1
+    },
+    "last_hits_per_min": {
+      "value": 7.04,
+      "n": 1
+    }
+  },
+  "hero_pool": [
+    {
+      "hero": {
+        "hero_id": 50,
+        "name": "Pocket",
+        "portrait": null
+      },
+      "games": 1,
+      "wins": 1,
+      "win_rate": {
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "interval": {
+          "low": 0.2065,
+          "high": 1.0,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 23.0,
+        "n": 1
+      },
+      "souls_per_min": {
+        "value": 1491.43,
+        "n": 1
+      }
+    }
+  ],
+  "form": [
+    {
+      "event": {
+        "event_id": "shift06",
+        "name": "Night Shift #06"
+      },
+      "games": 1,
+      "win_rate": {
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "interval": {
+          "low": 0.2065,
+          "high": 1.0,
+          "level": 0.95
+        },
+        "low_sample": true
+      },
+      "kda": {
+        "value": 23.0,
+        "n": 1
+      }
+    }
+  ],
+  "teammates": [
+    {
+      "player": {
+        "account_id": 896290672,
+        "name": "896290672",
+        "name_source": "account_id"
+      },
+      "games": 1,
+      "wins": 1
+    },
+    {
+      "player": {
+        "account_id": 685742997,
+        "name": "685742997",
+        "name_source": "account_id"
+      },
+      "games": 1,
+      "wins": 1
+    },
+    {
+      "player": {
+        "account_id": 1920728237,
+        "name": "1920728237",
+        "name_source": "account_id"
+      },
+      "games": 1,
+      "wins": 1
+    },
+    {
+      "player": {
+        "account_id": 257532919,
+        "name": "257532919",
+        "name_source": "account_id"
+      },
+      "games": 1,
+      "wins": 1
+    },
+    {
+      "player": {
+        "account_id": 348149028,
+        "name": "348149028",
+        "name_source": "account_id"
+      },
+      "games": 1,
+      "wins": 1
+    }
+  ],
+  "match_history": [
+    {
+      "match_id": 152324662,
+      "start_time": "2026-12-11T10:31:37Z",
+      "event": {
+        "event_id": "shift06",
+        "name": "Night Shift #06"
+      },
+      "team": {
+        "team_id": "team-focus",
+        "name": "Team Focus"
+      },
+      "opponent": {
+        "team_id": "auskr",
+        "name": "AUSKR"
+      },
+      "side": "sapphire",
+      "hero": {
+        "hero_id": 50,
+        "name": "Pocket",
+        "portrait": null
+      },
+      "won": true,
+      "kills": 10,
+      "deaths": 1,
+      "assists": 13,
+      "net_worth": 64405,
+      "duration_s": 2591
+    }
+  ]
+}

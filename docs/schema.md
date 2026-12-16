@@ -1,0 +1,268 @@
+# Data model and contracts
+
+This document describes the DuckDB database (`src/dlns/db/schema.sql`) and the JSON contracts
+the site, bots and overlays read (`contracts/*.schema.json`). It is the reference for
+[implementation-plan.md](implementation-plan.md) sections 7 (filtering model), 9 (schema) and
+11 (metric definitions). If this file and the SQL or schemas disagree, the code wins. Please
+report the mismatch.
+
+```
+registry CSVs ─┐
+               ├─► DuckDB: curated tables + derived tables ─► fact views ─► facts/*.json ─┐
+raw archive ───┘                                          └─► page queries ─► pages/*.json ┴─► site
+```
+
+## Conventions
+
+| Topic | Rule |
+|---|---|
+| Sides | `amber` = API `Team0` (Hidden King), `sapphire` = API `Team1` (Archmother). The raw value (`raw_team`, `raw_winning_team`, …) is stored next to the side, and a CHECK keeps the two consistent. |
+| Lanes | Canonical `left` / `center` / `right` as seen on the broadcast minimap, with amber at the bottom. Objective lanes map raw `1/3/4` to `left/center/right` (enforced by a CHECK). Player `assigned_lane` (raw `1/4/6`) has **no mapping yet**, so `player_match.lane` stays NULL until the mapping is verified (plan §9). |
+| Times | Times inside a match are whole seconds since the match started (`_s` suffix). Wall-clock times are `TIMESTAMPTZ` in the database and RFC 3339 UTC strings in JSON. |
+| Missing values | NULL in SQL and `null` in facts mean "not recorded". They are never 0. API sentinel zeros (`destroyed_time_s = 0`, `first_damage_time_s = 0`, `abandon_match_time_s = 0`) become NULL, and CHECKs (`> 0`) reject a stored 0. |
+| Ids | `match_id`, `account_id` and `hero_id` come from the API. `team_id`, `event_id`, `series_id` and `game_key` are our lowercase slugs and are never reused. |
+| Additivity | Fact columns are counts or sums, so summing them over any set of rows is meaningful. Ratios, intervals and percentiles are computed only in `site/src/lib/metrics.ts` (plan §7). |
+
+## Entity relationships
+
+```mermaid
+erDiagram
+  EVENT ||--o{ SERIES : contains
+  EVENT ||--o{ GAME : includes
+  SERIES |o--o{ GAME : "game 1..n (ungrouped games have none)"
+  GAME |o--o| MATCH : "match_id (nullable)"
+  TEAM ||--o{ TEAM_ALIAS : "known as"
+  TEAM ||--o{ SERIES : "team_a / team_b"
+  PATCH |o--o{ MATCH : "played on (NULL = unknown)"
+  MATCH ||--|{ MATCH_SIDE : "2 sides"
+  TEAM |o--o{ MATCH_SIDE : plays
+  MATCH ||--|{ PLAYER_MATCH : "12 rows"
+  HERO ||--o{ PLAYER_MATCH : picked
+  PLAYER_MATCH ||--o{ SNAPSHOT : "stats samples"
+  PLAYER_MATCH ||--o{ DEATH : dies
+  OBJECTIVE_KIND ||--o{ OBJECTIVE : classifies
+  MATCH ||--o{ OBJECTIVE : "26 rows"
+  MATCH ||--o{ MID_BOSS : kills
+  MATCH ||--o{ PAUSE : pauses
+  TEAM ||--o{ ROSTER_SPELL : fields
+```
+
+`player` (curated handles) joins `player_match` on `account_id` without a foreign key. A player
+can appear in matches before anyone adds a curated handle.
+
+## Curated tables
+
+These tables are loaded verbatim from the reviewed registry CSVs in `data/nightshift/`. The
+registry code owns the CSV formats, and these tables mirror them.
+
+| Table | Key | Columns and rules |
+|---|---|---|
+| `event` | `event_id` | `name`; `kind` ∈ week, shift, open, other; `regions` (list); `start_date`, `end_date` (end ≥ start) |
+| `team` | `team_id` (slug, CHECKed) | `display_name` |
+| `team_alias` | (`alias`, `team_id`, `valid_from`) | Date-bounded names, e.g. Melee Creeps → Cloud9. Lookup is case-insensitive in the registry code |
+| `player` | `account_id` | `handle`: curated display name; NULL falls back to the Steam name, then to the account id |
+| `patch` | `patch_id` | `label`, `effective_utc` (build time, not news date), `build_id`, `notes_url`, `is_gameplay` |
+| `series` | `series_id` | `event_id`; `region` ∈ eu, na, apac, sa, global; `stage` ∈ groups, qualifiers, challenger, playoffs, finals, showmatch, other; `team_a` ≠ `team_b`; `format` ∈ bo1, bo3, bo5, unknown; `status` ∈ scheduled, in_progress, completed, unresolved; `awarded_winner` (official only, must be one of the two teams) |
+| `game` | `game_key` | `event_id` (required); `series_id` + `game_number` (both NULL for ungrouped games; unique within a series, gaps allowed); `match_id` (unique, nullable); `amber_team_id`, `sapphire_team_id`; `status`; `status_reason`; `source`, `source_ref`, `vod_url` |
+| `objective_kind` | `raw_objective_id` | `name` (bulk-endpoint name, unique), `kind`, `raw_objective_lane` ∈ 1, 3, 4 or NULL. An unknown raw id fails to load into `objective` because of the foreign key |
+
+**Game status rules** (CHECKs on `game`, plan §9):
+
+| Status | match_id | Teams | Reason | Counts in |
+|---|---|---|---|---|
+| `pending_api` | required | optional | required | coverage only |
+| `eligible` | required | **both required** | — | all stats |
+| `eligible_no_sides` | required | optional | — | player and hero stats only |
+| `forfeit` | **must be NULL** | optional | required | series result only (via `awarded_winner`) |
+| `unavailable` | optional | optional | required | coverage only |
+| `rejected` | optional | optional | required | nothing |
+
+## Derived tables
+
+These tables are rebuilt from the raw archive on every `build`. Field sources refer to the
+`/v1/matches/{id}/metadata` payload ([research/deadlock-api.md](research/deadlock-api.md) §3).
+
+### `match`: one row per archived match
+
+| Column | Unit / values | Source and meaning |
+|---|---|---|
+| `match_id` | id | `match_info.match_id` |
+| `start_time` | UTC timestamp | `match_info.start_time` (unix seconds) |
+| `duration_s` | s, > 0 | `match_info.duration_s` |
+| `raw_winning_team`, `winning_side` | 0/1, side | `match_info.winning_team` |
+| `match_mode`, `game_mode` | raw enums | 2 = PrivateLobby, 1 = Normal (enrichment validation) |
+| `patch_id` | FK, nullable | Latest gameplay patch with `effective_utc ≤ start_time`; NULL = before the first known patch (§11 "Patch of a match") |
+| `has_pauses` | bool | `match_pauses` is non-empty |
+
+### `match_side`: two rows per match
+
+`(match_id, side)`, `raw_team`, `team_id`. `team_id` is NULL in `eligible_no_sides` games.
+
+### `player_match`: twelve rows per match
+
+| Column | Unit | Source and meaning | Feeds (§11) |
+|---|---|---|---|
+| `account_id`, `player_slot` (1–12) | id | `players[]` | — |
+| `raw_team`, `side`, `team_id` | | `players[].team`; team from `match_side` | team rollups |
+| `hero_id` | id | unique per match | pick rate, hero win rate |
+| `raw_assigned_lane`, `lane` | 1/4/6, canonical | `assigned_lane`; `lane` NULL until verified | lane stats (disabled) |
+| `kills`, `deaths`, `assists` | count | **top-level** values, which agree with `death_details` (plan §4) | KDA |
+| `net_worth` | souls | top-level `net_worth` | Souls, souls/min |
+| `last_hits`, `denies`, `level` | count | top-level | |
+| `damage`, `healing` | HP | last `stats[]` sample `player_damage`, `player_healing`; NULL if there is no sample | Damage, healing |
+| `abandoned_s` | s, > 0 or NULL | `abandon_match_time_s` (0 → NULL) | Excluded from per-minute rates |
+
+There is deliberately **no per-player objective damage**. `objectives[].player_damage` carries
+no player id (plan §4, PLAN-4).
+
+### `snapshot`: one row per player per stats sample
+
+Samples are taken at 180, 360, 540, 720 and 900 s, then every 300 s, plus one at the end. **There
+is no 600 s sample**, so "at 12:00" uses `t_s = 720`. Columns: `net_worth`, `kills`, `deaths`,
+`assists` (required); `last_hits`, `denies`, `level`, `player_damage`, `player_healing`,
+`boss_damage` (nullable). `boss_damage` is kept for validation but **not exported** until its
+meaning is understood (it does not equal the objective totals: 30,505 vs 39,995 for amber in
+match 152324662).
+
+### `objective`: 26 rows per match (13 per side)
+
+| Column | Meaning |
+|---|---|
+| `raw_objective_id`, `raw_team` | Raw payload values. `raw_team` is the **owner**, which is the side that lost the objective |
+| `lost_by_side`, `taken_by_side` | Derived from `raw_team`; always different |
+| `kind`, `raw_objective_lane`, `lane` | From `objective_kind`: Tier1 = guardian, Tier2 = walker, BarrackBoss = base_guardian, TitanShieldGenerator = shrine, Titan = patron_phase, Core = patron |
+| `destroyed_s` | NULL = never destroyed (raw 0) |
+| `first_damage_s` | NULL = never damaged (raw 0) |
+| `player_damage`, `creep_damage` | Damage dealt **to** this objective, at objective grain |
+
+Primary key: `(match_id, raw_team, raw_objective_id)`.
+
+### `mid_boss`, `death`, `pause`, `hero`, `roster_spell`
+
+| Table | Key | Columns |
+|---|---|---|
+| `mid_boss` | (`match_id`, `kill_index`) | `t_s`, raw and side values for killer and claimer (`team_killed`, `team_claimed`) |
+| `death` | (`match_id`, `account_id`, `death_index`) | `t_s`, `killer_slot` (0 = non-hero unit), `time_to_kill_s`, `death_duration_s`, death position |
+| `pause` | (`match_id`, `pause_index`) | `t_s`, `duration_s` (0 = unpause/ready event), `player_slot` |
+| `hero` | `hero_id` | `name`, `class_name`, `image_small_url` (pinned copy, nullable) |
+| `roster_spell` | (`team_id`, `account_id`, `first_match_id`) | One contiguous stint of a player on a team: first/last match and start time, `games` |
+
+### DuckDB note for loaders
+
+DuckDB rejects an `UPDATE` of a row that another table references through a foreign key, even
+when the key does not change. Load tables in the order of `dlns.db.TABLES` and insert final rows.
+Do not patch rows after insertion.
+
+## Views
+
+| View | Grain | Purpose |
+|---|---|---|
+| `v_match_scope` | match | Matches whose game is `eligible` or `eligible_no_sides`, with scope keys. `region` comes from the series; an ungrouped game takes its event's only region, else NULL. `stage` is NULL for ungrouped games. Also the **denominator of pick rate** |
+| `v_player_match_facts` | player × match | → `facts/player_match.json` |
+| `v_hero_match_facts` | hero × match | → `facts/hero_match.json` |
+| `v_team_match_facts` | team × match (`eligible` only) | → `facts/team_match.json` |
+| `v_first_guardian` | match | Destroyed guardian with the smallest `destroyed_s` and its `taken_by_side` |
+| `v_side_souls_720` | side × match | Team souls at the 720 s snapshot |
+| `v_side_max_deficit` | side × match | Largest `(opponent − own) / combined` souls share over complete snapshots |
+
+### Fact columns and the metrics they feed
+
+Every fact row carries these **scope keys**: `status`, `event_id`, `region`, `stage`,
+`series_id`, `patch_id`, plus `side` (and `team_id` where relevant). "Last N events" is resolved
+through `dimensions.events[].order`.
+
+| Facts file | Columns | Metrics (§11) |
+|---|---|---|
+| player_match | `games`, `wins` | games, win rate (+ Wilson) |
+| | `kills`, `deaths`, `assists` | KDA = (Σk + Σa) / max(1, Σd) |
+| | `net_worth`, `last_hits`, `denies`, `damage`, `healing`, `duration_s` | per-minute rates = Σ stat / (Σ duration_s / 60). Rows with `abandoned = 1` are excluded, and rows with a NULL stat leave both terms |
+| | all | percentile (rank among players with ≥ 10 games) |
+| team_match | `games`, `wins`, `side` | team win rate, side win rate, standings and series inputs |
+| | `objective_damage` | objective damage (team level only) |
+| | `first_guardian`, `first_guardian_decided` | first guardian rate = Σ first_guardian / Σ decided |
+| | `mid_boss_claims`, `match_mid_boss_claims` | mid boss control = Σ claims / Σ match claims |
+| | `soul_lead_720` | soul lead at 12:00 = mean over non-NULL rows |
+| | `comeback_wins` | comeback rate = Σ comeback_wins / Σ wins (threshold 10% [A]) |
+| | `objectives_taken`, `objectives_lost`, `guardians_taken` | objective habits |
+| hero_match | `picks`, `wins`, `side`, `status` + `scope_matches` | pick rate, hero win rate (see below) |
+
+**Pick rate side rule** (PLAN-13). With no side filter: Σ `picks` over all rows ÷ count of
+`scope_matches`. With a side filter: Σ `picks` where `side` matches and `status = 'eligible'`
+÷ count of `scope_matches` with `status = 'eligible'`. Tested with heroes 25 and 67 in
+`tests/db/test_facts.py`.
+
+## JSON contracts
+
+All schemas are JSON Schema 2020-12. Each has an `$id` under
+`https://aleon143.github.io/deadlock-night-shift/contracts/`, which is also where the site
+publishes them. Each also has an `x-export-path` annotation with the file it describes. Tests
+resolve `$ref`s through an offline registry (`tests/contracts/conftest.py`). Every document
+carries `schema_version` (`1.x.y`; a breaking change bumps the major version).
+
+### Unavailable is not zero
+
+A value that may be missing is an object `{ "value": …, "unavailable_reason": … }`:
+
+- `value: null` **requires** `unavailable_reason`;
+- a real value **forbids** `unavailable_reason`, so `{ "value": 0, "unavailable_reason": … }` is invalid.
+
+Reasons are listed in `defs.schema.json#/$defs/unavailable_reason`: `not_recorded`,
+`no_snapshot`, `lane_unverified`, `patch_unknown`, `no_sides`, `not_destroyed`, `not_damaged`,
+`no_games`, `no_data_source`, `withheld_unvalidated`, `pending_api`, `not_applicable`.
+
+In the facts files, which are compact row data, a measure is simply `null` when not recorded. The
+column descriptions say which columns can be null.
+
+### Shared definitions (`defs.schema.json`)
+
+| Def | Meaning |
+|---|---|
+| `match_id`, `account_id`, `hero_id`, `team_id`, `event_id`, `series_id`, `game_key`, `patch_id` | Identifiers |
+| `side`, `lane`, `objective_kind`, `game_status`, `fact_status`, `series_status`, `series_format`, `region`, `stage`, `event_kind` | Enums, matching the SQL CHECKs |
+| `maybe_number`, `maybe_integer`, `maybe_lane`, `maybe_side`, `maybe_patch` | Nullable values with a reason |
+| `stat` | `{value, n, unavailable_reason?}`: a value with its sample size (games actually used) |
+| `rate` | `{value 0–1, numerator, denominator, interval, low_sample, unavailable_reason?}`. A null value forces a null interval |
+| `wilson_interval` | `{low, high, level: 0.95}` |
+| `scope`, `scope_dimensions` | The applied finite scope (null = unfiltered) and the values a filter can take |
+| `team_ref`, `player_ref`, `hero_ref`, `event_ref`, `patch_ref` | Display references. `player_ref.name_source` ∈ curated, steam, account_id |
+| `game_summary`, `series_summary`, `standings_row`, `standings_group`, `top_performer`, `hero_pick_row` | Reused page fragments |
+| `payload_base` | `schema_version`, `generated_at`, `page`, `scope`: required in every page payload |
+
+`series_summary.result_source` is `awarded` (official), `inferred` (completed series that met
+the format's win condition) or `none` (unresolved: excluded from records, standings and
+head-to-head).
+
+### Files
+
+| Contract | Exported file | Content |
+|---|---|---|
+| `facts-player-match` | `facts/player_match.json` | `dimensions` + one row per player per counted match |
+| `facts-team-match` | `facts/team_match.json` | one row per team per `eligible` match |
+| `facts-hero-match` | `facts/hero_match.json` | one row per hero per counted match, plus `scope_matches` |
+| `page-home` | `pages/home.json` | latest series, current event standings, top performers, hero pick leaders, coverage line |
+| `page-matches` | `pages/matches.json` | every counted match: date, event, stage, series score, teams, winner, duration, patch, heroes |
+| `page-match` | `pages/match/{match_id}.json` | header, series strip, two sides with scoreboards and totals, souls lead points (amber − sapphire), objectives (sorted by destruction time), first guardian, mid boss, pauses |
+| `page-players` | `pages/players.json` | per player: record, win rate, KDA, souls/min, damage/min, low-sample flag |
+| `page-player` | `pages/player/{account_id}.json` | teams history, record, averages, hero pool, form by event, teammates, match history |
+| `page-teams` | `pages/teams.json` | per team: aliases, record, series record, last played |
+| `page-team` | `pages/team/{team_id}.json` | aliases, record, roster and roster history, series, hero pool, objective habits, side split, head-to-head |
+| `page-event` | `pages/event/{event_id}.json` | standings per region, series, ungrouped games, top performers, hero picks |
+| `page-glossary` | `pages/glossary.json` | per metric: definition, formula, unit, eligible statuses, facts columns, threshold, availability (ban rate: unavailable, `no_data_source`) |
+| `page-coverage` | `pages/coverage.json` | counts per status overall and per event, diagnostics, every game not in stats with its reason |
+
+Page payloads are computed for the default scope and may contain display-ready numbers. Other
+scopes are recomputed in the browser from the facts files.
+
+### Examples
+
+`contracts/examples/<contract>.json` holds one valid document per contract, built from real
+match **152324662** (Night Shift #06 APAC, AUSKR amber vs Team Focus sapphire, sapphire won in
+2591 s, amber took the first guardian at 442 s; real K/D/A, souls, damage, snapshots, objectives,
+mid boss and pauses). These documents are fixtures, so they are honest about what we don't know:
+
+- player names are account ids (`name_source: account_id`);
+- the patch is unavailable (`patch_unknown`);
+- lanes are unavailable (`lane_unverified`);
+- the series is `unresolved` (game 2 is not registered).
+
+Every rate there has n = 1 and is flagged `low_sample`.

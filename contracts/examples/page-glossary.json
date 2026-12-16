@@ -1,0 +1,327 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-16T06:00:00Z",
+  "page": "glossary",
+  "scope": {
+    "event_id": null,
+    "region": null,
+    "stage": null,
+    "patch_id": null,
+    "side": null,
+    "last_n_events": null,
+    "label": "All events"
+  },
+  "entries": [
+    {
+      "metric_id": "games",
+      "name": "Games",
+      "definition": "Played matches counted in scope.",
+      "formula": "\u03a3 games",
+      "unit": "count",
+      "eligibility": [
+        "eligible",
+        "eligible_no_sides"
+      ],
+      "facts_source": [
+        "player_match.games",
+        "team_match.games"
+      ],
+      "low_sample_threshold": null,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "win_rate",
+      "name": "Win rate",
+      "definition": "Share of games won, with a Wilson 95% interval.",
+      "formula": "\u03a3 wins / \u03a3 games",
+      "unit": "proportion",
+      "eligibility": [
+        "eligible",
+        "eligible_no_sides"
+      ],
+      "facts_source": [
+        "player_match.wins",
+        "team_match.wins"
+      ],
+      "low_sample_threshold": 10,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "series_result",
+      "name": "Series result",
+      "definition": "Awarded winner if set; else inferred only for completed series that reached the format's win condition; otherwise unresolved and excluded from records.",
+      "formula": "awarded_winner ?? (completed && wins >= needed)",
+      "unit": "label",
+      "eligibility": [
+        "eligible"
+      ],
+      "facts_source": [
+        "team_match.wins"
+      ],
+      "low_sample_threshold": null,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "kda",
+      "name": "KDA",
+      "definition": "Kills plus assists per death.",
+      "formula": "(\u03a3 kills + \u03a3 assists) / max(1, \u03a3 deaths)",
+      "unit": "ratio",
+      "eligibility": [
+        "eligible",
+        "eligible_no_sides"
+      ],
+      "facts_source": [
+        "player_match.kills",
+        "player_match.assists",
+        "player_match.deaths"
+      ],
+      "low_sample_threshold": null,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "souls_per_min",
+      "name": "Souls per minute",
+      "definition": "Top-level net worth per minute; abandoned rows excluded.",
+      "formula": "\u03a3 net_worth / (\u03a3 duration_s / 60)",
+      "unit": "souls_per_min",
+      "eligibility": [
+        "eligible",
+        "eligible_no_sides"
+      ],
+      "facts_source": [
+        "player_match.net_worth",
+        "player_match.duration_s",
+        "player_match.abandoned"
+      ],
+      "low_sample_threshold": null,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "damage_per_min",
+      "name": "Damage per minute",
+      "definition": "Hero damage from the last stats snapshot per minute; rows without damage excluded.",
+      "formula": "\u03a3 damage / (\u03a3 duration_s / 60)",
+      "unit": "per_min",
+      "eligibility": [
+        "eligible",
+        "eligible_no_sides"
+      ],
+      "facts_source": [
+        "player_match.damage",
+        "player_match.duration_s"
+      ],
+      "low_sample_threshold": null,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "healing_per_min",
+      "name": "Healing per minute",
+      "definition": "Healing from the last stats snapshot per minute.",
+      "formula": "\u03a3 healing / (\u03a3 duration_s / 60)",
+      "unit": "per_min",
+      "eligibility": [
+        "eligible",
+        "eligible_no_sides"
+      ],
+      "facts_source": [
+        "player_match.healing",
+        "player_match.duration_s"
+      ],
+      "low_sample_threshold": null,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "objective_damage",
+      "name": "Objective damage",
+      "definition": "Team level only: player damage to enemy objectives. Never attributed to players.",
+      "formula": "\u03a3 objective_damage / \u03a3 games",
+      "unit": "damage",
+      "eligibility": [
+        "eligible"
+      ],
+      "facts_source": [
+        "team_match.objective_damage"
+      ],
+      "low_sample_threshold": null,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "soul_lead_720",
+      "name": "Soul lead at 12:00",
+      "definition": "Team souls minus opponent souls at the 720 s snapshot (there is no 600 s snapshot).",
+      "formula": "\u03a3 soul_lead_720 / count(soul_lead_720)",
+      "unit": "souls",
+      "eligibility": [
+        "eligible"
+      ],
+      "facts_source": [
+        "team_match.soul_lead_720"
+      ],
+      "low_sample_threshold": null,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "first_guardian_rate",
+      "name": "First guardian",
+      "definition": "Share of games where the team destroyed the first guardian, over games where one fell.",
+      "formula": "\u03a3 first_guardian / \u03a3 first_guardian_decided",
+      "unit": "proportion",
+      "eligibility": [
+        "eligible"
+      ],
+      "facts_source": [
+        "team_match.first_guardian",
+        "team_match.first_guardian_decided"
+      ],
+      "low_sample_threshold": 10,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "mid_boss_control",
+      "name": "Mid boss control",
+      "definition": "Share of mid boss claims taken by the team, over games with any claim.",
+      "formula": "\u03a3 mid_boss_claims / \u03a3 match_mid_boss_claims",
+      "unit": "proportion",
+      "eligibility": [
+        "eligible"
+      ],
+      "facts_source": [
+        "team_match.mid_boss_claims",
+        "team_match.match_mid_boss_claims"
+      ],
+      "low_sample_threshold": 10,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "comeback_rate",
+      "name": "Comeback wins",
+      "definition": "Wins after trailing by at least 10% of combined souls at any snapshot.",
+      "formula": "\u03a3 comeback_wins / \u03a3 wins",
+      "unit": "proportion",
+      "eligibility": [
+        "eligible"
+      ],
+      "facts_source": [
+        "team_match.comeback_wins",
+        "team_match.wins"
+      ],
+      "low_sample_threshold": 10,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "side_win_rate",
+      "name": "Side win rate",
+      "definition": "Amber and sapphire win rates.",
+      "formula": "\u03a3 wins / \u03a3 games per side",
+      "unit": "proportion",
+      "eligibility": [
+        "eligible"
+      ],
+      "facts_source": [
+        "team_match.side",
+        "team_match.wins"
+      ],
+      "low_sample_threshold": 10,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "pick_rate",
+      "name": "Pick rate",
+      "definition": "Matches with the hero \u00f7 matches in scope. With a side filter, only picks on that side count and eligible_no_sides games leave both terms.",
+      "formula": "\u03a3 picks / count(scope_matches)",
+      "unit": "proportion",
+      "eligibility": [
+        "eligible",
+        "eligible_no_sides"
+      ],
+      "facts_source": [
+        "hero_match.picks",
+        "hero_match.scope_matches"
+      ],
+      "low_sample_threshold": null,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "hero_win_rate",
+      "name": "Hero win rate",
+      "definition": "Wins \u00f7 picks; under 10 picks is low sample.",
+      "formula": "\u03a3 wins / \u03a3 picks",
+      "unit": "proportion",
+      "eligibility": [
+        "eligible",
+        "eligible_no_sides"
+      ],
+      "facts_source": [
+        "hero_match.wins",
+        "hero_match.picks"
+      ],
+      "low_sample_threshold": 10,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "ban_rate",
+      "name": "Ban rate",
+      "definition": "Bans are not in the match data for tournament lobbies.",
+      "formula": "n/a",
+      "unit": "proportion",
+      "eligibility": [
+        "eligible",
+        "eligible_no_sides"
+      ],
+      "facts_source": [],
+      "low_sample_threshold": null,
+      "available": false,
+      "unavailable_reason": "no_data_source"
+    },
+    {
+      "metric_id": "percentile",
+      "name": "Percentile",
+      "definition": "Rank among players with at least 10 games in scope.",
+      "formula": "rank / players",
+      "unit": "percentile",
+      "eligibility": [
+        "eligible",
+        "eligible_no_sides"
+      ],
+      "facts_source": [
+        "player_match.*"
+      ],
+      "low_sample_threshold": 10,
+      "available": true,
+      "unavailable_reason": null
+    },
+    {
+      "metric_id": "patch",
+      "name": "Patch of a match",
+      "definition": "Latest gameplay patch with effective_utc <= match start; earlier matches are unknown.",
+      "formula": "max(patch where effective_utc <= start_time)",
+      "unit": "label",
+      "eligibility": [
+        "eligible",
+        "eligible_no_sides"
+      ],
+      "facts_source": [
+        "player_match.patch_id"
+      ],
+      "low_sample_threshold": null,
+      "available": true,
+      "unavailable_reason": null
+    }
+  ]
+}

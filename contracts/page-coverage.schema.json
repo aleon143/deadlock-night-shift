@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-coverage.schema.json",
+  "title": "Data coverage",
+  "description": "Games per status overall and per event, diagnostics, and every game not in stats.",
+  "x-export-path": "pages/coverage.json",
+  "$ref": "defs.schema.json#/$defs/payload_base",
+  "type": "object",
+  "properties": {
+    "page": {
+      "const": "coverage"
+    },
+    "last_sync_utc": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "totals": {
+      "type": "object",
+      "properties": {
+        "pending_api": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eligible": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eligible_no_sides": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "forfeit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unavailable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "pending_api",
+        "eligible",
+        "eligible_no_sides",
+        "forfeit",
+        "unavailable",
+        "rejected"
+      ],
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "$ref": "defs.schema.json#/$defs/event_ref"
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "pending_api": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "eligible": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "eligible_no_sides": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "forfeit": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unavailable": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rejected": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "pending_api",
+              "eligible",
+              "eligible_no_sides",
+              "forfeit",
+              "unavailable",
+              "rejected"
+            ],
+            "additionalProperties": false
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "event",
+          "counts",
+          "diagnostics"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "games_not_in_stats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "game_key": {
+            "$ref": "defs.schema.json#/$defs/game_key"
+          },
+          "event_id": {
+            "$ref": "defs.schema.json#/$defs/event_id"
+          },
+          "match_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/match_id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "defs.schema.json#/$defs/game_status"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "game_key",
+          "event_id",
+          "match_id",
+          "status",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "last_sync_utc",
+    "totals",
+    "events",
+    "games_not_in_stats"
+  ],
+  "unevaluatedProperties": false
+}
