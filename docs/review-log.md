@@ -31,12 +31,12 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P1-9 | Phase 1 r1 | P2 | `--border-strong` 2.78:1 on `--surface-3` | Fixed (recomputed) | Token `#628097` (≥ 3.2:1 on all surfaces); site contrast test now covers surface-3 | r2: resolved |
 | P1-10 | Phase 1 r2 | P2 | Chart left blank after "Show as table" then "Show as chart" | Fixed | Chart host stays mounted (hidden) and redraws on resize; Playwright test both ways | r3: resolved |
 | P1-11 | Phase 1 r2 | P2 | Tooltip closed when the pointer moved onto it (WCAG 1.4.13) | Fixed | Hover bridge, bubble takes pointer events, Escape from anywhere; Playwright test | r3: resolved |
-| P2-1 | Phase 2 r1 | P1 | Reversed sides in week 4 EU finals g2 and week 8 NA finals g1 flip series results | Fix (verified by Codex on rosters; owner decision: fix clear-cut swaps) | In progress: roster-evidence rule, provenance note per game | Not yet |
-| P2-2 | Phase 2 r1 | P1 | Games whose sides become known later are never promoted from `eligible_no_sides` | Fix | In progress: offline `dlns ingest reenrich` | Not yet |
-| P2-3 | Phase 2 r1 | P1 | Enrichment accepts matches the build refuses (side counts, duplicate hero/account), so one bad match blocks every build | Fix (reproduced) | In progress: one shared match-shape check | Not yet |
-| P2-4 | Phase 2 r1 | P2 | Long `Retry-After` not carried to later requests | Fix (reproduced) | In progress: client-level cooldown, defer remaining games | Not yet |
-| P2-5 | Phase 2 r1 | P2 | Matches payload has scores in team_a/team_b order but no team ids for that order | Fix | In progress: contract adds team ids | Not yet |
-| P2-6 | Phase 2 r1 | P2 | Ten-match statistical cross-check (plan §11, §17, §20) missing | Fix | In progress: `tools/cross_check.py`, `docs/research/cross-check.md` | Not yet |
+| P2-1 | Phase 2 r1 | P1 | Reversed sides in week 4 EU finals g2 and week 8 NA finals g1 flip series results | Fix (verified by Codex on rosters; owner decision: fix clear-cut swaps) | Roster rule in `dlns.ingest.sides`; 5 clear-cut swaps (incl. both finals) with evidence notes; week 14 and 25 opponents corrected; cross-check agrees | Not yet |
+| P2-2 | Phase 2 r1 | P1 | Games whose sides become known later are never promoted from `eligible_no_sides` | Fix | `dlns ingest reenrich` (offline, idempotent); 77 grouped games got sides | Not yet |
+| P2-3 | Phase 2 r1 | P1 | Enrichment accepts matches the build refuses (side counts, duplicate hero/account), so one bad match blocks every build | Fix (reproduced) | `dlns.domain.match_shape` used by enrichment (reject) and build (defensive) | Not yet |
+| P2-4 | Phase 2 r1 | P2 | Long `Retry-After` not carried to later requests | Fix (reproduced) | Client-level cooldown, run wait budget, deferred games keep fetch state | Not yet |
+| P2-5 | Phase 2 r1 | P2 | Matches payload has scores in team_a/team_b order but no team ids for that order | Fix | `page-matches` rows name `team_a`/`team_b` next to the score | Not yet |
+| P2-6 | Phase 2 r1 | P2 | Ten-match statistical cross-check (plan §11, §17, §20) missing | Fix | 10 matches, ~2,400 values agree with dlns-stats and API analytics; only side attribution differed (fixed under P2-1) | Not yet |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
