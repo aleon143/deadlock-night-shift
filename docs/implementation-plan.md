@@ -286,13 +286,13 @@ Derived tables (DuckDB): `match` (start_time, duration_s, winning_side, patch_id
 
 **Canonical lanes.** Every lane is stored as `left`, `center` or `right` as seen on the broadcast minimap (amber at the bottom), alongside both raw values:
 
-| Canonical | Objective lane (raw) | Player `assigned_lane` (raw) |
+| Canonical | Objective lane (raw) | Player lane |
 |---|---|---|
-| left | 1 [V, hand labels on Shift #06 map 2] | to be derived [A] |
-| center | 3 [V] | to be derived [A] |
-| right | 4 [V] | to be derived [A] |
+| left | 1 [V] | observed |
+| center | 3 [V] | observed |
+| right | 4 [V] | observed |
 
-The player mapping (1/4/6) is derived in phase 1 by comparing each player's early-game positions (`match_paths`, first 5 minutes) with lane geometry from `/v1/assets/map`, on at least two fixture matches, then frozen as a tested enum. The tests cover all three lanes and the overlapping raw value `4`, which means different lanes in the two numberings. Until verified, lane-based stats (lane soul difference) stay disabled.
+**Player lanes are observed, not translated** (resolved in phase 1, evidence in [research/lane-mapping.md](research/lane-mapping.md)). The raw `assigned_lane` (1/4/6) does not say where a player laned: in three matches every value covered all three lanes, even within one team [V]. Instead, a player's lane is the lane they spent most of game time 60–300 s in, from `match_paths` positions. It was clear-cut for all 36 player-matches checked, and every team split 2/2/2 [V]. The lane is `NULL` when no lane holds at least 60% of that window or paths are missing. `assigned_lane` is stored for reference only. Lane statistics are enabled on the observed lane; phase 2 reports the share of `NULL` lanes across the full dataset as a check that the method holds beyond three matches.
 
 Stable identifiers: `match_id` and `account_id` from the API; `hero_id` from the API; `team_id`, `event_id`, `series_id`, `game_key` are our slugs and never reused. Placeholder ids in the source (negative numbers) are never stored as `match_id`; they map to a `game_key` with `match_id = NULL`.
 
