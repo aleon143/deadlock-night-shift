@@ -31,7 +31,7 @@ describe('§13 token values', () => {
     ['--surface-2', '#18232e'],
     ['--surface-3', '#203040'],
     ['--border', '#2a3b48'],
-    ['--border-strong', '#58758a'],
+    ['--border-strong', '#628097'],
     ['--text', '#e6eef2'],
     ['--text-muted', '#93a7b4'],
     ['--accent', '#6ee7e0'],
@@ -55,8 +55,8 @@ describe('WCAG AA contrast', () => {
     }
   }
 
-  // Controls sit on surface-1 and surface-2 (inputs, table header buttons).
-  for (const bg of ['--bg', '--surface-1', '--surface-2'] as const) {
+  // Controls sit on every surface, menus and popovers (surface-3) included.
+  for (const bg of ['--bg', '--surface-1', '--surface-2', '--surface-3'] as const) {
     it(`--border-strong on ${bg} >= 3:1 (UI component)`, () => {
       expect(contrastRatio(tok('--border-strong'), tok(bg))).toBeGreaterThanOrEqual(3);
     });
