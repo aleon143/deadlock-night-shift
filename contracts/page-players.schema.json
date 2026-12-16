@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-players.schema.json",
+  "title": "Players list",
+  "description": "One row per player in the default scope; filtered views recompute from facts.",
+  "x-export-path": "pages/players.json",
+  "$ref": "defs.schema.json#/$defs/payload_base",
+  "type": "object",
+  "properties": {
+    "page": {
+      "const": "players"
+    },
+    "min_games_default": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "player": {
+            "$ref": "defs.schema.json#/$defs/player_ref"
+          },
+          "current_team": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/team_ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "games": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wins": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "win_rate": {
+            "$ref": "defs.schema.json#/$defs/rate"
+          },
+          "kda": {
+            "$ref": "defs.schema.json#/$defs/stat"
+          },
+          "souls_per_min": {
+            "$ref": "defs.schema.json#/$defs/stat"
+          },
+          "damage_per_min": {
+            "$ref": "defs.schema.json#/$defs/stat"
+          },
+          "low_sample": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "player",
+          "current_team",
+          "games",
+          "wins",
+          "win_rate",
+          "kda",
+          "souls_per_min",
+          "damage_per_min",
+          "low_sample"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "min_games_default",
+    "rows"
+  ],
+  "unevaluatedProperties": false
+}

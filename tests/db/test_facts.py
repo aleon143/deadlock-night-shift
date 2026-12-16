@@ -1,0 +1,177 @@
+"""Additive fact views give the hand-computed sums for the toy matches (see conftest)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import duckdb
+import pytest
+
+from .conftest import M1, M2, M3, M4
+
+
+def _one(con: duckdb.DuckDBPyConnection, sql: str, *params: object) -> dict[str, Any]:
+    cursor = con.execute(sql, list(params))
+    row = cursor.fetchone()
+    assert row is not None
+    return dict(zip([d[0] for d in cursor.description], row, strict=True))
+
+
+def test_scope_keeps_only_eligible_statuses(toy_db: duckdb.DuckDBPyConnection) -> None:
+    rows = toy_db.execute(
+        "SELECT match_id, status, region, stage FROM v_match_scope ORDER BY match_id"
+    ).fetchall()
+    assert rows == [
+        (M1, "eligible", "apac", "finals"),
+        (M2, "eligible", "apac", "finals"),
+        # Ungrouped game of a two-region event: region and stage are unknown.
+        (M3, "eligible_no_sides", None, None),
+    ]
+
+
+def test_player_facts_exclude_rejected_games(toy_db: duckdb.DuckDBPyConnection) -> None:
+    row = _one(toy_db, "SELECT COUNT(*) AS n FROM v_player_match_facts WHERE match_id = ?", M4)
+    assert row["n"] == 0
+    assert _one(toy_db, "SELECT COUNT(*) AS n FROM v_player_match_facts")["n"] == 36
+
+
+def test_player_facts_sum_across_matches(toy_db: duckdb.DuckDBPyConnection) -> None:
+    row = _one(
+        toy_db,
+        """
+        SELECT SUM(games) AS games, SUM(wins) AS wins, SUM(kills) AS kills,
+               SUM(damage) AS damage, COUNT(damage) AS damage_games,
+               SUM(duration_s) AS duration_s, SUM(abandoned) AS abandoned
+        FROM v_player_match_facts WHERE account_id = 446919781
+        """,
+    )
+    # M1 amber loss (4 kills), M2 sapphire loss (1 kill, no damage), M3 sapphire win (2 kills).
+    assert row == {
+        "games": 3,
+        "wins": 1,
+        "kills": 7,
+        "damage": 60707,
+        "damage_games": 2,
+        "duration_s": 2591 + 1800 + 1500,
+        "abandoned": 0,
+    }
+
+
+def test_player_facts_flag_abandons(toy_db: duckdb.DuckDBPyConnection) -> None:
+    row = _one(
+        toy_db,
+        "SELECT SUM(abandoned) AS abandoned FROM v_player_match_facts WHERE account_id = ?",
+        348149028,
+    )
+    assert row["abandoned"] == 1
+
+
+def test_team_facts_for_real_match(toy_db: duckdb.DuckDBPyConnection) -> None:
+    sql = "SELECT * FROM v_team_match_facts WHERE match_id = ? AND team_id = ?"
+    amber = _one(toy_db, sql, M1, "auskr")
+    assert {k: amber[k] for k in amber if k not in {"match_id", "event_id", "series_id"}} == {
+        "team_id": "auskr",
+        "opponent_team_id": "team-focus",
+        "side": "amber",
+        "status": "eligible",
+        "region": "apac",
+        "stage": "finals",
+        "patch_id": None,
+        "games": 1,
+        "wins": 0,
+        "kills": 27,
+        "deaths": 30,
+        "assists": 71,
+        "net_worth": 274382,
+        "damage": 208079,
+        "healing": 56133,
+        "duration_s": 2591,
+        "objectives_taken": 3,
+        "objectives_lost": 4,
+        "guardians_taken": 3,
+        "objective_damage": 11832,
+        "first_guardian_decided": 1,
+        "first_guardian": 1,
+        "mid_boss_claims": 2,
+        "match_mid_boss_claims": 4,
+        "soul_lead_720": 1750,
+        "comeback_wins": 0,
+    }
+    sapphire = _one(toy_db, sql, M1, "team-focus")
+    assert (sapphire["wins"], sapphire["first_guardian"], sapphire["soul_lead_720"]) == (
+        1,
+        0,
+        -1750,
+    )
+    assert (sapphire["objective_damage"], sapphire["objectives_taken"]) == (21520, 4)
+    # Sapphire trailed by at most 4.7% of combined souls: not a comeback.
+    assert sapphire["comeback_wins"] == 0
+
+
+def test_team_facts_comeback_and_incomplete_damage(toy_db: duckdb.DuckDBPyConnection) -> None:
+    sql = "SELECT * FROM v_team_match_facts WHERE match_id = ? AND team_id = ?"
+    focus = _one(toy_db, sql, M2, "team-focus")
+    assert focus["side"] == "amber"
+    assert focus["soul_lead_720"] == -18000
+    assert focus["comeback_wins"] == 1  # trailed 36k vs 54k (20%) and won
+    assert focus["damage"] == 120000
+    assert focus["match_mid_boss_claims"] == 0
+    auskr = _one(toy_db, sql, M2, "auskr")
+    # One AUSKR player has no damage recorded, so the team total is unknown, not partial.
+    assert auskr["damage"] is None
+    assert auskr["healing"] == 6000
+    assert (auskr["first_guardian"], auskr["guardians_taken"]) == (1, 1)
+
+
+def test_team_facts_sum_over_scope(toy_db: duckdb.DuckDBPyConnection) -> None:
+    rows = toy_db.execute(
+        """
+        SELECT team_id, SUM(games), SUM(wins), SUM(objective_damage), SUM(first_guardian),
+               SUM(first_guardian_decided), SUM(soul_lead_720), SUM(comeback_wins)
+        FROM v_team_match_facts GROUP BY team_id ORDER BY team_id
+        """
+    ).fetchall()
+    # M3 (eligible_no_sides) has no team identity and is absent.
+    assert rows == [
+        ("auskr", 2, 0, 11832 + 2000, 2, 2, 1750 + 18000, 0),
+        ("team-focus", 2, 2, 21520 + 700, 0, 2, -1750 - 18000, 1),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("hero_id", "side", "picks", "scope_matches"),
+    [
+        # Hero 25 (Warden): amber in M1, sapphire in M2 and M3 (no sides).
+        (25, None, 3, 3),
+        (25, "amber", 1, 2),
+        (25, "sapphire", 1, 2),
+        # Hero 67 (Paige): sapphire in M1, amber in M2 and M3.
+        (67, "amber", 1, 2),
+        (67, None, 3, 3),
+    ],
+)
+def test_hero_pick_rate_inputs_follow_side_rule(
+    toy_db: duckdb.DuckDBPyConnection,
+    hero_id: int,
+    side: str | None,
+    picks: int,
+    scope_matches: int,
+) -> None:
+    """Plan section 11: with a side filter, eligible_no_sides games leave both terms."""
+    status_filter = "TRUE" if side is None else "status = 'eligible'"
+    side_filter = "TRUE" if side is None else "side = ?"
+    params: list[object] = [hero_id] if side is None else [hero_id, side]
+    numerator = toy_db.execute(
+        f"SELECT SUM(picks) FROM v_hero_match_facts "
+        f"WHERE hero_id = ? AND {side_filter} AND {status_filter}",
+        params,
+    ).fetchone()
+    denominator = toy_db.execute(
+        f"SELECT COUNT(*) FROM v_match_scope WHERE {status_filter}"
+    ).fetchone()
+    assert (numerator, denominator) == ((picks,), (scope_matches,))
+
+
+def test_first_guardian_regression_fixture(toy_db: duckdb.DuckDBPyConnection) -> None:
+    row = _one(toy_db, "SELECT * FROM v_first_guardian WHERE match_id = ?", M1)
+    assert row == {"match_id": M1, "taken_by_side": "amber", "t_s": 442}

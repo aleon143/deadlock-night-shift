@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-home.schema.json",
+  "title": "Home page",
+  "description": "Latest results, current event standings, top performers, hero pick leaders, coverage.",
+  "x-export-path": "pages/home.json",
+  "$ref": "defs.schema.json#/$defs/payload_base",
+  "type": "object",
+  "properties": {
+    "page": {
+      "const": "home"
+    },
+    "latest_series": {
+      "type": "array",
+      "description": "Most recent first.",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/series_summary"
+      }
+    },
+    "current_event": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "$ref": "defs.schema.json#/$defs/event_ref"
+            },
+            "standings": {
+              "type": "array",
+              "items": {
+                "$ref": "defs.schema.json#/$defs/standings_group"
+              }
+            }
+          },
+          "required": [
+            "event",
+            "standings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "top_performers": {
+      "type": "array",
+      "description": "Last event, min-games threshold applied.",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/top_performer"
+      }
+    },
+    "hero_pick_leaders": {
+      "type": "array",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/hero_pick_row"
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "eligible_games": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eligible_no_sides_games": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "events_covered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending_games": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "eligible_games",
+        "eligible_no_sides_games",
+        "events_covered",
+        "pending_games"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "latest_series",
+    "current_event",
+    "top_performers",
+    "hero_pick_leaders",
+    "coverage"
+  ],
+  "unevaluatedProperties": false
+}

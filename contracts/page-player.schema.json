@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-player.schema.json",
+  "title": "Player profile",
+  "description": "Record, averages, hero pool, form by event, teammates and match history of one player.",
+  "x-export-path": "pages/player/{account_id}.json",
+  "$ref": "defs.schema.json#/$defs/payload_base",
+  "type": "object",
+  "properties": {
+    "page": {
+      "const": "player"
+    },
+    "player": {
+      "$ref": "defs.schema.json#/$defs/player_ref"
+    },
+    "current_team": {
+      "anyOf": [
+        {
+          "$ref": "defs.schema.json#/$defs/team_ref"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "teams": {
+      "type": "array",
+      "description": "Roster spells, most recent first.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "$ref": "defs.schema.json#/$defs/team_ref"
+          },
+          "first_start": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "last_start": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "games": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "team",
+          "first_start",
+          "last_start",
+          "games"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "record": {
+      "type": "object",
+      "properties": {
+        "games": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wins": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "losses": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "win_rate": {
+          "$ref": "defs.schema.json#/$defs/rate"
+        }
+      },
+      "required": [
+        "games",
+        "wins",
+        "losses",
+        "win_rate"
+      ],
+      "additionalProperties": false
+    },
+    "averages": {
+      "type": "object",
+      "properties": {
+        "kda": {
+          "$ref": "defs.schema.json#/$defs/stat"
+        },
+        "kills_per_game": {
+          "$ref": "defs.schema.json#/$defs/stat"
+        },
+        "deaths_per_game": {
+          "$ref": "defs.schema.json#/$defs/stat"
+        },
+        "assists_per_game": {
+          "$ref": "defs.schema.json#/$defs/stat"
+        },
+        "souls_per_min": {
+          "$ref": "defs.schema.json#/$defs/stat"
+        },
+        "damage_per_min": {
+          "$ref": "defs.schema.json#/$defs/stat"
+        },
+        "healing_per_min": {
+          "$ref": "defs.schema.json#/$defs/stat"
+        },
+        "last_hits_per_min": {
+          "$ref": "defs.schema.json#/$defs/stat"
+        }
+      },
+      "required": [
+        "kda",
+        "kills_per_game",
+        "deaths_per_game",
+        "assists_per_game",
+        "souls_per_min",
+        "damage_per_min",
+        "healing_per_min",
+        "last_hits_per_min"
+      ],
+      "additionalProperties": false
+    },
+    "hero_pool": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "hero": {
+            "$ref": "defs.schema.json#/$defs/hero_ref"
+          },
+          "games": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wins": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "win_rate": {
+            "$ref": "defs.schema.json#/$defs/rate"
+          },
+          "kda": {
+            "$ref": "defs.schema.json#/$defs/stat"
+          },
+          "souls_per_min": {
+            "$ref": "defs.schema.json#/$defs/stat"
+          }
+        },
+        "required": [
+          "hero",
+          "games",
+          "wins",
+          "win_rate",
+          "kda",
+          "souls_per_min"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "form": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "$ref": "defs.schema.json#/$defs/event_ref"
+          },
+          "games": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "win_rate": {
+            "$ref": "defs.schema.json#/$defs/rate"
+          },
+          "kda": {
+            "$ref": "defs.schema.json#/$defs/stat"
+          }
+        },
+        "required": [
+          "event",
+          "games",
+          "win_rate",
+          "kda"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "teammates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "player": {
+            "$ref": "defs.schema.json#/$defs/player_ref"
+          },
+          "games": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wins": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "player",
+          "games",
+          "wins"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "match_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "match_id": {
+            "$ref": "defs.schema.json#/$defs/match_id"
+          },
+          "start_time": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "event": {
+            "$ref": "defs.schema.json#/$defs/event_ref"
+          },
+          "team": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/team_ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opponent": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/team_ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "side": {
+            "$ref": "defs.schema.json#/$defs/side"
+          },
+          "hero": {
+            "$ref": "defs.schema.json#/$defs/hero_ref"
+          },
+          "won": {
+            "type": "boolean"
+          },
+          "kills": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "deaths": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "assists": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "net_worth": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration_s": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "match_id",
+          "start_time",
+          "event",
+          "team",
+          "opponent",
+          "side",
+          "hero",
+          "won",
+          "kills",
+          "deaths",
+          "assists",
+          "net_worth",
+          "duration_s"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "player",
+    "current_team",
+    "teams",
+    "record",
+    "averages",
+    "hero_pool",
+    "form",
+    "teammates",
+    "match_history"
+  ],
+  "unevaluatedProperties": false
+}

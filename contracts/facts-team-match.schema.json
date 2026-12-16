@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/facts-team-match.schema.json",
+  "title": "Team-match facts",
+  "description": "One row per team per eligible match (both teams and sides known). Rows hold only additive columns (counts and sums) plus scope keys; ratios are computed by site/src/lib/metrics.ts. A null measure means 'not recorded for this row' and is excluded from both numerator and denominator.",
+  "x-export-path": "facts/team_match.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "$ref": "defs.schema.json#/$defs/schema_version"
+    },
+    "generated_at": {
+      "$ref": "defs.schema.json#/$defs/generated_at"
+    },
+    "kind": {
+      "const": "team_match"
+    },
+    "dimensions": {
+      "$ref": "defs.schema.json#/$defs/scope_dimensions"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "match_id": {
+            "$ref": "defs.schema.json#/$defs/match_id"
+          },
+          "team_id": {
+            "$ref": "defs.schema.json#/$defs/team_id"
+          },
+          "opponent_team_id": {
+            "$ref": "defs.schema.json#/$defs/team_id"
+          },
+          "side": {
+            "$ref": "defs.schema.json#/$defs/side"
+          },
+          "status": {
+            "const": "eligible"
+          },
+          "event_id": {
+            "$ref": "defs.schema.json#/$defs/event_id"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/region"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for ungrouped games of multi-region events."
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/stage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for ungrouped games."
+          },
+          "series_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/series_id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patch_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/patch_id"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = unknown patch."
+          },
+          "games": {
+            "const": 1
+          },
+          "wins": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "kills": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "deaths": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "assists": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "net_worth": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "damage": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null if any player of the side lacks damage."
+          },
+          "healing": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration_s": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "objectives_taken": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Enemy objectives destroyed."
+          },
+          "objectives_lost": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "guardians_taken": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "objective_damage": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Player damage dealt to enemy objectives (objective grain, team level only)."
+          },
+          "first_guardian_decided": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "1 if any guardian was destroyed in the match."
+          },
+          "first_guardian": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "1 if this team destroyed the match's first guardian."
+          },
+          "mid_boss_claims": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "match_mid_boss_claims": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Claims by both sides in the match."
+          },
+          "soul_lead_720": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Own minus opponent souls at the 720 s snapshot."
+          },
+          "comeback_wins": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "Won after trailing by >= 10% of combined souls at a snapshot."
+          }
+        },
+        "required": [
+          "match_id",
+          "team_id",
+          "opponent_team_id",
+          "side",
+          "status",
+          "event_id",
+          "region",
+          "stage",
+          "series_id",
+          "patch_id",
+          "games",
+          "wins",
+          "kills",
+          "deaths",
+          "assists",
+          "net_worth",
+          "damage",
+          "healing",
+          "duration_s",
+          "objectives_taken",
+          "objectives_lost",
+          "guardians_taken",
+          "objective_damage",
+          "first_guardian_decided",
+          "first_guardian",
+          "mid_boss_claims",
+          "match_mid_boss_claims",
+          "soul_lead_720",
+          "comeback_wins"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "dimensions",
+    "rows"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/facts-hero-match.schema.json",
+  "title": "Hero-match facts",
+  "description": "One row per hero per eligible or eligible_no_sides match, plus scope_matches, the list of matches that form pick-rate denominators. Rows hold only additive columns (counts and sums) plus scope keys; ratios are computed by site/src/lib/metrics.ts. A null measure means 'not recorded for this row' and is excluded from both numerator and denominator.",
+  "x-export-path": "facts/hero_match.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "$ref": "defs.schema.json#/$defs/schema_version"
+    },
+    "generated_at": {
+      "$ref": "defs.schema.json#/$defs/generated_at"
+    },
+    "kind": {
+      "const": "hero_match"
+    },
+    "dimensions": {
+      "$ref": "defs.schema.json#/$defs/scope_dimensions"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "match_id": {
+            "$ref": "defs.schema.json#/$defs/match_id"
+          },
+          "hero_id": {
+            "$ref": "defs.schema.json#/$defs/hero_id"
+          },
+          "side": {
+            "$ref": "defs.schema.json#/$defs/side"
+          },
+          "status": {
+            "$ref": "defs.schema.json#/$defs/fact_status"
+          },
+          "event_id": {
+            "$ref": "defs.schema.json#/$defs/event_id"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/region"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for ungrouped games of multi-region events."
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/stage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for ungrouped games."
+          },
+          "series_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/series_id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patch_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/patch_id"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = unknown patch."
+          },
+          "picks": {
+            "const": 1
+          },
+          "wins": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "kills": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "deaths": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "assists": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "net_worth": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "damage": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "healing": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration_s": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "abandoned": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "required": [
+          "match_id",
+          "hero_id",
+          "side",
+          "status",
+          "event_id",
+          "region",
+          "stage",
+          "series_id",
+          "patch_id",
+          "picks",
+          "wins",
+          "kills",
+          "deaths",
+          "assists",
+          "net_worth",
+          "damage",
+          "healing",
+          "duration_s",
+          "abandoned"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scope_matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "A match counted in scope: the denominator of pick rate.",
+        "properties": {
+          "match_id": {
+            "$ref": "defs.schema.json#/$defs/match_id"
+          },
+          "status": {
+            "$ref": "defs.schema.json#/$defs/fact_status"
+          },
+          "event_id": {
+            "$ref": "defs.schema.json#/$defs/event_id"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/region"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for ungrouped games of multi-region events."
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/stage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for ungrouped games."
+          },
+          "series_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/series_id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patch_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/patch_id"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = unknown patch."
+          },
+          "duration_s": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "match_id",
+          "status",
+          "event_id",
+          "region",
+          "stage",
+          "series_id",
+          "patch_id",
+          "duration_s"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "dimensions",
+    "rows",
+    "scope_matches"
+  ],
+  "additionalProperties": false
+}

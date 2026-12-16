@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-16T06:00:00Z",
+  "page": "coverage",
+  "scope": {
+    "event_id": null,
+    "region": null,
+    "stage": null,
+    "patch_id": null,
+    "side": null,
+    "last_n_events": null,
+    "label": "All events"
+  },
+  "last_sync_utc": "2026-12-16T06:00:00Z",
+  "totals": {
+    "pending_api": 1,
+    "eligible": 1,
+    "eligible_no_sides": 0,
+    "forfeit": 0,
+    "unavailable": 0,
+    "rejected": 0
+  },
+  "events": [
+    {
+      "event": {
+        "event_id": "shift06",
+        "name": "Night Shift #06"
+      },
+      "counts": {
+        "pending_api": 0,
+        "eligible": 1,
+        "eligible_no_sides": 0,
+        "forfeit": 0,
+        "unavailable": 0,
+        "rejected": 0
+      },
+      "diagnostics": [
+        "series shift06-finals-auskr-focus: game 2 is not registered yet; series unresolved"
+      ]
+    },
+    {
+      "event": {
+        "event_id": "open1",
+        "name": "Night Shift Open 1"
+      },
+      "counts": {
+        "pending_api": 1,
+        "eligible": 0,
+        "eligible_no_sides": 0,
+        "forfeit": 0,
+        "unavailable": 0,
+        "rejected": 0
+      },
+      "diagnostics": []
+    }
+  ],
+  "games_not_in_stats": [
+    {
+      "game_key": "open1-m85629356",
+      "event_id": "open1",
+      "match_id": 85629356,
+      "status": "pending_api",
+      "reason": "match not yet served by deadlock-api"
+    }
+  ]
+}

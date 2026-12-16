@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-teams.schema.json",
+  "title": "Teams list",
+  "description": "One row per team (eligible games only).",
+  "x-export-path": "pages/teams.json",
+  "$ref": "defs.schema.json#/$defs/payload_base",
+  "type": "object",
+  "properties": {
+    "page": {
+      "const": "teams"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "$ref": "defs.schema.json#/$defs/team_ref"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "record": {
+            "type": "object",
+            "properties": {
+              "games": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "wins": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "losses": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "win_rate": {
+                "$ref": "defs.schema.json#/$defs/rate"
+              },
+              "series_wins": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "series_losses": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "games",
+              "wins",
+              "losses",
+              "win_rate",
+              "series_wins",
+              "series_losses"
+            ],
+            "additionalProperties": false
+          },
+          "last_played": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "team",
+          "aliases",
+          "record",
+          "last_played"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "rows"
+  ],
+  "unevaluatedProperties": false
+}

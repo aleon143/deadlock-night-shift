@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/facts-player-match.schema.json",
+  "title": "Player-match facts",
+  "description": "One row per player per eligible or eligible_no_sides match. Rows hold only additive columns (counts and sums) plus scope keys; ratios are computed by site/src/lib/metrics.ts. A null measure means 'not recorded for this row' and is excluded from both numerator and denominator.",
+  "x-export-path": "facts/player_match.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "$ref": "defs.schema.json#/$defs/schema_version"
+    },
+    "generated_at": {
+      "$ref": "defs.schema.json#/$defs/generated_at"
+    },
+    "kind": {
+      "const": "player_match"
+    },
+    "dimensions": {
+      "$ref": "defs.schema.json#/$defs/scope_dimensions"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "match_id": {
+            "$ref": "defs.schema.json#/$defs/match_id"
+          },
+          "account_id": {
+            "$ref": "defs.schema.json#/$defs/account_id"
+          },
+          "hero_id": {
+            "$ref": "defs.schema.json#/$defs/hero_id"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/team_id"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null in eligible_no_sides games."
+          },
+          "side": {
+            "$ref": "defs.schema.json#/$defs/side"
+          },
+          "status": {
+            "$ref": "defs.schema.json#/$defs/fact_status"
+          },
+          "event_id": {
+            "$ref": "defs.schema.json#/$defs/event_id"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/region"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for ungrouped games of multi-region events."
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/stage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for ungrouped games."
+          },
+          "series_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/series_id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patch_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/patch_id"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = unknown patch."
+          },
+          "games": {
+            "const": 1
+          },
+          "wins": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "kills": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "deaths": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "assists": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "net_worth": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Souls (top-level net_worth)."
+          },
+          "last_hits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "denies": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "damage": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hero damage from the last stats snapshot."
+          },
+          "healing": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Healing from the last stats snapshot."
+          },
+          "duration_s": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "abandoned": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "1 = player abandoned; exclude the row from per-minute rates."
+          }
+        },
+        "required": [
+          "match_id",
+          "account_id",
+          "hero_id",
+          "team_id",
+          "side",
+          "status",
+          "event_id",
+          "region",
+          "stage",
+          "series_id",
+          "patch_id",
+          "games",
+          "wins",
+          "kills",
+          "deaths",
+          "assists",
+          "net_worth",
+          "last_hits",
+          "denies",
+          "damage",
+          "healing",
+          "duration_s",
+          "abandoned"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "dimensions",
+    "rows"
+  ],
+  "additionalProperties": false
+}

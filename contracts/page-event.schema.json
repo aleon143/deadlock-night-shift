@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-event.schema.json",
+  "title": "Event",
+  "description": "Standings per region, series with scores, top performers and hero picks.",
+  "x-export-path": "pages/event/{event_id}.json",
+  "$ref": "defs.schema.json#/$defs/payload_base",
+  "type": "object",
+  "properties": {
+    "page": {
+      "const": "event"
+    },
+    "event": {
+      "$ref": "defs.schema.json#/$defs/event_ref"
+    },
+    "kind": {
+      "$ref": "defs.schema.json#/$defs/event_kind"
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/region"
+      }
+    },
+    "start_date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "end_date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "standings": {
+      "type": "array",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/standings_group"
+      }
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/series_summary"
+      }
+    },
+    "ungrouped_games": {
+      "type": "array",
+      "description": "Games of the event without a series.",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/game_summary"
+      }
+    },
+    "top_performers": {
+      "type": "array",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/top_performer"
+      }
+    },
+    "hero_picks": {
+      "type": "array",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/hero_pick_row"
+      }
+    }
+  },
+  "required": [
+    "event",
+    "kind",
+    "regions",
+    "start_date",
+    "end_date",
+    "standings",
+    "series",
+    "ungrouped_games",
+    "top_performers",
+    "hero_picks"
+  ],
+  "unevaluatedProperties": false
+}

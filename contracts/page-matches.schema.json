@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-matches.schema.json",
+  "title": "Matches list",
+  "description": "Every counted match; the site sorts, filters and paginates client-side.",
+  "x-export-path": "pages/matches.json",
+  "$ref": "defs.schema.json#/$defs/payload_base",
+  "type": "object",
+  "properties": {
+    "page": {
+      "const": "matches"
+    },
+    "dimensions": {
+      "$ref": "defs.schema.json#/$defs/scope_dimensions"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "match_id": {
+            "$ref": "defs.schema.json#/$defs/match_id"
+          },
+          "game_key": {
+            "$ref": "defs.schema.json#/$defs/game_key"
+          },
+          "start_time": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "event": {
+            "$ref": "defs.schema.json#/$defs/event_ref"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/region"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/stage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "series_id": {
+                    "$ref": "defs.schema.json#/$defs/series_id"
+                  },
+                  "game_number": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "score": {
+                    "type": "object",
+                    "properties": {
+                      "team_a": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "team_b": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "team_a",
+                      "team_b"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "series_id",
+                  "game_number",
+                  "score"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amber": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/team_ref"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null in eligible_no_sides games."
+          },
+          "sapphire": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/team_ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "winning_side": {
+            "$ref": "defs.schema.json#/$defs/side"
+          },
+          "duration_s": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "patch": {
+            "$ref": "defs.schema.json#/$defs/maybe_patch"
+          },
+          "status": {
+            "$ref": "defs.schema.json#/$defs/fact_status"
+          },
+          "heroes": {
+            "type": "object",
+            "properties": {
+              "amber": {
+                "type": "array",
+                "items": {
+                  "$ref": "defs.schema.json#/$defs/hero_id"
+                }
+              },
+              "sapphire": {
+                "type": "array",
+                "items": {
+                  "$ref": "defs.schema.json#/$defs/hero_id"
+                }
+              }
+            },
+            "required": [
+              "amber",
+              "sapphire"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "match_id",
+          "game_key",
+          "start_time",
+          "event",
+          "region",
+          "stage",
+          "series",
+          "amber",
+          "sapphire",
+          "winning_side",
+          "duration_s",
+          "patch",
+          "status",
+          "heroes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "dimensions",
+    "rows"
+  ],
+  "unevaluatedProperties": false
+}
