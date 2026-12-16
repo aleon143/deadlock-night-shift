@@ -194,7 +194,6 @@ class Player(CsvModel):
 
     account_id: PositiveInt
     handle: Text
-    country: Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")] | None = None
 
 
 class Patch(CsvModel):

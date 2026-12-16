@@ -279,7 +279,7 @@ Curated tables (`data/nightshift/*.csv`):
 | `rejected` | Fails checks (wrong mode, not 12 players, duplicate) | Nothing; kept with the reason |
 | `teams` | `team_id` (slug) | display name |
 | `team_aliases` | (alias, valid_from, valid_to) | team_id; normalized case-insensitive lookup; date-bounded renames (Melee Creeps → Cloud9 at week 64 [V]) |
-| `players` | `account_id` | handle (curated display name), optional country flag only if the player published it [A] |
+| `players` | `account_id` | handle (curated display name) |
 | `patches` | `patch_id` | label, **effective_utc** (timestamp, not a date), provenance (build id from `/v1/assets/steam-info/all`, patch-note link), is_gameplay (bool) |
 
 Derived tables (DuckDB): `match` (start_time, duration_s, winning_side, patch_id, has_pauses), `match_side` (match_id, side, team_id), `player_match` (match_id, account_id, side, team_id, hero_id, lane, k, d, a, net_worth, last_hits, denies, level, damage, healing, abandoned_s; no objective damage, see §4), `snapshot` (match_id, account_id, t_s, net_worth, kills, deaths, boss_damage, …), `objective` (match_id, raw_objective_id, kind, objective_lane, lost_by_side, taken_by_side, destroyed_s nullable (raw 0 → NULL), first_damage_s, player_damage at objective grain), `mid_boss` (match_id, claimed_by_side, killed_by_side, t_s), `death`, `pause`, `hero`, plus `roster_spell` (team_id, account_id, first_match, last_match, games) derived from appearances.

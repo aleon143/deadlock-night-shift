@@ -23,6 +23,7 @@ class IssueCode(StrEnum):
     UNKNOWN_REFERENCE = "unknown-reference"
     UNKNOWN_TEAM = "unknown-team"
     BAD_GAME_KEY = "bad-game-key"
+    GAME_RENUMBERED = "game-renumbered"
     STATUS_FIELDS = "status-fields"
     UNGROUPED_GAME = "ungrouped-game"
     TEAM_NOT_IN_SERIES = "team-not-in-series"

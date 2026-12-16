@@ -53,10 +53,17 @@ def test_duplicate_game_number_in_series(registry_dir: Path, edit: Edit) -> None
 
 def test_game_key_must_match_its_fields(registry_dir: Path, edit: Edit) -> None:
     edit("fetch_state.csv", lambda rows: rows.clear())
-    update_game(edit, G1, game_key="ns-week-01-na-finals-g3")
+    update_game(edit, G1, game_key="ns-week-02-na-finals-g1")
     code, _, line, message = only_error(registry_dir)
     assert (code, line) == (IssueCode.BAD_GAME_KEY, 2)
     assert "should be ns-week-01-na-finals-g1 or ns-week-01-m38787362" in message
+
+
+def test_renumbered_game_keeps_its_key(registry_dir: Path, edit: Edit) -> None:
+    update_game(edit, G1, game_number="3")
+    issues = issues_in(registry_dir)
+    assert not error_codes(issues)
+    assert IssueCode.GAME_RENUMBERED in {issue.code for issue in issues}
 
 
 def test_game_key_must_be_well_formed(registry_dir: Path, edit: Edit) -> None:
@@ -231,7 +238,7 @@ def test_duplicate_keys_in_lookup_tables(registry_dir: Path, edit: Edit) -> None
 
 
 def test_duplicate_player(registry_dir: Path) -> None:
-    (registry_dir / "players.csv").write_text("account_id,handle,country\n1,a,AU\n1,b,\n")
+    (registry_dir / "players.csv").write_text("account_id,handle\n1,a\n1,b\n")
     assert only_error(registry_dir)[:3] == (IssueCode.DUPLICATE_KEY, "players.csv", 3)
 
 

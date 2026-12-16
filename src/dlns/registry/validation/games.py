@@ -2,7 +2,7 @@
 
 from dlns.registry.csvio import Row
 from dlns.registry.enums import GameStatus
-from dlns.registry.issues import Issue, IssueCode, error
+from dlns.registry.issues import Issue, IssueCode, diagnostic, error
 from dlns.registry.loader import EVENTS, GAMES, SERIES
 from dlns.registry.models import GAME_KEY_RE, Game
 from dlns.registry.validation.context import Context
@@ -51,17 +51,36 @@ def _check_row(ctx: Context, row: Row[Game]) -> list[Issue]:
             return []
         message = f"event_id '{game.event_id}' is not in events.csv"
         return [error(IssueCode.UNKNOWN_REFERENCE, FILE, line, message)]
+    if _is_renumbered(game):
+        message = f"game_key '{game.game_key}' is kept, but game_number is now {game.game_number}"
+        issues = [diagnostic(IssueCode.GAME_RENUMBERED, FILE, line, message)]
+        key_problems: list[Problem] = []
+    else:
+        issues = []
+        key_problems = _key_problems(game)
     messages = [
-        *_key_problems(game),
+        *key_problems,
         *(_grouped_problems(ctx, game) if game.is_grouped else _ungrouped_problems(game)),
         *_status_problems(game),
     ]
-    issues = [error(code, FILE, line, message) for code, message in messages]
+    issues.extend(error(code, FILE, line, message) for code, message in messages)
     issues.extend(_team_issues(ctx, row))
     return issues
 
 
 Problem = tuple[IssueCode, str]
+
+
+def _is_renumbered(game: Game) -> bool:
+    """Whether a game's number was corrected after its key was assigned.
+
+    Keys never change once assigned, because other rows refer to them. A ``-g<n>`` key of the
+    same series with another number is therefore allowed and only reported.
+    """
+    if not game.is_grouped or game.game_key in expected_game_keys(game):
+        return False
+    prefix, _, number = game.game_key.rpartition("-g")
+    return prefix == game.series_id and number.isdigit()
 
 
 def _key_problems(game: Game) -> list[Problem]:

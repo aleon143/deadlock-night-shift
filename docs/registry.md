@@ -99,6 +99,9 @@ If a game without a series is later found to belong to one, edit **the same row*
 `series_id`, `game_number` and the teams, and keep the `-m...` key. Never add a second row
 for the same game; the same `match_id` twice is an error.
 
+If a game number turns out to be wrong, correct `game_number` and leave the key alone. The
+check notes the mismatch but doesn't block it.
+
 ### Game status
 
 | Status | Use it when | `match_id` | Teams |
@@ -160,7 +163,6 @@ check tells you which `team_id` that name means on the event's date.
 |---|---|---|---|
 | `account_id` | yes | `123456789` | Steam account id, as in the API |
 | `handle` | yes | `PlayerName` | Display name we show |
-| `country` | no | `AU` | Two-letter country code, **only** if the player published it |
 
 ## `patches.csv`
 
