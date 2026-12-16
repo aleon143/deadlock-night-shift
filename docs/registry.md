@@ -86,7 +86,7 @@ How the site decides who won a series:
 | `source_ref` | for games without series | `matches.json#/series/1/weeks/0/games/0` | Where exactly the game was found: a feed path, a URL, a VOD and time |
 | `vod` | no | `https://youtu.be/...` | Link to this game in the broadcast |
 | `reported_winner` | no | `sapphire` | Winning side as the source reports it (`amber` or `sapphire`). The API result is used for stats; a mismatch is flagged for review |
-| `note` | for `rejected` | `not a 12-player lobby` | Free text for reviewers |
+| `note` | for `rejected` | `not a 12-player lobby` | Free text for reviewers. The robot appends what it did: `rejected: ...`, `sides inferred from rosters: 9 vs 1 known players`, `sides swapped from source: 11 vs 0 known players`. Write `sides confirmed` here once you have checked a game's sides yourself; the robot then leaves them alone |
 
 ### Game keys
 
@@ -241,7 +241,11 @@ What the job never does: change a `game_key`, touch `patches.csv`, `fetch_state.
   number of games listed is not evidence. Otherwise it stays `unknown`.
 - **Sides** come only from the repository feed. The week pages print "A vs B", usually
   amber first, but that order is wrong for some games, so games known only from a week
-  page have teams on the series and blank `amber_team` / `sapphire_team`.
+  page have teams on the series and blank `amber_team` / `sapphire_team`. Discovery leaves
+  them blank; `dlns ingest reenrich` fills them afterwards from the rosters of each team's
+  earlier games, and swaps feed sides that are clear-cut reversed. Each such row says so in
+  `note`. The rule and its thresholds are in [ingest.md](ingest.md#side-rules); a row whose
+  `note` contains `sides confirmed` is never changed.
 - **Stage and region** are blank on week pages. The series gets stage `other` and no
   region until a person or the feed fills them in.
 - **Dates.** A new event takes its first and last day from the week page. The feed has no

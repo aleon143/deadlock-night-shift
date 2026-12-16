@@ -124,3 +124,100 @@ Slice N Dice, Sneaky Team, Vanguard, BOTs/Bots (2 each).
 - **51316473** (week 22 NA challenger) is flagged `unavailable` in `brackets.json` and is
   absent from the API; it is registered as `pending_api` with a note, and the fetch rules
   will move it to `unavailable` after four failed weeks.
+
+## Roster review of sides and teams (2026-12-16, after the backfill)
+
+With 534 matches archived, each game's two sixes can be compared with the players its teams
+fielded in their earlier games. The rule, its thresholds and the reasons are in
+[ingest.md](../ingest.md#side-rules); `dlns ingest reenrich` applies it. Votes are written
+"for the registry's (or chosen) sides vs for the reverse", counting known players only.
+Everything below was decided from archived payloads; the week 40 match was also read from
+deadlock-api's public SQL snapshot. No VOD was watched: a VOD check can still overrule any
+row, and a `note` containing `sides confirmed` keeps the robot from changing it back.
+
+### Sides swapped by the rule (clear-cut: at least 6 vs at most 1)
+
+| Game | Match | Feed said | Now | Votes for the swap | Effect |
+|---|---:|---|---|---|---|
+| `ns-week-03-na-challenger-g1` | 39943414 | amber lil-troops, sapphire pkp | amber pkp, sapphire lil-troops | 11 vs 0 | Lil Troops won it (was PKP), and it is Lil Troops' six who play the final that follows |
+| `ns-week-04-eu-finals-g2` | 40948993 | amber abrahams, sapphire buff-enjoyers | amber buff-enjoyers, sapphire abrahams | 12 vs 0 | Series is Abrahams 2–1 (was Buff Enjoyers 2–1). Same six per team in all three games |
+| `ns-week-08-na-finals-g1` | 43837373 | amber hydra-nation, sapphire the-baroness-hotel | amber the-baroness-hotel, sapphire hydra-nation | 11 vs 0 | Series is Hydra Nation 2–0 (was 1–1, unresolved) |
+| `ns-week-18-na-challenger-g1` | 48759374 | amber bird-with-clock, sapphire sneaky-golem | amber sneaky-golem, sapphire bird-with-clock | 10 vs 0 | Bird with Clock won it (was Sneaky Golem), and their six play the final |
+| `ns-week-25-eu-challenger-g1` | 57586402 | amber leviathan, sapphire lowkey-w | amber lowkey-w, sapphire leviathan | 12 vs 0 | Leviathan won it (was Lowkey W); see the week 25 final below |
+
+Of the nine games the backfill's sync flagged, these five were wrong. Three flags were
+echoes of a wrong game just before them and vanish once it is corrected: `43842378` (week 8
+NA finals g2, after g1), `47916125` (week 16 EU challenger, after week 14) and `59792207`
+(week 26 EU challenger, after week 25). The ninth, `47054324`, is next.
+
+### Corrected by hand: the feed named the wrong team
+
+The rule cannot see these, because the six in question belong to a team outside the game
+(or the vote is below the swap threshold). Each was decided on the full roster picture,
+including later games, and each row's `note` says so.
+
+| Game(s) | Feed said | Now | Evidence |
+|---|---|---|---|
+| `ns-week-14-eu-challenger-g1` (47054324) | amber fearless-furies, sapphire leviathan | amber leviathan, sapphire fearless-furies | Rule: 4 vs 1 for the swap, a weak flag. Sapphire holds four of Fearless Furies' players of weeks 12 and 13; amber holds three of Gooballs' week 13 six and one Fearless Furies player, and five of the amber six play for Leviathan afterwards (four of them in weeks 16 and 17). Leviathan has no earlier game. Fearless Furies won |
+| `ns-week-14-eu-finals-g1`, `-g2` (47057479, 47059353), series `team_b` | Abrahams vs leviathan | Abrahams vs fearless-furies | The opponents are exactly the six who won the challenger an hour earlier (above). The week page says Fearless Furies. Abrahams still win 2–0 |
+| `ns-week-25-eu-finals-g1`, `-g2` (57604636, 57615842), series `team_b` | Abrahams vs lowkey-w | Abrahams vs leviathan | The opponents are exactly Leviathan's six of week 24 (and the winners of the week 25 challenger once its sides are swapped); Lowkey W's six of week 24 are the challenger's losers. The feed exchanged the two names for the whole evening. Abrahams still win 2–0 |
+| `open-1-on-stream-lowkey-w-bird-with-clock-g1` (85800473), series `team_b` | Lowkey W vs bird-with-clock | Lowkey W vs leviathan; then inferred amber lowkey-w, sapphire leviathan, 12 vs 0 | The opponents are exactly Leviathan's six of weeks 39 to 41 and of its other Open 1 games; Bird with Clock plays three other Open 1 games that evening with a different six. The series id keeps the old name (ids never change) |
+| `ns-week-40-na-finals-g1` | forfeit, no match | match 85256685, amber cloud9, sapphire floormen, `pending_api` | The week page lists 85256685. It is a 12-player Normal private lobby, started 2026-05-28T01:41:46Z, 1652 s, won by amber. Amber is exactly Cloud9's (then Melee Creeps') six of the challenger 85246298 an hour earlier; sapphire is exactly Floormen's six of Open 1 (85874532) and five of their week 39 six. The next sync fetches it |
+| `ns-week-40-na-finals-g2` | forfeit | unchanged | None of the six Cloud9 players is in another private lobby that night: their next matches, from 02:45Z, are Unranked. Game 2 was not played; the series still has no `awarded_winner` |
+
+### Sides inferred for games without them (at least 3 votes and twice the other count)
+
+All 77 series games that had teams but no sides now have sides: 76 unanimous, 1 by majority,
+0 undecided. 64 are 12 vs 0; the rest:
+
+| Votes | Games |
+|---|---|
+| 11 vs 0 | `open-1-on-stream-cloud9-bird-with-clock-g1`, `ns-week-62-cloud9-yfp-g1`, `ns-week-63-buff-enjoyers-leviathan-g1`, `ns-week-63-yfp-pulsar-esports-g1`, `ns-week-64-buff-enjoyers-kastalia-g1`, `ns-week-65-aimerz-yfp-g1` |
+| 10 vs 0 | `open-1-on-stream-lowkey-w-floormen-g3` |
+| 9 vs 1 | `ns-week-60-abrahams-kastalia-g1` |
+| 6 vs 0 (the other team has no earlier game) | `ns-week-61-vanguard-team-serious-g1`, `ns-week-66-kastalia-lost-whisper-g1`, `ns-week-66-aimerz-ntmr-g1` |
+| 5 vs 0 (the other team has no earlier game) | `ns-week-62-requiem-yfp-g1`, `ns-week-64-aimerz-yfp-g1` |
+
+Each row's `note` has its vote. The count is higher than a one-pass estimate (about 70, with
+19 mixed) because games are read in start order and a game that has just received sides is
+evidence for the next: game 1 of a new team's series is decided by the opponent's six, games
+2 and 3 by both. Reading only the feed's sides, week 66 would be judged on week 59 rosters.
+A lookback of 6 games, or of every earlier game, gives the same 77 sides. The 48 remaining
+`eligible_no_sides` games are the ungrouped Open 1 qualifier records, which have no teams.
+
+### How well the rule agrees with the feed
+
+After these corrections, the rule read on each of the 409 games whose sides come from a
+source: it supports the stated sides in 403, cannot decide 6 (five first games with no
+history, one 5 vs 3) and contradicts none. Before them it contradicted six, the five swaps
+and week 14.
+
+### Left for a person
+
+No side flag and no undecided game remain. Not sides, but seen on the way (teams whose six
+mostly played under another name just before; none is changed):
+
+| Game | Registry team | The six were last seen as | Reading |
+|---|---|---|---|
+| `ns-week-03-eu-finals-g1` (39923394) | buff-enjoyers | virtus-pro, 6 of 6 | Probably a rename (Virtus.pro in weeks 1 and 2) |
+| `ns-week-07-na-challenger-g1` (43176704) | chain-gang | mahts-fan-club, 5 of 6 | Probably a rename |
+| `ns-week-09-na-challenger-g1` (44464516) | cloud9 | the-baroness-hotel, 4 of 6 | Roster move or rename |
+| `ns-week-20-na-challenger-g1` (50433990) | floormen | sneaky-golem, 5 of 6 | Probably a rename |
+| `ns-week-43-eu-finals-g1` (89330464) | buff-enjoyers | lowkey-w, 5 of 6 | Lowkey W's week 42 six play as Buff Enjoyers in weeks 43 and 44 |
+| `ns-week-47-na-finals-g1` (94031068) | poppers-pupils | fps-lounge, 5 of 6 | Probably a rename, lasting from week 47 |
+| `ns-week-58-na-finals-g1` (109179641) | cloud9 | poppers-pupils, 4 of 6 | Four Poppers' Pupils players join Cloud9 |
+| `ns-week-64-aimerz-yfp-g1` (135842221) | aimerz | pulsar-esports, 6 of 6 | Probably a rename |
+| `ns-week-66-aimerz-ntmr-g1` (142742481) | ntmr | requiem, 5 of 6 | Probably a rename |
+
+The independent sweep in `docs/research/cross-check.md` (±14 days, any team) lists more
+third-team games (46601607, 47472140, 64221871, 90541069, 91699909): one-off challenger teams
+made of players who otherwise appear for established teams. None contradicts the sides.
+
+Two statements above are superseded: the Sneaky Golem and Bird with Clock overlap in "Teams
+and aliases" was read from week 18 with its sides exchanged (the six called Sneaky Golem
+there were Bird with Clock's own), so it is no evidence of a roster move; keeping the two
+teams separate stands. And the week 40 and week 14 rows of "Conflicts reported and not
+applied" are now applied as described here.
+
+Discovery will list each swapped or corrected row as a conflict with the feed on later runs;
+the registry is the reviewed record and stays.

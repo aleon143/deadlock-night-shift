@@ -189,11 +189,27 @@ def test_rejected_game_keeps_its_reason(registry_dir: Path, archive: Archive, ap
 
     row = rows(registry_dir, "games.csv")["ns-week-01-na-finals-g1"]
     assert row["status"] == "rejected"
-    assert row["note"] == (
-        "rejected: not a 12-player Normal private lobby: match mode is Unranked (1)"
-    )
+    assert row["note"] == ("rejected: not a Normal private lobby: match mode is Unranked (1)")
     assert [g.game_key for g in report.of(Result.REJECTED)] == ["ns-week-01-na-finals-g1"]
     assert archive.has(38787362)
+
+
+def test_malformed_lineup_is_rejected_and_the_rest_of_the_batch_goes_on(
+    registry_dir: Path, archive: Archive, api: FakeApi
+) -> None:
+    """Regression: a duplicated hero passed enrichment and later stopped every build."""
+
+    def duplicate_hero(info: dict[str, Any]) -> None:
+        info["players"][1]["hero_id"] = info["players"][0]["hero_id"]
+
+    api.payloads[152324662] = modified_payload(152324662, duplicate_hero)
+
+    sync(registry_dir, archive, api, week(0))
+
+    row = rows(registry_dir, "games.csv")["shift06-apac-finals-g1"]
+    assert row["status"] == "rejected"
+    assert row["note"].startswith("rejected: unusable lineup: duplicate hero id ")
+    assert statuses(registry_dir)["shift06-apac-finals-g2"] == "eligible"
 
 
 def test_rejection_reason_is_appended_to_an_existing_note(

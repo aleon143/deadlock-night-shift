@@ -18,7 +18,7 @@ from collections.abc import Callable, Sequence
 #: Step name -> (module whose ``main(argv)`` runs it, one-line help).
 STEPS: dict[str, tuple[str, str]] = {
     "discover": ("dlns.discover", "find tournament games in dlns-stats (network)"),
-    "ingest": ("dlns.ingest", "fetch, archive and enrich games: sync, reset (network)"),
+    "ingest": ("dlns.ingest", "fetch, archive and enrich games: sync, reenrich, reset (network)"),
     "build": ("dlns.build", "build the DuckDB file from registry and archive (offline)"),
     "export": ("dlns.export", "export facts and page JSON from the database (offline)"),
 }

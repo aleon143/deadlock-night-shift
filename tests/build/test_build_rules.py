@@ -80,6 +80,25 @@ def test_uneven_sides_fail(workspace: Workspace) -> None:
         workspace.build()
 
 
+def test_repeated_account_fails(workspace: Workspace) -> None:
+    payload = load_payload(M1)
+    players = payload["match_info"]["players"]
+    players[1]["account_id"] = players[0]["account_id"]
+    workspace.archive(payload)
+    with pytest.raises(BuildError, match=f"duplicate account id {players[0]['account_id']}"):
+        workspace.build()
+
+
+def test_every_shape_problem_is_named(workspace: Workspace) -> None:
+    payload = load_payload(M1)
+    players = payload["match_info"]["players"]
+    players[1]["hero_id"] = players[0]["hero_id"]
+    next(p for p in players if p["team"] == 0)["team"] = 1
+    workspace.archive(payload)
+    with pytest.raises(BuildError, match="found 5 amber and 7 sapphire; duplicate hero id"):
+        workspace.build()
+
+
 def test_archive_file_holding_another_match_fails(workspace: Workspace) -> None:
     workspace.archive(load_payload(M2), match_id=M1)
     with pytest.raises(BuildError, match=f"holds match {M2}, expected {M1}"):
