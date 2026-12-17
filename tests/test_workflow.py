@@ -104,3 +104,17 @@ def test_a_failed_ingestion_still_blocks_the_deploy() -> None:
     for name in ("Propose registry changes", "Build the database and export", "Build the site"):
         assert "always()" not in _step(name)
     assert "needs: build" in WORKFLOW.read_text(encoding="utf-8")
+
+
+def test_large_push_with_an_early_registry_change_still_syncs(tmp_path: Path) -> None:
+    """P3-7: a big diff must not read as "no registry change" (SIGPIPE under pipefail)."""
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "config", "user.email", "test@example.com")
+    _git(tmp_path, "config", "user.name", "test")
+    before = _commit(tmp_path, "docs/a.md", "A")
+    registry = tmp_path / "data" / "nightshift"
+    registry.mkdir(parents=True)
+    for i in range(20000):
+        (registry / f"r{i:05d}.csv").write_text("x", encoding="utf-8")
+    after = _commit(tmp_path, "docs/b.md", "B")
+    assert _mode(tmp_path, "push", before, after) == "new-only"

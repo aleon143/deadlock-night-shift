@@ -43,6 +43,7 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P3-4 | Phase 3 r1 | P2 | Players explorer stuck in the error state after resetting to the default scope | Fix (reproduced in Playwright) | Displayed state derives from the scope; no duplicate fetches; Playwright regression | |
 | P3-5 | Phase 3 r1 | P2 | Fixture builds kept production-only JSON from `public/data` | Fix | `dist/data` replaced, not overlaid; Playwright test that a production-only match is 404 | |
 | P3-6 | Phase 3 r2 | P2 | Deploy fixes P3-2/P3-3 had no committed regression tests | Fix | `tools/sync_mode.sh` (workflow calls it) + `tests/test_workflow.py`: multi-commit push, unknown before-SHA, scheduled runs, upload-on-failure and deploy-blocking step conditions | |
+| P3-7 | Phase 3 r3 | P2 | `git diff \| grep -q` under pipefail can SIGPIPE on a large push and skip the sync | Fix | `git diff --quiet -- data/nightshift/`; regression test with a 20,000-file registry diff (fails before, passes after) | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
