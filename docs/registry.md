@@ -68,7 +68,9 @@ How the site decides who won a series:
 2. Otherwise, only if `status` is `completed` and one team won enough games for the format
    (1 in a bo1, 2 in a bo3, 3 in a bo5) in games with full data.
 3. Otherwise the series is unresolved and left out of records, standings and head-to-head.
-   An `unknown` format is always unresolved unless a winner is awarded.
+   An `unknown` format is inferred from the eligible games (owner decision, 2026-12-17): a
+   team with 2 wins in at most 3 games played a `bo3`, a single game is a `bo1`, and the
+   result's reason says "format … inferred from the games". Anything else stays unresolved.
 
 ## `games.csv`
 

@@ -41,18 +41,7 @@ jobs:
         id: mode
         env:
           BEFORE: ${{ github.event.before }}
-        run: |
-          if [ "${{ github.event_name }}" != "push" ]; then
-            echo "sync=full" >> "$GITHUB_OUTPUT"
-          elif [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
-            || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
-            || git diff --name-only "$BEFORE" "${{ github.sha }}" | grep -q '^data/nightshift/'; then
-            # Every commit of the push counts, not just the last one. An unknown "before"
-            # (new branch, force push) is treated as a registry change: syncing is safe.
-            echo "sync=new-only" >> "$GITHUB_OUTPUT"
-          else
-            echo "sync=none" >> "$GITHUB_OUTPUT"
-          fi
+        run: echo "sync=$(tools/sync_mode.sh "${{ github.event_name }}" "$BEFORE" "${{ github.sha }}")" >> "$GITHUB_OUTPUT"
 
       - uses: astral-sh/setup-uv@v5
         with:

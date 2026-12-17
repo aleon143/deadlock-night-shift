@@ -42,6 +42,7 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P3-3 | Phase 3 r1 | P1 | A failing sync or reenrich discarded newly fetched payloads (archive push came after them in one step) | Fix | Separate archive-push step with `always()` after a successful pull; the failure still blocks deploy | |
 | P3-4 | Phase 3 r1 | P2 | Players explorer stuck in the error state after resetting to the default scope | Fix (reproduced in Playwright) | Displayed state derives from the scope; no duplicate fetches; Playwright regression | |
 | P3-5 | Phase 3 r1 | P2 | Fixture builds kept production-only JSON from `public/data` | Fix | `dist/data` replaced, not overlaid; Playwright test that a production-only match is 404 | |
+| P3-6 | Phase 3 r2 | P2 | Deploy fixes P3-2/P3-3 had no committed regression tests | Fix | `tools/sync_mode.sh` (workflow calls it) + `tests/test_workflow.py`: multi-commit push, unknown before-SHA, scheduled runs, upload-on-failure and deploy-blocking step conditions | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
@@ -55,3 +56,4 @@ Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 par
 | 2026-12-16 | Grouped games without sides get sides by roster majority (≥ 3 supporting players and ≥ 2× the opposing count), recorded as inferred in the game note | §9, §10 enrichment | Phase 2 r2: implemented as decided, leak-free |
 | 2026-12-16 | Clear-cut side swaps in the source (e.g. 6 vs 0 known players) are corrected with the evidence in the note; weak flags stay as recorded and are listed | §10 enrichment ("flagged, not auto-fixed" relaxed for clear-cut cases) | Phase 2 r2: implemented as decided |
 | 2026-12-16 | Main session on Opus 5.5; phase 2 statistics-heavy agents on Fable, mechanical ones on Opus 5.5 | §14 | Not needed |
+| 2026-12-17 | Series with an `unknown` format: inferred from eligible games (2 wins in ≤ 3 games → bo3, one game → bo1, stated in the result's reason); 40 of 42 such series now resolve | `docs/registry.md` series result rule (§11 rule extended) | Phase 3 r3 |
