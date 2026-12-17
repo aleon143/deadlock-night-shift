@@ -1,0 +1,112 @@
+{
+  "averages": {
+    "assists_per_game": {"n": 1, "value": 8.0},
+    "damage_per_min": {"n": 1, "value": 1150.7772511848343},
+    "deaths_per_game": {"n": 1, "value": 6.0},
+    "healing_per_min": {"n": 1, "value": 141.8957345971564},
+    "kda": {"n": 1, "value": 1.8333333333333333},
+    "kills_per_game": {"n": 1, "value": 3.0},
+    "last_hits_per_min": {"n": 1, "value": 2.9573459715639814},
+    "souls_per_min": {"n": 1, "value": 821.6018957345972}
+  },
+  "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+  "form": [
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "games": 1,
+      "kda": {"n": 1, "value": 1.8333333333333333},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      }
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero_pool": [
+    {
+      "games": 1,
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "kda": {"n": 1, "value": 1.8333333333333333},
+      "souls_per_min": {"n": 1, "value": 821.6018957345972},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "match_history": [
+    {
+      "assists": 8,
+      "deaths": 6,
+      "duration_s": 2110,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "kills": 3,
+      "match_id": 40961317,
+      "net_worth": 28893,
+      "opponent": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "side": "amber",
+      "start_time": "2025-09-04T00:19:57Z",
+      "team": {"name": "Cloud9", "team_id": "cloud9"},
+      "won": false
+    }
+  ],
+  "page": "player",
+  "player": {"account_id": 241312861, "name": "241312861", "name_source": "account_id"},
+  "record": {
+    "games": 1,
+    "losses": 1,
+    "win_rate": {
+      "denominator": 1,
+      "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "wins": 0
+  },
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "teammates": [
+    {
+      "games": 1,
+      "player": {"account_id": 59313281, "name": "59313281", "name_source": "account_id"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 108672673, "name": "108672673", "name_source": "account_id"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 123795813, "name": "123795813", "name_source": "account_id"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 244109796, "name": "244109796", "name_source": "account_id"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 1595498032, "name": "1595498032", "name_source": "account_id"},
+      "wins": 0
+    }
+  ],
+  "teams": [
+    {
+      "first_start": "2025-09-04T00:19:57Z",
+      "games": 1,
+      "last_start": "2025-09-04T00:19:57Z",
+      "team": {"name": "Cloud9", "team_id": "cloud9"}
+    }
+  ]
+}

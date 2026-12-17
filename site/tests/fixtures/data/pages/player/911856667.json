@@ -1,0 +1,226 @@
+{
+  "averages": {
+    "assists_per_game": {"n": 5, "value": 12.4},
+    "damage_per_min": {"n": 5, "value": 585.2965151823926},
+    "deaths_per_game": {"n": 5, "value": 5.6},
+    "healing_per_min": {"n": 5, "value": 65.85082535153862},
+    "kda": {"n": 5, "value": 2.5714285714285716},
+    "kills_per_game": {"n": 5, "value": 2.0},
+    "last_hits_per_min": {"n": 5, "value": 3.7966170776441817},
+    "souls_per_min": {"n": 5, "value": 984.1797432239658}
+  },
+  "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+  "form": [
+    {
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "games": 2,
+      "kda": {"n": 2, "value": 4.0},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      }
+    },
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "games": 3,
+      "kda": {"n": 3, "value": 1.7777777777777777},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.3333333333333333
+      }
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero_pool": [
+    {
+      "games": 2,
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "kda": {"n": 2, "value": 1.8181818181818181},
+      "souls_per_min": {"n": 2, "value": 925.1677294150263},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "wins": 1
+    },
+    {
+      "games": 1,
+      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+      "kda": {"n": 1, "value": 3.5},
+      "souls_per_min": {"n": 1, "value": 1089.9120458891014},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "games": 1,
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "kda": {"n": 1, "value": 4.333333333333333},
+      "souls_per_min": {"n": 1, "value": 1098.2716049382716},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "games": 1,
+      "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+      "kda": {"n": 1, "value": 1.7142857142857142},
+      "souls_per_min": {"n": 1, "value": 810.9830097087379},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "match_history": [
+    {
+      "assists": 2,
+      "deaths": 7,
+      "duration_s": 1761,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "kills": 1,
+      "match_id": 40953951,
+      "net_worth": 21868,
+      "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+      "side": "amber",
+      "start_time": "2025-09-03T23:05:39Z",
+      "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "won": false
+    },
+    {
+      "assists": 11,
+      "deaths": 7,
+      "duration_s": 1648,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+      "kills": 1,
+      "match_id": 40948993,
+      "net_worth": 22275,
+      "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+      "side": "amber",
+      "start_time": "2025-09-03T22:14:13Z",
+      "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "won": false
+    },
+    {
+      "assists": 16,
+      "deaths": 4,
+      "duration_s": 1846,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "kills": 1,
+      "match_id": 40943703,
+      "net_worth": 33750,
+      "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+      "side": "amber",
+      "start_time": "2025-09-03T21:21:31Z",
+      "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "won": true
+    },
+    {
+      "assists": 21,
+      "deaths": 6,
+      "duration_s": 1944,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "kills": 5,
+      "match_id": 39933352,
+      "net_worth": 35584,
+      "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+      "side": "amber",
+      "start_time": "2025-08-27T22:33:55Z",
+      "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "won": true
+    },
+    {
+      "assists": 12,
+      "deaths": 4,
+      "duration_s": 2615,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+      "kills": 2,
+      "match_id": 39923394,
+      "net_worth": 47502,
+      "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+      "side": "amber",
+      "start_time": "2025-08-27T21:23:53Z",
+      "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "won": true
+    }
+  ],
+  "page": "player",
+  "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"},
+  "record": {
+    "games": 5,
+    "losses": 2,
+    "win_rate": {
+      "denominator": 5,
+      "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
+      "low_sample": true,
+      "numerator": 3,
+      "value": 0.6
+    },
+    "wins": 3
+  },
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "teammates": [
+    {
+      "games": 5,
+      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+      "wins": 3
+    },
+    {
+      "games": 5,
+      "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"},
+      "wins": 3
+    },
+    {
+      "games": 5,
+      "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+      "wins": 3
+    },
+    {
+      "games": 5,
+      "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"},
+      "wins": 3
+    },
+    {
+      "games": 5,
+      "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"},
+      "wins": 3
+    }
+  ],
+  "teams": [
+    {
+      "first_start": "2025-08-27T21:23:53Z",
+      "games": 5,
+      "last_start": "2025-09-03T23:05:39Z",
+      "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+    }
+  ]
+}

@@ -61,6 +61,10 @@ class Refs:
             return None
         return {"team_id": team_id, "name": self._teams[team_id]}
 
+    def team_name(self, team_id: str) -> str:
+        """Display name of a known team."""
+        return self._teams[team_id]
+
     def event(self, event_id: str) -> JsonObject:
         """Event reference."""
         return {"event_id": event_id, "name": self._events[event_id]}

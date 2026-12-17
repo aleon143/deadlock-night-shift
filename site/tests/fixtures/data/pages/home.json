@@ -1,0 +1,537 @@
+{
+  "coverage": {"eligible_games": 15, "eligible_no_sides_games": 0, "events_covered": 3, "pending_games": 0},
+  "current_event": {
+    "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+    "standings": [
+      {
+        "region": "APAC",
+        "rows": [
+          {
+            "game_diff": 2,
+            "game_losses": 0,
+            "game_wins": 2,
+            "rank": 1,
+            "series_losses": 0,
+            "series_wins": 1,
+            "team": {"name": "Team Focus", "team_id": "team-focus"}
+          },
+          {
+            "game_diff": -2,
+            "game_losses": 2,
+            "game_wins": 0,
+            "rank": 2,
+            "series_losses": 1,
+            "series_wins": 0,
+            "team": {"name": "AUSKR", "team_id": "auskr"}
+          }
+        ]
+      }
+    ]
+  },
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero_pick_leaders": [
+    {
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.9295245065301844, "level": 0.95, "low": 0.5481455128483065},
+        "low_sample": false,
+        "numerator": 12,
+        "value": 0.8
+      },
+      "win_rate": {
+        "denominator": 12,
+        "interval": {"high": 0.8618799089087867, "level": 0.95, "low": 0.39062208887279953},
+        "low_sample": false,
+        "numerator": 8,
+        "value": 0.6666666666666666
+      }
+    },
+    {
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.9295245065301844, "level": 0.95, "low": 0.5481455128483065},
+        "low_sample": false,
+        "numerator": 12,
+        "value": 0.8
+      },
+      "win_rate": {
+        "denominator": 12,
+        "interval": {"high": 0.8618799089087867, "level": 0.95, "low": 0.39062208887279953},
+        "low_sample": false,
+        "numerator": 8,
+        "value": 0.6666666666666666
+      }
+    },
+    {
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.8910254667430763, "level": 0.95, "low": 0.48049565944019434},
+        "low_sample": false,
+        "numerator": 11,
+        "value": 0.7333333333333333
+      },
+      "win_rate": {
+        "denominator": 11,
+        "interval": {"high": 0.6461988254921511, "level": 0.95, "low": 0.15166471095367573},
+        "low_sample": false,
+        "numerator": 4,
+        "value": 0.36363636363636365
+      }
+    },
+    {
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.8910254667430763, "level": 0.95, "low": 0.48049565944019434},
+        "low_sample": false,
+        "numerator": 11,
+        "value": 0.7333333333333333
+      },
+      "win_rate": {
+        "denominator": 11,
+        "interval": {"high": 0.6461988254921511, "level": 0.95, "low": 0.15166471095367573},
+        "low_sample": false,
+        "numerator": 4,
+        "value": 0.36363636363636365
+      }
+    },
+    {
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.8482367556028527, "level": 0.95, "low": 0.41713547738519774},
+        "low_sample": false,
+        "numerator": 10,
+        "value": 0.6666666666666666
+      },
+      "win_rate": {
+        "denominator": 10,
+        "interval": {"high": 0.9433178485456247, "level": 0.95, "low": 0.4901624715366418},
+        "low_sample": false,
+        "numerator": 8,
+        "value": 0.8
+      }
+    },
+    {
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.8482367556028527, "level": 0.95, "low": 0.41713547738519774},
+        "low_sample": false,
+        "numerator": 10,
+        "value": 0.6666666666666666
+      },
+      "win_rate": {
+        "denominator": 10,
+        "interval": {"high": 0.6873262302663417, "level": 0.95, "low": 0.16818032970623617},
+        "low_sample": false,
+        "numerator": 4,
+        "value": 0.4
+      }
+    },
+    {
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.8017550385865843, "level": 0.95, "low": 0.35746830120624606},
+        "low_sample": false,
+        "numerator": 9,
+        "value": 0.6
+      },
+      "win_rate": {
+        "denominator": 9,
+        "interval": {"high": 0.6457978644196036, "level": 0.95, "low": 0.1205838183869109},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.3333333333333333
+      }
+    },
+    {
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.8017550385865843, "level": 0.95, "low": 0.35746830120624606},
+        "low_sample": false,
+        "numerator": 9,
+        "value": 0.6
+      },
+      "win_rate": {
+        "denominator": 9,
+        "interval": {"high": 0.6457978644196036, "level": 0.95, "low": 0.1205838183869109},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.3333333333333333
+      }
+    },
+    {
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.7519046463426261, "level": 0.95, "low": 0.30116980025498397},
+        "low_sample": false,
+        "numerator": 8,
+        "value": 0.5333333333333333
+      },
+      "win_rate": {
+        "denominator": 8,
+        "interval": {"high": 0.7847839377861224, "level": 0.95, "low": 0.2152160622138776},
+        "low_sample": true,
+        "numerator": 4,
+        "value": 0.5
+      }
+    },
+    {
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.7519046463426261, "level": 0.95, "low": 0.30116980025498397},
+        "low_sample": false,
+        "numerator": 8,
+        "value": 0.5333333333333333
+      },
+      "win_rate": {
+        "denominator": 8,
+        "interval": {"high": 0.7847839377861224, "level": 0.95, "low": 0.2152160622138776},
+        "low_sample": true,
+        "numerator": 4,
+        "value": 0.5
+      }
+    }
+  ],
+  "latest_series": [
+    {
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "first_start_time": "2026-12-11T10:31:37Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 2591,
+          "game_key": "shift06-apac-finals-g1",
+          "game_number": 1,
+          "match_id": 152324662,
+          "status": "eligible",
+          "winner": {"name": "Team Focus", "team_id": "team-focus"},
+          "winning_side": "sapphire"
+        },
+        {
+          "duration_s": 2037,
+          "game_key": "shift06-apac-finals-g2",
+          "game_number": 2,
+          "match_id": 152343093,
+          "status": "eligible",
+          "winner": {"name": "Team Focus", "team_id": "team-focus"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "APAC",
+      "result_source": "inferred",
+      "score": {"team_a": 0, "team_b": 2},
+      "series_id": "shift06-apac-finals",
+      "stage": "finals",
+      "status": "completed",
+      "team_a": {"name": "AUSKR", "team_id": "auskr"},
+      "team_b": {"name": "Team Focus", "team_id": "team-focus"},
+      "winner": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "first_start_time": "2025-09-04T01:27:32Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 1332,
+          "game_key": "ns-week-04-na-finals-g1",
+          "game_number": 1,
+          "match_id": 40968590,
+          "status": "eligible",
+          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winning_side": "amber"
+        },
+        {
+          "duration_s": 1715,
+          "game_key": "ns-week-04-na-finals-g2",
+          "game_number": 2,
+          "match_id": 40973442,
+          "status": "eligible",
+          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winning_side": "amber"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 2, "team_b": 0},
+      "series_id": "ns-week-04-na-finals",
+      "stage": "finals",
+      "status": "completed",
+      "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+    },
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "first_start_time": "2025-09-04T00:19:57Z",
+      "format": "bo1",
+      "games": [
+        {
+          "duration_s": 2110,
+          "game_key": "ns-week-04-na-challenger-g1",
+          "game_number": 1,
+          "match_id": 40961317,
+          "status": "eligible",
+          "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 0, "team_b": 1},
+      "series_id": "ns-week-04-na-challenger",
+      "stage": "challenger",
+      "status": "completed",
+      "team_a": {"name": "Cloud9", "team_id": "cloud9"},
+      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+    },
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "first_start_time": "2025-09-03T21:21:31Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 1846,
+          "game_key": "ns-week-04-eu-finals-g1",
+          "game_number": 1,
+          "match_id": 40943703,
+          "status": "eligible",
+          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winning_side": "amber"
+        },
+        {
+          "duration_s": 1648,
+          "game_key": "ns-week-04-eu-finals-g2",
+          "game_number": 2,
+          "match_id": 40948993,
+          "status": "eligible",
+          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winning_side": "sapphire"
+        },
+        {
+          "duration_s": 1761,
+          "game_key": "ns-week-04-eu-finals-g3",
+          "game_number": 3,
+          "match_id": 40953951,
+          "status": "eligible",
+          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "EU",
+      "result_source": "inferred",
+      "score": {"team_a": 1, "team_b": 2},
+      "series_id": "ns-week-04-eu-finals",
+      "stage": "finals",
+      "status": "completed",
+      "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "team_b": {"name": "Abrahams", "team_id": "abrahams"},
+      "winner": {"name": "Abrahams", "team_id": "abrahams"}
+    },
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "first_start_time": "2025-09-03T20:21:06Z",
+      "format": "bo1",
+      "games": [
+        {
+          "duration_s": 1899,
+          "game_key": "ns-week-04-eu-challenger-g1",
+          "game_number": 1,
+          "match_id": 40937186,
+          "status": "eligible",
+          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winning_side": "amber"
+        }
+      ],
+      "region": "EU",
+      "result_source": "inferred",
+      "score": {"team_a": 1, "team_b": 0},
+      "series_id": "ns-week-04-eu-challenger",
+      "stage": "challenger",
+      "status": "completed",
+      "team_a": {"name": "Abrahams", "team_id": "abrahams"},
+      "team_b": {"name": "Lotos", "team_id": "lotos"},
+      "winner": {"name": "Abrahams", "team_id": "abrahams"}
+    },
+    {
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "first_start_time": "2025-08-28T00:50:01Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 1594,
+          "game_key": "ns-week-03-na-finals-g1",
+          "game_number": 1,
+          "match_id": 39950076,
+          "status": "eligible",
+          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winning_side": "amber"
+        },
+        {
+          "duration_s": 1954,
+          "game_key": "ns-week-03-na-finals-g2",
+          "game_number": 2,
+          "match_id": 39955841,
+          "status": "eligible",
+          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winning_side": "amber"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 2, "team_b": 0},
+      "series_id": "ns-week-03-na-finals",
+      "stage": "finals",
+      "status": "completed",
+      "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+    },
+    {
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "first_start_time": "2025-08-27T23:52:59Z",
+      "format": "bo1",
+      "games": [
+        {
+          "duration_s": 1594,
+          "game_key": "ns-week-03-na-challenger-g1",
+          "game_number": 1,
+          "match_id": 39943414,
+          "status": "eligible",
+          "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 0, "team_b": 1},
+      "series_id": "ns-week-03-na-challenger",
+      "stage": "challenger",
+      "status": "completed",
+      "team_a": {"name": "PKP", "team_id": "pkp"},
+      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+    },
+    {
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "first_start_time": "2025-08-27T21:23:53Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 2615,
+          "game_key": "ns-week-03-eu-finals-g1",
+          "game_number": 1,
+          "match_id": 39923394,
+          "status": "eligible",
+          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winning_side": "amber"
+        },
+        {
+          "duration_s": 1944,
+          "game_key": "ns-week-03-eu-finals-g2",
+          "game_number": 2,
+          "match_id": 39933352,
+          "status": "eligible",
+          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winning_side": "amber"
+        }
+      ],
+      "region": "EU",
+      "result_source": "inferred",
+      "score": {"team_a": 2, "team_b": 0},
+      "series_id": "ns-week-03-eu-finals",
+      "stage": "finals",
+      "status": "completed",
+      "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "team_b": {"name": "Abrahams", "team_id": "abrahams"},
+      "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+    }
+  ],
+  "page": "home",
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "top_performers": [
+    {
+      "metric_id": "kda",
+      "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 20.5},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "kda",
+      "player": {"account_id": 348149028, "name": "348149028", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 8.333333333333334},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "kda",
+      "player": {"account_id": 896290672, "name": "896290672", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 8.0},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "souls_per_min",
+      "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 1401.573033707865},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "souls_per_min",
+      "player": {"account_id": 896290672, "name": "896290672", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 1287.3552290406221},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "souls_per_min",
+      "player": {"account_id": 1920728237, "name": "1920728237", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 1186.6464995678477},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "damage_per_min",
+      "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 1533.344857389801},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "damage_per_min",
+      "player": {"account_id": 446919781, "name": "446919781", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 911.1235955056179},
+      "team": {"name": "AUSKR", "team_id": "auskr"}
+    },
+    {
+      "metric_id": "damage_per_min",
+      "player": {"account_id": 685742997, "name": "685742997", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 850.7735522904062},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "healing_per_min",
+      "player": {"account_id": 1834819806, "name": "1834819806", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 341.29213483146066},
+      "team": {"name": "AUSKR", "team_id": "auskr"}
+    },
+    {
+      "metric_id": "healing_per_min",
+      "player": {"account_id": 907919993, "name": "907919993", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 278.1676750216076},
+      "team": {"name": "AUSKR", "team_id": "auskr"}
+    },
+    {
+      "metric_id": "healing_per_min",
+      "player": {"account_id": 685742997, "name": "685742997", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 262.01382886776145},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    }
+  ]
+}
