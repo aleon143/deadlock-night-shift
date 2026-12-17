@@ -138,14 +138,14 @@ test.describe('component gallery', () => {
     await waitForIslands(page);
     const side = page.getByLabel('Side', { exact: true });
     await expect(side).toHaveValue('sapphire');
-    await page.getByLabel('Region', { exact: true }).selectOption('eu');
+    await page.getByRole('search', { name: 'Player filters' }).getByLabel('Region', { exact: true }).selectOption('eu');
     await expect(page).toHaveURL(/region=eu/);
     await expect(page).toHaveURL(/unknown=1/);
     await page.reload();
     await waitForIslands(page);
-    await expect(page.getByLabel('Region', { exact: true })).toHaveValue('eu');
+    await expect(page.getByRole('search', { name: 'Player filters' }).getByLabel('Region', { exact: true })).toHaveValue('eu');
     await expect(page.getByLabel('Side', { exact: true })).toHaveValue('sapphire');
-    await page.getByRole('button', { name: 'Reset' }).click();
+    await page.getByRole('search', { name: 'Player filters' }).getByRole('button', { name: 'Reset' }).click();
     await expect(page).not.toHaveURL(/region=/);
   });
 
