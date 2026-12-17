@@ -75,9 +75,35 @@ def test_more_wins_is_not_enough_below_the_win_condition() -> None:
     assert series_result(make_series("bo5"), [A, A, B], []).basis is ResultBasis.UNRESOLVED
 
 
-def test_unknown_format_is_unresolved() -> None:
+def test_unknown_format_that_fits_no_format_is_unresolved() -> None:
+    # 3-0 is not a finished bo3 (it ends at 2 wins) nor a bo1.
     result = series_result(make_series("unknown"), [A, A, A], [])
-    assert (result.basis, result.reason) == (ResultBasis.UNRESOLVED, "format is unknown")
+    assert result.basis is ResultBasis.UNRESOLVED
+    assert result.reason == "format is unknown and cannot be inferred from the games"
+
+
+@pytest.mark.parametrize(
+    ("winners", "expected"),
+    [([A, A], ("bo3", A)), ([B, A, B], ("bo3", B)), ([A], ("bo1", A))],
+)
+def test_unknown_format_is_inferred_from_the_games(
+    winners: list[str], expected: tuple[str, str]
+) -> None:
+    # Owner decision 2026-12-17: 2 wins in at most 3 games is a bo3, a single game a bo1.
+    fmt, winner = expected
+    result = series_result(make_series("unknown"), winners, [])
+    assert (result.winner, result.basis) == (winner, ResultBasis.INFERRED)
+    assert f"format {fmt} inferred from the games" in result.reason
+
+
+@pytest.mark.parametrize("winners", [[A, B], [], [A, B, A, B]])
+def test_unknown_format_with_no_clear_winner_stays_unresolved(winners: list[str]) -> None:
+    assert series_result(make_series("unknown"), winners, []).basis is ResultBasis.UNRESOLVED
+
+
+def test_unknown_format_inference_needs_a_completed_series() -> None:
+    result = series_result(make_series("unknown", status="in_progress"), [A, A], [])
+    assert result.basis is ResultBasis.UNRESOLVED
 
 
 def test_both_teams_reaching_the_condition_is_unresolved() -> None:

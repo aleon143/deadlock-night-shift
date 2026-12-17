@@ -13,6 +13,7 @@ import {
   matchTableRows,
   matchesOfPlayer,
   readMatchFilter,
+  seriesScoreText,
   teamsInRows,
   type MatchFilter,
   type MatchRow,
@@ -163,5 +164,27 @@ describe('dates', () => {
     expect(formatDay('2026-12-11T11:45:38Z')).toBe('2026-12-11');
     expect(formatDateTime('2026-12-11T11:45:38Z')).toBe('2026-12-11 11:45 UTC');
     expect(formatDateTime('not a date')).toBe('not a date');
+  });
+});
+
+describe('seriesScoreText (Codex P1: scores were in registry order, not column order)', () => {
+  const a = { team_id: 'leviathan', name: 'Leviathan' };
+  const b = { team_id: 'buff-enjoyers', name: 'Buff Enjoyers' };
+  const series = {
+    series_id: 's',
+    game_number: 1,
+    team_a: b,
+    team_b: a,
+    score: { team_a: 1, team_b: 2 },
+  } as unknown as NonNullable<MatchRow['series']>;
+
+  it('swaps to Amber–Sapphire order when amber is team B', () => {
+    expect(seriesScoreText(series, a)).toBe('2–1');
+  });
+  it('keeps the order when amber is team A', () => {
+    expect(seriesScoreText(series, b)).toBe('1–2');
+  });
+  it('labels each score with its team when sides are unknown', () => {
+    expect(seriesScoreText(series, null)).toBe('Buff Enjoyers 1–2 Leviathan');
   });
 });
