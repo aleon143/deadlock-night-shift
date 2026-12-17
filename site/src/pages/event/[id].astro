@@ -1,0 +1,148 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DataTable from '../../components/DataTable.svelte';
+import SeriesList from '../../components/SeriesList.astro';
+import EmptyState from '../../components/EmptyState.svelte';
+import { eventIds, hasData, loadEvent, loadGlossary } from '../../lib/data';
+import {
+  HERO_PICK_COLUMNS,
+  PERFORMER_COLUMNS,
+  STANDINGS_COLUMNS,
+  formatDate,
+  gameLinks,
+  heroPickRows,
+  performerRows,
+  regionLabel,
+  standingsRows,
+} from '../../lib/entity-tables';
+import type { EventId } from '../../lib/contracts.gen';
+import { href } from '../../lib/nav';
+
+export function getStaticPaths() {
+  return eventIds().map((id) => ({ params: { id } }));
+}
+
+const id = Astro.params.id as EventId;
+const event = loadEvent(id);
+const names = hasData('pages/glossary.json')
+  ? Object.fromEntries(loadGlossary().entries.map((e) => [e.metric_id, e.name]))
+  : {};
+const dates = event.start_date === event.end_date || event.end_date === null
+  ? formatDate(event.start_date)
+  : `${formatDate(event.start_date)} – ${formatDate(event.end_date)}`;
+const ungrouped = gameLinks(event.ungrouped_games);
+---
+
+<AppShell
+  title={event.event.name}
+  current="events"
+  breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Events', href: href('events/') }, { label: event.event.name }]}
+>
+  <PageHeader eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={`${dates} · ${event.regions.join(', ') || 'No region'}`} />
+  <div class="container page">
+    <p class="muted sample">
+      Scope: {event.scope.label} · {event.series.length} series · {event.ungrouped_games.length} games without a series
+    </p>
+
+    <section aria-labelledby="h-standings">
+      <h2 id="h-standings">Standings</h2>
+      {
+        event.standings.length === 0 ? (
+          <EmptyState title="No standings" message="No series of this event has a counted result yet." />
+        ) : (
+          <div class="groups">
+            {event.standings.map((group) => (
+              <DataTable
+                client:visible
+                id={`standings-${group.region ?? 'none'}`}
+                caption={`${regionLabel(group.region)} standings`}
+                note="Ranked by series wins, then game difference, then game wins"
+                columns={STANDINGS_COLUMNS}
+                rows={standingsRows(group)}
+                pageSize={0}
+              />
+            ))}
+          </div>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="h-series">
+      <h2 id="h-series">Series</h2>
+      <SeriesList series={event.series} label={`Series of ${event.event.name}`} />
+      {
+        ungrouped.length > 0 && (
+          <>
+            <h3>Games without a series</h3>
+            <ul class="ungrouped">
+              {ungrouped.map((g) => (
+                <li>
+                  {g.href ? <a href={g.href}>{g.label}</a> : <span>{g.label}</span>} <span class="muted">{g.detail}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="h-top">
+      <h2 id="h-top">Top performers</h2>
+      <DataTable
+        client:visible
+        id="performers"
+        caption="Top performers"
+        hideCaption
+        columns={PERFORMER_COLUMNS}
+        rows={performerRows(event.top_performers, names)}
+        pageSize={0}
+        emptyTitle="No top performers"
+        emptyMessage="No player has enough counted games in this event."
+      />
+    </section>
+
+    <section aria-labelledby="h-heroes">
+      <h2 id="h-heroes">Hero picks</h2>
+      <DataTable
+        client:visible
+        id="hero-picks"
+        caption="Hero picks"
+        hideCaption
+        columns={HERO_PICK_COLUMNS}
+        rows={heroPickRows(event.hero_picks)}
+        initialSort={{ key: 'pick_rate', direction: 'descending' }}
+        pageSize={0}
+        emptyTitle="No hero picks"
+        emptyMessage="No counted games in this event."
+      />
+    </section>
+  </div>
+</AppShell>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: var(--space-4);
+  }
+  .sample {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .ungrouped {
+    margin: 0;
+    padding-left: var(--space-4);
+    font-size: var(--text-sm);
+  }
+</style>

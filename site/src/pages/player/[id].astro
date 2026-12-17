@@ -1,0 +1,181 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DataTable from '../../components/DataTable.svelte';
+import FilteredTable from '../../components/FilteredTable.svelte';
+import FormChart from '../../components/FormChart.svelte';
+import StatTile from '../../components/StatTile.svelte';
+import { loadPlayer, playerIds } from '../../lib/data';
+import {
+  HERO_POOL_COLUMNS,
+  MATCH_HISTORY_COLUMNS,
+  TEAMMATE_COLUMNS,
+  formPoints,
+  matchHistoryFilters,
+  matchHistoryRows,
+  playerHeroPoolRows,
+  rateTile,
+  statTile,
+  teamHref,
+  teamSpans,
+  teammateRows,
+} from '../../lib/entity-tables';
+import { href } from '../../lib/nav';
+
+export function getStaticPaths() {
+  return playerIds().map((id) => ({ params: { id: String(id) } }));
+}
+
+const p = loadPlayer(Number(Astro.params.id));
+const name = p.player.name;
+const winRate = rateTile(p.record.win_rate);
+const averages = [
+  ['KDA', p.averages.kda, 2, undefined],
+  ['Kills', p.averages.kills_per_game, 1, 'per game'],
+  ['Deaths', p.averages.deaths_per_game, 1, 'per game'],
+  ['Assists', p.averages.assists_per_game, 1, 'per game'],
+  ['Souls', p.averages.souls_per_min, 0, 'per min'],
+  ['Damage', p.averages.damage_per_min, 0, 'per min'],
+  ['Healing', p.averages.healing_per_min, 0, 'per min'],
+  ['Last hits', p.averages.last_hits_per_min, 1, 'per min'],
+] as const;
+---
+
+<AppShell
+  title={name}
+  current="players"
+  breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Players', href: href('players/') }, { label: name }]}
+>
+  <PageHeader eyebrow="Player" title={name} subtitle={p.player.name_source === 'account_id' ? 'Shown by account id: no handle on record.' : undefined}>
+    <Fragment slot="meta">
+      <span>
+        <span class="eyebrow">Current team</span>{' '}
+        {p.current_team ? <a href={teamHref(p.current_team.team_id)}>{p.current_team.name}</a> : <b>None</b>}
+      </span>
+    </Fragment>
+  </PageHeader>
+  <div class="container page">
+    {
+      p.teams.length > 0 && (
+        <section aria-labelledby="h-teams">
+          <h2 id="h-teams">Teams</h2>
+          <ul class="spans">
+            {teamSpans(p.teams).map((t) => (
+              <li>
+                <a href={t.href}>{t.name}</a> <span class="muted num">{t.range} · {t.games} {t.games === 1 ? 'game' : 'games'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section aria-labelledby="h-record">
+      <h2 id="h-record">Record and averages</h2>
+      <p class="muted sample">Scope: {p.scope.label} · {p.record.games} games · {p.record.wins}–{p.record.losses}</p>
+      <div class="tiles">
+        <StatTile
+          label="Win rate"
+          value={winRate.value}
+          digits={1}
+          unit="%"
+          n={winRate.n}
+          interval={winRate.interval}
+          unavailableReason={winRate.unavailableReason}
+          lowSample={winRate.lowSample}
+        />
+        {
+          averages.map(([label, stat, digits, unit]) => {
+            const t = statTile(stat);
+            return (
+              <StatTile label={label} value={t.value} digits={digits} unit={unit} n={t.n} unavailableReason={t.unavailableReason} lowSample={t.lowSample} />
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="h-heroes">
+      <h2 id="h-heroes">Hero pool</h2>
+      <DataTable
+        client:visible
+        id="hero-pool"
+        caption="Hero pool"
+        hideCaption
+        columns={HERO_POOL_COLUMNS}
+        rows={playerHeroPoolRows(p.hero_pool)}
+        initialSort={{ key: 'games', direction: 'descending' }}
+        pageSize={0}
+        emptyTitle="No heroes"
+        emptyMessage="No counted games."
+      />
+    </section>
+
+    <section aria-labelledby="h-form">
+      <h2 id="h-form">Form</h2>
+      <FormChart client:visible points={formPoints(p.form)} footnote="Win rate per event with its 95% Wilson interval; the dashed line is 50%." />
+    </section>
+
+    <section aria-labelledby="h-mates">
+      <h2 id="h-mates">Teammates</h2>
+      <DataTable
+        client:visible
+        id="teammates"
+        caption="Teammates"
+        hideCaption
+        columns={TEAMMATE_COLUMNS}
+        rows={teammateRows(p.teammates)}
+        initialSort={{ key: 'games', direction: 'descending' }}
+        pageSize={10}
+        emptyTitle="No teammates"
+        emptyMessage="No counted games with known teammates."
+      />
+    </section>
+
+    <section aria-labelledby="h-history">
+      <h2 id="h-history">Match history</h2>
+      <FilteredTable
+        client:visible
+        id="history"
+        caption="Match history"
+        filterLabel="Match history filters"
+        prefix="h_"
+        filters={matchHistoryFilters(p.match_history)}
+        columns={MATCH_HISTORY_COLUMNS}
+        rows={matchHistoryRows(p.match_history)}
+        initialSort={{ key: 'date', direction: 'descending' }}
+      />
+    </section>
+  </div>
+</AppShell>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--space-3);
+  }
+  .sample {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .spans {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+</style>
