@@ -20,7 +20,7 @@ export interface RichCell {
   /** Link target; every entity name is a link (§13 interaction principles). */
   href?: string;
   /** Value used for sorting when it differs from the text. */
-  sort?: number | string;
+  sort?: number | string | null;
   /** Secondary text under or beside the value, e.g. "±6.1" or a team tag. */
   sub?: string;
   /** Portrait for hero chips; text fallback is always rendered. */

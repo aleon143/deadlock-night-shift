@@ -88,7 +88,7 @@ export function formatDate(iso: string | null): string {
 // ── Cells ───────────────────────────────────────────────────────────────────
 
 /** Unavailable values sort after every real value in descending order. */
-const UNAVAILABLE_SORT = Number.NEGATIVE_INFINITY;
+const UNAVAILABLE_SORT = null;
 
 /** A rate as "57.3%" with its 95% interval underneath, or its unavailable reason. */
 export function rateCell(r: Rate): RichCell {
@@ -136,7 +136,7 @@ const teamCell = (team: TeamRef | null): RichCell | null =>
   team === null ? null : { text: team.name, href: teamHref(team.team_id) };
 
 const teamCellOr = (team: TeamRef | null, missing: string): RichCell =>
-  teamCell(team) ?? { text: missing, sort: '' };
+  teamCell(team) ?? { text: missing, sort: null };
 
 const rateColumn = (key: string, label: string, title: string): Column => ({
   key,
@@ -326,7 +326,7 @@ export function teamTableRows(rows: PageTeams['rows']): TableRow[] {
       games: row.record.games,
       record: `${row.record.wins}–${row.record.losses}`,
       win_rate: rateCell(row.record.win_rate),
-      last: { text: formatDate(row.last_played), sort: row.last_played ?? '' },
+      last: { text: formatDate(row.last_played), sort: row.last_played ?? null },
     },
   }));
 }
@@ -365,7 +365,7 @@ export function eventListRows(
             ...(hasPage(event.event_id) ? { href: eventHref(event.event_id) } : {}),
             sub: event.kind,
           },
-          date: { text: formatDate(event.start_date), sort: event.start_date ?? '' },
+          date: { text: formatDate(event.start_date), sort: event.start_date ?? null },
           regions: event.regions.join(', ') || DASH,
           counted: c ? c.eligible + c.eligible_no_sides : null,
           no_sides: c ? c.eligible_no_sides : null,
