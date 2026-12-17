@@ -31,3 +31,8 @@ export function href(path = ''): string {
   const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
   return `${base}${path.replace(/^\//, '')}`;
 }
+
+/** URL of an exported data file for runtime fetches from islands, e.g. `dataUrl('facts/player_match.json')`. */
+export function dataUrl(path: string): string {
+  return href(`data/${path.replace(/^\//, '')}`);
+}

@@ -1,0 +1,447 @@
+{
+  "dimensions": {
+    "events": [
+      {
+        "event_id": "ns-week-03",
+        "kind": "week",
+        "name": "Night Shift Week 3",
+        "order": 0,
+        "regions": ["EU", "NA"],
+        "start_date": "2025-08-27"
+      },
+      {
+        "event_id": "ns-week-04",
+        "kind": "week",
+        "name": "Night Shift Week 4",
+        "order": 1,
+        "regions": ["EU", "NA"],
+        "start_date": "2025-09-03"
+      },
+      {
+        "event_id": "shift06-apac",
+        "kind": "shift",
+        "name": "Night Shift #06 APAC",
+        "order": 2,
+        "regions": ["APAC"],
+        "start_date": "2026-12-11"
+      }
+    ],
+    "patches": [
+      {"effective_utc": "2025-08-18T20:20:53Z", "label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"},
+      {"effective_utc": "2026-11-30T15:16:39Z", "label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+    ],
+    "regions": ["EU", "NA", "APAC"],
+    "stages": ["challenger", "finals"]
+  },
+  "generated_at": "2026-12-17T00:00:00Z",
+  "page": "matches",
+  "rows": [
+    {
+      "amber": {"name": "AUSKR", "team_id": "auskr"},
+      "duration_s": 2037,
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "game_key": "shift06-apac-finals-g2",
+      "heroes": {
+        "amber": [67, 80, 17, 31, 65, 19],
+        "sapphire": [25, 16, 6, 10, 88, 1]
+      },
+      "match_id": 152343093,
+      "patch": {
+        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+      },
+      "region": "APAC",
+      "sapphire": {"name": "Team Focus", "team_id": "team-focus"},
+      "series": {
+        "game_number": 2,
+        "score": {"team_a": 0, "team_b": 2},
+        "series_id": "shift06-apac-finals",
+        "team_a": {"name": "AUSKR", "team_id": "auskr"},
+        "team_b": {"name": "Team Focus", "team_id": "team-focus"}
+      },
+      "stage": "finals",
+      "start_time": "2026-12-11T11:45:38Z",
+      "status": "eligible",
+      "winning_side": "sapphire"
+    },
+    {
+      "amber": {"name": "AUSKR", "team_id": "auskr"},
+      "duration_s": 2591,
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "game_key": "shift06-apac-finals-g1",
+      "heroes": {
+        "amber": [85, 72, 19, 10, 16, 25],
+        "sapphire": [52, 31, 65, 14, 50, 67]
+      },
+      "match_id": 152324662,
+      "patch": {
+        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+      },
+      "region": "APAC",
+      "sapphire": {"name": "Team Focus", "team_id": "team-focus"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 0, "team_b": 2},
+        "series_id": "shift06-apac-finals",
+        "team_a": {"name": "AUSKR", "team_id": "auskr"},
+        "team_b": {"name": "Team Focus", "team_id": "team-focus"}
+      },
+      "stage": "finals",
+      "start_time": "2026-12-11T10:31:37Z",
+      "status": "eligible",
+      "winning_side": "sapphire"
+    },
+    {
+      "amber": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "duration_s": 1715,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "game_key": "ns-week-04-na-finals-g2",
+      "heroes": {
+        "amber": [10, 66, 52, 2, 12, 19],
+        "sapphire": [7, 27, 18, 6, 25, 14]
+      },
+      "match_id": 40973442,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "NA",
+      "sapphire": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "series": {
+        "game_number": 2,
+        "score": {"team_a": 2, "team_b": 0},
+        "series_id": "ns-week-04-na-finals",
+        "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+        "team_b": {"name": "Lil Troops", "team_id": "lil-troops"}
+      },
+      "stage": "finals",
+      "start_time": "2025-09-04T02:11:16Z",
+      "status": "eligible",
+      "winning_side": "amber"
+    },
+    {
+      "amber": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "duration_s": 1332,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "game_key": "ns-week-04-na-finals-g1",
+      "heroes": {
+        "amber": [67, 10, 6, 52, 72, 14],
+        "sapphire": [2, 31, 35, 4, 18, 27]
+      },
+      "match_id": 40968590,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "NA",
+      "sapphire": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 2, "team_b": 0},
+        "series_id": "ns-week-04-na-finals",
+        "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+        "team_b": {"name": "Lil Troops", "team_id": "lil-troops"}
+      },
+      "stage": "finals",
+      "start_time": "2025-09-04T01:27:32Z",
+      "status": "eligible",
+      "winning_side": "amber"
+    },
+    {
+      "amber": {"name": "Cloud9", "team_id": "cloud9"},
+      "duration_s": 2110,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "game_key": "ns-week-04-na-challenger-g1",
+      "heroes": {
+        "amber": [14, 20, 13, 4, 27, 35],
+        "sapphire": [2, 50, 10, 12, 31, 19]
+      },
+      "match_id": 40961317,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "NA",
+      "sapphire": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 0, "team_b": 1},
+        "series_id": "ns-week-04-na-challenger",
+        "team_a": {"name": "Cloud9", "team_id": "cloud9"},
+        "team_b": {"name": "Lil Troops", "team_id": "lil-troops"}
+      },
+      "stage": "challenger",
+      "start_time": "2025-09-04T00:19:57Z",
+      "status": "eligible",
+      "winning_side": "sapphire"
+    },
+    {
+      "amber": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "duration_s": 1761,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "game_key": "ns-week-04-eu-finals-g3",
+      "heroes": {
+        "amber": [2, 4, 50, 66, 27, 10],
+        "sapphire": [17, 72, 3, 52, 18, 12]
+      },
+      "match_id": 40953951,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "EU",
+      "sapphire": {"name": "Abrahams", "team_id": "abrahams"},
+      "series": {
+        "game_number": 3,
+        "score": {"team_a": 1, "team_b": 2},
+        "series_id": "ns-week-04-eu-finals",
+        "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "team_b": {"name": "Abrahams", "team_id": "abrahams"}
+      },
+      "stage": "finals",
+      "start_time": "2025-09-03T23:05:39Z",
+      "status": "eligible",
+      "winning_side": "sapphire"
+    },
+    {
+      "amber": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "duration_s": 1648,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "game_key": "ns-week-04-eu-finals-g2",
+      "heroes": {
+        "amber": [7, 18, 6, 66, 67, 50],
+        "sapphire": [17, 72, 10, 2, 4, 20]
+      },
+      "match_id": 40948993,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "EU",
+      "sapphire": {"name": "Abrahams", "team_id": "abrahams"},
+      "series": {
+        "game_number": 2,
+        "score": {"team_a": 1, "team_b": 2},
+        "series_id": "ns-week-04-eu-finals",
+        "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "team_b": {"name": "Abrahams", "team_id": "abrahams"}
+      },
+      "stage": "finals",
+      "start_time": "2025-09-03T22:14:13Z",
+      "status": "eligible",
+      "winning_side": "sapphire"
+    },
+    {
+      "amber": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "duration_s": 1846,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "game_key": "ns-week-04-eu-finals-g1",
+      "heroes": {
+        "amber": [2, 72, 17, 4, 27, 10],
+        "sapphire": [50, 6, 3, 13, 31, 18]
+      },
+      "match_id": 40943703,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "EU",
+      "sapphire": {"name": "Abrahams", "team_id": "abrahams"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 1, "team_b": 2},
+        "series_id": "ns-week-04-eu-finals",
+        "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "team_b": {"name": "Abrahams", "team_id": "abrahams"}
+      },
+      "stage": "finals",
+      "start_time": "2025-09-03T21:21:31Z",
+      "status": "eligible",
+      "winning_side": "amber"
+    },
+    {
+      "amber": {"name": "Abrahams", "team_id": "abrahams"},
+      "duration_s": 1899,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "game_key": "ns-week-04-eu-challenger-g1",
+      "heroes": {
+        "amber": [17, 72, 14, 60, 6, 2],
+        "sapphire": [31, 35, 13, 18, 25, 10]
+      },
+      "match_id": 40937186,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "EU",
+      "sapphire": {"name": "Lotos", "team_id": "lotos"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 1, "team_b": 0},
+        "series_id": "ns-week-04-eu-challenger",
+        "team_a": {"name": "Abrahams", "team_id": "abrahams"},
+        "team_b": {"name": "Lotos", "team_id": "lotos"}
+      },
+      "stage": "challenger",
+      "start_time": "2025-09-03T20:21:06Z",
+      "status": "eligible",
+      "winning_side": "amber"
+    },
+    {
+      "amber": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "duration_s": 1954,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "game_key": "ns-week-03-na-finals-g2",
+      "heroes": {
+        "amber": [25, 6, 67, 52, 31, 2],
+        "sapphire": [7, 60, 10, 4, 35, 27]
+      },
+      "match_id": 39955841,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "NA",
+      "sapphire": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "series": {
+        "game_number": 2,
+        "score": {"team_a": 2, "team_b": 0},
+        "series_id": "ns-week-03-na-finals",
+        "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+        "team_b": {"name": "Lil Troops", "team_id": "lil-troops"}
+      },
+      "stage": "finals",
+      "start_time": "2025-08-28T01:33:27Z",
+      "status": "eligible",
+      "winning_side": "amber"
+    },
+    {
+      "amber": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "duration_s": 1594,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "game_key": "ns-week-03-na-finals-g1",
+      "heroes": {
+        "amber": [72, 25, 2, 52, 31, 69],
+        "sapphire": [20, 4, 18, 35, 6, 14]
+      },
+      "match_id": 39950076,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "NA",
+      "sapphire": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 2, "team_b": 0},
+        "series_id": "ns-week-03-na-finals",
+        "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+        "team_b": {"name": "Lil Troops", "team_id": "lil-troops"}
+      },
+      "stage": "finals",
+      "start_time": "2025-08-28T00:50:01Z",
+      "status": "eligible",
+      "winning_side": "amber"
+    },
+    {
+      "amber": {"name": "PKP", "team_id": "pkp"},
+      "duration_s": 1594,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "game_key": "ns-week-03-na-challenger-g1",
+      "heroes": {
+        "amber": [69, 6, 14, 31, 50, 2],
+        "sapphire": [25, 10, 12, 52, 19, 35]
+      },
+      "match_id": 39943414,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "NA",
+      "sapphire": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 0, "team_b": 1},
+        "series_id": "ns-week-03-na-challenger",
+        "team_a": {"name": "PKP", "team_id": "pkp"},
+        "team_b": {"name": "Lil Troops", "team_id": "lil-troops"}
+      },
+      "stage": "challenger",
+      "start_time": "2025-08-27T23:52:59Z",
+      "status": "eligible",
+      "winning_side": "sapphire"
+    },
+    {
+      "amber": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "duration_s": 1944,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "game_key": "ns-week-03-eu-finals-g2",
+      "heroes": {
+        "amber": [16, 72, 14, 50, 7, 35],
+        "sapphire": [3, 6, 25, 69, 2, 60]
+      },
+      "match_id": 39933352,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "EU",
+      "sapphire": {"name": "Abrahams", "team_id": "abrahams"},
+      "series": {
+        "game_number": 2,
+        "score": {"team_a": 2, "team_b": 0},
+        "series_id": "ns-week-03-eu-finals",
+        "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "team_b": {"name": "Abrahams", "team_id": "abrahams"}
+      },
+      "stage": "finals",
+      "start_time": "2025-08-27T22:33:55Z",
+      "status": "eligible",
+      "winning_side": "amber"
+    },
+    {
+      "amber": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "duration_s": 2615,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "game_key": "ns-week-03-eu-finals-g1",
+      "heroes": {
+        "amber": [7, 72, 3, 18, 50, 35],
+        "sapphire": [19, 1, 17, 31, 14, 12]
+      },
+      "match_id": 39923394,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "EU",
+      "sapphire": {"name": "Abrahams", "team_id": "abrahams"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 2, "team_b": 0},
+        "series_id": "ns-week-03-eu-finals",
+        "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "team_b": {"name": "Abrahams", "team_id": "abrahams"}
+      },
+      "stage": "finals",
+      "start_time": "2025-08-27T21:23:53Z",
+      "status": "eligible",
+      "winning_side": "amber"
+    },
+    {
+      "amber": {"name": "Abrahams", "team_id": "abrahams"},
+      "duration_s": 1929,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "game_key": "ns-week-03-eu-challenger-g1",
+      "heroes": {
+        "amber": [16, 18, 3, 2, 10, 12],
+        "sapphire": [6, 72, 35, 14, 1, 31]
+      },
+      "match_id": 39915107,
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "region": "EU",
+      "sapphire": {"name": "Lotos", "team_id": "lotos"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 1, "team_b": 0},
+        "series_id": "ns-week-03-eu-challenger",
+        "team_a": {"name": "Abrahams", "team_id": "abrahams"},
+        "team_b": {"name": "Lotos", "team_id": "lotos"}
+      },
+      "stage": "challenger",
+      "start_time": "2025-08-27T20:21:00Z",
+      "status": "eligible",
+      "winning_side": "amber"
+    }
+  ],
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null}
+}
