@@ -8,7 +8,7 @@ from typing import Any
 
 import duckdb
 import pytest
-from db.conftest import M1, M2, M3, populate_toy
+from db.conftest import ACCOUNTS, M1, M2, M3, populate_toy
 
 from dlns.contracts import ContractError, Contracts
 from dlns.db import create_database
@@ -17,17 +17,27 @@ from dlns.export.writer import render
 
 from .conftest import GENERATED_AT
 
-EXPECTED_FILES = [
-    "facts/hero_match.json",
-    "facts/player_match.json",
-    "facts/team_match.json",
-    "pages/coverage.json",
-    "pages/glossary.json",
-    f"pages/match/{M1}.json",
-    f"pages/match/{M2}.json",
-    f"pages/match/{M3}.json",
-    "pages/matches.json",
-]
+EXPECTED_FILES = sorted(
+    [
+        "facts/hero_match.json",
+        "facts/player_match.json",
+        "facts/team_match.json",
+        "pages/coverage.json",
+        "pages/event/open1.json",
+        "pages/event/shift06.json",
+        "pages/glossary.json",
+        "pages/home.json",
+        f"pages/match/{M1}.json",
+        f"pages/match/{M2}.json",
+        f"pages/match/{M3}.json",
+        "pages/matches.json",
+        *(f"pages/player/{account}.json" for account in ACCOUNTS),
+        "pages/players.json",
+        "pages/team/auskr.json",
+        "pages/team/team-focus.json",
+        "pages/teams.json",
+    ]
+)
 
 # Which contract each exported file follows, by path prefix.
 CONTRACT_OF = {
@@ -35,6 +45,12 @@ CONTRACT_OF = {
     "facts/player_match": "facts-player-match",
     "facts/team_match": "facts-team-match",
     "pages/coverage": "page-coverage",
+    "pages/event/": "page-event",
+    "pages/home": "page-home",
+    "pages/player/": "page-player",
+    "pages/players": "page-players",
+    "pages/team/": "page-team",
+    "pages/teams": "page-teams",
     "pages/glossary": "page-glossary",
     "pages/match/": "page-match",
     "pages/matches": "page-matches",
