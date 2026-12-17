@@ -2,20 +2,21 @@
 /**
  * Page payloads carry display-ready rates computed in Python (`dlns.export.metrics`, a mirror of
  * `metrics.ts`). This test keeps the two implementations from drifting: it recomputes the
- * players list and every team's side split of the committed fixture from the facts files with
+ * players list, the heroes list, every hero page and every team's side split of the committed fixture from the facts files with
  * `metrics.ts`, and requires exact equality with the exported payloads.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { FactsPlayerMatch, FactsTeamMatch, PageHeadToHead, PagePlayers, PageTeam } from '../src/lib/contracts.gen';
-import { groupRows, sideWinRates, summarizePlayerRows, summarizeTeamRows } from '../src/lib/metrics';
+import type { FactsHeroMatch, FactsPlayerMatch, FactsTeamMatch, PageHeadToHead, PageHero, PageHeroes, PagePlayers, PageTeam } from '../src/lib/contracts.gen';
+import { groupRows, sideWinRates, summarizeHeroes, summarizePlayerRows, summarizeTeamRows } from '../src/lib/metrics';
 
 const DATA = fileURLToPath(new URL('./fixtures/data/', import.meta.url));
 const read = <T>(path: string): T => JSON.parse(readFileSync(DATA + path, 'utf-8')) as T;
 
 const playerFacts = read<FactsPlayerMatch>('facts/player_match.json');
 const teamFacts = read<FactsTeamMatch>('facts/team_match.json');
+const heroFacts = read<FactsHeroMatch>('facts/hero_match.json');
 
 describe('payload parity with metrics.ts', () => {
   it('players list: record, win rate, KDA, souls/min, damage/min', () => {
@@ -69,6 +70,65 @@ describe('payload parity with metrics.ts', () => {
         const summary = summarizeTeamRows(rows);
         const expected = Object.fromEntries(Object.keys(side).map((key) => [key, summary[key as keyof typeof summary]]));
         expect(side, `${file} ${team.team_id}`).toEqual(expected);
+      }
+    }
+  });
+
+  it('heroes list: picks, pick rate, win rate, KDA, souls/min, damage/min', () => {
+    const page = read<PageHeroes>('pages/heroes.json');
+    const summaries = summarizeHeroes(heroFacts, {});
+    expect(page.rows.length).toBe(summaries.length);
+    expect(page.scope_matches).toBe(heroFacts.scope_matches.length);
+    const byHero = new Map(summaries.map((s) => [s.hero_id, s]));
+    for (const row of page.rows) {
+      const s = byHero.get(row.hero.hero_id);
+      expect(s, String(row.hero.hero_id)).toBeDefined();
+      expect({
+        picks: row.picks,
+        wins: row.wins,
+        pick_rate: row.pick_rate,
+        win_rate: row.win_rate,
+        kda: row.kda,
+        souls_per_min: row.souls_per_min,
+        damage_per_min: row.damage_per_min,
+        low_sample: row.low_sample,
+      }).toEqual({
+        picks: s?.picks,
+        wins: s?.wins,
+        pick_rate: s?.pick_rate,
+        win_rate: s?.win_rate,
+        kda: s?.kda,
+        souls_per_min: s?.souls_per_min,
+        damage_per_min: s?.damage_per_min,
+        low_sample: s?.low_sample,
+      });
+    }
+  });
+
+  it('hero pages: record, averages, trend by event and by known patch', () => {
+    const files = readdirSync(`${DATA}pages/hero`).filter((name) => name.endsWith('.json'));
+    expect(files.length).toBeGreaterThan(0);
+    const all = new Map(summarizeHeroes(heroFacts, {}).map((s) => [s.hero_id, s]));
+    for (const file of files) {
+      const page = read<PageHero>(`pages/hero/${file}`);
+      const id = page.hero.hero_id;
+      const s = all.get(id);
+      expect(page.record.pick_rate, file).toEqual(s?.pick_rate);
+      expect(page.record.win_rate, file).toEqual(s?.win_rate);
+      expect(page.averages, file).toEqual({
+        kda: s?.kda,
+        souls_per_min: s?.souls_per_min,
+        damage_per_min: s?.damage_per_min,
+        healing_per_min: s?.healing_per_min,
+      });
+      for (const row of page.by_event) {
+        const scoped = summarizeHeroes(heroFacts, { event_id: row.event.event_id }).find((x) => x.hero_id === id);
+        expect([row.pick_rate, row.win_rate, row.kda], `${file} ${row.event.event_id}`).toEqual([scoped?.pick_rate, scoped?.win_rate, scoped?.kda]);
+      }
+      for (const row of page.by_patch) {
+        if (row.patch.value === null) continue; // the unknown patch is not a scope filter value
+        const scoped = summarizeHeroes(heroFacts, { patch_id: row.patch.value.patch_id }).find((x) => x.hero_id === id);
+        expect([row.pick_rate, row.win_rate, row.kda], `${file} ${row.patch.value.patch_id}`).toEqual([scoped?.pick_rate, scoped?.win_rate, scoped?.kda]);
       }
     }
   });

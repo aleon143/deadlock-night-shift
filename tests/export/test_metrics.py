@@ -153,8 +153,17 @@ def test_team_rate_reasons_when_nothing_decides_them() -> None:
 
 
 def test_hero_pick_rate_has_no_low_sample_flag() -> None:
-    rows = [{"picks": 1, "wins": 1}, {"picks": 1, "wins": 0}]
+    combat = {"kills": 3, "deaths": 2, "assists": 1, "net_worth": 30000, "healing": None}
+    rows = [
+        {"picks": 1, "wins": 1, "duration_s": 1800, "abandoned": 0, "damage": 18000, **combat},
+        {"picks": 1, "wins": 0, "duration_s": 1200, "abandoned": 1, "damage": 6000, **combat},
+    ]
     summary = summarize_hero_rows(rows, scope_matches=4)
     assert summary["pick_rate"]["value"] == 0.5
     assert summary["pick_rate"]["low_sample"] is False
     assert summary["win_rate"]["low_sample"] is True  # 2 picks < 10
+    assert summary["low_sample"] is True
+    assert summary["kda"] == {"value": 2.0, "n": 2}  # (6 + 2) / 4
+    # The abandon leaves both terms: 18000 / 30 min.
+    assert summary["damage_per_min"] == {"value": 600.0, "n": 1}
+    assert summary["healing_per_min"]["unavailable_reason"] == "not_recorded"

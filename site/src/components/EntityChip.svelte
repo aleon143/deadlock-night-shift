@@ -13,8 +13,10 @@
     side?: Side;
     /** Secondary line, e.g. hero name under a player handle. */
     sub?: string;
+    /** Link for the secondary line's entity (the hero under a player handle), on the portrait. */
+    subHref?: string;
   }
-  let { name, href, kind = 'player', portrait = null, teamTag, teamName, side, sub }: Props = $props();
+  let { name, href, kind = 'player', portrait = null, teamTag, teamName, side, sub, subHref }: Props = $props();
 
   let failed = $state(false);
   const initials = $derived(
@@ -27,11 +29,21 @@
       .join(''),
   );
   const showPortrait = $derived(kind === 'hero' || portrait);
+  const subInitials = $derived((sub ?? '').slice(0, 2).toUpperCase());
 </script>
 
 <span class="chip" class:has-sub={sub}>
   {#if kind === 'team'}
     <span class="team-badge" aria-hidden="true">{teamTag ?? initials}</span>
+  {:else if showPortrait && sub && subHref}
+    <a class="portrait {side ?? ''}" href={subHref} title={`${sub} hero page`}>
+      {#if portrait && !failed}
+        <img src={portrait} alt="" width="24" height="24" loading="lazy" onerror={() => (failed = true)} />
+      {:else}
+        <span class="initials" aria-hidden="true">{subInitials}</span>
+      {/if}
+      <span class="visually-hidden">{sub}</span>
+    </a>
   {:else if showPortrait}
     <span class="portrait {side ?? ''}" aria-hidden="true">
       {#if portrait && !failed}
@@ -74,6 +86,12 @@
     background: linear-gradient(160deg, var(--surface-3), var(--surface-2));
     border: 1px solid var(--border);
     overflow: hidden;
+  }
+  a.portrait {
+    display: block;
+  }
+  a.portrait:hover {
+    border-color: var(--border-strong);
   }
   .portrait.amber {
     box-shadow: inset 0 -2px 0 var(--amber);

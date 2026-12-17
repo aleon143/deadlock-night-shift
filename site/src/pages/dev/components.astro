@@ -21,6 +21,7 @@ import ErrorState from '../../components/ErrorState.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import LowSampleBadge from '../../components/LowSampleBadge.svelte';
 import PlayersExplorer from '../../components/PlayersExplorer.svelte';
+import HeroesExplorer from '../../components/HeroesExplorer.svelte';
 import FilteredTable from '../../components/FilteredTable.svelte';
 import FormChart from '../../components/FormChart.svelte';
 import SeriesList from '../../components/SeriesList.astro';
@@ -36,14 +37,19 @@ import { href } from '../../lib/nav';
 import type { FilterDef } from '../../lib/filters';
 import MatchScoreboard from '../../components/MatchScoreboard.astro';
 import MatchesExplorer from '../../components/MatchesExplorer.svelte';
-import type { PageMatch, PageMatches } from '../../lib/contracts.gen';
+import type { PageHero, PageHeroes, PageMatch, PageMatches } from '../../lib/contracts.gen';
 import { matchFilterDefs } from '../../lib/matches-list';
 import exampleMatchJson from '../../../../contracts/examples/page-match.json';
 import exampleMatchesJson from '../../../../contracts/examples/page-matches.json';
+import exampleHeroesJson from '../../../../contracts/examples/page-heroes.json';
+import exampleHeroJson from '../../../../contracts/examples/page-hero.json';
+import { trendPoints } from '../../lib/hero-tables';
 
 // Phase 3 page components, rendered from the contract examples (contracts/examples/).
 const exampleMatch = exampleMatchJson as PageMatch;
 const exampleMatches = exampleMatchesJson as PageMatches;
+const exampleHeroes = exampleHeroesJson as PageHeroes;
+const exampleHero = exampleHeroJson as PageHero;
 const [exAmber, exSapphire] = exampleMatch.sides;
 if (!exAmber || !exSapphire) throw new Error('contract example: match sides missing');
 // Renamed so the gallery's other scoreboards keep unique accessible names.
@@ -242,7 +248,7 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
       </div>
 
       <div class="grid-2 boards">
-        <Scoreboard side="amber" team={match.teams.amber} players={amberPlayers} won={match.winner === 'amber'} />
+        <Scoreboard side="amber" team={match.teams.amber} players={amberPlayers} won={match.winner === 'amber'} heroHref={(id) => href(`hero/${id}/`)} />
         <Scoreboard side="sapphire" team={match.teams.sapphire} players={sapphirePlayers} won={match.winner === 'sapphire'} />
       </div>
 
@@ -284,6 +290,7 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
           <div class="row-wrap">
             <EntityChip name="Vesper" href={href('players/220001/')} teamTag={teams.focus.tag} teamName={teams.focus.name} />
             <EntityChip kind="hero" name="Kestrel" sub="Haze" href={href('players/110001/')} side="amber" teamTag={teams.auskr.tag} teamName={teams.auskr.name} />
+            <EntityChip kind="hero" name="Kestrel" sub="Haze" subHref={href('hero/13/')} href={href('players/110001/')} side="sapphire" />
             <EntityChip name="Wren" href={href('players/330003/')} sub="Free agent" />
           </div>
           <div class="row-wrap">
@@ -359,6 +366,25 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         </div>
       </div>
       <div class="card pad stack">
+        <h3 class="sub-h">Heroes explorer · default scope</h3>
+        <p class="caption">Scope filters bound to the URL; another scope refetches the hero facts and recomputes with summarizeHeroes (side filter counts picks on that side only).</p>
+        <HeroesExplorer client:visible rows={exampleHeroes.rows} dimensions={gallerySeries.dimensions} scopeMatches={exampleHeroes.scope_matches} factsUrl={dataUrl('facts/hero_match.json')} id="g-heroes" filterLabel="Sample hero scope" />
+      </div>
+      <div class="grid-2">
+        <div class="card pad stack">
+          <h3 class="sub-h">Heroes explorer · loading</h3>
+          <HeroesExplorer client:visible rows={exampleHeroes.rows} dimensions={gallerySeries.dimensions} scopeMatches={exampleHeroes.scope_matches} factsUrl={dataUrl('facts/hero_match.json')} pinned="loading" id="g-heroes-loading" filterLabel="Sample hero scope (loading)" />
+        </div>
+        <div class="card pad stack">
+          <h3 class="sub-h">Heroes explorer · error</h3>
+          <HeroesExplorer client:visible rows={exampleHeroes.rows} dimensions={gallerySeries.dimensions} scopeMatches={exampleHeroes.scope_matches} factsUrl={dataUrl('facts/missing.json')} pinned="error" id="g-heroes-error" filterLabel="Sample hero scope (error)" />
+        </div>
+        <div class="card pad stack">
+          <h3 class="sub-h">Heroes explorer · empty scope</h3>
+          <HeroesExplorer client:visible rows={[]} dimensions={gallerySeries.dimensions} scopeMatches={0} factsUrl={dataUrl('facts/hero_match.json')} id="g-heroes-empty" filterLabel="Sample hero scope (empty)" />
+        </div>
+      </div>
+      <div class="card pad stack">
         <h3 class="sub-h">Filtered table · match history</h3>
         <FilteredTable
           client:visible
@@ -375,6 +401,8 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
       <div class="grid-2">
         <FormChart client:visible title="Form by event · sample" points={galleryForm} footnote="Sample data; the last event has no counted game." />
         <FormChart client:visible title="Form by event · empty" points={[]} />
+        <FormChart client:visible title="Hero win rate by event · example" unit="event" countLabel="Picks" points={trendPoints(exampleHero.by_event)} footnote="Contract example: hero page trend, sample size in picks." />
+        <FormChart client:visible title="Hero win rate by patch · empty" unit="patch" countLabel="Picks" points={[]} />
       </div>
       <div class="card pad stack">
         <h3 class="sub-h">Series list · completed, in progress, forfeit game</h3>

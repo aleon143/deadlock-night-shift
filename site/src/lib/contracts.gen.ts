@@ -538,6 +538,91 @@ export type PageHeadToHead = PayloadBase & {
   };
 };
 
+/** Pick rate, win rate, averages, trend by patch and by event, top players and recent matches of one hero over every counted game. */
+export type PageHero = PayloadBase & {
+  page: 'hero';
+  hero: HeroRef;
+  record: {
+    picks: number;
+    wins: number;
+    losses: number;
+    pick_rate: Rate;
+    win_rate: Rate;
+    low_sample: boolean;
+  };
+  averages: {
+    kda: Stat;
+    souls_per_min: Stat;
+    damage_per_min: Stat;
+    healing_per_min: Stat;
+  };
+  /** Per patch with a pick, oldest first; the unknown patch (null) first. Pick-rate denominator: counted matches of that patch. */
+  by_patch: ({
+    patch: MaybePatch;
+    picks: number;
+    wins: number;
+    pick_rate: Rate;
+    win_rate: Rate;
+    kda: Stat;
+  })[];
+  /** Per event with a pick, oldest first. Pick-rate denominator: counted matches of that event. */
+  by_event: ({
+    event: EventRef;
+    picks: number;
+    wins: number;
+    pick_rate: Rate;
+    win_rate: Rate;
+    kda: Stat;
+  })[];
+  /** Games on the hero a player needs to be listed in top_players. */
+  top_players_min_games: number;
+  /** Players with at least top_players_min_games games on the hero: most games first, then most wins, then account id. */
+  top_players: ({
+    player: PlayerRef;
+    games: number;
+    wins: number;
+    win_rate: Rate;
+    kda: Stat;
+    souls_per_min: Stat;
+    low_sample: boolean;
+  })[];
+  /** The most recent counted games with the hero (at most 20), newest first. */
+  recent_matches: ({
+    match_id: MatchId;
+    start_time: string;
+    event: EventRef;
+    player: PlayerRef;
+    side: Side;
+    won: boolean;
+    kills: number;
+    deaths: number;
+    assists: number;
+    net_worth: number;
+    duration_s: number;
+  })[];
+};
+
+/** One row per hero picked in the default scope; filtered views recompute from facts/hero_match.json with summarizeHeroes. */
+export type PageHeroes = PayloadBase & {
+  page: 'heroes';
+  /** Counted matches in the scope: the pick-rate denominator. */
+  scope_matches: number;
+  rows: ({
+    hero: HeroRef;
+    picks: number;
+    wins: number;
+    /** Matches with the hero / counted matches in scope; no low-sample threshold. */
+    pick_rate: Rate;
+    /** Wins / picks; low sample under 10 picks. */
+    win_rate: Rate;
+    kda: Stat;
+    souls_per_min: Stat;
+    damage_per_min: Stat;
+    /** True when picks are under the low-sample threshold. */
+    low_sample: boolean;
+  })[];
+};
+
 /** Latest results, current event standings, top performers, hero pick leaders, coverage. */
 export type PageHome = PayloadBase & {
   page: 'home';
