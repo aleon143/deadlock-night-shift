@@ -1,0 +1,438 @@
+{
+  "end_date": "2026-12-11",
+  "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero_picks": [
+    {
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": false,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      }
+    },
+    {
+      "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": false,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      }
+    },
+    {
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": false,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      }
+    },
+    {
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": false,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      }
+    },
+    {
+      "hero": {"hero_id": 65, "name": "Venator", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": false,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      }
+    },
+    {
+      "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": false,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      }
+    },
+    {
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": false,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      }
+    },
+    {
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      }
+    },
+    {
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      }
+    },
+    {
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      }
+    },
+    {
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      }
+    },
+    {
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      }
+    },
+    {
+      "hero": {"hero_id": 88, "name": "Baba", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      }
+    },
+    {
+      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      }
+    },
+    {
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      }
+    },
+    {
+      "hero": {"hero_id": 80, "name": "Silver", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      }
+    },
+    {
+      "hero": {"hero_id": 85, "name": "Solomon", "portrait": null},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      }
+    }
+  ],
+  "kind": "shift",
+  "page": "event",
+  "regions": ["APAC"],
+  "schema_version": "1.0.0",
+  "scope": {"event_id": "shift06-apac", "label": "Night Shift #06 APAC", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": [
+    {
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "first_start_time": "2026-12-11T10:31:37Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 2591,
+          "game_key": "shift06-apac-finals-g1",
+          "game_number": 1,
+          "match_id": 152324662,
+          "status": "eligible",
+          "winner": {"name": "Team Focus", "team_id": "team-focus"},
+          "winning_side": "sapphire"
+        },
+        {
+          "duration_s": 2037,
+          "game_key": "shift06-apac-finals-g2",
+          "game_number": 2,
+          "match_id": 152343093,
+          "status": "eligible",
+          "winner": {"name": "Team Focus", "team_id": "team-focus"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "APAC",
+      "result_source": "inferred",
+      "score": {"team_a": 0, "team_b": 2},
+      "series_id": "shift06-apac-finals",
+      "stage": "finals",
+      "status": "completed",
+      "team_a": {"name": "AUSKR", "team_id": "auskr"},
+      "team_b": {"name": "Team Focus", "team_id": "team-focus"},
+      "winner": {"name": "Team Focus", "team_id": "team-focus"}
+    }
+  ],
+  "standings": [
+    {
+      "region": "APAC",
+      "rows": [
+        {
+          "game_diff": 2,
+          "game_losses": 0,
+          "game_wins": 2,
+          "rank": 1,
+          "series_losses": 0,
+          "series_wins": 1,
+          "team": {"name": "Team Focus", "team_id": "team-focus"}
+        },
+        {
+          "game_diff": -2,
+          "game_losses": 2,
+          "game_wins": 0,
+          "rank": 2,
+          "series_losses": 1,
+          "series_wins": 0,
+          "team": {"name": "AUSKR", "team_id": "auskr"}
+        }
+      ]
+    }
+  ],
+  "start_date": "2026-12-11",
+  "top_performers": [
+    {
+      "metric_id": "kda",
+      "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 20.5},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "kda",
+      "player": {"account_id": 348149028, "name": "348149028", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 8.333333333333334},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "kda",
+      "player": {"account_id": 896290672, "name": "896290672", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 8.0},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "souls_per_min",
+      "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 1401.573033707865},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "souls_per_min",
+      "player": {"account_id": 896290672, "name": "896290672", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 1287.3552290406221},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "souls_per_min",
+      "player": {"account_id": 1920728237, "name": "1920728237", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 1186.6464995678477},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "damage_per_min",
+      "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 1533.344857389801},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "damage_per_min",
+      "player": {"account_id": 446919781, "name": "446919781", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 911.1235955056179},
+      "team": {"name": "AUSKR", "team_id": "auskr"}
+    },
+    {
+      "metric_id": "damage_per_min",
+      "player": {"account_id": 685742997, "name": "685742997", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 850.7735522904062},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "healing_per_min",
+      "player": {"account_id": 1834819806, "name": "1834819806", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 341.29213483146066},
+      "team": {"name": "AUSKR", "team_id": "auskr"}
+    },
+    {
+      "metric_id": "healing_per_min",
+      "player": {"account_id": 907919993, "name": "907919993", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 278.1676750216076},
+      "team": {"name": "AUSKR", "team_id": "auskr"}
+    },
+    {
+      "metric_id": "healing_per_min",
+      "player": {"account_id": 685742997, "name": "685742997", "name_source": "account_id"},
+      "stat": {"n": 2, "value": 262.01382886776145},
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    }
+  ],
+  "ungrouped_games": []
+}

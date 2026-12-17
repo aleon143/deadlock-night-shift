@@ -1,10 +1,13 @@
 # JSON export
 
-`dlns.export` turns the DuckDB database into the JSON files the site reads. It writes only the
-files that need **no rates**. Every ratio, Wilson interval, percentile and low-sample flag is
-computed once, in `site/src/lib/metrics.ts` (plan §7, "Filtering model"). The pages that show
-rates (home, players, player, teams, team, event) are put together by the site from the facts
-files.
+`dlns.export` turns the DuckDB database into the JSON files the site reads: the additive facts
+files and one payload per page. For any filtered scope, every ratio, Wilson interval, percentile
+and low-sample flag is computed in the browser by `site/src/lib/metrics.ts` (plan §7, "Filtering
+model") from the facts files. The pages that show rates (home, event, players, player, teams,
+team) also carry the **default scope's** numbers, so they render without JavaScript. Those come
+from `dlns.export.metrics`, a line-for-line mirror of `metrics.ts` run on the very rows the facts
+files hold (same sums, same order of operations, same Wilson constant and unavailable reasons).
+A formula changes in both files or in neither.
 
 ```
 python -m dlns.export --db build/dlns.duckdb [--out site/public/data] \
@@ -27,6 +30,12 @@ The paths come from each contract's `x-export-path` annotation (`docs/schema.md`
 | `pages/match/{match_id}.json` | `page-match` | one page per counted match |
 | `pages/coverage.json` | `page-coverage` | every registered game |
 | `pages/glossary.json` | `page-glossary` | `src/dlns/export/glossary.json` (plan §11) |
+| `pages/home.json` | `page-home` | latest series, newest event's standings and top performers, hero pick leaders, coverage counts |
+| `pages/event/{event_id}.json` | `page-event` | one page per registered event, with or without counted matches |
+| `pages/players.json` | `page-players` | one row per player with a counted game |
+| `pages/player/{account_id}.json` | `page-player` | one page per player with a counted game |
+| `pages/teams.json` | `page-teams` | one row per team with an `eligible` game or a series |
+| `pages/team/{team_id}.json` | `page-team` | one page per team of the teams list |
 
 The facts rows are the view rows selected with `*`. The contracts forbid extra columns, so a
 drift between the SQL and a schema fails the export instead of shipping. Every facts file
@@ -47,6 +56,16 @@ the events, regions, stages and patches that at least one counted match has. Eve
 | First guardian | From `v_first_guardian`. With no guardian destroyed the reason is `not_destroyed`. When both sides took one in the same second (no first) the reason is `not_applicable` |
 | Player values | Missing `damage`/`healing` (no stats sample) → `no_snapshot`; missing observed lane → `lane_unclear`; unknown patch → `patch_unknown` |
 | Player names | Curated handle from `players.csv` (`curated`), else the pinned Steam name (`steam`), else the account id (`account_id`) |
+| Default scope | Entity pages are computed for all counted games (`scope.label` "All events"); an event page's scope is its event. Other scopes are the site's job (`metrics.ts` on the facts) |
+| Statuses | Players and heroes count `eligible` and `eligible_no_sides` games. Teams, side splits, standings and head-to-head count `eligible` games only. Team names (player `current_team`, `teams`, match history `team`/`opponent`, top performer `team`) appear only for `eligible` games. No page carries a side filter, so the side rule (drop `eligible_no_sides`) never applies to a payload |
+| Rates | Low-sample threshold 10 games (picks for heroes); pick rate has none. Wilson 95% intervals, except mid boss control (claims in a game are not independent trials). Denominators: win rate = games; hero win rate = picks; pick rate = counted matches of the page's scope; first guardian = `first_guardian_decided` games; mid boss control = all mid boss claims in the team's games; comeback rate = `comeback_decided_wins`. Per-minute rates drop abandons and missing values from both terms, and `n` counts the rows used |
+| Standings | Per region of the series (vocabulary order, unstated region last). Series W–L only from series with a counted result (`dlns.registry.series_result`: awarded, or inferred from a completed series); game W–L from the series' `eligible` games, which count even when the series is unresolved. Ranked by series wins, game difference, game wins; ties share a rank and are listed by name |
+| Series list | `series_summary`: `result_source` is `awarded`, `inferred` or `none` (unresolved); `first_start_time` is the earliest game with match data. Home lists the 8 most recently started series; a team page lists its series newest first, unplayed last |
+| Current event | Home's current event is the newest event with a counted match (last of `dimensions.events`); its standings and top performers are shown |
+| Top performers | For `kda`, `souls_per_min`, `damage_per_min`, `healing_per_min`: the top 3 players of the event with at least 2 games there (players play 2–4 games a week, so the season threshold of 10 would leave every event empty) and an available value; ties go to more games, then the lower account id. `team` is the team of the player's latest `eligible` game in the event |
+| Hero picks | Event: every hero picked in the event. Home: the 10 most picked heroes over all counted matches. Most picks first, then wins, then hero id |
+| Player | `current_team` and `teams` from `roster_spell` (most recent first). Hero pool most games first; form per event, oldest first; teammates = same side of the same counted match (so `eligible_no_sides` games count), most games first; match history newest first |
+| Team | `current_roster` = the players of the team's latest `eligible` game, with the games of their current spell; `roster_history` = every spell, most recent first. Hero pool = picks by the team's players in `eligible` games. Head-to-head: game W–L from the team facts (ungrouped eligible games included), series W–L from counted results; most games first |
 | Coverage | Counts every status per event and overall. Every game that does not reach `v_match_scope` is listed with a reason: the registry note, else a default for its status, plus `last fetch error: …` when `fetch_state.csv` recorded one. Diagnostics list each series without a counted result and the series-result rule's reason. `last_sync_utc` is `null` because the database does not record sync times |
 
 ## Steam names

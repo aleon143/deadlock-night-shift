@@ -1,0 +1,241 @@
+{
+  "averages": {
+    "assists_per_game": {"n": 6, "value": 7.666666666666667},
+    "damage_per_min": {"n": 6, "value": 880.7107486163704},
+    "deaths_per_game": {"n": 6, "value": 4.0},
+    "healing_per_min": {"n": 6, "value": 219.05039324206234},
+    "kda": {"n": 6, "value": 2.7916666666666665},
+    "kills_per_game": {"n": 6, "value": 3.5},
+    "last_hits_per_min": {"n": 6, "value": 6.262743955723857},
+    "souls_per_min": {"n": 6, "value": 1165.5869501893387}
+  },
+  "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+  "form": [
+    {
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "games": 3,
+      "kda": {"n": 3, "value": 2.75},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.3333333333333333
+      }
+    },
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "games": 3,
+      "kda": {"n": 3, "value": 2.8333333333333335},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.3333333333333333
+      }
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero_pool": [
+    {
+      "games": 2,
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "kda": {"n": 2, "value": 3.25},
+      "souls_per_min": {"n": 2, "value": 1122.062754212667},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "wins": 1
+    },
+    {
+      "games": 2,
+      "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+      "kda": {"n": 2, "value": 1.5555555555555556},
+      "souls_per_min": {"n": 2, "value": 1203.9574816026166},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+      "kda": {"n": 1, "value": 9.0},
+      "souls_per_min": {"n": 1, "value": 1376.5746549560854},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "games": 1,
+      "hero": {"hero_id": 20, "name": "Ivy", "portrait": null},
+      "kda": {"n": 1, "value": 1.8},
+      "souls_per_min": {"n": 1, "value": 960.2634880803012},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "match_history": [
+    {
+      "assists": 3,
+      "deaths": 4,
+      "duration_s": 1715,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+      "kills": 5,
+      "match_id": 40973442,
+      "net_worth": 36000,
+      "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "side": "sapphire",
+      "start_time": "2025-09-04T02:11:16Z",
+      "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "won": false
+    },
+    {
+      "assists": 2,
+      "deaths": 6,
+      "duration_s": 1332,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "kills": 0,
+      "match_id": 40968590,
+      "net_worth": 18863,
+      "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "side": "sapphire",
+      "start_time": "2025-09-04T01:27:32Z",
+      "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "won": false
+    },
+    {
+      "assists": 19,
+      "deaths": 2,
+      "duration_s": 2110,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "kills": 5,
+      "match_id": 40961317,
+      "net_worth": 45506,
+      "opponent": {"name": "Cloud9", "team_id": "cloud9"},
+      "side": "sapphire",
+      "start_time": "2025-09-04T00:19:57Z",
+      "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "won": true
+    },
+    {
+      "assists": 3,
+      "deaths": 5,
+      "duration_s": 1954,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+      "kills": 3,
+      "match_id": 39955841,
+      "net_worth": 37622,
+      "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "side": "sapphire",
+      "start_time": "2025-08-28T01:33:27Z",
+      "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "won": false
+    },
+    {
+      "assists": 5,
+      "deaths": 5,
+      "duration_s": 1594,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "hero": {"hero_id": 20, "name": "Ivy", "portrait": null},
+      "kills": 4,
+      "match_id": 39950076,
+      "net_worth": 25511,
+      "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "side": "sapphire",
+      "start_time": "2025-08-28T00:50:01Z",
+      "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "won": false
+    },
+    {
+      "assists": 14,
+      "deaths": 2,
+      "duration_s": 1594,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+      "kills": 4,
+      "match_id": 39943414,
+      "net_worth": 36571,
+      "opponent": {"name": "PKP", "team_id": "pkp"},
+      "side": "sapphire",
+      "start_time": "2025-08-27T23:52:59Z",
+      "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "won": true
+    }
+  ],
+  "page": "player",
+  "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
+  "record": {
+    "games": 6,
+    "losses": 4,
+    "win_rate": {
+      "denominator": 6,
+      "interval": {"high": 0.7000066848616079, "level": 0.95, "low": 0.09677141110578043},
+      "low_sample": true,
+      "numerator": 2,
+      "value": 0.3333333333333333
+    },
+    "wins": 2
+  },
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "teammates": [
+    {
+      "games": 6,
+      "player": {"account_id": 108601750, "name": "108601750", "name_source": "account_id"},
+      "wins": 2
+    },
+    {
+      "games": 6,
+      "player": {"account_id": 139205933, "name": "139205933", "name_source": "account_id"},
+      "wins": 2
+    },
+    {
+      "games": 6,
+      "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
+      "wins": 2
+    },
+    {
+      "games": 6,
+      "player": {"account_id": 1014484221, "name": "1014484221", "name_source": "account_id"},
+      "wins": 2
+    },
+    {
+      "games": 6,
+      "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
+      "wins": 2
+    }
+  ],
+  "teams": [
+    {
+      "first_start": "2025-08-27T23:52:59Z",
+      "games": 6,
+      "last_start": "2025-09-04T02:11:16Z",
+      "team": {"name": "Lil Troops", "team_id": "lil-troops"}
+    }
+  ]
+}
