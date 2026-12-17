@@ -1,39 +1,285 @@
 ---
+/**
+ * Home (plan §12): latest series results → current event standings → top performers (last event)
+ * → hero pick leaders → coverage line, from `pages/home.json`.
+ *
+ * Until the home exporter has run, the page falls back to the latest matches from
+ * `pages/matches.json` and the coverage counts from `pages/coverage.json`.
+ */
 import AppShell from '../layouts/AppShell.astro';
 import PageHeader from '../components/PageHeader.astro';
 import RuneRing from '../components/RuneRing.svelte';
+import DataTable from '../components/DataTable.svelte';
 import EmptyState from '../components/EmptyState.svelte';
+import LowSampleBadge from '../components/LowSampleBadge.svelte';
+import SideBadge from '../components/SideBadge.svelte';
+import type { PageHome, Rate, SeriesSummary } from '../lib/contracts.gen';
+import { hasData, loadCoverage, loadGlossary, loadHome, loadMatches } from '../lib/data';
+import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
+import { REASON_LABELS, SIDE_LABELS, STAGE_LABELS, formatDay } from '../lib/matches-list';
+import { LOW_SAMPLE_GAMES, isLowSample } from '../lib/metrics';
 import { href } from '../lib/nav';
+import type { Cell, Column, TableRow } from '../lib/table-types';
+
+const home: PageHome | null = hasData('pages/home.json') ? loadHome() : null;
+const glossary = hasData('pages/glossary.json') ? loadGlossary() : null;
+const metric = new Map((glossary?.entries ?? []).map((e) => [e.metric_id, e]));
+
+const metricName = (id: string) => metric.get(id)?.name ?? id.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+/** Decimal places by glossary unit: ratios need two, per-minute values none. */
+const metricDigits = (id: string) => {
+  const unit = metric.get(id)?.unit;
+  return unit === 'ratio' ? 2 : unit === 'per_min' || unit === 'souls_per_min' || unit === 'souls' ? 0 : 1;
+};
+
+const seriesResult = (s: SeriesSummary) =>
+  s.winner ? `${s.winner.name} won` : s.status === 'completed' ? 'Completed, no counted result' : s.status === 'in_progress' ? 'In progress' : s.status === 'scheduled' ? 'Scheduled' : 'Unresolved';
+
+const standingsColumns: Column[] = [
+  { key: 'rank', label: '#', title: 'Rank', kind: 'int', sortable: true, defaultDirection: 'ascending' },
+  { key: 'team', label: 'Team', kind: 'entity', sortable: true },
+  { key: 'series', label: 'Series', title: 'Series wins–losses', sortable: true },
+  { key: 'games', label: 'Games', title: 'Game wins–losses', sortable: true },
+  { key: 'diff', label: 'Diff', title: 'Game difference', kind: 'signed', sortable: true },
+];
+const standingsRows = (rows: NonNullable<PageHome['current_event']>['standings'][number]['rows']): TableRow[] =>
+  rows.map((r) => ({
+    id: r.team.team_id,
+    cells: {
+      rank: r.rank,
+      team: { text: r.team.name, href: href(`team/${r.team.team_id}/`) },
+      series: { text: `${r.series_wins}–${r.series_losses}`, sort: r.series_wins },
+      games: { text: `${r.game_wins}–${r.game_losses}`, sort: r.game_wins },
+      diff: r.game_diff,
+    },
+  }));
+
+/** A rate as "57.3%" with its 95% interval, or the contract's reason. */
+const rateCell = (r: Rate): Cell =>
+  r.value === null
+    ? REASON_LABELS[r.unavailable_reason]
+    : {
+        text: formatPercent(r.value),
+        sort: r.value,
+        sub: r.interval ? `${formatPercent(r.interval.low, 0)}–${formatPercent(r.interval.high, 0)}` : `n=${r.denominator}`,
+      };
+const heroColumns: Column[] = [
+  { key: 'hero', label: 'Hero', kind: 'entity', sortable: true },
+  { key: 'pick', label: 'Pick rate', title: 'Pick rate with 95% interval', kind: 'pct', sortable: true },
+  { key: 'win', label: 'Win rate', title: 'Win rate with 95% interval', kind: 'pct', sortable: true },
+  { key: 'games', label: 'Games', title: 'Games picked', kind: 'int', sortable: true },
+];
+const heroRows: TableRow[] = (home?.hero_pick_leaders ?? []).map((h) => ({
+  id: String(h.hero.hero_id),
+  lowSample: h.pick_rate.low_sample || h.win_rate.low_sample,
+  cells: {
+    hero: { text: h.hero.name, portrait: h.hero.portrait === null ? null : href(h.hero.portrait) },
+    pick: rateCell(h.pick_rate),
+    win: rateCell(h.win_rate),
+    games: h.win_rate.denominator,
+  },
+}));
+
+// Fallback (no home.json yet): latest matches and coverage counts from their own payloads.
+const coverage = home === null && hasData('pages/coverage.json') ? loadCoverage() : null;
+const latestMatches =
+  home === null && hasData('pages/matches.json')
+    ? [...loadMatches().rows].sort((a, b) => b.start_time.localeCompare(a.start_time)).slice(0, 6)
+    : [];
+
+const counters: [string, number | null][] = home
+  ? [
+      ['Eligible games', home.coverage.eligible_games],
+      ['Events covered', home.coverage.events_covered],
+      ['Pending games', home.coverage.pending_games],
+    ]
+  : [
+      ['Eligible games', coverage?.totals.eligible ?? null],
+      ['Events covered', coverage?.events.length ?? null],
+      ['Pending games', coverage?.totals.pending_api ?? null],
+    ];
 ---
 
 <AppShell title="Home" current="home">
-  <PageHeader
-    eyebrow="Deadlock Night Shift"
-    title="Night Shift Stats"
-    subtitle="Match, player, team and hero statistics for the Night Shift community tournaments."
-  />
+  <PageHeader eyebrow="Deadlock Night Shift" title="Night Shift Stats" subtitle="Match, player, team and hero statistics for the Night Shift community tournaments." />
   <div class="container home">
-    <section class="counters" aria-label="Coverage">
+    {
+      home ? (
+        <>
+          <section aria-labelledby="latest-title">
+            <div class="section-head">
+              <h2 id="latest-title">Latest results</h2>
+              <a href={href('matches/')}>All matches</a>
+            </div>
+            {home.latest_series.length === 0 ? (
+              <div class="card"><EmptyState title="No series yet" message="No series has been played in the archive." /></div>
+            ) : (
+              <ul class="series-list">
+                {home.latest_series.map((s) => (
+                  <li class="series card">
+                    <p class="series-meta eyebrow">
+                      <a href={href(`event/${s.event.event_id}/`)}>{s.event.name}</a> · {STAGE_LABELS[s.stage]}
+                      {s.region && ` · ${s.region}`}
+                    </p>
+                    <p class="score">
+                      <a class:list={['team', { won: s.winner?.team_id === s.team_a.team_id }]} href={href(`team/${s.team_a.team_id}/`)}>{s.team_a.name}</a>
+                      <span class="num nums" aria-label={`${s.score.team_a} to ${s.score.team_b}`}>{s.score.team_a}–{s.score.team_b}</span>
+                      <a class:list={['team', 'b', { won: s.winner?.team_id === s.team_b.team_id }]} href={href(`team/${s.team_b.team_id}/`)}>{s.team_b.name}</a>
+                    </p>
+                    <p class="result muted">{seriesResult(s)}</p>
+                    <ol class="games">
+                      {s.games.map((g) =>
+                        g.match_id !== null && g.status.startsWith('eligible') ? (
+                          <li>
+                            <a class="game-link" href={href(`match/${g.match_id}/`)}>
+                              Game {g.game_number ?? '?'}
+                              {g.winner && <span class="muted">· {g.winner.name}</span>}
+                              <span class="num muted">{formatDuration(g.duration_s)}</span>
+                            </a>
+                          </li>
+                        ) : (
+                          <li class="muted">Game {g.game_number ?? '?'}: {g.status.replace(/_/g, ' ')}</li>
+                        ),
+                      )}
+                    </ol>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section aria-labelledby="standings-title">
+            <div class="section-head">
+              <h2 id="standings-title">Standings{home.current_event && <span class="muted">: {home.current_event.event.name}</span>}</h2>
+              {home.current_event && <a href={href(`event/${home.current_event.event.event_id}/`)}>Event page</a>}
+            </div>
+            {home.current_event === null || home.current_event.standings.length === 0 ? (
+              <div class="card"><EmptyState title="No current event" message="Standings appear once an event has results." /></div>
+            ) : (
+              <div class="groups">
+                {home.current_event.standings.map((g) => (
+                  <DataTable
+                    client:visible
+                    id={`standings-${g.region ?? 'all'}`}
+                    caption={g.region ? `${g.region} standings` : 'Standings'}
+                    columns={standingsColumns}
+                    rows={standingsRows(g.rows)}
+                    pageSize={0}
+                    maxHeight="none"
+                    initialSort={{ key: 'rank', direction: 'ascending' }}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section aria-labelledby="top-title">
+            <h2 id="top-title">Top performers<span class="muted">: last event</span></h2>
+            {home.top_performers.length === 0 ? (
+              <div class="card"><EmptyState title="No top performers" message="No player met the minimum games in the last event." /></div>
+            ) : (
+              <ul class="performers">
+                {home.top_performers.map((t) => (
+                  <li class="performer card">
+                    <p class="eyebrow">
+                      {metric.has(t.metric_id) ? <a href={`${href('glossary/')}#${t.metric_id}`}>{metricName(t.metric_id)}</a> : metricName(t.metric_id)}
+                    </p>
+                    <p class="value num">
+                      {t.stat.value === null ? (
+                        <span class="reason">{REASON_LABELS[t.stat.unavailable_reason]}</span>
+                      ) : (
+                        formatDecimal(t.stat.value, metricDigits(t.metric_id))
+                      )}
+                    </p>
+                    <p class="who">
+                      <a class="entity" href={href(`player/${t.player.account_id}/`)}>{t.player.name}</a>
+                      {t.team && <span class="muted"> · <a href={href(`team/${t.team.team_id}/`)}>{t.team.name}</a></span>}
+                    </p>
+                    <p class="n muted num">
+                      n = {formatInt(t.stat.n)} games {isLowSample(t.stat.n) && <LowSampleBadge n={t.stat.n} />}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section aria-labelledby="heroes-title">
+            <h2 id="heroes-title">Hero pick leaders</h2>
+            <DataTable
+              client:visible
+              id="hero-leaders"
+              caption="Hero pick leaders"
+              hideCaption
+              columns={heroColumns}
+              rows={heroRows}
+              pageSize={0}
+              maxHeight="none"
+              initialSort={{ key: 'pick', direction: 'descending' }}
+              note={`Ranges are 95% Wilson intervals; heroes under ${LOW_SAMPLE_GAMES} games are flagged.`}
+              emptyTitle="No hero picks"
+              emptyMessage="No games in scope yet."
+            />
+          </section>
+        </>
+      ) : (
+        <section aria-labelledby="latest-title">
+          <div class="section-head">
+            <h2 id="latest-title">Latest matches</h2>
+            <a href={href('matches/')}>All matches</a>
+          </div>
+          {latestMatches.length === 0 ? (
+            <div class="card"><EmptyState title="The archive is being built" message="Latest series, standings and top performers appear here once the data is exported." /></div>
+          ) : (
+            <ul class="series-list">
+              {latestMatches.map((r) => {
+                const winner = r.winning_side === 'amber' ? r.amber : r.sapphire;
+                return (
+                  <li class="series card">
+                    <p class="series-meta eyebrow">
+                      {r.event.name}
+                      {r.stage && ` · ${STAGE_LABELS[r.stage]}`}
+                      {r.region && ` · ${r.region}`}
+                    </p>
+                    <p class="score">
+                      <span class="team">{r.amber?.name ?? SIDE_LABELS.amber}</span>
+                      <span class="muted">vs</span>
+                      <span class="team b">{r.sapphire?.name ?? SIDE_LABELS.sapphire}</span>
+                    </p>
+                    <p class="result">
+                      <a class="game-link" href={href(`match/${r.match_id}/`)}>
+                        {winner?.name ?? SIDE_LABELS[r.winning_side]} won
+                        <span class="num muted">{formatDuration(r.duration_s)}</span>
+                      </a>
+                      <SideBadge side={r.winning_side} size="sm" />
+                    </p>
+                    <p class="muted day">{formatDay(r.start_time)}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      )
+    }
+
+    <section class="counters" aria-labelledby="coverage-title">
+      <h2 id="coverage-title" class="visually-hidden">Coverage</h2>
       {
-        [
-          ['Eligible games', '—'],
-          ['Events covered', '—'],
-          ['Players', '—'],
-        ].map(([label, value]) => (
+        counters.map(([label, value]) => (
           <div class="counter">
             <RuneRing size={72} decorative />
             <div>
-              <p class="value num">{value}</p>
+              <p class="value num">{value === null ? '—' : formatInt(value)}</p>
               <p class="eyebrow">{label}</p>
             </div>
           </div>
         ))
       }
+      <p class="coverage-link">
+        <a href={href('coverage/')}>What is counted and what is not</a>
+      </p>
     </section>
-    <section class="card placeholder">
-      <EmptyState title="The archive is being built" message="Latest series, standings and top performers appear here once the data pipeline lands (phase 2)." />
-    </section>
-    <p class="muted dev">Reviewing the design? See the <a href={href('dev/components/')}>component gallery</a>.</p>
   </div>
 </AppShell>
 
@@ -41,7 +287,105 @@ import { href } from '../lib/nav';
   .home {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-10);
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  h2 {
+    margin: 0 0 var(--space-3);
+  }
+  .section-head h2 {
+    margin: 0;
+  }
+  .series-list,
+  .performers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .series,
+  .performer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+  .series p,
+  .performer p {
+    margin: 0;
+  }
+  .score {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-3);
+    font-weight: 600;
+  }
+  .score .team {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .score .team.b {
+    text-align: end;
+  }
+  .score .team.won::after {
+    content: ' ✓';
+    color: var(--positive);
+  }
+  .nums {
+    font-size: var(--text-lg);
+  }
+  .result {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+  }
+  .games {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-xs);
+  }
+  .game-link {
+    display: inline-flex;
+    gap: var(--space-1);
+  }
+  .day {
+    font-size: var(--text-xs);
+  }
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: var(--space-4);
+  }
+  .performer .value {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .reason {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+  .n {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-xs);
   }
   .counters {
     display: grid;
@@ -58,12 +402,14 @@ import { href } from '../lib/nav';
     background: var(--surface-1);
     box-shadow: var(--lit-edge);
   }
-  .value {
+  .counter .value {
     font-size: var(--text-xl);
     font-weight: 600;
     line-height: 1.1;
   }
-  .dev {
-    font-size: var(--text-xs);
+  .coverage-link {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--text-sm);
   }
 </style>

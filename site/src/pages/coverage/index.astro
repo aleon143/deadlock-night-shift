@@ -1,0 +1,161 @@
+---
+/**
+ * Coverage (plan §12): games per status overall and per event, pipeline diagnostics, and every
+ * registered game that is not in the stats, with its reason. From `pages/coverage.json`.
+ */
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DataTable from '../../components/DataTable.svelte';
+import EmptyState from '../../components/EmptyState.svelte';
+import type { GameStatus } from '../../lib/contracts.gen';
+import { loadCoverage } from '../../lib/data';
+import { formatInt } from '../../lib/format';
+import { formatDateTime } from '../../lib/matches-list';
+import { href } from '../../lib/nav';
+import type { Column, TableRow } from '../../lib/table-types';
+
+const coverage = loadCoverage();
+
+const STATUSES: { key: GameStatus; label: string; help: string }[] = [
+  { key: 'eligible', label: 'Counted', help: 'In every stat' },
+  { key: 'eligible_no_sides', label: 'Counted, sides unknown', help: 'Player and hero stats only' },
+  { key: 'pending_api', label: 'Pending API', help: 'Not yet served by deadlock-api' },
+  { key: 'forfeit', label: 'Forfeit', help: 'Result only, no stats' },
+  { key: 'unavailable', label: 'Unavailable', help: 'No match data exists' },
+  { key: 'rejected', label: 'Rejected', help: 'Not a league game' },
+];
+const STATUS_LABEL = Object.fromEntries(STATUSES.map((s) => [s.key, s.label])) as Record<GameStatus, string>;
+
+const eventColumns: Column[] = [
+  { key: 'event', label: 'Event', kind: 'entity', sortable: true },
+  ...STATUSES.map((s) => ({ key: s.key, label: s.label, title: `${s.label}: ${s.help}`, kind: 'int' as const, sortable: true })),
+];
+const eventRows: TableRow[] = coverage.events.map((e) => ({
+  id: e.event.event_id,
+  cells: {
+    event: { text: e.event.name, href: href(`event/${e.event.event_id}/`) },
+    ...Object.fromEntries(STATUSES.map((s) => [s.key, e.counts[s.key]])),
+  },
+}));
+
+const missingColumns: Column[] = [
+  { key: 'game', label: 'Game', sortable: true },
+  { key: 'event', label: 'Event', sortable: true },
+  { key: 'match', label: 'Match id', sortable: true },
+  { key: 'status', label: 'Status', sortable: true },
+  { key: 'reason', label: 'Reason' },
+];
+const eventNames = new Map(coverage.events.map((e) => [e.event.event_id, e.event.name]));
+const missingRows: TableRow[] = coverage.games_not_in_stats.map((g) => ({
+  id: g.game_key,
+  cells: {
+    game: g.game_key,
+    event: { text: eventNames.get(g.event_id) ?? g.event_id, href: href(`event/${g.event_id}/`) },
+    match: g.match_id === null ? 'No match id' : String(g.match_id),
+    status: STATUS_LABEL[g.status],
+    reason: g.reason,
+  },
+}));
+const diagnostics = coverage.events.filter((e) => e.diagnostics.length > 0);
+---
+
+<AppShell
+  title="Coverage"
+  description="Which Night Shift games are in the stats, which are not, and why."
+  current="coverage"
+  breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Coverage' }]}
+>
+  <PageHeader eyebrow="Reference" title="Coverage" subtitle="Every registered game by status. Only counted games feed the stats; the rest are listed with the reason.">
+    <p slot="meta">
+      Last sync: {coverage.last_sync_utc ? <time datetime={coverage.last_sync_utc}>{formatDateTime(coverage.last_sync_utc)}</time> : 'Not recorded'}
+    </p>
+  </PageHeader>
+  <div class="container coverage">
+    <section aria-labelledby="totals-title">
+      <h2 id="totals-title" class="section-title">All events</h2>
+      <dl class="totals">
+        {
+          STATUSES.map((s) => (
+            <div class="total card">
+              <dt class="eyebrow">{s.label}</dt>
+              <dd class="value num">{formatInt(coverage.totals[s.key])}</dd>
+              <dd class="help">{s.help}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section aria-labelledby="events-title">
+      <h2 id="events-title" class="section-title">Per event</h2>
+      <DataTable client:visible id="coverage-events" caption="Games per status, per event" hideCaption columns={eventColumns} rows={eventRows} pageSize={0} maxHeight="none" emptyTitle="No events" emptyMessage="No event is registered yet." />
+    </section>
+
+    {
+      diagnostics.length > 0 && (
+        <section aria-labelledby="diag-title">
+          <h2 id="diag-title" class="section-title">Diagnostics</h2>
+          <ul class="card diag">
+            {diagnostics.flatMap((e) =>
+              e.diagnostics.map((d) => (
+                <li>
+                  <strong>{e.event.name}</strong>: {d}
+                </li>
+              )),
+            )}
+          </ul>
+        </section>
+      )
+    }
+
+    <section aria-labelledby="missing-title">
+      <h2 id="missing-title" class="section-title">Games not in the stats</h2>
+      {
+        missingRows.length === 0 ? (
+          <div class="card">
+            <EmptyState title="Every registered game is counted" message="No game is pending, forfeited, unavailable or rejected." />
+          </div>
+        ) : (
+          <DataTable client:visible id="coverage-missing" caption="Games not in the stats" hideCaption columns={missingColumns} rows={missingRows} pageSize={50} maxHeight="none" />
+        )
+      }
+    </section>
+  </div>
+</AppShell>
+
+<style>
+  .coverage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .section-title {
+    margin: 0 0 var(--space-3);
+  }
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+  }
+  .total {
+    padding: var(--space-3) var(--space-4);
+  }
+  .total dd {
+    margin: 0;
+  }
+  .value {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .help {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  .diag {
+    margin: 0;
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-8);
+    font-size: var(--text-sm);
+  }
+</style>

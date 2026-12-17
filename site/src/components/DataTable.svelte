@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Cell, CellKind, Column, RichCell, TableRow } from '../lib/table-types';
-  import { nextSort, pageCount, paginate, sortRows, type SortState } from '../lib/sort';
+  import { nextSort, sortRows, type SortState } from '../lib/sort';
+  import { pageInfo, pageItems, pagerItems } from '../lib/paginate';
   import {
     DASH,
     formatDecimal,
@@ -53,10 +54,21 @@
   let announcement = $state('');
 
   const sorted = $derived(sortRows(rows, sort));
-  const pages = $derived(pageSize > 0 ? pageCount(sorted.length, pageSize) : 1);
-  const visible = $derived(pageSize > 0 ? paginate(sorted, Math.min(page, pages), pageSize) : sorted);
-  const firstIndex = $derived(sorted.length === 0 ? 0 : (Math.min(page, pages) - 1) * pageSize + 1);
-  const lastIndex = $derived(pageSize > 0 ? Math.min(sorted.length, firstIndex + pageSize - 1) : sorted.length);
+  const info = $derived(pageInfo(sorted.length, page, pageSize));
+  const pages = $derived(info.pages);
+  const visible = $derived(pageItems(sorted, info));
+  const firstIndex = $derived(info.first);
+  const lastIndex = $derived(info.last);
+
+  // New rows (e.g. a filter changed) start again on the first page.
+  // svelte-ignore state_referenced_locally
+  let seenRows = rows;
+  $effect.pre(() => {
+    if (rows !== seenRows) {
+      seenRows = rows;
+      page = 1;
+    }
+  });
   const hasSecondary = $derived(columns.some((c) => c.priority === 'secondary'));
 
   function onSort(col: Column) {
@@ -228,19 +240,23 @@
       </p>
       {#if pages > 1}
         <div class="pager-buttons">
-          <button type="button" class="btn" disabled={page <= 1} onclick={() => goTo(page - 1)}>
+          <button type="button" class="btn" disabled={info.page <= 1} onclick={() => goTo(info.page - 1)}>
             <span aria-hidden="true">‹</span> Previous
           </button>
-          {#each Array.from({ length: pages }, (_, i) => i + 1) as p (p)}
-            <button
-              type="button"
-              class="btn page-btn"
-              aria-current={p === page ? 'page' : undefined}
-              aria-label="Page {p}"
-              onclick={() => goTo(p)}>{p}</button
-            >
+          {#each pagerItems(info.page, pages) as item (item.kind === 'gap' ? item.key : item.page)}
+            {#if item.kind === 'gap'}
+              <span class="gap" aria-hidden="true">…</span>
+            {:else}
+              <button
+                type="button"
+                class="btn page-btn"
+                aria-current={item.page === info.page ? 'page' : undefined}
+                aria-label="Page {item.page}"
+                onclick={() => goTo(item.page)}>{item.page}</button
+              >
+            {/if}
           {/each}
-          <button type="button" class="btn" disabled={page >= pages} onclick={() => goTo(page + 1)}>
+          <button type="button" class="btn" disabled={info.page >= pages} onclick={() => goTo(info.page + 1)}>
             Next <span aria-hidden="true">›</span>
           </button>
         </div>
@@ -481,6 +497,10 @@
     height: 28px;
     padding-inline: var(--space-2);
     font-size: var(--text-xs);
+  }
+  .gap {
+    padding: 0 var(--space-1);
+    color: var(--text-muted);
   }
   .page-btn {
     min-width: 28px;

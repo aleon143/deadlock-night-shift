@@ -1,0 +1,38 @@
+---
+/**
+ * Matches list (plan §12): filter bar → sortable table → pagination, filters in the URL.
+ * Player and hero names for the filters come from the match payloads at build time.
+ */
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import MatchesExplorer from '../../components/MatchesExplorer.svelte';
+import type { AccountId, HeroId, HeroRef, PlayerRef } from '../../lib/contracts.gen';
+import { loadMatch, loadMatches, matchIds } from '../../lib/data';
+import { matchFilterDefs } from '../../lib/matches-list';
+import { href } from '../../lib/nav';
+
+const payload = loadMatches();
+const players = new Map<AccountId, PlayerRef>();
+const heroes = new Map<HeroId, Pick<HeroRef, 'hero_id' | 'name'>>();
+for (const id of matchIds()) {
+  for (const side of loadMatch(id).sides) {
+    for (const p of side.players) {
+      players.set(p.player.account_id, p.player);
+      heroes.set(p.hero.hero_id, { hero_id: p.hero.hero_id, name: p.hero.name });
+    }
+  }
+}
+const filters = matchFilterDefs(payload, { players: [...players.values()], heroes: [...heroes.values()] });
+---
+
+<AppShell
+  title="Matches"
+  description="Every counted Night Shift match, filterable by event, region, stage, patch, team, player and hero."
+  current="matches"
+  breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Matches' }]}
+>
+  <PageHeader eyebrow="Archive" title="Matches" subtitle="Every counted game. Filters live in the address bar, so a filtered list can be shared or reloaded." />
+  <div class="container">
+    <MatchesExplorer client:load payload={{ rows: payload.rows, dimensions: payload.dimensions }} {filters} />
+  </div>
+</AppShell>

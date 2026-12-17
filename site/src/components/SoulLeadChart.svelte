@@ -1,15 +1,18 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { ObjectiveEvent, SoulLeadPoint, TeamRef } from '../fixtures/types';
+  import type { ObjectiveEvent, SoulLeadPoint } from '../fixtures/types';
   import { formatDuration, formatSigned } from '../lib/format';
   import { splitAtZero } from '../lib/chart';
   import ChartFrame from './ChartFrame.svelte';
   import LoadingState from './LoadingState.svelte';
 
+  /** What a marker needs: time, the side that took the objective, and its label. */
+  type Marker = Pick<ObjectiveEvent, 't' | 'side' | 'label'>;
+
   interface Props {
     data: SoulLeadPoint[];
-    objectives: ObjectiveEvent[];
-    teams: { amber: TeamRef; sapphire: TeamRef };
+    objectives: Marker[];
+    teams: { amber: { name: string }; sapphire: { name: string } };
     title?: string;
     footnote?: string;
     height?: number;
@@ -148,8 +151,8 @@
           x: 'm',
           y: 0,
           r: 5,
-          symbol: (o: ObjectiveEvent) => (o.side === 'amber' ? 'diamond2' : 'circle'),
-          fill: (o: ObjectiveEvent) => (o.side === 'amber' ? c.amber : c.sapphire),
+          symbol: (o: Marker) => (o.side === 'amber' ? 'diamond2' : 'circle'),
+          fill: (o: Marker) => (o.side === 'amber' ? c.amber : c.sapphire),
           stroke: c.surface,
           strokeWidth: 2,
         }),

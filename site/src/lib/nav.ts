@@ -1,4 +1,7 @@
-/** Top navigation per the §12 site map. */
+/**
+ * Top navigation per the §12 site map: every top-level route (home is the brand link).
+ * Glossary, Coverage and About share the footer too; About is the footer itself.
+ */
 export type NavKey =
   | 'home'
   | 'matches'
@@ -8,6 +11,7 @@ export type NavKey =
   | 'heroes'
   | 'leaderboards'
   | 'glossary'
+  | 'coverage'
   | 'dev';
 
 export interface NavItem {
@@ -24,6 +28,7 @@ export const NAV: readonly NavItem[] = [
   { key: 'heroes', label: 'Heroes', path: 'heroes/' },
   { key: 'leaderboards', label: 'Records', path: 'leaderboards/' },
   { key: 'glossary', label: 'Glossary', path: 'glossary/' },
+  { key: 'coverage', label: 'Coverage', path: 'coverage/' },
 ];
 
 /** Join a site-relative path onto the configured base (handles "/" and "/repo/"). */
