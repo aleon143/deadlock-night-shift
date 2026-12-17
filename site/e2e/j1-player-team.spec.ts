@@ -59,6 +59,16 @@ test.describe('J1 match → player → team', () => {
     }
   });
 
+  test('a failed facts request does not block the default scope after reset', async ({ page }) => {
+    // Codex phase 3 r1: reset after a failed scope change left the error state on screen.
+    await page.route('**/data/facts/player_match.json', (route) => route.abort());
+    await page.goto('/players/?side=amber');
+    await expect(page.getByRole('alert').or(page.getByText(/failed/i)).first()).toBeVisible();
+    await page.getByRole('search', { name: 'Player filters' }).getByRole('button', { name: 'Reset' }).click();
+    await expect(page).not.toHaveURL(/side=/);
+    await expect(page.getByRole('table', { name: 'Players' }).locator('tbody tr').first()).toBeVisible();
+  });
+
   test('teams list links to team pages', async ({ page }) => {
     await page.goto('/teams/');
     const table = page.getByRole('table', { name: 'Teams' });

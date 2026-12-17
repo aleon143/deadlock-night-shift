@@ -1,5 +1,5 @@
 // @ts-check
-import { cpSync, existsSync } from 'node:fs';
+import { cpSync, existsSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
@@ -25,7 +25,11 @@ function dlnsData() {
     hooks: {
       'astro:build:done': ({ dir }) => {
         if (inPublic || !existsSync(dataDir)) return;
-        cpSync(dataDir, fileURLToPath(new URL('data/', dir)), { recursive: true });
+        // Replace, don't overlay: Astro has already copied public/data (a local full export,
+        // if any) into dist/data, and none of it may leak into a fixture build.
+        const target = fileURLToPath(new URL('data/', dir));
+        rmSync(target, { recursive: true, force: true });
+        cpSync(dataDir, target, { recursive: true });
       },
     },
   };

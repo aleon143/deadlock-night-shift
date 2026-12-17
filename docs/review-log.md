@@ -37,6 +37,11 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P2-4 | Phase 2 r1 | P2 | Long `Retry-After` not carried to later requests | Fix (reproduced) | Client-level cooldown, run wait budget, deferred games keep fetch state | r2: resolved |
 | P2-5 | Phase 2 r1 | P2 | Matches payload has scores in team_a/team_b order but no team ids for that order | Fix | `page-matches` rows name `team_a`/`team_b` next to the score | r2: resolved |
 | P2-6 | Phase 2 r1 | P2 | Ten-match statistical cross-check (plan §11, §17, §20) missing | Fix | 10 matches, ~2,400 values agree with dlns-stats and API analytics; only side attribution differed (fixed under P2-1) | r2: resolved |
+| P3-1 | Phase 3 r1 | P1 | Matches table showed series scores in registry A/B order under Amber/Sapphire columns (171 matches reversed, e.g. 143765824) | Fix (reproduced) | `seriesScoreText`: Amber–Sapphire order, team-labelled when sides are unknown; unit tests | |
+| P3-2 | Phase 3 r1 | P1 | Deploy workflow compared only `HEAD~1..HEAD`, so a multi-commit push could skip the registry sync | Fix | Diff `github.event.before..sha` with full history; zero or unknown "before" syncs; tested on a scratch repo (4 cases) | |
+| P3-3 | Phase 3 r1 | P1 | A failing sync or reenrich discarded newly fetched payloads (archive push came after them in one step) | Fix | Separate archive-push step with `always()` after a successful pull; the failure still blocks deploy | |
+| P3-4 | Phase 3 r1 | P2 | Players explorer stuck in the error state after resetting to the default scope | Fix (reproduced in Playwright) | Displayed state derives from the scope; no duplicate fetches; Playwright regression | |
+| P3-5 | Phase 3 r1 | P2 | Fixture builds kept production-only JSON from `public/data` | Fix | `dist/data` replaced, not overlaid; Playwright test that a production-only match is 404 | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

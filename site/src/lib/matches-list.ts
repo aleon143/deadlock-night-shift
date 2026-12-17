@@ -261,6 +261,21 @@ function sideTeamCell(team: TeamRef | null, side: Side) {
 }
 
 /** One table row per match, newest first when sorted by date. */
+/**
+ * The series score in the table's Amber–Sapphire column order. Payload scores are keyed by the
+ * registry's team A/B, which is not necessarily amber/sapphire, so they are swapped when amber is
+ * team B. When the sides are unknown (eligible_no_sides) each score is labelled with its team.
+ */
+export function seriesScoreText(
+  series: NonNullable<MatchRow['series']>,
+  amber: MatchRow['amber'],
+): string {
+  const { team_a: a, team_b: b } = series.score;
+  if (amber?.team_id === series.team_b.team_id) return `${b}–${a}`;
+  if (amber?.team_id === series.team_a.team_id) return `${a}–${b}`;
+  return `${series.team_a.name} ${a}–${b} ${series.team_b.name}`;
+}
+
 export function matchTableRows(rows: readonly MatchRow[]): TableRow[] {
   return rows.map((row) => {
     const winnerTeam = row.winning_side === 'amber' ? row.amber : row.sapphire;
@@ -280,7 +295,7 @@ export function matchTableRows(rows: readonly MatchRow[]): TableRow[] {
           series === null
             ? 'No series'
             : {
-                text: `${series.score.team_a}–${series.score.team_b}`,
+                text: seriesScoreText(series, row.amber),
                 sub: series.game_number === null ? undefined : `G${series.game_number}`,
                 sort: `${series.series_id} ${String(series.game_number ?? 0).padStart(2, '0')}`,
               },

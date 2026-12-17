@@ -35,14 +35,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Decide the sync mode
         id: mode
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
           if [ "${{ github.event_name }}" != "push" ]; then
             echo "sync=full" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only HEAD~1 HEAD | grep -q '^data/nightshift/'; then
+          elif [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+            || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
+            || git diff --name-only "$BEFORE" "${{ github.sha }}" | grep -q '^data/nightshift/'; then
+            # Every commit of the push counts, not just the last one. An unknown "before"
+            # (new branch, force push) is treated as a registry change: syncing is safe.
             echo "sync=new-only" >> "$GITHUB_OUTPUT"
           else
             echo "sync=none" >> "$GITHUB_OUTPUT"
@@ -54,16 +60,23 @@ jobs:
       - run: uv sync --locked
 
       - name: Pull the raw archive
+        id: pull
         run: tools/archive_release.sh pull
 
       - name: Sync new matches
+        id: sync
         if: steps.mode.outputs.sync != 'none'
         run: |
           flag=""
           [ "${{ steps.mode.outputs.sync }}" = "new-only" ] && flag="--new-only"
           uv run python -m dlns.ingest sync $flag --step-summary "$GITHUB_STEP_SUMMARY"
           uv run python -m dlns.ingest reenrich --step-summary "$GITHUB_STEP_SUMMARY"
-          tools/archive_release.sh push
+
+      # Payloads are archived before enrichment, so upload them even when sync or reenrich
+      # failed: the runner is thrown away afterwards. The failure still stops the deploy.
+      - name: Push new payloads to the archive release
+        if: always() && steps.pull.outcome == 'success' && steps.mode.outputs.sync != 'none'
+        run: tools/archive_release.sh push
 
       - name: Propose registry changes
         if: steps.mode.outputs.sync != 'none'
