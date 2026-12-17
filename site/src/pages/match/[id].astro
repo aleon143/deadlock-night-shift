@@ -1,0 +1,386 @@
+---
+/**
+ * Match page (plan §12): header → series strip → scoreboard per side → souls lead chart with
+ * objective markers → objective timeline by lane → mid boss → pauses.
+ */
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import MatchScoreboard from '../../components/MatchScoreboard.astro';
+import SoulLeadChart from '../../components/SoulLeadChart.svelte';
+import DataTable from '../../components/DataTable.svelte';
+import EmptyState from '../../components/EmptyState.svelte';
+import PartialDataNotice from '../../components/PartialDataNotice.svelte';
+import SideBadge from '../../components/SideBadge.svelte';
+import type { GameStatus, Lane, ObjectiveKind, Side } from '../../lib/contracts.gen';
+import { loadMatch, matchIds } from '../../lib/data';
+import { formatDuration } from '../../lib/format';
+import { REASON_LABELS, SIDE_LABELS, STAGE_LABELS, formatDateTime } from '../../lib/matches-list';
+import { href } from '../../lib/nav';
+import type { Column, TableRow } from '../../lib/table-types';
+
+export function getStaticPaths() {
+  return matchIds().map((id) => ({ params: { id: String(id) } }));
+}
+
+const id = Number(Astro.params.id);
+const m = loadMatch(id);
+const h = m.header;
+
+const OBJECTIVE_LABELS: Record<ObjectiveKind, string> = {
+  guardian: 'Guardian',
+  walker: 'Walker',
+  base_guardian: 'Base guardian',
+  shrine: 'Shrine',
+  patron_phase: 'Patron (first phase)',
+  patron: 'Patron',
+};
+const LANE_LABELS: Record<Lane, string> = { left: 'Left', center: 'Center', right: 'Right' };
+const STATUS_LABELS: Record<GameStatus, string> = {
+  pending_api: 'Pending API',
+  eligible: 'Counted',
+  eligible_no_sides: 'Counted (sides unknown)',
+  forfeit: 'Forfeit',
+  unavailable: 'Unavailable',
+  rejected: 'Rejected',
+};
+
+const sideOf = (side: Side) => m.sides.find((s) => s.side === side);
+const teamName = (side: Side) => sideOf(side)?.team?.name ?? SIDE_LABELS[side];
+const amberName = teamName('amber');
+const sapphireName = teamName('sapphire');
+const title = sideOf('amber')?.team && sideOf('sapphire')?.team ? `${amberName} vs ${sapphireName}` : `Match ${h.match_id}`;
+const winnerName = teamName(h.winning_side);
+const sides = (['amber', 'sapphire'] as const).map(sideOf).filter((s) => s !== undefined);
+
+/** "12:34", or the contract's reason when the time is unavailable. */
+const timeOr = (v: { value: number | null; unavailable_reason?: keyof typeof REASON_LABELS }) =>
+  v.value !== null ? formatDuration(v.value) : REASON_LABELS[v.unavailable_reason ?? 'not_recorded'];
+const laneText = (lane: (typeof m.objectives)[number]['lane']) =>
+  lane.value !== null ? LANE_LABELS[lane.value] : REASON_LABELS[lane.unavailable_reason];
+
+// Souls lead chart: snapshots, and markers for destroyed objectives and mid boss claims.
+const leadPoints = m.souls_lead.points.map((p) => ({ t: p.t_s, lead: p.lead }));
+const markers = [
+  ...m.objectives.flatMap((o) =>
+    o.destroyed_s.value === null
+      ? []
+      : [{ t: o.destroyed_s.value, side: o.taken_by_side, label: `${OBJECTIVE_LABELS[o.kind]} (${laneText(o.lane).toLowerCase()})` }],
+  ),
+  ...m.mid_boss.map((b) => ({ t: b.t_s, side: b.claimed_by_side, label: 'Mid boss' })),
+].sort((a, b) => a.t - b.t);
+
+const objectiveColumns: Column[] = [
+  { key: 'objective', label: 'Objective', sortable: true },
+  { key: 'lane', label: 'Lane', sortable: true },
+  { key: 'owner', label: 'Owner', title: 'Side the objective belongs to', sortable: true },
+  { key: 'destroyed', label: 'Destroyed', title: 'Game time it fell', sortable: true, defaultDirection: 'ascending' },
+  { key: 'first_damage', label: 'First hit', title: 'Game time of the first player damage', sortable: true, defaultDirection: 'ascending' },
+  { key: 'damage', label: 'Player damage', title: 'Damage players dealt to it', kind: 'int', sortable: true },
+];
+const objectiveRows: TableRow[] = m.objectives.map((o, i) => ({
+  id: `${o.name}-${i}`,
+  side: o.lost_by_side,
+  cells: {
+    objective: { text: OBJECTIVE_LABELS[o.kind], sub: o.name },
+    lane: { text: laneText(o.lane), sort: o.lane.value === null ? 9 : ['left', 'center', 'right'].indexOf(o.lane.value) },
+    owner: { text: teamName(o.lost_by_side), sub: SIDE_LABELS[o.lost_by_side], side: o.lost_by_side },
+    // Objectives that never fell (or were never hit) sort after every time, ascending.
+    destroyed: { text: timeOr(o.destroyed_s), sort: o.destroyed_s.value ?? Number.MAX_SAFE_INTEGER },
+    first_damage: { text: timeOr(o.first_damage_s), sort: o.first_damage_s.value ?? Number.MAX_SAFE_INTEGER },
+    damage: o.player_damage,
+  },
+}));
+
+const pauseColumns: Column[] = [
+  { key: 't', label: 'Time', sortable: true, defaultDirection: 'ascending' },
+  { key: 'player', label: 'Player' },
+  { key: 'duration', label: 'Length', title: 'Pause length; 0 is an unpause or ready call' },
+];
+const pauseRows: TableRow[] = m.pauses.map((p, i) => ({
+  id: `pause-${i}`,
+  cells: {
+    t: { text: formatDuration(p.t_s), sort: p.t_s },
+    player: p.player ? { text: p.player.name, href: href(`player/${p.player.account_id}/`) } : 'Not recorded',
+    duration: p.duration_s === 0 ? 'Unpause / ready' : formatDuration(p.duration_s),
+  },
+}));
+
+const firstGuardian = m.first_guardian.value;
+const strip = m.series_strip;
+---
+
+<AppShell
+  title={title}
+  description={`${title}: ${h.event.name}, scoreboard, souls lead and objectives.`}
+  current="matches"
+  breadcrumbs={[
+    { label: 'Home', href: href() },
+    { label: 'Matches', href: href('matches/') },
+    { label: h.event.name, href: href(`event/${h.event.event_id}/`) },
+    { label: `Match ${h.match_id}` },
+  ]}
+>
+  <PageHeader eyebrow={h.event.name} title={title} subtitle={`${winnerName} won as ${SIDE_LABELS[h.winning_side]} in ${formatDuration(h.duration_s)}.`}>
+    <dl class="meta-list" slot="meta">
+      <div><dt>Stage</dt><dd>{h.stage === null ? 'Ungrouped' : STAGE_LABELS[h.stage]}{h.region ? ` · ${h.region}` : ''}</dd></div>
+      {h.game_number !== null && <div><dt>Series game</dt><dd>Game {h.game_number}</dd></div>}
+      <div><dt>Date</dt><dd><time datetime={h.start_time}>{formatDateTime(h.start_time)}</time></dd></div>
+      <div><dt>Duration</dt><dd class="num">{formatDuration(h.duration_s)}</dd></div>
+      <div><dt>Patch</dt><dd>{h.patch.value !== null ? h.patch.value.label : REASON_LABELS[h.patch.unavailable_reason]}</dd></div>
+      <div><dt>Match id</dt><dd class="num">{h.match_id}</dd></div>
+      <div><dt>VOD</dt><dd>{h.vod_url ? <a href={h.vod_url} rel="external">Watch</a> : 'Not recorded'}</dd></div>
+    </dl>
+  </PageHeader>
+
+  <div class="container match">
+    {
+      h.status === 'eligible_no_sides' && (
+        <PartialDataNotice
+          title="Sides unknown"
+          message="This game counts for player and hero stats, but not for team, side or standings stats, because the registry does not say which team played which side."
+        />
+      )
+    }
+
+    {
+      strip.length > 1 && (
+        <nav class="strip" aria-label="Games in this series">
+          <h2 class="section-title">Series</h2>
+          <ol>
+            {strip.map((g) => {
+              const label = `Game ${g.game_number ?? '?'}`;
+              const result = g.winner ? `${g.winner.name} won` : STATUS_LABELS[g.status];
+              const current = g.match_id === h.match_id;
+              return (
+                <li>
+                  {g.match_id !== null && g.status.startsWith('eligible') && !current ? (
+                    <a class="game" href={href(`match/${g.match_id}/`)}>
+                      <span class="g">{label}</span>
+                      <span class="res">{result}</span>
+                      <span class="dur num">{formatDuration(g.duration_s)}</span>
+                    </a>
+                  ) : (
+                    <span class:list={['game', { current }]} aria-current={current ? 'page' : undefined}>
+                      <span class="g">{label}</span>
+                      <span class="res">{result}</span>
+                      <span class="dur num">{g.duration_s === null ? STATUS_LABELS[g.status] : formatDuration(g.duration_s)}</span>
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      )
+    }
+
+    <section aria-labelledby="scoreboards-title">
+      <h2 id="scoreboards-title" class="section-title">Scoreboard</h2>
+      <div class="boards">
+        {sides.map((s) => <MatchScoreboard side={s} durationS={h.duration_s} />)}
+      </div>
+    </section>
+
+    <section aria-labelledby="lead-title" class="lead">
+      <h2 id="lead-title" class="visually-hidden">Souls lead</h2>
+      {
+        leadPoints.length > 0 ? (
+          <SoulLeadChart
+            client:visible
+            data={leadPoints}
+            objectives={markers}
+            teams={{ amber: { name: amberName }, sapphire: { name: sapphireName } }}
+            footnote={`Team souls at each stats snapshot (${leadPoints.length} snapshots). Markers: destroyed objectives and mid boss claims.`}
+          />
+        ) : (
+          <div class="card"><EmptyState title="No souls lead" message={`${REASON_LABELS.no_snapshot}: this match has no stats snapshots.`} /></div>
+        )
+      }
+      <p class="first-guardian">
+        First guardian:
+        {
+          firstGuardian ? (
+            <>
+              <strong>{teamName(firstGuardian.side)}</strong> <SideBadge side={firstGuardian.side} size="sm" />
+              <span class="num">{`at ${formatDuration(firstGuardian.t_s)}${firstGuardian.lane.value !== null ? `, ${LANE_LABELS[firstGuardian.lane.value].toLowerCase()} lane` : ''}`}</span>
+            </>
+          ) : (
+            <span class="muted">{REASON_LABELS[m.first_guardian.unavailable_reason ?? 'not_destroyed']}</span>
+          )
+        }
+      </p>
+    </section>
+
+    <section aria-labelledby="objectives-title">
+      <h2 id="objectives-title" class="section-title">Objectives by lane</h2>
+      <DataTable
+        client:visible
+        id="objectives"
+        caption="Objectives"
+        hideCaption
+        columns={objectiveColumns}
+        rows={objectiveRows}
+        pageSize={0}
+        maxHeight="none"
+        initialSort={{ key: 'lane', direction: 'ascending' }}
+        emptyTitle="No objectives"
+        emptyMessage="No objective data for this match."
+      />
+    </section>
+
+    <div class="pair">
+      <section aria-labelledby="midboss-title">
+        <h2 id="midboss-title" class="section-title">Mid boss</h2>
+        {
+          m.mid_boss.length === 0 ? (
+            <div class="card"><EmptyState title="Mid boss not taken" message="Neither side killed the mid boss." /></div>
+          ) : (
+            <ol class="card events">
+              {m.mid_boss.map((b) => (
+                <li>
+                  <span class="num t">{formatDuration(b.t_s)}</span>
+                  <span>
+                    Claimed by <strong>{teamName(b.claimed_by_side)}</strong> <SideBadge side={b.claimed_by_side} size="sm" />
+                    {b.killed_by_side !== b.claimed_by_side && <span class="muted">(killed by {teamName(b.killed_by_side)}: stolen)</span>}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )
+        }
+      </section>
+
+      <section aria-labelledby="pauses-title">
+        <h2 id="pauses-title" class="section-title">Pauses</h2>
+        {
+          pauseRows.length === 0 ? (
+            <div class="card"><EmptyState title="No pauses" message="Nobody paused this match." /></div>
+          ) : (
+            <DataTable
+              client:visible
+              id="pauses"
+              caption="Pauses"
+              hideCaption
+              columns={pauseColumns}
+              rows={pauseRows}
+              pageSize={0}
+              maxHeight="none"
+              initialSort={{ key: 't', direction: 'ascending' }}
+            />
+          )
+        }
+      </section>
+    </div>
+    <p class="muted credit">Match data from deadlock-api.com; series and results from the Night Shift registry and dlns-stats.</p>
+  </div>
+</AppShell>
+
+<style>
+  .match {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .section-title {
+    margin: 0 0 var(--space-3);
+  }
+  .meta-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+  }
+  .meta-list dt {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .meta-list dd {
+    margin: 0;
+    color: var(--text);
+  }
+  .strip ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .game {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 var(--space-3);
+    min-width: 160px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    box-shadow: var(--lit-edge);
+    color: var(--text);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+  a.game:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+  }
+  .game.current {
+    border-color: var(--accent);
+  }
+  .game .g {
+    font-weight: 600;
+  }
+  .game .dur {
+    justify-self: end;
+    color: var(--text-muted);
+  }
+  .game .res {
+    grid-column: 1 / -1;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
+  .boards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+  .first-guardian {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-sm);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: var(--space-6);
+  }
+  .events {
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    list-style: none;
+  }
+  .events li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--row-height);
+    border-bottom: 1px solid var(--border);
+    font-size: var(--text-sm);
+  }
+  .events li:last-child {
+    border-bottom: 0;
+  }
+  .events .t {
+    min-width: 48px;
+    color: var(--text-muted);
+  }
+  .credit {
+    font-size: var(--text-xs);
+  }
+</style>

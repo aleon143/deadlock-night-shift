@@ -45,7 +45,7 @@ describe('cells', () => {
   it('shows the contract reason, never 0, when a rate is unavailable', () => {
     const cell = rateCell(rate(0, 0, { emptyReason: 'not_destroyed' }));
     expect(cell.text).toBe('None destroyed');
-    expect(cell.sort).toBe(Number.NEGATIVE_INFINITY);
+    expect(cell.sort).toBeNull(); // sortRows puts null last in both directions
   });
   it('a zero rate is a value, not unavailable', () => {
     expect(rateCell(rate(0, 4)).text).toBe('0.0%');

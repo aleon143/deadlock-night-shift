@@ -34,6 +34,36 @@ import { formatDuration } from '../../lib/format';
 import { wilson } from '../../lib/metrics';
 import { href } from '../../lib/nav';
 import type { FilterDef } from '../../lib/filters';
+import MatchScoreboard from '../../components/MatchScoreboard.astro';
+import MatchesExplorer from '../../components/MatchesExplorer.svelte';
+import type { PageMatch, PageMatches } from '../../lib/contracts.gen';
+import { matchFilterDefs } from '../../lib/matches-list';
+import exampleMatchJson from '../../../../contracts/examples/page-match.json';
+import exampleMatchesJson from '../../../../contracts/examples/page-matches.json';
+
+// Phase 3 page components, rendered from the contract examples (contracts/examples/).
+const exampleMatch = exampleMatchJson as PageMatch;
+const exampleMatches = exampleMatchesJson as PageMatches;
+const [exAmber, exSapphire] = exampleMatch.sides;
+if (!exAmber || !exSapphire) throw new Error('contract example: match sides missing');
+// Renamed so the gallery's other scoreboards keep unique accessible names.
+const boardWinner = { ...exSapphire, team: { team_id: 'sample-a', name: 'Sample Team A' } };
+// Worst case: side without a team (eligible_no_sides), damage not recorded, a player who left.
+const boardPartial = {
+  ...exAmber,
+  team: null,
+  players: exAmber.players.map((pl, i) =>
+    i === 0
+      ? { ...pl, damage: { value: null, unavailable_reason: 'not_recorded' as const }, healing: { value: null, unavailable_reason: 'not_recorded' as const } }
+      : i === 1
+        ? { ...pl, abandoned_s: 754 }
+        : pl,
+  ),
+};
+const exampleFilters = matchFilterDefs(exampleMatches, {
+  players: exAmber.players.map((pl) => pl.player),
+  heroes: exAmber.players.map((pl) => pl.hero),
+});
 
 const amberPlayers = match.players.filter((p) => p.side === 'amber');
 const sapphirePlayers = match.players.filter((p) => p.side === 'sapphire');
@@ -424,6 +454,18 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
           <h3 class="sub-h">Loading · tiles</h3>
           <LoadingState variant="tiles" label="Loading summary" />
         </div>
+      </div>
+    </section>
+
+    <section id="pages" class="block" aria-labelledby="h-pages">
+      <h2 id="h-pages">Page components</h2>
+      <div class="stack">
+        <h3 class="sub-h">MatchScoreboard · winner (contract example)</h3>
+        <MatchScoreboard side={boardWinner} durationS={exampleMatch.header.duration_s} links={false} id="gal-sb-winner" />
+        <h3 class="sub-h">MatchScoreboard · team unknown, damage not recorded, player left early</h3>
+        <MatchScoreboard side={boardPartial} durationS={exampleMatch.header.duration_s} links={false} id="gal-sb-partial" />
+        <h3 class="sub-h">MatchesExplorer · URL-bound filters, sample-size line with low-sample flag, table</h3>
+        <MatchesExplorer client:visible payload={{ rows: exampleMatches.rows, dimensions: exampleMatches.dimensions }} filters={exampleFilters} />
       </div>
     </section>
   </div>

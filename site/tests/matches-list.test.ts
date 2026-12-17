@@ -1,0 +1,167 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { FactsPlayerMatch, PageMatches } from '../src/lib/contracts.gen';
+import { schemaFromFilters } from '../src/lib/filters';
+import {
+  MATCH_COLUMNS,
+  MATCH_FILTER_KEYS,
+  filterMatches,
+  formatDateTime,
+  formatDay,
+  matchFilterDefs,
+  matchTableRows,
+  matchesOfPlayer,
+  readMatchFilter,
+  teamsInRows,
+  type MatchFilter,
+  type MatchRow,
+} from '../src/lib/matches-list';
+import { parseQuery } from '../src/lib/url-state';
+
+const fixture = <T>(path: string): T =>
+  JSON.parse(readFileSync(resolve(process.cwd(), 'tests/fixtures/data', path), 'utf-8')) as T;
+
+const matches = fixture<PageMatches>('pages/matches.json');
+const facts = fixture<FactsPlayerMatch>('facts/player_match.json');
+const { rows, dimensions } = matches;
+
+function first<T>(list: readonly T[]): T {
+  const item = list[0];
+  if (item === undefined) throw new Error('empty list');
+  return item;
+}
+
+const ids = (list: readonly MatchRow[]) => list.map((r) => r.match_id).sort((a, b) => a - b);
+const none: MatchFilter = { scope: {}, team: null, player: null, hero: null };
+const extras = {
+  players: [
+    { account_id: 2, name: 'zeta', name_source: 'curated' as const },
+    { account_id: 1, name: 'Alpha', name_source: 'curated' as const },
+  ],
+  heroes: [
+    { hero_id: 67, name: 'Paige' },
+    { hero_id: 1, name: 'Infernus' },
+  ],
+};
+
+describe('matchFilterDefs', () => {
+  const defs = matchFilterDefs(matches, extras);
+  const byKey = Object.fromEntries(defs.map((d) => [d.key, d]));
+
+  it('offers the §12 filters in order, each starting with an "all" option', () => {
+    expect(defs.map((d) => d.key)).toEqual([...MATCH_FILTER_KEYS]);
+    for (const d of defs) expect(d.options[0]?.value).toBe('');
+  });
+  it('lists events newest first and caps "last N events" below the event count', () => {
+    expect(byKey.event?.options.slice(1).map((o) => o.value)).toEqual(['shift06-apac', 'ns-week-04', 'ns-week-03']);
+    expect(byKey.last?.options.slice(1).map((o) => o.value)).toEqual(['1', '2']);
+  });
+  it('lists every team of the rows once, by name, and sorts players and heroes by name', () => {
+    const teams = byKey.team?.options.slice(1) ?? [];
+    expect(teams.map((o) => o.value)).toContain('auskr');
+    expect(new Set(teams.map((o) => o.value)).size).toBe(teams.length);
+    expect(teams.map((o) => o.label)).toEqual(teamsInRows(rows).map((t) => t.name));
+    expect(byKey.player?.options.slice(1).map((o) => o.label)).toEqual(['Alpha', 'zeta']);
+    expect(byKey.hero?.options.slice(1).map((o) => o.value)).toEqual(['1', '67']);
+  });
+});
+
+describe('readMatchFilter', () => {
+  it('parses URL state through the filter schema; unknown values fall back to all', () => {
+    const schema = schemaFromFilters(matchFilterDefs(matches, extras));
+    const state = parseQuery('?event=ns-week-04&team=lil-troops&last=2&hero=67&player=1&region=XX', schema);
+    expect(readMatchFilter(state)).toEqual({
+      scope: { event_id: 'ns-week-04', region: null, stage: null, patch_id: null, last_n_events: 2 },
+      team: 'lil-troops',
+      player: 1,
+      hero: 67,
+    });
+  });
+  it('reads the defaults as no filter', () => {
+    expect(readMatchFilter({ event: '', team: '' })).toEqual({
+      scope: { event_id: null, region: null, stage: null, patch_id: null, last_n_events: null },
+      team: null,
+      player: null,
+      hero: null,
+    });
+  });
+});
+
+describe('filterMatches', () => {
+  it('keeps everything without a filter', () => {
+    expect(filterMatches(rows, dimensions, none)).toHaveLength(15);
+  });
+  it('filters by event and team together (J2)', () => {
+    const kept = filterMatches(rows, dimensions, { ...none, scope: { event_id: 'ns-week-04' }, team: 'lil-troops' });
+    expect(ids(kept)).toEqual([40961317, 40968590, 40973442]);
+  });
+  it('resolves "last N events" by event order, then intersects other dimensions', () => {
+    expect(filterMatches(rows, dimensions, { ...none, scope: { last_n_events: 1 } }).map((r) => r.event.event_id)).toEqual([
+      'shift06-apac',
+      'shift06-apac',
+    ]);
+    const naLast2 = filterMatches(rows, dimensions, { ...none, scope: { last_n_events: 2, region: 'NA' } });
+    expect(ids(naLast2)).toEqual([40961317, 40968590, 40973442]);
+  });
+  it('filters by stage and patch', () => {
+    expect(filterMatches(rows, dimensions, { ...none, scope: { stage: 'challenger' } })).toHaveLength(4);
+    expect(filterMatches(rows, dimensions, { ...none, scope: { patch_id: '2026-11-30-6890' } })).toHaveLength(2);
+  });
+  it('filters by hero on either side', () => {
+    expect(ids(filterMatches(rows, dimensions, { ...none, hero: 67 }))).toEqual([
+      39955841, 40948993, 40968590, 152324662, 152343093,
+    ]);
+  });
+  it('filters by player through the player facts', () => {
+    const played = matchesOfPlayer(facts.rows, 130143991);
+    expect([...played].sort()).toEqual([39915107, 40937186]);
+    expect(ids(filterMatches(rows, dimensions, { ...none, player: 130143991 }, played))).toEqual([39915107, 40937186]);
+  });
+  it('refuses a player filter without the facts', () => {
+    expect(() => filterMatches(rows, dimensions, { ...none, player: 1 })).toThrow(/player facts/);
+  });
+  it('returns nothing for a combination no match has (J3 empty state)', () => {
+    expect(filterMatches(rows, dimensions, { ...none, scope: { event_id: 'shift06-apac' }, team: 'lotos' })).toEqual([]);
+  });
+  it('drops a game whose team is only known from its series only when that team did not play', () => {
+    const noSides: MatchRow = { ...first(rows), amber: null, sapphire: null, status: 'eligible_no_sides' };
+    expect(filterMatches([noSides], dimensions, { ...none, team: 'auskr' })).toHaveLength(1);
+    expect(filterMatches([noSides], dimensions, { ...none, team: 'lotos' })).toHaveLength(0);
+  });
+});
+
+describe('matchTableRows', () => {
+  const row = first(matchTableRows(rows.filter((r) => r.match_id === 152343093)));
+  it('has a cell for every column', () => {
+    expect(Object.keys(row.cells).sort()).toEqual(MATCH_COLUMNS.map((c) => c.key).sort());
+  });
+  it('links the match, event and teams and sorts the date by timestamp', () => {
+    expect(row.cells.date).toMatchObject({ text: '2026-12-11', href: '/match/152343093/', sort: '2026-12-11T11:45:38Z' });
+    expect(row.cells.event).toMatchObject({ href: '/event/shift06-apac/' });
+    expect(row.cells.amber).toMatchObject({ text: 'AUSKR', href: '/team/auskr/', side: 'amber' });
+  });
+  it('names the winner by team and side, and shows the series score and game', () => {
+    expect(row.cells.winner).toMatchObject({ text: 'Team Focus', sub: 'Sapphire' });
+    expect(row.cells.series).toMatchObject({ text: '0–2', sub: 'G2' });
+    expect(row.cells.duration).toBe(2037);
+    expect(row.cells.patch).toBe('Minor Update - 11-30-2026');
+  });
+  it('shows reasons, not blanks, for missing sides and patch', () => {
+    const bare = first(matchTableRows([
+      { ...first(rows), amber: null, sapphire: null, series: null, patch: { value: null, unavailable_reason: 'patch_unknown' } },
+    ]));
+    expect(bare.cells.amber).toMatchObject({ text: 'Sides unknown' });
+    expect(bare.cells.winner).toMatchObject({ text: 'Sapphire' });
+    expect(bare.cells.series).toBe('No series');
+    expect(bare.cells.patch).toBe('Patch unknown');
+  });
+});
+
+describe('dates', () => {
+  it('formats UTC days and times', () => {
+    expect(formatDay('2026-12-11T11:45:38Z')).toBe('2026-12-11');
+    expect(formatDateTime('2026-12-11T11:45:38Z')).toBe('2026-12-11 11:45 UTC');
+    expect(formatDateTime('not a date')).toBe('not a date');
+  });
+});
