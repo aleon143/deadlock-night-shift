@@ -20,6 +20,14 @@ import LoadingState from '../../components/LoadingState.svelte';
 import ErrorState from '../../components/ErrorState.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import LowSampleBadge from '../../components/LowSampleBadge.svelte';
+import PlayersExplorer from '../../components/PlayersExplorer.svelte';
+import FilteredTable from '../../components/FilteredTable.svelte';
+import FormChart from '../../components/FormChart.svelte';
+import SeriesList from '../../components/SeriesList.astro';
+import RosterTimeline from '../../components/RosterTimeline.astro';
+import { gallerySeries, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
+import { MATCH_HISTORY_COLUMNS, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
+import { dataUrl } from '../../lib/nav';
 import { SAMPLE_NOTICE, heroes, match, playerSummaries, teams } from '../../fixtures/sample';
 import { playerColumns, playerRows } from '../../fixtures/tables';
 import { formatDuration } from '../../lib/format';
@@ -109,6 +117,7 @@ const sections = [
   ['entities', 'Entities'],
   ['tables', 'Tables & filters'],
   ['navigation', 'Tabs & tooltip'],
+  ['entity', 'Entity pages'],
   ['states', 'States'],
 ] as const;
 
@@ -124,7 +133,7 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
 >
   <PageHeader eyebrow="Design system · Phase 1" title="Component Gallery" subtitle="Every component and state of the Patron's hall visual system, rendered from local sample data.">
     <Fragment slot="meta">
-      <span><span class="eyebrow">Components</span> <b class="num">17</b></span>
+      <span><span class="eyebrow">Components</span> <b class="num">22</b></span>
       <span><span class="eyebrow">Tokens</span> <b class="num">{swatches.length}</b></span>
     </Fragment>
   </PageHeader>
@@ -299,6 +308,60 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         emptyTitle="No matches in this scope"
         emptyMessage="No games match Region: Asia and Stage: Groups. Clear a filter to widen the scope."
       />
+    </section>
+
+    <!-- ── Entity pages (phase 3) ──────────────────────────────── -->
+    <section id="entity" class="block" aria-labelledby="h-entity">
+      <h2 id="h-entity">Entity pages</h2>
+      <div class="card pad stack">
+        <h3 class="sub-h">Players explorer · default scope</h3>
+        <p class="caption">Threshold and scope filters bound to the URL; another scope refetches the player facts and recomputes with metrics.ts.</p>
+        <PlayersExplorer client:visible rows={galleryPlayers} dimensions={gallerySeries.dimensions} minGamesDefault={3} factsUrl={dataUrl('facts/player_match.json')} id="g-players" filterLabel="Sample player scope" />
+      </div>
+      <div class="grid-2">
+        <div class="card pad stack">
+          <h3 class="sub-h">Players explorer · loading</h3>
+          <PlayersExplorer client:visible rows={galleryPlayers} dimensions={gallerySeries.dimensions} minGamesDefault={3} factsUrl={dataUrl('facts/player_match.json')} pinned="loading" id="g-players-loading" filterLabel="Sample player scope (loading)" />
+        </div>
+        <div class="card pad stack">
+          <h3 class="sub-h">Players explorer · error</h3>
+          <PlayersExplorer client:visible rows={galleryPlayers} dimensions={gallerySeries.dimensions} minGamesDefault={3} factsUrl={dataUrl('facts/missing.json')} pinned="error" id="g-players-error" filterLabel="Sample player scope (error)" />
+        </div>
+      </div>
+      <div class="card pad stack">
+        <h3 class="sub-h">Filtered table · match history</h3>
+        <FilteredTable
+          client:visible
+          id="g-history"
+          caption="Match history · sample data"
+          filterLabel="Sample history filters"
+          prefix="h_"
+          filters={matchHistoryFilters(galleryHistory)}
+          columns={MATCH_HISTORY_COLUMNS}
+          rows={matchHistoryRows(galleryHistory)}
+          initialSort={{ key: 'date', direction: 'descending' }}
+        />
+      </div>
+      <div class="grid-2">
+        <FormChart client:visible title="Form by event · sample" points={galleryForm} footnote="Sample data; the last event has no counted game." />
+        <FormChart client:visible title="Form by event · empty" points={[]} />
+      </div>
+      <div class="card pad stack">
+        <h3 class="sub-h">Series list · completed, in progress, forfeit game</h3>
+        <SeriesList series={gallerySeries.series} label="Sample series" />
+      </div>
+      <div class="grid-2">
+        <div class="card pad stack">
+          <h3 class="sub-h">Series list · empty</h3>
+          <SeriesList series={[]} label="No series" />
+        </div>
+        <div class="card pad stack">
+          <h3 class="sub-h">Roster timeline</h3>
+          <RosterTimeline roster={galleryRoster} label="Sample roster history" />
+          <h3 class="sub-h">Roster timeline · empty</h3>
+          <RosterTimeline roster={[]} />
+        </div>
+      </div>
     </section>
 
     <!-- ── Tabs & tooltip ──────────────────────────────────────── -->

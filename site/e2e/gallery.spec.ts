@@ -52,14 +52,14 @@ test.describe('component gallery', () => {
 
     // Chart draws once scrolled into view, and has a table alternative.
     await page.locator('#match').scrollIntoViewIfNeeded();
-    await expect(page.locator('.plot svg')).toBeVisible();
-    await page.getByRole('button', { name: 'Show as table' }).click();
+    await expect(page.locator('#match .plot svg')).toBeVisible();
+    await page.locator('#match').getByRole('button', { name: 'Show as table' }).click();
     await expect(page.getByRole('table', { name: /Souls lead/ })).toBeVisible();
     await expect(page.getByRole('cell', { name: /First guardian \(yellow\): AUSKR/ })).toBeVisible();
     // And back: the chart is drawn again, not left blank.
-    await page.getByRole('button', { name: 'Show as chart' }).click();
-    await expect(page.locator('.plot svg')).toBeVisible();
-    expect(await page.locator('.plot svg').evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(100);
+    await page.locator('#match').getByRole('button', { name: 'Show as chart' }).click();
+    await expect(page.locator('#match .plot svg')).toBeVisible();
+    expect(await page.locator('#match .plot svg').evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(100);
   });
 
   test('tooltip stays open while the pointer moves onto it, and Escape closes it', async ({ page }) => {
@@ -84,7 +84,7 @@ test.describe('component gallery', () => {
   test('has no serious or critical axe violations', async ({ page }) => {
     await page.goto(GALLERY);
     await waitForIslands(page, true);
-    await expect(page.locator('.plot svg')).toBeAttached();
+    await expect(page.locator('#match .plot svg')).toBeAttached();
     expect(await seriousViolations(page)).toEqual([]);
   });
 
@@ -136,16 +136,16 @@ test.describe('component gallery', () => {
   test('filter bar state survives reload', async ({ page }) => {
     await page.goto(`${GALLERY}?side=sapphire&unknown=1`);
     await waitForIslands(page);
-    const side = page.getByLabel('Side', { exact: true });
+    const side = page.locator('#tables').getByLabel('Side', { exact: true });
     await expect(side).toHaveValue('sapphire');
-    await page.getByLabel('Region', { exact: true }).selectOption('eu');
+    await page.locator('#tables').getByLabel('Region', { exact: true }).selectOption('eu');
     await expect(page).toHaveURL(/region=eu/);
     await expect(page).toHaveURL(/unknown=1/);
     await page.reload();
     await waitForIslands(page);
-    await expect(page.getByLabel('Region', { exact: true })).toHaveValue('eu');
-    await expect(page.getByLabel('Side', { exact: true })).toHaveValue('sapphire');
-    await page.getByRole('button', { name: 'Reset' }).click();
+    await expect(page.locator('#tables').getByLabel('Region', { exact: true })).toHaveValue('eu');
+    await expect(page.locator('#tables').getByLabel('Side', { exact: true })).toHaveValue('sapphire');
+    await page.locator('#tables').getByRole('button', { name: 'Reset' }).click();
     await expect(page).not.toHaveURL(/region=/);
   });
 

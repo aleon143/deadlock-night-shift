@@ -1,0 +1,136 @@
+---
+/**
+ * Series cards: teams, score and result, then each game linked to its match (or its status
+ * when it has no counted match). Fields come from `seriesView()` in entity-tables.ts.
+ */
+import type { SeriesSummary } from '../lib/contracts.gen';
+import { seriesView } from '../lib/entity-tables';
+import EmptyState from './EmptyState.svelte';
+
+interface Props {
+  series: SeriesSummary[];
+  /** Accessible name of the list. */
+  label: string;
+  /** Heading level of each card title. */
+  level?: 3 | 4;
+  emptyMessage?: string;
+}
+const { series, label, level = 3, emptyMessage = 'No series recorded yet.' } = Astro.props;
+const views = series.map(seriesView);
+const Title = `h${level}` as 'h3' | 'h4';
+---
+
+{
+  views.length === 0 ? (
+    <EmptyState title="No series" message={emptyMessage} />
+  ) : (
+    <ul class="series-list" aria-label={label}>
+      {views.map((s) => (
+        <li class="series card" data-series={s.id}>
+          <div class="head">
+            <Title class="title">
+              <a href={s.teamA.href} class:list={['team', { won: s.teamA.won }]}>{s.teamA.name}</a>
+              <span class="score num" aria-label={`score ${s.score}`}>{s.score}</span>
+              <a href={s.teamB.href} class:list={['team', { won: s.teamB.won }]}>{s.teamB.name}</a>
+            </Title>
+            <p class="result">{s.result}</p>
+          </div>
+          <p class="meta muted">{s.meta}</p>
+          {s.games.length > 0 && (
+            <ol class="games" aria-label={`Games of ${s.title}`}>
+              {s.games.map((g) => (
+                <li class:list={['game', g.side ? `side-${g.side}` : null]}>
+                  {g.href ? <a href={g.href}>{g.label}</a> : <span>{g.label}</span>}
+                  <span class="detail muted num">{g.detail}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .series-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .series {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    letter-spacing: 0;
+  }
+  .team {
+    color: var(--text);
+  }
+  .team.won {
+    font-weight: 700;
+  }
+  .score {
+    padding: 0 var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    font-weight: 600;
+  }
+  .result {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+  .meta {
+    margin: 0;
+    font-size: var(--text-xs);
+  }
+  .games {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-2) 0 0;
+    border-top: 1px solid var(--border);
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+  .game {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-left: var(--space-2);
+    border-left: 2px solid var(--border);
+  }
+  .side-amber {
+    border-left-color: var(--amber);
+  }
+  .side-sapphire {
+    border-left-color: var(--sapphire);
+  }
+  .detail {
+    font-size: var(--text-xs);
+    text-align: end;
+  }
+</style>

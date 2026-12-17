@@ -1,0 +1,39 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PlayersExplorer from '../../components/PlayersExplorer.svelte';
+import PartialDataNotice from '../../components/PartialDataNotice.svelte';
+import { hasData, loadMatches, loadPlayers } from '../../lib/data';
+import { dataUrl, href } from '../../lib/nav';
+
+const ready = hasData('pages/players.json');
+const players = ready ? loadPlayers() : null;
+const { dimensions } = loadMatches();
+---
+
+<AppShell title="Players" current="players" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Players' }]}>
+  <PageHeader eyebrow="Directory" title="Players" subtitle="Every player with a counted game. Filter the scope and set the minimum games; rates carry their 95% interval." />
+  <div class="container page">
+    {
+      players ? (
+        <PlayersExplorer
+          client:load
+          rows={players.rows}
+          dimensions={dimensions}
+          minGamesDefault={players.min_games_default}
+          factsUrl={dataUrl('facts/player_match.json')}
+        />
+      ) : (
+        <PartialDataNotice title="Players not exported yet" message="The players export is missing from this build, so the list is empty." />
+      )
+    }
+  </div>
+</AppShell>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+</style>

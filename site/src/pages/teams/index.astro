@@ -1,0 +1,44 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DataTable from '../../components/DataTable.svelte';
+import PartialDataNotice from '../../components/PartialDataNotice.svelte';
+import { hasData, loadTeams } from '../../lib/data';
+import { TEAM_COLUMNS, teamTableRows } from '../../lib/entity-tables';
+import { LOW_SAMPLE_GAMES } from '../../lib/metrics';
+import { href } from '../../lib/nav';
+
+const teams = hasData('pages/teams.json') ? loadTeams() : null;
+---
+
+<AppShell title="Teams" current="teams" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Teams' }]}>
+  <PageHeader eyebrow="Directory" title="Teams" subtitle="Every team with a counted game. Team records use games where both teams and sides are known." />
+  <div class="container page">
+    {
+      teams ? (
+        <DataTable
+          client:load
+          id="teams"
+          caption="Teams"
+          note={`Scope: ${teams.scope.label} · ${teams.rows.length} teams · win rates under ${LOW_SAMPLE_GAMES} games are flagged`}
+          columns={TEAM_COLUMNS}
+          rows={teamTableRows(teams.rows)}
+          initialSort={{ key: 'games', direction: 'descending' }}
+          pageSize={50}
+          emptyTitle="No teams yet"
+          emptyMessage="No team has a counted game."
+        />
+      ) : (
+        <PartialDataNotice title="Teams not exported yet" message="The teams export is missing from this build, so the list is empty." />
+      )
+    }
+  </div>
+</AppShell>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+</style>

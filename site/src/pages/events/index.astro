@@ -1,0 +1,35 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DataTable from '../../components/DataTable.svelte';
+import { hasData, loadCoverage, loadMatches } from '../../lib/data';
+import { EVENT_COLUMNS, eventListRows } from '../../lib/entity-tables';
+import { href } from '../../lib/nav';
+
+const { dimensions } = loadMatches();
+const coverage = loadCoverage();
+const rows = eventListRows(dimensions, coverage.events, (id) => hasData(`pages/event/${id}.json`));
+const counted = coverage.totals.eligible + coverage.totals.eligible_no_sides;
+---
+
+<AppShell title="Events" current="events" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Events' }]}>
+  <PageHeader eyebrow="Tournaments" title="Events" subtitle="Every Night Shift event in the archive, newest first, with how many of its games count in the stats." />
+  <div class="container page">
+    <p class="muted sample">
+      {dimensions.events.length} events · {counted} counted games · see <a href={href('coverage/')}>coverage</a> for every game not in stats.
+    </p>
+    <DataTable client:load id="events" caption="Events" columns={EVENT_COLUMNS} rows={rows} pageSize={0} emptyTitle="No events yet" emptyMessage="The archive has no events." />
+  </div>
+</AppShell>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .sample {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+</style>
