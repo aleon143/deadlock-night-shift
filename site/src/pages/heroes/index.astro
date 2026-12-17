@@ -1,0 +1,37 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import HeroesExplorer from '../../components/HeroesExplorer.svelte';
+import PartialDataNotice from '../../components/PartialDataNotice.svelte';
+import { hasData, loadHeroes, loadMatches } from '../../lib/data';
+import { dataUrl, href } from '../../lib/nav';
+
+const ready = hasData('pages/heroes.json');
+const heroes = ready ? loadHeroes() : null;
+const { dimensions } = loadMatches();
+---
+
+<AppShell title="Heroes" current="heroes" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Heroes' }]}>
+  <PageHeader
+    eyebrow="Directory"
+    title="Heroes"
+    subtitle="Every hero picked in a counted game. Pick rate is matches with the hero over matches in scope; under a side filter it counts picks on that side only. Ban rate is not available."
+  />
+  <div class="container page">
+    {
+      heroes ? (
+        <HeroesExplorer client:load rows={heroes.rows} dimensions={dimensions} scopeMatches={heroes.scope_matches} factsUrl={dataUrl('facts/hero_match.json')} />
+      ) : (
+        <PartialDataNotice title="Heroes not exported yet" message="The heroes export is missing from this build, so the list is empty." />
+      )
+    }
+  </div>
+</AppShell>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+</style>
