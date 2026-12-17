@@ -245,6 +245,8 @@ head-to-head).
 | `page-match` | `pages/match/{match_id}.json` | header, series strip, two sides with scoreboards and totals, souls lead points (amber − sapphire), objectives (sorted by destruction time), first guardian, mid boss, pauses |
 | `page-players` | `pages/players.json` | per player: record, win rate, KDA, souls/min, damage/min, low-sample flag |
 | `page-player` | `pages/player/{account_id}.json` | teams history, record, averages, hero pool, form by event, teammates, match history |
+| `page-heroes` | `pages/heroes.json` | per hero picked: picks, pick rate, win rate, KDA, souls/min, damage/min, low-sample flag, plus the pick-rate denominator |
+| `page-hero` | `pages/hero/{hero_id}.json` | record (picks, pick rate, win rate), averages, trend by patch and by event, top players (minimum games), recent matches |
 | `page-teams` | `pages/teams.json` | per team: aliases, record, series record, last played |
 | `page-team` | `pages/team/{team_id}.json` | aliases, record, roster and roster history, series, hero pool, objective habits, side split, head-to-head |
 | `page-event` | `pages/event/{event_id}.json` | standings per region, series, ungrouped games, top performers, hero picks |

@@ -1,0 +1,96 @@
+{
+  "averages": {
+    "damage_per_min": {"n": 1, "value": 639.6759941089838},
+    "healing_per_min": {"n": 1, "value": 210.27982326951397},
+    "kda": {"n": 1, "value": 14.0},
+    "souls_per_min": {"n": 1, "value": 1168.8365243004416}
+  },
+  "by_event": [
+    {
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "kda": {"n": 1, "value": 14.0},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    }
+  ],
+  "by_patch": [
+    {
+      "kda": {"n": 1, "value": 14.0},
+      "patch": {
+        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+      },
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero": {"hero_id": 88, "name": "Baba", "portrait": null},
+  "page": "hero",
+  "recent_matches": [
+    {
+      "assists": 22,
+      "deaths": 2,
+      "duration_s": 2037,
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "kills": 6,
+      "match_id": 152343093,
+      "net_worth": 39682,
+      "player": {"account_id": 348149028, "name": "348149028", "name_source": "account_id"},
+      "side": "sapphire",
+      "start_time": "2026-12-11T11:45:38Z",
+      "won": true
+    }
+  ],
+  "record": {
+    "losses": 0,
+    "low_sample": true,
+    "pick_rate": {
+      "denominator": 15,
+      "interval": {"high": 0.29816529873780023, "level": 0.95, "low": 0.011866895493268559},
+      "low_sample": false,
+      "numerator": 1,
+      "value": 0.06666666666666667
+    },
+    "picks": 1,
+    "win_rate": {
+      "denominator": 1,
+      "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+      "low_sample": true,
+      "numerator": 1,
+      "value": 1.0
+    },
+    "wins": 1
+  },
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "top_players": [],
+  "top_players_min_games": 3
+}

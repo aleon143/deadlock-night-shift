@@ -34,6 +34,8 @@ The paths come from each contract's `x-export-path` annotation (`docs/schema.md`
 | `pages/event/{event_id}.json` | `page-event` | one page per registered event, with or without counted matches |
 | `pages/players.json` | `page-players` | one row per player with a counted game |
 | `pages/player/{account_id}.json` | `page-player` | one page per player with a counted game |
+| `pages/heroes.json` | `page-heroes` | one row per hero with a counted pick |
+| `pages/hero/{hero_id}.json` | `page-hero` | one page per hero with a counted pick |
 | `pages/teams.json` | `page-teams` | one row per team with an `eligible` game or a series |
 | `pages/team/{team_id}.json` | `page-team` | one page per team of the teams list |
 
@@ -65,6 +67,7 @@ the events, regions, stages and patches that at least one counted match has. Eve
 | Top performers | For `kda`, `souls_per_min`, `damage_per_min`, `healing_per_min`: the top 3 players of the event with at least 2 games there (players play 2–4 games a week, so the season threshold of 10 would leave every event empty) and an available value; ties go to more games, then the lower account id. `team` is the team of the player's latest `eligible` game in the event |
 | Hero picks | Event: every hero picked in the event. Home: the 10 most picked heroes over all counted matches. Most picks first, then wins, then hero id |
 | Player | `current_team` and `teams` from `roster_spell` (most recent first). Hero pool most games first; form per event, oldest first; teammates = same side of the same counted match (so `eligible_no_sides` games count), most games first; match history newest first |
+| Hero | Heroes list most picks first, then wins, then hero id; `scope_matches` = counted matches (pick-rate denominator). Hero page: `by_patch` (unknown patch first, then oldest patch first) and `by_event` (oldest first) list only patches and events with a pick, each with the counted matches of that patch or event as pick-rate denominator; `top_players` = players with at least 3 games on the hero (`top_players_min_games`: a player rarely plays one hero 10 times), most games first, then wins, then account id; `recent_matches` = the 20 newest games with the hero |
 | Team | `current_roster` = the players of the team's latest `eligible` game, with the games of their current spell; `roster_history` = every spell, most recent first. Hero pool = picks by the team's players in `eligible` games. Head-to-head: game W–L from the team facts (ungrouped eligible games included), series W–L from counted results; most games first |
 | Coverage | Counts every status per event and overall. Every game that does not reach `v_match_scope` is listed with a reason: the registry note, else a default for its status, plus `last fetch error: …` when `fetch_state.csv` recorded one. Diagnostics list each series without a counted result and the series-result rule's reason. `last_sync_utc` is `null` because the database does not record sync times |
 

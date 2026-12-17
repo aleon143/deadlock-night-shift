@@ -1,0 +1,699 @@
+{
+  "generated_at": "2026-12-17T00:00:00Z",
+  "page": "heroes",
+  "rows": [
+    {
+      "damage_per_min": {"n": 12, "value": 939.4954515614743},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "kda": {"n": 12, "value": 4.0},
+      "low_sample": false,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.9295245065301844, "level": 0.95, "low": 0.5481455128483065},
+        "low_sample": false,
+        "numerator": 12,
+        "value": 0.8
+      },
+      "picks": 12,
+      "souls_per_min": {"n": 12, "value": 1267.7117134014818},
+      "win_rate": {
+        "denominator": 12,
+        "interval": {"high": 0.8618799089087867, "level": 0.95, "low": 0.39062208887279953},
+        "low_sample": false,
+        "numerator": 8,
+        "value": 0.6666666666666666
+      },
+      "wins": 8
+    },
+    {
+      "damage_per_min": {"n": 12, "value": 749.4298715203425},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "kda": {"n": 12, "value": 3.234375},
+      "low_sample": false,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.9295245065301844, "level": 0.95, "low": 0.5481455128483065},
+        "low_sample": false,
+        "numerator": 12,
+        "value": 0.8
+      },
+      "picks": 12,
+      "souls_per_min": {"n": 12, "value": 1008.8731263383297},
+      "win_rate": {
+        "denominator": 12,
+        "interval": {"high": 0.8618799089087867, "level": 0.95, "low": 0.39062208887279953},
+        "low_sample": false,
+        "numerator": 8,
+        "value": 0.6666666666666666
+      },
+      "wins": 8
+    },
+    {
+      "damage_per_min": {"n": 11, "value": 662.6164580340652},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "kda": {"n": 11, "value": 2.8214285714285716},
+      "low_sample": false,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.8910254667430763, "level": 0.95, "low": 0.48049565944019434},
+        "low_sample": false,
+        "numerator": 11,
+        "value": 0.7333333333333333
+      },
+      "picks": 11,
+      "souls_per_min": {"n": 11, "value": 1002.1249743484507},
+      "win_rate": {
+        "denominator": 11,
+        "interval": {"high": 0.6461988254921511, "level": 0.95, "low": 0.15166471095367573},
+        "low_sample": false,
+        "numerator": 4,
+        "value": 0.36363636363636365
+      },
+      "wins": 4
+    },
+    {
+      "damage_per_min": {"n": 11, "value": 718.554485837868},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "kda": {"n": 11, "value": 3.688888888888889},
+      "low_sample": false,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.8910254667430763, "level": 0.95, "low": 0.48049565944019434},
+        "low_sample": false,
+        "numerator": 11,
+        "value": 0.7333333333333333
+      },
+      "picks": 11,
+      "souls_per_min": {"n": 11, "value": 1037.2010604157945},
+      "win_rate": {
+        "denominator": 11,
+        "interval": {"high": 0.6461988254921511, "level": 0.95, "low": 0.15166471095367573},
+        "low_sample": false,
+        "numerator": 4,
+        "value": 0.36363636363636365
+      },
+      "wins": 4
+    },
+    {
+      "damage_per_min": {"n": 10, "value": 687.0139360091863},
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+      "kda": {"n": 10, "value": 5.0},
+      "low_sample": false,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.8482367556028527, "level": 0.95, "low": 0.41713547738519774},
+        "low_sample": false,
+        "numerator": 10,
+        "value": 0.6666666666666666
+      },
+      "picks": 10,
+      "souls_per_min": {"n": 10, "value": 1156.6323920872696},
+      "win_rate": {
+        "denominator": 10,
+        "interval": {"high": 0.9433178485456247, "level": 0.95, "low": 0.4901624715366418},
+        "low_sample": false,
+        "numerator": 8,
+        "value": 0.8
+      },
+      "wins": 8
+    },
+    {
+      "damage_per_min": {"n": 10, "value": 685.5333022822543},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "kda": {"n": 10, "value": 3.2857142857142856},
+      "low_sample": false,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.8482367556028527, "level": 0.95, "low": 0.41713547738519774},
+        "low_sample": false,
+        "numerator": 10,
+        "value": 0.6666666666666666
+      },
+      "picks": 10,
+      "souls_per_min": {"n": 10, "value": 999.8726905759975},
+      "win_rate": {
+        "denominator": 10,
+        "interval": {"high": 0.6873262302663417, "level": 0.95, "low": 0.16818032970623617},
+        "low_sample": false,
+        "numerator": 4,
+        "value": 0.4
+      },
+      "wins": 4
+    },
+    {
+      "damage_per_min": {"n": 9, "value": 329.3261521512945},
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "kda": {"n": 9, "value": 2.0833333333333335},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.8017550385865843, "level": 0.95, "low": 0.35746830120624606},
+        "low_sample": false,
+        "numerator": 9,
+        "value": 0.6
+      },
+      "picks": 9,
+      "souls_per_min": {"n": 9, "value": 900.5434849133974},
+      "win_rate": {
+        "denominator": 9,
+        "interval": {"high": 0.6457978644196036, "level": 0.95, "low": 0.1205838183869109},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.3333333333333333
+      },
+      "wins": 3
+    },
+    {
+      "damage_per_min": {"n": 9, "value": 708.0007070885628},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "kda": {"n": 9, "value": 2.0588235294117645},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.8017550385865843, "level": 0.95, "low": 0.35746830120624606},
+        "low_sample": false,
+        "numerator": 9,
+        "value": 0.6
+      },
+      "picks": 9,
+      "souls_per_min": {"n": 9, "value": 965.9254021566201},
+      "win_rate": {
+        "denominator": 9,
+        "interval": {"high": 0.6457978644196036, "level": 0.95, "low": 0.1205838183869109},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.3333333333333333
+      },
+      "wins": 3
+    },
+    {
+      "damage_per_min": {"n": 8, "value": 735.6967640918581},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "kda": {"n": 8, "value": 4.1},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.7519046463426261, "level": 0.95, "low": 0.30116980025498397},
+        "low_sample": false,
+        "numerator": 8,
+        "value": 0.5333333333333333
+      },
+      "picks": 8,
+      "souls_per_min": {"n": 8, "value": 1168.2972338204593},
+      "win_rate": {
+        "denominator": 8,
+        "interval": {"high": 0.7847839377861224, "level": 0.95, "low": 0.2152160622138776},
+        "low_sample": true,
+        "numerator": 4,
+        "value": 0.5
+      },
+      "wins": 4
+    },
+    {
+      "damage_per_min": {"n": 8, "value": 1199.7094791731329},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "kda": {"n": 8, "value": 4.291666666666667},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.7519046463426261, "level": 0.95, "low": 0.30116980025498397},
+        "low_sample": false,
+        "numerator": 8,
+        "value": 0.5333333333333333
+      },
+      "picks": 8,
+      "souls_per_min": {"n": 8, "value": 1179.1085728474766},
+      "win_rate": {
+        "denominator": 8,
+        "interval": {"high": 0.7847839377861224, "level": 0.95, "low": 0.2152160622138776},
+        "low_sample": true,
+        "numerator": 4,
+        "value": 0.5
+      },
+      "wins": 4
+    },
+    {
+      "damage_per_min": {"n": 7, "value": 937.2027748983334},
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+      "kda": {"n": 7, "value": 6.545454545454546},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.698830199745016, "level": 0.95, "low": 0.24809535365737387},
+        "low_sample": false,
+        "numerator": 7,
+        "value": 0.4666666666666667
+      },
+      "picks": 7,
+      "souls_per_min": {"n": 7, "value": 1276.3479786300932},
+      "win_rate": {
+        "denominator": 7,
+        "interval": {"high": 1, "level": 0.95, "low": 0.6456695649333126},
+        "low_sample": true,
+        "numerator": 7,
+        "value": 1.0
+      },
+      "wins": 7
+    },
+    {
+      "damage_per_min": {"n": 7, "value": 749.7329522253981},
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "kda": {"n": 7, "value": 1.8421052631578947},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.698830199745016, "level": 0.95, "low": 0.24809535365737387},
+        "low_sample": false,
+        "numerator": 7,
+        "value": 0.4666666666666667
+      },
+      "picks": 7,
+      "souls_per_min": {"n": 7, "value": 976.8950592078398},
+      "win_rate": {
+        "denominator": 7,
+        "interval": {"high": 0.6410655481673808, "level": 0.95, "low": 0.0822189240040568},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 0.2857142857142857
+      },
+      "wins": 2
+    },
+    {
+      "damage_per_min": {"n": 6, "value": 559.8259979529171},
+      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+      "kda": {"n": 6, "value": 10.636363636363637},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.642531698793754, "level": 0.95, "low": 0.1982449614134158},
+        "low_sample": false,
+        "numerator": 6,
+        "value": 0.4
+      },
+      "picks": 6,
+      "souls_per_min": {"n": 6, "value": 1110.5373592630501},
+      "win_rate": {
+        "denominator": 6,
+        "interval": {"high": 0.9699466302516934, "level": 0.95, "low": 0.4364971778135299},
+        "low_sample": true,
+        "numerator": 5,
+        "value": 0.8333333333333334
+      },
+      "wins": 5
+    },
+    {
+      "damage_per_min": {"n": 6, "value": 1091.1197696086736},
+      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+      "kda": {"n": 6, "value": 6.0},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.642531698793754, "level": 0.95, "low": 0.1982449614134158},
+        "low_sample": false,
+        "numerator": 6,
+        "value": 0.4
+      },
+      "picks": 6,
+      "souls_per_min": {"n": 6, "value": 1071.1621209554462},
+      "win_rate": {
+        "denominator": 6,
+        "interval": {"high": 0.9032285888942195, "level": 0.95, "low": 0.299993315138392},
+        "low_sample": true,
+        "numerator": 4,
+        "value": 0.6666666666666666
+      },
+      "wins": 4
+    },
+    {
+      "damage_per_min": {"n": 6, "value": 787.1268362028115},
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+      "kda": {"n": 6, "value": 5.380952380952381},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.642531698793754, "level": 0.95, "low": 0.1982449614134158},
+        "low_sample": false,
+        "numerator": 6,
+        "value": 0.4
+      },
+      "picks": 6,
+      "souls_per_min": {"n": 6, "value": 1121.239930500711},
+      "win_rate": {
+        "denominator": 6,
+        "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.5
+      },
+      "wins": 3
+    },
+    {
+      "damage_per_min": {"n": 6, "value": 740.5392797163651},
+      "hero": {"hero_id": 27, "name": "Yamato", "portrait": null},
+      "kda": {"n": 6, "value": 1.6},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.642531698793754, "level": 0.95, "low": 0.1982449614134158},
+        "low_sample": false,
+        "numerator": 6,
+        "value": 0.4
+      },
+      "picks": 6,
+      "souls_per_min": {"n": 6, "value": 983.3271132674007},
+      "win_rate": {
+        "denominator": 6,
+        "interval": {"high": 0.5635028221864702, "level": 0.95, "low": 0.030053369748306632},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.16666666666666666
+      },
+      "wins": 1
+    },
+    {
+      "damage_per_min": {"n": 5, "value": 691.589895988113},
+      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+      "kda": {"n": 5, "value": 5.75},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.5828645226148023, "level": 0.95, "low": 0.1517632443971473},
+        "low_sample": false,
+        "numerator": 5,
+        "value": 0.3333333333333333
+      },
+      "picks": 5,
+      "souls_per_min": {"n": 5, "value": 969.4561664190193},
+      "win_rate": {
+        "denominator": 5,
+        "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.6
+      },
+      "wins": 3
+    },
+    {
+      "damage_per_min": {"n": 5, "value": 500.48734574356826},
+      "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+      "kda": {"n": 5, "value": 3.8095238095238093},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.5828645226148023, "level": 0.95, "low": 0.1517632443971473},
+        "low_sample": false,
+        "numerator": 5,
+        "value": 0.3333333333333333
+      },
+      "picks": 5,
+      "souls_per_min": {"n": 5, "value": 1018.4501150386948},
+      "win_rate": {
+        "denominator": 5,
+        "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.6
+      },
+      "wins": 3
+    },
+    {
+      "damage_per_min": {"n": 5, "value": 943.8882138517619},
+      "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+      "kda": {"n": 5, "value": 3.238095238095238},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.5828645226148023, "level": 0.95, "low": 0.1517632443971473},
+        "low_sample": false,
+        "numerator": 5,
+        "value": 0.3333333333333333
+      },
+      "picks": 5,
+      "souls_per_min": {"n": 5, "value": 1307.8979343863914},
+      "win_rate": {
+        "denominator": 5,
+        "interval": {"high": 0.769275718723987, "level": 0.95, "low": 0.11762077423264786},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 0.4
+      },
+      "wins": 2
+    },
+    {
+      "damage_per_min": {"n": 4, "value": 722.9996471003411},
+      "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+      "kda": {"n": 4, "value": 4.45},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.5195043405598057, "level": 0.95, "low": 0.10897453325692374},
+        "low_sample": false,
+        "numerator": 4,
+        "value": 0.26666666666666666
+      },
+      "picks": 4,
+      "souls_per_min": {"n": 4, "value": 1073.132572638513},
+      "win_rate": {
+        "denominator": 4,
+        "interval": {"high": 0.9544127391902995, "level": 0.95, "low": 0.3006418425824019},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.75
+      },
+      "wins": 3
+    },
+    {
+      "damage_per_min": {"n": 3, "value": 792.098465278833},
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "kda": {"n": 3, "value": 8.4},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.45185448715169363, "level": 0.95, "low": 0.07047549346981562},
+        "low_sample": false,
+        "numerator": 3,
+        "value": 0.2
+      },
+      "picks": 3,
+      "souls_per_min": {"n": 3, "value": 1229.9225041786963},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.3333333333333333
+      },
+      "wins": 1
+    },
+    {
+      "damage_per_min": {"n": 3, "value": 664.8991031390134},
+      "hero": {"hero_id": 20, "name": "Ivy", "portrait": null},
+      "kda": {"n": 3, "value": 2.7333333333333334},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.45185448715169363, "level": 0.95, "low": 0.07047549346981562},
+        "low_sample": false,
+        "numerator": 3,
+        "value": 0.2
+      },
+      "picks": 3,
+      "souls_per_min": {"n": 3, "value": 968.6883408071749},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.3333333333333333
+      },
+      "wins": 1
+    },
+    {
+      "damage_per_min": {"n": 3, "value": 401.92858375021564},
+      "hero": {"hero_id": 60, "name": "Sinclair", "portrait": null},
+      "kda": {"n": 3, "value": 3.6666666666666665},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.45185448715169363, "level": 0.95, "low": 0.07047549346981562},
+        "low_sample": false,
+        "numerator": 3,
+        "value": 0.2
+      },
+      "picks": 3,
+      "souls_per_min": {"n": 3, "value": 866.5275142314991},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.3333333333333333
+      },
+      "wins": 1
+    },
+    {
+      "damage_per_min": {"n": 3, "value": 809.9180327868852},
+      "hero": {"hero_id": 66, "name": "Victor", "portrait": null},
+      "kda": {"n": 3, "value": 3.0},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.45185448715169363, "level": 0.95, "low": 0.07047549346981562},
+        "low_sample": false,
+        "numerator": 3,
+        "value": 0.2
+      },
+      "picks": 3,
+      "souls_per_min": {"n": 3, "value": 1221.1124121779858},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.3333333333333333
+      },
+      "wins": 1
+    },
+    {
+      "damage_per_min": {"n": 3, "value": 718.2346063912705},
+      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": null},
+      "kda": {"n": 3, "value": 2.7058823529411766},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.45185448715169363, "level": 0.95, "low": 0.07047549346981562},
+        "low_sample": false,
+        "numerator": 3,
+        "value": 0.2
+      },
+      "picks": 3,
+      "souls_per_min": {"n": 3, "value": 986.2587685113017},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.3333333333333333
+      },
+      "wins": 1
+    },
+    {
+      "damage_per_min": {"n": 3, "value": 847.0298889837746},
+      "hero": {"hero_id": 13, "name": "Haze", "portrait": null},
+      "kda": {"n": 3, "value": 2.1538461538461537},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.45185448715169363, "level": 0.95, "low": 0.07047549346981562},
+        "low_sample": false,
+        "numerator": 3,
+        "value": 0.2
+      },
+      "picks": 3,
+      "souls_per_min": {"n": 3, "value": 1119.3099914602903},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.5614970317550455, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "damage_per_min": {"n": 2, "value": 671.6940363007778},
+      "hero": {"hero_id": 65, "name": "Venator", "portrait": null},
+      "kda": {"n": 2, "value": 2.0714285714285716},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.37881982832322364, "level": 0.95, "low": 0.03736125910306536},
+        "low_sample": false,
+        "numerator": 2,
+        "value": 0.13333333333333333
+      },
+      "picks": 2,
+      "souls_per_min": {"n": 2, "value": 1012.0656871218669},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "wins": 1
+    },
+    {
+      "damage_per_min": {"n": 1, "value": 639.6759941089838},
+      "hero": {"hero_id": 88, "name": "Baba", "portrait": null},
+      "kda": {"n": 1, "value": 14.0},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.29816529873780023, "level": 0.95, "low": 0.011866895493268559},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.06666666666666667
+      },
+      "picks": 1,
+      "souls_per_min": {"n": 1, "value": 1168.8365243004416},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "damage_per_min": {"n": 1, "value": 456.2592047128129},
+      "hero": {"hero_id": 80, "name": "Silver", "portrait": null},
+      "kda": {"n": 1, "value": 0.6},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.29816529873780023, "level": 0.95, "low": 0.011866895493268559},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.06666666666666667
+      },
+      "picks": 1,
+      "souls_per_min": {"n": 1, "value": 814.079528718704},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "damage_per_min": {"n": 1, "value": 1174.2261675028947},
+      "hero": {"hero_id": 85, "name": "Solomon", "portrait": null},
+      "kda": {"n": 1, "value": 17.0},
+      "low_sample": true,
+      "pick_rate": {
+        "denominator": 15,
+        "interval": {"high": 0.29816529873780023, "level": 0.95, "low": 0.011866895493268559},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.06666666666666667
+      },
+      "picks": 1,
+      "souls_per_min": {"n": 1, "value": 1066.7541489772289},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "scope_matches": 15
+}

@@ -19,6 +19,7 @@ from dlns.export.coverage import coverage_page
 from dlns.export.events import event_pages, home_page
 from dlns.export.facts import facts_documents, load_fact_rows, scope_dimensions
 from dlns.export.glossary import glossary_page
+from dlns.export.heroes import hero_pages, heroes_page
 from dlns.export.match import MatchPages
 from dlns.export.matches import matches_page
 from dlns.export.players import player_pages, players_page
@@ -45,9 +46,9 @@ def build_documents(
 ) -> Iterator[Document]:
     """Every document: the three facts files and every page payload.
 
-    Pages with rates (home, event, players, player, teams, team) carry them for the default
-    scope only, computed by :mod:`dlns.export.metrics` from the same facts rows the facts files
-    hold; the site recomputes other scopes from those files with ``metrics.ts``.
+    Pages with rates (home, event, players, player, heroes, hero, teams, team) carry them for
+    the default scope only, computed by :mod:`dlns.export.metrics` from the same facts rows the
+    facts files hold; the site recomputes other scopes from those files with ``metrics.ts``.
     """
     refs = Refs(con, steam_names)
     series = load_series(con)
@@ -67,6 +68,9 @@ def build_documents(
     yield Document("page-players", players_page(ctx, generated_at))
     for account_id, page in player_pages(ctx, generated_at):
         yield Document("page-player", page, {"account_id": account_id})
+    yield Document("page-heroes", heroes_page(ctx, generated_at))
+    for hero_id, page in hero_pages(ctx, generated_at):
+        yield Document("page-hero", page, {"hero_id": hero_id})
     teams = TeamPages(con, ctx)
     yield Document("page-teams", teams.list_page(generated_at))
     for team_id, page in teams.pages(generated_at):

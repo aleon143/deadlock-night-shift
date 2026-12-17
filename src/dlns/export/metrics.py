@@ -232,7 +232,7 @@ def summarize_team_rows(
 def summarize_hero_rows(
     rows: Sequence[Row], scope_matches: int, low_sample_threshold: int = LOW_SAMPLE_GAMES
 ) -> JsonObject:
-    """``summarizeHeroRows`` (the parts pages show): picks, wins, pick rate, win rate.
+    """``summarizeHeroRows``: every hero metric from hero-match rows of one scope.
 
     Pick rate = Σ picks / matches in scope, with no low-sample threshold (glossary).
     """
@@ -243,4 +243,9 @@ def summarize_hero_rows(
         "wins": wins,
         "pick_rate": rate(picks, scope_matches, low_sample_threshold=None),
         "win_rate": rate(wins, picks, low_sample_threshold=low_sample_threshold),
+        "kda": kda(rows),
+        "souls_per_min": per_minute(rows, "net_worth"),
+        "damage_per_min": per_minute(rows, "damage"),
+        "healing_per_min": per_minute(rows, "healing"),
+        "low_sample": is_low_sample(picks, low_sample_threshold),
     }

@@ -8,7 +8,7 @@ from typing import Any
 
 import duckdb
 import pytest
-from db.conftest import ACCOUNTS, M1, M2, M3, populate_toy
+from db.conftest import ACCOUNTS, HEROES, M1, M2, M3, populate_toy
 
 from dlns.contracts import ContractError, Contracts
 from dlns.db import create_database
@@ -26,6 +26,8 @@ EXPECTED_FILES = sorted(
         "pages/event/open1.json",
         "pages/event/shift06.json",
         "pages/glossary.json",
+        "pages/heroes.json",
+        *(f"pages/hero/{hero}.json" for hero in sorted(HEROES)),
         "pages/home.json",
         f"pages/match/{M1}.json",
         f"pages/match/{M2}.json",
@@ -46,6 +48,8 @@ CONTRACT_OF = {
     "facts/team_match": "facts-team-match",
     "pages/coverage": "page-coverage",
     "pages/event/": "page-event",
+    "pages/heroes": "page-heroes",
+    "pages/hero/": "page-hero",
     "pages/home": "page-home",
     "pages/player/": "page-player",
     "pages/players": "page-players",
