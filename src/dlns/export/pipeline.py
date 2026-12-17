@@ -13,22 +13,25 @@ from pathlib import Path
 import duckdb
 
 from dlns.contracts import Contracts
+from dlns.export.catalog import exports_index
 from dlns.export.common import JsonObject
 from dlns.export.context import PageContext
 from dlns.export.coverage import coverage_page
 from dlns.export.events import event_pages, home_page
 from dlns.export.facts import facts_documents, load_fact_rows, scope_dimensions
 from dlns.export.glossary import glossary_page
+from dlns.export.leaderboards import leaderboards_page
 from dlns.export.match import MatchPages
 from dlns.export.matches import matches_page
 from dlns.export.players import player_pages, players_page
 from dlns.export.refs import Refs
+from dlns.export.search import search_index
 from dlns.export.series import load_series
 from dlns.export.teams import TeamPages
 from dlns.export.writer import remove_stale, render, write_atomic
 
 #: Output subdirectories the exporter owns; stale files there are removed.
-OWNED_DIRS = ("facts", "pages")
+OWNED_DIRS = ("facts", "pages", "search")
 
 
 @dataclass(frozen=True)
@@ -71,6 +74,8 @@ def build_documents(
     yield Document("page-teams", teams.list_page(generated_at))
     for team_id, page in teams.pages(generated_at):
         yield Document("page-team", page, {"team_id": team_id})
+    yield Document("page-leaderboards", leaderboards_page(ctx, generated_at))
+    yield Document("search-index", search_index(con, ctx, teams, steam_names, generated_at))
 
 
 def export(
@@ -87,10 +92,16 @@ def export(
     """
     contracts = contracts or Contracts()
     rendered: dict[Path, bytes] = {}
+    catalogue: list[tuple[str, str, str]] = []
     for document in build_documents(con, generated_at, steam_names or {}):
         relative = contracts.export_path(document.contract, document.ids)
         contracts.validate(document.contract, document.body, target=relative)
         rendered[out_dir / relative] = render(document.body)
+        catalogue.append((relative, document.contract, document.body["schema_version"]))
+    index = exports_index(catalogue, contracts, generated_at)
+    index_path = contracts.export_path("exports-index")
+    contracts.validate("exports-index", index, target=index_path)
+    rendered[out_dir / index_path] = render(index)
     for path, data in rendered.items():
         write_atomic(path, data)
     remove_stale(out_dir, OWNED_DIRS, set(rendered))

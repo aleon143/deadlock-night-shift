@@ -1,0 +1,535 @@
+{
+  "boards": [
+    {
+      "average": null,
+      "metric_id": "games",
+      "name": "Games",
+      "total": {
+        "entries": [
+          {
+            "current_team": {"name": "AUSKR", "team_id": "auskr"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 24362522, "name": "24362522", "name_source": "account_id"},
+            "rank": 1,
+            "value": 1
+          },
+          {
+            "current_team": {"name": "AUSKR", "team_id": "auskr"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 147680253, "name": "147680253", "name_source": "account_id"},
+            "rank": 1,
+            "value": 1
+          },
+          {
+            "current_team": {"name": "AUSKR", "team_id": "auskr"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 164010109, "name": "164010109", "name_source": "account_id"},
+            "rank": 1,
+            "value": 1
+          }
+        ],
+        "label": "Games played",
+        "unranked": 0
+      }
+    },
+    {
+      "average": {
+        "entries": [],
+        "label": "Win rate",
+        "unranked": 0
+      },
+      "metric_id": "win_rate",
+      "name": "Win rate",
+      "total": {
+        "entries": [
+          {
+            "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 257532919, "name": "257532919", "name_source": "account_id"},
+            "rank": 1,
+            "value": 1
+          },
+          {
+            "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 348149028, "name": "348149028", "name_source": "account_id"},
+            "rank": 1,
+            "value": 1
+          },
+          {
+            "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 685742997, "name": "685742997", "name_source": "account_id"},
+            "rank": 1,
+            "value": 1
+          }
+        ],
+        "label": "Wins",
+        "unranked": 0
+      }
+    },
+    {
+      "average": {
+        "entries": [],
+        "label": "KDA",
+        "unranked": 0
+      },
+      "metric_id": "kda",
+      "name": "KDA",
+      "total": null
+    },
+    {
+      "average": {
+        "entries": [],
+        "label": "Souls per minute",
+        "unranked": 0
+      },
+      "metric_id": "souls_per_min",
+      "name": "Souls per minute",
+      "total": {
+        "entries": [
+          {
+            "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+            "rank": 1,
+            "value": 64405
+          },
+          {
+            "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 896290672, "name": "896290672", "name_source": "account_id"},
+            "rank": 2,
+            "value": 54711
+          },
+          {
+            "current_team": {"name": "AUSKR", "team_id": "auskr"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 907919993, "name": "907919993", "name_source": "account_id"},
+            "rank": 3,
+            "value": 54646
+          }
+        ],
+        "label": "Total souls",
+        "unranked": 0
+      }
+    },
+    {
+      "average": {
+        "entries": [],
+        "label": "Damage per minute",
+        "unranked": 0
+      },
+      "metric_id": "damage_per_min",
+      "name": "Damage per minute",
+      "total": {
+        "entries": [
+          {
+            "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+            "rank": 1,
+            "value": 91775
+          },
+          {
+            "current_team": {"name": "AUSKR", "team_id": "auskr"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 446919781, "name": "446919781", "name_source": "account_id"},
+            "rank": 2,
+            "value": 50707
+          },
+          {
+            "current_team": {"name": "AUSKR", "team_id": "auskr"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 907919993, "name": "907919993", "name_source": "account_id"},
+            "rank": 3,
+            "value": 42863
+          }
+        ],
+        "label": "Total damage",
+        "unranked": 0
+      }
+    },
+    {
+      "average": {
+        "entries": [],
+        "label": "Healing per minute",
+        "unranked": 0
+      },
+      "metric_id": "healing_per_min",
+      "name": "Healing per minute",
+      "total": {
+        "entries": [
+          {
+            "current_team": {"name": "AUSKR", "team_id": "auskr"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 907919993, "name": "907919993", "name_source": "account_id"},
+            "rank": 1,
+            "value": 15726
+          },
+          {
+            "current_team": {"name": "AUSKR", "team_id": "auskr"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 1834819806, "name": "1834819806", "name_source": "account_id"},
+            "rank": 2,
+            "value": 15713
+          },
+          {
+            "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+            "games": 1,
+            "interval": null,
+            "low_sample": true,
+            "n": 1,
+            "player": {"account_id": 685742997, "name": "685742997", "name_source": "account_id"},
+            "rank": 3,
+            "value": 14776
+          }
+        ],
+        "label": "Total healing",
+        "unranked": 0
+      }
+    }
+  ],
+  "generated_at": "2026-12-16T06:00:00Z",
+  "heroes": [
+    {"hero_id": 10, "name": "Paradox", "portrait": null},
+    {"hero_id": 14, "name": "Holliday", "portrait": null},
+    {"hero_id": 16, "name": "Calico", "portrait": null}
+  ],
+  "min_games_default": 10,
+  "page": "leaderboards",
+  "players": [
+    {
+      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "player": {"account_id": 24362522, "name": "24362522", "name_source": "account_id"}
+    },
+    {
+      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "player": {"account_id": 147680253, "name": "147680253", "name_source": "account_id"}
+    },
+    {
+      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "player": {"account_id": 164010109, "name": "164010109", "name_source": "account_id"}
+    }
+  ],
+  "records": [
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 907919993, "name": "907919993", "name_source": "account_id"},
+          "rank": 1,
+          "value": 11
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+          "rank": 2,
+          "value": 10
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 896290672, "name": "896290672", "name_source": "account_id"},
+          "rank": 3,
+          "value": 8
+        }
+      ],
+      "name": "Most kills",
+      "record_id": "kills",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 164010109, "name": "164010109", "name_source": "account_id"},
+          "rank": 1,
+          "value": 9
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 147680253, "name": "147680253", "name_source": "account_id"},
+          "rank": 2,
+          "value": 6
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 257532919, "name": "257532919", "name_source": "account_id"},
+          "rank": 2,
+          "value": 6
+        }
+      ],
+      "name": "Most deaths",
+      "record_id": "deaths",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 348149028, "name": "348149028", "name_source": "account_id"},
+          "rank": 1,
+          "value": 22
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 257532919, "name": "257532919", "name_source": "account_id"},
+          "rank": 2,
+          "value": 21
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 685742997, "name": "685742997", "name_source": "account_id"},
+          "rank": 3,
+          "value": 19
+        }
+      ],
+      "name": "Most assists",
+      "record_id": "assists",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+          "rank": 1,
+          "value": 64405
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 896290672, "name": "896290672", "name_source": "account_id"},
+          "rank": 2,
+          "value": 54711
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 907919993, "name": "907919993", "name_source": "account_id"},
+          "rank": 3,
+          "value": 54646
+        }
+      ],
+      "name": "Most souls",
+      "record_id": "souls",
+      "unit": "souls",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+          "rank": 1,
+          "value": 91775
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 85, "name": "Solomon", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 446919781, "name": "446919781", "name_source": "account_id"},
+          "rank": 2,
+          "value": 50707
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 907919993, "name": "907919993", "name_source": "account_id"},
+          "rank": 3,
+          "value": 42863
+        }
+      ],
+      "name": "Most hero damage",
+      "record_id": "damage",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 907919993, "name": "907919993", "name_source": "account_id"},
+          "rank": 1,
+          "value": 15726
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 1834819806, "name": "1834819806", "name_source": "account_id"},
+          "rank": 2,
+          "value": 15713
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 685742997, "name": "685742997", "name_source": "account_id"},
+          "rank": 3,
+          "value": 14776
+        }
+      ],
+      "name": "Most healing",
+      "record_id": "healing",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 1834819806, "name": "1834819806", "name_source": "account_id"},
+          "rank": 1,
+          "value": 315
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+          "rank": 2,
+          "value": 304
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 907919993, "name": "907919993", "name_source": "account_id"},
+          "rank": 3,
+          "value": 261
+        }
+      ],
+      "name": "Most last hits",
+      "record_id": "last_hits",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 348149028, "name": "348149028", "name_source": "account_id"},
+          "rank": 1,
+          "value": 7
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 85, "name": "Solomon", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 446919781, "name": "446919781", "name_source": "account_id"},
+          "rank": 1,
+          "value": 7
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 65, "name": "Venator", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 1920728237, "name": "1920728237", "name_source": "account_id"},
+          "rank": 3,
+          "value": 6
+        }
+      ],
+      "name": "Most denies",
+      "record_id": "denies",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": null,
+          "match_id": 152324662,
+          "player": null,
+          "rank": 1,
+          "value": 2591
+        }
+      ],
+      "name": "Longest match",
+      "record_id": "duration",
+      "unit": "seconds",
+      "unrecorded": 0
+    }
+  ],
+  "records_top_n": 10,
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "top_n": 25
+}

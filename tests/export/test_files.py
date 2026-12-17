@@ -22,11 +22,13 @@ EXPECTED_FILES = sorted(
         "facts/hero_match.json",
         "facts/player_match.json",
         "facts/team_match.json",
+        "index.json",
         "pages/coverage.json",
         "pages/event/open1.json",
         "pages/event/shift06.json",
         "pages/glossary.json",
         "pages/home.json",
+        "pages/leaderboards.json",
         f"pages/match/{M1}.json",
         f"pages/match/{M2}.json",
         f"pages/match/{M3}.json",
@@ -36,6 +38,7 @@ EXPECTED_FILES = sorted(
         "pages/team/auskr.json",
         "pages/team/team-focus.json",
         "pages/teams.json",
+        "search/index.json",
     ]
 )
 
@@ -54,6 +57,9 @@ CONTRACT_OF = {
     "pages/glossary": "page-glossary",
     "pages/match/": "page-match",
     "pages/matches": "page-matches",
+    "pages/leaderboards": "page-leaderboards",
+    "search/index": "search-index",
+    "index": "exports-index",
 }
 
 

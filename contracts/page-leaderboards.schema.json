@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-leaderboards.schema.json",
+  "title": "Leaderboards and records",
+  "description": "Default-scope leaderboards per glossary player metric (average with a games threshold, and total) and top single-game records, each linking to its match. Other scopes and thresholds are recomputed in the browser from facts/player_match.json with metrics.ts; players and heroes label those rows.",
+  "x-export-path": "pages/leaderboards.json",
+  "$ref": "defs.schema.json#/$defs/payload_base",
+  "type": "object",
+  "properties": {
+    "page": {
+      "const": "leaderboards"
+    },
+    "min_games_default": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "top_n": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Entries per leaderboard."
+    },
+    "records_top_n": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Entries per record."
+    },
+    "boards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "metric_id": {
+            "type": "string",
+            "enum": [
+              "games",
+              "win_rate",
+              "kda",
+              "souls_per_min",
+              "damage_per_min",
+              "healing_per_min"
+            ],
+            "description": "Glossary metric (pages/glossary.json)."
+          },
+          "name": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "average": {
+            "anyOf": [
+              {
+                "type": "object",
+                "description": "Players with at least min_games_default games ranked by the metric itself, best first; null when the metric has no average (games).",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "entries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "description": "One ranked player. value is never null: a player whose value is unavailable is not ranked and is counted in the ranking's unranked. n = games behind the value (the rate's denominator; for a total, the games that recorded the stat). interval only for win rate.",
+                      "properties": {
+                        "rank": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "player": {
+                          "$ref": "defs.schema.json#/$defs/player_ref"
+                        },
+                        "current_team": {
+                          "anyOf": [
+                            {
+                              "$ref": "defs.schema.json#/$defs/team_ref"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "games": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "value": {
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "interval": {
+                          "anyOf": [
+                            {
+                              "$ref": "defs.schema.json#/$defs/wilson_interval"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "low_sample": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "rank",
+                        "player",
+                        "current_team",
+                        "games",
+                        "value",
+                        "n",
+                        "interval",
+                        "low_sample"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "unranked": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Qualifying players left out because their value is unavailable (e.g. damage without a stats snapshot)."
+                  }
+                },
+                "required": [
+                  "label",
+                  "entries",
+                  "unranked"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "object",
+                "description": "Every player ranked by the summed underlying column (no games threshold), most first; null when the metric has no total (KDA).",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "entries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "description": "One ranked player. value is never null: a player whose value is unavailable is not ranked and is counted in the ranking's unranked. n = games behind the value (the rate's denominator; for a total, the games that recorded the stat). interval only for win rate.",
+                      "properties": {
+                        "rank": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "player": {
+                          "$ref": "defs.schema.json#/$defs/player_ref"
+                        },
+                        "current_team": {
+                          "anyOf": [
+                            {
+                              "$ref": "defs.schema.json#/$defs/team_ref"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "games": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "value": {
+                          "type": "number"
+                        },
+                        "n": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "interval": {
+                          "anyOf": [
+                            {
+                              "$ref": "defs.schema.json#/$defs/wilson_interval"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "low_sample": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "rank",
+                        "player",
+                        "current_team",
+                        "games",
+                        "value",
+                        "n",
+                        "interval",
+                        "low_sample"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "unranked": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Qualifying players left out because their value is unavailable (e.g. damage without a stats snapshot)."
+                  }
+                },
+                "required": [
+                  "label",
+                  "entries",
+                  "unranked"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "metric_id",
+          "name",
+          "average",
+          "total"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "enum": [
+              "kills",
+              "deaths",
+              "assists",
+              "souls",
+              "damage",
+              "healing",
+              "last_hits",
+              "denies",
+              "duration"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "count",
+              "souls",
+              "damage",
+              "seconds"
+            ]
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One single-game value. player and hero are null for match records (duration).",
+              "properties": {
+                "rank": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "value": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "match_id": {
+                  "$ref": "defs.schema.json#/$defs/match_id"
+                },
+                "event": {
+                  "$ref": "defs.schema.json#/$defs/event_ref"
+                },
+                "player": {
+                  "anyOf": [
+                    {
+                      "$ref": "defs.schema.json#/$defs/player_ref"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hero": {
+                  "anyOf": [
+                    {
+                      "$ref": "defs.schema.json#/$defs/hero_ref"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "rank",
+                "value",
+                "match_id",
+                "event",
+                "player",
+                "hero"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unrecorded": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Rows in scope without this stat (e.g. no stats snapshot); they hold no record and are never read as 0."
+          }
+        },
+        "required": [
+          "record_id",
+          "name",
+          "unit",
+          "entries",
+          "unrecorded"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "players": {
+      "type": "array",
+      "description": "Every player with a counted game: names and current team for recomputed rows.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "player": {
+            "$ref": "defs.schema.json#/$defs/player_ref"
+          },
+          "current_team": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/team_ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "player",
+          "current_team"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "heroes": {
+      "type": "array",
+      "description": "Every hero picked in a counted game.",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/hero_ref"
+      }
+    }
+  },
+  "required": [
+    "min_games_default",
+    "top_n",
+    "records_top_n",
+    "boards",
+    "records",
+    "players",
+    "heroes"
+  ],
+  "unevaluatedProperties": false
+}
