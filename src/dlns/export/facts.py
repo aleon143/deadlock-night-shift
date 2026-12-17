@@ -8,6 +8,8 @@ once in ``site/src/lib/metrics.ts`` (plan section 7).
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import duckdb
 
 from dlns.export.common import SCHEMA_VERSION, JsonObject, fetch_dicts, utc_sql
@@ -59,24 +61,55 @@ def scope_dimensions(con: duckdb.DuckDBPyConnection) -> JsonObject:
     }
 
 
+@dataclass(frozen=True)
+class FactRows:
+    """The rows of the three facts files and the pick-rate denominators, read once.
+
+    The facts files are written from these rows, and the pages that show default-scope rates
+    (:mod:`dlns.export.metrics`) compute them from the very same rows, as the site does.
+    """
+
+    player: list[JsonObject]
+    team: list[JsonObject]
+    hero: list[JsonObject]
+    scope_matches: list[JsonObject]
+
+    def by_kind(self, kind: str) -> list[JsonObject]:
+        """Rows of the facts file with this ``kind``."""
+        return {"player_match": self.player, "team_match": self.team, "hero_match": self.hero}[kind]
+
+
+def load_fact_rows(con: duckdb.DuckDBPyConnection) -> FactRows:
+    """Every facts view row, in the facts files' order."""
+    rows = {
+        kind: fetch_dicts(con, f"SELECT * FROM {view} ORDER BY {order}")
+        for _, kind, view, order in FACT_FILES
+    }
+    return FactRows(
+        player=rows["player_match"],
+        team=rows["team_match"],
+        hero=rows["hero_match"],
+        scope_matches=fetch_dicts(
+            con, f"SELECT {SCOPE_MATCH_COLUMNS} FROM v_match_scope ORDER BY match_id"
+        ),
+    )
+
+
 def facts_documents(
-    con: duckdb.DuckDBPyConnection, generated_at: str
+    facts: FactRows, dimensions: JsonObject, generated_at: str
 ) -> list[tuple[str, JsonObject]]:
     """``(contract, document)`` for each facts file."""
-    dimensions = scope_dimensions(con)
     documents = []
-    for contract, kind, view, order in FACT_FILES:
+    for contract, kind, _, _ in FACT_FILES:
         document: JsonObject = {
             "schema_version": SCHEMA_VERSION,
             "generated_at": generated_at,
             "kind": kind,
             "dimensions": dimensions,
-            "rows": fetch_dicts(con, f"SELECT * FROM {view} ORDER BY {order}"),
+            "rows": facts.by_kind(kind),
         }
         if kind == "hero_match":
             # Pick-rate denominators: every counted match, with or without the hero.
-            document["scope_matches"] = fetch_dicts(
-                con, f"SELECT {SCOPE_MATCH_COLUMNS} FROM v_match_scope ORDER BY match_id"
-            )
+            document["scope_matches"] = facts.scope_matches
         documents.append((contract, document))
     return documents
