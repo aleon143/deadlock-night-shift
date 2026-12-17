@@ -1,0 +1,460 @@
+{
+  "aliases": [
+    {"alias": "Lil Troops", "valid_from": null, "valid_to": null}
+  ],
+  "current_roster": [
+    {
+      "games": 6,
+      "player": {"account_id": 108601750, "name": "108601750", "name_source": "account_id"}
+    },
+    {
+      "games": 6,
+      "player": {"account_id": 139205933, "name": "139205933", "name_source": "account_id"}
+    },
+    {
+      "games": 6,
+      "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"}
+    },
+    {
+      "games": 6,
+      "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"}
+    },
+    {
+      "games": 6,
+      "player": {"account_id": 1014484221, "name": "1014484221", "name_source": "account_id"}
+    },
+    {
+      "games": 6,
+      "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"}
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "head_to_head": [
+    {
+      "game_losses": 4,
+      "game_wins": 0,
+      "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "series_losses": 2,
+      "series_wins": 0
+    },
+    {
+      "game_losses": 0,
+      "game_wins": 1,
+      "opponent": {"name": "Cloud9", "team_id": "cloud9"},
+      "series_losses": 0,
+      "series_wins": 1
+    },
+    {
+      "game_losses": 0,
+      "game_wins": 1,
+      "opponent": {"name": "PKP", "team_id": "pkp"},
+      "series_losses": 0,
+      "series_wins": 1
+    }
+  ],
+  "hero_pool": [
+    {
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "picks": 4,
+      "win_rate": {
+        "denominator": 4,
+        "interval": {"high": 0.6993581574175981, "level": 0.95, "low": 0.045587260809700575},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.25
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "picks": 3,
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.9385080552796037, "level": 0.95, "low": 0.20765960080204768},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 0.6666666666666666
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "picks": 3,
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.5614970317550455, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "picks": 3,
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.5614970317550455, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 27, "name": "Yamato", "portrait": null},
+      "picks": 3,
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.5614970317550455, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 20, "name": "Ivy", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 60, "name": "Sinclair", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "objective_habits": {
+    "comeback_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_snapshot", "value": null},
+    "first_guardian_rate": {
+      "denominator": 6,
+      "interval": {"high": 0.7000066848616079, "level": 0.95, "low": 0.09677141110578043},
+      "low_sample": true,
+      "numerator": 2,
+      "value": 0.3333333333333333
+    },
+    "mid_boss_control": {"denominator": 11, "interval": null, "low_sample": false, "numerator": 3, "value": 0.2727272727272727},
+    "objective_damage_per_game": {"n": 6, "value": 27492.333333333332},
+    "soul_lead_720": {"n": 6, "value": -7383.0}
+  },
+  "page": "team",
+  "record": {
+    "games": 6,
+    "losses": 4,
+    "series_losses": 2,
+    "series_wins": 2,
+    "win_rate": {
+      "denominator": 6,
+      "interval": {"high": 0.7000066848616079, "level": 0.95, "low": 0.09677141110578043},
+      "low_sample": true,
+      "numerator": 2,
+      "value": 0.3333333333333333
+    },
+    "wins": 2
+  },
+  "roster_history": [
+    {
+      "first_start": "2025-08-27T23:52:59Z",
+      "games": 6,
+      "last_start": "2025-09-04T02:11:16Z",
+      "player": {"account_id": 108601750, "name": "108601750", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T23:52:59Z",
+      "games": 6,
+      "last_start": "2025-09-04T02:11:16Z",
+      "player": {"account_id": 139205933, "name": "139205933", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T23:52:59Z",
+      "games": 6,
+      "last_start": "2025-09-04T02:11:16Z",
+      "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T23:52:59Z",
+      "games": 6,
+      "last_start": "2025-09-04T02:11:16Z",
+      "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T23:52:59Z",
+      "games": 6,
+      "last_start": "2025-09-04T02:11:16Z",
+      "player": {"account_id": 1014484221, "name": "1014484221", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T23:52:59Z",
+      "games": 6,
+      "last_start": "2025-09-04T02:11:16Z",
+      "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"}
+    }
+  ],
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": [
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "first_start_time": "2025-09-04T01:27:32Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 1332,
+          "game_key": "ns-week-04-na-finals-g1",
+          "game_number": 1,
+          "match_id": 40968590,
+          "status": "eligible",
+          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winning_side": "amber"
+        },
+        {
+          "duration_s": 1715,
+          "game_key": "ns-week-04-na-finals-g2",
+          "game_number": 2,
+          "match_id": 40973442,
+          "status": "eligible",
+          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winning_side": "amber"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 2, "team_b": 0},
+      "series_id": "ns-week-04-na-finals",
+      "stage": "finals",
+      "status": "completed",
+      "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+    },
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "first_start_time": "2025-09-04T00:19:57Z",
+      "format": "bo1",
+      "games": [
+        {
+          "duration_s": 2110,
+          "game_key": "ns-week-04-na-challenger-g1",
+          "game_number": 1,
+          "match_id": 40961317,
+          "status": "eligible",
+          "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 0, "team_b": 1},
+      "series_id": "ns-week-04-na-challenger",
+      "stage": "challenger",
+      "status": "completed",
+      "team_a": {"name": "Cloud9", "team_id": "cloud9"},
+      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+    },
+    {
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "first_start_time": "2025-08-28T00:50:01Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 1594,
+          "game_key": "ns-week-03-na-finals-g1",
+          "game_number": 1,
+          "match_id": 39950076,
+          "status": "eligible",
+          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winning_side": "amber"
+        },
+        {
+          "duration_s": 1954,
+          "game_key": "ns-week-03-na-finals-g2",
+          "game_number": 2,
+          "match_id": 39955841,
+          "status": "eligible",
+          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winning_side": "amber"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 2, "team_b": 0},
+      "series_id": "ns-week-03-na-finals",
+      "stage": "finals",
+      "status": "completed",
+      "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+    },
+    {
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "first_start_time": "2025-08-27T23:52:59Z",
+      "format": "bo1",
+      "games": [
+        {
+          "duration_s": 1594,
+          "game_key": "ns-week-03-na-challenger-g1",
+          "game_number": 1,
+          "match_id": 39943414,
+          "status": "eligible",
+          "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 0, "team_b": 1},
+      "series_id": "ns-week-03-na-challenger",
+      "stage": "challenger",
+      "status": "completed",
+      "team_a": {"name": "PKP", "team_id": "pkp"},
+      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+    }
+  ],
+  "side_split": {
+    "amber": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+    "sapphire": {
+      "denominator": 6,
+      "interval": {"high": 0.7000066848616079, "level": 0.95, "low": 0.09677141110578043},
+      "low_sample": true,
+      "numerator": 2,
+      "value": 0.3333333333333333
+    }
+  },
+  "team": {"name": "Lil Troops", "team_id": "lil-troops"}
+}
