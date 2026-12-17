@@ -59,7 +59,8 @@ test.describe('component gallery', () => {
     // And back: the chart is drawn again, not left blank.
     await page.locator('#match').getByRole('button', { name: 'Show as chart' }).click();
     await expect(page.locator('#match .plot svg')).toBeVisible();
-    expect(await page.locator('#match .plot svg').evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(100);
+    // The chart redraws on the next animation frame after it is shown again: poll, don't read once.
+    await expect.poll(() => page.locator('#match .plot svg').evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(100);
   });
 
   test('tooltip stays open while the pointer moves onto it, and Escape closes it', async ({ page }) => {

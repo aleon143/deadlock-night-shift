@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { expectNoSeriousViolations, hasPages, idsOf } from './entity-helpers';
+import { existsSync } from 'node:fs';
+import { expectNoSeriousViolations, idsOf } from './entity-helpers';
 
 // J1 (plan §17), the leg from a match to its players and their team: match → player → team.
 // Also covers the players and teams lists the leg starts from.
 test.describe('J1 match → player → team', () => {
-  test.skip(!hasPages('event'), 'pages/event/ is not in the fixture yet: regenerate it with the phase 3 exporters');
-
   test('match → player → team', async ({ page }) => {
+    test.skip(!existsSync('src/pages/match'), 'the match page (Task 2) is not on this branch yet');
     const players = new Set(idsOf('player'));
     // A match page with a link to a built player page.
     let reached = false;
