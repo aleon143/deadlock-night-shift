@@ -29,8 +29,8 @@ Also read [AGENTS.md](AGENTS.md): its rules apply to Claude as well.
    - Once Codex's review is clean, mark the PR `gh pr merge --auto --merge`. GitHub merges it
      only after the required CI checks (`python (3.12)`, `python (3.14)`, `site`) pass on
      the protected `main`. Use merge commits, not squash, so stacked phase branches merge cleanly.
-   - **The owner merges by hand** the first public deploy (phase 3, PR #8), the final phase 6
-     PR (the submitted version) and any PR with an open finding or owner question.
+   - **The owner merges by hand** the final phase 6 PR (the submitted version) and any PR
+     with an open finding or owner question.
    - Never merge with `gh pr merge` directly, bypass the checks, or change branch protection.
 
 ## Checks (what CI runs)
