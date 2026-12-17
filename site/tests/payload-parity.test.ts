@@ -8,7 +8,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { FactsPlayerMatch, FactsTeamMatch, PagePlayers, PageTeam } from '../src/lib/contracts.gen';
+import type { FactsPlayerMatch, FactsTeamMatch, PageHeadToHead, PagePlayers, PageTeam } from '../src/lib/contracts.gen';
 import { groupRows, sideWinRates, summarizePlayerRows, summarizeTeamRows } from '../src/lib/metrics';
 
 const DATA = fileURLToPath(new URL('./fixtures/data/', import.meta.url));
@@ -53,6 +53,23 @@ describe('payload parity with metrics.ts', () => {
       const rows = byTeam.get(page.team.team_id) ?? [];
       expect(page.side_split, page.team.team_id).toEqual(sideWinRates(rows));
       expect(page.record.win_rate, page.team.team_id).toEqual(summarizeTeamRows(rows).win_rate);
+    }
+  });
+
+  it('head-to-head pages: stat comparison over the pair\'s eligible games', () => {
+    const pairs = readdirSync(`${DATA}pages/h2h`).filter((name) => name.endsWith('.json'));
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const file of pairs) {
+      const page = read<PageHeadToHead>(`pages/h2h/${file}`);
+      for (const [team, opponent, side] of [
+        [page.team_a, page.team_b, page.comparison.team_a],
+        [page.team_b, page.team_a, page.comparison.team_b],
+      ] as const) {
+        const rows = teamFacts.rows.filter((r) => r.team_id === team.team_id && r.opponent_team_id === opponent.team_id);
+        const summary = summarizeTeamRows(rows);
+        const expected = Object.fromEntries(Object.keys(side).map((key) => [key, summary[key as keyof typeof summary]]));
+        expect(side, `${file} ${team.team_id}`).toEqual(expected);
+      }
     }
   });
 });

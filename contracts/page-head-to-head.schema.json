@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-head-to-head.schema.json",
+  "title": "Head-to-head",
+  "description": "Two teams that met in an eligible game: series history, game record and stat comparison. team_a and team_b are in team id order.",
+  "x-export-path": "pages/h2h/{team_a}--{team_b}.json",
+  "$ref": "defs.schema.json#/$defs/payload_base",
+  "type": "object",
+  "properties": {
+    "page": {
+      "const": "head-to-head"
+    },
+    "team_a": {
+      "$ref": "defs.schema.json#/$defs/team_ref"
+    },
+    "team_b": {
+      "$ref": "defs.schema.json#/$defs/team_ref"
+    },
+    "record": {
+      "type": "object",
+      "description": "Record of team_a against team_b (the page's team_a and team_b).",
+      "properties": {
+        "series": {
+          "type": "object",
+          "description": "Series wins from counted results only (awarded or inferred).",
+          "properties": {
+            "team_a": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "team_b": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unresolved": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Series between the two without a counted result (scheduled, in progress or unresolved); they count for neither."
+            }
+          },
+          "required": [
+            "team_a",
+            "team_b",
+            "unresolved"
+          ],
+          "additionalProperties": false
+        },
+        "games": {
+          "type": "object",
+          "description": "Eligible game wins against each other, ungrouped games included.",
+          "properties": {
+            "team_a": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "team_b": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "team_a",
+            "team_b"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "series",
+        "games"
+      ],
+      "additionalProperties": false
+    },
+    "series": {
+      "type": "array",
+      "description": "Every series between the two, newest first; series not yet played last.",
+      "items": {
+        "$ref": "defs.schema.json#/$defs/series_summary"
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "properties": {
+        "team_a": {
+          "type": "object",
+          "description": "summarizeTeamRows over the team's eligible games against the other team.",
+          "properties": {
+            "games": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "wins": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "win_rate": {
+              "$ref": "defs.schema.json#/$defs/rate"
+            },
+            "kda": {
+              "$ref": "defs.schema.json#/$defs/stat"
+            },
+            "souls_per_min": {
+              "$ref": "defs.schema.json#/$defs/stat"
+            },
+            "damage_per_min": {
+              "$ref": "defs.schema.json#/$defs/stat"
+            },
+            "healing_per_min": {
+              "$ref": "defs.schema.json#/$defs/stat"
+            },
+            "objective_damage_per_game": {
+              "$ref": "defs.schema.json#/$defs/stat"
+            },
+            "soul_lead_720": {
+              "$ref": "defs.schema.json#/$defs/stat"
+            },
+            "first_guardian_rate": {
+              "$ref": "defs.schema.json#/$defs/rate"
+            },
+            "mid_boss_control": {
+              "$ref": "defs.schema.json#/$defs/rate"
+            },
+            "comeback_rate": {
+              "$ref": "defs.schema.json#/$defs/rate"
+            }
+          },
+          "required": [
+            "games",
+            "wins",
+            "win_rate",
+            "kda",
+            "souls_per_min",
+            "damage_per_min",
+            "healing_per_min",
+            "objective_damage_per_game",
+            "soul_lead_720",
+            "first_guardian_rate",
+            "mid_boss_control",
+            "comeback_rate"
+          ],
+          "additionalProperties": false
+        },
+        "team_b": {
+          "type": "object",
+          "description": "summarizeTeamRows over the team's eligible games against the other team.",
+          "properties": {
+            "games": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "wins": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "win_rate": {
+              "$ref": "defs.schema.json#/$defs/rate"
+            },
+            "kda": {
+              "$ref": "defs.schema.json#/$defs/stat"
+            },
+            "souls_per_min": {
+              "$ref": "defs.schema.json#/$defs/stat"
+            },
+            "damage_per_min": {
+              "$ref": "defs.schema.json#/$defs/stat"
+            },
+            "healing_per_min": {
+              "$ref": "defs.schema.json#/$defs/stat"
+            },
+            "objective_damage_per_game": {
+              "$ref": "defs.schema.json#/$defs/stat"
+            },
+            "soul_lead_720": {
+              "$ref": "defs.schema.json#/$defs/stat"
+            },
+            "first_guardian_rate": {
+              "$ref": "defs.schema.json#/$defs/rate"
+            },
+            "mid_boss_control": {
+              "$ref": "defs.schema.json#/$defs/rate"
+            },
+            "comeback_rate": {
+              "$ref": "defs.schema.json#/$defs/rate"
+            }
+          },
+          "required": [
+            "games",
+            "wins",
+            "win_rate",
+            "kda",
+            "souls_per_min",
+            "damage_per_min",
+            "healing_per_min",
+            "objective_damage_per_game",
+            "soul_lead_720",
+            "first_guardian_rate",
+            "mid_boss_control",
+            "comeback_rate"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "team_a",
+        "team_b"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "team_a",
+    "team_b",
+    "record",
+    "series",
+    "comparison"
+  ],
+  "unevaluatedProperties": false
+}

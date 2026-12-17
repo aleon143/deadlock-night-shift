@@ -1,0 +1,254 @@
+---
+/**
+ * Series preview / result, the "broadcast kit" (plan §12): teams header → head-to-head history →
+ * recent form (last 5 series) → rosters with hero pools and per-minute stats → games. Everything
+ * is "going in": the payload counts only what started before the series' first game (`cutoff`).
+ * Every number comes from the payload (`dlns.export.metrics`, the mirror of metrics.ts).
+ */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DataTable from '../../components/DataTable.svelte';
+import EmptyState from '../../components/EmptyState.svelte';
+import SeriesList from '../../components/SeriesList.astro';
+import type { PageSeries } from '../../lib/contracts.gen';
+import { dataDir, hasData } from '../../lib/data';
+import {
+  STAGE_LABEL,
+  eventHref,
+  formatDate,
+  gameLinks,
+  playerHref,
+  rateCell,
+  seriesView,
+  statCell,
+  teamHref,
+} from '../../lib/entity-tables';
+import { href } from '../../lib/nav';
+import type { Column, TableRow } from '../../lib/table-types';
+
+export function getStaticPaths() {
+  const dir = join(dataDir(), 'pages', 'series');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => ({ params: { id: name.slice(0, -'.json'.length) } }));
+}
+
+const page = JSON.parse(
+  readFileSync(join(dataDir(), 'pages', 'series', `${Astro.params.id}.json`), 'utf-8'),
+) as PageSeries;
+const s = page.series;
+const view = seriesView(s);
+const games = gameLinks(s.games);
+const played = page.cutoff !== null;
+const pair = s.team_a.team_id <= s.team_b.team_id ? `${s.team_a.team_id}--${s.team_b.team_id}` : `${s.team_b.team_id}--${s.team_a.team_id}`;
+const h2hHref = hasData(`pages/h2h/${pair}.json`) ? href(`h2h/${pair}/`) : null;
+const h2h = page.head_to_head.record;
+const going = played ? `before ${formatDate(page.cutoff)}` : 'to date';
+
+const RESULT_TEXT = { won: 'Won', lost: 'Lost', unresolved: 'No result' } as const;
+const FORM_COLUMNS: Column[] = [
+  { key: 'date', label: 'Series', kind: 'entity' },
+  { key: 'event', label: 'Event', kind: 'entity' },
+  { key: 'opponent', label: 'Opponent', kind: 'entity' },
+  { key: 'score', label: 'Score', kind: 'text', align: 'end' },
+  { key: 'result', label: 'Result', kind: 'text' },
+];
+const formRows = (side: PageSeries['team_a']): TableRow[] =>
+  side.recent_form.map((f) => ({
+    id: f.series_id,
+    cells: {
+      date: { text: formatDate(f.first_start_time), href: href(`series/${f.series_id}/`), sort: f.first_start_time },
+      event: { text: f.event.name, href: eventHref(f.event.event_id), sub: STAGE_LABEL[f.stage] },
+      opponent: { text: f.opponent.name, href: teamHref(f.opponent.team_id) },
+      score: `${f.score.team}–${f.score.opponent}`,
+      result: RESULT_TEXT[f.result],
+    },
+  }));
+
+const ROSTER_COLUMNS: Column[] = [
+  { key: 'player', label: 'Player', kind: 'entity', sortable: true, priority: 'primary' },
+  { key: 'games', label: 'Games', kind: 'int', sortable: true, priority: 'primary' },
+  { key: 'win_rate', label: 'Win rate', title: 'Win rate (with 95% Wilson interval)', kind: 'pct', sortable: true },
+  { key: 'kda', label: 'KDA', title: 'Kills plus assists per death', kind: 'dec2', sortable: true },
+  { key: 'spm', label: 'Souls/min', title: 'Souls per minute', kind: 'int', sortable: true },
+  { key: 'dpm', label: 'Dmg/min', title: 'Damage per minute', kind: 'int', sortable: true, priority: 'secondary' },
+  { key: 'hpm', label: 'Heal/min', title: 'Healing per minute', kind: 'int', sortable: true, priority: 'secondary' },
+  { key: 'heroes', label: 'Hero pool', title: 'Heroes played (games)', kind: 'text' },
+];
+const rosterRows = (side: PageSeries['team_a']): TableRow[] =>
+  side.roster.map((p) => ({
+    id: String(p.player.account_id),
+    lowSample: p.win_rate.low_sample,
+    cells: {
+      player: { text: p.player.name, href: playerHref(p.player.account_id) },
+      games: p.games,
+      win_rate: rateCell(p.win_rate),
+      kda: statCell(p.kda, 2),
+      spm: statCell(p.souls_per_min, 0),
+      dpm: statCell(p.damage_per_min, 0),
+      hpm: statCell(p.healing_per_min, 0),
+      heroes: p.hero_pool.length === 0 ? { text: 'No games in window', sort: null } : p.hero_pool.map((h) => `${h.hero.name} (${h.games})`).join(', '),
+    },
+  }));
+
+const ROSTER_SOURCE = {
+  series: 'Players of this series',
+  latest_game: "Players of the team's latest game before this series",
+  none: 'No eligible game yet',
+} as const;
+const windowText = (side: PageSeries['team_a']): string =>
+  side.window.from === null
+    ? `No series before this one, so no stats window (${ROSTER_SOURCE[side.roster_source].toLowerCase()}).`
+    : `${ROSTER_SOURCE[side.roster_source]}; stats from ${formatDate(side.window.from)} ${side.window.to === null ? 'to date' : `to before ${formatDate(side.window.to)}`}, every counted game.`;
+const sides = [page.team_a, page.team_b] as const;
+---
+
+<AppShell
+  title={`${view.title}: series`}
+  description={`${view.title}, ${s.event.name}: head-to-head, recent form, rosters and games.`}
+  current="events"
+  breadcrumbs={[
+    { label: 'Home', href: href() },
+    { label: 'Events', href: href('events/') },
+    { label: s.event.name, href: eventHref(s.event.event_id) },
+    { label: view.title },
+  ]}
+>
+  <PageHeader eyebrow={played ? 'Series result' : 'Series preview'} title={view.title} subtitle={view.meta}>
+    <Fragment slot="meta">
+      <span class="score-line">
+        <a href={view.teamA.href}>{view.teamA.name}</a>
+        <b class="num" data-testid="series-score" aria-label={`score ${view.score}`}>{view.score}</b>
+        <a href={view.teamB.href}>{view.teamB.name}</a>
+      </span>
+      <span><span class="eyebrow">Result</span> {view.result}</span>
+    </Fragment>
+  </PageHeader>
+  <div class="container page">
+    <p class="muted sample">
+      Head-to-head, form and roster stats count only what started {going}{played ? ' (the form these teams brought to it)' : ''}.
+    </p>
+
+    <section aria-labelledby="h-h2h">
+      <h2 id="h-h2h">Head-to-head</h2>
+      <p class="line">
+        Before this series: series <b class="num">{h2h.series.team_a}–{h2h.series.team_b}</b>{h2h.series.unresolved > 0 ? ` (${h2h.series.unresolved} without a result)` : ''},
+        eligible games <b class="num">{h2h.games.team_a}–{h2h.games.team_b}</b> ({s.team_a.name} first).{' '}
+        {h2hHref && <a href={h2hHref}>Full head-to-head</a>}
+      </p>
+      <SeriesList series={page.head_to_head.series} label={`Earlier series between ${view.title}`} emptyMessage="These teams had not met in a series before." />
+    </section>
+
+    <section aria-labelledby="h-form">
+      <h2 id="h-form">Recent form</h2>
+      <div class="two">
+        {
+          sides.map((side, i) => (
+            <DataTable
+              client:visible
+              id={`form-${i === 0 ? 'a' : 'b'}`}
+              caption={`${side.team.name}: last ${side.recent_form.length} series`}
+              columns={FORM_COLUMNS}
+              rows={formRows(side)}
+              pageSize={0}
+              emptyTitle="No earlier series"
+              emptyMessage={`${side.team.name} played no series ${going}.`}
+            />
+          ))
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="h-rosters">
+      <h2 id="h-rosters">Rosters</h2>
+      {
+        sides.map((side, i) => (
+          <div class="roster">
+            <DataTable
+              client:visible
+              id={`roster-${i === 0 ? 'a' : 'b'}`}
+              caption={`${side.team.name} roster`}
+              note={windowText(side)}
+              columns={ROSTER_COLUMNS}
+              rows={rosterRows(side)}
+              initialSort={{ key: 'games', direction: 'descending' }}
+              pageSize={0}
+              emptyTitle="No roster"
+              emptyMessage={`${side.team.name} has no eligible game yet.`}
+            />
+          </div>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="h-games">
+      <h2 id="h-games">Games</h2>
+      {
+        games.length === 0 ? (
+          <EmptyState title="Not played yet" message="No game of this series is registered yet." />
+        ) : (
+          <ol class="games card" aria-label="Games of this series">
+            {games.map((g) => (
+              <li class:list={['game', g.side ? `side-${g.side}` : null]}>
+                {g.href ? <a href={g.href}>{g.label}</a> : <span>{g.label}</span>}
+                <span class="muted num">{g.detail}</span>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </section>
+  </div>
+</AppShell>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .score-line {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+  .sample,
+  .line {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: var(--space-6);
+  }
+  .games {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    list-style: none;
+  }
+  .game {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-left: var(--space-2);
+    border-left: 2px solid var(--border);
+  }
+  .side-amber {
+    border-left-color: var(--amber);
+  }
+  .side-sapphire {
+    border-left-color: var(--sapphire);
+  }
+</style>

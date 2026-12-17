@@ -19,6 +19,7 @@ from dlns.export.coverage import coverage_page
 from dlns.export.events import event_pages, home_page
 from dlns.export.facts import facts_documents, load_fact_rows, scope_dimensions
 from dlns.export.glossary import glossary_page
+from dlns.export.head_to_head import head_to_head_pages, series_pages
 from dlns.export.match import MatchPages
 from dlns.export.matches import matches_page
 from dlns.export.players import player_pages, players_page
@@ -71,6 +72,10 @@ def build_documents(
     yield Document("page-teams", teams.list_page(generated_at))
     for team_id, page in teams.pages(generated_at):
         yield Document("page-team", page, {"team_id": team_id})
+    for ids, page in head_to_head_pages(ctx, generated_at):
+        yield Document("page-head-to-head", page, ids)
+    for series_id, page in series_pages(ctx, generated_at):
+        yield Document("page-series", page, {"series_id": series_id})
 
 
 def export(

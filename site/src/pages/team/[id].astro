@@ -6,7 +6,7 @@ import RosterTimeline from '../../components/RosterTimeline.astro';
 import SeriesList from '../../components/SeriesList.astro';
 import StatTile from '../../components/StatTile.svelte';
 import SideBadge from '../../components/SideBadge.svelte';
-import { loadTeam, teamIds } from '../../lib/data';
+import { hasData, loadTeam, teamIds } from '../../lib/data';
 import {
   HEAD_TO_HEAD_COLUMNS,
   ROSTER_COLUMNS,
@@ -37,6 +37,17 @@ const sides = [
   ['amber', rateTile(t.side_split.amber)],
   ['sapphire', rateTile(t.side_split.sapphire)],
 ] as const;
+/** Head-to-head rows, each linked to its head-to-head page when the pair met in an eligible game. */
+const h2hPath = (a: string, b: string): string => (a <= b ? `${a}--${b}` : `${b}--${a}`);
+const h2hColumns = [...HEAD_TO_HEAD_COLUMNS, { key: 'details', label: 'Details', kind: 'entity' as const }];
+const opponentName = new Map(t.head_to_head.map((h) => [h.opponent.team_id, h.opponent.name]));
+const h2hRows = headToHeadRows(t.head_to_head).map((row) => {
+  const pair = h2hPath(t.team.team_id, row.id);
+  const details = hasData(`pages/h2h/${pair}.json`)
+    ? { text: `Head-to-head vs ${opponentName.get(row.id) ?? row.id}`, href: href(`h2h/${pair}/`) }
+    : { text: 'No eligible game', sort: null };
+  return { ...row, cells: { ...row.cells, details } };
+});
 const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 ---
 
@@ -128,8 +139,8 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
         id="h2h"
         caption="Head-to-head"
         hideCaption
-        columns={HEAD_TO_HEAD_COLUMNS}
-        rows={headToHeadRows(t.head_to_head)}
+        columns={h2hColumns}
+        rows={h2hRows}
         pageSize={0}
         emptyTitle="No opponents"
         emptyMessage="No counted games against another team."
