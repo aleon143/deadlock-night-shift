@@ -1,0 +1,40 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import LeaderboardsExplorer from '../../components/LeaderboardsExplorer.svelte';
+import PartialDataNotice from '../../components/PartialDataNotice.svelte';
+import type { PageLeaderboards } from '../../lib/contracts.gen';
+import { dataDir, hasData, loadMatches } from '../../lib/data';
+import { dataUrl, href } from '../../lib/nav';
+
+const path = 'pages/leaderboards.json';
+const payload = hasData(path) ? (JSON.parse(readFileSync(join(dataDir(), path), 'utf-8')) as PageLeaderboards) : null;
+const { dimensions } = loadMatches();
+---
+
+<AppShell title="Leaderboards and records" current="leaderboards" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Records' }]}>
+  <PageHeader
+    eyebrow="Leaderboards"
+    title="Leaderboards and records"
+    subtitle="Top players per metric, by average (with a minimum games threshold) or by total, and the best single-game values. Every filter is shareable in the URL."
+  />
+  <div class="container page">
+    {
+      payload ? (
+        <LeaderboardsExplorer client:load payload={payload} dimensions={dimensions} factsUrl={dataUrl('facts/player_match.json')} />
+      ) : (
+        <PartialDataNotice title="Leaderboards not exported yet" message="The leaderboards export is missing from this build." />
+      )
+    }
+  </div>
+</AppShell>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+</style>

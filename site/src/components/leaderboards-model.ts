@@ -1,0 +1,217 @@
+/**
+ * Leaderboards and records for any finite scope, recomputed from `facts/player_match.json`.
+ *
+ * The rules mirror `src/dlns/export/leaderboards.py`, which writes the default scope into
+ * `pages/leaderboards.json` (tests/leaderboards.test.ts checks that this module reproduces that
+ * payload from the fixture facts):
+ * - average boards rank players with at least `minGames` games by the `summarizePlayerRows`
+ *   metric (metrics.ts computes every value); totals rank every player by the summed facts
+ *   column over the rows that recorded it;
+ * - a player without a value is not ranked (counted in `unranked`), never ranked as 0;
+ * - order: value descending, more games, lower account id; standard competition ranks;
+ * - records: single player-match values (match duration for `duration`), highest first, ties
+ *   by match id then account id; rows without the stat are counted in `unrecorded`.
+ */
+import type { EventRef, HeroRef, PageLeaderboards, ScopeDimensions } from '../lib/contracts.gen';
+import { groupRows, isLowSample, summarizePlayerRows, type PlayerMatchRow, type PlayerSummary } from '../lib/metrics';
+import { filterFacts, resolveScope, type ScopeFilter } from '../lib/scope';
+
+export type Board = PageLeaderboards['boards'][number];
+export type Ranking = NonNullable<Board['average']>;
+export type RankEntry = Ranking['entries'][number];
+export type BoardRecord = PageLeaderboards['records'][number];
+export type RecordEntry = BoardRecord['entries'][number];
+export type MetricId = Board['metric_id'];
+export type RecordId = BoardRecord['record_id'];
+export type Mode = 'average' | 'total';
+
+type Column = 'games' | 'wins' | 'net_worth' | 'damage' | 'healing';
+type RecordColumn = 'kills' | 'deaths' | 'assists' | 'net_worth' | 'damage' | 'healing' | 'last_hits' | 'denies' | 'duration_s';
+
+/** The summary field each average board ranks by, and the facts column each total sums. */
+export const BOARD_SOURCES: Record<MetricId, { average: keyof PlayerSummary | null; total: Column | null }> = {
+  games: { average: null, total: 'games' },
+  win_rate: { average: 'win_rate', total: 'wins' },
+  kda: { average: 'kda', total: null },
+  souls_per_min: { average: 'souls_per_min', total: 'net_worth' },
+  damage_per_min: { average: 'damage_per_min', total: 'damage' },
+  healing_per_min: { average: 'healing_per_min', total: 'healing' },
+};
+
+export const RECORD_COLUMNS: Record<RecordId, RecordColumn> = {
+  kills: 'kills',
+  deaths: 'deaths',
+  assists: 'assists',
+  souls: 'net_worth',
+  damage: 'damage',
+  healing: 'healing',
+  last_hits: 'last_hits',
+  denies: 'denies',
+  duration: 'duration_s',
+};
+
+export type Directory = PageLeaderboards['players'];
+
+interface Candidate {
+  value: number;
+  games: number;
+  account: number;
+  entry: Omit<RankEntry, 'rank' | 'player' | 'current_team'>;
+}
+
+function ranked(candidates: Candidate[], limit: number, directory: Map<number, Directory[number]>): RankEntry[] {
+  candidates.sort((a, b) => b.value - a.value || b.games - a.games || a.account - b.account);
+  const out: RankEntry[] = [];
+  candidates.slice(0, limit).forEach((c, position) => {
+    const previous = out[out.length - 1];
+    const rank = previous && candidates[position - 1]?.value === c.value ? previous.rank : position + 1;
+    const known = directory.get(c.account);
+    out.push({
+      rank,
+      player: known?.player ?? { account_id: c.account, name: String(c.account), name_source: 'account_id' },
+      current_team: known?.current_team ?? null,
+      ...c.entry,
+    });
+  });
+  return out;
+}
+
+export interface BoardQuery {
+  filter: ScopeFilter;
+  minGames: number;
+  limit: number;
+}
+
+/** Facts rows of a scope (player and hero metrics: both counted statuses). */
+export function scopedRows(rows: readonly PlayerMatchRow[], dimensions: ScopeDimensions, filter: ScopeFilter): PlayerMatchRow[] {
+  return filterFacts(rows, resolveScope(filter, dimensions), 'player_hero');
+}
+
+/** Every board (labels from the default payload) recomputed over already-scoped rows. */
+export function boardsFromRows(
+  rows: readonly PlayerMatchRow[],
+  template: readonly Board[],
+  directory: Directory,
+  minGames: number,
+  limit: number,
+): Board[] {
+  const names = new Map(directory.map((d) => [d.player.account_id, d]));
+  const byPlayer = groupRows(rows, (row) => row.account_id);
+  const summaries = new Map([...byPlayer].map(([account, own]) => [account, summarizePlayerRows(own)]));
+  return template.map((board) => {
+    const source = BOARD_SOURCES[board.metric_id];
+    return {
+      ...board,
+      average: board.average && source.average ? average(summaries, source.average, board.average.label, minGames, limit, names) : null,
+      total: board.total && source.total ? total(byPlayer, source.total, board.total.label, limit, names) : null,
+    };
+  });
+}
+
+function average(
+  summaries: Map<number, PlayerSummary>,
+  field: keyof PlayerSummary,
+  label: string,
+  minGames: number,
+  limit: number,
+  names: Map<number, Directory[number]>,
+): Ranking {
+  const candidates: Candidate[] = [];
+  let unranked = 0;
+  for (const [account, summary] of summaries) {
+    if (summary.games < minGames) continue;
+    const metric = summary[field];
+    if (typeof metric !== 'object' || metric.value === null) {
+      unranked += 1;
+      continue;
+    }
+    const isRate = 'denominator' in metric;
+    candidates.push({
+      value: metric.value,
+      games: summary.games,
+      account,
+      entry: {
+        games: summary.games,
+        value: metric.value,
+        n: isRate ? metric.denominator : metric.n,
+        interval: isRate ? metric.interval : null,
+        low_sample: summary.low_sample,
+      },
+    });
+  }
+  return { label, entries: ranked(candidates, limit, names), unranked };
+}
+
+function total(
+  byPlayer: Map<number, PlayerMatchRow[]>,
+  column: Column,
+  label: string,
+  limit: number,
+  names: Map<number, Directory[number]>,
+): Ranking {
+  const candidates: Candidate[] = [];
+  let unranked = 0;
+  for (const [account, rows] of byPlayer) {
+    let sum = 0;
+    let recorded = 0;
+    for (const row of rows) {
+      const value = row[column];
+      if (value === null) continue;
+      sum += value;
+      recorded += 1;
+    }
+    if (recorded === 0) {
+      unranked += 1;
+      continue;
+    }
+    candidates.push({
+      value: sum,
+      games: rows.length,
+      account,
+      entry: { games: rows.length, value: sum, n: recorded, interval: null, low_sample: isLowSample(rows.length) },
+    });
+  }
+  return { label, entries: ranked(candidates, limit, names), unranked };
+}
+
+/** Every record (names and units from the default payload) over already-scoped rows. */
+export function recordsFromRows(
+  rows: readonly PlayerMatchRow[],
+  template: readonly BoardRecord[],
+  directory: Directory,
+  heroes: readonly HeroRef[],
+  events: readonly EventRef[],
+  limit: number,
+): BoardRecord[] {
+  const names = new Map(directory.map((d) => [d.player.account_id, d.player]));
+  const heroById = new Map(heroes.map((h) => [h.hero_id, h]));
+  const eventById = new Map(events.map((e) => [e.event_id, e]));
+  const firstOfMatch = [...groupRows(rows, (row) => row.match_id).values()].map((group) => group[0] as PlayerMatchRow);
+  return template.map((record) => {
+    const column = RECORD_COLUMNS[record.record_id];
+    const isMatch = record.record_id === 'duration';
+    const source = isMatch ? firstOfMatch : rows;
+    const recorded = source.filter((row) => row[column] !== null);
+    recorded.sort(
+      (a, b) =>
+        (b[column] as number) - (a[column] as number) ||
+        a.match_id - b.match_id ||
+        (isMatch ? 0 : a.account_id - b.account_id),
+    );
+    const entries: RecordEntry[] = [];
+    recorded.slice(0, limit).forEach((row, position) => {
+      const value = row[column] as number;
+      const previous = entries[entries.length - 1];
+      const rank = previous && previous.value === value ? previous.rank : position + 1;
+      entries.push({
+        rank,
+        value,
+        match_id: row.match_id,
+        event: eventById.get(row.event_id) ?? { event_id: row.event_id, name: row.event_id },
+        player: isMatch ? null : (names.get(row.account_id) ?? { account_id: row.account_id, name: String(row.account_id), name_source: 'account_id' }),
+        hero: isMatch ? null : (heroById.get(row.hero_id) ?? { hero_id: row.hero_id, name: `Hero ${row.hero_id}`, portrait: null }),
+      });
+    });
+    return { ...record, entries, unrecorded: source.length - recorded.length };
+  });
+}

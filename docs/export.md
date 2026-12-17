@@ -36,6 +36,9 @@ The paths come from each contract's `x-export-path` annotation (`docs/schema.md`
 | `pages/player/{account_id}.json` | `page-player` | one page per player with a counted game |
 | `pages/teams.json` | `page-teams` | one row per team with an `eligible` game or a series |
 | `pages/team/{team_id}.json` | `page-team` | one page per team of the teams list |
+| `pages/leaderboards.json` | `page-leaderboards` | player facts rows (both counted statuses) |
+| `search/index.json` | `search-index` | players with a counted game, teams of the teams list with `team_alias`, picked heroes, registered events, counted matches |
+| `index.json` | `exports-index` | every file above written by this export, by path (written last, validated like the rest) |
 
 The facts rows are the view rows selected with `*`. The contracts forbid extra columns, so a
 drift between the SQL and a schema fails the export instead of shipping. Every facts file
@@ -66,6 +69,9 @@ the events, regions, stages and patches that at least one counted match has. Eve
 | Hero picks | Event: every hero picked in the event. Home: the 10 most picked heroes over all counted matches. Most picks first, then wins, then hero id |
 | Player | `current_team` and `teams` from `roster_spell` (most recent first). Hero pool most games first; form per event, oldest first; teammates = same side of the same counted match (so `eligible_no_sides` games count), most games first; match history newest first |
 | Team | `current_roster` = the players of the team's latest `eligible` game, with the games of their current spell; `roster_history` = every spell, most recent first. Hero pool = picks by the team's players in `eligible` games. Head-to-head: game W–L from the team facts (ungrouped eligible games included), series W–L from counted results; most games first |
+| Leaderboards | Boards for `games`, `win_rate`, `kda`, `souls_per_min`, `damage_per_min`, `healing_per_min`. Average = the `summarize_player_rows` metric for players with at least 10 games (`min_games_default`); total = Σ of the facts column (`games`, `wins`, `net_worth`, `damage`, `healing`) over the rows that recorded it, no threshold; games has no average and KDA no total (`null`). Players without a value are not ranked and are counted in `unranked`. Order: value descending, more games, lower account id; competition ranks (ties share a rank); top 25. Win-rate entries carry the Wilson interval; `n` is the games behind the value |
+| Records | Single player-match values of kills, deaths, assists, souls, damage, healing, last hits and denies, and match duration (one value per match, `player`/`hero` null); highest first, ties by match id then account id; top 10; rows without the stat are counted in `unrecorded`. The site's island (`site/src/components/leaderboards-model.ts`) applies the same rules to other scopes and is tested to reproduce this file from the facts |
+| Search | Players: name per "Player names", aliases = pinned Steam name and account id (minus the name); `detail` = current team. Teams: display name, aliases = every `team_alias` name; heroes, events (`detail` = start date) and matches (`name` "Match <id>", `detail` = event and amber vs sapphire teams for `eligible` games). Entries by kind (player, team, hero, event, match), then id. Heroes link to `hero/<id>/` (the heroes slice) |
 | Coverage | Counts every status per event and overall. Every game that does not reach `v_match_scope` is listed with a reason: the registry note, else a default for its status, plus `last fetch error: …` when `fetch_state.csv` recorded one. Diagnostics list each series without a counted result and the series-result rule's reason. `last_sync_utc` is `null` because the database does not record sync times |
 
 ## Steam names
@@ -86,6 +92,6 @@ export, because it would silently rename players.
   written on one line, so each facts row is one diff line. `generated_at` comes from
   `--generated-at`, else `SOURCE_DATE_EPOCH`, else the clock.
 - **Atomic.** Each file is written to a temporary file in its own directory and renamed into
-  place. JSON files under `facts/` and `pages/` that the export did not write (for example, the
+  place. JSON files under `facts/`, `pages/` and `search/` that the export did not write (for example, the
   page of a match that left the registry) are deleted. Other files in the output directory are
   kept.
