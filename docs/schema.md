@@ -248,6 +248,8 @@ head-to-head).
 | `page-teams` | `pages/teams.json` | per team: aliases, record, series record, last played |
 | `page-team` | `pages/team/{team_id}.json` | aliases, record, roster and roster history, series, hero pool, objective habits, side split, head-to-head |
 | `page-event` | `pages/event/{event_id}.json` | standings per region, series, ungrouped games, top performers, hero picks |
+| `page-head-to-head` | `pages/h2h/{team_a}--{team_b}.json` | one page per pair of teams that met in an `eligible` game, ids in sorted order: series record (counted results), game record, every series between them, stat comparison over their eligible games against each other |
+| `page-series` | `pages/series/{series_id}.json` | one page per registered series: summary and games, `cutoff` (first game start), head-to-head before the cutoff, per team recent form (last 5 series before the cutoff), stats window, roster with hero pool and per-minute stats in that window |
 | `page-glossary` | `pages/glossary.json` | per metric: definition, formula, unit, eligible statuses, facts columns, threshold, availability (ban rate: unavailable, `no_data_source`) |
 | `page-coverage` | `pages/coverage.json` | counts per status overall and per event, diagnostics, every game not in stats with its reason |
 
@@ -267,3 +269,7 @@ mid boss and pauses). These documents are fixtures, so they are honest about wha
 - the series is `unresolved` (game 2 is not registered).
 
 Every rate there has n = 1 and is flagged `low_sample`.
+
+`page-head-to-head` and `page-series` show several series, so their examples come from the site
+fixture instead (`site/tests/fixtures/data`, real Night Shift weeks 3 and 4): Abrahams vs Buff
+Enjoyers, and the week 4 EU finals with its recent form and rosters.

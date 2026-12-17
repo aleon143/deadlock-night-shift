@@ -1,0 +1,318 @@
+{
+  "cutoff": "2025-09-04T00:19:57Z",
+  "generated_at": "2026-12-17T00:00:00Z",
+  "head_to_head": {
+    "record": {
+      "games": {"team_a": 0, "team_b": 0},
+      "series": {"team_a": 0, "team_b": 0, "unresolved": 0}
+    },
+    "series": []
+  },
+  "page": "series",
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": {
+    "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+    "first_start_time": "2025-09-04T00:19:57Z",
+    "format": "bo1",
+    "games": [
+      {
+        "duration_s": 2110,
+        "game_key": "ns-week-04-na-challenger-g1",
+        "game_number": 1,
+        "match_id": 40961317,
+        "status": "eligible",
+        "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+        "winning_side": "sapphire"
+      }
+    ],
+    "region": "NA",
+    "result_source": "inferred",
+    "score": {"team_a": 0, "team_b": 1},
+    "series_id": "ns-week-04-na-challenger",
+    "stage": "challenger",
+    "status": "completed",
+    "team_a": {"name": "Cloud9", "team_id": "cloud9"},
+    "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
+    "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+  },
+  "team_a": {
+    "recent_form": [],
+    "roster": [
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 59313281, "name": "59313281", "name_source": "account_id"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 108672673, "name": "108672673", "name_source": "account_id"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 123795813, "name": "123795813", "name_source": "account_id"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 241312861, "name": "241312861", "name_source": "account_id"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 244109796, "name": "244109796", "name_source": "account_id"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 1595498032, "name": "1595498032", "name_source": "account_id"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      }
+    ],
+    "roster_source": "series",
+    "team": {"name": "Cloud9", "team_id": "cloud9"},
+    "window": {"from": null, "to": "2025-09-04T00:19:57Z"}
+  },
+  "team_b": {
+    "recent_form": [
+      {
+        "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+        "first_start_time": "2025-08-28T00:50:01Z",
+        "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+        "result": "lost",
+        "score": {"opponent": 2, "team": 0},
+        "series_id": "ns-week-03-na-finals",
+        "stage": "finals"
+      },
+      {
+        "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+        "first_start_time": "2025-08-27T23:52:59Z",
+        "opponent": {"name": "PKP", "team_id": "pkp"},
+        "result": "won",
+        "score": {"opponent": 0, "team": 1},
+        "series_id": "ns-week-03-na-challenger",
+        "stage": "challenger"
+      }
+    ],
+    "roster": [
+      {
+        "damage_per_min": {"n": 3, "value": 500.81680280046675},
+        "games": 3,
+        "healing_per_min": {"n": 3, "value": 132.6254375729288},
+        "hero_pool": [
+          {
+            "games": 3,
+            "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+            "wins": 1
+          }
+        ],
+        "kda": {"n": 3, "value": 1.65},
+        "player": {"account_id": 108601750, "name": "108601750", "name_source": "account_id"},
+        "souls_per_min": {"n": 3, "value": 894.1540256709451},
+        "win_rate": {
+          "denominator": 3,
+          "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+          "low_sample": true,
+          "numerator": 1,
+          "value": 0.3333333333333333
+        },
+        "wins": 1
+      },
+      {
+        "damage_per_min": {"n": 3, "value": 673.7689614935822},
+        "games": 3,
+        "healing_per_min": {"n": 3, "value": 327.1995332555426},
+        "hero_pool": [
+          {
+            "games": 1,
+            "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+            "wins": 0
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 27, "name": "Yamato", "portrait": null},
+            "wins": 0
+          }
+        ],
+        "kda": {"n": 3, "value": 2.7857142857142856},
+        "player": {"account_id": 139205933, "name": "139205933", "name_source": "account_id"},
+        "souls_per_min": {"n": 3, "value": 1038.5647607934654},
+        "win_rate": {
+          "denominator": 3,
+          "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+          "low_sample": true,
+          "numerator": 1,
+          "value": 0.3333333333333333
+        },
+        "wins": 1
+      },
+      {
+        "damage_per_min": {"n": 3, "value": 686.686114352392},
+        "games": 3,
+        "healing_per_min": {"n": 3, "value": 217.98133022170362},
+        "hero_pool": [
+          {
+            "games": 1,
+            "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+            "wins": 0
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 20, "name": "Ivy", "portrait": null},
+            "wins": 0
+          }
+        ],
+        "kda": {"n": 3, "value": 2.75},
+        "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
+        "souls_per_min": {"n": 3, "value": 1163.4072345390898},
+        "win_rate": {
+          "denominator": 3,
+          "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+          "low_sample": true,
+          "numerator": 1,
+          "value": 0.3333333333333333
+        },
+        "wins": 1
+      },
+      {
+        "damage_per_min": {"n": 3, "value": 670.2567094515753},
+        "games": 3,
+        "healing_per_min": {"n": 3, "value": 416.33605600933487},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+            "wins": 0
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+            "wins": 1
+          }
+        ],
+        "kda": {"n": 3, "value": 2.75},
+        "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
+        "souls_per_min": {"n": 3, "value": 1024.0840140023338},
+        "win_rate": {
+          "denominator": 3,
+          "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+          "low_sample": true,
+          "numerator": 1,
+          "value": 0.3333333333333333
+        },
+        "wins": 1
+      },
+      {
+        "damage_per_min": {"n": 3, "value": 608.9264877479579},
+        "games": 3,
+        "healing_per_min": {"n": 3, "value": 126.30105017502916},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+            "wins": 0
+          }
+        ],
+        "kda": {"n": 3, "value": 1.391304347826087},
+        "player": {"account_id": 1014484221, "name": "1014484221", "name_source": "account_id"},
+        "souls_per_min": {"n": 3, "value": 875.5309218203033},
+        "win_rate": {
+          "denominator": 3,
+          "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+          "low_sample": true,
+          "numerator": 1,
+          "value": 0.3333333333333333
+        },
+        "wins": 1
+      },
+      {
+        "damage_per_min": {"n": 3, "value": 361.71528588098016},
+        "games": 3,
+        "healing_per_min": {"n": 3, "value": 260.85180863477245},
+        "hero_pool": [
+          {
+            "games": 1,
+            "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+            "wins": 0
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 60, "name": "Sinclair", "portrait": null},
+            "wins": 0
+          }
+        ],
+        "kda": {"n": 3, "value": 3.7},
+        "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
+        "souls_per_min": {"n": 3, "value": 856.4294049008167},
+        "win_rate": {
+          "denominator": 3,
+          "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+          "low_sample": true,
+          "numerator": 1,
+          "value": 0.3333333333333333
+        },
+        "wins": 1
+      }
+    ],
+    "roster_source": "series",
+    "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+    "window": {"from": "2025-08-27T23:52:59Z", "to": "2025-09-04T00:19:57Z"}
+  }
+}

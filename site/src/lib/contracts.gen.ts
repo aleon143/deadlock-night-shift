@@ -482,6 +482,62 @@ export type PageGlossary = PayloadBase & {
   })[];
 };
 
+/** Two teams that met in an eligible game: series history, game record and stat comparison. team_a and team_b are in team id order. */
+export type PageHeadToHead = PayloadBase & {
+  page: 'head-to-head';
+  team_a: TeamRef;
+  team_b: TeamRef;
+  /** Record of team_a against team_b (the page's team_a and team_b). */
+  record: {
+    /** Series wins from counted results only (awarded or inferred). */
+    series: {
+      team_a: number;
+      team_b: number;
+      /** Series between the two without a counted result (scheduled, in progress or unresolved); they count for neither. */
+      unresolved: number;
+    };
+    /** Eligible game wins against each other, ungrouped games included. */
+    games: {
+      team_a: number;
+      team_b: number;
+    };
+  };
+  /** Every series between the two, newest first; series not yet played last. */
+  series: SeriesSummary[];
+  comparison: {
+    /** summarizeTeamRows over the team's eligible games against the other team. */
+    team_a: {
+      games: number;
+      wins: number;
+      win_rate: Rate;
+      kda: Stat;
+      souls_per_min: Stat;
+      damage_per_min: Stat;
+      healing_per_min: Stat;
+      objective_damage_per_game: Stat;
+      soul_lead_720: Stat;
+      first_guardian_rate: Rate;
+      mid_boss_control: Rate;
+      comeback_rate: Rate;
+    };
+    /** summarizeTeamRows over the team's eligible games against the other team. */
+    team_b: {
+      games: number;
+      wins: number;
+      win_rate: Rate;
+      kda: Stat;
+      souls_per_min: Stat;
+      damage_per_min: Stat;
+      healing_per_min: Stat;
+      objective_damage_per_game: Stat;
+      soul_lead_720: Stat;
+      first_guardian_rate: Rate;
+      mid_boss_control: Rate;
+      comeback_rate: Rate;
+    };
+  };
+};
+
 /** Latest results, current event standings, top performers, hero pick leaders, coverage. */
 export type PageHome = PayloadBase & {
   page: 'home';
@@ -718,6 +774,122 @@ export type PagePlayers = PayloadBase & {
     damage_per_min: Stat;
     low_sample: boolean;
   })[];
+};
+
+/** The broadcast kit: teams header, head-to-head history, recent form, rosters with hero pools and per-minute stats, games. */
+export type PageSeries = PayloadBase & {
+  page: 'series';
+  series: SeriesSummary;
+  /** This series' first_start_time: form, head-to-head and roster stats use only what started before it. Null for an unplayed series (everything counts). */
+  cutoff: string | null;
+  /** Meetings before the cutoff; team_a and team_b are this series' team_a and team_b. */
+  head_to_head: {
+    /** Record of team_a against team_b (the page's team_a and team_b). */
+    record: {
+      /** Series wins from counted results only (awarded or inferred). */
+      series: {
+        team_a: number;
+        team_b: number;
+        /** Series between the two without a counted result (scheduled, in progress or unresolved); they count for neither. */
+        unresolved: number;
+      };
+      /** Eligible game wins against each other, ungrouped games included. */
+      games: {
+        team_a: number;
+        team_b: number;
+      };
+    };
+    /** Earlier series between the two (started before the cutoff), newest first. */
+    series: SeriesSummary[];
+  };
+  team_a: {
+    team: TeamRef;
+    /** The team's last 5 played series that started before the cutoff, newest first. */
+    recent_form: ({
+      series_id: SeriesId;
+      event: EventRef;
+      stage: Stage;
+      first_start_time: string;
+      opponent: TeamRef;
+      /** Eligible game wins of the series. */
+      score: {
+        team: number;
+        opponent: number;
+      };
+      /** unresolved: the series has no counted result. */
+      result: 'won' | 'lost' | 'unresolved';
+    })[];
+    /** Time window of the roster stats: the recent-form window. */
+    window: {
+      /** First start of the oldest recent-form series; null without recent form (empty window). */
+      from: string | null;
+      /** The cutoff (exclusive); null when the series is not played yet (no end). */
+      to: string | null;
+    };
+    /** series: players of this series' eligible games; latest_game: players of the team's latest eligible game before the cutoff; none: neither exists. */
+    roster_source: 'series' | 'latest_game' | 'none';
+    /** Most games in the window first, then account id. */
+    roster: ({
+      player: PlayerRef;
+      games: number;
+      wins: number;
+      win_rate: Rate;
+      kda: Stat;
+      souls_per_min: Stat;
+      damage_per_min: Stat;
+      healing_per_min: Stat;
+      /** Heroes played in the window, most games first. */
+      hero_pool: ({
+        hero: HeroRef;
+        games: number;
+        wins: number;
+      })[];
+    })[];
+  };
+  team_b: {
+    team: TeamRef;
+    /** The team's last 5 played series that started before the cutoff, newest first. */
+    recent_form: ({
+      series_id: SeriesId;
+      event: EventRef;
+      stage: Stage;
+      first_start_time: string;
+      opponent: TeamRef;
+      /** Eligible game wins of the series. */
+      score: {
+        team: number;
+        opponent: number;
+      };
+      /** unresolved: the series has no counted result. */
+      result: 'won' | 'lost' | 'unresolved';
+    })[];
+    /** Time window of the roster stats: the recent-form window. */
+    window: {
+      /** First start of the oldest recent-form series; null without recent form (empty window). */
+      from: string | null;
+      /** The cutoff (exclusive); null when the series is not played yet (no end). */
+      to: string | null;
+    };
+    /** series: players of this series' eligible games; latest_game: players of the team's latest eligible game before the cutoff; none: neither exists. */
+    roster_source: 'series' | 'latest_game' | 'none';
+    /** Most games in the window first, then account id. */
+    roster: ({
+      player: PlayerRef;
+      games: number;
+      wins: number;
+      win_rate: Rate;
+      kda: Stat;
+      souls_per_min: Stat;
+      damage_per_min: Stat;
+      healing_per_min: Stat;
+      /** Heroes played in the window, most games first. */
+      hero_pool: ({
+        hero: HeroRef;
+        games: number;
+        wins: number;
+      })[];
+    })[];
+  };
 };
 
 /** Record, roster, series, hero pool, objective habits, side split and head-to-head. */

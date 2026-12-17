@@ -1,0 +1,492 @@
+{
+  "cutoff": "2025-09-03T21:21:31Z",
+  "generated_at": "2026-12-17T00:00:00Z",
+  "head_to_head": {
+    "record": {
+      "games": {"team_a": 2, "team_b": 0},
+      "series": {"team_a": 1, "team_b": 0, "unresolved": 0}
+    },
+    "series": [
+      {
+        "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+        "first_start_time": "2025-08-27T21:23:53Z",
+        "format": "bo3",
+        "games": [
+          {
+            "duration_s": 2615,
+            "game_key": "ns-week-03-eu-finals-g1",
+            "game_number": 1,
+            "match_id": 39923394,
+            "status": "eligible",
+            "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "winning_side": "amber"
+          },
+          {
+            "duration_s": 1944,
+            "game_key": "ns-week-03-eu-finals-g2",
+            "game_number": 2,
+            "match_id": 39933352,
+            "status": "eligible",
+            "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "winning_side": "amber"
+          }
+        ],
+        "region": "EU",
+        "result_source": "inferred",
+        "score": {"team_a": 2, "team_b": 0},
+        "series_id": "ns-week-03-eu-finals",
+        "stage": "finals",
+        "status": "completed",
+        "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "team_b": {"name": "Abrahams", "team_id": "abrahams"},
+        "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+      }
+    ]
+  },
+  "page": "series",
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": {
+    "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+    "first_start_time": "2025-09-03T21:21:31Z",
+    "format": "bo3",
+    "games": [
+      {
+        "duration_s": 1846,
+        "game_key": "ns-week-04-eu-finals-g1",
+        "game_number": 1,
+        "match_id": 40943703,
+        "status": "eligible",
+        "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "winning_side": "amber"
+      },
+      {
+        "duration_s": 1648,
+        "game_key": "ns-week-04-eu-finals-g2",
+        "game_number": 2,
+        "match_id": 40948993,
+        "status": "eligible",
+        "winner": {"name": "Abrahams", "team_id": "abrahams"},
+        "winning_side": "sapphire"
+      },
+      {
+        "duration_s": 1761,
+        "game_key": "ns-week-04-eu-finals-g3",
+        "game_number": 3,
+        "match_id": 40953951,
+        "status": "eligible",
+        "winner": {"name": "Abrahams", "team_id": "abrahams"},
+        "winning_side": "sapphire"
+      }
+    ],
+    "region": "EU",
+    "result_source": "inferred",
+    "score": {"team_a": 1, "team_b": 2},
+    "series_id": "ns-week-04-eu-finals",
+    "stage": "finals",
+    "status": "completed",
+    "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+    "team_b": {"name": "Abrahams", "team_id": "abrahams"},
+    "winner": {"name": "Abrahams", "team_id": "abrahams"}
+  },
+  "team_a": {
+    "recent_form": [
+      {
+        "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+        "first_start_time": "2025-08-27T21:23:53Z",
+        "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+        "result": "won",
+        "score": {"opponent": 0, "team": 2},
+        "series_id": "ns-week-03-eu-finals",
+        "stage": "finals"
+      }
+    ],
+    "roster": [
+      {
+        "damage_per_min": {"n": 2, "value": 888.2737442421584},
+        "games": 2,
+        "healing_per_min": {"n": 2, "value": 213.28361482781312},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+            "wins": 2
+          }
+        ],
+        "kda": {"n": 2, "value": 5.375},
+        "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+        "souls_per_min": {"n": 2, "value": 1465.387146304014},
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
+      },
+      {
+        "damage_per_min": {"n": 2, "value": 352.78789208159685},
+        "games": 2,
+        "healing_per_min": {"n": 2, "value": 217.98201359947356},
+        "hero_pool": [
+          {
+            "games": 1,
+            "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+            "wins": 1
+          }
+        ],
+        "kda": {"n": 2, "value": 2.0588235294117645},
+        "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"},
+        "souls_per_min": {"n": 2, "value": 1035.7271331432332},
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
+      },
+      {
+        "damage_per_min": {"n": 2, "value": 988.0324632594867},
+        "games": 2,
+        "healing_per_min": {"n": 2, "value": 11.634130291730642},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+            "wins": 2
+          }
+        ],
+        "kda": {"n": 2, "value": 5.4},
+        "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+        "souls_per_min": {"n": 2, "value": 1246.5233603860495},
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
+      },
+      {
+        "damage_per_min": {"n": 2, "value": 714.4987935950867},
+        "games": 2,
+        "healing_per_min": {"n": 2, "value": 229.87935950866418},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+            "wins": 2
+          }
+        ],
+        "kda": {"n": 2, "value": 3.0},
+        "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"},
+        "souls_per_min": {"n": 2, "value": 1151.2787892081597},
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
+      },
+      {
+        "damage_per_min": {"n": 2, "value": 810.2171528844044},
+        "games": 2,
+        "healing_per_min": {"n": 2, "value": 238.9866198727791},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+            "wins": 2
+          }
+        ],
+        "kda": {"n": 2, "value": 7.666666666666667},
+        "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"},
+        "souls_per_min": {"n": 2, "value": 1187.3919719236674},
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
+      },
+      {
+        "damage_per_min": {"n": 2, "value": 618.6093441544198},
+        "games": 2,
+        "healing_per_min": {"n": 2, "value": 59.65781969730204},
+        "hero_pool": [
+          {
+            "games": 1,
+            "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+            "wins": 1
+          }
+        ],
+        "kda": {"n": 2, "value": 4.0},
+        "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"},
+        "souls_per_min": {"n": 2, "value": 1093.4766396139505},
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
+      }
+    ],
+    "roster_source": "series",
+    "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+    "window": {"from": "2025-08-27T21:23:53Z", "to": "2025-09-03T21:21:31Z"}
+  },
+  "team_b": {
+    "recent_form": [
+      {
+        "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+        "first_start_time": "2025-09-03T20:21:06Z",
+        "opponent": {"name": "Lotos", "team_id": "lotos"},
+        "result": "won",
+        "score": {"opponent": 0, "team": 1},
+        "series_id": "ns-week-04-eu-challenger",
+        "stage": "challenger"
+      },
+      {
+        "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+        "first_start_time": "2025-08-27T21:23:53Z",
+        "opponent": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "result": "lost",
+        "score": {"opponent": 2, "team": 0},
+        "series_id": "ns-week-03-eu-finals",
+        "stage": "finals"
+      },
+      {
+        "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+        "first_start_time": "2025-08-27T20:21:00Z",
+        "opponent": {"name": "Lotos", "team_id": "lotos"},
+        "result": "won",
+        "score": {"opponent": 0, "team": 1},
+        "series_id": "ns-week-03-eu-challenger",
+        "stage": "challenger"
+      }
+    ],
+    "roster": [
+      {
+        "damage_per_min": {"n": 4, "value": 646.1070704661977},
+        "games": 4,
+        "healing_per_min": {"n": 4, "value": 130.5591987599857},
+        "hero_pool": [
+          {
+            "games": 1,
+            "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+            "wins": 0
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+            "wins": 0
+          }
+        ],
+        "kda": {"n": 4, "value": 7.090909090909091},
+        "player": {"account_id": 298155885, "name": "298155885", "name_source": "account_id"},
+        "souls_per_min": {"n": 4, "value": 1037.4055085250984},
+        "win_rate": {
+          "denominator": 4,
+          "interval": {"high": 0.8499610108478506, "level": 0.95, "low": 0.15003898915214947},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 0.5
+        },
+        "wins": 2
+      },
+      {
+        "damage_per_min": {"n": 4, "value": 685.0530583045189},
+        "games": 4,
+        "healing_per_min": {"n": 4, "value": 163.27411470132347},
+        "hero_pool": [
+          {
+            "games": 1,
+            "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+            "wins": 0
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 69, "name": "The Doorman", "portrait": null},
+            "wins": 0
+          }
+        ],
+        "kda": {"n": 4, "value": 4.3125},
+        "player": {"account_id": 409056238, "name": "409056238", "name_source": "account_id"},
+        "souls_per_min": {"n": 4, "value": 1032.4549898652676},
+        "win_rate": {
+          "denominator": 4,
+          "interval": {"high": 0.8499610108478506, "level": 0.95, "low": 0.15003898915214947},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 0.5
+        },
+        "wins": 2
+      },
+      {
+        "damage_per_min": {"n": 4, "value": 1050.17527125313},
+        "games": 4,
+        "healing_per_min": {"n": 4, "value": 68.35578872063908},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+            "wins": 0
+          }
+        ],
+        "kda": {"n": 4, "value": 3.3684210526315788},
+        "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
+        "souls_per_min": {"n": 4, "value": 1171.8993680696317},
+        "win_rate": {
+          "denominator": 4,
+          "interval": {"high": 0.8499610108478506, "level": 0.95, "low": 0.15003898915214947},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 0.5
+        },
+        "wins": 2
+      },
+      {
+        "damage_per_min": {"n": 4, "value": 344.3400500775009},
+        "games": 4,
+        "healing_per_min": {"n": 4, "value": 381.71217360200313},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 60, "name": "Sinclair", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+            "wins": 0
+          }
+        ],
+        "kda": {"n": 4, "value": 4.571428571428571},
+        "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+        "souls_per_min": {"n": 4, "value": 940.6987003696197},
+        "win_rate": {
+          "denominator": 4,
+          "interval": {"high": 0.8499610108478506, "level": 0.95, "low": 0.15003898915214947},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 0.5
+        },
+        "wins": 2
+      },
+      {
+        "damage_per_min": {"n": 4, "value": 910.5878144747824},
+        "games": 4,
+        "healing_per_min": {"n": 4, "value": 222.40848932872302},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+            "wins": 0
+          }
+        ],
+        "kda": {"n": 4, "value": 3.7142857142857144},
+        "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+        "souls_per_min": {"n": 4, "value": 1192.4669130797663},
+        "win_rate": {
+          "denominator": 4,
+          "interval": {"high": 0.8499610108478506, "level": 0.95, "low": 0.15003898915214947},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 0.5
+        },
+        "wins": 2
+      },
+      {
+        "damage_per_min": {"n": 1, "value": 694.78672985782},
+        "games": 1,
+        "healing_per_min": {"n": 1, "value": 336.1137440758294},
+        "hero_pool": [
+          {
+            "games": 1,
+            "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+            "wins": 1
+          }
+        ],
+        "kda": {"n": 1, "value": 7.0},
+        "player": {"account_id": 1009703898, "name": "1009703898", "name_source": "account_id"},
+        "souls_per_min": {"n": 1, "value": 998.6097946287521},
+        "win_rate": {
+          "denominator": 1,
+          "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+          "low_sample": true,
+          "numerator": 1,
+          "value": 1.0
+        },
+        "wins": 1
+      }
+    ],
+    "roster_source": "series",
+    "team": {"name": "Abrahams", "team_id": "abrahams"},
+    "window": {"from": "2025-08-27T20:21:00Z", "to": "2025-09-03T21:21:31Z"}
+  }
+}
