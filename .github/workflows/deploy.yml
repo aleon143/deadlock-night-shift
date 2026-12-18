@@ -1,0 +1,119 @@
+# Sync, build and deploy (plan §10 trigger table, §19).
+#
+# | Trigger                                   | Sync                         | Then           |
+# |-------------------------------------------|------------------------------|----------------|
+# | Push to main changing only code or docs   | none                         | build + deploy |
+# | Push to main changing data/nightshift/    | sync --new-only + reenrich   | build + deploy |
+# | Thursday 06:00 UTC, or manual dispatch    | sync (due retries) + reenrich| build + deploy |
+#
+# New payloads go to the match-archive release; registry changes (statuses, fetch state) come
+# back as a pull request for review, never as a direct push to main.
+name: Sync and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sync-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide the sync mode
+        id: mode
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: echo "sync=$(tools/sync_mode.sh "${{ github.event_name }}" "$BEFORE" "${{ github.sha }}")" >> "$GITHUB_OUTPUT"
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.12'
+      - run: uv sync --locked
+
+      - name: Pull the raw archive
+        id: pull
+        run: tools/archive_release.sh pull
+
+      - name: Sync new matches
+        id: sync
+        if: steps.mode.outputs.sync != 'none'
+        run: |
+          flag=""
+          [ "${{ steps.mode.outputs.sync }}" = "new-only" ] && flag="--new-only"
+          uv run python -m dlns.ingest sync $flag --step-summary "$GITHUB_STEP_SUMMARY"
+          uv run python -m dlns.ingest reenrich --step-summary "$GITHUB_STEP_SUMMARY"
+
+      # Payloads are archived before enrichment, so upload them even when sync or reenrich
+      # failed: the runner is thrown away afterwards. The failure still stops the deploy.
+      - name: Push new payloads to the archive release
+        if: always() && steps.pull.outcome == 'success' && steps.mode.outputs.sync != 'none'
+        run: tools/archive_release.sh push
+
+      - name: Propose registry changes
+        if: steps.mode.outputs.sync != 'none'
+        run: |
+          if git diff --quiet -- data/nightshift/; then
+            echo "Registry unchanged." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="sync/${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data/nightshift/
+          git commit -m "Sync: registry statuses and fetch state (run ${{ github.run_id }})"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Sync: registry update from run ${{ github.run_id }}" \
+            --body "Statuses and fetch state written by the sync job ($(date -u +%F)). Payloads are already in the match-archive release. Review the diff and merge." \
+            || echo "Could not open the PR (repo setting 'Allow GitHub Actions to create pull requests' may be off); branch $branch is pushed." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build the database and export
+        run: |
+          uv run python -m dlns.build
+          uv run python -m dlns.export --db data/dlns.duckdb
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Build the site
+        working-directory: site
+        env:
+          SITE_BASE: /deadlock-night-shift/
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

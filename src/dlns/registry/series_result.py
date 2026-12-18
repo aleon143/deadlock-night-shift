@@ -55,10 +55,16 @@ def series_result(
     if missing_games:
         listed = ", ".join(str(n) for n in sorted(missing_games))
         return _unresolved(f"no row for game {listed}")
+    winners = list(game_winners)
     needed = series.format.wins_needed
+    inferred_format = ""
     if needed is None:
-        return _unresolved("format is unknown")
-    wins = Counter(game_winners)
+        # Owner decision 2026-12-17: an unknown format is inferred from the eligible games.
+        # A team with 2 wins in at most 3 games played a bo3; a single game is a bo1.
+        needed, inferred_format = _infer_wins_needed(winners)
+        if needed is None:
+            return _unresolved("format is unknown and cannot be inferred from the games")
+    wins = Counter(winners)
     strangers = set(wins) - {series.team_a, series.team_b}
     if strangers:
         return _unresolved(f"games won by teams outside the series: {sorted(strangers)}")
@@ -67,7 +73,20 @@ def series_result(
         score = f"{wins[series.team_a]}-{wins[series.team_b]}"
         return _unresolved(f"no single team reached {needed} wins ({score} in eligible games)")
     winner = reached[0]
-    return SeriesResult(winner, ResultBasis.INFERRED, f"{winner} reached {needed} wins")
+    reason = f"{winner} reached {needed} wins"
+    if inferred_format:
+        reason += f" (format {inferred_format} inferred from the games)"
+    return SeriesResult(winner, ResultBasis.INFERRED, reason)
+
+
+def _infer_wins_needed(winners: list[str]) -> tuple[int | None, str]:
+    """Wins needed for a series whose format no source states, from its eligible game winners."""
+    wins = Counter(winners)
+    if len(winners) <= 3 and sorted(wins.values(), reverse=True)[:1] == [2]:
+        return 2, "bo3"
+    if len(winners) == 1:
+        return 1, "bo1"
+    return None, ""
 
 
 def eligible_game_winners(games: Iterable[Game], winning_side: Mapping[int, Side]) -> list[str]:

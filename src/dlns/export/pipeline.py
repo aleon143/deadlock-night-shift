@@ -14,13 +14,17 @@ import duckdb
 
 from dlns.contracts import Contracts
 from dlns.export.common import JsonObject
+from dlns.export.context import PageContext
 from dlns.export.coverage import coverage_page
-from dlns.export.facts import facts_documents, scope_dimensions
+from dlns.export.events import event_pages, home_page
+from dlns.export.facts import facts_documents, load_fact_rows, scope_dimensions
 from dlns.export.glossary import glossary_page
 from dlns.export.match import MatchPages
 from dlns.export.matches import matches_page
+from dlns.export.players import player_pages, players_page
 from dlns.export.refs import Refs
 from dlns.export.series import load_series
+from dlns.export.teams import TeamPages
 from dlns.export.writer import remove_stale, render, write_atomic
 
 #: Output subdirectories the exporter owns; stale files there are removed.
@@ -39,20 +43,34 @@ class Document:
 def build_documents(
     con: duckdb.DuckDBPyConnection, generated_at: str, steam_names: Mapping[int, str]
 ) -> Iterator[Document]:
-    """Every rate-free document: the three facts files and the match, matches, coverage and
-    glossary pages. Pages with rates are assembled by the site from the facts (plan section 7).
+    """Every document: the three facts files and every page payload.
+
+    Pages with rates (home, event, players, player, teams, team) carry them for the default
+    scope only, computed by :mod:`dlns.export.metrics` from the same facts rows the facts files
+    hold; the site recomputes other scopes from those files with ``metrics.ts``.
     """
     refs = Refs(con, steam_names)
     series = load_series(con)
-    for contract, body in facts_documents(con, generated_at):
+    facts = load_fact_rows(con)
+    dimensions = scope_dimensions(con)
+    for contract, body in facts_documents(facts, dimensions, generated_at):
         yield Document(contract, body)
-    yield Document(
-        "page-matches", matches_page(con, generated_at, refs, series, scope_dimensions(con))
-    )
+    yield Document("page-matches", matches_page(con, generated_at, refs, series, dimensions))
     for match_id, page in MatchPages(con, refs, series).pages(generated_at):
         yield Document("page-match", page, {"match_id": match_id})
     yield Document("page-coverage", coverage_page(con, generated_at, refs, series))
     yield Document("page-glossary", glossary_page(generated_at))
+    ctx = PageContext.load(con, refs, facts, series, dimensions)
+    yield Document("page-home", home_page(con, ctx, generated_at))
+    for event_id, page in event_pages(con, ctx, generated_at):
+        yield Document("page-event", page, {"event_id": event_id})
+    yield Document("page-players", players_page(ctx, generated_at))
+    for account_id, page in player_pages(ctx, generated_at):
+        yield Document("page-player", page, {"account_id": account_id})
+    teams = TeamPages(con, ctx)
+    yield Document("page-teams", teams.list_page(generated_at))
+    for team_id, page in teams.pages(generated_at):
+        yield Document("page-team", page, {"team_id": team_id})
 
 
 def export(

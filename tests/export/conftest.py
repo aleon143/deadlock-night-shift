@@ -1,4 +1,7 @@
-"""Export the toy database (tests/db/conftest.py) into a temporary directory."""
+"""Export the toy database (tests/db/conftest.py) into a temporary directory.
+
+The toy rows are completed with the roster spells ``build`` derives from them.
+"""
 
 from __future__ import annotations
 
@@ -11,6 +14,7 @@ import duckdb
 import pytest
 from db.conftest import populate_toy
 
+from dlns.build.roster import insert_roster_spells
 from dlns.contracts import Contracts
 from dlns.db import create_database
 from dlns.export import export
@@ -31,6 +35,7 @@ def toy_db() -> Iterator[duckdb.DuckDBPyConnection]:
     """A fresh in-memory toy database that a test may extend with rows of its own."""
     con = create_database()
     populate_toy(con)
+    insert_roster_spells(con)
     yield con
     con.close()
 
@@ -41,6 +46,7 @@ def out_dir(tmp_path_factory: pytest.TempPathFactory, contracts: Contracts) -> P
     out = tmp_path_factory.mktemp("export") / "data"
     con = create_database()
     populate_toy(con)
+    insert_roster_spells(con)
     export(con, out, GENERATED_AT, contracts=contracts)
     con.close()
     return out

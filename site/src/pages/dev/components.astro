@@ -20,12 +20,50 @@ import LoadingState from '../../components/LoadingState.svelte';
 import ErrorState from '../../components/ErrorState.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import LowSampleBadge from '../../components/LowSampleBadge.svelte';
+import PlayersExplorer from '../../components/PlayersExplorer.svelte';
+import FilteredTable from '../../components/FilteredTable.svelte';
+import FormChart from '../../components/FormChart.svelte';
+import SeriesList from '../../components/SeriesList.astro';
+import RosterTimeline from '../../components/RosterTimeline.astro';
+import { gallerySeries, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
+import { MATCH_HISTORY_COLUMNS, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
+import { dataUrl } from '../../lib/nav';
 import { SAMPLE_NOTICE, heroes, match, playerSummaries, teams } from '../../fixtures/sample';
 import { playerColumns, playerRows } from '../../fixtures/tables';
 import { formatDuration } from '../../lib/format';
 import { wilson } from '../../lib/metrics';
 import { href } from '../../lib/nav';
 import type { FilterDef } from '../../lib/filters';
+import MatchScoreboard from '../../components/MatchScoreboard.astro';
+import MatchesExplorer from '../../components/MatchesExplorer.svelte';
+import type { PageMatch, PageMatches } from '../../lib/contracts.gen';
+import { matchFilterDefs } from '../../lib/matches-list';
+import exampleMatchJson from '../../../../contracts/examples/page-match.json';
+import exampleMatchesJson from '../../../../contracts/examples/page-matches.json';
+
+// Phase 3 page components, rendered from the contract examples (contracts/examples/).
+const exampleMatch = exampleMatchJson as PageMatch;
+const exampleMatches = exampleMatchesJson as PageMatches;
+const [exAmber, exSapphire] = exampleMatch.sides;
+if (!exAmber || !exSapphire) throw new Error('contract example: match sides missing');
+// Renamed so the gallery's other scoreboards keep unique accessible names.
+const boardWinner = { ...exSapphire, team: { team_id: 'sample-a', name: 'Sample Team A' } };
+// Worst case: side without a team (eligible_no_sides), damage not recorded, a player who left.
+const boardPartial = {
+  ...exAmber,
+  team: null,
+  players: exAmber.players.map((pl, i) =>
+    i === 0
+      ? { ...pl, damage: { value: null, unavailable_reason: 'not_recorded' as const }, healing: { value: null, unavailable_reason: 'not_recorded' as const } }
+      : i === 1
+        ? { ...pl, abandoned_s: 754 }
+        : pl,
+  ),
+};
+const exampleFilters = matchFilterDefs(exampleMatches, {
+  players: exAmber.players.map((pl) => pl.player),
+  heroes: exAmber.players.map((pl) => pl.hero),
+});
 
 const amberPlayers = match.players.filter((p) => p.side === 'amber');
 const sapphirePlayers = match.players.filter((p) => p.side === 'sapphire');
@@ -109,6 +147,7 @@ const sections = [
   ['entities', 'Entities'],
   ['tables', 'Tables & filters'],
   ['navigation', 'Tabs & tooltip'],
+  ['entity', 'Entity pages'],
   ['states', 'States'],
 ] as const;
 
@@ -124,7 +163,7 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
 >
   <PageHeader eyebrow="Design system · Phase 1" title="Component Gallery" subtitle="Every component and state of the Patron's hall visual system, rendered from local sample data.">
     <Fragment slot="meta">
-      <span><span class="eyebrow">Components</span> <b class="num">17</b></span>
+      <span><span class="eyebrow">Components</span> <b class="num">22</b></span>
       <span><span class="eyebrow">Tokens</span> <b class="num">{swatches.length}</b></span>
     </Fragment>
   </PageHeader>
@@ -301,6 +340,60 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
       />
     </section>
 
+    <!-- ── Entity pages (phase 3) ──────────────────────────────── -->
+    <section id="entity" class="block" aria-labelledby="h-entity">
+      <h2 id="h-entity">Entity pages</h2>
+      <div class="card pad stack">
+        <h3 class="sub-h">Players explorer · default scope</h3>
+        <p class="caption">Threshold and scope filters bound to the URL; another scope refetches the player facts and recomputes with metrics.ts.</p>
+        <PlayersExplorer client:visible rows={galleryPlayers} dimensions={gallerySeries.dimensions} minGamesDefault={3} factsUrl={dataUrl('facts/player_match.json')} id="g-players" filterLabel="Sample player scope" />
+      </div>
+      <div class="grid-2">
+        <div class="card pad stack">
+          <h3 class="sub-h">Players explorer · loading</h3>
+          <PlayersExplorer client:visible rows={galleryPlayers} dimensions={gallerySeries.dimensions} minGamesDefault={3} factsUrl={dataUrl('facts/player_match.json')} pinned="loading" id="g-players-loading" filterLabel="Sample player scope (loading)" />
+        </div>
+        <div class="card pad stack">
+          <h3 class="sub-h">Players explorer · error</h3>
+          <PlayersExplorer client:visible rows={galleryPlayers} dimensions={gallerySeries.dimensions} minGamesDefault={3} factsUrl={dataUrl('facts/missing.json')} pinned="error" id="g-players-error" filterLabel="Sample player scope (error)" />
+        </div>
+      </div>
+      <div class="card pad stack">
+        <h3 class="sub-h">Filtered table · match history</h3>
+        <FilteredTable
+          client:visible
+          id="g-history"
+          caption="Match history · sample data"
+          filterLabel="Sample history filters"
+          prefix="h_"
+          filters={matchHistoryFilters(galleryHistory)}
+          columns={MATCH_HISTORY_COLUMNS}
+          rows={matchHistoryRows(galleryHistory)}
+          initialSort={{ key: 'date', direction: 'descending' }}
+        />
+      </div>
+      <div class="grid-2">
+        <FormChart client:visible title="Form by event · sample" points={galleryForm} footnote="Sample data; the last event has no counted game." />
+        <FormChart client:visible title="Form by event · empty" points={[]} />
+      </div>
+      <div class="card pad stack">
+        <h3 class="sub-h">Series list · completed, in progress, forfeit game</h3>
+        <SeriesList series={gallerySeries.series} label="Sample series" />
+      </div>
+      <div class="grid-2">
+        <div class="card pad stack">
+          <h3 class="sub-h">Series list · empty</h3>
+          <SeriesList series={[]} label="No series" />
+        </div>
+        <div class="card pad stack">
+          <h3 class="sub-h">Roster timeline</h3>
+          <RosterTimeline roster={galleryRoster} label="Sample roster history" />
+          <h3 class="sub-h">Roster timeline · empty</h3>
+          <RosterTimeline roster={[]} />
+        </div>
+      </div>
+    </section>
+
     <!-- ── Tabs & tooltip ──────────────────────────────────────── -->
     <section id="navigation" class="block" aria-labelledby="h-navigation">
       <h2 id="h-navigation">Tabs and tooltip</h2>
@@ -361,6 +454,18 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
           <h3 class="sub-h">Loading · tiles</h3>
           <LoadingState variant="tiles" label="Loading summary" />
         </div>
+      </div>
+    </section>
+
+    <section id="pages" class="block" aria-labelledby="h-pages">
+      <h2 id="h-pages">Page components</h2>
+      <div class="stack">
+        <h3 class="sub-h">MatchScoreboard · winner (contract example)</h3>
+        <MatchScoreboard side={boardWinner} durationS={exampleMatch.header.duration_s} links={false} id="gal-sb-winner" />
+        <h3 class="sub-h">MatchScoreboard · team unknown, damage not recorded, player left early</h3>
+        <MatchScoreboard side={boardPartial} durationS={exampleMatch.header.duration_s} links={false} id="gal-sb-partial" />
+        <h3 class="sub-h">MatchesExplorer · URL-bound filters, sample-size line with low-sample flag, table</h3>
+        <MatchesExplorer client:visible payload={{ rows: exampleMatches.rows, dimensions: exampleMatches.dimensions }} filters={exampleFilters} />
       </div>
     </section>
   </div>

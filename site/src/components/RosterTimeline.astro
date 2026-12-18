@@ -1,0 +1,85 @@
+---
+/**
+ * Roster history as a timeline: one bar per player from first to last game for the team, on
+ * a shared axis. Positions come from `rosterTimeline()`; every bar's dates are also in text.
+ */
+import type { PageTeam } from '../lib/contracts.gen';
+import { rosterTimeline } from '../lib/entity-tables';
+import EmptyState from './EmptyState.svelte';
+
+interface Props {
+  roster: PageTeam['roster_history'];
+  label?: string;
+}
+const { roster, label = 'Roster history' } = Astro.props;
+const bars = roster.length > 0 ? rosterTimeline(roster) : [];
+const pct = (x: number) => `${(x * 100).toFixed(2)}%`;
+---
+
+{
+  bars.length === 0 ? (
+    <EmptyState title="No roster history" message="No player has a counted game for this team yet." />
+  ) : (
+    <ul class="timeline" aria-label={label}>
+      {bars.map((b) => (
+        <li class="row">
+          <a class="who" href={b.href}>{b.label}</a>
+          <span class="track" aria-hidden="true">
+            <span class="bar" style={`left:${pct(b.start)};width:max(6px, ${pct(b.width)})`} />
+          </span>
+          <span class="when muted num">
+            {b.range} · {b.games} {b.games === 1 ? 'game' : 'games'}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(96px, 160px) minmax(120px, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--row-height);
+  }
+  .who {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .track {
+    position: relative;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--surface-2);
+  }
+  .bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    opacity: 0.7;
+  }
+  .when {
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+  }
+</style>

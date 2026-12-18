@@ -1,0 +1,85 @@
+/**
+ * Build-time access to the exported JSON (docs/export.md). Server-only: it reads files with
+ * node:fs, so import it from Astro frontmatter and getStaticPaths, never from a Svelte island.
+ * Islands fetch the facts files at runtime through `dataUrl()` in nav.ts.
+ *
+ * The data directory is `DLNS_DATA_DIR` (relative to `site/`), default `public/data`, where
+ * `python -m dlns.export` writes the real export. CI and Playwright set it to
+ * `tests/fixtures/data`, a committed slice of real events made by `tools/make_site_fixture.py`;
+ * the `dlnsData` integration in astro.config.mjs then copies that directory to `dist/data/`.
+ *
+ * Every payload was validated against its contract by the exporter, so the casts here are to
+ * the types generated from the same schemas (`contracts.gen.ts`).
+ */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import type {
+  AccountId,
+  EventId,
+  MatchId,
+  PageCoverage,
+  PageEvent,
+  PageGlossary,
+  PageHome,
+  PageMatch,
+  PageMatches,
+  PagePlayer,
+  PagePlayers,
+  PageTeam,
+  PageTeams,
+  TeamId,
+} from './contracts.gen';
+
+export const DEFAULT_DATA_DIR = 'public/data';
+
+/** Absolute path of the data directory for this build. */
+export function dataDir(): string {
+  return resolve(process.cwd(), process.env.DLNS_DATA_DIR ?? DEFAULT_DATA_DIR);
+}
+
+const cache = new Map<string, unknown>();
+
+function readJson<T>(relative: string): T {
+  const path = join(dataDir(), relative);
+  const hit = cache.get(path);
+  if (hit !== undefined) return hit as T;
+  if (!existsSync(path)) {
+    throw new Error(
+      `missing data file ${path}: run the export (docs/export.md) or set DLNS_DATA_DIR=tests/fixtures/data`,
+    );
+  }
+  const value = JSON.parse(readFileSync(path, 'utf-8')) as T;
+  cache.set(path, value);
+  return value;
+}
+
+/** Ids of the per-entity files in `pages/<kind>/`, sorted; empty when the folder is absent. */
+function idsIn(kind: string): string[] {
+  const dir = join(dataDir(), 'pages', kind);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => name.slice(0, -'.json'.length))
+    .sort();
+}
+
+export const loadHome = (): PageHome => readJson('pages/home.json');
+export const loadMatches = (): PageMatches => readJson('pages/matches.json');
+export const loadMatch = (id: MatchId): PageMatch => readJson(`pages/match/${id}.json`);
+export const loadEvent = (id: EventId): PageEvent => readJson(`pages/event/${id}.json`);
+export const loadPlayers = (): PagePlayers => readJson('pages/players.json');
+export const loadPlayer = (id: AccountId): PagePlayer => readJson(`pages/player/${id}.json`);
+export const loadTeams = (): PageTeams => readJson('pages/teams.json');
+export const loadTeam = (id: TeamId): PageTeam => readJson(`pages/team/${id}.json`);
+export const loadCoverage = (): PageCoverage => readJson('pages/coverage.json');
+export const loadGlossary = (): PageGlossary => readJson('pages/glossary.json');
+
+export const matchIds = (): MatchId[] => idsIn('match').map(Number);
+export const eventIds = (): EventId[] => idsIn('event');
+export const playerIds = (): AccountId[] => idsIn('player').map(Number);
+export const teamIds = (): TeamId[] => idsIn('team');
+
+/** Whether an optional page file exists (lets a page degrade while its exporter is missing). */
+export function hasData(relative: string): boolean {
+  return existsSync(join(dataDir(), relative));
+}

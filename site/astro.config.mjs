@@ -1,4 +1,7 @@
 // @ts-check
+import { cpSync, existsSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 
@@ -7,11 +10,36 @@ import svelte from '@astrojs/svelte';
 const base = process.env.SITE_BASE ?? '/';
 const site = process.env.SITE_URL ?? 'https://aleon143.github.io';
 
+/**
+ * The exported JSON lives in DLNS_DATA_DIR (default public/data, the real export; see
+ * src/lib/data.ts). When it points elsewhere, such as the committed fixture slice in CI,
+ * copy it to dist/data/ so islands can fetch the facts files at the same URLs.
+ * @returns {import('astro').AstroIntegration}
+ */
+function dlnsData() {
+  const siteDir = fileURLToPath(new URL('.', import.meta.url));
+  const dataDir = resolve(siteDir, process.env.DLNS_DATA_DIR ?? 'public/data');
+  const inPublic = dataDir === resolve(siteDir, 'public/data');
+  return {
+    name: 'dlns-data',
+    hooks: {
+      'astro:build:done': ({ dir }) => {
+        if (inPublic || !existsSync(dataDir)) return;
+        // Replace, don't overlay: Astro has already copied public/data (a local full export,
+        // if any) into dist/data, and none of it may leak into a fixture build.
+        const target = fileURLToPath(new URL('data/', dir));
+        rmSync(target, { recursive: true, force: true });
+        cpSync(dataDir, target, { recursive: true });
+      },
+    },
+  };
+}
+
 export default defineConfig({
   site,
   base,
   output: 'static',
   trailingSlash: 'ignore',
-  integrations: [svelte()],
+  integrations: [svelte(), dlnsData()],
   build: { format: 'directory' },
 });

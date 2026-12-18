@@ -1,0 +1,141 @@
+{
+  "averages": {
+    "assists_per_game": {"n": 2, "value": 12.0},
+    "damage_per_min": {"n": 2, "value": 1533.344857389801},
+    "deaths_per_game": {"n": 2, "value": 1.0},
+    "healing_per_min": {"n": 2, "value": 68.4010371650821},
+    "kda": {"n": 2, "value": 20.5},
+    "kills_per_game": {"n": 2, "value": 8.5},
+    "last_hits_per_min": {"n": 2, "value": 6.313742437337942},
+    "souls_per_min": {"n": 2, "value": 1401.573033707865}
+  },
+  "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+  "form": [
+    {
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "games": 2,
+      "kda": {"n": 2, "value": 20.5},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      }
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero_pool": [
+    {
+      "games": 1,
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "kda": {"n": 1, "value": 18.0},
+      "souls_per_min": {"n": 1, "value": 1287.2754050073636},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "games": 1,
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "kda": {"n": 1, "value": 23.0},
+      "souls_per_min": {"n": 1, "value": 1491.4318795831725},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    }
+  ],
+  "match_history": [
+    {
+      "assists": 11,
+      "deaths": 1,
+      "duration_s": 2037,
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "kills": 7,
+      "match_id": 152343093,
+      "net_worth": 43703,
+      "opponent": {"name": "AUSKR", "team_id": "auskr"},
+      "side": "sapphire",
+      "start_time": "2026-12-11T11:45:38Z",
+      "team": {"name": "Team Focus", "team_id": "team-focus"},
+      "won": true
+    },
+    {
+      "assists": 13,
+      "deaths": 1,
+      "duration_s": 2591,
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "kills": 10,
+      "match_id": 152324662,
+      "net_worth": 64405,
+      "opponent": {"name": "AUSKR", "team_id": "auskr"},
+      "side": "sapphire",
+      "start_time": "2026-12-11T10:31:37Z",
+      "team": {"name": "Team Focus", "team_id": "team-focus"},
+      "won": true
+    }
+  ],
+  "page": "player",
+  "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+  "record": {
+    "games": 2,
+    "losses": 0,
+    "win_rate": {
+      "denominator": 2,
+      "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+      "low_sample": true,
+      "numerator": 2,
+      "value": 1.0
+    },
+    "wins": 2
+  },
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "teammates": [
+    {
+      "games": 2,
+      "player": {"account_id": 257532919, "name": "257532919", "name_source": "account_id"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 348149028, "name": "348149028", "name_source": "account_id"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 685742997, "name": "685742997", "name_source": "account_id"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 896290672, "name": "896290672", "name_source": "account_id"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 1920728237, "name": "1920728237", "name_source": "account_id"},
+      "wins": 2
+    }
+  ],
+  "teams": [
+    {
+      "first_start": "2026-12-11T10:31:37Z",
+      "games": 2,
+      "last_start": "2026-12-11T11:45:38Z",
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    }
+  ]
+}

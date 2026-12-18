@@ -1,0 +1,179 @@
+{
+  "generated_at": "2026-12-17T00:00:00Z",
+  "page": "teams",
+  "rows": [
+    {
+      "aliases": ["Abrahams"],
+      "last_played": "2025-09-03T23:05:39Z",
+      "record": {
+        "games": 7,
+        "losses": 3,
+        "series_losses": 1,
+        "series_wins": 3,
+        "win_rate": {
+          "denominator": 7,
+          "interval": {"high": 0.8417801447485304, "level": 0.95, "low": 0.2504583645276572},
+          "low_sample": true,
+          "numerator": 4,
+          "value": 0.5714285714285714
+        },
+        "wins": 4
+      },
+      "team": {"name": "Abrahams", "team_id": "abrahams"}
+    },
+    {
+      "aliases": [],
+      "last_played": "2026-12-11T11:45:38Z",
+      "record": {
+        "games": 2,
+        "losses": 2,
+        "series_losses": 1,
+        "series_wins": 0,
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+          "low_sample": true,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "wins": 0
+      },
+      "team": {"name": "AUSKR", "team_id": "auskr"}
+    },
+    {
+      "aliases": ["Buff Enjoyers"],
+      "last_played": "2025-09-03T23:05:39Z",
+      "record": {
+        "games": 5,
+        "losses": 2,
+        "series_losses": 1,
+        "series_wins": 1,
+        "win_rate": {
+          "denominator": 5,
+          "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
+          "low_sample": true,
+          "numerator": 3,
+          "value": 0.6
+        },
+        "wins": 3
+      },
+      "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+    },
+    {
+      "aliases": ["Cloud9", "Melee Creeps"],
+      "last_played": "2025-09-04T00:19:57Z",
+      "record": {
+        "games": 1,
+        "losses": 1,
+        "series_losses": 1,
+        "series_wins": 0,
+        "win_rate": {
+          "denominator": 1,
+          "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+          "low_sample": true,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "wins": 0
+      },
+      "team": {"name": "Cloud9", "team_id": "cloud9"}
+    },
+    {
+      "aliases": ["Hydra Nation"],
+      "last_played": "2025-09-04T02:11:16Z",
+      "record": {
+        "games": 4,
+        "losses": 0,
+        "series_losses": 0,
+        "series_wins": 2,
+        "win_rate": {
+          "denominator": 4,
+          "interval": {"high": 1, "level": 0.95, "low": 0.5101091635454027},
+          "low_sample": true,
+          "numerator": 4,
+          "value": 1.0
+        },
+        "wins": 4
+      },
+      "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+    },
+    {
+      "aliases": ["Lil Troops"],
+      "last_played": "2025-09-04T02:11:16Z",
+      "record": {
+        "games": 6,
+        "losses": 4,
+        "series_losses": 2,
+        "series_wins": 2,
+        "win_rate": {
+          "denominator": 6,
+          "interval": {"high": 0.7000066848616079, "level": 0.95, "low": 0.09677141110578043},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 0.3333333333333333
+        },
+        "wins": 2
+      },
+      "team": {"name": "Lil Troops", "team_id": "lil-troops"}
+    },
+    {
+      "aliases": ["Lotos"],
+      "last_played": "2025-09-03T20:21:06Z",
+      "record": {
+        "games": 2,
+        "losses": 2,
+        "series_losses": 2,
+        "series_wins": 0,
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+          "low_sample": true,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "wins": 0
+      },
+      "team": {"name": "Lotos", "team_id": "lotos"}
+    },
+    {
+      "aliases": ["PKP"],
+      "last_played": "2025-08-27T23:52:59Z",
+      "record": {
+        "games": 1,
+        "losses": 1,
+        "series_losses": 1,
+        "series_wins": 0,
+        "win_rate": {
+          "denominator": 1,
+          "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+          "low_sample": true,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "wins": 0
+      },
+      "team": {"name": "PKP", "team_id": "pkp"}
+    },
+    {
+      "aliases": [],
+      "last_played": "2026-12-11T11:45:38Z",
+      "record": {
+        "games": 2,
+        "losses": 0,
+        "series_losses": 0,
+        "series_wins": 1,
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
+      },
+      "team": {"name": "Team Focus", "team_id": "team-focus"}
+    }
+  ],
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null}
+}

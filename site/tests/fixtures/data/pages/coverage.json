@@ -1,0 +1,26 @@
+{
+  "events": [
+    {
+      "counts": {"eligible": 2, "eligible_no_sides": 0, "forfeit": 0, "pending_api": 0, "rejected": 0, "unavailable": 0},
+      "diagnostics": [],
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"}
+    },
+    {
+      "counts": {"eligible": 7, "eligible_no_sides": 0, "forfeit": 0, "pending_api": 0, "rejected": 0, "unavailable": 0},
+      "diagnostics": [],
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"}
+    },
+    {
+      "counts": {"eligible": 6, "eligible_no_sides": 0, "forfeit": 0, "pending_api": 0, "rejected": 0, "unavailable": 0},
+      "diagnostics": [],
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"}
+    }
+  ],
+  "games_not_in_stats": [],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "last_sync_utc": null,
+  "page": "coverage",
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "totals": {"eligible": 15, "eligible_no_sides": 0, "forfeit": 0, "pending_api": 0, "rejected": 0, "unavailable": 0}
+}

@@ -37,6 +37,13 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P2-4 | Phase 2 r1 | P2 | Long `Retry-After` not carried to later requests | Fix (reproduced) | Client-level cooldown, run wait budget, deferred games keep fetch state | r2: resolved |
 | P2-5 | Phase 2 r1 | P2 | Matches payload has scores in team_a/team_b order but no team ids for that order | Fix | `page-matches` rows name `team_a`/`team_b` next to the score | r2: resolved |
 | P2-6 | Phase 2 r1 | P2 | Ten-match statistical cross-check (plan §11, §17, §20) missing | Fix | 10 matches, ~2,400 values agree with dlns-stats and API analytics; only side attribution differed (fixed under P2-1) | r2: resolved |
+| P3-1 | Phase 3 r1 | P1 | Matches table showed series scores in registry A/B order under Amber/Sapphire columns (171 matches reversed, e.g. 143765824) | Fix (reproduced) | `seriesScoreText`: Amber–Sapphire order, team-labelled when sides are unknown; unit tests | |
+| P3-2 | Phase 3 r1 | P1 | Deploy workflow compared only `HEAD~1..HEAD`, so a multi-commit push could skip the registry sync | Fix | Diff `github.event.before..sha` with full history; zero or unknown "before" syncs; tested on a scratch repo (4 cases) | |
+| P3-3 | Phase 3 r1 | P1 | A failing sync or reenrich discarded newly fetched payloads (archive push came after them in one step) | Fix | Separate archive-push step with `always()` after a successful pull; the failure still blocks deploy | |
+| P3-4 | Phase 3 r1 | P2 | Players explorer stuck in the error state after resetting to the default scope | Fix (reproduced in Playwright) | Displayed state derives from the scope; no duplicate fetches; Playwright regression | |
+| P3-5 | Phase 3 r1 | P2 | Fixture builds kept production-only JSON from `public/data` | Fix | `dist/data` replaced, not overlaid; Playwright test that a production-only match is 404 | |
+| P3-6 | Phase 3 r2 | P2 | Deploy fixes P3-2/P3-3 had no committed regression tests | Fix | `tools/sync_mode.sh` (workflow calls it) + `tests/test_workflow.py`: multi-commit push, unknown before-SHA, scheduled runs, upload-on-failure and deploy-blocking step conditions | |
+| P3-7 | Phase 3 r3 | P2 | `git diff \| grep -q` under pipefail can SIGPIPE on a large push and skip the sync | Fix | `git diff --quiet -- data/nightshift/`; regression test with a 20,000-file registry diff (fails before, passes after) | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
@@ -50,3 +57,5 @@ Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 par
 | 2026-12-16 | Grouped games without sides get sides by roster majority (≥ 3 supporting players and ≥ 2× the opposing count), recorded as inferred in the game note | §9, §10 enrichment | Phase 2 r2: implemented as decided, leak-free |
 | 2026-12-16 | Clear-cut side swaps in the source (e.g. 6 vs 0 known players) are corrected with the evidence in the note; weak flags stay as recorded and are listed | §10 enrichment ("flagged, not auto-fixed" relaxed for clear-cut cases) | Phase 2 r2: implemented as decided |
 | 2026-12-16 | Main session on Opus 5.5; phase 2 statistics-heavy agents on Fable, mechanical ones on Opus 5.5 | §14 | Not needed |
+| 2026-12-17 | Series with an `unknown` format: inferred from eligible games (2 wins in ≤ 3 games → bo3, one game → bo1, stated in the result's reason); 40 of 42 such series now resolve | `docs/registry.md` series result rule (§11 rule extended) | Phase 3 r3 |
+| 2026-12-17 | Phase PRs merge by GitHub auto-merge once Codex is clean and the required CI passes on protected `main`; the owner merges the final phase 6 PR and anything with an open question (PR #8 and #9 auto-merged at the owner's request) | CLAUDE.md step 7, AGENTS.md (PR #9) | Not needed (process) |

@@ -26,7 +26,8 @@ export default defineConfig({
   ],
   webServer: {
     // Builds with the default base "/" and serves the static output.
-    command: `npm run build && npx astro preview --port ${PORT} --ignore-lock`,
+    // Always the committed fixture slice, so journeys are deterministic and need no export.
+    command: `DLNS_DATA_DIR=tests/fixtures/data npm run build && npx astro preview --port ${PORT} --ignore-lock`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

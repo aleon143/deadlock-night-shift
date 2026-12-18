@@ -1,0 +1,399 @@
+{
+  "aliases": [
+    {"alias": "Buff Enjoyers", "valid_from": null, "valid_to": null}
+  ],
+  "current_roster": [
+    {
+      "games": 5,
+      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"}
+    },
+    {
+      "games": 5,
+      "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"}
+    },
+    {
+      "games": 5,
+      "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"}
+    },
+    {
+      "games": 5,
+      "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"}
+    },
+    {
+      "games": 5,
+      "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"}
+    },
+    {
+      "games": 5,
+      "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"}
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "head_to_head": [
+    {
+      "game_losses": 2,
+      "game_wins": 3,
+      "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+      "series_losses": 1,
+      "series_wins": 1
+    }
+  ],
+  "hero_pool": [
+    {
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "picks": 4,
+      "win_rate": {
+        "denominator": 4,
+        "interval": {"high": 0.8499610108478506, "level": 0.95, "low": 0.15003898915214947},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 0.5
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+      "picks": 3,
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 1, "level": 0.95, "low": 0.4385029682449545},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 1.0
+      },
+      "wins": 3
+    },
+    {
+      "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+      "picks": 3,
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.9385080552796037, "level": 0.95, "low": 0.20765960080204768},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 0.6666666666666666
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 27, "name": "Yamato", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 66, "name": "Victor", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "objective_habits": {
+    "comeback_rate": {
+      "denominator": 1,
+      "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "first_guardian_rate": {
+      "denominator": 5,
+      "interval": {"high": 0.6244653702374747, "level": 0.95, "low": 0.03622410863243013},
+      "low_sample": true,
+      "numerator": 1,
+      "value": 0.2
+    },
+    "mid_boss_control": {"denominator": 10, "interval": null, "low_sample": false, "numerator": 5, "value": 0.5},
+    "objective_damage_per_game": {"n": 5, "value": 42545.0},
+    "soul_lead_720": {"n": 5, "value": -4685.4}
+  },
+  "page": "team",
+  "record": {
+    "games": 5,
+    "losses": 2,
+    "series_losses": 1,
+    "series_wins": 1,
+    "win_rate": {
+      "denominator": 5,
+      "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
+      "low_sample": true,
+      "numerator": 3,
+      "value": 0.6
+    },
+    "wins": 3
+  },
+  "roster_history": [
+    {
+      "first_start": "2025-08-27T21:23:53Z",
+      "games": 5,
+      "last_start": "2025-09-03T23:05:39Z",
+      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T21:23:53Z",
+      "games": 5,
+      "last_start": "2025-09-03T23:05:39Z",
+      "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T21:23:53Z",
+      "games": 5,
+      "last_start": "2025-09-03T23:05:39Z",
+      "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T21:23:53Z",
+      "games": 5,
+      "last_start": "2025-09-03T23:05:39Z",
+      "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T21:23:53Z",
+      "games": 5,
+      "last_start": "2025-09-03T23:05:39Z",
+      "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T21:23:53Z",
+      "games": 5,
+      "last_start": "2025-09-03T23:05:39Z",
+      "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"}
+    }
+  ],
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": [
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "first_start_time": "2025-09-03T21:21:31Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 1846,
+          "game_key": "ns-week-04-eu-finals-g1",
+          "game_number": 1,
+          "match_id": 40943703,
+          "status": "eligible",
+          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winning_side": "amber"
+        },
+        {
+          "duration_s": 1648,
+          "game_key": "ns-week-04-eu-finals-g2",
+          "game_number": 2,
+          "match_id": 40948993,
+          "status": "eligible",
+          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winning_side": "sapphire"
+        },
+        {
+          "duration_s": 1761,
+          "game_key": "ns-week-04-eu-finals-g3",
+          "game_number": 3,
+          "match_id": 40953951,
+          "status": "eligible",
+          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "EU",
+      "result_source": "inferred",
+      "score": {"team_a": 1, "team_b": 2},
+      "series_id": "ns-week-04-eu-finals",
+      "stage": "finals",
+      "status": "completed",
+      "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "team_b": {"name": "Abrahams", "team_id": "abrahams"},
+      "winner": {"name": "Abrahams", "team_id": "abrahams"}
+    },
+    {
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "first_start_time": "2025-08-27T21:23:53Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 2615,
+          "game_key": "ns-week-03-eu-finals-g1",
+          "game_number": 1,
+          "match_id": 39923394,
+          "status": "eligible",
+          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winning_side": "amber"
+        },
+        {
+          "duration_s": 1944,
+          "game_key": "ns-week-03-eu-finals-g2",
+          "game_number": 2,
+          "match_id": 39933352,
+          "status": "eligible",
+          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winning_side": "amber"
+        }
+      ],
+      "region": "EU",
+      "result_source": "inferred",
+      "score": {"team_a": 2, "team_b": 0},
+      "series_id": "ns-week-03-eu-finals",
+      "stage": "finals",
+      "status": "completed",
+      "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "team_b": {"name": "Abrahams", "team_id": "abrahams"},
+      "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+    }
+  ],
+  "side_split": {
+    "amber": {
+      "denominator": 5,
+      "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
+      "low_sample": true,
+      "numerator": 3,
+      "value": 0.6
+    },
+    "sapphire": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null}
+  },
+  "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+}

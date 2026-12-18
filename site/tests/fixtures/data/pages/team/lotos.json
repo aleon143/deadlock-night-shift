@@ -1,0 +1,300 @@
+{
+  "aliases": [
+    {"alias": "Lotos", "valid_from": null, "valid_to": null}
+  ],
+  "current_roster": [
+    {
+      "games": 2,
+      "player": {"account_id": 130143991, "name": "130143991", "name_source": "account_id"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 407786402, "name": "407786402", "name_source": "account_id"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 906011648, "name": "906011648", "name_source": "account_id"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 1045169707, "name": "1045169707", "name_source": "account_id"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 1120368512, "name": "1120368512", "name_source": "account_id"}
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 124540485, "name": "124540485", "name_source": "account_id"}
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "head_to_head": [
+    {
+      "game_losses": 2,
+      "game_wins": 0,
+      "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+      "series_losses": 2,
+      "series_wins": 0
+    }
+  ],
+  "hero_pool": [
+    {
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 13, "name": "Haze", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "objective_habits": {
+    "comeback_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "not_applicable", "value": null},
+    "first_guardian_rate": {
+      "denominator": 2,
+      "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+      "low_sample": true,
+      "numerator": 1,
+      "value": 0.5
+    },
+    "mid_boss_control": {"denominator": 3, "interval": null, "low_sample": true, "numerator": 1, "value": 0.3333333333333333},
+    "objective_damage_per_game": {"n": 2, "value": 13110.0},
+    "soul_lead_720": {"n": 2, "value": -2704.0}
+  },
+  "page": "team",
+  "record": {
+    "games": 2,
+    "losses": 2,
+    "series_losses": 2,
+    "series_wins": 0,
+    "win_rate": {
+      "denominator": 2,
+      "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "wins": 0
+  },
+  "roster_history": [
+    {
+      "first_start": "2025-09-03T20:21:06Z",
+      "games": 1,
+      "last_start": "2025-09-03T20:21:06Z",
+      "player": {"account_id": 124540485, "name": "124540485", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T20:21:00Z",
+      "games": 2,
+      "last_start": "2025-09-03T20:21:06Z",
+      "player": {"account_id": 130143991, "name": "130143991", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T20:21:00Z",
+      "games": 2,
+      "last_start": "2025-09-03T20:21:06Z",
+      "player": {"account_id": 407786402, "name": "407786402", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T20:21:00Z",
+      "games": 2,
+      "last_start": "2025-09-03T20:21:06Z",
+      "player": {"account_id": 906011648, "name": "906011648", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T20:21:00Z",
+      "games": 2,
+      "last_start": "2025-09-03T20:21:06Z",
+      "player": {"account_id": 1045169707, "name": "1045169707", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T20:21:00Z",
+      "games": 2,
+      "last_start": "2025-09-03T20:21:06Z",
+      "player": {"account_id": 1120368512, "name": "1120368512", "name_source": "account_id"}
+    },
+    {
+      "first_start": "2025-08-27T20:21:00Z",
+      "games": 1,
+      "last_start": "2025-08-27T20:21:00Z",
+      "player": {"account_id": 1255354474, "name": "1255354474", "name_source": "account_id"}
+    }
+  ],
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": [
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "first_start_time": "2025-09-03T20:21:06Z",
+      "format": "bo1",
+      "games": [
+        {
+          "duration_s": 1899,
+          "game_key": "ns-week-04-eu-challenger-g1",
+          "game_number": 1,
+          "match_id": 40937186,
+          "status": "eligible",
+          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winning_side": "amber"
+        }
+      ],
+      "region": "EU",
+      "result_source": "inferred",
+      "score": {"team_a": 1, "team_b": 0},
+      "series_id": "ns-week-04-eu-challenger",
+      "stage": "challenger",
+      "status": "completed",
+      "team_a": {"name": "Abrahams", "team_id": "abrahams"},
+      "team_b": {"name": "Lotos", "team_id": "lotos"},
+      "winner": {"name": "Abrahams", "team_id": "abrahams"}
+    },
+    {
+      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "first_start_time": "2025-08-27T20:21:00Z",
+      "format": "bo1",
+      "games": [
+        {
+          "duration_s": 1929,
+          "game_key": "ns-week-03-eu-challenger-g1",
+          "game_number": 1,
+          "match_id": 39915107,
+          "status": "eligible",
+          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winning_side": "amber"
+        }
+      ],
+      "region": "EU",
+      "result_source": "inferred",
+      "score": {"team_a": 1, "team_b": 0},
+      "series_id": "ns-week-03-eu-challenger",
+      "stage": "challenger",
+      "status": "completed",
+      "team_a": {"name": "Abrahams", "team_id": "abrahams"},
+      "team_b": {"name": "Lotos", "team_id": "lotos"},
+      "winner": {"name": "Abrahams", "team_id": "abrahams"}
+    }
+  ],
+  "side_split": {
+    "amber": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+    "sapphire": {
+      "denominator": 2,
+      "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    }
+  },
+  "team": {"name": "Lotos", "team_id": "lotos"}
+}
