@@ -55,8 +55,13 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P4-9 | Phase 4 r2 | P2 | Weeks 67–68 (added on main) kept "Night Shift Week N" after the rename | Fix | Merged main, renamed both; test checks every registered week name against `week_event()` | |
 | P4-10 | Phase 4 r2 | P2 | Record note called missing player performances "games" | Fix | `unrecordedNote`: player performances, or matches for duration; unit test, J-spec text updated | |
 | P4-11 | Phase 4 r2 | P2 | Unplayed series of an old event labelled "Series result" (cutoff taken as proof of play) | Fix | `seriesFraming` uses registered games; unit test | |
+| P5-1 | Phase 5 r1 | P2 | Percentile text counted everyone in scope as the pool and promised 100 for the best value | Fix | Eligibility described separately; only an untied maximum scores 100 (Compare, glossary, docstrings); mixed-threshold and tied-maximum tests | |
+| P5-2 | Phase 5 r1 | P2 | Compare showed no low-sample warnings | Fix | Per-player warning from each metric's denominator/`n` (< 10), in text; tests on both sides of the threshold | |
 | P5-3 | Phase 5 r1 | P2 | Patch trends hid the souls/min sample (abandons leave per-minute stats) | Fix | Souls/min cell shows its own n, flagged low sample when it differs from games and is under 10; Vitest abandonment case | |
 | P5-4 | Phase 5 r1 | P2 | Series intro claimed a pre-series cutoff for fallback rosters | Fix | `seriesScopeText`: cutoff covers head-to-head and form; names fallback teams and points to roster captions; unit test, fallback journey checks both agree | |
+| P5-5 | Phase 5 r1 | P2 | Two players with the same name were indistinguishable in Compare | Fix | Colliding names get the account id in every label and the picker; unit test and mocked-index journey | |
+| P5-6 | Phase 5 r1 | P2 | Coverage's sticky match column could cover the source notes on mobile | Fix | Sticky column is the match id only; matchup in its own column; 375 px journey | |
+| P5-7 | Phase 5 r1 | P2 | Ratings and Compare made the header overflow between 880 and ~1,480 px | Fix | Two-row header at every width (search and logo on top, nav below); journey at 1024 and 1280 px | |
 | P5-8 | Phase 5 r1 | P2 | New contracts shipped without the minor version bump | Fix | Contract set 1.1.0 (`SCHEMA_VERSION`, examples, tests, differential fixture, docs/schema.md); test pins examples to `SCHEMA_VERSION` | |
 | P5-9 | Phase 5 r1 | P2 | Ratings journey matched the toggle icon, not the chart | Fix | Asserts `.plot svg` with one dot per history step | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).

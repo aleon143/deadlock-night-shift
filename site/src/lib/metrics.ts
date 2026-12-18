@@ -411,8 +411,8 @@ export interface PercentileEntry<Key> extends PercentileSubject {
  * Percentile of `subject` among `population` (plan §11): 100 × rank / pool, where the pool is
  * every member with at least `minGames` games in scope and an available value, and the rank
  * counts from the bottom (1 = lowest value). Tied values share the lower rank, so a tie never
- * lifts anyone: rank = 1 + members strictly below. The best value scores 100; a pool of one
- * scores 100 too. Higher values rank higher; pass negated values for a lower-is-better metric.
+ * lifts anyone: rank = 1 + members strictly below. Only an untied maximum scores 100 (tied
+ * leaders share the lower rank); a pool of one scores 100. Higher values rank higher; pass negated values for a lower-is-better metric.
  *
  * `population` must include the subject (every player in scope, the subject among them).
  * Returns null (unavailable) when the subject is below the threshold or has no value.

@@ -269,7 +269,7 @@ def percentile(
     """``percentile``: 100 x rank / pool among members with ``min_games``+ games and a value.
 
     The rank counts from the bottom and tied values share the lower rank (1 + members strictly
-    below), so the best value scores 100. ``population`` must include the subject. ``None``
+    below), so only an untied maximum scores 100. ``population`` must include the subject. ``None``
     (unavailable) when the subject is below the threshold or has no value.
     """
     value = subject["value"]
