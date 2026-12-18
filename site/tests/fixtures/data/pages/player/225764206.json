@@ -59,7 +59,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 225764206, "name": "225764206", "name_source": "account_id"},
+  "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
   "record": {
     "games": 1,
     "losses": 1,
@@ -77,27 +77,27 @@
   "teammates": [
     {
       "games": 1,
-      "player": {"account_id": 194833486, "name": "194833486", "name_source": "account_id"},
+      "player": {"account_id": 194833486, "name": "Waige", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 244109796, "name": "244109796", "name_source": "account_id"},
+      "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 1285605078, "name": "1285605078", "name_source": "account_id"},
+      "player": {"account_id": 1285605078, "name": "YFP Goober", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 1395432137, "name": "1395432137", "name_source": "account_id"},
+      "player": {"account_id": 1395432137, "name": "acts", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 1595498032, "name": "1595498032", "name_source": "account_id"},
+      "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"},
       "wins": 0
     }
   ],

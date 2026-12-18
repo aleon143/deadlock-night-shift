@@ -100,7 +100,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 1595498032, "name": "1595498032", "name_source": "account_id"},
+  "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"},
   "record": {
     "games": 2,
     "losses": 2,
@@ -118,47 +118,47 @@
   "teammates": [
     {
       "games": 2,
-      "player": {"account_id": 244109796, "name": "244109796", "name_source": "account_id"},
+      "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 59313281, "name": "59313281", "name_source": "account_id"},
+      "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 108672673, "name": "108672673", "name_source": "account_id"},
+      "player": {"account_id": 108672673, "name": "DONT GET BORED", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 123795813, "name": "123795813", "name_source": "account_id"},
+      "player": {"account_id": 123795813, "name": "Renon", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 194833486, "name": "194833486", "name_source": "account_id"},
+      "player": {"account_id": 194833486, "name": "Waige", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 225764206, "name": "225764206", "name_source": "account_id"},
+      "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 241312861, "name": "241312861", "name_source": "account_id"},
+      "player": {"account_id": 241312861, "name": "Scout", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 1285605078, "name": "1285605078", "name_source": "account_id"},
+      "player": {"account_id": 1285605078, "name": "YFP Goober", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 1395432137, "name": "1395432137", "name_source": "account_id"},
+      "player": {"account_id": 1395432137, "name": "acts", "name_source": "steam"},
       "wins": 0
     }
   ],

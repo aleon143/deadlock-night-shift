@@ -97,3 +97,19 @@ def test_week_events_are_named_as_night_shifts() -> None:
     assert week_event(3).event_id == "ns-week-03"
     assert week_event(3).name == "Night Shift #03"
     assert week_event(68).name == "Night Shift #68"
+
+
+def test_every_registered_week_uses_the_night_shift_name() -> None:
+    """P4-9: weeks added on another branch kept "Night Shift Week N"; the registry must not."""
+    import csv
+    from pathlib import Path
+
+    from dlns.discover.candidate import week_event
+
+    path = Path(__file__).resolve().parents[2] / "data" / "nightshift" / "events.csv"
+    with path.open(encoding="utf-8", newline="") as handle:
+        weeks = [row for row in csv.DictReader(handle) if row["kind"] == "week"]
+    assert weeks
+    for row in weeks:
+        number = int(row["event_id"].removeprefix("ns-week-"))
+        assert row["name"] == week_event(number).name, row["event_id"]

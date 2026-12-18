@@ -22,6 +22,7 @@
     boardsFromRows,
     recordsFromRows,
     scopedRows,
+    unrecordedNote,
     type Board,
     type BoardRecord,
     type Mode,
@@ -178,7 +179,7 @@
   const recordNote = $derived(
     [
       `Top ${payload.records_top_n} single-game values`,
-      record.unrecorded > 0 ? `${record.unrecorded} games without this stat are left out, not counted as 0` : null,
+      unrecordedNote(record.record_id, record.unrecorded),
     ]
       .filter(Boolean)
       .join(' · '),

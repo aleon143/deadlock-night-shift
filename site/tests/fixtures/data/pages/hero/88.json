@@ -63,7 +63,7 @@
       "kills": 6,
       "match_id": 152343093,
       "net_worth": 39682,
-      "player": {"account_id": 348149028, "name": "348149028", "name_source": "account_id"},
+      "player": {"account_id": 348149028, "name": "入", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2026-12-11T11:45:38Z",
       "won": true

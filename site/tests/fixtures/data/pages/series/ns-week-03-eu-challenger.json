@@ -45,7 +45,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 298155885, "name": "298155885", "name_source": "account_id"},
+        "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -56,7 +56,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 409056238, "name": "409056238", "name_source": "account_id"},
+        "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -67,7 +67,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
+        "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -78,7 +78,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+        "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -89,7 +89,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 1444662928, "name": "1444662928", "name_source": "account_id"},
+        "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -100,7 +100,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+        "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -119,7 +119,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 130143991, "name": "130143991", "name_source": "account_id"},
+        "player": {"account_id": 130143991, "name": "пирочв", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -130,7 +130,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 407786402, "name": "407786402", "name_source": "account_id"},
+        "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -141,7 +141,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 906011648, "name": "906011648", "name_source": "account_id"},
+        "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -152,7 +152,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 1045169707, "name": "1045169707", "name_source": "account_id"},
+        "player": {"account_id": 1045169707, "name": "sai", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -163,7 +163,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 1120368512, "name": "1120368512", "name_source": "account_id"},
+        "player": {"account_id": 1120368512, "name": "муж кизару", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -174,7 +174,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 1255354474, "name": "1255354474", "name_source": "account_id"},
+        "player": {"account_id": 1255354474, "name": "xist", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0

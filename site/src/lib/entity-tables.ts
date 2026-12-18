@@ -776,3 +776,17 @@ export function headToHeadRows(rows: PageTeam['head_to_head']): TableRow[] {
     },
   }));
 }
+
+/**
+ * Series page framing. Whether the series was played comes from its registered games, never
+ * from the history cutoff: an unplayed series of an old event has a cutoff (its event's start)
+ * but no result (Codex phase 4 r2, P4-11).
+ */
+export function seriesFraming(gameCount: number, cutoff: string | null): { eyebrow: string; going: string; played: boolean } {
+  const played = gameCount > 0;
+  return {
+    eyebrow: played ? 'Series result' : 'Series preview',
+    going: cutoff === null ? 'to date' : `before ${formatDate(cutoff)}`,
+    played,
+  };
+}

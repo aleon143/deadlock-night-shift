@@ -125,7 +125,7 @@
       "kills": 10,
       "match_id": 152324662,
       "net_worth": 64405,
-      "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2026-12-11T10:31:37Z",
       "won": true
@@ -138,7 +138,7 @@
       "kills": 5,
       "match_id": 40961317,
       "net_worth": 43821,
-      "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
+      "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-04T00:19:57Z",
       "won": true
@@ -151,7 +151,7 @@
       "kills": 0,
       "match_id": 40953951,
       "net_worth": 21702,
-      "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"},
+      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T23:05:39Z",
       "won": false
@@ -164,7 +164,7 @@
       "kills": 3,
       "match_id": 40948993,
       "net_worth": 26128,
-      "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"},
+      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T22:14:13Z",
       "won": false
@@ -177,7 +177,7 @@
       "kills": 5,
       "match_id": 40943703,
       "net_worth": 40099,
-      "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
+      "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-03T21:21:31Z",
       "won": false
@@ -190,7 +190,7 @@
       "kills": 1,
       "match_id": 39943414,
       "net_worth": 25701,
-      "player": {"account_id": 194833486, "name": "194833486", "name_source": "account_id"},
+      "player": {"account_id": 194833486, "name": "Waige", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T23:52:59Z",
       "won": false
@@ -203,7 +203,7 @@
       "kills": 5,
       "match_id": 39933352,
       "net_worth": 36124,
-      "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T22:33:55Z",
       "won": true
@@ -216,7 +216,7 @@
       "kills": 2,
       "match_id": 39923394,
       "net_worth": 58591,
-      "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T21:23:53Z",
       "won": true

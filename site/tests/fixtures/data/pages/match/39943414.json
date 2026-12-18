@@ -321,7 +321,7 @@
           "last_hits": 139,
           "level": 22,
           "net_worth": 24661,
-          "player": {"account_id": 1595498032, "name": "1595498032", "name_source": "account_id"},
+          "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"},
           "player_slot": 1,
           "raw_assigned_lane": 4
         },
@@ -338,7 +338,7 @@
           "last_hits": 66,
           "level": 21,
           "net_worth": 22164,
-          "player": {"account_id": 1395432137, "name": "1395432137", "name_source": "account_id"},
+          "player": {"account_id": 1395432137, "name": "acts", "name_source": "steam"},
           "player_slot": 2,
           "raw_assigned_lane": 6
         },
@@ -355,7 +355,7 @@
           "last_hits": 86,
           "level": 22,
           "net_worth": 24657,
-          "player": {"account_id": 1285605078, "name": "1285605078", "name_source": "account_id"},
+          "player": {"account_id": 1285605078, "name": "YFP Goober", "name_source": "steam"},
           "player_slot": 3,
           "raw_assigned_lane": 4
         },
@@ -372,7 +372,7 @@
           "last_hits": 126,
           "level": 23,
           "net_worth": 27054,
-          "player": {"account_id": 244109796, "name": "244109796", "name_source": "account_id"},
+          "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
           "player_slot": 4,
           "raw_assigned_lane": 6
         },
@@ -389,7 +389,7 @@
           "last_hits": 132,
           "level": 23,
           "net_worth": 25701,
-          "player": {"account_id": 194833486, "name": "194833486", "name_source": "account_id"},
+          "player": {"account_id": 194833486, "name": "Waige", "name_source": "steam"},
           "player_slot": 5,
           "raw_assigned_lane": 1
         },
@@ -406,7 +406,7 @@
           "last_hits": 138,
           "level": 23,
           "net_worth": 27246,
-          "player": {"account_id": 225764206, "name": "225764206", "name_source": "account_id"},
+          "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
           "player_slot": 6,
           "raw_assigned_lane": 1
         }
@@ -431,7 +431,7 @@
           "last_hits": 142,
           "level": 27,
           "net_worth": 33444,
-          "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
+          "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
           "player_slot": 7,
           "raw_assigned_lane": 1
         },
@@ -448,7 +448,7 @@
           "last_hits": 90,
           "level": 24,
           "net_worth": 27787,
-          "player": {"account_id": 1014484221, "name": "1014484221", "name_source": "account_id"},
+          "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
           "player_slot": 8,
           "raw_assigned_lane": 6
         },
@@ -465,7 +465,7 @@
           "last_hits": 79,
           "level": 24,
           "net_worth": 28723,
-          "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
+          "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
           "player_slot": 9,
           "raw_assigned_lane": 4
         },
@@ -482,7 +482,7 @@
           "last_hits": 178,
           "level": 28,
           "net_worth": 36571,
-          "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
+          "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
           "player_slot": 10,
           "raw_assigned_lane": 4
         },
@@ -499,7 +499,7 @@
           "last_hits": 133,
           "level": 26,
           "net_worth": 31947,
-          "player": {"account_id": 139205933, "name": "139205933", "name_source": "account_id"},
+          "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
           "player_slot": 11,
           "raw_assigned_lane": 6
         },
@@ -516,7 +516,7 @@
           "last_hits": 114,
           "level": 24,
           "net_worth": 29128,
-          "player": {"account_id": 108601750, "name": "108601750", "name_source": "account_id"},
+          "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
           "player_slot": 12,
           "raw_assigned_lane": 1
         }

@@ -83,7 +83,7 @@
       "kills": 0,
       "match_id": 40973442,
       "net_worth": 24766,
-      "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
+      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-04T02:11:16Z",
       "won": false
@@ -96,7 +96,7 @@
       "kills": 2,
       "match_id": 40968590,
       "net_worth": 15408,
-      "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
+      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-04T01:27:32Z",
       "won": false
@@ -109,7 +109,7 @@
       "kills": 2,
       "match_id": 40953951,
       "net_worth": 28433,
-      "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+      "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-03T23:05:39Z",
       "won": true
@@ -122,7 +122,7 @@
       "kills": 3,
       "match_id": 40948993,
       "net_worth": 23816,
-      "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"},
+      "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T22:14:13Z",
       "won": false
@@ -135,7 +135,7 @@
       "kills": 2,
       "match_id": 40943703,
       "net_worth": 22941,
-      "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+      "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-03T21:21:31Z",
       "won": false
@@ -148,7 +148,7 @@
       "kills": 1,
       "match_id": 40937186,
       "net_worth": 29154,
-      "player": {"account_id": 1045169707, "name": "1045169707", "name_source": "account_id"},
+      "player": {"account_id": 1045169707, "name": "sai", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-03T20:21:06Z",
       "won": false
@@ -161,7 +161,7 @@
       "kills": 3,
       "match_id": 39950076,
       "net_worth": 19704,
-      "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
+      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-28T00:50:01Z",
       "won": false
@@ -174,7 +174,7 @@
       "kills": 0,
       "match_id": 39923394,
       "net_worth": 45377,
-      "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"},
+      "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T21:23:53Z",
       "won": true
@@ -187,7 +187,7 @@
       "kills": 1,
       "match_id": 39915107,
       "net_worth": 35634,
-      "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+      "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T20:21:00Z",
       "won": true
@@ -220,7 +220,7 @@
       "games": 3,
       "kda": {"n": 3, "value": 5.0},
       "low_sample": true,
-      "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+      "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
       "souls_per_min": {"n": 3, "value": 943.0057803468209},
       "win_rate": {
         "denominator": 3,
@@ -235,7 +235,7 @@
       "games": 3,
       "kda": {"n": 3, "value": 1.3529411764705883},
       "low_sample": true,
-      "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
+      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
       "souls_per_min": {"n": 3, "value": 774.1176470588235},
       "win_rate": {
         "denominator": 3,

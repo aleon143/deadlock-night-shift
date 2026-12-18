@@ -83,7 +83,7 @@
       "kills": 3,
       "match_id": 40968590,
       "net_worth": 18711,
-      "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
+      "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-04T01:27:32Z",
       "won": false
@@ -96,7 +96,7 @@
       "kills": 0,
       "match_id": 40961317,
       "net_worth": 35246,
-      "player": {"account_id": 244109796, "name": "244109796", "name_source": "account_id"},
+      "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-04T00:19:57Z",
       "won": false
@@ -109,7 +109,7 @@
       "kills": 1,
       "match_id": 40953951,
       "net_worth": 25270,
-      "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"},
+      "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T23:05:39Z",
       "won": false
@@ -122,7 +122,7 @@
       "kills": 5,
       "match_id": 40948993,
       "net_worth": 32997,
-      "player": {"account_id": 409056238, "name": "409056238", "name_source": "account_id"},
+      "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-03T22:14:13Z",
       "won": true
@@ -135,7 +135,7 @@
       "kills": 7,
       "match_id": 40943703,
       "net_worth": 32824,
-      "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"},
+      "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T21:21:31Z",
       "won": true
@@ -148,7 +148,7 @@
       "kills": 4,
       "match_id": 39955841,
       "net_worth": 31129,
-      "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
+      "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-28T01:33:27Z",
       "won": false
@@ -161,7 +161,7 @@
       "kills": 1,
       "match_id": 39950076,
       "net_worth": 23191,
-      "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
+      "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-28T00:50:01Z",
       "won": false
@@ -194,7 +194,7 @@
       "games": 3,
       "kda": {"n": 3, "value": 1.2352941176470589},
       "low_sample": true,
-      "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
+      "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
       "souls_per_min": {"n": 3, "value": 897.922131147541},
       "win_rate": {
         "denominator": 3,

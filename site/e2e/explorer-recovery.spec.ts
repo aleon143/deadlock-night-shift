@@ -95,6 +95,6 @@ test.describe('leaderboard disclosures', () => {
     await waitForIslands(page);
     await expect(page.getByRole('table', { name: 'Damage per minute leaderboard' })).toBeVisible();
     await expect(page.getByText(/1 without a recorded value not ranked/)).toBeVisible();
-    await expect(page.getByText(`${missing} games without this stat are left out, not counted as 0`, { exact: false })).toBeVisible();
+    await expect(page.getByText(`${missing} player performances without this stat are left out, not counted as 0`, { exact: false })).toBeVisible();
   });
 });

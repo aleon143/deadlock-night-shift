@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { boardsFromRows, recordsFromRows, scopedRows } from '../src/lib/leaderboards-model';
+import { boardsFromRows, recordsFromRows, scopedRows, unrecordedNote } from '../src/lib/leaderboards-model';
 import { buildSearch, entryHref } from '../src/lib/search-index';
 import type { FactsPlayerMatch, PageLeaderboards, SearchIndex } from '../src/lib/contracts.gen';
 
@@ -147,5 +147,14 @@ describe('search model', () => {
   it('links each kind to its page', () => {
     expect(entryHref({ kind: 'hero', id: '50' })).toBe('/hero/50/');
     expect(entryHref({ kind: 'event', id: 'ns-week-03' })).toBe('/event/ns-week-03/');
+  });
+});
+
+describe('unrecordedNote (P4-10)', () => {
+  it('counts player performances for player records and matches for duration', () => {
+    expect(unrecordedNote('damage', 12)).toBe('12 player performances without this stat are left out, not counted as 0');
+    expect(unrecordedNote('damage', 1)).toBe('1 player performance without this stat is left out, not counted as 0');
+    expect(unrecordedNote('duration', 2)).toBe('2 matches without this stat are left out, not counted as 0');
+    expect(unrecordedNote('kills', 0)).toBeNull();
   });
 });

@@ -125,7 +125,7 @@
       "kills": 3,
       "match_id": 152324662,
       "net_worth": 44041,
-      "player": {"account_id": 257532919, "name": "257532919", "name_source": "account_id"},
+      "player": {"account_id": 257532919, "name": "siofononoder", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2026-12-11T10:31:37Z",
       "won": true
@@ -138,7 +138,7 @@
       "kills": 5,
       "match_id": 40973442,
       "net_worth": 29015,
-      "player": {"account_id": 108601750, "name": "108601750", "name_source": "account_id"},
+      "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-04T02:11:16Z",
       "won": false
@@ -151,7 +151,7 @@
       "kills": 7,
       "match_id": 40968590,
       "net_worth": 27054,
-      "player": {"account_id": 1871021649, "name": "1871021649", "name_source": "account_id"},
+      "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-04T01:27:32Z",
       "won": true
@@ -164,7 +164,7 @@
       "kills": 3,
       "match_id": 40961317,
       "net_worth": 35321,
-      "player": {"account_id": 1595498032, "name": "1595498032", "name_source": "account_id"},
+      "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-04T00:19:57Z",
       "won": false
@@ -177,7 +177,7 @@
       "kills": 8,
       "match_id": 40937186,
       "net_worth": 31606,
-      "player": {"account_id": 1009703898, "name": "1009703898", "name_source": "account_id"},
+      "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T20:21:06Z",
       "won": true
@@ -190,7 +190,7 @@
       "kills": 1,
       "match_id": 39950076,
       "net_worth": 22341,
-      "player": {"account_id": 1014484221, "name": "1014484221", "name_source": "account_id"},
+      "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-28T00:50:01Z",
       "won": false
@@ -203,7 +203,7 @@
       "kills": 7,
       "match_id": 39943414,
       "net_worth": 24657,
-      "player": {"account_id": 1285605078, "name": "1285605078", "name_source": "account_id"},
+      "player": {"account_id": 1285605078, "name": "YFP Goober", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T23:52:59Z",
       "won": false
@@ -216,7 +216,7 @@
       "kills": 5,
       "match_id": 39933352,
       "net_worth": 35584,
-      "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"},
+      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T22:33:55Z",
       "won": true
@@ -229,7 +229,7 @@
       "kills": 5,
       "match_id": 39923394,
       "net_worth": 41799,
-      "player": {"account_id": 1444662928, "name": "1444662928", "name_source": "account_id"},
+      "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-27T21:23:53Z",
       "won": false
@@ -242,7 +242,7 @@
       "kills": 2,
       "match_id": 39915107,
       "net_worth": 30591,
-      "player": {"account_id": 407786402, "name": "407786402", "name_source": "account_id"},
+      "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-27T20:21:00Z",
       "won": false

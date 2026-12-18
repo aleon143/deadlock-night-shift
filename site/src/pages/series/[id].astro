@@ -21,6 +21,7 @@ import {
   gameLinks,
   playerHref,
   rateCell,
+  seriesFraming,
   seriesView,
   statCell,
   teamHref,
@@ -43,11 +44,10 @@ const page = JSON.parse(
 const s = page.series;
 const view = seriesView(s);
 const games = gameLinks(s.games);
-const played = page.cutoff !== null;
+const { eyebrow, going, played } = seriesFraming(s.games.length, page.cutoff);
 const pair = s.team_a.team_id <= s.team_b.team_id ? `${s.team_a.team_id}--${s.team_b.team_id}` : `${s.team_b.team_id}--${s.team_a.team_id}`;
 const h2hHref = hasData(`pages/h2h/${pair}.json`) ? href(`h2h/${pair}/`) : null;
 const h2h = page.head_to_head.record;
-const going = played ? `before ${formatDate(page.cutoff)}` : 'to date';
 
 const RESULT_TEXT = { won: 'Won', lost: 'Lost', unresolved: 'No result' } as const;
 const FORM_COLUMNS: Column[] = [
@@ -129,7 +129,7 @@ const sides = [page.team_a, page.team_b] as const;
     { label: view.title },
   ]}
 >
-  <PageHeader eyebrow={played ? 'Series result' : 'Series preview'} title={view.title} subtitle={view.meta}>
+  <PageHeader eyebrow={eyebrow} title={view.title} subtitle={view.meta}>
     <Fragment slot="meta">
       <span class="score-line">
         <a href={view.teamA.href}>{view.teamA.name}</a>

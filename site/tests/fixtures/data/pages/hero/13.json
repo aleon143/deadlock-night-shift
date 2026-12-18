@@ -63,7 +63,7 @@
       "kills": 9,
       "match_id": 40961317,
       "net_worth": 41460,
-      "player": {"account_id": 123795813, "name": "123795813", "name_source": "account_id"},
+      "player": {"account_id": 123795813, "name": "Renon", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-04T00:19:57Z",
       "won": false
@@ -76,7 +76,7 @@
       "kills": 2,
       "match_id": 40943703,
       "net_worth": 34700,
-      "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+      "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-03T21:21:31Z",
       "won": false
@@ -89,7 +89,7 @@
       "kills": 4,
       "match_id": 40937186,
       "net_worth": 33066,
-      "player": {"account_id": 124540485, "name": "124540485", "name_source": "account_id"},
+      "player": {"account_id": 124540485, "name": "gyuo8ilolg", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-03T20:21:06Z",
       "won": false

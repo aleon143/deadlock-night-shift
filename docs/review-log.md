@@ -52,6 +52,9 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P4-6 | Phase 4 r1 | P2 | Hero trend tables omitted the pick-rate denominator | Fix | Matches shown per row; tests with differing denominators | |
 | P4-7 | Phase 4 r1 | P2 | Heroes/leaderboards explorers stuck in error after Reset | Fix | Default scope shows the payload; stale responses ignored; `e2e/explorer-recovery.spec.ts` | |
 | P4-8 | Phase 4 r1 | P2 | Leaderboard threshold and missing-data notes hidden with the caption | Fix | `DataTable` renders notes under hidden captions; assertions added | |
+| P4-9 | Phase 4 r2 | P2 | Weeks 67–68 (added on main) kept "Night Shift Week N" after the rename | Fix | Merged main, renamed both; test checks every registered week name against `week_event()` | |
+| P4-10 | Phase 4 r2 | P2 | Record note called missing player performances "games" | Fix | `unrecordedNote`: player performances, or matches for duration; unit test, J-spec text updated | |
+| P4-11 | Phase 4 r2 | P2 | Unplayed series of an old event labelled "Series result" (cutoff taken as proof of play) | Fix | `seriesFraming` uses registered games; unit test | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
@@ -67,6 +70,7 @@ Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 par
 | 2026-12-16 | Main session on Opus 5.5; phase 2 statistics-heavy agents on Fable, mechanical ones on Opus 5.5 | §14 | Not needed |
 | 2026-12-17 | Series with an `unknown` format: inferred from eligible games (2 wins in ≤ 3 games → bo3, one game → bo1, stated in the result's reason); 40 of 42 such series now resolve | `docs/registry.md` series result rule (§11 rule extended) | Phase 3 r3 |
 | 2026-12-17 | Phase PRs merge by GitHub auto-merge once Codex is clean and the required CI passes on protected `main`; the owner merges the final phase 6 PR and anything with an open question (PR #8 and #9 auto-merged at the owner's request) | CLAUDE.md step 7, AGENTS.md (PR #9) | Not needed (process) |
+| 2026-12-18 | Player names: publish every pinned Steam display name as-is (offensive ones included); curated `players.csv` handles still win. Only the display name is stored | `data/assets/steam_names.json` (`tools/refresh_assets.py steam-names`) | Not needed (data) |
 | 2026-12-18 | No demo video: the submission is the live link (https://aleon143.github.io/deadlock-night-shift/) | §16 phase 6, §20, open questions | Not needed (scope) |
 | 2026-12-18 | Each week is one Night Shift: weekly events are named "Night Shift #NN" (ids `ns-week-NN` and URLs unchanged); APAC shifts keep their own numbering | `events.csv` names, `dlns.discover.candidate.week_event`, open question 6 | Not needed (naming) |
 | 2026-12-18 | 17 matches where dlns-stats' sides/teams differ from ours (rosters confirm ours, see `docs/research/cross-check-full.md`): keep ours, add a note on each match page and list them on the coverage page (phase 5: `source_notes.csv` → `pages/source_notes.json`) | match page, coverage page | Pending |

@@ -83,7 +83,7 @@
       "kills": 2,
       "match_id": 40973442,
       "net_worth": 32079,
-      "player": {"account_id": 39488687, "name": "39488687", "name_source": "account_id"},
+      "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-04T02:11:16Z",
       "won": true
@@ -96,7 +96,7 @@
       "kills": 2,
       "match_id": 40961317,
       "net_worth": 37337,
-      "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
+      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-04T00:19:57Z",
       "won": true
@@ -109,7 +109,7 @@
       "kills": 7,
       "match_id": 40953951,
       "net_worth": 37216,
-      "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+      "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-03T23:05:39Z",
       "won": true
@@ -122,7 +122,7 @@
       "kills": 2,
       "match_id": 39943414,
       "net_worth": 28723,
-      "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
+      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-27T23:52:59Z",
       "won": true
@@ -135,7 +135,7 @@
       "kills": 1,
       "match_id": 39923394,
       "net_worth": 37108,
-      "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+      "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-27T21:23:53Z",
       "won": false
@@ -148,7 +148,7 @@
       "kills": 6,
       "match_id": 39915107,
       "net_worth": 44536,
-      "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+      "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T20:21:00Z",
       "won": true

@@ -159,7 +159,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+  "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
   "record": {
     "games": 5,
     "losses": 2,
@@ -177,27 +177,27 @@
   "teammates": [
     {
       "games": 5,
-      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 5,
-      "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"},
+      "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 5,
-      "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"},
+      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 5,
-      "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"},
+      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 5,
-      "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"},
+      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
       "wins": 3
     }
   ],

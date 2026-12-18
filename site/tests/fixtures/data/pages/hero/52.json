@@ -125,7 +125,7 @@
       "kills": 8,
       "match_id": 152324662,
       "net_worth": 54711,
-      "player": {"account_id": 896290672, "name": "896290672", "name_source": "account_id"},
+      "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2026-12-11T10:31:37Z",
       "won": true
@@ -138,7 +138,7 @@
       "kills": 8,
       "match_id": 40973442,
       "net_worth": 33328,
-      "player": {"account_id": 279125228, "name": "279125228", "name_source": "account_id"},
+      "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-04T02:11:16Z",
       "won": true
@@ -151,7 +151,7 @@
       "kills": 6,
       "match_id": 40968590,
       "net_worth": 29210,
-      "player": {"account_id": 279125228, "name": "279125228", "name_source": "account_id"},
+      "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-04T01:27:32Z",
       "won": true
@@ -164,7 +164,7 @@
       "kills": 4,
       "match_id": 40953951,
       "net_worth": 40089,
-      "player": {"account_id": 409056238, "name": "409056238", "name_source": "account_id"},
+      "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-03T23:05:39Z",
       "won": true
@@ -177,7 +177,7 @@
       "kills": 4,
       "match_id": 39955841,
       "net_worth": 39426,
-      "player": {"account_id": 279125228, "name": "279125228", "name_source": "account_id"},
+      "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-28T01:33:27Z",
       "won": true
@@ -190,7 +190,7 @@
       "kills": 11,
       "match_id": 39950076,
       "net_worth": 33443,
-      "player": {"account_id": 279125228, "name": "279125228", "name_source": "account_id"},
+      "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-28T00:50:01Z",
       "won": true
@@ -203,7 +203,7 @@
       "kills": 4,
       "match_id": 39943414,
       "net_worth": 36571,
-      "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
+      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-27T23:52:59Z",
       "won": true
@@ -236,7 +236,7 @@
       "games": 4,
       "kda": {"n": 4, "value": 5.866666666666666},
       "low_sample": true,
-      "player": {"account_id": 279125228, "name": "279125228", "name_source": "account_id"},
+      "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "souls_per_min": {"n": 4, "value": 1231.9059893858985},
       "win_rate": {
         "denominator": 4,

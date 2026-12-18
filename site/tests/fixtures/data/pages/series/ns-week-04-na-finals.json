@@ -110,7 +110,7 @@
           }
         ],
         "kda": {"n": 2, "value": 8.166666666666666},
-        "player": {"account_id": 39488687, "name": "39488687", "name_source": "account_id"},
+        "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
         "souls_per_min": {"n": 2, "value": 1147.7959413754227},
         "win_rate": {
           "denominator": 2,
@@ -133,7 +133,7 @@
           }
         ],
         "kda": {"n": 2, "value": 16.0},
-        "player": {"account_id": 114943410, "name": "114943410", "name_source": "account_id"},
+        "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
         "souls_per_min": {"n": 2, "value": 1505.9864712514093},
         "win_rate": {
           "denominator": 2,
@@ -156,7 +156,7 @@
           }
         ],
         "kda": {"n": 2, "value": 10.0},
-        "player": {"account_id": 279125228, "name": "279125228", "name_source": "account_id"},
+        "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
         "souls_per_min": {"n": 2, "value": 1232.28297632469},
         "win_rate": {
           "denominator": 2,
@@ -179,7 +179,7 @@
           }
         ],
         "kda": {"n": 2, "value": 6.0},
-        "player": {"account_id": 1387549649, "name": "1387549649", "name_source": "account_id"},
+        "player": {"account_id": 1387549649, "name": "lordnm", "name_source": "steam"},
         "souls_per_min": {"n": 2, "value": 1207.9819616685456},
         "win_rate": {
           "denominator": 2,
@@ -207,7 +207,7 @@
           }
         ],
         "kda": {"n": 2, "value": 9.2},
-        "player": {"account_id": 1871021649, "name": "1871021649", "name_source": "account_id"},
+        "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
         "souls_per_min": {"n": 2, "value": 1180.4509582863586},
         "win_rate": {
           "denominator": 2,
@@ -224,7 +224,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 271562520, "name": "271562520", "name_source": "account_id"},
+        "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -282,7 +282,7 @@
           }
         ],
         "kda": {"n": 4, "value": 2.4166666666666665},
-        "player": {"account_id": 108601750, "name": "108601750", "name_source": "account_id"},
+        "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 962.622724765582},
         "win_rate": {
           "denominator": 4,
@@ -315,7 +315,7 @@
           }
         ],
         "kda": {"n": 4, "value": 3.1904761904761907},
-        "player": {"account_id": 139205933, "name": "139205933", "name_source": "account_id"},
+        "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 1048.419746276889},
         "win_rate": {
           "denominator": 4,
@@ -353,7 +353,7 @@
           }
         ],
         "kda": {"n": 4, "value": 4.071428571428571},
-        "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
+        "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 1201.4065085493658},
         "win_rate": {
           "denominator": 4,
@@ -386,7 +386,7 @@
           }
         ],
         "kda": {"n": 4, "value": 4.142857142857143},
-        "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
+        "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 1088.6789851075566},
         "win_rate": {
           "denominator": 4,
@@ -414,7 +414,7 @@
           }
         ],
         "kda": {"n": 4, "value": 2.0344827586206895},
-        "player": {"account_id": 1014484221, "name": "1014484221", "name_source": "account_id"},
+        "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 920.9900717043574},
         "win_rate": {
           "denominator": 4,
@@ -447,7 +447,7 @@
           }
         ],
         "kda": {"n": 4, "value": 4.461538461538462},
-        "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
+        "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 916.1583011583012},
         "win_rate": {
           "denominator": 4,
