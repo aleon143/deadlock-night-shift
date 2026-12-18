@@ -3,9 +3,11 @@
 Head-to-head pages exist for every pair of teams that met in an ``eligible`` game (the team
 facts), with the two team ids in sorted order. Series pages exist for every registered series
 and show the matchup *going in*: head-to-head, recent form and roster stats use only what
-started before the series' first game (its ``cutoff``), so a finished series keeps the form its
-teams brought to it. Team numbers use ``eligible`` games only; player numbers use every counted
-game. Every rate comes from :mod:`dlns.export.metrics`.
+started before the series' ``cutoff`` (:func:`series_cutoff`), so a finished series keeps the
+form its teams brought to it. Earlier series are cut at the cutoff too
+(:meth:`SeriesRecord.as_of`): a game after it counts toward no score, result or strip. Team
+numbers use ``eligible`` games only; player numbers use every counted game. Every rate comes
+from :mod:`dlns.export.metrics`.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ from dlns.export.context import PageContext
 from dlns.export.metrics import summarize_player_rows, summarize_team_rows
 from dlns.export.series import SeriesRecord
 from dlns.export.standings import series_winner_loser
+from dlns.registry.enums import SeriesStatus
 
 #: Series listed as a team's recent form on a series page (plan section 12).
 RECENT_FORM_SERIES = 5
@@ -150,6 +153,39 @@ def head_to_head_pages(
         )
 
 
+def is_upcoming(ctx: PageContext, record: SeriesRecord) -> bool:
+    """A series not played yet: no registered game, scheduled or in progress, newest event.
+
+    Only such a series previews with unrestricted history (a ``None`` cutoff).
+    """
+    if record.games or record.series.status not in (
+        SeriesStatus.SCHEDULED,
+        SeriesStatus.IN_PROGRESS,
+    ):
+        return False
+    newest = max(ctx.event_start.values(), default=None)
+    own = ctx.event_start.get(record.series.event_id)
+    return own is not None and newest is not None and own >= newest
+
+
+def series_cutoff(ctx: PageContext, record: SeriesRecord) -> str | None:
+    """What a series page may see: everything started before this (exclusive).
+
+    The series' first game start when it has match data; ``None`` (no limit) for an upcoming
+    series (:func:`is_upcoming`); otherwise its event's start boundary (``event_start``: the
+    earlier of the registry date and the event's first game start), so a past series without
+    match data never sees later meetings. Every series has an event and every event a
+    registry ``start_date`` (both ``NOT NULL`` in the schema), so a past series always has a
+    boundary.
+    """
+    first = record.first_start_time()
+    if first is not None:
+        return first
+    if is_upcoming(ctx, record):
+        return None
+    return ctx.event_start[record.series.event_id]
+
+
 def series_pages(ctx: PageContext, generated_at: str) -> Iterator[tuple[str, JsonObject]]:
     """One preview (or result) page per registered series."""
     m = Matchups(ctx)
@@ -158,9 +194,9 @@ def series_pages(ctx: PageContext, generated_at: str) -> Iterator[tuple[str, Jso
         players_by_account[row["account_id"]].append(row)
     for series_id, record in sorted(ctx.series.items()):
         team_a, team_b = record.series.team_a, record.series.team_b
-        cutoff = record.first_start_time()
+        cutoff = series_cutoff(ctx, record)
         earlier = [
-            r
+            r.as_of(cutoff)
             for r in m.between(team_a, team_b)
             if r.series.series_id != series_id and _before(r.first_start_time(), cutoff)
         ]
@@ -190,7 +226,7 @@ def _side(
     """Recent form, stats window and roster of one team of a series."""
     ctx = m.ctx
     form = [
-        r
+        r.as_of(cutoff)
         for r in m.series_of(team_id)
         if r.series.series_id != record.series.series_id and _before(r.first_start_time(), cutoff)
     ][:RECENT_FORM_SERIES]

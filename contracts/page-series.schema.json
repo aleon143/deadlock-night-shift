@@ -24,7 +24,7 @@
           "type": "null"
         }
       ],
-      "description": "This series' first_start_time: form, head-to-head and roster stats use only what started before it. Null for an unplayed series (everything counts)."
+      "description": "Form, head-to-head and roster stats use only what started before it (exclusive). This series' first_start_time when it has match data; null only for an upcoming series (no registered game, scheduled or in progress, in the newest event: everything counts); otherwise the start boundary of its event (the earlier of the registry start_date at 00:00 UTC and the event's first game start)."
     },
     "head_to_head": {
       "type": "object",
@@ -87,7 +87,7 @@
         },
         "series": {
           "type": "array",
-          "description": "Earlier series between the two (started before the cutoff), newest first.",
+          "description": "Earlier series between the two (started before the cutoff), newest first, as they stood at the cutoff: games at or after it are dropped from score and strip, and a series cut that way is in_progress with no counted result.",
           "items": {
             "$ref": "defs.schema.json#/$defs/series_summary"
           }
@@ -107,7 +107,7 @@
         },
         "recent_form": {
           "type": "array",
-          "description": "The team's last 5 played series that started before the cutoff, newest first.",
+          "description": "The team's last 5 played series that started before the cutoff, newest first; score and result count only games before the cutoff (a series cut by it is unresolved).",
           "items": {
             "type": "object",
             "properties": {
@@ -197,7 +197,7 @@
                   "type": "null"
                 }
               ],
-              "description": "The cutoff (exclusive); null when the series is not played yet (no end)."
+              "description": "The cutoff (exclusive); null for an upcoming series (no end)."
             }
           },
           "required": [
@@ -307,7 +307,7 @@
         },
         "recent_form": {
           "type": "array",
-          "description": "The team's last 5 played series that started before the cutoff, newest first.",
+          "description": "The team's last 5 played series that started before the cutoff, newest first; score and result count only games before the cutoff (a series cut by it is unresolved).",
           "items": {
             "type": "object",
             "properties": {
@@ -397,7 +397,7 @@
                   "type": "null"
                 }
               ],
-              "description": "The cutoff (exclusive); null when the series is not played yet (no end)."
+              "description": "The cutoff (exclusive); null for an upcoming series (no end)."
             }
           },
           "required": [

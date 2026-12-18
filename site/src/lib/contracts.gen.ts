@@ -947,7 +947,7 @@ export type PagePlayers = PayloadBase & {
 export type PageSeries = PayloadBase & {
   page: 'series';
   series: SeriesSummary;
-  /** This series' first_start_time: form, head-to-head and roster stats use only what started before it. Null for an unplayed series (everything counts). */
+  /** Form, head-to-head and roster stats use only what started before it (exclusive). This series' first_start_time when it has match data; null only for an upcoming series (no registered game, scheduled or in progress, in the newest event: everything counts); otherwise the start boundary of its event (the earlier of the registry start_date at 00:00 UTC and the event's first game start). */
   cutoff: string | null;
   /** Meetings before the cutoff; team_a and team_b are this series' team_a and team_b. */
   head_to_head: {
@@ -966,12 +966,12 @@ export type PageSeries = PayloadBase & {
         team_b: number;
       };
     };
-    /** Earlier series between the two (started before the cutoff), newest first. */
+    /** Earlier series between the two (started before the cutoff), newest first, as they stood at the cutoff: games at or after it are dropped from score and strip, and a series cut that way is in_progress with no counted result. */
     series: SeriesSummary[];
   };
   team_a: {
     team: TeamRef;
-    /** The team's last 5 played series that started before the cutoff, newest first. */
+    /** The team's last 5 played series that started before the cutoff, newest first; score and result count only games before the cutoff (a series cut by it is unresolved). */
     recent_form: ({
       series_id: SeriesId;
       event: EventRef;
@@ -990,7 +990,7 @@ export type PageSeries = PayloadBase & {
     window: {
       /** First start of the oldest recent-form series; null without recent form (empty window). */
       from: string | null;
-      /** The cutoff (exclusive); null when the series is not played yet (no end). */
+      /** The cutoff (exclusive); null for an upcoming series (no end). */
       to: string | null;
     };
     /** series: players of this series' eligible games; latest_game: players of the team's latest eligible game before the cutoff; none: neither exists. */
@@ -1015,7 +1015,7 @@ export type PageSeries = PayloadBase & {
   };
   team_b: {
     team: TeamRef;
-    /** The team's last 5 played series that started before the cutoff, newest first. */
+    /** The team's last 5 played series that started before the cutoff, newest first; score and result count only games before the cutoff (a series cut by it is unresolved). */
     recent_form: ({
       series_id: SeriesId;
       event: EventRef;
@@ -1034,7 +1034,7 @@ export type PageSeries = PayloadBase & {
     window: {
       /** First start of the oldest recent-form series; null without recent form (empty window). */
       from: string | null;
-      /** The cutoff (exclusive); null when the series is not played yet (no end). */
+      /** The cutoff (exclusive); null for an upcoming series (no end). */
       to: string | null;
     };
     /** series: players of this series' eligible games; latest_game: players of the team's latest eligible game before the cutoff; none: neither exists. */

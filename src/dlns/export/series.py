@@ -16,7 +16,7 @@ import duckdb
 from dlns.domain.sides import Side
 from dlns.export.common import JsonObject, fetch_dicts, utc_sql
 from dlns.export.refs import Refs
-from dlns.registry.enums import GameStatus
+from dlns.registry.enums import GameStatus, SeriesStatus
 from dlns.registry.models import Game, Series
 from dlns.registry.series_result import (
     ResultBasis,
@@ -59,6 +59,47 @@ class SeriesRecord:
     def first_start_time(self) -> str | None:
         """Start of the earliest game with match data, ``None`` before any game was played."""
         return min(self.start_time.values(), default=None)
+
+    def as_of(self, cutoff: str | None) -> SeriesRecord:
+        """The series as it stood at ``cutoff``: only games that started before it.
+
+        A series with every game started before ``cutoff`` (or a ``None`` cutoff) is returned
+        unchanged. Otherwise it was still being played at the cutoff: games starting at or
+        after it are dropped, and so are games without match data numbered after the first
+        dropped game (games without data numbered before it stay in the strip). The series is
+        then ``in_progress`` with no awarded winner, so it has no counted result
+        (:func:`series_result`), and its score, strip and result use the kept games only.
+        """
+        if cutoff is None:
+            return self
+        later = {m for m, start in self.start_time.items() if start >= cutoff}
+        if not later:
+            return self
+        cut_numbers = [
+            g.game_number for g in self.games if g.match_id in later and g.game_number is not None
+        ]
+        first_cut = min(cut_numbers, default=None)
+
+        def kept(game: Game) -> bool:
+            if game.match_id is not None and game.match_id in self.start_time:
+                return game.match_id not in later
+            return (
+                first_cut is not None
+                and game.game_number is not None
+                and game.game_number < first_cut
+            )
+
+        games = [g for g in self.games if kept(g)]
+        ids = {g.match_id for g in games if g.match_id is not None}
+        return SeriesRecord(
+            self.series.model_copy(
+                update={"status": SeriesStatus.IN_PROGRESS, "awarded_winner": None}
+            ),
+            games,
+            {m: s for m, s in self.winning_side.items() if m in ids},
+            {m: d for m, d in self.duration_s.items() if m in ids},
+            {m: t for m, t in self.start_time.items() if m in ids},
+        )
 
     def summary(self, refs: Refs) -> JsonObject:
         """``defs.schema.json#/$defs/series_summary``: teams, score, counted result, games.

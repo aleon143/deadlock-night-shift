@@ -15,7 +15,7 @@ import duckdb
 import pytest
 
 from dlns.contracts import Contracts
-from dlns.export import export, leaderboards
+from dlns.export import export, leaderboards, metrics
 
 from .conftest import GENERATED_AT, Loader
 
@@ -146,3 +146,68 @@ def test_exports_index_lists_every_written_file(out_dir: Path, load: Loader) -> 
         "https://aleon143.github.io/deadlock-night-shift/contracts/search-index.schema.json"
     )
     assert {f["schema_version"] for f in index["files"]} == {"1.0.0"}
+
+
+class _StubContext:
+    """Just enough of ``PageContext`` for ``_average`` and ``_total`` to name players."""
+
+    class refs:  # noqa: N801
+        @staticmethod
+        def player(account_id: int) -> dict[str, Any]:
+            return {"account_id": account_id, "name": str(account_id)}
+
+    @staticmethod
+    def current_team(account_id: int) -> None:
+        return None
+
+
+def _player_row(damage: int | None, *, abandoned: int = 0) -> dict[str, Any]:
+    return {
+        "games": 1,
+        "wins": 1,
+        "kills": 1,
+        "deaths": 1,
+        "assists": 1,
+        "net_worth": 30000,
+        "damage": damage,
+        "healing": None,
+        "last_hits": 100,
+        "denies": 5,
+        "duration_s": 1800,
+        "abandoned": abandoned,
+    }
+
+
+def test_low_sample_follows_the_observations_used() -> None:
+    """Regression (phase 4 r1 P2): ``low_sample`` is ``n < 10``, not ``games < 10``.
+
+    Ten games, so the player passes the min-games threshold of 10. Damage is recorded in two
+    rows, one of them abandoned: damage per minute uses n = 1 (abandons are left out of rate
+    per minute), the damage total n = 2 (every recorded row). Both are low-sample; win rate
+    over all 10 games is not.
+    """
+    rows = [_player_row(20000), _player_row(5000, abandoned=1)] + [
+        _player_row(None) for _ in range(8)
+    ]
+    account = 1
+    summaries = {account: metrics.summarize_player_rows(rows)}
+    ctx: Any = _StubContext()
+
+    dpm = leaderboards._average(summaries, "damage_per_min", ctx, 10, 25)["entries"]
+    assert [(e["games"], e["n"], e["low_sample"]) for e in dpm] == [(10, 1, True)]
+    assert dpm[0]["value"] == pytest.approx(20000 / 30)
+
+    win = leaderboards._average(summaries, "win_rate", ctx, 10, 25)["entries"]
+    assert [(e["games"], e["n"], e["low_sample"]) for e in win] == [(10, 10, False)]
+
+    total = leaderboards._total({account: rows}, "damage", ctx, 25)["entries"]
+    assert [(e["games"], e["n"], e["value"], e["low_sample"]) for e in total] == [
+        (10, 2, 25000, True)
+    ]
+    wins = leaderboards._total({account: rows}, "wins", ctx, 25)["entries"]
+    assert [(e["n"], e["low_sample"]) for e in wins] == [(10, False)]
+    # Missing everywhere: unranked, never ranked as 0.
+    assert leaderboards._total({account: rows}, "healing", ctx, 25) == {
+        "entries": [],
+        "unranked": 1,
+    }
