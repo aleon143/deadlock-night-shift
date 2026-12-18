@@ -16,7 +16,7 @@ import SideBadge from '../components/SideBadge.svelte';
 import type { PageHome, Rate, SeriesSummary } from '../lib/contracts.gen';
 import { hasData, loadCoverage, loadGlossary, loadHome, loadMatches } from '../lib/data';
 import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
-import { REASON_LABELS, SIDE_LABELS, STAGE_LABELS, formatDay } from '../lib/matches-list';
+import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/matches-list';
 import { LOW_SAMPLE_GAMES, isLowSample } from '../lib/metrics';
 import { href } from '../lib/nav';
 import type { Cell, Column, TableRow } from '../lib/table-types';
@@ -118,7 +118,7 @@ const counters: [string, number | null][] = home
                 {home.latest_series.map((s) => (
                   <li class="series card">
                     <p class="series-meta eyebrow">
-                      <a href={href(`event/${s.event.event_id}/`)}>{s.event.name}</a> · {STAGE_LABELS[s.stage]}
+                      <a href={href(`event/${s.event.event_id}/`)}>{s.event.name}</a>{stageSuffix(s.stage)}
                       {s.region && ` · ${s.region}`}
                     </p>
                     <p class="score">
@@ -238,7 +238,7 @@ const counters: [string, number | null][] = home
                   <li class="series card">
                     <p class="series-meta eyebrow">
                       {r.event.name}
-                      {r.stage && ` · ${STAGE_LABELS[r.stage]}`}
+                      {stageSuffix(r.stage)}
                       {r.region && ` · ${r.region}`}
                     </p>
                     <p class="score">
