@@ -4,7 +4,7 @@
       {
         "event_id": "ns-week-03",
         "kind": "week",
-        "name": "Night Shift Week 3",
+        "name": "Night Shift #03",
         "order": 0,
         "regions": ["EU", "NA"],
         "start_date": "2025-08-27"
@@ -12,7 +12,7 @@
       {
         "event_id": "ns-week-04",
         "kind": "week",
-        "name": "Night Shift Week 4",
+        "name": "Night Shift #04",
         "order": 1,
         "regions": ["EU", "NA"],
         "start_date": "2025-09-03"

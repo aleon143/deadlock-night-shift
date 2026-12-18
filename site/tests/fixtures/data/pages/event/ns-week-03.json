@@ -1,6 +1,6 @@
 {
   "end_date": "2025-08-28",
-  "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+  "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
   "generated_at": "2026-12-17T00:00:00Z",
   "hero_picks": [
     {
@@ -416,10 +416,10 @@
   "page": "event",
   "regions": ["EU", "NA"],
   "schema_version": "1.0.0",
-  "scope": {"event_id": "ns-week-03", "label": "Night Shift Week 3", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "scope": {"event_id": "ns-week-03", "label": "Night Shift #03", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-27T20:21:00Z",
       "format": "bo1",
       "games": [
@@ -444,7 +444,7 @@
       "winner": {"name": "Abrahams", "team_id": "abrahams"}
     },
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-27T21:23:53Z",
       "format": "bo3",
       "games": [
@@ -478,7 +478,7 @@
       "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
     },
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-27T23:52:59Z",
       "format": "bo1",
       "games": [
@@ -503,7 +503,7 @@
       "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-28T00:50:01Z",
       "format": "bo3",
       "games": [
@@ -607,73 +607,73 @@
   "top_performers": [
     {
       "metric_id": "kda",
-      "player": {"account_id": 114943410, "name": "114943410", "name_source": "account_id"},
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
       "stat": {"n": 2, "value": 16.0},
       "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "metric_id": "kda",
-      "player": {"account_id": 399289886, "name": "399289886", "name_source": "account_id"},
+      "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
       "stat": {"n": 2, "value": 10.75},
       "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "metric_id": "kda",
-      "player": {"account_id": 279125228, "name": "279125228", "name_source": "account_id"},
+      "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "stat": {"n": 2, "value": 10.0},
       "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 114943410, "name": "114943410", "name_source": "account_id"},
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
       "stat": {"n": 2, "value": 1505.9864712514093},
       "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
       "stat": {"n": 2, "value": 1465.387146304014},
       "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 399289886, "name": "399289886", "name_source": "account_id"},
+      "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
       "stat": {"n": 2, "value": 1385.3776775648253},
       "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 279125228, "name": "279125228", "name_source": "account_id"},
+      "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "stat": {"n": 2, "value": 1074.4193912063133},
       "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
+      "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
       "stat": {"n": 3, "value": 1029.0998766954376},
       "team": {"name": "Abrahams", "team_id": "abrahams"}
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
       "stat": {"n": 2, "value": 988.0324632594867},
       "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+      "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
       "stat": {"n": 3, "value": 434.1676942046856},
       "team": {"name": "Abrahams", "team_id": "abrahams"}
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
+      "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
       "stat": {"n": 3, "value": 416.33605600933487},
       "team": {"name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 279125228, "name": "279125228", "name_source": "account_id"},
+      "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "stat": {"n": 2, "value": 329.3404735062007},
       "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
     }

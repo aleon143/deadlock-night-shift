@@ -277,6 +277,21 @@ export type PayloadBase = {
   scope: Scope;
 };
 
+/** Every file of the public JSON export with its contract, contract version and schema URL. Paths are relative to this file (data/). */
+export type ExportsIndex = {
+  schema_version: SchemaVersion;
+  generated_at: GeneratedAt;
+  kind: 'exports_index';
+  files: ({
+    /** Relative URL of the file from data/, e.g. pages/home.json. */
+    path: string;
+    contract: string;
+    schema_version: SchemaVersion;
+    /** The contract's $id; the site serves the schema there. */
+    schema_url: string;
+  })[];
+};
+
 /** One row per hero per eligible or eligible_no_sides match, plus scope_matches, the list of matches that form pick-rate denominators. Rows hold only additive columns (counts and sums) plus scope keys; ratios are computed by site/src/lib/metrics.ts. A null measure means 'not recorded for this row' and is excluded from both numerator and denominator. */
 export type FactsHeroMatch = {
   schema_version: SchemaVersion;
@@ -482,6 +497,147 @@ export type PageGlossary = PayloadBase & {
   })[];
 };
 
+/** Two teams that met in an eligible game: series history, game record and stat comparison. team_a and team_b are in team id order. */
+export type PageHeadToHead = PayloadBase & {
+  page: 'head-to-head';
+  team_a: TeamRef;
+  team_b: TeamRef;
+  /** Record of team_a against team_b (the page's team_a and team_b). */
+  record: {
+    /** Series wins from counted results only (awarded or inferred). */
+    series: {
+      team_a: number;
+      team_b: number;
+      /** Series between the two without a counted result (scheduled, in progress or unresolved); they count for neither. */
+      unresolved: number;
+    };
+    /** Eligible game wins against each other, ungrouped games included. */
+    games: {
+      team_a: number;
+      team_b: number;
+    };
+  };
+  /** Every series between the two, newest first; series not yet played last. */
+  series: SeriesSummary[];
+  comparison: {
+    /** summarizeTeamRows over the team's eligible games against the other team. */
+    team_a: {
+      games: number;
+      wins: number;
+      win_rate: Rate;
+      kda: Stat;
+      souls_per_min: Stat;
+      damage_per_min: Stat;
+      healing_per_min: Stat;
+      objective_damage_per_game: Stat;
+      soul_lead_720: Stat;
+      first_guardian_rate: Rate;
+      mid_boss_control: Rate;
+      comeback_rate: Rate;
+    };
+    /** summarizeTeamRows over the team's eligible games against the other team. */
+    team_b: {
+      games: number;
+      wins: number;
+      win_rate: Rate;
+      kda: Stat;
+      souls_per_min: Stat;
+      damage_per_min: Stat;
+      healing_per_min: Stat;
+      objective_damage_per_game: Stat;
+      soul_lead_720: Stat;
+      first_guardian_rate: Rate;
+      mid_boss_control: Rate;
+      comeback_rate: Rate;
+    };
+  };
+};
+
+/** Pick rate, win rate, averages, trend by patch and by event, top players and recent matches of one hero over every counted game. */
+export type PageHero = PayloadBase & {
+  page: 'hero';
+  hero: HeroRef;
+  record: {
+    picks: number;
+    wins: number;
+    losses: number;
+    pick_rate: Rate;
+    win_rate: Rate;
+    low_sample: boolean;
+  };
+  averages: {
+    kda: Stat;
+    souls_per_min: Stat;
+    damage_per_min: Stat;
+    healing_per_min: Stat;
+  };
+  /** Per patch with a pick, oldest first; the unknown patch (null) first. Pick-rate denominator: counted matches of that patch. */
+  by_patch: ({
+    patch: MaybePatch;
+    picks: number;
+    wins: number;
+    pick_rate: Rate;
+    win_rate: Rate;
+    kda: Stat;
+  })[];
+  /** Per event with a pick, oldest first. Pick-rate denominator: counted matches of that event. */
+  by_event: ({
+    event: EventRef;
+    picks: number;
+    wins: number;
+    pick_rate: Rate;
+    win_rate: Rate;
+    kda: Stat;
+  })[];
+  /** Games on the hero a player needs to be listed in top_players. */
+  top_players_min_games: number;
+  /** Players with at least top_players_min_games games on the hero: most games first, then most wins, then account id. */
+  top_players: ({
+    player: PlayerRef;
+    games: number;
+    wins: number;
+    win_rate: Rate;
+    kda: Stat;
+    souls_per_min: Stat;
+    low_sample: boolean;
+  })[];
+  /** The most recent counted games with the hero (at most 20), newest first. */
+  recent_matches: ({
+    match_id: MatchId;
+    start_time: string;
+    event: EventRef;
+    player: PlayerRef;
+    side: Side;
+    won: boolean;
+    kills: number;
+    deaths: number;
+    assists: number;
+    net_worth: number;
+    duration_s: number;
+  })[];
+};
+
+/** One row per hero picked in the default scope; filtered views recompute from facts/hero_match.json with summarizeHeroes. */
+export type PageHeroes = PayloadBase & {
+  page: 'heroes';
+  /** Counted matches in the scope: the pick-rate denominator. */
+  scope_matches: number;
+  rows: ({
+    hero: HeroRef;
+    picks: number;
+    wins: number;
+    /** Matches with the hero / counted matches in scope; no low-sample threshold. */
+    pick_rate: Rate;
+    /** Wins / picks; low sample under 10 picks. */
+    win_rate: Rate;
+    kda: Stat;
+    souls_per_min: Stat;
+    damage_per_min: Stat;
+    /** True when picks are under the low-sample threshold. */
+    low_sample: boolean;
+  })[];
+};
+
 /** Latest results, current event standings, top performers, hero pick leaders, coverage. */
 export type PageHome = PayloadBase & {
   page: 'home';
@@ -500,6 +656,73 @@ export type PageHome = PayloadBase & {
     events_covered: number;
     pending_games: number;
   };
+};
+
+/** Default-scope leaderboards per glossary player metric (average with a games threshold, and total) and top single-game records, each linking to its match. Other scopes and thresholds are recomputed in the browser from facts/player_match.json with metrics.ts; players and heroes label those rows. */
+export type PageLeaderboards = PayloadBase & {
+  page: 'leaderboards';
+  min_games_default: number;
+  /** Entries per leaderboard. */
+  top_n: number;
+  /** Entries per record. */
+  records_top_n: number;
+  boards: ({
+    /** Glossary metric (pages/glossary.json). */
+    metric_id: 'games' | 'win_rate' | 'kda' | 'souls_per_min' | 'damage_per_min' | 'healing_per_min';
+    name: string;
+    average: {
+      label: string;
+      entries: ({
+        rank: number;
+        player: PlayerRef;
+        current_team: TeamRef | null;
+        games: number;
+        value: number;
+        n: number;
+        interval: WilsonInterval | null;
+        low_sample: boolean;
+      })[];
+      /** Qualifying players left out because their value is unavailable (e.g. damage without a stats snapshot). */
+      unranked: number;
+    } | null;
+    total: {
+      label: string;
+      entries: ({
+        rank: number;
+        player: PlayerRef;
+        current_team: TeamRef | null;
+        games: number;
+        value: number;
+        n: number;
+        interval: WilsonInterval | null;
+        low_sample: boolean;
+      })[];
+      /** Qualifying players left out because their value is unavailable (e.g. damage without a stats snapshot). */
+      unranked: number;
+    } | null;
+  })[];
+  records: ({
+    record_id: 'kills' | 'deaths' | 'assists' | 'souls' | 'damage' | 'healing' | 'last_hits' | 'denies' | 'duration';
+    name: string;
+    unit: 'count' | 'souls' | 'damage' | 'seconds';
+    entries: ({
+      rank: number;
+      value: number;
+      match_id: MatchId;
+      event: EventRef;
+      player: PlayerRef | null;
+      hero: HeroRef | null;
+    })[];
+    /** Rows in scope without this stat (e.g. no stats snapshot); they hold no record and are never read as 0. */
+    unrecorded: number;
+  })[];
+  /** Every player with a counted game: names and current team for recomputed rows. */
+  players: ({
+    player: PlayerRef;
+    current_team: TeamRef | null;
+  })[];
+  /** Every hero picked in a counted game. */
+  heroes: HeroRef[];
 };
 
 /** Header, series strip, scoreboard per side, souls lead, objectives, mid boss and pauses. */
@@ -720,6 +943,122 @@ export type PagePlayers = PayloadBase & {
   })[];
 };
 
+/** The broadcast kit: teams header, head-to-head history, recent form, rosters with hero pools and per-minute stats, games. */
+export type PageSeries = PayloadBase & {
+  page: 'series';
+  series: SeriesSummary;
+  /** Form, head-to-head and roster stats use only what started before it (exclusive). This series' first_start_time when it has match data; null only for an upcoming series (no registered game, scheduled or in progress, in the newest event: everything counts); otherwise the start boundary of its event (the earlier of the registry start_date at 00:00 UTC and the event's first game start). */
+  cutoff: string | null;
+  /** Meetings before the cutoff; team_a and team_b are this series' team_a and team_b. */
+  head_to_head: {
+    /** Record of team_a against team_b (the page's team_a and team_b). */
+    record: {
+      /** Series wins from counted results only (awarded or inferred). */
+      series: {
+        team_a: number;
+        team_b: number;
+        /** Series between the two without a counted result (scheduled, in progress or unresolved); they count for neither. */
+        unresolved: number;
+      };
+      /** Eligible game wins against each other, ungrouped games included. */
+      games: {
+        team_a: number;
+        team_b: number;
+      };
+    };
+    /** Earlier series between the two (started before the cutoff), newest first, as they stood at the cutoff: games at or after it are dropped from score and strip, and a series cut that way is in_progress with no counted result. */
+    series: SeriesSummary[];
+  };
+  team_a: {
+    team: TeamRef;
+    /** The team's last 5 played series that started before the cutoff, newest first; score and result count only games before the cutoff (a series cut by it is unresolved). */
+    recent_form: ({
+      series_id: SeriesId;
+      event: EventRef;
+      stage: Stage;
+      first_start_time: string;
+      opponent: TeamRef;
+      /** Eligible game wins of the series. */
+      score: {
+        team: number;
+        opponent: number;
+      };
+      /** unresolved: the series has no counted result. */
+      result: 'won' | 'lost' | 'unresolved';
+    })[];
+    /** Time window of the roster stats: the recent-form window. */
+    window: {
+      /** First start of the oldest recent-form series; null without recent form (empty window). */
+      from: string | null;
+      /** The cutoff (exclusive); null for an upcoming series (no end). */
+      to: string | null;
+    };
+    /** series: players of this series' eligible games; latest_game: players of the team's latest eligible game before the cutoff; none: neither exists. */
+    roster_source: 'series' | 'latest_game' | 'none';
+    /** Most games in the window first, then account id. */
+    roster: ({
+      player: PlayerRef;
+      games: number;
+      wins: number;
+      win_rate: Rate;
+      kda: Stat;
+      souls_per_min: Stat;
+      damage_per_min: Stat;
+      healing_per_min: Stat;
+      /** Heroes played in the window, most games first. */
+      hero_pool: ({
+        hero: HeroRef;
+        games: number;
+        wins: number;
+      })[];
+    })[];
+  };
+  team_b: {
+    team: TeamRef;
+    /** The team's last 5 played series that started before the cutoff, newest first; score and result count only games before the cutoff (a series cut by it is unresolved). */
+    recent_form: ({
+      series_id: SeriesId;
+      event: EventRef;
+      stage: Stage;
+      first_start_time: string;
+      opponent: TeamRef;
+      /** Eligible game wins of the series. */
+      score: {
+        team: number;
+        opponent: number;
+      };
+      /** unresolved: the series has no counted result. */
+      result: 'won' | 'lost' | 'unresolved';
+    })[];
+    /** Time window of the roster stats: the recent-form window. */
+    window: {
+      /** First start of the oldest recent-form series; null without recent form (empty window). */
+      from: string | null;
+      /** The cutoff (exclusive); null for an upcoming series (no end). */
+      to: string | null;
+    };
+    /** series: players of this series' eligible games; latest_game: players of the team's latest eligible game before the cutoff; none: neither exists. */
+    roster_source: 'series' | 'latest_game' | 'none';
+    /** Most games in the window first, then account id. */
+    roster: ({
+      player: PlayerRef;
+      games: number;
+      wins: number;
+      win_rate: Rate;
+      kda: Stat;
+      souls_per_min: Stat;
+      damage_per_min: Stat;
+      healing_per_min: Stat;
+      /** Heroes played in the window, most games first. */
+      hero_pool: ({
+        hero: HeroRef;
+        games: number;
+        wins: number;
+      })[];
+    })[];
+  };
+};
+
 /** Record, roster, series, hero pool, objective habits, side split and head-to-head. */
 export type PageTeam = PayloadBase & {
   page: 'team';
@@ -789,5 +1128,21 @@ export type PageTeams = PayloadBase & {
       series_losses: number;
     };
     last_played: string | null;
+  })[];
+};
+
+/** Every searchable entity with a page: players (curated handle, Steam name, account id), teams (display name and every alias from team_aliases.csv), heroes, events and match ids. The site loads it into MiniSearch; kind and id give the page to link. */
+export type SearchIndex = {
+  schema_version: SchemaVersion;
+  generated_at: GeneratedAt;
+  kind: 'search_index';
+  entries: ({
+    kind: 'player' | 'team' | 'hero' | 'event' | 'match';
+    /** account_id, team_id, hero_id, event_id or match_id, as text. */
+    id: string;
+    name: string;
+    /** Other names that find the entity, without the name itself; sorted, unique. */
+    aliases: string[];
+    detail: string | null;
   })[];
 };

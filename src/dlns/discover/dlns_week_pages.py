@@ -26,7 +26,7 @@ from html.parser import HTMLParser
 
 import httpx
 
-from dlns.discover.candidate import Candidate, EventRef, SeriesRef
+from dlns.discover.candidate import Candidate, SeriesRef, week_event
 from dlns.discover.normalize import parse_game_number
 from dlns.registry.enums import EventKind, GameStatus, SeriesStatus, Source
 from dlns.registry.models import Event, Series
@@ -132,7 +132,7 @@ def candidates_from_week_page(page: WeekPage, today: date) -> PageResult:
     until its last game is :data:`SETTLED_AFTER` old.
     """
     url = week_url(page.week)
-    event = EventRef(f"ns-week-{page.week:02d}", f"Night Shift Week {page.week}", EventKind.WEEK)
+    event = week_event(page.week)
     readable: list[tuple[WeekRow, tuple[str, str], int]] = []
     skipped: list[str] = []
     for row in page.rows:

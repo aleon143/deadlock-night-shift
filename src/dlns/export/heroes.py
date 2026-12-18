@@ -1,0 +1,172 @@
+"""``pages/heroes.json`` and ``pages/hero/{hero_id}.json``.
+
+Heroes count every counted game, ``eligible`` and ``eligible_no_sides`` alike (plan section 11).
+Pick rate is matches with the hero over counted matches of the same scope (the list: every
+counted match; a trend row: the matches of that patch or event). No page carries a side filter,
+so the side rule of pick rate (PLAN-13) is the site's job (``summarizeHeroes``).
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from collections.abc import Callable, Iterator, Sequence
+
+from dlns.export.common import JsonObject, payload_base
+from dlns.export.context import PageContext
+from dlns.export.metrics import summarize_hero_rows, summarize_player_rows
+
+#: Games on a hero a player needs to be among its top players. Players rarely play one hero
+#: ten times, so the season threshold of 10 would leave most heroes without top players; three
+#: games keep one lucky game from topping the list.
+TOP_PLAYER_MIN_GAMES = 3
+
+#: Recent matches listed on a hero page.
+RECENT_MATCHES = 20
+
+
+def _by[K](rows: Sequence[JsonObject], key: Callable[[JsonObject], K]) -> dict[K, list[JsonObject]]:
+    """Rows grouped by ``key``, groups and rows in first-seen order."""
+    grouped: dict[K, list[JsonObject]] = defaultdict(list)
+    for row in rows:
+        grouped[key(row)].append(row)
+    return grouped
+
+
+def heroes_page(ctx: PageContext, generated_at: str) -> JsonObject:
+    """One row per hero picked: most picks first, then most wins, then hero id."""
+    scope_matches = len(ctx.facts.scope_matches)
+    rows = []
+    for hero, hero_rows in _by(ctx.facts.hero, lambda r: r["hero_id"]).items():
+        s = summarize_hero_rows(hero_rows, scope_matches)
+        rows.append(
+            {
+                "hero": ctx.refs.hero(hero),
+                "picks": s["picks"],
+                "wins": s["wins"],
+                "pick_rate": s["pick_rate"],
+                "win_rate": s["win_rate"],
+                "kda": s["kda"],
+                "souls_per_min": s["souls_per_min"],
+                "damage_per_min": s["damage_per_min"],
+                "low_sample": s["low_sample"],
+            }
+        )
+    rows.sort(key=lambda r: (-r["picks"], -r["wins"], r["hero"]["hero_id"]))
+    return payload_base("heroes", generated_at) | {"scope_matches": scope_matches, "rows": rows}
+
+
+def hero_pages(ctx: PageContext, generated_at: str) -> Iterator[tuple[int, JsonObject]]:
+    """One profile per hero with a counted pick."""
+    scope = ctx.facts.scope_matches
+    by_hero = _by(ctx.facts.hero, lambda r: r["hero_id"])
+    players_by_hero = _by(ctx.facts.player, lambda r: r["hero_id"])
+    for hero_id in sorted(by_hero):
+        rows = by_hero[hero_id]
+        s = summarize_hero_rows(rows, len(scope))
+        yield (
+            hero_id,
+            payload_base("hero", generated_at)
+            | {
+                "hero": ctx.refs.hero(hero_id),
+                "record": {
+                    "picks": s["picks"],
+                    "wins": s["wins"],
+                    "losses": s["picks"] - s["wins"],
+                    "pick_rate": s["pick_rate"],
+                    "win_rate": s["win_rate"],
+                    "low_sample": s["low_sample"],
+                },
+                "averages": {
+                    key: s[key]
+                    for key in ("kda", "souls_per_min", "damage_per_min", "healing_per_min")
+                },
+                "by_patch": _by_patch(ctx, rows, scope),
+                "by_event": _by_event(ctx, rows, scope),
+                "top_players_min_games": TOP_PLAYER_MIN_GAMES,
+                "top_players": _top_players(ctx, players_by_hero.get(hero_id, [])),
+                "recent_matches": _recent(ctx, players_by_hero.get(hero_id, [])),
+            },
+        )
+
+
+def _trend_row(rows: Sequence[JsonObject], scope_matches: int) -> JsonObject:
+    s = summarize_hero_rows(rows, scope_matches)
+    return {
+        "picks": s["picks"],
+        "wins": s["wins"],
+        "pick_rate": s["pick_rate"],
+        "win_rate": s["win_rate"],
+        "kda": s["kda"],
+    }
+
+
+def _by_patch(
+    ctx: PageContext, rows: Sequence[JsonObject], scope: Sequence[JsonObject]
+) -> list[JsonObject]:
+    """Unknown patch first, then ``dimensions.patches`` order (oldest first)."""
+    picks = _by(rows, lambda r: r["patch_id"])
+    matches = _by(scope, lambda r: r["patch_id"])
+    order = [None, *(p["patch_id"] for p in ctx.dimensions["patches"])]
+    return [
+        {"patch": ctx.refs.patch(patch)} | _trend_row(picks[patch], len(matches[patch]))
+        for patch in order
+        if patch in picks
+    ]
+
+
+def _by_event(
+    ctx: PageContext, rows: Sequence[JsonObject], scope: Sequence[JsonObject]
+) -> list[JsonObject]:
+    """``dimensions.events`` order (oldest first)."""
+    picks = _by(rows, lambda r: r["event_id"])
+    matches = _by(scope, lambda r: r["event_id"])
+    return [
+        {"event": ctx.refs.event(event)} | _trend_row(picks[event], len(matches[event]))
+        for event in ctx.event_order()
+        if event in picks
+    ]
+
+
+def _top_players(ctx: PageContext, rows: Sequence[JsonObject]) -> list[JsonObject]:
+    """Players with :data:`TOP_PLAYER_MIN_GAMES` games on the hero, most games first."""
+    top = []
+    for account, player_rows in _by(rows, lambda r: r["account_id"]).items():
+        s = summarize_player_rows(player_rows)
+        if s["games"] < TOP_PLAYER_MIN_GAMES:
+            continue
+        top.append(
+            {
+                "player": ctx.refs.player(account),
+                "games": s["games"],
+                "wins": s["wins"],
+                "win_rate": s["win_rate"],
+                "kda": s["kda"],
+                "souls_per_min": s["souls_per_min"],
+                "low_sample": s["low_sample"],
+            }
+        )
+    top.sort(key=lambda r: (-r["games"], -r["wins"], r["player"]["account_id"]))
+    return top
+
+
+def _recent(ctx: PageContext, rows: Sequence[JsonObject]) -> list[JsonObject]:
+    """The :data:`RECENT_MATCHES` newest games with the hero."""
+    ordered = sorted(
+        rows, key=lambda r: (ctx.start_time[r["match_id"]], r["match_id"]), reverse=True
+    )
+    return [
+        {
+            "match_id": row["match_id"],
+            "start_time": ctx.start_time[row["match_id"]],
+            "event": ctx.refs.event(row["event_id"]),
+            "player": ctx.refs.player(row["account_id"]),
+            "side": row["side"],
+            "won": row["wins"] == 1,
+            "kills": row["kills"],
+            "deaths": row["deaths"],
+            "assists": row["assists"],
+            "net_worth": row["net_worth"],
+            "duration_s": row["duration_s"],
+        }
+        for row in ordered[:RECENT_MATCHES]
+    ]

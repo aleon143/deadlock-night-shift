@@ -16,8 +16,13 @@
     title?: string;
     footnote?: string;
     height?: number;
+    /** What each point is, for the summary and the table header (e.g. "patch"). */
+    unit?: string;
+    /** Header of the sample-size column (e.g. "Picks"). */
+    countLabel?: string;
   }
-  let { points, title = 'Form by event', footnote, height = 220 }: Props = $props();
+  let { points, title = 'Form by event', footnote, height = 220, unit = 'event', countLabel = 'Games' }: Props = $props();
+  const unitTitle = $derived(unit.charAt(0).toUpperCase() + unit.slice(1));
 
   let host: HTMLDivElement | undefined = $state();
   let ready = $state(false);
@@ -25,15 +30,15 @@
   const plotted = $derived(points.filter((p) => p.winRate !== null));
   const summary = $derived(
     plotted.length === 0
-      ? 'No event has a win rate yet.'
-      : `Win rate in ${plotted.length} event${plotted.length === 1 ? '' : 's'}, from ` +
+      ? `No ${unit} has a win rate yet.`
+      : `Win rate in ${plotted.length} ${unit}${plotted.length === 1 ? '' : 's'}, from ` +
           `${formatPercent(Math.min(...plotted.map((p) => p.winRate ?? 0)), 0)} to ` +
           `${formatPercent(Math.max(...plotted.map((p) => p.winRate ?? 0)), 0)}; bars show the 95% interval.`,
   );
   const table = $derived({
     columns: [
-      { key: 'event', label: 'Event' },
-      { key: 'games', label: 'Games', align: 'end' as const },
+      { key: 'event', label: unitTitle },
+      { key: 'games', label: countLabel, align: 'end' as const },
       { key: 'wr', label: 'Win rate', align: 'end' as const },
       { key: 'ci', label: '95% interval', align: 'end' as const },
       { key: 'kda', label: 'KDA', align: 'end' as const },
@@ -84,7 +89,7 @@
             fill: v('--surface-3'),
             stroke: v('--border-strong'),
             title: (d: (typeof data)[number]) =>
-              `${d.label}\n${formatPercent(d.winRate)} (${formatPercent(d.low, 0)}–${formatPercent(d.high, 0)})\n${d.games} games`,
+              `${d.label}\n${formatPercent(d.winRate)} (${formatPercent(d.low, 0)}–${formatPercent(d.high, 0)})\n${d.games} ${countLabel.toLowerCase()}`,
           }),
         ),
       ],
@@ -112,7 +117,7 @@
 
 <ChartFrame {title} {summary} {legend} {table} {footnote}>
   {#if plotted.length === 0}
-    <EmptyState title="No form to chart" message="None of these events has a counted game with a win rate." />
+    <EmptyState title="No form to chart" message={`None of these ${unit}s has a counted game with a win rate.`} />
   {:else}
     <div class="plot" bind:this={host} style:min-height="{height}px"></div>
     {#if !ready}

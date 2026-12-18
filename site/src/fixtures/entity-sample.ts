@@ -5,8 +5,8 @@ import { kda, rate } from '../lib/metrics';
 
 const dimensions: ScopeDimensions = {
   events: [
-    { event_id: 'ns-week-03', name: 'Night Shift Week 3', kind: 'week', regions: ['EU', 'NA'], start_date: '2025-08-27', order: 0 },
-    { event_id: 'ns-week-04', name: 'Night Shift Week 4', kind: 'week', regions: ['EU', 'NA'], start_date: '2025-09-03', order: 1 },
+    { event_id: 'ns-week-03', name: 'Night Shift #03', kind: 'week', regions: ['EU', 'NA'], start_date: '2025-08-27', order: 0 },
+    { event_id: 'ns-week-04', name: 'Night Shift #04', kind: 'week', regions: ['EU', 'NA'], start_date: '2025-09-03', order: 1 },
     { event_id: 'shift06-apac', name: 'Night Shift #06 APAC', kind: 'shift', regions: ['APAC'], start_date: '2026-12-11', order: 2 },
   ],
   regions: ['APAC', 'EU', 'NA'],
@@ -39,7 +39,7 @@ const series: SeriesSummary[] = [
   },
   {
     series_id: 'sample-groups',
-    event: { event_id: 'ns-week-04', name: 'Night Shift Week 4' },
+    event: { event_id: 'ns-week-04', name: 'Night Shift #04' },
     region: null,
     stage: 'group_stage',
     format: 'bo3',
@@ -69,7 +69,7 @@ export const galleryPlayers: PlayerListRow[] = [
 ];
 
 export const galleryForm = formPoints([
-  { event: { event_id: 'ns-week-03', name: 'Week 3' }, games: 6, win_rate: rate(4, 6), kda: { value: 3.1, n: 6 } },
+  { event: { event_id: 'ns-week-03', name: 'Night Shift #03' }, games: 6, win_rate: rate(4, 6), kda: { value: 3.1, n: 6 } },
   { event: { event_id: 'ns-week-04', name: 'Week 4' }, games: 12, win_rate: rate(5, 12), kda: { value: 2.4, n: 12 } },
   { event: { event_id: 'shift06-apac', name: '#06 APAC' }, games: 0, win_rate: rate(0, 0), kda: { value: null, n: 0, unavailable_reason: 'no_games' } },
 ]);
@@ -78,8 +78,8 @@ const hero = (hero_id: number, name: string) => ({ hero_id, name, portrait: null
 
 export const galleryHistory: PagePlayer['match_history'] = [
   { match_id: 152324662, start_time: '2026-12-11T10:31:37Z', event: { event_id: 'shift06-apac', name: 'Night Shift #06 APAC' }, team: focus, opponent: auskr, side: 'sapphire', hero: hero(1, 'Infernus'), won: true, kills: 12, deaths: 3, assists: 11, net_worth: 48210, duration_s: 2591 },
-  { match_id: 152343093, start_time: '2025-09-03T19:02:00Z', event: { event_id: 'ns-week-04', name: 'Night Shift Week 4' }, team: focus, opponent: auskr, side: 'amber', hero: hero(2, 'Seven'), won: false, kills: 4, deaths: 8, assists: 6, net_worth: 30120, duration_s: 1984 },
-  { match_id: 39915107, start_time: '2025-08-27T19:40:00Z', event: { event_id: 'ns-week-03', name: 'Night Shift Week 3' }, team: null, opponent: null, side: 'amber', hero: hero(1, 'Infernus'), won: true, kills: 9, deaths: 2, assists: 14, net_worth: 41000, duration_s: 2210 },
+  { match_id: 152343093, start_time: '2025-09-03T19:02:00Z', event: { event_id: 'ns-week-04', name: 'Night Shift #04' }, team: focus, opponent: auskr, side: 'amber', hero: hero(2, 'Seven'), won: false, kills: 4, deaths: 8, assists: 6, net_worth: 30120, duration_s: 1984 },
+  { match_id: 39915107, start_time: '2025-08-27T19:40:00Z', event: { event_id: 'ns-week-03', name: 'Night Shift #03' }, team: null, opponent: null, side: 'amber', hero: hero(1, 'Infernus'), won: true, kills: 9, deaths: 2, assists: 14, net_worth: 41000, duration_s: 2210 },
 ];
 
 export const galleryRoster: PageTeam['roster_history'] = [

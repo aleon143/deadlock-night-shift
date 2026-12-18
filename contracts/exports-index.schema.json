@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/exports-index.schema.json",
+  "title": "Exports index",
+  "description": "Every file of the public JSON export with its contract, contract version and schema URL. Paths are relative to this file (data/).",
+  "x-export-path": "index.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "$ref": "defs.schema.json#/$defs/schema_version"
+    },
+    "generated_at": {
+      "$ref": "defs.schema.json#/$defs/generated_at"
+    },
+    "kind": {
+      "const": "exports_index"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+(/[A-Za-z0-9_.-]+)*\\.json$",
+            "description": "Relative URL of the file from data/, e.g. pages/home.json."
+          },
+          "contract": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "schema_version": {
+            "$ref": "defs.schema.json#/$defs/schema_version"
+          },
+          "schema_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The contract's $id; the site serves the schema there."
+          }
+        },
+        "required": [
+          "path",
+          "contract",
+          "schema_version",
+          "schema_url"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "files"
+  ],
+  "additionalProperties": false
+}

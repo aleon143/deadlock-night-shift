@@ -1,0 +1,306 @@
+{
+  "averages": {
+    "damage_per_min": {"n": 10, "value": 687.0139360091863},
+    "healing_per_min": {"n": 10, "value": 239.75259669085025},
+    "kda": {"n": 10, "value": 5.0},
+    "souls_per_min": {"n": 10, "value": 1156.6323920872696}
+  },
+  "by_event": [
+    {
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+      "kda": {"n": 4, "value": 3.0869565217391304},
+      "pick_rate": {
+        "denominator": 6,
+        "interval": {"high": 0.9032285888942195, "level": 0.95, "low": 0.299993315138392},
+        "low_sample": false,
+        "numerator": 4,
+        "value": 0.6666666666666666
+      },
+      "picks": 4,
+      "win_rate": {
+        "denominator": 4,
+        "interval": {"high": 0.9544127391902995, "level": 0.95, "low": 0.3006418425824019},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.75
+      },
+      "wins": 3
+    },
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+      "kda": {"n": 5, "value": 10.0},
+      "pick_rate": {
+        "denominator": 7,
+        "interval": {"high": 0.9177810759959434, "level": 0.95, "low": 0.35893445183261935},
+        "low_sample": false,
+        "numerator": 5,
+        "value": 0.7142857142857143
+      },
+      "picks": 5,
+      "win_rate": {
+        "denominator": 5,
+        "interval": {"high": 1, "level": 0.95, "low": 0.5655175352168252},
+        "low_sample": true,
+        "numerator": 5,
+        "value": 1.0
+      },
+      "wins": 5
+    },
+    {
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "kda": {"n": 1, "value": 3.8},
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "by_patch": [
+    {
+      "kda": {"n": 9, "value": 5.181818181818182},
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "pick_rate": {
+        "denominator": 13,
+        "interval": {"high": 0.8731929634428949, "level": 0.95, "low": 0.42369343180549035},
+        "low_sample": false,
+        "numerator": 9,
+        "value": 0.6923076923076923
+      },
+      "picks": 9,
+      "win_rate": {
+        "denominator": 9,
+        "interval": {"high": 0.980109112361455, "level": 0.95, "low": 0.5650002944233439},
+        "low_sample": true,
+        "numerator": 8,
+        "value": 0.8888888888888888
+      },
+      "wins": 8
+    },
+    {
+      "kda": {"n": 1, "value": 3.8},
+      "patch": {
+        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+      },
+      "pick_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "low_sample": false,
+        "numerator": 1,
+        "value": 0.5
+      },
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+  "page": "hero",
+  "recent_matches": [
+    {
+      "assists": 15,
+      "deaths": 5,
+      "duration_s": 2591,
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "kills": 4,
+      "match_id": 152324662,
+      "net_worth": 45925,
+      "player": {"account_id": 24362522, "name": "Bischu", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2026-12-11T10:31:37Z",
+      "won": false
+    },
+    {
+      "assists": 10,
+      "deaths": 2,
+      "duration_s": 1332,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+      "kills": 10,
+      "match_id": 40968590,
+      "net_worth": 31031,
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2025-09-04T01:27:32Z",
+      "won": true
+    },
+    {
+      "assists": 17,
+      "deaths": 1,
+      "duration_s": 1761,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+      "kills": 5,
+      "match_id": 40953951,
+      "net_worth": 33417,
+      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+      "side": "sapphire",
+      "start_time": "2025-09-03T23:05:39Z",
+      "won": true
+    },
+    {
+      "assists": 15,
+      "deaths": 2,
+      "duration_s": 1648,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+      "kills": 5,
+      "match_id": 40948993,
+      "net_worth": 32261,
+      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+      "side": "sapphire",
+      "start_time": "2025-09-03T22:14:13Z",
+      "won": true
+    },
+    {
+      "assists": 14,
+      "deaths": 4,
+      "duration_s": 1846,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+      "kills": 5,
+      "match_id": 40943703,
+      "net_worth": 38883,
+      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2025-09-03T21:21:31Z",
+      "won": true
+    },
+    {
+      "assists": 19,
+      "deaths": 1,
+      "duration_s": 1899,
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+      "kills": 0,
+      "match_id": 40937186,
+      "net_worth": 34166,
+      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2025-09-03T20:21:06Z",
+      "won": true
+    },
+    {
+      "assists": 23,
+      "deaths": 2,
+      "duration_s": 1594,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+      "kills": 4,
+      "match_id": 39950076,
+      "net_worth": 32478,
+      "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2025-08-28T00:50:01Z",
+      "won": true
+    },
+    {
+      "assists": 19,
+      "deaths": 8,
+      "duration_s": 1944,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+      "kills": 5,
+      "match_id": 39933352,
+      "net_worth": 34758,
+      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2025-08-27T22:33:55Z",
+      "won": true
+    },
+    {
+      "assists": 11,
+      "deaths": 5,
+      "duration_s": 2615,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+      "kills": 4,
+      "match_id": 39923394,
+      "net_worth": 52720,
+      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2025-08-27T21:23:53Z",
+      "won": true
+    },
+    {
+      "assists": 3,
+      "deaths": 8,
+      "duration_s": 1929,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+      "kills": 2,
+      "match_id": 39915107,
+      "net_worth": 33693,
+      "player": {"account_id": 130143991, "name": "пирочв", "name_source": "steam"},
+      "side": "sapphire",
+      "start_time": "2025-08-27T20:21:00Z",
+      "won": false
+    }
+  ],
+  "record": {
+    "losses": 2,
+    "low_sample": false,
+    "pick_rate": {
+      "denominator": 15,
+      "interval": {"high": 0.8482367556028527, "level": 0.95, "low": 0.41713547738519774},
+      "low_sample": false,
+      "numerator": 10,
+      "value": 0.6666666666666666
+    },
+    "picks": 10,
+    "win_rate": {
+      "denominator": 10,
+      "interval": {"high": 0.9433178485456247, "level": 0.95, "low": 0.4901624715366418},
+      "low_sample": false,
+      "numerator": 8,
+      "value": 0.8
+    },
+    "wins": 8
+  },
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "top_players": [
+    {
+      "games": 3,
+      "kda": {"n": 3, "value": 3.411764705882353},
+      "low_sample": true,
+      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+      "souls_per_min": {"n": 3, "value": 1183.7096018735363},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 1, "level": 0.95, "low": 0.4385029682449545},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 1.0
+      },
+      "wins": 3
+    },
+    {
+      "games": 3,
+      "kda": {"n": 3, "value": 15.25},
+      "low_sample": true,
+      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+      "souls_per_min": {"n": 3, "value": 1128.6058779201205},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 1, "level": 0.95, "low": 0.4385029682449545},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 1.0
+      },
+      "wins": 3
+    }
+  ],
+  "top_players_min_games": 3
+}

@@ -517,10 +517,10 @@ flowchart LR
 | 3 Core dashboard | Dec 19–22 | Site shell, home, matches, match, players, player, teams, team, events, glossary, coverage; URL filters; deploy to Pages; scheduled sync. | Phase 2 contracts; fixture JSON; tokens and component gallery from phase 1 |
 | 4 Entity analytics | Dec 23–25 | Heroes, hero, leaderboards, records, search, head-to-head, series preview, JSON exports | Phase 3 |
 | 5 Advanced | Dec 26–27 | Comparisons, percentiles, Elo, trends; (stretch) win-probability chart | Phase 4 |
-| 6 Production readiness | Dec 28–29 | Full Playwright and axe pass, stats cross-check, performance budget, docs, demo video, final Codex review | All |
+| 6 Production readiness | Dec 28–29 | Full Playwright and axe pass, stats cross-check, performance budget, docs, final Codex review (no demo video: the live link is the submission, owner 2026-12-18) | All |
 | Submit | Dec 30 | Form submission | User |
 
-User tracks in parallel: keep the organizers' UI permission and Jonesy's data permission on record (Dec 16); ask organizers for weeks 60+ and Shift match IDs; review the component gallery (Dec 18) and each deployed phase; demo recording (Dec 29).
+User tracks in parallel: keep the organizers' UI permission and Jonesy's data permission on record (Dec 16); ask organizers for weeks 60+ and Shift match IDs; review the component gallery (Dec 18) and each deployed phase.
 
 ## 17. Testing and quality assurance
 
@@ -577,7 +577,7 @@ User tracks in parallel: keep the organizers' UI permission and Jonesy's data pe
 | 3 | Site deployed at a public URL; every page uses only §13 tokens and gallery components; token contrast test passes; every P0 page renders for every entity; URL filters survive reload; journeys J1–J4 pass; no axe violations of serious or critical impact; Codex review clean |
 | 4 | Heroes, leaderboards, search, head-to-head, series preview and JSON exports live; J1–J7 pass; search finds any player handle, team name or alias, hero, or match id; Codex review clean |
 | 5 | Comparison works for any two players with shareable URLs; J1–J8 pass; trends render per patch; Elo documented; Codex review clean |
-| 6 | Lighthouse budgets met; every glossary metric has a test; README, operations doc, model/metric docs and demo done; final Codex review clean; submitted |
+| 6 | Lighthouse budgets met; every glossary metric has a test; README, operations doc and model/metric docs done; final Codex review clean; live link submitted |
 
 ## Open questions
 
@@ -587,5 +587,5 @@ User tracks in parallel: keep the organizers' UI permission and Jonesy's data pe
 | 2 | Can they share match IDs and team names for weeks 60+ and the Shift events (EU/NA/APAC)? | Organizers | Recent data |
 | 3 | ~~OK to build on dlns-stats data?~~ **Answered 2026-12-16: yes (project owner)** | — | — |
 | 4 | Can we show hero portraits from the game files? | Organizers | No (text fallback) |
-| 5 | Does the form want a live URL, a demo video, or both? | Organizers | No |
-| 6 | Event taxonomy: how do "weeks" relate to "Shifts" (Shift #06 APAC, Dec 2026)? | Organizers | Event pages |
+| 5 | ~~Does the form want a live URL, a demo video, or both?~~ Owner: live link only, no video (2026-12-18) | Owner | No |
+| 6 | ~~Event taxonomy: how do "weeks" relate to "Shifts"?~~ Owner: each week is one Night Shift, "Night Shift #NN"; APAC numbered separately (2026-12-18) | Owner | Event pages |

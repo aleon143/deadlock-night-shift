@@ -12,6 +12,8 @@ export type NavKey =
   | 'leaderboards'
   | 'glossary'
   | 'coverage'
+  | 'data'
+  | 'search'
   | 'dev';
 
 export interface NavItem {
@@ -29,6 +31,7 @@ export const NAV: readonly NavItem[] = [
   { key: 'leaderboards', label: 'Records', path: 'leaderboards/' },
   { key: 'glossary', label: 'Glossary', path: 'glossary/' },
   { key: 'coverage', label: 'Coverage', path: 'coverage/' },
+  { key: 'data', label: 'Data', path: 'data/' },
 ];
 
 /** Join a site-relative path onto the configured base (handles "/" and "/repo/"). */

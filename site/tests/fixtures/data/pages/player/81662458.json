@@ -12,7 +12,7 @@
   "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
   "form": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "games": 2,
       "kda": {"n": 2, "value": 2.0588235294117645},
       "win_rate": {
@@ -24,7 +24,7 @@
       }
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "games": 3,
       "kda": {"n": 3, "value": 1.8125},
       "win_rate": {
@@ -86,7 +86,7 @@
       "assists": 0,
       "deaths": 5,
       "duration_s": 1761,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
       "kills": 1,
       "match_id": 40953951,
@@ -101,7 +101,7 @@
       "assists": 5,
       "deaths": 6,
       "duration_s": 1648,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
       "kills": 3,
       "match_id": 40948993,
@@ -116,7 +116,7 @@
       "assists": 13,
       "deaths": 5,
       "duration_s": 1846,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
       "kills": 7,
       "match_id": 40943703,
@@ -131,7 +131,7 @@
       "assists": 18,
       "deaths": 8,
       "duration_s": 1944,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
       "kills": 4,
       "match_id": 39933352,
@@ -146,7 +146,7 @@
       "assists": 13,
       "deaths": 9,
       "duration_s": 2615,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
       "kills": 0,
       "match_id": 39923394,
@@ -159,7 +159,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"},
+  "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
   "record": {
     "games": 5,
     "losses": 2,
@@ -177,27 +177,27 @@
   "teammates": [
     {
       "games": 5,
-      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 5,
-      "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 5,
-      "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"},
+      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 5,
-      "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"},
+      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 5,
-      "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"},
+      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
       "wins": 3
     }
   ],

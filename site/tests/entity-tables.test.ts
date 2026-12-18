@@ -21,6 +21,7 @@ import {
   statTile,
   withMinGames,
   type FacetRow,
+  seriesFraming,
 } from '../src/lib/entity-tables';
 import { rate, summarizePlayerRows } from '../src/lib/metrics';
 import { filterFacts, resolveScope } from '../src/lib/scope';
@@ -142,7 +143,7 @@ describe('players list', () => {
 describe('events list', () => {
   const coverage: PageCoverage['events'] = [
     {
-      event: { event_id: 'ns-week-03', name: 'Night Shift Week 3' },
+      event: { event_id: 'ns-week-03', name: 'Night Shift #03' },
       counts: { pending_api: 1, eligible: 4, eligible_no_sides: 2, forfeit: 1, unavailable: 0, rejected: 1 },
       diagnostics: [],
     },
@@ -257,5 +258,16 @@ describe('player and team pages', () => {
       { player: { account_id: 1, name: 'P1', name_source: 'curated' }, first_start: '2026-01-01T00:00:00Z', last_start: '2026-01-01T00:00:00Z', games: 1 },
     ]);
     expect(single[0]).toMatchObject({ start: 0, width: 1 });
+  });
+});
+
+describe('seriesFraming (P4-11, P4-12)', () => {
+  it('a series is a result when it has games or an award, whatever its cutoff', () => {
+    const preview = seriesFraming(0, '2025-10-01T18:00:00Z', 'none');
+    expect([preview.eyebrow, preview.going, preview.played, preview.emptyGames.title]).toEqual(['Series preview', 'before 1 Oct 2025', false, 'Not played yet']);
+    expect(seriesFraming(2, '2025-10-01T18:00:00Z', 'inferred').eyebrow).toBe('Series result');
+    expect(seriesFraming(0, null, 'none').going).toBe('to date');
+    const awarded = seriesFraming(0, '2025-10-01T18:00:00Z', 'awarded');
+    expect([awarded.eyebrow, awarded.played, awarded.emptyGames.title]).toEqual(['Series result', false, 'No games registered']);
   });
 });

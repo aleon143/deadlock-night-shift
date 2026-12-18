@@ -1,0 +1,154 @@
+---
+/**
+ * Head-to-head (plan §12): series history → game record → stat comparison table. One page per
+ * pair of teams that met in an eligible game (`pages/h2h/{team_a}--{team_b}.json`, ids sorted).
+ * Every number comes from the payload (`dlns.export.metrics`, the mirror of metrics.ts).
+ */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DataTable from '../../components/DataTable.svelte';
+import SeriesList from '../../components/SeriesList.astro';
+import StatTile from '../../components/StatTile.svelte';
+import type { PageHeadToHead, Rate, Stat } from '../../lib/contracts.gen';
+import { dataDir } from '../../lib/data';
+import { rateCell, rateTile, statCell, teamHref } from '../../lib/entity-tables';
+import { href } from '../../lib/nav';
+import type { Column, RichCell, TableRow } from '../../lib/table-types';
+
+export function getStaticPaths() {
+  const dir = join(dataDir(), 'pages', 'h2h');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => ({ params: { pair: name.slice(0, -'.json'.length) } }));
+}
+
+const page = JSON.parse(
+  readFileSync(join(dataDir(), 'pages', 'h2h', `${Astro.params.pair}.json`), 'utf-8'),
+) as PageHeadToHead;
+const a = page.team_a;
+const b = page.team_b;
+const title = `${a.name} vs ${b.name}`;
+const { series: seriesRecord, games } = page.record;
+const tiles = [
+  [a, rateTile(page.comparison.team_a.win_rate)],
+  [b, rateTile(page.comparison.team_b.win_rate)],
+] as const;
+
+type Compared = Omit<PageHeadToHead['comparison']['team_a'], 'games' | 'wins'>;
+const METRICS: [keyof Compared, string, number][] = [
+  ['win_rate', 'Win rate', 1],
+  ['kda', 'KDA', 2],
+  ['souls_per_min', 'Souls per minute', 0],
+  ['damage_per_min', 'Damage per minute', 0],
+  ['healing_per_min', 'Healing per minute', 0],
+  ['objective_damage_per_game', 'Objective damage per game', 0],
+  ['soul_lead_720', 'Soul lead at 12:00', 0],
+  ['first_guardian_rate', 'First guardian', 1],
+  ['mid_boss_control', 'Mid boss control', 1],
+  ['comeback_rate', 'Comeback wins', 1],
+];
+const isRate = (v: Rate | Stat): v is Rate => 'denominator' in v;
+/** The value with its interval (rates) and sample size underneath. */
+const cell = (v: Rate | Stat, digits: number): RichCell => {
+  const base = isRate(v) ? rateCell(v) : statCell(v, digits);
+  const n = `n = ${isRate(v) ? v.denominator : v.n}`;
+  return { ...base, sub: base.sub ? `${base.sub} · ${n}` : n };
+};
+const columns: Column[] = [
+  { key: 'metric', label: 'Metric', kind: 'text' },
+  { key: 'a', label: a.name, kind: 'text', align: 'end' },
+  { key: 'b', label: b.name, kind: 'text', align: 'end' },
+];
+const rows: TableRow[] = METRICS.map(([key, label, digits]) => {
+  const va = page.comparison.team_a[key];
+  const vb = page.comparison.team_b[key];
+  return {
+    id: key,
+    lowSample: (isRate(va) && va.low_sample) || (isRate(vb) && vb.low_sample),
+    cells: {
+      metric: label,
+      a: cell(va, digits),
+      b: cell(vb, digits),
+    },
+  };
+});
+---
+
+<AppShell
+  title={`${title}: head-to-head`}
+  description={`${title}: series history, game record and stat comparison.`}
+  current="teams"
+  breadcrumbs={[
+    { label: 'Home', href: href() },
+    { label: 'Teams', href: href('teams/') },
+    { label: a.name, href: teamHref(a.team_id) },
+    { label: `Head-to-head vs ${b.name}` },
+  ]}
+>
+  <PageHeader eyebrow="Head-to-head" title={title}>
+    <Fragment slot="meta">
+      <span><span class="eyebrow">Series</span> <b class="num" data-testid="h2h-series">{seriesRecord.team_a}–{seriesRecord.team_b}</b></span>
+      <span><span class="eyebrow">Games</span> <b class="num" data-testid="h2h-games">{games.team_a}–{games.team_b}</b></span>
+    </Fragment>
+  </PageHeader>
+  <div class="container page">
+    <p class="muted sample">
+      Scope: {page.scope.label} · {page.comparison.team_a.games} eligible games against each other · series count only with a
+      counted result{seriesRecord.unresolved > 0 ? ` (${seriesRecord.unresolved} without one)` : ''}
+    </p>
+
+    <section aria-labelledby="h-series">
+      <h2 id="h-series">Series history</h2>
+      <SeriesList series={page.series} label={`Series between ${title}`} emptyMessage="These teams met only outside a series." />
+    </section>
+
+    <section aria-labelledby="h-games">
+      <h2 id="h-games">Game record</h2>
+      <div class="tiles">
+        {
+          tiles.map(([team, r]) => (
+            <StatTile label={`${team.name} win rate`} value={r.value} digits={1} unit="%" n={r.n} interval={r.interval} unavailableReason={r.unavailableReason} lowSample={r.lowSample} />
+          ))
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="h-compare">
+      <h2 id="h-compare">Stat comparison</h2>
+      <DataTable
+        client:visible
+        id="h2h-compare"
+        caption={`Stat comparison, ${title}`}
+        note="Each team's eligible games against the other; n is the sample behind each value."
+        columns={columns}
+        rows={rows}
+        pageSize={0}
+      />
+    </section>
+  </div>
+</AppShell>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-3);
+  }
+  .sample {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+</style>

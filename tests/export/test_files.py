@@ -8,7 +8,7 @@ from typing import Any
 
 import duckdb
 import pytest
-from db.conftest import ACCOUNTS, M1, M2, M3, populate_toy
+from db.conftest import ACCOUNTS, HEROES, M1, M2, M3, populate_toy
 
 from dlns.contracts import ContractError, Contracts
 from dlns.db import create_database
@@ -22,20 +22,27 @@ EXPECTED_FILES = sorted(
         "facts/hero_match.json",
         "facts/player_match.json",
         "facts/team_match.json",
+        "index.json",
         "pages/coverage.json",
         "pages/event/open1.json",
         "pages/event/shift06.json",
         "pages/glossary.json",
+        "pages/h2h/auskr--team-focus.json",
+        "pages/heroes.json",
+        *(f"pages/hero/{hero}.json" for hero in sorted(HEROES)),
         "pages/home.json",
+        "pages/leaderboards.json",
         f"pages/match/{M1}.json",
         f"pages/match/{M2}.json",
         f"pages/match/{M3}.json",
         "pages/matches.json",
         *(f"pages/player/{account}.json" for account in ACCOUNTS),
         "pages/players.json",
+        "pages/series/shift06-finals-auskr-focus.json",
         "pages/team/auskr.json",
         "pages/team/team-focus.json",
         "pages/teams.json",
+        "search/index.json",
     ]
 )
 
@@ -46,6 +53,10 @@ CONTRACT_OF = {
     "facts/team_match": "facts-team-match",
     "pages/coverage": "page-coverage",
     "pages/event/": "page-event",
+    "pages/h2h/": "page-head-to-head",
+    "pages/series/": "page-series",
+    "pages/heroes": "page-heroes",
+    "pages/hero/": "page-hero",
     "pages/home": "page-home",
     "pages/player/": "page-player",
     "pages/players": "page-players",
@@ -54,6 +65,9 @@ CONTRACT_OF = {
     "pages/glossary": "page-glossary",
     "pages/match/": "page-match",
     "pages/matches": "page-matches",
+    "pages/leaderboards": "page-leaderboards",
+    "search/index": "search-index",
+    "index": "exports-index",
 }
 
 

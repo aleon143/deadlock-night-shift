@@ -16,10 +16,13 @@ import { join, resolve } from 'node:path';
 import type {
   AccountId,
   EventId,
+  HeroId,
   MatchId,
   PageCoverage,
   PageEvent,
   PageGlossary,
+  PageHero,
+  PageHeroes,
   PageHome,
   PageMatch,
   PageMatches,
@@ -71,6 +74,8 @@ export const loadPlayers = (): PagePlayers => readJson('pages/players.json');
 export const loadPlayer = (id: AccountId): PagePlayer => readJson(`pages/player/${id}.json`);
 export const loadTeams = (): PageTeams => readJson('pages/teams.json');
 export const loadTeam = (id: TeamId): PageTeam => readJson(`pages/team/${id}.json`);
+export const loadHeroes = (): PageHeroes => readJson('pages/heroes.json');
+export const loadHero = (id: HeroId): PageHero => readJson(`pages/hero/${id}.json`);
 export const loadCoverage = (): PageCoverage => readJson('pages/coverage.json');
 export const loadGlossary = (): PageGlossary => readJson('pages/glossary.json');
 
@@ -78,6 +83,7 @@ export const matchIds = (): MatchId[] => idsIn('match').map(Number);
 export const eventIds = (): EventId[] => idsIn('event');
 export const playerIds = (): AccountId[] => idsIn('player').map(Number);
 export const teamIds = (): TeamId[] => idsIn('team');
+export const heroIds = (): HeroId[] => idsIn('hero').map(Number);
 
 /** Whether an optional page file exists (lets a page degrade while its exporter is missing). */
 export function hasData(relative: string): boolean {

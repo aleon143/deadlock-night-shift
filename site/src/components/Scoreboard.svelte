@@ -11,9 +11,11 @@
     won: boolean;
     /** Builds entity links; defaults to no links. */
     playerHref?: (accountId: number) => string;
+    /** Link for the hero name under each handle. */
+    heroHref?: (heroId: number) => string;
     teamHref?: string;
   }
-  let { side, team, players, won, playerHref, teamHref }: Props = $props();
+  let { side, team, players, won, playerHref, heroHref, teamHref }: Props = $props();
 
   const totals = $derived(
     players.reduce(
@@ -69,6 +71,7 @@
                 portrait={p.hero.portrait}
                 {side}
                 href={playerHref?.(p.player.accountId)}
+                subHref={heroHref?.(p.hero.id)}
               />
             </th>
             <td class="r">{p.kills}<span class="sep">/</span>{p.deaths}<span class="sep">/</span>{p.assists}</td>

@@ -123,7 +123,7 @@ const strip = m.series_strip;
   <PageHeader eyebrow={h.event.name} title={title} subtitle={`${winnerName} won as ${SIDE_LABELS[h.winning_side]} in ${formatDuration(h.duration_s)}.`}>
     <dl class="meta-list" slot="meta">
       <div><dt>Stage</dt><dd>{h.stage === null ? 'Ungrouped' : STAGE_LABELS[h.stage]}{h.region ? ` · ${h.region}` : ''}</dd></div>
-      {h.game_number !== null && <div><dt>Series game</dt><dd>Game {h.game_number}</dd></div>}
+      {h.game_number !== null && <div><dt>Series game</dt><dd>{h.series_id !== null ? <a href={href(`series/${h.series_id}/`)}>Game {h.game_number}</a> : `Game ${h.game_number}`}</dd></div>}
       <div><dt>Date</dt><dd><time datetime={h.start_time}>{formatDateTime(h.start_time)}</time></dd></div>
       <div><dt>Duration</dt><dd class="num">{formatDuration(h.duration_s)}</dd></div>
       <div><dt>Patch</dt><dd>{h.patch.value !== null ? h.patch.value.label : REASON_LABELS[h.patch.unavailable_reason]}</dd></div>
@@ -145,7 +145,10 @@ const strip = m.series_strip;
     {
       strip.length > 1 && (
         <nav class="strip" aria-label="Games in this series">
-          <h2 class="section-title">Series</h2>
+          <div class="strip-head">
+            <h2 class="section-title">Series</h2>
+            {h.series_id !== null && <a href={href(`series/${h.series_id}/`)}>Series preview and result</a>}
+          </div>
           <ol>
             {strip.map((g) => {
               const label = `Game ${g.game_number ?? '?'}`;
@@ -299,6 +302,13 @@ const strip = m.series_strip;
   .meta-list dd {
     margin: 0;
     color: var(--text);
+  }
+  .strip-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
   }
   .strip ol {
     display: flex;

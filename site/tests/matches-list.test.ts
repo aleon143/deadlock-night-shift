@@ -17,6 +17,7 @@ import {
   teamsInRows,
   type MatchFilter,
   type MatchRow,
+  stageSuffix,
 } from '../src/lib/matches-list';
 import { parseQuery } from '../src/lib/url-state';
 
@@ -186,5 +187,13 @@ describe('seriesScoreText (Codex P1: scores were in registry order, not column o
   });
   it('labels each score with its team when sides are unknown', () => {
     expect(seriesScoreText(series, null)).toBe('Buff Enjoyers 1–2 Leviathan');
+  });
+});
+
+describe('stageSuffix', () => {
+  it('labels real stages and drops other / missing', () => {
+    expect(stageSuffix('finals')).toBe(' · Finals');
+    expect(stageSuffix('other')).toBe('');
+    expect(stageSuffix(null)).toBe('');
   });
 });

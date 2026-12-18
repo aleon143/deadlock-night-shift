@@ -1,0 +1,132 @@
+---
+/**
+ * Public JSON exports (F13): what each file holds, its contract and version, and how to use
+ * them. Built from data/index.json (contract `exports-index`) and the schemas in contracts/.
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DataTable from '../../components/DataTable.svelte';
+import PartialDataNotice from '../../components/PartialDataNotice.svelte';
+import type { ExportsIndex } from '../../lib/contracts.gen';
+import { dataDir, hasData } from '../../lib/data';
+import { dataUrl, href } from '../../lib/nav';
+import type { Column, TableRow } from '../../lib/table-types';
+
+const index = hasData('index.json') ? (JSON.parse(readFileSync(join(dataDir(), 'index.json'), 'utf-8')) as ExportsIndex) : null;
+
+const contractsDir = resolve(process.cwd(), '..', 'contracts');
+const schemas = new Map(
+  readdirSync(contractsDir)
+    .filter((name) => name.endsWith('.schema.json'))
+    .map((name) => [name.slice(0, -'.schema.json'.length), JSON.parse(readFileSync(join(contractsDir, name), 'utf-8')) as { title?: string; description?: string; 'x-export-path'?: string }]),
+);
+
+const groups = new Map<string, ExportsIndex['files']>();
+for (const file of index?.files ?? []) groups.set(file.contract, [...(groups.get(file.contract) ?? []), file]);
+// The catalogue lists the other files; it is a file of the export too.
+const catalogue = index ? [{ path: 'index.json', contract: 'exports-index', schema_version: index.schema_version, schema_url: '' }] : [];
+for (const file of catalogue) groups.set(file.contract, [file]);
+
+const columns: Column[] = [
+  { key: 'contract', label: 'Contract', kind: 'entity', priority: 'primary' },
+  { key: 'path', label: 'File', kind: 'entity', priority: 'primary' },
+  { key: 'files', label: 'Files', kind: 'int' },
+  { key: 'version', label: 'Version', kind: 'text' },
+  { key: 'content', label: 'Content', kind: 'text', priority: 'secondary' },
+];
+const rows: TableRow[] = [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([contract, files]) => {
+  const schema = schemas.get(contract);
+  const first = files[0];
+  const pattern = schema?.['x-export-path'] ?? first?.path ?? '';
+  return {
+    id: contract,
+    cells: {
+      contract: { text: contract, href: href(`contracts/${contract}.schema.json`) },
+      path: { text: pattern, href: dataUrl(first?.path ?? pattern), ...(first && first.path !== pattern ? { sub: `e.g. ${first.path}` } : {}) },
+      files: files.length,
+      version: first?.schema_version ?? '',
+      content: schema?.title ?? '',
+    },
+  };
+});
+---
+
+<AppShell title="Data" current="data" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Data' }]}>
+  <PageHeader eyebrow="Open data" title="Data exports" subtitle="Every number on this site comes from JSON files you can download and reuse: one file per page, plus the additive facts the filters recompute from." />
+  <div class="container page">
+    <section class="block" aria-labelledby="h-files">
+      <h2 id="h-files">Files</h2>
+      <p>
+        The catalogue <a href={dataUrl('index.json')}><code>data/index.json</code></a> lists every file with its contract, contract version and schema URL. Each
+        contract is a JSON Schema (draft 2020-12) served under <code>/contracts/</code>; the pipeline validates every file against it before publishing.
+      </p>
+      {
+        index ? (
+          <DataTable id="exports" caption="Exported files by contract" columns={columns} rows={rows} pageSize={0} note={`${index.files.length + 1} files · generated ${index.generated_at}`} />
+        ) : (
+          <PartialDataNotice title="Export catalogue missing" message="This build has no data/index.json; run the export to list the files." />
+        )
+      }
+    </section>
+
+    <section class="block" aria-labelledby="h-use">
+      <h2 id="h-use">Using the files</h2>
+      <ul>
+        <li>Paths in the catalogue are relative to <code>data/</code>, e.g. <code>pages/match/&lbrace;match_id&rbrace;.json</code>.</li>
+        <li>A value that may be missing is an object <code>&lbrace;value, unavailable_reason&rbrace;</code>: a null value always carries its reason and is never a 0.</li>
+        <li>Rates carry numerator, denominator, a 95% Wilson interval and a low-sample flag. Formulas are in the <a href={href('glossary/')}>glossary</a>.</li>
+        <li>Page files hold the all-events scope. For other scopes, sum the rows of <code>facts/*.json</code> (counts and sums only) and apply the glossary formulas.</li>
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="h-versions">
+      <h2 id="h-versions">Versions</h2>
+      <p>Every file carries <code>schema_version</code>, a semantic version of its contract (currently {index?.schema_version ?? '1.0.0'}):</p>
+      <ul>
+        <li><strong>Patch</strong> (1.0.x): descriptions or examples change; files are unchanged.</li>
+        <li><strong>Minor</strong> (1.x.0): additive changes only, such as a new file, a new optional field or a new enum value. Readers that ignore unknown fields keep working.</li>
+        <li><strong>Major</strong> (2.0.0): a field is removed, renamed or changes meaning. The schema <code>$id</code>s move with it, and the change is announced in the repository's changelog.</li>
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="h-licence">
+      <h2 id="h-licence">Licence and credits</h2>
+      <p>
+        The code and the exported files are published under the MIT licence of the <a href="https://github.com/aleon143/deadlock-night-shift" rel="external">repository</a>. Credit the
+        sources when you reuse the data:
+      </p>
+      <ul>
+        <li>Match data: <a href="https://deadlock-api.com" rel="external">deadlock-api.com</a>.</li>
+        <li>Tournament schedules, series and match ids: <a href="https://dlns-stats.co.uk" rel="external">dlns-stats</a>.</li>
+      </ul>
+      <p>Deadlock and its assets are trademarks of Valve Corporation; this project is not affiliated with or endorsed by Valve.</p>
+    </section>
+  </div>
+</AppShell>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 72rem;
+  }
+  .block h2 {
+    margin: 0;
+  }
+  .block p,
+  .block ul {
+    margin: 0;
+    max-width: 72ch;
+  }
+  .block li + li {
+    margin-top: var(--space-1);
+  }
+</style>

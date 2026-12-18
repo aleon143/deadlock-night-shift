@@ -8,12 +8,12 @@
     {
       "counts": {"eligible": 7, "eligible_no_sides": 0, "forfeit": 0, "pending_api": 0, "rejected": 0, "unavailable": 0},
       "diagnostics": [],
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"}
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"}
     },
     {
       "counts": {"eligible": 6, "eligible_no_sides": 0, "forfeit": 0, "pending_api": 0, "rejected": 0, "unavailable": 0},
       "diagnostics": [],
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"}
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"}
     }
   ],
   "games_not_in_stats": [],

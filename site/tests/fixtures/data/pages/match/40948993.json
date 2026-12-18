@@ -9,7 +9,7 @@
   "generated_at": "2026-12-17T00:00:00Z",
   "header": {
     "duration_s": 1648,
-    "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+    "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
     "game_key": "ns-week-04-eu-finals-g2",
     "game_number": 2,
     "match_id": 40948993,
@@ -294,7 +294,7 @@
   "pauses": [
     {
       "duration_s": 0,
-      "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+      "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
       "player_slot": 10,
       "t_s": 24
     }
@@ -346,7 +346,7 @@
           "last_hits": 151,
           "level": 25,
           "net_worth": 30313,
-          "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+          "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
           "player_slot": 1,
           "raw_assigned_lane": 4
         },
@@ -363,7 +363,7 @@
           "last_hits": 93,
           "level": 22,
           "net_worth": 23816,
-          "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"},
+          "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
           "player_slot": 2,
           "raw_assigned_lane": 1
         },
@@ -380,7 +380,7 @@
           "last_hits": 87,
           "level": 22,
           "net_worth": 23815,
-          "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"},
+          "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
           "player_slot": 3,
           "raw_assigned_lane": 1
         },
@@ -397,7 +397,7 @@
           "last_hits": 190,
           "level": 28,
           "net_worth": 35618,
-          "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+          "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
           "player_slot": 4,
           "raw_assigned_lane": 4
         },
@@ -414,7 +414,7 @@
           "last_hits": 88,
           "level": 21,
           "net_worth": 22275,
-          "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"},
+          "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
           "player_slot": 5,
           "raw_assigned_lane": 6
         },
@@ -431,7 +431,7 @@
           "last_hits": 96,
           "level": 23,
           "net_worth": 26128,
-          "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"},
+          "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
           "player_slot": 6,
           "raw_assigned_lane": 6
         }
@@ -456,7 +456,7 @@
           "last_hits": 127,
           "level": 25,
           "net_worth": 30991,
-          "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
+          "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
           "player_slot": 7,
           "raw_assigned_lane": 4
         },
@@ -473,7 +473,7 @@
           "last_hits": 94,
           "level": 26,
           "net_worth": 32261,
-          "player": {"account_id": 298155885, "name": "298155885", "name_source": "account_id"},
+          "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
           "player_slot": 8,
           "raw_assigned_lane": 1
         },
@@ -490,7 +490,7 @@
           "last_hits": 100,
           "level": 25,
           "net_worth": 31119,
-          "player": {"account_id": 1009703898, "name": "1009703898", "name_source": "account_id"},
+          "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
           "player_slot": 9,
           "raw_assigned_lane": 6
         },
@@ -507,7 +507,7 @@
           "last_hits": 220,
           "level": 27,
           "net_worth": 35300,
-          "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+          "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
           "player_slot": 10,
           "raw_assigned_lane": 1
         },
@@ -524,7 +524,7 @@
           "last_hits": 134,
           "level": 26,
           "net_worth": 32997,
-          "player": {"account_id": 409056238, "name": "409056238", "name_source": "account_id"},
+          "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
           "player_slot": 11,
           "raw_assigned_lane": 6
         },
@@ -541,7 +541,7 @@
           "last_hits": 122,
           "level": 25,
           "net_worth": 29466,
-          "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+          "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
           "player_slot": 12,
           "raw_assigned_lane": 4
         }

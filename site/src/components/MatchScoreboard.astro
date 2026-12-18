@@ -95,6 +95,7 @@ const players = side.players.map((p) => {
                   portrait={p.hero.portrait === null ? null : href(p.hero.portrait)}
                   side={side.side}
                   href={links ? href(`player/${p.player.account_id}/`) : undefined}
+                  subHref={links ? href(`hero/${p.hero.hero_id}/`) : undefined}
                 />
               </th>
               <td class="r">

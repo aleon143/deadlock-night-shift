@@ -41,6 +41,11 @@ export const STAGE_LABELS: Record<Stage, string> = {
   other: 'Other',
 };
 
+/** " · Finals" after an event name; nothing for `other` (weekly games) or no stage, where a label adds no information. */
+export function stageSuffix(stage: Stage | null): string {
+  return stage === null || stage === 'other' ? '' : ` · ${STAGE_LABELS[stage]}`;
+}
+
 /** Text for every contract `UnavailableReason`: unavailable is shown with its reason, never as 0. */
 export const REASON_LABELS: Record<UnavailableReason, string> = {
   not_recorded: 'Not recorded',

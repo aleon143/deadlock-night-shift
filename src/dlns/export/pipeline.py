@@ -13,22 +13,27 @@ from pathlib import Path
 import duckdb
 
 from dlns.contracts import Contracts
+from dlns.export.catalog import exports_index
 from dlns.export.common import JsonObject
 from dlns.export.context import PageContext
 from dlns.export.coverage import coverage_page
 from dlns.export.events import event_pages, home_page
 from dlns.export.facts import facts_documents, load_fact_rows, scope_dimensions
 from dlns.export.glossary import glossary_page
+from dlns.export.head_to_head import head_to_head_pages, series_pages
+from dlns.export.heroes import hero_pages, heroes_page
+from dlns.export.leaderboards import leaderboards_page
 from dlns.export.match import MatchPages
 from dlns.export.matches import matches_page
 from dlns.export.players import player_pages, players_page
 from dlns.export.refs import Refs
+from dlns.export.search import search_index
 from dlns.export.series import load_series
 from dlns.export.teams import TeamPages
 from dlns.export.writer import remove_stale, render, write_atomic
 
 #: Output subdirectories the exporter owns; stale files there are removed.
-OWNED_DIRS = ("facts", "pages")
+OWNED_DIRS = ("facts", "pages", "search")
 
 
 @dataclass(frozen=True)
@@ -45,9 +50,9 @@ def build_documents(
 ) -> Iterator[Document]:
     """Every document: the three facts files and every page payload.
 
-    Pages with rates (home, event, players, player, teams, team) carry them for the default
-    scope only, computed by :mod:`dlns.export.metrics` from the same facts rows the facts files
-    hold; the site recomputes other scopes from those files with ``metrics.ts``.
+    Pages with rates (home, event, players, player, heroes, hero, teams, team) carry them for
+    the default scope only, computed by :mod:`dlns.export.metrics` from the same facts rows the
+    facts files hold; the site recomputes other scopes from those files with ``metrics.ts``.
     """
     refs = Refs(con, steam_names)
     series = load_series(con)
@@ -67,10 +72,19 @@ def build_documents(
     yield Document("page-players", players_page(ctx, generated_at))
     for account_id, page in player_pages(ctx, generated_at):
         yield Document("page-player", page, {"account_id": account_id})
+    yield Document("page-heroes", heroes_page(ctx, generated_at))
+    for hero_id, page in hero_pages(ctx, generated_at):
+        yield Document("page-hero", page, {"hero_id": hero_id})
     teams = TeamPages(con, ctx)
     yield Document("page-teams", teams.list_page(generated_at))
     for team_id, page in teams.pages(generated_at):
         yield Document("page-team", page, {"team_id": team_id})
+    for ids, page in head_to_head_pages(ctx, generated_at):
+        yield Document("page-head-to-head", page, ids)
+    for series_id, page in series_pages(ctx, generated_at):
+        yield Document("page-series", page, {"series_id": series_id})
+    yield Document("page-leaderboards", leaderboards_page(ctx, generated_at))
+    yield Document("search-index", search_index(con, ctx, teams, steam_names, generated_at))
 
 
 def export(
@@ -87,10 +101,16 @@ def export(
     """
     contracts = contracts or Contracts()
     rendered: dict[Path, bytes] = {}
+    catalogue: list[tuple[str, str, str]] = []
     for document in build_documents(con, generated_at, steam_names or {}):
         relative = contracts.export_path(document.contract, document.ids)
         contracts.validate(document.contract, document.body, target=relative)
         rendered[out_dir / relative] = render(document.body)
+        catalogue.append((relative, document.contract, document.body["schema_version"]))
+    index = exports_index(catalogue, contracts, generated_at)
+    index_path = contracts.export_path("exports-index")
+    contracts.validate("exports-index", index, target=index_path)
+    rendered[out_dir / index_path] = render(index)
     for path, data in rendered.items():
         write_atomic(path, data)
     remove_stale(out_dir, OWNED_DIRS, set(rendered))

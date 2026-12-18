@@ -1,0 +1,187 @@
+{
+  "cutoff": "2025-08-27T23:52:59Z",
+  "generated_at": "2026-12-17T00:00:00Z",
+  "head_to_head": {
+    "record": {
+      "games": {"team_a": 0, "team_b": 0},
+      "series": {"team_a": 0, "team_b": 0, "unresolved": 0}
+    },
+    "series": []
+  },
+  "page": "series",
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": {
+    "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+    "first_start_time": "2025-08-27T23:52:59Z",
+    "format": "bo1",
+    "games": [
+      {
+        "duration_s": 1594,
+        "game_key": "ns-week-03-na-challenger-g1",
+        "game_number": 1,
+        "match_id": 39943414,
+        "status": "eligible",
+        "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+        "winning_side": "sapphire"
+      }
+    ],
+    "region": "NA",
+    "result_source": "inferred",
+    "score": {"team_a": 0, "team_b": 1},
+    "series_id": "ns-week-03-na-challenger",
+    "stage": "challenger",
+    "status": "completed",
+    "team_a": {"name": "PKP", "team_id": "pkp"},
+    "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
+    "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+  },
+  "team_a": {
+    "recent_form": [],
+    "roster": [
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 194833486, "name": "Waige", "name_source": "steam"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 1285605078, "name": "YFP Goober", "name_source": "steam"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 1395432137, "name": "acts", "name_source": "steam"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      }
+    ],
+    "roster_source": "series",
+    "team": {"name": "PKP", "team_id": "pkp"},
+    "window": {"from": null, "to": "2025-08-27T23:52:59Z"}
+  },
+  "team_b": {
+    "recent_form": [],
+    "roster": [
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      },
+      {
+        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "games": 0,
+        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "hero_pool": [],
+        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
+        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+        "wins": 0
+      }
+    ],
+    "roster_source": "series",
+    "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+    "window": {"from": null, "to": "2025-08-27T23:52:59Z"}
+  }
+}

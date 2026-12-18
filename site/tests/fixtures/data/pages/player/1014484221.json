@@ -12,7 +12,7 @@
   "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
   "form": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "games": 3,
       "kda": {"n": 3, "value": 1.391304347826087},
       "win_rate": {
@@ -24,7 +24,7 @@
       }
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "games": 3,
       "kda": {"n": 3, "value": 2.6666666666666665},
       "win_rate": {
@@ -100,7 +100,7 @@
       "assists": 12,
       "deaths": 10,
       "duration_s": 1715,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 27, "name": "Yamato", "portrait": null},
       "kills": 4,
       "match_id": 40973442,
@@ -115,7 +115,7 @@
       "assists": 4,
       "deaths": 2,
       "duration_s": 1332,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
       "kills": 1,
       "match_id": 40968590,
@@ -130,7 +130,7 @@
       "assists": 25,
       "deaths": 6,
       "duration_s": 2110,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
       "kills": 2,
       "match_id": 40961317,
@@ -145,7 +145,7 @@
       "assists": 4,
       "deaths": 10,
       "duration_s": 1954,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
       "kills": 1,
       "match_id": 39955841,
@@ -160,7 +160,7 @@
       "assists": 3,
       "deaths": 8,
       "duration_s": 1594,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
       "kills": 1,
       "match_id": 39950076,
@@ -175,7 +175,7 @@
       "assists": 19,
       "deaths": 5,
       "duration_s": 1594,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
       "kills": 4,
       "match_id": 39943414,
@@ -188,7 +188,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 1014484221, "name": "1014484221", "name_source": "account_id"},
+  "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
   "record": {
     "games": 6,
     "losses": 4,
@@ -206,27 +206,27 @@
   "teammates": [
     {
       "games": 6,
-      "player": {"account_id": 108601750, "name": "108601750", "name_source": "account_id"},
+      "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 6,
-      "player": {"account_id": 139205933, "name": "139205933", "name_source": "account_id"},
+      "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 6,
-      "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
+      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 6,
-      "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
+      "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 6,
-      "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
+      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
       "wins": 2
     }
   ],

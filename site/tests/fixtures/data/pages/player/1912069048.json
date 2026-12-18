@@ -12,7 +12,7 @@
   "current_team": {"name": "Abrahams", "team_id": "abrahams"},
   "form": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "games": 3,
       "kda": {"n": 3, "value": 3.5454545454545454},
       "win_rate": {
@@ -24,7 +24,7 @@
       }
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "games": 4,
       "kda": {"n": 4, "value": 4.333333333333333},
       "win_rate": {
@@ -100,7 +100,7 @@
       "assists": 11,
       "deaths": 1,
       "duration_s": 1761,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
       "kills": 7,
       "match_id": 40953951,
@@ -115,7 +115,7 @@
       "assists": 13,
       "deaths": 2,
       "duration_s": 1648,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
       "kills": 1,
       "match_id": 40948993,
@@ -130,7 +130,7 @@
       "assists": 5,
       "deaths": 6,
       "duration_s": 1846,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 13, "name": "Haze", "portrait": null},
       "kills": 2,
       "match_id": 40943703,
@@ -145,7 +145,7 @@
       "assists": 6,
       "deaths": 3,
       "duration_s": 1899,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
       "kills": 7,
       "match_id": 40937186,
@@ -160,7 +160,7 @@
       "assists": 9,
       "deaths": 7,
       "duration_s": 1944,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
       "kills": 1,
       "match_id": 39933352,
@@ -175,7 +175,7 @@
       "assists": 11,
       "deaths": 2,
       "duration_s": 2615,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
       "kills": 5,
       "match_id": 39923394,
@@ -190,7 +190,7 @@
       "assists": 7,
       "deaths": 2,
       "duration_s": 1929,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
       "kills": 6,
       "match_id": 39915107,
@@ -203,7 +203,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+  "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
   "record": {
     "games": 7,
     "losses": 3,
@@ -221,32 +221,32 @@
   "teammates": [
     {
       "games": 7,
-      "player": {"account_id": 298155885, "name": "298155885", "name_source": "account_id"},
+      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
       "wins": 4
     },
     {
       "games": 7,
-      "player": {"account_id": 409056238, "name": "409056238", "name_source": "account_id"},
+      "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
       "wins": 4
     },
     {
       "games": 7,
-      "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
+      "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
       "wins": 4
     },
     {
       "games": 7,
-      "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+      "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
       "wins": 4
     },
     {
       "games": 4,
-      "player": {"account_id": 1009703898, "name": "1009703898", "name_source": "account_id"},
+      "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 3,
-      "player": {"account_id": 1444662928, "name": "1444662928", "name_source": "account_id"},
+      "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
       "wins": 1
     }
   ],

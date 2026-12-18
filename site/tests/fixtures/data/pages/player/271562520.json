@@ -12,7 +12,7 @@
   "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
   "form": [
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "games": 2,
       "kda": {"n": 2, "value": 13.333333333333334},
       "win_rate": {
@@ -60,7 +60,7 @@
       "assists": 15,
       "deaths": 2,
       "duration_s": 1715,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 66, "name": "Victor", "portrait": null},
       "kills": 5,
       "match_id": 40973442,
@@ -75,7 +75,7 @@
       "assists": 15,
       "deaths": 1,
       "duration_s": 1332,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
       "kills": 5,
       "match_id": 40968590,
@@ -88,7 +88,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 271562520, "name": "271562520", "name_source": "account_id"},
+  "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"},
   "record": {
     "games": 2,
     "losses": 0,
@@ -106,27 +106,27 @@
   "teammates": [
     {
       "games": 2,
-      "player": {"account_id": 39488687, "name": "39488687", "name_source": "account_id"},
+      "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 114943410, "name": "114943410", "name_source": "account_id"},
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 279125228, "name": "279125228", "name_source": "account_id"},
+      "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 1387549649, "name": "1387549649", "name_source": "account_id"},
+      "player": {"account_id": 1387549649, "name": "lordnm", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 1871021649, "name": "1871021649", "name_source": "account_id"},
+      "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
       "wins": 2
     }
   ],

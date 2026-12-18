@@ -1,0 +1,164 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DataTable from '../../components/DataTable.svelte';
+import FormChart from '../../components/FormChart.svelte';
+import StatTile from '../../components/StatTile.svelte';
+import { heroIds, loadHero } from '../../lib/data';
+import { rateTile, statTile } from '../../lib/entity-tables';
+import {
+  RECENT_MATCH_COLUMNS,
+  TOP_PLAYER_COLUMNS,
+  TREND_COLUMNS,
+  recentMatchRows,
+  topPlayerRows,
+  trendPoints,
+  trendRows,
+} from '../../lib/hero-tables';
+import { href } from '../../lib/nav';
+
+export function getStaticPaths() {
+  return heroIds().map((id) => ({ params: { id: String(id) } }));
+}
+
+const h = loadHero(Number(Astro.params.id));
+const name = h.hero.name;
+const pickRate = rateTile(h.record.pick_rate);
+const winRate = rateTile(h.record.win_rate);
+const averages = [
+  ['KDA', h.averages.kda, 2, undefined],
+  ['Souls', h.averages.souls_per_min, 0, 'per min'],
+  ['Damage', h.averages.damage_per_min, 0, 'per min'],
+  ['Healing', h.averages.healing_per_min, 0, 'per min'],
+] as const;
+const trends = [
+  { id: 'patch', unit: 'patch', heading: 'Trend by patch', rows: h.by_patch },
+  { id: 'event', unit: 'event', heading: 'Trend by event', rows: h.by_event },
+] as const;
+---
+
+<AppShell
+  title={name}
+  current="heroes"
+  breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Heroes', href: href('heroes/') }, { label: name }]}
+>
+  <PageHeader eyebrow="Hero" title={name} subtitle="All counted games, eligible and without sides alike. Ban rate is not available." />
+  <div class="container page">
+    <section aria-labelledby="h-record">
+      <h2 id="h-record">Pick and win rate</h2>
+      <p class="muted sample">
+        Scope: {h.scope.label} · picked in {h.record.picks} of {h.record.pick_rate.denominator} matches · {h.record.wins}–{h.record.losses}
+      </p>
+      <div class="tiles">
+        <StatTile
+          label="Pick rate"
+          value={pickRate.value}
+          digits={1}
+          unit="%"
+          n={pickRate.n}
+          interval={pickRate.interval}
+          unavailableReason={pickRate.unavailableReason}
+          lowSample={pickRate.lowSample}
+        />
+        <StatTile
+          label="Win rate"
+          value={winRate.value}
+          digits={1}
+          unit="%"
+          n={winRate.n}
+          interval={winRate.interval}
+          unavailableReason={winRate.unavailableReason}
+          lowSample={winRate.lowSample}
+        />
+        {
+          averages.map(([label, stat, digits, unit]) => {
+            const t = statTile(stat);
+            return <StatTile label={label} value={t.value} digits={digits} unit={unit} n={t.n} unavailableReason={t.unavailableReason} lowSample={t.lowSample} />;
+          })
+        }
+      </div>
+    </section>
+
+    {
+      trends.map((t) => (
+        <section aria-labelledby={`h-${t.id}`}>
+          <h2 id={`h-${t.id}`}>{t.heading}</h2>
+          <DataTable
+            client:visible
+            id={`by-${t.id}`}
+            caption={`Pick and win rate by ${t.unit}`}
+            hideCaption
+            columns={TREND_COLUMNS(t.unit === 'patch' ? 'Patch' : 'Event')}
+            rows={trendRows(t.rows)}
+            pageSize={0}
+            emptyTitle={`No ${t.unit}s`}
+            emptyMessage="No counted games."
+          />
+          <FormChart
+            client:visible
+            title={`Win rate by ${t.unit}`}
+            unit={t.unit}
+            countLabel="Picks"
+            points={trendPoints(t.rows)}
+            footnote={`Win rate per ${t.unit} with its 95% Wilson interval; the dashed line is 50%. Oldest first.`}
+          />
+        </section>
+      ))
+    }
+
+    <section aria-labelledby="h-top">
+      <h2 id="h-top">Top players</h2>
+      <p class="muted sample">Players with at least {h.top_players_min_games} games on {name}; win rates under 10 games are flagged.</p>
+      <DataTable
+        client:visible
+        id="top-players"
+        caption={`Top ${name} players`}
+        hideCaption
+        columns={TOP_PLAYER_COLUMNS}
+        rows={topPlayerRows(h.top_players)}
+        initialSort={{ key: 'games', direction: 'descending' }}
+        pageSize={10}
+        emptyTitle="No player qualifies yet"
+        emptyMessage={`Nobody has played ${h.top_players_min_games} counted games on ${name}.`}
+      />
+    </section>
+
+    <section aria-labelledby="h-recent">
+      <h2 id="h-recent">Recent matches</h2>
+      <DataTable
+        client:visible
+        id="recent"
+        caption={`Recent ${name} matches`}
+        hideCaption
+        columns={RECENT_MATCH_COLUMNS}
+        rows={recentMatchRows(h.recent_matches)}
+        initialSort={{ key: 'date', direction: 'descending' }}
+        pageSize={0}
+        emptyTitle="No matches"
+        emptyMessage="No counted games with this hero."
+      />
+    </section>
+  </div>
+</AppShell>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--space-3);
+  }
+  .sample {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+</style>

@@ -12,7 +12,7 @@
   "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
   "form": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "games": 2,
       "kda": {"n": 2, "value": 9.2},
       "win_rate": {
@@ -24,7 +24,7 @@
       }
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "games": 2,
       "kda": {"n": 2, "value": 10.5},
       "win_rate": {
@@ -100,7 +100,7 @@
       "assists": 8,
       "deaths": 2,
       "duration_s": 1715,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
       "kills": 14,
       "match_id": 40973442,
@@ -115,7 +115,7 @@
       "assists": 13,
       "deaths": 2,
       "duration_s": 1332,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
       "kills": 7,
       "match_id": 40968590,
@@ -130,7 +130,7 @@
       "assists": 14,
       "deaths": 2,
       "duration_s": 1954,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
       "kills": 9,
       "match_id": 39955841,
@@ -145,7 +145,7 @@
       "assists": 18,
       "deaths": 3,
       "duration_s": 1594,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 69, "name": "The Doorman", "portrait": null},
       "kills": 5,
       "match_id": 39950076,
@@ -158,7 +158,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 1871021649, "name": "1871021649", "name_source": "account_id"},
+  "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
   "record": {
     "games": 4,
     "losses": 0,
@@ -176,32 +176,32 @@
   "teammates": [
     {
       "games": 4,
-      "player": {"account_id": 39488687, "name": "39488687", "name_source": "account_id"},
+      "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
       "wins": 4
     },
     {
       "games": 4,
-      "player": {"account_id": 114943410, "name": "114943410", "name_source": "account_id"},
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
       "wins": 4
     },
     {
       "games": 4,
-      "player": {"account_id": 279125228, "name": "279125228", "name_source": "account_id"},
+      "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "wins": 4
     },
     {
       "games": 4,
-      "player": {"account_id": 1387549649, "name": "1387549649", "name_source": "account_id"},
+      "player": {"account_id": 1387549649, "name": "lordnm", "name_source": "steam"},
       "wins": 4
     },
     {
       "games": 2,
-      "player": {"account_id": 271562520, "name": "271562520", "name_source": "account_id"},
+      "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 399289886, "name": "399289886", "name_source": "account_id"},
+      "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
       "wins": 2
     }
   ],

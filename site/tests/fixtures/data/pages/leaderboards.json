@@ -1,0 +1,2390 @@
+{
+  "boards": [
+    {
+      "average": null,
+      "metric_id": "games",
+      "name": "Games",
+      "total": {
+        "entries": [
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+            "rank": 1,
+            "value": 7
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
+            "rank": 1,
+            "value": 7
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+            "rank": 1,
+            "value": 7
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
+            "rank": 1,
+            "value": 7
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
+            "rank": 1,
+            "value": 7
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
+            "rank": 6,
+            "value": 6
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
+            "rank": 6,
+            "value": 6
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+            "rank": 6,
+            "value": 6
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
+            "rank": 6,
+            "value": 6
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
+            "rank": 6,
+            "value": 6
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
+            "rank": 6,
+            "value": 6
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+            "rank": 12,
+            "value": 5
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
+            "rank": 12,
+            "value": 5
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+            "rank": 12,
+            "value": 5
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+            "rank": 12,
+            "value": 5
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+            "rank": 12,
+            "value": 5
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
+            "rank": 12,
+            "value": 5
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+            "rank": 18,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+            "rank": 18,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
+            "rank": 18,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
+            "rank": 18,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1387549649, "name": "lordnm", "name_source": "steam"},
+            "rank": 18,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
+            "rank": 18,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 3,
+            "interval": null,
+            "low_sample": true,
+            "n": 3,
+            "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
+            "rank": 24,
+            "value": 3
+          },
+          {
+            "current_team": {"name": "AUSKR", "team_id": "auskr"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 24362522, "name": "Bischu", "name_source": "steam"},
+            "rank": 25,
+            "value": 2
+          }
+        ],
+        "label": "Games played",
+        "unranked": 0
+      }
+    },
+    {
+      "average": {
+        "entries": [],
+        "label": "Win rate",
+        "unranked": 0
+      },
+      "metric_id": "win_rate",
+      "name": "Win rate",
+      "total": {
+        "entries": [
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+            "rank": 1,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
+            "rank": 1,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+            "rank": 1,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
+            "rank": 1,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
+            "rank": 1,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+            "rank": 1,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+            "rank": 1,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
+            "rank": 1,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1387549649, "name": "lordnm", "name_source": "steam"},
+            "rank": 1,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
+            "rank": 1,
+            "value": 4
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+            "rank": 11,
+            "value": 3
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
+            "rank": 11,
+            "value": 3
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+            "rank": 11,
+            "value": 3
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+            "rank": 11,
+            "value": 3
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+            "rank": 11,
+            "value": 3
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
+            "rank": 11,
+            "value": 3
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
+            "rank": 11,
+            "value": 3
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
+            "rank": 18,
+            "value": 2
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
+            "rank": 18,
+            "value": 2
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+            "rank": 18,
+            "value": 2
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
+            "rank": 18,
+            "value": 2
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
+            "rank": 18,
+            "value": 2
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
+            "rank": 18,
+            "value": 2
+          },
+          {
+            "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 257532919, "name": "siofononoder", "name_source": "steam"},
+            "rank": 18,
+            "value": 2
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"},
+            "rank": 18,
+            "value": 2
+          }
+        ],
+        "label": "Wins",
+        "unranked": 0
+      }
+    },
+    {
+      "average": {
+        "entries": [],
+        "label": "KDA",
+        "unranked": 0
+      },
+      "metric_id": "kda",
+      "name": "KDA",
+      "total": null
+    },
+    {
+      "average": {
+        "entries": [],
+        "label": "Souls per minute",
+        "unranked": 0
+      },
+      "metric_id": "souls_per_min",
+      "name": "Souls per minute",
+      "total": {
+        "entries": [
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
+            "rank": 1,
+            "value": 273903
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+            "rank": 2,
+            "value": 270593
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
+            "rank": 3,
+            "value": 240385
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+            "rank": 4,
+            "value": 239715
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+            "rank": 5,
+            "value": 219066
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
+            "rank": 6,
+            "value": 212334
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+            "rank": 7,
+            "value": 200073
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+            "rank": 8,
+            "value": 194284
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+            "rank": 9,
+            "value": 177059
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
+            "rank": 10,
+            "value": 173666
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
+            "rank": 11,
+            "value": 172129
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+            "rank": 12,
+            "value": 169647
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
+            "rank": 13,
+            "value": 163971
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
+            "rank": 14,
+            "value": 160979
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+            "rank": 15,
+            "value": 160765
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
+            "rank": 16,
+            "value": 160608
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
+            "rank": 17,
+            "value": 153460
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
+            "rank": 18,
+            "value": 150907
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
+            "rank": 19,
+            "value": 135407
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1387549649, "name": "lordnm", "name_source": "steam"},
+            "rank": 20,
+            "value": 129720
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+            "rank": 21,
+            "value": 129090
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
+            "rank": 22,
+            "value": 127927
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
+            "rank": 23,
+            "value": 115588
+          },
+          {
+            "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+            "rank": 24,
+            "value": 108108
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 3,
+            "interval": null,
+            "low_sample": true,
+            "n": 3,
+            "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
+            "rank": 25,
+            "value": 103108
+          }
+        ],
+        "label": "Total souls",
+        "unranked": 0
+      }
+    },
+    {
+      "average": {
+        "entries": [],
+        "label": "Damage per minute",
+        "unranked": 0
+      },
+      "metric_id": "damage_per_min",
+      "name": "Damage per minute",
+      "total": {
+        "entries": [
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+            "rank": 1,
+            "value": 248733
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
+            "rank": 2,
+            "value": 192933
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
+            "rank": 3,
+            "value": 158550
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+            "rank": 4,
+            "value": 151835
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+            "rank": 5,
+            "value": 151174
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+            "rank": 6,
+            "value": 147520
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+            "rank": 7,
+            "value": 143759
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
+            "rank": 8,
+            "value": 140121
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+            "rank": 9,
+            "value": 136188
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
+            "rank": 10,
+            "value": 125522
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
+            "rank": 11,
+            "value": 120207
+          },
+          {
+            "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+            "rank": 12,
+            "value": 118272
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
+            "rank": 13,
+            "value": 118063
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+            "rank": 14,
+            "value": 114751
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+            "rank": 15,
+            "value": 104244
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
+            "rank": 16,
+            "value": 103295
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
+            "rank": 17,
+            "value": 101262
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1387549649, "name": "lordnm", "name_source": "steam"},
+            "rank": 18,
+            "value": 97464
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
+            "rank": 19,
+            "value": 95735
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
+            "rank": 20,
+            "value": 90544
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
+            "rank": 21,
+            "value": 87016
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
+            "rank": 22,
+            "value": 82106
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 3,
+            "interval": null,
+            "low_sample": true,
+            "n": 3,
+            "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
+            "rank": 23,
+            "value": 76975
+          },
+          {
+            "current_team": {"name": "AUSKR", "team_id": "auskr"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 446919781, "name": "molodoy", "name_source": "steam"},
+            "rank": 24,
+            "value": 70278
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+            "rank": 25,
+            "value": 67107
+          }
+        ],
+        "label": "Total damage",
+        "unranked": 0
+      }
+    },
+    {
+      "average": {
+        "entries": [],
+        "label": "Healing per minute",
+        "unranked": 0
+      },
+      "metric_id": "healing_per_min",
+      "name": "Healing per minute",
+      "total": {
+        "entries": [
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
+            "rank": 1,
+            "value": 78856
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
+            "rank": 2,
+            "value": 67384
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+            "rank": 3,
+            "value": 66567
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
+            "rank": 4,
+            "value": 63217
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
+            "rank": 5,
+            "value": 56882
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
+            "rank": 6,
+            "value": 54830
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
+            "rank": 7,
+            "value": 47433
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"},
+            "rank": 8,
+            "value": 46028
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
+            "rank": 9,
+            "value": 40591
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+            "rank": 10,
+            "value": 37600
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+            "rank": 11,
+            "value": 37251
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+            "rank": 12,
+            "value": 34958
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+            "rank": 13,
+            "value": 33166
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
+            "rank": 14,
+            "value": 32578
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+            "rank": 15,
+            "value": 30800
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
+            "rank": 16,
+            "value": 29972
+          },
+          {
+            "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1387549649, "name": "lordnm", "name_source": "steam"},
+            "rank": 17,
+            "value": 29316
+          },
+          {
+            "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
+            "rank": 18,
+            "value": 28926
+          },
+          {
+            "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "games": 5,
+            "interval": null,
+            "low_sample": true,
+            "n": 5,
+            "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+            "rank": 19,
+            "value": 27996
+          },
+          {
+            "current_team": {"name": "AUSKR", "team_id": "auskr"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 1834819806, "name": "ignore", "name_source": "steam"},
+            "rank": 20,
+            "value": 26325
+          },
+          {
+            "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
+            "rank": 21,
+            "value": 25828
+          },
+          {
+            "current_team": {"name": "Lotos", "team_id": "lotos"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 1045169707, "name": "sai", "name_source": "steam"},
+            "rank": 22,
+            "value": 25278
+          },
+          {
+            "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
+            "rank": 23,
+            "value": 22445
+          },
+          {
+            "current_team": {"name": "AUSKR", "team_id": "auskr"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
+            "rank": 24,
+            "value": 21456
+          },
+          {
+            "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"},
+            "rank": 25,
+            "value": 20210
+          }
+        ],
+        "label": "Total healing",
+        "unranked": 0
+      }
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "heroes": [
+    {"hero_id": 1, "name": "Infernus", "portrait": null},
+    {"hero_id": 2, "name": "Seven", "portrait": null},
+    {"hero_id": 3, "name": "Vindicta", "portrait": null},
+    {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+    {"hero_id": 6, "name": "Abrams", "portrait": null},
+    {"hero_id": 7, "name": "Wraith", "portrait": null},
+    {"hero_id": 10, "name": "Paradox", "portrait": null},
+    {"hero_id": 12, "name": "Kelvin", "portrait": null},
+    {"hero_id": 13, "name": "Haze", "portrait": null},
+    {"hero_id": 14, "name": "Holliday", "portrait": null},
+    {"hero_id": 16, "name": "Calico", "portrait": null},
+    {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+    {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+    {"hero_id": 19, "name": "Shiv", "portrait": null},
+    {"hero_id": 20, "name": "Ivy", "portrait": null},
+    {"hero_id": 25, "name": "Warden", "portrait": null},
+    {"hero_id": 27, "name": "Yamato", "portrait": null},
+    {"hero_id": 31, "name": "Lash", "portrait": null},
+    {"hero_id": 35, "name": "Viscous", "portrait": null},
+    {"hero_id": 50, "name": "Pocket", "portrait": null},
+    {"hero_id": 52, "name": "Mirage", "portrait": null},
+    {"hero_id": 60, "name": "Sinclair", "portrait": null},
+    {"hero_id": 65, "name": "Venator", "portrait": null},
+    {"hero_id": 66, "name": "Victor", "portrait": null},
+    {"hero_id": 67, "name": "Paige", "portrait": null},
+    {"hero_id": 69, "name": "The Doorman", "portrait": null},
+    {"hero_id": 72, "name": "Billy", "portrait": null},
+    {"hero_id": 80, "name": "Silver", "portrait": null},
+    {"hero_id": 85, "name": "Solomon", "portrait": null},
+    {"hero_id": 88, "name": "Baba", "portrait": null}
+  ],
+  "min_games_default": 10,
+  "page": "leaderboards",
+  "players": [
+    {
+      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "player": {"account_id": 24362522, "name": "Bischu", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+      "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+      "player": {"account_id": 108672673, "name": "DONT GET BORED", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+      "player": {"account_id": 123795813, "name": "Renon", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "player": {"account_id": 124540485, "name": "gyuo8ilolg", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "player": {"account_id": 130143991, "name": "пирочв", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "player": {"account_id": 147680253, "name": "Fragmaz", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "player": {"account_id": 164010109, "name": "xyz", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "PKP", "team_id": "pkp"},
+      "player": {"account_id": 194833486, "name": "Waige", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "PKP", "team_id": "pkp"},
+      "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+      "player": {"account_id": 241312861, "name": "Scout", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+      "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+      "player": {"account_id": 257532919, "name": "siofononoder", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+      "player": {"account_id": 348149028, "name": "入", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "player": {"account_id": 409056238, "name": "1", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "player": {"account_id": 446919781, "name": "molodoy", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+      "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+      "player": {"account_id": 896290672, "name": "67", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "player": {"account_id": 1045169707, "name": "sai", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "player": {"account_id": 1120368512, "name": "муж кизару", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "player": {"account_id": 1255354474, "name": "xist", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "PKP", "team_id": "pkp"},
+      "player": {"account_id": 1285605078, "name": "YFP Goober", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "player": {"account_id": 1387549649, "name": "lordnm", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "PKP", "team_id": "pkp"},
+      "player": {"account_id": 1395432137, "name": "acts", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+      "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "player": {"account_id": 1834819806, "name": "ignore", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"}
+    },
+    {
+      "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+      "player": {"account_id": 1920728237, "name": "KUH954", "name_source": "steam"}
+    }
+  ],
+  "records": [
+    {
+      "entries": [
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+          "match_id": 40961317,
+          "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
+          "rank": 1,
+          "value": 16
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+          "match_id": 40973442,
+          "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
+          "rank": 2,
+          "value": 14
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+          "match_id": 39933352,
+          "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+          "rank": 3,
+          "value": 12
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+          "match_id": 39955841,
+          "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
+          "rank": 3,
+          "value": 12
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+          "match_id": 40943703,
+          "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+          "rank": 3,
+          "value": 12
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+          "match_id": 39950076,
+          "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
+          "rank": 6,
+          "value": 11
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+          "match_id": 40953951,
+          "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+          "rank": 6,
+          "value": 11
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
+          "rank": 6,
+          "value": 11
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+          "match_id": 39915107,
+          "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+          "rank": 9,
+          "value": 10
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+          "match_id": 40968590,
+          "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+          "rank": 9,
+          "value": 10
+        }
+      ],
+      "name": "Most kills",
+      "record_id": "kills",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+          "match_id": 40948993,
+          "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+          "rank": 1,
+          "value": 11
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+          "match_id": 39955841,
+          "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
+          "rank": 2,
+          "value": 10
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 27, "name": "Yamato", "portrait": null},
+          "match_id": 40973442,
+          "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
+          "rank": 2,
+          "value": 10
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 80, "name": "Silver", "portrait": null},
+          "match_id": 152343093,
+          "player": {"account_id": 24362522, "name": "Bischu", "name_source": "steam"},
+          "rank": 2,
+          "value": 10
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+          "match_id": 39915107,
+          "player": {"account_id": 1045169707, "name": "sai", "name_source": "steam"},
+          "rank": 5,
+          "value": 9
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+          "match_id": 39923394,
+          "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
+          "rank": 5,
+          "value": 9
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+          "match_id": 39950076,
+          "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
+          "rank": 5,
+          "value": 9
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+          "match_id": 39955841,
+          "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
+          "rank": 5,
+          "value": 9
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+          "match_id": 40968590,
+          "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
+          "rank": 5,
+          "value": 9
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 164010109, "name": "xyz", "name_source": "steam"},
+          "rank": 5,
+          "value": 9
+        }
+      ],
+      "name": "Most deaths",
+      "record_id": "deaths",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+          "match_id": 40973442,
+          "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+          "rank": 1,
+          "value": 27
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+          "match_id": 40961317,
+          "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
+          "rank": 2,
+          "value": 25
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+          "match_id": 39933352,
+          "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+          "rank": 3,
+          "value": 23
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+          "match_id": 39950076,
+          "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+          "rank": 3,
+          "value": 23
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+          "match_id": 40961317,
+          "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
+          "rank": 3,
+          "value": 23
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 348149028, "name": "入", "name_source": "steam"},
+          "rank": 6,
+          "value": 22
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 88, "name": "Baba", "portrait": null},
+          "match_id": 152343093,
+          "player": {"account_id": 348149028, "name": "入", "name_source": "steam"},
+          "rank": 6,
+          "value": 22
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+          "match_id": 39933352,
+          "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
+          "rank": 8,
+          "value": 21
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 257532919, "name": "siofononoder", "name_source": "steam"},
+          "rank": 8,
+          "value": 21
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+          "match_id": 39955841,
+          "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+          "rank": 10,
+          "value": 20
+        }
+      ],
+      "name": "Most assists",
+      "record_id": "assists",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+          "rank": 1,
+          "value": 64405
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+          "match_id": 39923394,
+          "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+          "rank": 2,
+          "value": 63282
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+          "match_id": 39923394,
+          "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+          "rank": 3,
+          "value": 58591
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
+          "rank": 4,
+          "value": 54711
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
+          "rank": 5,
+          "value": 54646
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+          "match_id": 39923394,
+          "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+          "rank": 6,
+          "value": 52720
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+          "match_id": 39923394,
+          "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
+          "rank": 7,
+          "value": 51357
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+          "match_id": 39955841,
+          "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+          "rank": 8,
+          "value": 50850
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 65, "name": "Venator", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 1920728237, "name": "KUH954", "name_source": "steam"},
+          "rank": 9,
+          "value": 50603
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+          "match_id": 40943703,
+          "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+          "rank": 10,
+          "value": 48625
+        }
+      ],
+      "name": "Most souls",
+      "record_id": "souls",
+      "unit": "souls",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+          "rank": 1,
+          "value": 91775
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 85, "name": "Solomon", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 446919781, "name": "molodoy", "name_source": "steam"},
+          "rank": 2,
+          "value": 50707
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+          "match_id": 39923394,
+          "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+          "rank": 3,
+          "value": 48902
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+          "match_id": 40973442,
+          "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+          "rank": 4,
+          "value": 44309
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+          "match_id": 39923394,
+          "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+          "rank": 5,
+          "value": 42956
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
+          "rank": 6,
+          "value": 42863
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+          "match_id": 40961317,
+          "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
+          "rank": 7,
+          "value": 42550
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+          "match_id": 40961317,
+          "player": {"account_id": 241312861, "name": "Scout", "name_source": "steam"},
+          "rank": 8,
+          "value": 40469
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+          "match_id": 40953951,
+          "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+          "rank": 9,
+          "value": 40179
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"},
+          "rank": 10,
+          "value": 38634
+        }
+      ],
+      "name": "Most hero damage",
+      "record_id": "damage",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 66, "name": "Victor", "portrait": null},
+          "match_id": 40953951,
+          "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+          "rank": 1,
+          "value": 34873
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+          "match_id": 40961317,
+          "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
+          "rank": 2,
+          "value": 33314
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 66, "name": "Victor", "portrait": null},
+          "match_id": 40973442,
+          "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"},
+          "rank": 3,
+          "value": 32616
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+          "match_id": 39923394,
+          "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
+          "rank": 4,
+          "value": 30647
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 66, "name": "Victor", "portrait": null},
+          "match_id": 40948993,
+          "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+          "rank": 5,
+          "value": 25303
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+          "match_id": 40953951,
+          "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
+          "rank": 6,
+          "value": 22997
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+          "match_id": 40961317,
+          "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
+          "rank": 7,
+          "value": 22197
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+          "match_id": 40973442,
+          "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+          "rank": 8,
+          "value": 21656
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+          "match_id": 39955841,
+          "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
+          "rank": 9,
+          "value": 18624
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+          "match_id": 40948993,
+          "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
+          "rank": 10,
+          "value": 18490
+        }
+      ],
+      "name": "Most healing",
+      "record_id": "healing",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 1834819806, "name": "ignore", "name_source": "steam"},
+          "rank": 1,
+          "value": 315
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+          "match_id": 39923394,
+          "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+          "rank": 2,
+          "value": 312
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+          "rank": 3,
+          "value": 304
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+          "match_id": 39923394,
+          "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
+          "rank": 4,
+          "value": 279
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+          "match_id": 39955841,
+          "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+          "rank": 4,
+          "value": 279
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+          "match_id": 152343093,
+          "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
+          "rank": 6,
+          "value": 267
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+          "match_id": 152324662,
+          "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
+          "rank": 7,
+          "value": 261
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+          "match_id": 40943703,
+          "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+          "rank": 8,
+          "value": 251
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+          "match_id": 39923394,
+          "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+          "rank": 9,
+          "value": 244
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+          "match_id": 39933352,
+          "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+          "rank": 10,
+          "value": 239
+        }
+      ],
+      "name": "Most last hits",
+      "record_id": "last_hits",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+          "match_id": 152343093,
+          "player": {"account_id": 1920728237, "name": "KUH954", "name_source": "steam"},
+          "rank": 1,
+          "value": 12
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+          "match_id": 39933352,
+          "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+          "rank": 2,
+          "value": 11
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+          "match_id": 40961317,
+          "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+          "rank": 2,
+          "value": 11
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+          "match_id": 39950076,
+          "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+          "rank": 4,
+          "value": 10
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+          "match_id": 40937186,
+          "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+          "rank": 4,
+          "value": 10
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+          "match_id": 39915107,
+          "player": {"account_id": 1045169707, "name": "sai", "name_source": "steam"},
+          "rank": 6,
+          "value": 9
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+          "match_id": 39923394,
+          "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
+          "rank": 6,
+          "value": 9
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+          "match_id": 40937186,
+          "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
+          "rank": 6,
+          "value": 9
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+          "match_id": 152343093,
+          "player": {"account_id": 446919781, "name": "molodoy", "name_source": "steam"},
+          "rank": 6,
+          "value": 9
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+          "match_id": 39915107,
+          "player": {"account_id": 1120368512, "name": "муж кизару", "name_source": "steam"},
+          "rank": 10,
+          "value": 8
+        }
+      ],
+      "name": "Most denies",
+      "record_id": "denies",
+      "unit": "count",
+      "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": null,
+          "match_id": 39923394,
+          "player": null,
+          "rank": 1,
+          "value": 2615
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": null,
+          "match_id": 152324662,
+          "player": null,
+          "rank": 2,
+          "value": 2591
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": null,
+          "match_id": 40961317,
+          "player": null,
+          "rank": 3,
+          "value": 2110
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": null,
+          "match_id": 152343093,
+          "player": null,
+          "rank": 4,
+          "value": 2037
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": null,
+          "match_id": 39955841,
+          "player": null,
+          "rank": 5,
+          "value": 1954
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": null,
+          "match_id": 39933352,
+          "player": null,
+          "rank": 6,
+          "value": 1944
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": null,
+          "match_id": 39915107,
+          "player": null,
+          "rank": 7,
+          "value": 1929
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": null,
+          "match_id": 40937186,
+          "player": null,
+          "rank": 8,
+          "value": 1899
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": null,
+          "match_id": 40943703,
+          "player": null,
+          "rank": 9,
+          "value": 1846
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": null,
+          "match_id": 40953951,
+          "player": null,
+          "rank": 10,
+          "value": 1761
+        }
+      ],
+      "name": "Longest match",
+      "record_id": "duration",
+      "unit": "seconds",
+      "unrecorded": 0
+    }
+  ],
+  "records_top_n": 10,
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "top_n": 25
+}

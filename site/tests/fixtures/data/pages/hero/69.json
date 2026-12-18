@@ -1,0 +1,122 @@
+{
+  "averages": {
+    "damage_per_min": {"n": 3, "value": 718.2346063912705},
+    "healing_per_min": {"n": 3, "value": 113.47622759158223},
+    "kda": {"n": 3, "value": 2.7058823529411766},
+    "souls_per_min": {"n": 3, "value": 986.2587685113017}
+  },
+  "by_event": [
+    {
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+      "kda": {"n": 3, "value": 2.7058823529411766},
+      "pick_rate": {
+        "denominator": 6,
+        "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
+        "low_sample": false,
+        "numerator": 3,
+        "value": 0.5
+      },
+      "picks": 3,
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.3333333333333333
+      },
+      "wins": 1
+    }
+  ],
+  "by_patch": [
+    {
+      "kda": {"n": 3, "value": 2.7058823529411766},
+      "patch": {
+        "value": {"label": "08-18-2025 Update", "patch_id": "2025-08-18-5747"}
+      },
+      "pick_rate": {
+        "denominator": 13,
+        "interval": {"high": 0.502563759467275, "level": 0.95, "low": 0.08179528718498566},
+        "low_sample": false,
+        "numerator": 3,
+        "value": 0.23076923076923078
+      },
+      "picks": 3,
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.3333333333333333
+      },
+      "wins": 1
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero": {"hero_id": 69, "name": "The Doorman", "portrait": null},
+  "page": "hero",
+  "recent_matches": [
+    {
+      "assists": 18,
+      "deaths": 3,
+      "duration_s": 1594,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+      "kills": 5,
+      "match_id": 39950076,
+      "net_worth": 29856,
+      "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2025-08-28T00:50:01Z",
+      "won": true
+    },
+    {
+      "assists": 4,
+      "deaths": 6,
+      "duration_s": 1594,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+      "kills": 1,
+      "match_id": 39943414,
+      "net_worth": 24661,
+      "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2025-08-27T23:52:59Z",
+      "won": false
+    },
+    {
+      "assists": 12,
+      "deaths": 8,
+      "duration_s": 1944,
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+      "kills": 6,
+      "match_id": 39933352,
+      "net_worth": 29841,
+      "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
+      "side": "sapphire",
+      "start_time": "2025-08-27T22:33:55Z",
+      "won": false
+    }
+  ],
+  "record": {
+    "losses": 2,
+    "low_sample": true,
+    "pick_rate": {
+      "denominator": 15,
+      "interval": {"high": 0.45185448715169363, "level": 0.95, "low": 0.07047549346981562},
+      "low_sample": false,
+      "numerator": 3,
+      "value": 0.2
+    },
+    "picks": 3,
+    "win_rate": {
+      "denominator": 3,
+      "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+      "low_sample": true,
+      "numerator": 1,
+      "value": 0.3333333333333333
+    },
+    "wins": 1
+  },
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "top_players": [],
+  "top_players_min_games": 3
+}

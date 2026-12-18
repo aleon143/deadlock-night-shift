@@ -237,7 +237,7 @@
       "winner": {"name": "Team Focus", "team_id": "team-focus"}
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-04T01:27:32Z",
       "format": "bo3",
       "games": [
@@ -271,7 +271,7 @@
       "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-04T00:19:57Z",
       "format": "bo1",
       "games": [
@@ -296,7 +296,7 @@
       "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-03T21:21:31Z",
       "format": "bo3",
       "games": [
@@ -339,7 +339,7 @@
       "winner": {"name": "Abrahams", "team_id": "abrahams"}
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-03T20:21:06Z",
       "format": "bo1",
       "games": [
@@ -364,7 +364,7 @@
       "winner": {"name": "Abrahams", "team_id": "abrahams"}
     },
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-28T00:50:01Z",
       "format": "bo3",
       "games": [
@@ -398,7 +398,7 @@
       "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-27T23:52:59Z",
       "format": "bo1",
       "games": [
@@ -423,7 +423,7 @@
       "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-27T21:23:53Z",
       "format": "bo3",
       "games": [
@@ -463,73 +463,73 @@
   "top_performers": [
     {
       "metric_id": "kda",
-      "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
       "stat": {"n": 2, "value": 20.5},
       "team": {"name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "kda",
-      "player": {"account_id": 348149028, "name": "348149028", "name_source": "account_id"},
+      "player": {"account_id": 348149028, "name": "入", "name_source": "steam"},
       "stat": {"n": 2, "value": 8.333333333333334},
       "team": {"name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "kda",
-      "player": {"account_id": 896290672, "name": "896290672", "name_source": "account_id"},
+      "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
       "stat": {"n": 2, "value": 8.0},
       "team": {"name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
       "stat": {"n": 2, "value": 1401.573033707865},
       "team": {"name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 896290672, "name": "896290672", "name_source": "account_id"},
+      "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
       "stat": {"n": 2, "value": 1287.3552290406221},
       "team": {"name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 1920728237, "name": "1920728237", "name_source": "account_id"},
+      "player": {"account_id": 1920728237, "name": "KUH954", "name_source": "steam"},
       "stat": {"n": 2, "value": 1186.6464995678477},
       "team": {"name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
       "stat": {"n": 2, "value": 1533.344857389801},
       "team": {"name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 446919781, "name": "446919781", "name_source": "account_id"},
+      "player": {"account_id": 446919781, "name": "molodoy", "name_source": "steam"},
       "stat": {"n": 2, "value": 911.1235955056179},
       "team": {"name": "AUSKR", "team_id": "auskr"}
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 685742997, "name": "685742997", "name_source": "account_id"},
+      "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"},
       "stat": {"n": 2, "value": 850.7735522904062},
       "team": {"name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 1834819806, "name": "1834819806", "name_source": "account_id"},
+      "player": {"account_id": 1834819806, "name": "ignore", "name_source": "steam"},
       "stat": {"n": 2, "value": 341.29213483146066},
       "team": {"name": "AUSKR", "team_id": "auskr"}
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 907919993, "name": "907919993", "name_source": "account_id"},
+      "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
       "stat": {"n": 2, "value": 278.1676750216076},
       "team": {"name": "AUSKR", "team_id": "auskr"}
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 685742997, "name": "685742997", "name_source": "account_id"},
+      "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"},
       "stat": {"n": 2, "value": 262.01382886776145},
       "team": {"name": "Team Focus", "team_id": "team-focus"}
     }

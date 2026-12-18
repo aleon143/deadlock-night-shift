@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-heroes.schema.json",
+  "title": "Heroes list",
+  "description": "One row per hero picked in the default scope; filtered views recompute from facts/hero_match.json with summarizeHeroes.",
+  "x-export-path": "pages/heroes.json",
+  "$ref": "defs.schema.json#/$defs/payload_base",
+  "type": "object",
+  "properties": {
+    "page": {
+      "const": "heroes"
+    },
+    "scope_matches": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Counted matches in the scope: the pick-rate denominator."
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "hero": {
+            "$ref": "defs.schema.json#/$defs/hero_ref"
+          },
+          "picks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wins": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pick_rate": {
+            "$ref": "defs.schema.json#/$defs/rate",
+            "description": "Matches with the hero / counted matches in scope; no low-sample threshold."
+          },
+          "win_rate": {
+            "$ref": "defs.schema.json#/$defs/rate",
+            "description": "Wins / picks; low sample under 10 picks."
+          },
+          "kda": {
+            "$ref": "defs.schema.json#/$defs/stat"
+          },
+          "souls_per_min": {
+            "$ref": "defs.schema.json#/$defs/stat"
+          },
+          "damage_per_min": {
+            "$ref": "defs.schema.json#/$defs/stat"
+          },
+          "low_sample": {
+            "type": "boolean",
+            "description": "True when picks are under the low-sample threshold."
+          }
+        },
+        "required": [
+          "hero",
+          "picks",
+          "wins",
+          "pick_rate",
+          "win_rate",
+          "kda",
+          "souls_per_min",
+          "damage_per_min",
+          "low_sample"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "scope_matches",
+    "rows"
+  ],
+  "unevaluatedProperties": false
+}

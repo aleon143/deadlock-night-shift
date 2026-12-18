@@ -42,6 +42,7 @@ export const playerHref = (id: AccountId): string => href(`player/${id}/`);
 export const teamHref = (id: string): string => href(`team/${id}/`);
 export const eventHref = (id: EventId): string => href(`event/${id}/`);
 export const matchHref = (id: number): string => href(`match/${id}/`);
+export const heroHref = (id: number): string => href(`hero/${id}/`);
 
 /** Plain-language text for each contract reason; shown wherever a value is unavailable. */
 export const REASON_TEXT: Record<UnavailableReason, string> = {
@@ -437,7 +438,7 @@ export function heroPickRows(rows: readonly HeroPickRow[]): TableRow[] {
     id: String(row.hero.hero_id),
     lowSample: row.win_rate.low_sample,
     cells: {
-      hero: { text: row.hero.name, portrait: row.hero.portrait },
+      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: row.hero.portrait },
       pick_rate: rateCell(row.pick_rate),
       picks: row.pick_rate.numerator,
       win_rate: rateCell(row.win_rate),
@@ -544,7 +545,7 @@ export function playerHeroPoolRows(pool: PagePlayer['hero_pool']): TableRow[] {
     id: String(row.hero.hero_id),
     lowSample: row.win_rate.low_sample,
     cells: {
-      hero: { text: row.hero.name, portrait: row.hero.portrait },
+      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: row.hero.portrait },
       games: row.games,
       win_rate: rateCell(row.win_rate),
       kda: statCell(row.kda, 2),
@@ -600,7 +601,7 @@ export function teammateRows(rows: PagePlayer['teammates']): TableRow[] {
 export const MATCH_HISTORY_COLUMNS: Column[] = [
   { key: 'date', label: 'Date', kind: 'entity', sortable: true, defaultDirection: 'descending' },
   { key: 'event', label: 'Event', kind: 'entity', sortable: true },
-  { key: 'hero', label: 'Hero', kind: 'text', sortable: true },
+  { key: 'hero', label: 'Hero', kind: 'entity', sortable: true },
   { key: 'result', label: 'Result', kind: 'text', sortable: true },
   { key: 'opponent', label: 'Opponent', kind: 'entity', sortable: true },
   { key: 'k', label: 'K', title: 'Kills', kind: 'int', sortable: true },
@@ -621,7 +622,7 @@ export function matchHistoryRows(rows: PagePlayer['match_history']): FacetRow[] 
     cells: {
       date: { text: formatDate(row.start_time), href: matchHref(row.match_id), sort: row.start_time },
       event: { text: row.event.name, href: eventHref(row.event.event_id) },
-      hero: row.hero.name,
+      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id) },
       result: row.won ? 'Win' : 'Loss',
       opponent: teamCellOr(row.opponent, 'Unknown'),
       k: row.kills,
@@ -755,7 +756,7 @@ export function teamHeroPoolRows(pool: PageTeam['hero_pool']): TableRow[] {
   return pool.map((row) => ({
     id: String(row.hero.hero_id),
     lowSample: row.win_rate.low_sample,
-    cells: { hero: { text: row.hero.name, portrait: row.hero.portrait }, picks: row.picks, win_rate: rateCell(row.win_rate) },
+    cells: { hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: row.hero.portrait }, picks: row.picks, win_rate: rateCell(row.win_rate) },
   }));
 }
 
@@ -774,4 +775,26 @@ export function headToHeadRows(rows: PageTeam['head_to_head']): TableRow[] {
       games: { text: `${row.game_wins}–${row.game_losses}`, sort: row.game_wins - row.game_losses },
     },
   }));
+}
+
+/**
+ * Series page framing. Whether the series was played comes from its registered games, never
+ * from the history cutoff: an unplayed series of an old event has a cutoff (its event's start)
+ * but no result (P4-11). An official award is a result even without games (P4-12).
+ */
+export function seriesFraming(
+  gameCount: number,
+  cutoff: string | null,
+  resultSource: 'awarded' | 'inferred' | 'none',
+): { eyebrow: string; going: string; played: boolean; emptyGames: { title: string; message: string } } {
+  const played = gameCount > 0;
+  const awarded = resultSource === 'awarded';
+  return {
+    eyebrow: played || awarded ? 'Series result' : 'Series preview',
+    going: cutoff === null ? 'to date' : `before ${formatDate(cutoff)}`,
+    played,
+    emptyGames: awarded
+      ? { title: 'No games registered', message: 'The result was awarded by the organizers; no game of this series is registered.' }
+      : { title: 'Not played yet', message: 'No game of this series is registered yet.' },
+  };
 }

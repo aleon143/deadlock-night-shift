@@ -1,0 +1,157 @@
+{
+  "comparison": {
+    "team_a": {
+      "comeback_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "damage_per_min": {"n": 5, "value": 4309.649480334217},
+      "first_guardian_rate": {
+        "denominator": 5,
+        "interval": {"high": 0.9637758913675698, "level": 0.95, "low": 0.37553462976252533},
+        "low_sample": true,
+        "numerator": 4,
+        "value": 0.8
+      },
+      "games": 5,
+      "healing_per_min": {"n": 5, "value": 1219.025881393927},
+      "kda": {"n": 5, "value": 4.418803418803419},
+      "mid_boss_control": {"denominator": 10, "interval": null, "low_sample": false, "numerator": 5, "value": 0.5},
+      "objective_damage_per_game": {"n": 5, "value": 29069.8},
+      "soul_lead_720": {"n": 5, "value": 4685.4},
+      "souls_per_min": {"n": 5, "value": 6212.751171795395},
+      "win_rate": {
+        "denominator": 5,
+        "interval": {"high": 0.769275718723987, "level": 0.95, "low": 0.11762077423264786},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 0.4
+      },
+      "wins": 2
+    },
+    "team_b": {
+      "comeback_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "damage_per_min": {"n": 5, "value": 4432.25392296719},
+      "first_guardian_rate": {
+        "denominator": 5,
+        "interval": {"high": 0.6244653702374747, "level": 0.95, "low": 0.03622410863243013},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.2
+      },
+      "games": 5,
+      "healing_per_min": {"n": 5, "value": 1208.3635622579989},
+      "kda": {"n": 5, "value": 2.8175675675675675},
+      "mid_boss_control": {"denominator": 10, "interval": null, "low_sample": false, "numerator": 5, "value": 0.5},
+      "objective_damage_per_game": {"n": 5, "value": 42545.0},
+      "soul_lead_720": {"n": 5, "value": -4685.4},
+      "souls_per_min": {"n": 5, "value": 6612.857142857143},
+      "win_rate": {
+        "denominator": 5,
+        "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.6
+      },
+      "wins": 3
+    }
+  },
+  "generated_at": "2026-12-17T00:00:00Z",
+  "page": "head-to-head",
+  "record": {
+    "games": {"team_a": 2, "team_b": 3},
+    "series": {"team_a": 1, "team_b": 1, "unresolved": 0}
+  },
+  "schema_version": "1.0.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": [
+    {
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+      "first_start_time": "2025-09-03T21:21:31Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 1846,
+          "game_key": "ns-week-04-eu-finals-g1",
+          "game_number": 1,
+          "match_id": 40943703,
+          "status": "eligible",
+          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winning_side": "amber"
+        },
+        {
+          "duration_s": 1648,
+          "game_key": "ns-week-04-eu-finals-g2",
+          "game_number": 2,
+          "match_id": 40948993,
+          "status": "eligible",
+          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winning_side": "sapphire"
+        },
+        {
+          "duration_s": 1761,
+          "game_key": "ns-week-04-eu-finals-g3",
+          "game_number": 3,
+          "match_id": 40953951,
+          "status": "eligible",
+          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "EU",
+      "result_source": "inferred",
+      "score": {"team_a": 1, "team_b": 2},
+      "series_id": "ns-week-04-eu-finals",
+      "stage": "finals",
+      "status": "completed",
+      "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "team_b": {"name": "Abrahams", "team_id": "abrahams"},
+      "winner": {"name": "Abrahams", "team_id": "abrahams"}
+    },
+    {
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+      "first_start_time": "2025-08-27T21:23:53Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 2615,
+          "game_key": "ns-week-03-eu-finals-g1",
+          "game_number": 1,
+          "match_id": 39923394,
+          "status": "eligible",
+          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winning_side": "amber"
+        },
+        {
+          "duration_s": 1944,
+          "game_key": "ns-week-03-eu-finals-g2",
+          "game_number": 2,
+          "match_id": 39933352,
+          "status": "eligible",
+          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winning_side": "amber"
+        }
+      ],
+      "region": "EU",
+      "result_source": "inferred",
+      "score": {"team_a": 2, "team_b": 0},
+      "series_id": "ns-week-03-eu-finals",
+      "stage": "finals",
+      "status": "completed",
+      "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "team_b": {"name": "Abrahams", "team_id": "abrahams"},
+      "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+    }
+  ],
+  "team_a": {"name": "Abrahams", "team_id": "abrahams"},
+  "team_b": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+}
