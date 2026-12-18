@@ -74,6 +74,11 @@ export const STAGE_LABEL: Record<Stage, string> = {
   other: 'Other',
 };
 
+/** Caption of one standings table: "EU standings", or just "Standings" when no region is known. */
+export function standingsCaption(region: Region | null): string {
+  return region === null ? 'Standings' : `${region} standings`;
+}
+
 export function regionLabel(region: Region | null): string {
   return region ?? 'No region';
 }

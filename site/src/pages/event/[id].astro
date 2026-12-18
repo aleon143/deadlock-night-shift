@@ -13,7 +13,7 @@ import {
   gameLinks,
   heroPickRows,
   performerRows,
-  regionLabel,
+  standingsCaption,
   standingsRows,
 } from '../../lib/entity-tables';
 import type { EventId } from '../../lib/contracts.gen';
@@ -39,7 +39,7 @@ const ungrouped = gameLinks(event.ungrouped_games);
   current="events"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Events', href: href('events/') }, { label: event.event.name }]}
 >
-  <PageHeader eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={`${dates} · ${event.regions.join(', ') || 'No region'}`} />
+  <PageHeader eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={event.regions.length > 0 ? `${dates} · ${event.regions.join(', ')}` : dates} />
   <div class="container page">
     <p class="muted sample">
       Scope: {event.scope.label} · {event.series.length} series · {event.ungrouped_games.length} games without a series
@@ -56,7 +56,7 @@ const ungrouped = gameLinks(event.ungrouped_games);
               <DataTable
                 client:visible
                 id={`standings-${group.region ?? 'none'}`}
-                caption={`${regionLabel(group.region)} standings`}
+                caption={standingsCaption(group.region)}
                 note="Ranked by series wins, then game difference, then game wins"
                 columns={STANDINGS_COLUMNS}
                 rows={standingsRows(group)}

@@ -195,6 +195,11 @@ E = 1 ÷ (1 + 10^((R_opponent − R) ÷ 400)).
 Beating a stronger team moves the rating more. There is no margin of victory, no decay and no
 reset between events. Regions rarely play each other, so ratings compare best within a region.
 
+Because every game moves the rating, recent results against strong teams weigh more than a
+career win–loss record. Example from the December 2026 data: Leviathan rates first (1,716)
+with a 65–68 career record, because they went 19–11 in their last 30 games, mostly against
+Buff Enjoyers (rated 5th). Teams that stopped playing keep their last rating.
+
 ### Patch — `patch`
 
 A match belongs to the latest gameplay patch that went live at or before its start time
