@@ -16,7 +16,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --project=chromium",
-    "screenshot": "playwright test e2e/screenshot.spec.ts --project=screenshot"
+    "screenshot": "playwright test e2e/screenshot.spec.ts --project=screenshot",
+    "lhci": "DLNS_DATA_DIR=tests/fixtures/data astro build && lhci autorun --config=lighthouserc.cjs",
+    "lhci:summary": "node scripts/lhci-summary.mjs"
   },
   "dependencies": {
     "@astrojs/svelte": "^9.1.7",
@@ -31,6 +33,7 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.0",
     "@testing-library/svelte": "^5.4.2",
     "@types/node": "^26.6.12",
