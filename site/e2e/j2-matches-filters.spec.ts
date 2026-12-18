@@ -80,7 +80,7 @@ test.describe('J2 matches filtered via the URL', () => {
       .sort((a, b) => b.start_time.localeCompare(a.start_time))
       .slice(0, 25)
       .map((r) => r.match_id);
-    expect(new Set(ids)).toEqual(new Set(expected));
+    expect(ids).toEqual(expected);
   });
 
   test('sorting by a column header is announced with aria-sort', async ({ page }) => {

@@ -96,6 +96,8 @@ describe('PlayersExplorer with deferred rows', () => {
     await screen.findByText('Could not load all players');
     expect(document.body.textContent).toContain('Top 100 by games of 120 players');
     expect(playerSorts()).toHaveLength(0);
+    // The embedded players stay usable: real rows with player links, not an empty state.
+    expect(screen.getByRole('table', { name: 'Players' }).querySelectorAll('tbody a[href*="/player/"]').length).toBeGreaterThan(0);
   });
 
   it('keeps the selected page when the full list arrives', async () => {

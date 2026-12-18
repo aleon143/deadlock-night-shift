@@ -84,6 +84,7 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P6-10b | Phase 6 r2 | P2 | The focusable table region had no visible focus ring (its edge shadow overrode it), and the sweep accepted any shadow | Fix | `.scroll:focus-visible` ring; the sweep compares the focused look with an unfocused copy. It also caught the match page's game cards (same override), fixed | |
 | P6-11 | Phase 6 r2 | P1 | A failed full-list request left sorting and paging over the first 100 rows under an "all rows" label | Fix | Until the full list arrives: sorting off, label "Newest 100 of N" / "Top 100 by games of N", an error above the table if it fails; component tests with 120 rows | |
 | P6-12 | Phase 6 r2 | P2 | Swapping in the full list sent the table back to page 1 | Fix | DataTable `resetKey`: only a filter change resets the page; component tests (fail without the fix) | |
+| P6-13 | Phase 6 r3 | P3 | J2 compared match ids as sets (order unchecked); the players failure test accepted an empty-state row | Fix | Ordered id comparison; synthetic 120-player failure test asserts player links. Round 3: no P2+ findings | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
