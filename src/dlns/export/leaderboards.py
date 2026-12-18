@@ -8,6 +8,10 @@ player stat). The site's leaderboards island recomputes other scopes and thresho
   :func:`dlns.export.metrics.summarize_player_rows` (the mirror of ``summarizePlayerRows``).
 - **Total** boards rank every player by the sum of the metric's facts column over the rows
   that recorded it (no threshold).
+- ``low_sample`` marks an entry whose ``n`` (the observations the value actually used: rows
+  that recorded the stat, abandons left out of per-minute rates) is under
+  ``LOW_SAMPLE_GAMES`` (10). It is separate from the ``min_games`` eligibility threshold, which
+  counts games: a player with 10 games but damage recorded in 3 is ranked and flagged.
 - A player whose value is unavailable is not ranked (never ranked as 0); the ranking counts
   them in ``unranked``.
 - Order: value descending, then more games, then the lower account id. Ranks are standard
@@ -23,7 +27,7 @@ from typing import Any
 
 from dlns.export.common import JsonObject, payload_base
 from dlns.export.context import PageContext
-from dlns.export.metrics import LOW_SAMPLE_GAMES, summarize_player_rows
+from dlns.export.metrics import LOW_SAMPLE_GAMES, is_low_sample, summarize_player_rows
 
 #: Default games threshold of the average boards (the low-sample threshold, plan section 11).
 MIN_GAMES_DEFAULT = LOW_SAMPLE_GAMES
@@ -85,12 +89,13 @@ def _average(
             unranked += 1
             continue
         is_rate = "denominator" in metric
+        n = metric["denominator"] if is_rate else metric["n"]
         entry = {
             "games": summary["games"],
             "value": metric["value"],
-            "n": metric["denominator"] if is_rate else metric["n"],
+            "n": n,
             "interval": metric["interval"] if is_rate else None,
-            "low_sample": summary["low_sample"],
+            "low_sample": is_low_sample(n),
         }
         candidates.append((metric["value"], summary["games"], account, entry))
     return {"entries": _ranked(candidates, limit, ctx), "unranked": unranked}
@@ -116,7 +121,7 @@ def _total(
             "value": total,
             "n": len(recorded),
             "interval": None,
-            "low_sample": games < LOW_SAMPLE_GAMES,
+            "low_sample": is_low_sample(len(recorded)),
         }
         candidates.append((total, games, account, entry))
     return {"entries": _ranked(candidates, limit, ctx), "unranked": unranked}
