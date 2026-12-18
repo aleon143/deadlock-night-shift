@@ -61,7 +61,12 @@ test.describe('J2 matches filtered via the URL', () => {
     await page.goto(`/matches/?player=${accountId}`);
     await waitForIslands(page);
     await expect(page.getByTestId('sample-size')).toContainText(`${played.size} of ${rows.length} matches`);
-    for (const id of played) await expect(page.locator(`a[href$="/match/${id}/"]`)).toBeVisible();
+    // The first page (25 rows) lists only their matches; a full export can have more pages.
+    const shown = page.getByRole('table').first().locator('tbody tr');
+    await expect(shown).toHaveCount(Math.min(played.size, 25));
+    const hrefs = await shown.locator('a[href*="/match/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs) expect(played.has(Number(/\/match\/(\d+)\//.exec(href)?.[1]))).toBe(true);
   });
 
   test('sorting by a column header is announced with aria-sort', async ({ page }) => {

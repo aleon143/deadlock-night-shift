@@ -51,8 +51,12 @@ test.describe('J8 compare two players', () => {
     await picker.press('Enter');
     await expect(page).toHaveURL(new RegExp(`[?&]b=${B.account_id}`));
     await expect(page.getByRole('table', { name: `${A.name} vs ${B.name}` })).toBeVisible();
-    // Default pool is 10 games; the fixture's players have fewer, so nobody is ranked yet.
-    await expect(page.getByTestId('compare-percentiles').getByText('Under 10 games').first()).toBeVisible();
+    // Default pool is 10 games: a player with fewer is not ranked yet (the fixture's players;
+    // on a full export both players of the pair have more and are ranked).
+    const fewest = Math.min(...[A, B].map((p) => players.find((r) => r.player.account_id === p.account_id)?.games ?? 0));
+    const unranked = page.getByTestId('compare-percentiles').getByText('Under 10 games');
+    if (fewest < 10) await expect(unranked.first()).toBeVisible();
+    else await expect(unranked).toHaveCount(0);
 
     // Change the scope: one shared event and a pool of 1+ games.
     const scope = page.getByRole('search', { name: 'Comparison scope' });

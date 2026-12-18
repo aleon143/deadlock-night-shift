@@ -153,7 +153,10 @@
     </div>
   {/if}
 
-  <div class="scroll" id="{id}-scroll" style:max-height={maxHeight}>
+  <!-- Focusable so a keyboard can scroll a table that overflows on a phone, even when it has
+       no links or sort buttons (axe scrollable-region-focusable, phase 6 QA). -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <div class="scroll" id="{id}-scroll" style:max-height={maxHeight} tabindex="0" role="region" aria-label="{caption}, scrollable">
     <table aria-labelledby={hideCaption ? undefined : `${id}-caption`} aria-label={hideCaption ? caption : undefined} aria-describedby={note ? `${id}-note` : undefined}>
       <thead>
         <tr>
