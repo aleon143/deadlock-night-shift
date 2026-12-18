@@ -193,14 +193,22 @@ uv run python tools/refresh_assets.py patches      # appends to data/nightshift/
   - `failed <file>`: a download failed or was not the image expected (a bad address, an error
     page, a format other than WebP). The file and its manifest entry were kept as they were;
     run it again later.
-  - `retired <file>`: `manifest.json` still lists an image that `heroes.json` no longer has an
-    address for (upstream removed the art, or the hero). The file and its entry were kept, so
-    the manifest disagrees with the pin and `tests/build/test_pinned_inputs.py` fails until a
-    person reconciles them. Read the `heroes.json` diff first. If the address vanished by
-    mistake (a partial API answer), restore `heroes.json` (`git checkout data/assets/heroes.json`)
-    and run `heroes` again later. If the art is really gone, `git rm` the named file under
-    `data/assets/heroes/`, delete its entry from `data/assets/heroes/manifest.json`, and run
-    `hero-images` again: it must exit 0. The site then shows that hero's name without the image.
+  - `retired <file>`: `manifest.json` still lists an image whose hero no longer has that
+    address in `heroes.json` (upstream removed that piece of art). A hero the API stops listing
+    is never dropped: `heroes` keeps it pinned with its art, because counted matches still name
+    it. The file and its entry were kept, so the manifest disagrees with the pin and
+    `tests/build/test_pinned_inputs.py` fails until a person reconciles them. Read the
+    `heroes.json` diff first, then one of:
+    - **The address vanished by mistake** (a partial API answer): restore every pinned hero input
+      together, because the same run may already have replaced other images and their manifest
+      entries: `git restore data/assets/heroes.json data/assets/heroes/`. Run `heroes` and
+      `hero-images` again later.
+    - **The art is really gone**: `git rm` the named file under `data/assets/heroes/`, delete its
+      entry from `data/assets/heroes/manifest.json`, and run `hero-images` again: it must exit 0.
+  - Either way, finish with `uv run pytest -m "not network"` (a pinned-input test names a few
+    images, e.g. Infernus's card: update it only if that art is really gone), the build and the
+    export, and `tools/make_site_fixture.py` if a fixture hero changed. The site then shows that
+    hero's name without the missing image.
 - **Patches**: check `is_gameplay` on every new row, and that `effective_utc` is when the patch
   went live, not when the notes were posted.
 - Commit the diff in a pull request; the merge redeploys.

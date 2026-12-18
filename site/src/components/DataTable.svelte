@@ -231,7 +231,7 @@
                   >
                     {#if r?.items}
                       <ul class="items">
-                        {#each r.items as item (item.text)}
+                        {#each r.items as item, i (item.href ?? `${i}:${item.text}`)}
                           <li class="first">
                             {#if item.portrait !== undefined}
                               <span class="portrait" aria-hidden="true">

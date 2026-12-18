@@ -48,6 +48,7 @@ from dlns.build.heroes import (
     HERO_IMAGE_FILES,
     HERO_IMAGE_SOURCES,
     HEROES_ENDPOINT,
+    PinnedHeroes,
     load_pinned_heroes,
     pin_heroes,
     pinned_image_sources,
@@ -117,10 +118,29 @@ def refresh_patches(client: httpx.Client, registry_dir: Path) -> str:
 
 
 def refresh_heroes(client: httpx.Client, target: Path) -> str:
-    """Rewrite the pinned hero file from the assets API."""
+    """Rewrite the pinned hero file from the assets API.
+
+    A hero already pinned that the API no longer lists is kept as pinned: counted matches can
+    feature it, and the build fails on a hero it cannot name (Codex hero-art r2). Its art stays
+    pinned too, so only art an existing hero loses can be retired by ``hero-images``.
+    """
     pinned = pin_heroes(_get(client, HEROES_ENDPOINT), _now())
+    served = {hero.id for hero in pinned.heroes}
+    kept = []
+    if target.is_file():
+        previous = PinnedHeroes.model_validate_json(target.read_bytes())
+        kept = [hero for hero in previous.heroes if hero.id not in served]
+    if kept:
+        heroes = tuple(sorted((*pinned.heroes, *kept), key=lambda hero: hero.id))
+        pinned = pinned.model_copy(update={"heroes": heroes})
+    note = (
+        f", {len(kept)} no longer served and kept ({', '.join(h.name for h in kept)})"
+        if kept
+        else ""
+    )
+    return_message = f"heroes: {len(pinned.heroes)} pinned in {target}{note}"
     _write_pinned(target, pinned)
-    return f"heroes: {len(pinned.heroes)} pinned in {target}"
+    return return_message
 
 
 class ImageError(Exception):

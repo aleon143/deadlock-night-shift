@@ -576,3 +576,43 @@ def test_a_background_in_another_format_is_still_re_encoded_as_webp(tmp_path: Pa
     assert failures == []
     pinned = Image.open(tmp_path / "heroes/7/background.webp")
     assert (pinned.format, pinned.size) == ("WEBP", (1280, 720))
+
+
+# Codex hero-art r2: a hero the API stops listing must stay pinned, with its art, because
+# counted matches can feature it and the build fails on a hero it cannot name.
+
+
+def _api_hero(hero_id: int, card: str | None) -> dict[str, Any]:
+    return {
+        "id": hero_id,
+        "name": f"Hero {hero_id}",
+        "class_name": f"hero_{hero_id}",
+        "images": {"icon_hero_card_webp": card} if card else {},
+    }
+
+
+class _HeroesApi:
+    def __init__(self, payload: list[dict[str, Any]]) -> None:
+        self.payload = payload
+
+    def get(self, url: str, params: Any = None) -> httpx.Response:
+        return httpx.Response(200, json=self.payload, request=httpx.Request("GET", url))
+
+
+def test_a_hero_no_longer_served_stays_pinned_with_its_art(tmp_path: Path) -> None:
+    target = _pin(
+        tmp_path, [_hero(1, None, "https://a/1_card.webp", None), _hero(2, None, None, None)]
+    )
+    message = ra.refresh_heroes(_HeroesApi([_api_hero(2, "https://a/2_card.webp")]), target)
+    heroes = {h["id"]: h for h in json.loads(target.read_text())["heroes"]}
+    assert sorted(heroes) == [1, 2]
+    assert heroes[1]["image_card_source_url"] == "https://a/1_card.webp"
+    assert heroes[2]["image_card_source_url"] == "https://a/2_card.webp"
+    assert "1 no longer served and kept (Hero 1)" in message
+
+
+def test_a_first_pin_keeps_only_what_the_api_serves(tmp_path: Path) -> None:
+    target = tmp_path / "heroes.json"
+    message = ra.refresh_heroes(_HeroesApi([_api_hero(3, None)]), target)
+    assert [h["id"] for h in json.loads(target.read_text())["heroes"]] == [3]
+    assert "kept" not in message

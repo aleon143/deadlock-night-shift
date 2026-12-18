@@ -93,6 +93,9 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | HA-6 | Hero art r1 | P3 | Series roster hero pools had no portraits | Fix | Portrait, linked name and games per hero (`RichCell.items`); roster e2e. Its axe check moved to the top of the page (scrolled content under the sticky header counts as a target-size overlap); sort buttons keep 24 px minimum width | |
 | HA-7 | Hero art r1 | P3 | No test of asset URLs under the production base path | Fix | `tests/nav.test.ts` with `/deadlock-night-shift` and `/deadlock-night-shift/` | |
 | HA-8 | Hero art r1 | P3 | Gallery text-only banner showed 0 picks with a 100% pick rate | Fix | Record built with `rate()`; gallery test asserts the values | |
+| HA-2b | Hero art r2 | P2 | Retirement steps treated a removed hero like removed art and could leave the build failing | Fix | `heroes` keeps a hero the API stops listing (with its art), so only art can retire; steps end with tests, build and export; kept-hero tests | |
+| HA-9 | Hero art r2 | P2 | Recovering from a partial answer restored `heroes.json` only, not images already replaced | Fix | Steps restore `heroes.json` and `data/assets/heroes/` together | |
+| HA-10 | Hero art r2 | P3 | Cell entries keyed by display text crash on two heroes with one name | Fix | Keyed by link (or position); Vitest with duplicate names fails on the old key | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
