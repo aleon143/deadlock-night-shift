@@ -20,6 +20,7 @@ import {
 } from './metrics';
 import { filterFacts, resolveScope, type ScopeFilter } from './scope';
 import { heroHref, playerHref, reasonText, teamHref } from './entity-tables';
+import { assetHref } from './nav';
 import { disambiguateNames } from './search-index';
 import type { FilterDef } from './filters';
 import type { ParamSchema } from './url-state';
@@ -197,7 +198,17 @@ export const HERO_POOL_COMPARE_COLUMNS: Column[] = [
   { key: 'spm', label: 'Souls/min', title: 'Souls per minute', kind: 'int', sortable: true },
 ];
 
-export function heroRows(rows: readonly PlayerMatchRow[], heroNames: Record<string, string>, lowSampleThreshold: number): TableRow[] {
+/**
+ * Hero pool rows of one player. `heroPortraits` maps `String(hero_id)` to the exported
+ * site-relative portrait path; the cell carries it resolved under the site base, or null
+ * (unknown hero or no art), for which the table shows the initials fallback.
+ */
+export function heroRows(
+  rows: readonly PlayerMatchRow[],
+  heroNames: Record<string, string>,
+  lowSampleThreshold: number,
+  heroPortraits: Record<string, string | null> = {},
+): TableRow[] {
   const byHero = groupRows(rows, (row) => row.hero_id);
   return [...byHero].map(([heroId, heroRowsOf]) => {
     const s = summarizePlayerRows(heroRowsOf, { lowSampleThreshold });
@@ -206,7 +217,7 @@ export function heroRows(rows: readonly PlayerMatchRow[], heroNames: Record<stri
       id: String(heroId),
       lowSample: s.low_sample,
       cells: {
-        hero: { text: name, href: heroHref(heroId) },
+        hero: { text: name, href: heroHref(heroId), portrait: assetHref(heroPortraits[String(heroId)]) },
         games: s.games,
         win_rate: metricCell(s, { key: 'win_rate', label: 'Win rate', digits: 0 }),
         kda: metricCell(s, { key: 'kda', label: 'KDA', digits: 2 }),
@@ -230,6 +241,7 @@ export function comparePlayers(
   heroNames: Record<string, string>,
   minGames = PERCENTILE_MIN_GAMES,
   lowSampleThreshold = LOW_SAMPLE_GAMES,
+  heroPortraits: Record<string, string | null> = {},
 ): CompareView {
   const known = new Set(facts.rows.map((row) => row.account_id));
   const scope = resolveScope(filter, facts.dimensions);
@@ -269,7 +281,7 @@ export function comparePlayers(
       currentTeam: entry?.current_team ?? null,
       summary,
       percentiles,
-      heroes: heroRows(rows, heroNames, lowSampleThreshold),
+      heroes: heroRows(rows, heroNames, lowSampleThreshold, heroPortraits),
     };
   };
 

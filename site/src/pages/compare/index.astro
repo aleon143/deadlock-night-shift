@@ -13,8 +13,12 @@ if (ready) {
   for (const row of loadPlayers().rows) directory[String(row.player.account_id)] = { player: row.player, current_team: row.current_team };
 }
 const heroNames: Record<string, string> = {};
+const heroPortraits: Record<string, string | null> = {};
 if (hasData('pages/heroes.json')) {
-  for (const row of loadHeroes().rows) heroNames[String(row.hero.hero_id)] = row.hero.name;
+  for (const row of loadHeroes().rows) {
+    heroNames[String(row.hero.hero_id)] = row.hero.name;
+    heroPortraits[String(row.hero.hero_id)] = row.hero.portrait;
+  }
 }
 const { dimensions } = loadMatches();
 ---
@@ -33,6 +37,7 @@ const { dimensions } = loadMatches();
           dimensions={dimensions}
           directory={directory}
           heroNames={heroNames}
+          heroPortraits={heroPortraits}
           factsUrl={dataUrl('facts/player_match.json')}
           indexUrl={dataUrl('search/index.json')}
         />

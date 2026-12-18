@@ -18,7 +18,7 @@ import { hasData, loadCoverage, loadGlossary, loadHome, loadMatches } from '../l
 import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
 import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/matches-list';
 import { LOW_SAMPLE_GAMES, isLowSample } from '../lib/metrics';
-import { href } from '../lib/nav';
+import { assetHref, href } from '../lib/nav';
 import type { Cell, Column, TableRow } from '../lib/table-types';
 
 const home: PageHome | null = hasData('pages/home.json') ? loadHome() : null;
@@ -73,7 +73,7 @@ const heroRows: TableRow[] = (home?.hero_pick_leaders ?? []).map((h) => ({
   id: String(h.hero.hero_id),
   lowSample: h.pick_rate.low_sample || h.win_rate.low_sample,
   cells: {
-    hero: { text: h.hero.name, portrait: h.hero.portrait === null ? null : href(h.hero.portrait) },
+    hero: { text: h.hero.name, portrait: assetHref(h.hero.portrait) },
     pick: rateCell(h.pick_rate),
     win: rateCell(h.win_rate),
     games: h.win_rate.denominator,

@@ -211,7 +211,7 @@
                     <span class="first">
                       {#if r?.portrait !== undefined}
                         <span class="portrait" aria-hidden="true">
-                          {#if r.portrait}<img src={r.portrait} alt="" width="20" height="20" loading="lazy" />{:else}{r.text.slice(0, 2)}{/if}
+                          {#if r.portrait}<img src={r.portrait} alt="" width="24" height="24" loading="lazy" />{:else}{r.text.slice(0, 2)}{/if}
                         </span>
                       {/if}
                       {#if r?.href}
@@ -229,7 +229,14 @@
                     class:secondary={col.priority === 'secondary'}
                     class:missing={cell === null || cell === undefined}
                   >
-                    {#if r?.href}
+                    {#if r?.portrait !== undefined}
+                      <span class="first">
+                        <span class="portrait" aria-hidden="true">
+                          {#if r.portrait}<img src={r.portrait} alt="" width="24" height="24" loading="lazy" />{:else}{r.text.slice(0, 2)}{/if}
+                        </span>
+                        {#if r.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r.text}</span>{/if}
+                      </span>
+                    {:else if r?.href}
                       <a class="entity" href={r.href}>{r.text}</a>
                     {:else}
                       {formatCell(cell, col.kind)}
@@ -443,8 +450,8 @@
   .portrait {
     display: grid;
     place-items: center;
-    width: 20px;
-    height: 20px;
+    width: var(--portrait-size);
+    height: var(--portrait-size);
     flex: none;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -453,6 +460,11 @@
     font-weight: 600;
     color: var(--text-muted);
     overflow: hidden;
+  }
+  .portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   /* Sticky first column with a hairline rib. */

@@ -1,0 +1,291 @@
+---
+/**
+ * Hero page banner (owner decision 2026-12-18, plan §13 "Hero imagery"): the hero's official
+ * card art beside the name and the headline record, over the hero's dimmed official background.
+ *
+ * Every part of `art` is optional on its own. No card: the text takes the card's column. No
+ * background: the plain dark surface. No accent: the theme accent. The hero colour is only a
+ * thin decorative rule (under the card and along the bottom edge), never text or meaning.
+ *
+ * Contrast: the background shows at 50% in the art window (wide screens, right of the text
+ * column) and at 16% wherever text can sit. The brightest pixel of any pinned background then
+ * stays dark enough for `--text-muted` at 4.5:1 (measured: frontend report, e2e/hero-art.spec.ts).
+ */
+import type { PageHero } from '../lib/contracts.gen';
+import { rateTile } from '../lib/entity-tables';
+import { DASH, formatInt, formatPercent } from '../lib/format';
+import { assetHref } from '../lib/nav';
+import LowSampleBadge from './LowSampleBadge.svelte';
+
+interface Props {
+  name: string;
+  art: PageHero['art'];
+  record: PageHero['record'];
+  eyebrow?: string;
+  subtitle?: string;
+  /** The page title is an h1; the gallery shows several banners, so it uses "p". */
+  heading?: 'h1' | 'p';
+}
+const { name, art, record, eyebrow = 'Hero', subtitle, heading: Heading = 'h1' } = Astro.props;
+
+const card = assetHref(art.card);
+const background = assetHref(art.background);
+
+interface BannerStat {
+  label: string;
+  value: string;
+  note: string;
+  lowSample: boolean;
+  available: boolean;
+}
+function rateStat(label: string, rate: PageHero['record']['win_rate']): BannerStat {
+  const tile = rateTile(rate);
+  if (rate.value === null) {
+    return { label, value: DASH, note: tile.unavailableReason ?? 'Not available', lowSample: false, available: false };
+  }
+  return {
+    label,
+    value: formatPercent(rate.value),
+    note: tile.interval ? `95% CI ${formatPercent(tile.interval[0])} – ${formatPercent(tile.interval[1])}` : `n = ${formatInt(tile.n)}`,
+    lowSample: tile.lowSample,
+    available: true,
+  };
+}
+const stats: BannerStat[] = [
+  {
+    label: 'Picks',
+    value: formatInt(record.picks),
+    note: `of ${formatInt(record.pick_rate.denominator)} matches · ${formatInt(record.wins)}–${formatInt(record.losses)}`,
+    lowSample: false,
+    available: true,
+  },
+  rateStat('Win rate', record.win_rate),
+  rateStat('Pick rate', record.pick_rate),
+];
+---
+
+<header
+  class:list={['hero-banner', { 'has-card': card !== null, 'has-bg': background !== null }]}
+  style={art.accent ? `--hero-accent: ${art.accent}` : undefined}
+  data-card={card ? 'yes' : 'no'}
+  data-background={background ? 'yes' : 'no'}
+  data-accent={art.accent ? 'hero' : 'theme'}
+>
+  {background && <img class="bg" src={background} alt="" width="1280" height="722" decoding="async" />}
+  {background && <div class="scrim" aria-hidden="true" />}
+  <div class="container inner">
+    {
+      card && (
+        <div class="card-art">
+          <img src={card} alt="" width="280" height="380" fetchpriority="high" decoding="async" />
+        </div>
+      )
+    }
+    <div class="titles">
+      <p class="eyebrow">{eyebrow}</p>
+      <Heading class="name display">{name}</Heading>
+    </div>
+    <div class="details">
+      {subtitle && <p class="subtitle">{subtitle}</p>}
+      <dl class="stats">
+        {
+          stats.map((s) => (
+            <div class="stat">
+              <dt class="eyebrow">{s.label}</dt>
+              <dd>
+                {s.available ? (
+                  <span class="value num">{s.value}</span>
+                ) : (
+                  <>
+                    <span class="value num off" aria-hidden="true">
+                      {s.value}
+                    </span>
+                    <span class="visually-hidden">Unavailable</span>
+                  </>
+                )}
+                <span class="note num">{s.note}</span>
+                {s.lowSample && <LowSampleBadge compact />}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+  <div class="edge" aria-hidden="true"></div>
+</header>
+
+<style>
+  .hero-banner {
+    --hero-accent: var(--accent);
+    /* The background shows at --art-opacity in the art window. Behind text the scrim (--bg at
+       --scrim) leaves 0.5 × (1 − 0.68) = 16% of it. */
+    --art-opacity: 0.5;
+    --scrim: 68%;
+    /* The text column ends here; the art window is to its right (wide screens only). */
+    --text-zone: 100%;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-bottom: var(--space-8);
+    background: linear-gradient(180deg, var(--surface-1), var(--bg));
+    border-bottom: 1px solid var(--border);
+  }
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: right center;
+    opacity: var(--art-opacity);
+    pointer-events: none;
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--bg) var(--scrim), transparent) 0%,
+      color-mix(in srgb, var(--bg) var(--scrim), transparent) var(--text-zone),
+      transparent calc(var(--text-zone) + 16%)
+    );
+  }
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas: 'titles' 'details';
+    column-gap: var(--space-6);
+    row-gap: var(--space-3);
+    padding-top: var(--space-8);
+  }
+  .has-card .inner {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'card titles' 'card details';
+  }
+  .card-art {
+    grid-area: card;
+    align-self: end;
+    width: 168px;
+    height: 228px;
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+    box-shadow:
+      var(--lit-edge),
+      inset 0 -2px 0 var(--hero-accent);
+    overflow: hidden;
+  }
+  .card-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  .titles {
+    grid-area: titles;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .details {
+    grid-area: details;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+    padding-bottom: var(--space-6);
+  }
+  .name {
+    font-size: var(--text-2xl);
+  }
+  .subtitle {
+    max-width: 60ch;
+    color: var(--text-muted);
+    font-size: var(--text-md);
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-8);
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  dd {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+  .value {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--text);
+  }
+  .value.off {
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+  .note {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  /* The hero colour as a hairline along the bottom edge, strongest near the card. */
+  .edge {
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--hero-accent) 18%, transparent 70%);
+    opacity: 0.7;
+  }
+
+  /* Wide screens: the right 36% of the banner stays free of text, for the art. The padding is
+     that 36% less the margin the centred container already leaves beside it. */
+  @media (min-width: 1024px) {
+    .has-bg {
+      --text-zone: 64%;
+    }
+    .has-bg .inner {
+      padding-right: max(var(--space-6), calc(36vw - max(0px, (100vw - var(--content-max)) / 2)));
+    }
+  }
+  @media (max-width: 640px) {
+    .inner {
+      column-gap: var(--space-4);
+      row-gap: var(--space-4);
+      padding-top: var(--space-6);
+    }
+    /* Card beside the title; subtitle and stats take the full width underneath. */
+    .has-card .inner {
+      grid-template-areas: 'card titles' 'details details';
+    }
+    .card-art {
+      width: 96px;
+      height: 130px;
+      border-bottom: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .name {
+      font-size: var(--text-xl);
+    }
+    .subtitle {
+      font-size: var(--text-sm);
+    }
+    .stats {
+      gap: var(--space-3) var(--space-6);
+    }
+  }
+</style>
