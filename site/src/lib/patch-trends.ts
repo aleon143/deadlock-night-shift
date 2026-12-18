@@ -7,6 +7,8 @@
 import type { PatchId, ScopeDimensions } from './contracts.gen';
 import { rateCell, statCell } from './entity-tables';
 import {
+  LOW_SAMPLE_GAMES,
+  isLowSample,
   summarizePlayerRows,
   summarizeTeamRows,
   type PlayerMatchRow,
@@ -59,7 +61,13 @@ export const PATCH_TREND_COLUMNS: Column[] = [
   { key: 'games', label: 'Games', kind: 'int', sortable: true },
   { key: 'win_rate', label: 'Win rate', title: 'Win rate (with 95% Wilson interval)', kind: 'pct', sortable: true },
   { key: 'kda', label: 'KDA', title: 'Kills plus assists per death', kind: 'dec2', sortable: true },
-  { key: 'spm', label: 'Souls/min', title: 'Souls per minute', kind: 'int', sortable: true },
+  {
+    key: 'spm',
+    label: 'Souls/min',
+    title: 'Souls per minute (games it uses; abandoned games are left out)',
+    kind: 'int',
+    sortable: true,
+  },
 ];
 
 interface TrendSummary {
@@ -68,6 +76,20 @@ interface TrendSummary {
   kda: Parameters<typeof statCell>[0];
   souls_per_min: Parameters<typeof statCell>[0];
   low_sample: boolean;
+}
+
+/**
+ * Souls/min with its own sample. Abandoned games (and games without the stat) count in the
+ * Games column but leave per-minute stats (§11), so the cell always shows the games it uses and
+ * is flagged low sample on that n when it differs from the row's games (the row flag covers the
+ * equal case).
+ */
+function soulsPerMinCell(stat: TrendSummary['souls_per_min'], games: number): ReturnType<typeof statCell> {
+  const cell = statCell(stat, 0);
+  if (stat.value === null) return cell;
+  const n = `${stat.n} ${stat.n === 1 ? 'game' : 'games'}`;
+  const flagged = stat.n !== games && isLowSample(stat.n, LOW_SAMPLE_GAMES);
+  return { ...cell, sub: flagged ? `${n} · low sample` : n };
 }
 
 function trendRows<Row extends { patch_id: PatchId | null }>(
@@ -85,7 +107,7 @@ function trendRows<Row extends { patch_id: PatchId | null }>(
         games: s.games,
         win_rate: rateCell(s.win_rate),
         kda: statCell(s.kda, 2),
-        spm: statCell(s.souls_per_min, 0),
+        spm: soulsPerMinCell(s.souls_per_min, s.games),
       },
     };
   });

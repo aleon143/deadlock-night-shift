@@ -86,3 +86,34 @@ describe('player and team "By patch" rows from the fixture', () => {
     expect(last.cells.games).toBe(1);
   });
 });
+
+describe('souls/min sample (abandons leave per-minute stats, §11)', () => {
+  // Hand-computed: 10 games on one patch, one abandoned. Games column = 10 (row not low sample);
+  // souls/min uses the 9 completed games: Σ net_worth 9 × 30,000 over Σ 9 × 1,800 s = 1,000/min.
+  const first = must(playerFacts.rows[0]);
+  const make = (i: number, abandoned: 0 | 1) => ({
+    ...first,
+    match_id: 900_000 + i,
+    patch_id: 'p-old',
+    net_worth: abandoned ? 5_000 : 30_000,
+    duration_s: 1_800,
+    abandoned,
+  });
+
+  it('shows the souls/min n and flags it low-sample on its own n', () => {
+    const rows = Array.from({ length: 10 }, (_, i) => make(i, i === 0 ? 1 : 0));
+    const [row] = playerPatchRows(rows, { ...playerFacts.dimensions, patches }, first.account_id);
+    const r = must(row);
+    expect(r.cells.games).toBe(10);
+    expect(r.lowSample).toBe(false);
+    const spm = r.cells.spm as RichCell;
+    expect(spm.text).toBe('1,000');
+    expect(spm.sub).toBe('9 games · low sample');
+  });
+
+  it('shows the n without a flag when it matches the games column', () => {
+    const rows = Array.from({ length: 10 }, (_, i) => make(i, 0));
+    const [row] = playerPatchRows(rows, { ...playerFacts.dimensions, patches }, first.account_id);
+    expect((must(row).cells.spm as RichCell).sub).toBe('10 games');
+  });
+});
