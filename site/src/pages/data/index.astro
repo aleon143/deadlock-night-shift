@@ -83,7 +83,7 @@ const rows: TableRow[] = [...groups].sort(([a], [b]) => a.localeCompare(b)).map(
 
     <section class="block" aria-labelledby="h-versions">
       <h2 id="h-versions">Versions</h2>
-      <p>Every file carries <code>schema_version</code>, a semantic version of its contract (currently {index?.schema_version ?? '1.0.0'}):</p>
+      <p>Every file carries <code>schema_version</code>, a semantic version of its contract (currently {index?.schema_version ?? '1.1.0'}):</p>
       <ul>
         <li><strong>Patch</strong> (1.0.x): descriptions or examples change; files are unchanged.</li>
         <li><strong>Minor</strong> (1.x.0): additive changes only, such as a new file, a new optional field or a new enum value. Readers that ignore unknown fields keep working.</li>

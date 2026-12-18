@@ -267,7 +267,7 @@ scopes are recomputed in the browser from the facts files.
 ### Versions
 
 Every exported file carries `schema_version` (`defs.schema.json#/$defs/schema_version`), the
-semantic version of the contract set, currently `1.0.0` (`SCHEMA_VERSION` in
+semantic version of the contract set, currently `1.1.0` (`SCHEMA_VERSION` in
 `src/dlns/export/common.py`). The site publishes every schema at its `$id`
 (`/contracts/<name>.schema.json`) and lists the files in `index.json`.
 
@@ -279,6 +279,9 @@ semantic version of the contract set, currently `1.0.0` (`SCHEMA_VERSION` in
 
 Bump `SCHEMA_VERSION` and the pattern in `defs.schema.json` together, in the same PR as the
 contract change, and note it in the review log.
+
+History: `1.0.0` (phases 1–4); `1.1.0` (phase 5) adds the `source-notes` and `page-ratings`
+contracts and files.
 
 ### Examples
 

@@ -9,7 +9,7 @@
     "series": []
   },
   "page": "series",
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": {
     "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},

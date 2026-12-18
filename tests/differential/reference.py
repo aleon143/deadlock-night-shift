@@ -15,13 +15,14 @@ from typing import Any
 
 import duckdb
 
+from dlns.export.common import SCHEMA_VERSION
+
 FIXTURE_PATH = (
     Path(__file__).resolve().parents[2] / "site" / "tests" / "fixtures" / "differential.json"
 )
 
 #: ``generated_at`` of the exported facts documents; fixed so the fixture is reproducible.
 GENERATED_AT = "2026-12-19T06:00:00Z"
-SCHEMA_VERSION = "1.0.0"
 
 
 @dataclass(frozen=True)
