@@ -144,11 +144,24 @@ const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Sh
     height: 1px;
     background: linear-gradient(90deg, transparent 10%, rgb(147 167 180 / 0.25) 50%, transparent 90%);
   }
+  /*
+   * Two rows at every width: brand and search, then the navigation on its own row, which
+   * scrolls by itself if it ever outgrows the container. Eleven links, the brand and a usable
+   * search box need about 1,480 px, more than the 1,280 px container, so a single row
+   * overflowed the header (Codex phase 5 r1).
+   */
   .bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-6);
-    height: 56px;
+    gap: var(--space-1) var(--space-6);
+    padding-block: var(--space-2) 0;
+  }
+  nav[aria-label='Main'] {
+    order: 3;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
   }
   .brand {
     display: inline-flex;
@@ -195,7 +208,7 @@ const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Sh
     position: relative;
     display: inline-flex;
     align-items: center;
-    height: 56px;
+    height: 40px;
     padding: 0 var(--space-3);
     color: var(--text-muted);
     font-size: var(--text-sm);
@@ -221,7 +234,7 @@ const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Sh
   }
   .search {
     margin-left: auto;
-    width: 280px;
+    width: 320px;
     max-width: 100%;
   }
   .crumbs ol {
@@ -292,14 +305,6 @@ const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Sh
       grid-template-columns: 1fr;
     }
   }
-  @media (max-width: 1080px) {
-    .search {
-      width: 200px;
-    }
-    .nav a {
-      padding: 0 var(--space-2);
-    }
-  }
   @media (max-width: 640px) {
     /* The wrapped bar is tall on phones: let it scroll away. */
     .topbar {
@@ -308,18 +313,10 @@ const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Sh
   }
   @media (max-width: 880px) {
     .bar {
-      flex-wrap: wrap;
-      height: auto;
-      padding-block: var(--space-2);
-      gap: var(--space-2) var(--space-4);
-    }
-    nav[aria-label='Main'] {
-      order: 3;
-      width: 100%;
-      overflow-x: auto;
+      gap: var(--space-1) var(--space-4);
     }
     .nav a {
-      height: 40px;
+      padding: 0 var(--space-2);
     }
     .search {
       width: auto;

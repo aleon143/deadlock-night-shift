@@ -4,8 +4,9 @@
    * index (same index and matching as the global search). Arrow keys move through suggestions,
    * Enter or a click picks one, Escape closes the list. Picking calls `onpick`; the page decides
    * what to do with it (write the URL). The current choice is shown with a Clear button.
+   * Players sharing a handle are suggested as "Name (account id)" so they can be told apart.
    */
-  import { buildSearch, loadEntries, type SearchEntry, type SearchHit } from '../lib/search-index';
+  import { buildSearch, disambiguateNames, loadEntries, type SearchEntry, type SearchHit } from '../lib/search-index';
 
   interface Props {
     /** Visible label, e.g. "Player A". */
@@ -25,7 +26,8 @@
   }
   let { label, indexUrl, selected = null, onpick, onclear, id, entries, pinned, initialQuery = '' }: Props = $props();
 
-  const playersOnly = (list: readonly SearchEntry[]) => buildSearch(list.filter((e) => e.kind === 'player'));
+  const playersOf = (list: readonly SearchEntry[]) => list.filter((e) => e.kind === 'player');
+  const playersOnly = (list: readonly SearchEntry[]) => buildSearch(playersOf(list));
 
   // svelte-ignore state_referenced_locally
   let query = $state(initialQuery);
@@ -33,6 +35,8 @@
   let status = $state<'idle' | 'loading' | 'ready' | 'error'>(pinned ?? (entries ? 'ready' : 'idle'));
   // svelte-ignore state_referenced_locally
   let search = $state<((q: string, limit?: number) => SearchHit[]) | null>(entries ? playersOnly(entries) : null);
+  // svelte-ignore state_referenced_locally
+  let labels = $state<Map<string, string>>(entries ? disambiguateNames(playersOf(entries)) : new Map());
   // svelte-ignore state_referenced_locally
   let open = $state(initialQuery !== '' || pinned !== undefined);
   let active = $state(-1);
@@ -55,7 +59,9 @@
     if (search || pinned || status === 'loading') return;
     status = 'loading';
     try {
-      search = playersOnly(await loadEntries(indexUrl));
+      const loaded = await loadEntries(indexUrl);
+      search = playersOnly(loaded);
+      labels = disambiguateNames(playersOf(loaded));
       status = 'ready';
     } catch {
       status = 'error';
@@ -151,7 +157,7 @@
             onmousedown={(e) => e.preventDefault()}
             onclick={() => pick(hit)}
           >
-            <span class="name">{hit.entry.name}</span>
+            <span class="name">{labels.get(hit.entry.id) ?? hit.entry.name}</span>
             {#if hit.via}<span class="meta">also known as {hit.via}</span>
             {:else if hit.entry.detail}<span class="meta">{hit.entry.detail}</span>{/if}
           </li>

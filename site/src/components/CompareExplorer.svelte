@@ -13,10 +13,12 @@
     HERO_POOL_COMPARE_COLUMNS,
     compareColumns,
     compareFilterDefs,
+    compareLabels,
     comparePlayerHref,
     comparePlayers,
     compareRows,
     compareTeamHref,
+    percentileExplanation,
     type CompareDirectory,
     type CompareSide,
     type CompareSlot,
@@ -77,7 +79,9 @@
     const side = v?.[slot];
     return side?.status === 'ready' ? [side] : [];
   };
-  const nameOf = (side: CompareSide | undefined): string | null => (side?.status === 'ready' ? side.player.name : null);
+  /** Names, or "Name (account id)" for both when two accounts share a handle. */
+  const labels = $derived(view === null ? { a: '', b: '' } : compareLabels(view));
+  const nameOf = (side: CompareSide | undefined): string | null => (side?.status === 'ready' ? labels[side.slot] : null);
   const ready = $derived(view !== null && view.a.status === 'ready' && view.b.status === 'ready' ? { a: view.a, b: view.b } : null);
   const note = $derived(
     view === null
@@ -144,7 +148,7 @@
         />
         {#each readySide(view, slot) as side (side.slot)}
           <p class="who">
-            <a href={comparePlayerHref(side.accountId)}>{side.player.name}</a>
+            <a href={comparePlayerHref(side.accountId)}>{labels[side.slot]}</a>
             <span class="muted">
               ·
               {#if side.currentTeam}<a href={compareTeamHref(side.currentTeam.team_id)}>{side.currentTeam.name}</a>{:else}No current team{/if}
@@ -177,10 +181,10 @@
         <h2 id="{id}-h-stats">Side by side</h2>
         <DataTable
           id="{id}-stats"
-          caption="{a.player.name} vs {b.player.name}"
+          caption="{labels.a} vs {labels.b}"
           {note}
-          columns={compareColumns(a.player.name, b.player.name)}
-          rows={compareRows(a.summary, b.summary)}
+          columns={compareColumns(labels.a, labels.b)}
+          rows={compareRows(a.summary, b.summary, LOW_SAMPLE_GAMES)}
           pageSize={0}
           maxHeight="none"
         />
@@ -188,18 +192,15 @@
 
       <section class="block" aria-labelledby="{id}-h-pct">
         <h2 id="{id}-h-pct">Percentiles</h2>
-        <p class="muted small">
-          Rank among the {view.scopePlayers} players of this scope with {view.minGames}+ games: 100 is the best value,
-          tied players share the lower rank. Change the pool with “Percentile pool”.
-        </p>
+        <p class="muted small" data-testid="{id}-pct-note">{percentileExplanation(view.minGames)}</p>
         <div class="pct-grid" data-testid="{id}-percentiles">
           {#each COMPARE_METRICS as metric (metric.key)}
             <PercentileBars
               label={metric.label}
               hint={metric.lowerIsBetter ? 'fewer is better' : undefined}
               entries={[
-                { name: a.player.name, slot: 'a', view: a.percentiles[metric.key] },
-                { name: b.player.name, slot: 'b', view: b.percentiles[metric.key] },
+                { name: labels.a, slot: 'a', view: a.percentiles[metric.key] },
+                { name: labels.b, slot: 'b', view: b.percentiles[metric.key] },
               ]}
             />
           {/each}
@@ -212,7 +213,7 @@
           {#each [a, b] as side (side.slot)}
             <DataTable
               id="{id}-heroes-{side.slot}"
-              caption="{side.player.name}: hero pool"
+              caption="{labels[side.slot]}: hero pool"
               columns={HERO_POOL_COMPARE_COLUMNS}
               rows={side.heroes}
               initialSort={{ key: 'games', direction: 'descending' }}

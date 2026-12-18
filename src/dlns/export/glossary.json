@@ -295,7 +295,7 @@
   {
     "metric_id": "percentile",
     "name": "Percentile",
-    "definition": "Rank among players with at least 10 games in scope, counted from the bottom; tied values share the lower rank, so the best value is 100.",
+    "definition": "Rank among the players of the scope with at least 10 games (the pool) and a value, counted from the bottom; tied values share the lower rank, so only an untied best value is guaranteed 100.",
     "formula": "100 * (1 + players below) / players",
     "unit": "percentile",
     "eligibility": [

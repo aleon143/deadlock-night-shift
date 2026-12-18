@@ -24,22 +24,28 @@ export function noteTitle(note: SourceNote): string {
   return note.amber_team && note.sapphire_team ? `${note.amber_team.name} vs ${note.sapphire_team.name}` : note.game_key;
 }
 
+/**
+ * The first (sticky) column is the match id alone: a matchup such as "The Baroness Hotel vs
+ * Hydra Nation" would fill a phone's whole viewport and hide the notes (Codex phase 5 r1).
+ */
 export const SOURCE_NOTE_COLUMNS: Column[] = [
   { key: 'match', label: 'Match', kind: 'entity', sortable: true },
+  { key: 'matchup', label: 'Teams', title: 'Teams (amber first)', sortable: true },
   { key: 'event', label: 'Event', kind: 'entity', sortable: true },
   { key: 'date', label: 'Date', sortable: true, defaultDirection: 'descending' },
   { key: 'source', label: 'Source', kind: 'entity' },
   { key: 'note', label: 'Note' },
 ];
 
-/** Coverage-page rows: the match (linked when its page exists), event, date, source link and note. */
+/** Coverage-page rows: the match id (linked when its page exists), the teams, event, date, source link and note. */
 export function sourceNoteRows(notes: readonly SourceNote[]): TableRow[] {
   return notes.map((n) => ({
     id: `${n.match_id}-${n.source}`,
     cells: {
       match: n.in_stats
-        ? { text: noteTitle(n), href: matchHref(n.match_id), sub: `Match ${n.match_id}`, sort: n.match_id }
-        : { text: noteTitle(n), sub: `Match ${n.match_id}`, sort: n.match_id },
+        ? { text: `Match ${n.match_id}`, href: matchHref(n.match_id), sort: n.match_id }
+        : { text: `Match ${n.match_id}`, sort: n.match_id },
+      matchup: noteTitle(n),
       event: {
         text: n.event.name,
         href: eventHref(n.event.event_id),
