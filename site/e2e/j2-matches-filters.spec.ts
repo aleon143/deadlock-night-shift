@@ -61,7 +61,26 @@ test.describe('J2 matches filtered via the URL', () => {
     await page.goto(`/matches/?player=${accountId}`);
     await waitForIslands(page);
     await expect(page.getByTestId('sample-size')).toContainText(`${played.size} of ${rows.length} matches`);
-    for (const id of played) await expect(page.locator(`a[href$="/match/${id}/"]`)).toBeVisible();
+    // The first page (25 rows) lists only their matches; a full export can have more pages.
+    const shown = page.getByRole('table').first().locator('tbody tr');
+    await expect(shown).toHaveCount(Math.min(played.size, 25));
+    // Each row has exactly one visible link to its match; the ids are distinct and are the
+    // player's newest matches, in the table's default order (Codex phase 6 r1, r2).
+    const count = await shown.count();
+    const ids: number[] = [];
+    for (let i = 0; i < count; i++) {
+      const link = shown.nth(i).locator('a[href*="/match/"]');
+      await expect(link, `row ${i + 1} has one match link`).toHaveCount(1);
+      await expect(link).toBeVisible();
+      ids.push(Number(/\/match\/(\d+)\//.exec((await link.getAttribute('href')) ?? '')?.[1]));
+    }
+    expect(new Set(ids).size, 'no match listed twice').toBe(ids.length);
+    const expected = rows
+      .filter((r) => played.has(r.match_id))
+      .sort((a, b) => b.start_time.localeCompare(a.start_time))
+      .slice(0, 25)
+      .map((r) => r.match_id);
+    expect(ids).toEqual(expected);
   });
 
   test('sorting by a column header is announced with aria-sort', async ({ page }) => {

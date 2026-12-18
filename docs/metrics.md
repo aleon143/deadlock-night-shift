@@ -1,0 +1,220 @@
+# How the numbers are made
+
+This page explains every statistic the site shows: what it counts, which games are in it, when it
+is marked "low sample", and how its interval, rating or percentile is worked out. It is written
+for a judge or a caster checking a number, not for a developer. Each metric names its glossary id
+(the site's [Glossary](https://aleon143.github.io/deadlock-night-shift/glossary/) page lists the
+same ids); the code is in two files that must agree line for line:
+[`site/src/lib/metrics.ts`](../site/src/lib/metrics.ts) (what the browser computes) and
+[`src/dlns/export/metrics.py`](../src/dlns/export/metrics.py) (the same formulas, used for the
+numbers already in the pages). The full specification is §11 of the
+[implementation plan](implementation-plan.md).
+
+## Where the data comes from
+
+- **Which games are Night Shift games, and who played which side**, comes from the league
+  registry (`data/nightshift/*.csv`), curated by hand and reviewed in pull requests. Much of it
+  was seeded from [dlns-stats](https://dlns-stats.co.uk), whose data we credit wherever it is used.
+- **What happened in each game** (heroes, kills, souls, damage, objectives, the soul snapshots
+  every few minutes) comes from Valve's match metadata, fetched through
+  [deadlock-api](https://deadlock-api.com) and kept in an archive, so numbers never change after
+  the fact.
+- **Checked against other sites.** Every player and match number in all 548 matches agrees with
+  dlns-stats, and ten matches were also checked value by value against deadlock-api's analytics
+  (healing, last hits, denies, level and sides too). See
+  [cross-check-full.md](research/cross-check-full.md) and [cross-check.md](research/cross-check.md).
+  On 17 matches dlns-stats differs on the teams: on 14 it has the sides the other way round, on 3
+  (57604636, 57615842, 85800473) it names a different team. There, the players' own rosters show
+  our registry is right, and each of those match pages says so.
+
+## Which games count (eligibility)
+
+Every registered game has a status. Only two statuses reach any statistic:
+
+| Status | Meaning | Counts toward |
+|---|---|---|
+| `eligible` | Played, downloaded, and we know which team was on which side | everything |
+| `eligible_no_sides` | Played and downloaded, but the teams or sides are not known | player and hero numbers only |
+| `forfeit` | Never played; the series was decided by forfeit | the series result only |
+| `pending_api`, `unavailable` | Not (yet) downloadable | nothing; listed on the Coverage page |
+| `rejected` | Not a tournament game (wrong mode, not 12 players, duplicate) | nothing |
+
+So a **team** number (team win rate, standings, head-to-head, side win rates, Elo, objective
+stats) uses `eligible` games only: a game without sides cannot be given to a team. A **player** or
+**hero** number also uses `eligible_no_sides` games, because who played which hero, and who won,
+is known even when the team names are not.
+
+**Side filter.** When a view is filtered to amber or sapphire, `eligible_no_sides` games leave
+both the numerator and the denominator: we cannot say which side they were played on.
+
+**Missing values.** A value a game did not record (for example damage for one player) is
+treated as unknown, not zero: that game leaves both the top and the bottom of the fraction, and
+the sample size shown is the number of games that had it. A team total is unknown if any of its
+six players' values is unknown. Players who abandon a match keep their result but leave the
+per-minute rates for that match.
+
+**Scope.** Views can be narrowed by event, region, stage, patch, side and "last N events"; the numbers are then
+recomputed in the browser from the same per-match facts with the same formulas, so a filtered
+number and the default one can never be computed differently.
+
+## Sample size, intervals and "low sample"
+
+- **Sums first, then divide.** Every rate is a ratio of sums over the games in scope (total kills
+  over total deaths, total souls over total minutes), never an average of per-game ratios. A
+  long game therefore weighs more than a short one in a per-minute rate, as it should.
+- **The sample is always shown.** Each rate carries its numerator and denominator (for example
+  "7 of 12 games").
+- **Wilson 95% interval.** Win rates, hero win rates, hero pick rates, side win rates, first
+  guardian rate and comeback rate show a Wilson score interval: the range the true rate plausibly lies in, given
+  how few games there are. We use Wilson rather than the textbook ±1.96 standard errors because
+  samples here are small and many rates are 0% or 100%, where the textbook interval shrinks to
+  nothing. At 0 of n the interval starts at exactly 0; at n of n it ends at exactly 1.
+  Mid boss control has no interval (the claims counted are not independent trials).
+- **Low sample.** A rate whose denominator is under **10** is marked "low sample" (hero win rate:
+  under 10 picks). It is still shown, with the warning.
+  Pick rate has no low-sample flag: every game in scope is in its denominator.
+- **Unavailable is not zero.** A rate with nothing to divide by is shown as unavailable with the
+  reason (no games, nothing recorded, no snapshot), never as 0%.
+
+## The metrics
+
+### Games — `games`
+
+Played games in scope. Players and heroes: `eligible` and `eligible_no_sides`; teams:
+`eligible` only.
+
+### Win rate — `win_rate`
+
+Wins ÷ games, with a Wilson 95% interval; low sample under 10 games.
+
+### Series result — `series_result`
+
+A series has a winner only when we can be sure of it:
+
+1. If the league awarded it (for example a forfeit), that winner stands.
+2. Otherwise the series must be marked `completed`, with no gap in the game numbers, and exactly
+   one team must have reached the format's win condition (1 win in a best of 1, 2 in a best of 3,
+   3 in a best of 5) from `eligible` games. Games won by a team outside the series make it
+   unresolved.
+   If the format is `unknown`, it is inferred from the eligible games: a team with 2 wins in at
+   most 3 eligible games means best of 3; otherwise exactly one eligible game means best of 1;
+   anything else has no result.
+3. Anything else is **unresolved**: it is left out of series records, standings and
+   head-to-head records, though its individual games still count as game wins and losses.
+
+### KDA — `kda`
+
+(Σ kills + Σ assists) ÷ max(1, Σ deaths) over the games in scope. A deathless record divides by 1.
+
+### Souls per minute — `souls_per_min`
+
+Σ net worth ÷ Σ minutes played. Net worth is the end-of-match total from the match data.
+Abandoned games leave both terms.
+
+### Damage per minute — `damage_per_min`
+
+Σ hero damage ÷ Σ minutes, over games that recorded damage. Damage is the value of the last
+stats snapshot of the match, which matches dlns-stats' "Damage" column and deadlock-api's
+analytics in every match compared.
+
+### Healing per minute — `healing_per_min`
+
+Σ healing ÷ Σ minutes, over games that recorded healing (last stats snapshot). dlns-stats does
+not show healing on its match pages, so healing is checked against deadlock-api only.
+
+The same rule gives **last hits per minute** and **denies per minute** on player pages, and
+kills, deaths and assists **per game** are plain averages over the games played.
+
+### Objective damage — `objective_damage`
+
+Team level only: the damage the team's players did to the enemy objectives they attacked
+(guardians, walkers, shrines, the patron), averaged per game. It is never split between players:
+the per-player field in the match data has not been validated, so we do not use it.
+
+### Soul lead at 12:00 — `soul_lead_720`
+
+The team's total souls minus the opponent's at the 720-second snapshot, averaged over games
+where that snapshot is complete for all 12 players. The match data has no 10-minute snapshot.
+
+### First guardian rate — `first_guardian_rate`
+
+Share of games where the team destroyed the first guardian. Denominator: games where a guardian
+fell and exactly one side took the first one; if both sides took one in the same second, the
+game is undecided and left out.
+
+### Mid boss control — `mid_boss_control`
+
+The team's mid boss claims ÷ all mid boss claims in its games. Games with no claim add nothing.
+No interval.
+
+### Comeback rate — `comeback_rate`
+
+Share of the team's wins that were comebacks: at some snapshot the team trailed by at least 10%
+of both teams' combined souls, and still won. Denominator: **wins where the snapshots can tell**,
+that is, either a comeback was seen, or every expected snapshot (3, 6, 9, 12 and 15 minutes, then
+every 5 minutes and the end) is there for all 12 players. A win with a missing snapshot could
+hide a deficit, so it is left out rather than counted as "not a comeback". The 10% threshold is
+a judgement call.
+
+### Side win rate — `side_win_rate`
+
+Win rate on amber and on sapphire separately (`eligible` games only), each with its own Wilson
+interval and sample.
+
+### Pick rate — `pick_rate`
+
+Games with the hero ÷ games in scope. With a side filter, only picks on that side count, and
+`eligible_no_sides` games leave both terms. No low-sample flag (every game in scope is in the
+denominator).
+
+### Hero win rate — `hero_win_rate`
+
+Wins ÷ picks, with a Wilson interval; low sample under 10 picks. Hero pages list a hero's top
+players from 3 games on the hero (a lower bar than the season-wide 10, because few players play
+one hero that often).
+
+### Ban rate — `ban_rate`
+
+Not available: tournament lobbies do not record bans, so the site does not show the column.
+
+### Percentile — `percentile`
+
+Used on the Compare page. Among the players in scope with at least **10** games
+(the "pool"; adjustable on the page) and a value for the metric, a player's percentile is
+100 × (1 + players strictly below) ÷ pool size. Tied players share the lower rank, so only an
+untied best value is guaranteed 100. For deaths per game, fewer is better, so the order is
+reversed. A player below the threshold has no percentile, rather than a misleading one. The
+Python and TypeScript versions are checked against the same table of cases.
+
+Leaderboards are not percentiles: average boards rank players with at least 10 games (also
+adjustable) and total boards rank every player. Equal values share a rank; a player whose value is unavailable is not ranked.
+
+### Elo rating — `elo`
+
+**Illustrative, not predictive.** Every team starts at 1500. Each `eligible` game, replayed in
+start-time order (ties by match id), moves the winner up and the loser down by the same amount:
+
+R′ = R + 32 × (S − E), where S = 1 for a win, 0 for a loss, and
+E = 1 ÷ (1 + 10^((R_opponent − R) ÷ 400)).
+
+Beating a stronger team moves the rating more. There is no margin of victory, no decay and no
+reset between events. Regions rarely play each other, so ratings compare best within a region.
+
+Because every game moves the rating, recent results against strong teams weigh more than a
+career win–loss record. Example from the December 2026 data: Leviathan rates first (1,716)
+with a 65–68 career record, because they went 19–11 in their last 30 games, mostly against
+Buff Enjoyers (rated 5th). Teams that stopped playing keep their last rating.
+
+### Patch — `patch`
+
+A match belongs to the latest gameplay patch that went live at or before its start time
+(compared to the second, in UTC). Patch times come from Steam's build history, not from the date
+of the patch notes, which can lag by weeks. Matches before the first patch we cover show
+"patch unknown" and leave patch-filtered views.
+
+## How the numbers are tested
+
+Every metric above has at least one unit test with a hand-computed answer, and
+`tests/export/test_glossary_coverage.py` fails if a glossary metric loses its test. The browser
+and Python formulas are compared on the same inputs (`site/tests/payload-parity.test.ts`), and the
+statistics were cross-checked against dlns-stats and deadlock-api as described above.

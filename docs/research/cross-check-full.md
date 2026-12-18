@@ -2,6 +2,17 @@
 
 All 548 matches compared with `https://dlns-stats.co.uk/matches/{id}` (reusing `tools/cross_check.py`'s parser).
 
+**Rerun in phase 6** (database rebuilt offline from the `phase6-production` registry and the
+archive; dlns-stats pages from the cache of the first run, so no page was refetched): 548
+matches (500 `eligible`, 48 `eligible_no_sides`), every count in the table below unchanged, and
+the same 17 matches differ, each with its note in `source_notes.csv` (17 rows, the same ids).
+`tools/cross_check.py` on its ten matches (dlns-stats and deadlock-api analytics, from cache)
+agrees on every per-player and match value: 120/120 per stat against the API (hero, K/D/A,
+souls, damage, healing, last hits, denies, level, side, won), 10/10 durations and winning sides,
+96/96 per stat against dlns-stats, the export equal to the database, and the roster check
+18/18. Its only differences are the two known side reversals on dlns-stats (40948993 and
+111701120, both in the list below).
+
 | Value | Agree / compared |
 |---|---:|
 | duration_s | 548 / 548 |

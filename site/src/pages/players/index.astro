@@ -4,11 +4,19 @@ import PageHeader from '../../components/PageHeader.astro';
 import PlayersExplorer from '../../components/PlayersExplorer.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import { hasData, loadMatches, loadPlayers } from '../../lib/data';
+import { withMinGames } from '../../lib/entity-tables';
+import { headRows, INITIAL_ROWS } from '../../lib/initial-rows';
 import { dataUrl, href } from '../../lib/nav';
 
 const ready = hasData('pages/players.json');
 const players = ready ? loadPlayers() : null;
 const { dimensions } = loadMatches();
+// Only the players with the most games go into the HTML (the table's default order); the island
+// fetches the rest after it mounts.
+const firstRows = players ? headRows(players.rows, INITIAL_ROWS, (row) => row.games) : [];
+const initialCounts = players
+  ? { shown: withMinGames(players.rows, players.min_games_default).length, total: players.rows.length }
+  : undefined;
 ---
 
 <AppShell title="Players" current="players" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Players' }]}>
@@ -18,7 +26,9 @@ const { dimensions } = loadMatches();
       players ? (
         <PlayersExplorer
           client:load
-          rows={players.rows}
+          rows={firstRows}
+          rowsUrl={dataUrl('pages/players.json')}
+          {initialCounts}
           dimensions={dimensions}
           minGamesDefault={players.min_games_default}
           factsUrl={dataUrl('facts/player_match.json')}

@@ -108,16 +108,58 @@ def _account_ids(registry_dir: Path, archive_dir: Path) -> list[int]:
     return sorted(accounts)
 
 
+class RefreshError(Exception):
+    """A refresh that would lose pinned data; nothing was written."""
+
+
+def _pinned_accounts(target: Path) -> set[int]:
+    """Accounts that already have a pinned name in `target`."""
+    if not target.is_file():
+        return set()
+    names: dict[str, str] = json.loads(target.read_text(encoding="utf-8"))["names"]
+    return {int(account_id) for account_id in names}
+
+
 def refresh_steam_names(
-    client: httpx.Client, registry_dir: Path, archive_dir: Path, target: Path
+    client: httpx.Client,
+    registry_dir: Path,
+    archive_dir: Path,
+    target: Path,
+    *,
+    allow_shrink: bool = False,
 ) -> str:
-    """Rewrite the pinned Steam names of every known account."""
+    """Rewrite the pinned Steam names of every known account.
+
+    Accounts come from the curated players and the archived payloads, so on a checkout without
+    the archive they shrink to almost nothing. The refresh refuses (writing nothing) when it
+    finds no account, when an account that already has a pinned name is no longer found, or
+    when the API's answer would leave a pinned account without a name, unless `allow_shrink`
+    is set (Codex phase 6 r1, r2).
+    """
     accounts = _account_ids(registry_dir, archive_dir)
+    if not accounts:
+        raise RefreshError(
+            "no accounts found: pull the archive first (tools/archive_release.sh pull)"
+        )
+    dropped = _pinned_accounts(target) - set(accounts)
+    if dropped and not allow_shrink:
+        raise RefreshError(
+            f"{len(dropped)} accounts with a pinned name are no longer found (is the archive "
+            "pulled?); pass --allow-shrink to drop them"
+        )
     profiles: list[dict[str, Any]] = []
     for batch in batched(accounts, MAX_IDS_PER_REQUEST):
         ids = ",".join(str(account_id) for account_id in batch)
         profiles.extend(_get(client, STEAM_PROFILES_ENDPOINT, {"account_ids": ids}))
     pinned = pin_steam_names(profiles, _now())
+    # The API can answer successfully with fewer names (an empty or partial response, blank
+    # persona names): check what would be written, not only the accounts asked for (r2).
+    lost = _pinned_accounts(target) - {int(account_id) for account_id in pinned.names}
+    if lost and not allow_shrink:
+        raise RefreshError(
+            f"the response would drop {len(lost)} pinned names (empty or partial answer from "
+            "the API?); nothing written; pass --allow-shrink to accept"
+        )
     _write_pinned(target, pinned)
     return f"steam-names: {len(pinned.names)} of {len(accounts)} accounts named in {target}"
 
@@ -128,6 +170,11 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--registry", type=Path, default=Path("data/nightshift"))
     parser.add_argument("--archive", type=Path, default=Path("data/archive"))
     parser.add_argument("--assets", type=Path, default=Path("data/assets"))
+    parser.add_argument(
+        "--allow-shrink",
+        action="store_true",
+        help="steam-names: drop pinned accounts that are no longer found",
+    )
     return parser
 
 
@@ -140,9 +187,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.what == "heroes":
             message = refresh_heroes(client, args.assets / "heroes.json")
         else:
-            message = refresh_steam_names(
-                client, args.registry, args.archive, args.assets / "steam_names.json"
-            )
+            try:
+                message = refresh_steam_names(
+                    client,
+                    args.registry,
+                    args.archive,
+                    args.assets / "steam_names.json",
+                    allow_shrink=args.allow_shrink,
+                )
+            except RefreshError as error:
+                print(f"steam-names: {error}", file=sys.stderr)
+                return 1
     print(message)
     return 0
 

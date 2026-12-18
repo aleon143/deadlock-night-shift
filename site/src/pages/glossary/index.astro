@@ -98,7 +98,7 @@ const entries = [...glossary.entries].sort((a, b) => a.name.localeCompare(b.name
 <style>
   .glossary {
     display: grid;
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 220px minmax(0, 1fr);
     gap: var(--space-6);
     align-items: start;
   }
@@ -141,7 +141,7 @@ const entries = [...glossary.entries].sort((a, b) => a.name.localeCompare(b.name
   }
   .facts {
     display: grid;
-    grid-template-columns: max-content 1fr;
+    grid-template-columns: max-content minmax(0, 1fr);
     gap: var(--space-1) var(--space-4);
     margin: var(--space-3) 0 0;
     font-size: var(--text-sm);
@@ -159,10 +159,12 @@ const entries = [...glossary.entries].sort((a, b) => a.name.localeCompare(b.name
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: var(--text-xs);
     color: var(--text);
+    /* Long formulas and source paths wrap instead of widening the page on a phone (phase 6 QA). */
+    overflow-wrap: anywhere;
   }
   @media (max-width: 880px) {
     .glossary {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .toc {
       position: static;

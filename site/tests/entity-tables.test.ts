@@ -22,6 +22,8 @@ import {
   withMinGames,
   type FacetRow,
   seriesFraming,
+  standingsCaption,
+  eventSubtitle,
 } from '../src/lib/entity-tables';
 import { rate, summarizePlayerRows } from '../src/lib/metrics';
 import { filterFacts, resolveScope } from '../src/lib/scope';
@@ -269,5 +271,23 @@ describe('seriesFraming (P4-11, P4-12)', () => {
     expect(seriesFraming(0, null, 'none').going).toBe('to date');
     const awarded = seriesFraming(0, '2025-10-01T18:00:00Z', 'awarded');
     expect([awarded.eyebrow, awarded.played, awarded.emptyGames.title]).toEqual(['Series result', false, 'No games registered']);
+  });
+});
+
+describe('standingsCaption (phase 6 QA)', () => {
+  it('names the region, or says just "Standings" when none is known', () => {
+    expect(standingsCaption('EU')).toBe('EU standings');
+    expect(standingsCaption(null)).toBe('Standings');
+  });
+});
+
+describe('eventSubtitle (Codex phase 6 r1)', () => {
+  it('adds the regions, or keeps only the dates for a regionless event', () => {
+    expect(eventSubtitle('4 Dec 2026', ['EU', 'NA'])).toBe('4 Dec 2026 · EU, NA');
+    expect(eventSubtitle('4 Dec 2026', [])).toBe('4 Dec 2026');
+  });
+
+  it('a regionless caption still matches the J4 standings pattern', () => {
+    expect(standingsCaption(null)).toMatch(/standings$/i);
   });
 });
