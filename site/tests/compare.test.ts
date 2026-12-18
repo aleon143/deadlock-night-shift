@@ -271,7 +271,7 @@ describe('Codex phase 5 r2', () => {
     expect(percentileOrdinal(99.5)).toBe('99.5th'); // tied leaders among 200 players
     expect(percentileOrdinal(99.96)).toBe('99.9th');
     expect(percentileOrdinal(99)).toBe('99th');
-    expect(percentileView({ value: 99.5, rank: 199, pool: 200, unavailable_reason: null }, 10).text).toBe('99.5th percentile');
+    expect(percentileView({ value: 99.5, rank: 199, pool: 200 }, 10).text).toBe('99.5th percentile');
   });
 
   it('P5-2: hero-pool souls/min says low sample when abandons leave fewer than 10 games', () => {
