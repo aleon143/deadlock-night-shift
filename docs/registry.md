@@ -36,6 +36,7 @@ hyphens: `shift06-apac`, `team-focus`. Once an id is used, never change or reuse
 | `players.csv` | Player whose display name we curate | People |
 | `patches.csv` | Game patch | People |
 | `fetch_state.csv` | Game the robot tried to download | The `sync` job only, never by hand |
+| `source_notes.csv` (optional) | Match where an outside source disagrees with us | People |
 
 ## `events.csv`
 
@@ -198,6 +199,23 @@ Written by the weekly `sync` job; don't edit it by hand except to reset a game (
 Each game is tried at most once per ISO week. After four failed weeks in a row the game
 becomes `unavailable` and the error is kept. To try again, a maintainer sets the game back
 to `pending_api` and clears `consecutive_failed_weeks` and `last_attempt_week` in its row.
+
+## `source_notes.csv` (optional)
+
+Where an outside source shows a match differently from this registry and the registry stands
+(owner decision 2026-12-18, `docs/research/cross-check-full.md`). The match page shows the
+note under its header and the coverage page lists every note. A registry without the file has
+no notes.
+
+| Column | Required | Example | Meaning |
+|---|---|---|---|
+| `match_id` | yes | `40948993` | The match; must be the `match_id` of a game in `games.csv` |
+| `source` | yes | `dlns-stats` | The outside source (only `dlns-stats` so far) |
+| `note` | yes | `dlns-stats shows these sides reversed; …` | What the source shows and why ours stands |
+
+One row per match and source. Wording used so far: "dlns-stats shows these sides reversed;
+the six accounts on each side play for the teams shown here." or "dlns-stats names <team>
+instead of <team>; the six accounts on that side play for <team> in the surrounding weeks."
 
 ## How games get here: discovery
 

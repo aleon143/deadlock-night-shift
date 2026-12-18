@@ -10,6 +10,8 @@ export type NavKey =
   | 'teams'
   | 'heroes'
   | 'leaderboards'
+  | 'ratings'
+  | 'compare'
   | 'glossary'
   | 'coverage'
   | 'data'
@@ -29,6 +31,8 @@ export const NAV: readonly NavItem[] = [
   { key: 'teams', label: 'Teams', path: 'teams/' },
   { key: 'heroes', label: 'Heroes', path: 'heroes/' },
   { key: 'leaderboards', label: 'Records', path: 'leaderboards/' },
+  { key: 'ratings', label: 'Ratings', path: 'ratings/' },
+  { key: 'compare', label: 'Compare', path: 'compare/' },
   { key: 'glossary', label: 'Glossary', path: 'glossary/' },
   { key: 'coverage', label: 'Coverage', path: 'coverage/' },
   { key: 'data', label: 'Data', path: 'data/' },

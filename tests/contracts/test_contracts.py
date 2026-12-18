@@ -11,6 +11,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from dlns.contracts import CONTRACTS_DIR, SCHEMA_SUFFIX, Contracts
+from dlns.export.common import SCHEMA_VERSION
 
 SCHEMA_PATHS = sorted(CONTRACTS_DIR.glob(f"*{SCHEMA_SUFFIX}"))
 DOCUMENT_NAMES = Contracts().document_names
@@ -42,6 +43,16 @@ def test_every_document_requires_schema_version(contracts: Contracts, name: str)
     doc = contracts.example(name)
     del doc["schema_version"]
     assert not contracts.validator(name).is_valid(doc)
+
+
+def test_contract_set_version_is_current() -> None:
+    """docs/schema.md "Versions": phase 5 added `source-notes` and `page-ratings`, a minor bump."""
+    assert SCHEMA_VERSION == "1.1.0"
+
+
+@pytest.mark.parametrize("name", DOCUMENT_NAMES)
+def test_example_carries_the_current_version(contracts: Contracts, name: str) -> None:
+    assert contracts.example(name)["schema_version"] == SCHEMA_VERSION
 
 
 def test_page_payload_base_requires_schema_version(contracts: Contracts) -> None:

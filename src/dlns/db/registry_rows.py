@@ -89,6 +89,11 @@ def insert_registry(con: duckdb.DuckDBPyConnection, registry: Registry) -> None:
             for g in (r.value for r in registry.games)
         ],
     )
+    _insert(
+        con,
+        "source_note (match_id, source, note)",
+        [(n.match_id, n.source, n.note) for n in (r.value for r in registry.source_notes)],
+    )
 
 
 def _insert(

@@ -8,8 +8,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { boardsFromRows, recordsFromRows, scopedRows, unrecordedNote } from '../src/components/leaderboards-model';
-import { buildSearch, entryHref } from '../src/components/search-index';
+import { boardsFromRows, recordsFromRows, scopedRows, unrecordedNote } from '../src/lib/leaderboards-model';
+import { buildSearch, entryHref } from '../src/lib/search-index';
 import type { FactsPlayerMatch, PageLeaderboards, SearchIndex } from '../src/lib/contracts.gen';
 
 const DATA = fileURLToPath(new URL('./fixtures/data/', import.meta.url));

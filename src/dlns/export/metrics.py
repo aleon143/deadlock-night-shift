@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Iterable, Sequence
-from typing import Any
+from typing import Any, TypedDict
 
 from dlns.export.common import JsonObject
 
@@ -23,6 +23,9 @@ Row = dict[str, Any]
 
 #: Default sample size below which a rate is flagged "low sample" (plan section 11).
 LOW_SAMPLE_GAMES = 10
+
+#: Default games a player needs to enter the percentile pool (plan section 11).
+PERCENTILE_MIN_GAMES = 10
 
 #: Two-sided 95% quantile of the standard normal distribution (same digits as metrics.ts).
 WILSON_Z_95 = 1.959963984540054
@@ -249,3 +252,39 @@ def summarize_hero_rows(
         "healing_per_min": per_minute(rows, "healing"),
         "low_sample": is_low_sample(picks, low_sample_threshold),
     }
+
+
+class PercentileSubject(TypedDict):
+    """One member of a percentile population (``PercentileSubject`` in metrics.ts)."""
+
+    games: int
+    value: float | None
+
+
+def percentile(
+    subject: PercentileSubject,
+    population: Sequence[PercentileSubject],
+    min_games: int = PERCENTILE_MIN_GAMES,
+) -> float | None:
+    """``percentile``: 100 x rank / pool among members with ``min_games``+ games and a value.
+
+    The rank counts from the bottom and tied values share the lower rank (1 + members strictly
+    below), so only an untied maximum scores 100. ``population`` must include the subject. ``None``
+    (unavailable) when the subject is below the threshold or has no value.
+    """
+    value = subject["value"]
+    if subject["games"] < min_games or value is None:
+        return None
+    pool = below = tied = 0
+    for other in population:
+        other_value = other["value"]
+        if other["games"] < min_games or other_value is None:
+            continue
+        pool += 1
+        if other_value < value:
+            below += 1
+        elif other_value == value:
+            tied += 1
+    if tied == 0:
+        raise ValueError("percentile: the population must include the subject")
+    return 100 * (below + 1) / pool

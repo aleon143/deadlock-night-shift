@@ -5,7 +5,7 @@
    * (or, with none active, submits to the /search/ results page, which is also the no-JS path),
    * Escape closes the list.
    */
-  import { buildSearch, KIND_LABEL, loadEntries, type SearchEntry, type SearchHit } from './search-index';
+  import { buildSearch, KIND_LABEL, loadEntries, type SearchEntry, type SearchHit } from '../lib/search-index';
 
   interface Props {
     /** URL of search/index.json. */

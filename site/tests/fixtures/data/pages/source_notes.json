@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-17T00:00:00Z",
+  "kind": "source_notes",
+  "notes": [
+    {
+      "amber_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+      "game_key": "ns-week-04-eu-finals-g2",
+      "game_number": 2,
+      "in_stats": true,
+      "match_id": 40948993,
+      "note": "dlns-stats shows these sides reversed; the six accounts on each side play for the teams shown here.",
+      "sapphire_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "series_id": "ns-week-04-eu-finals",
+      "source": "dlns-stats",
+      "source_url": "https://dlns-stats.co.uk/matches/40948993",
+      "start_time": "2025-09-03T22:14:13Z"
+    },
+    {
+      "amber_team": {"name": "PKP", "team_id": "pkp"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+      "game_key": "ns-week-03-na-challenger-g1",
+      "game_number": 1,
+      "in_stats": true,
+      "match_id": 39943414,
+      "note": "dlns-stats shows these sides reversed; the six accounts on each side play for the teams shown here.",
+      "sapphire_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "series_id": "ns-week-03-na-challenger",
+      "source": "dlns-stats",
+      "source_url": "https://dlns-stats.co.uk/matches/39943414",
+      "start_time": "2025-08-27T23:52:59Z"
+    }
+  ],
+  "schema_version": "1.1.0"
+}

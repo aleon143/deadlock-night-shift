@@ -33,7 +33,8 @@ OUT = ROOT / "site" / "tests" / "fixtures" / "data"
 EVENTS = ("ns-week-03", "ns-week-04", "shift06-apac")
 GENERATED_AT = "2026-12-17T00:00:00Z"
 
-# Files filtered to the chosen events; the rest (teams, players, aliases, patches) are copied.
+# Files filtered to the chosen events; fetch_state.csv and source_notes.csv follow the kept
+# games; the rest (teams, players, aliases, patches) are copied.
 BY_EVENT = ("events.csv", "series.csv", "games.csv")
 
 
@@ -64,6 +65,11 @@ def main() -> int:
             if name == "games.csv":
                 games = kept
         _filter_csv(REGISTRY / "fetch_state.csv", registry / "fetch_state.csv", games, "game_key")
+        with (registry / "games.csv").open(newline="", encoding="utf-8") as fh:
+            match_ids = {row["match_id"] for row in csv.DictReader(fh) if row["match_id"]}
+        _filter_csv(
+            REGISTRY / "source_notes.csv", registry / "source_notes.csv", match_ids, "match_id"
+        )
 
         db = Path(tmp) / "fixture.duckdb"
         report = build_database(db, registry_dir=registry, archive_dir=ARCHIVE, heroes_path=HEROES)

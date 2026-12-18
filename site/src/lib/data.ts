@@ -16,6 +16,8 @@ import { join, resolve } from 'node:path';
 import type {
   AccountId,
   EventId,
+  FactsPlayerMatch,
+  FactsTeamMatch,
   HeroId,
   MatchId,
   PageCoverage,
@@ -28,8 +30,10 @@ import type {
   PageMatches,
   PagePlayer,
   PagePlayers,
+  PageRatings,
   PageTeam,
   PageTeams,
+  SourceNotes,
   TeamId,
 } from './contracts.gen';
 
@@ -78,6 +82,10 @@ export const loadHeroes = (): PageHeroes => readJson('pages/heroes.json');
 export const loadHero = (id: HeroId): PageHero => readJson(`pages/hero/${id}.json`);
 export const loadCoverage = (): PageCoverage => readJson('pages/coverage.json');
 export const loadGlossary = (): PageGlossary => readJson('pages/glossary.json');
+export const loadRatings = (): PageRatings => readJson('pages/ratings.json');
+export const loadSourceNotes = (): SourceNotes => readJson('pages/source_notes.json');
+export const loadPlayerFacts = (): FactsPlayerMatch => readJson('facts/player_match.json');
+export const loadTeamFacts = (): FactsTeamMatch => readJson('facts/team_match.json');
 
 export const matchIds = (): MatchId[] => idsIn('match').map(Number);
 export const eventIds = (): EventId[] => idsIn('event');

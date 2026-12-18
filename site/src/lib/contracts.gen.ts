@@ -943,6 +943,46 @@ export type PagePlayers = PayloadBase & {
   })[];
 };
 
+/** Illustrative, not predictive: an Elo rating per team over every eligible game (both teams and sides known), in start_time order (ties by match id). Every team enters at initial_rating on its first game; each game moves the two teams by k_factor times (result minus expected score), with no margin of victory. Ratings are rounded to two decimals; the replay keeps full precision. */
+export type PageRatings = PayloadBase & {
+  page: 'ratings';
+  method: {
+    initial_rating: 1500;
+    k_factor: 32;
+    /** Eligible games replayed. */
+    games: number;
+  };
+  /** Every team with an eligible game, highest current rating first, then team id. */
+  teams: ({
+    /** Competition rank by rounded rating: equal ratings share the rank (1, 1, 3). */
+    rank: number;
+    team: TeamRef;
+    /** Rating after the team's latest eligible game. */
+    rating: number;
+    games: number;
+    wins: number;
+    /** Highest rating the team has held, the initial rating included (a team that never won peaks at 1500). */
+    peak: number;
+    /** after minus before of the team's latest game (rounded values). */
+    last_change: number;
+    last_played: string;
+    /** Every eligible game of the team, oldest first. Each entry's before equals the previous entry's after. */
+    history: ({
+      match_id: MatchId;
+      start_time: string;
+      event: EventRef;
+      /** null for ungrouped games. */
+      series_id: SeriesId | null;
+      opponent: TeamRef;
+      won: boolean;
+      before: number;
+      after: number;
+      /** The opponent's rating going into the game, so the step can be recomputed. */
+      opponent_before: number;
+    })[];
+  })[];
+};
+
 /** The broadcast kit: teams header, head-to-head history, recent form, rosters with hero pools and per-minute stats, games. */
 export type PageSeries = PayloadBase & {
   page: 'series';
@@ -1144,5 +1184,34 @@ export type SearchIndex = {
     /** Other names that find the entity, without the name itself; sorted, unique. */
     aliases: string[];
     detail: string | null;
+  })[];
+};
+
+/** Matches where an outside source (dlns-stats) disagrees with the registry, from data/nightshift/source_notes.csv, with the reason the registry stands. Shown on each match page and listed on the coverage page. */
+export type SourceNotes = {
+  schema_version: SchemaVersion;
+  generated_at: GeneratedAt;
+  kind: 'source_notes';
+  /** One entry per match and source, newest match first (start time, then match id; matches without match data last, by match id). */
+  notes: ({
+    match_id: MatchId;
+    /** Outside source the registry was compared with. */
+    source: 'dlns-stats';
+    /** The match on the outside source, e.g. https://dlns-stats.co.uk/matches/{match_id}. */
+    source_url: string;
+    /** What the source shows and why the registry's sides and teams stand. */
+    note: string;
+    game_key: GameKey;
+    event: EventRef;
+    series_id: SeriesId | null;
+    game_number: number | null;
+    /** Team on amber per the registry; null when not recorded. */
+    amber_team: TeamRef | null;
+    /** Team on sapphire per the registry; null when not recorded. */
+    sapphire_team: TeamRef | null;
+    /** Match start (UTC); null when the match is not in the build. */
+    start_time: string | null;
+    /** True when the match is counted, so pages/match/{match_id}.json exists. */
+    in_stats: boolean;
   })[];
 };

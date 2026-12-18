@@ -23,6 +23,7 @@ TABLES: tuple[str, ...] = (
     "patch",
     "series",
     "game",
+    "source_note",
     "objective_kind",
     "hero",
     "match",

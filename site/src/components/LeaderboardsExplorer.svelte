@@ -27,7 +27,7 @@
     type BoardRecord,
     type Mode,
     type RankEntry,
-  } from './leaderboards-model';
+  } from '../lib/leaderboards-model';
 
   interface Props {
     payload: Pick<PageLeaderboards, 'boards' | 'records' | 'players' | 'heroes' | 'min_games_default' | 'top_n' | 'records_top_n'>;

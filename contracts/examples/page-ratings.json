@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.1.0",
+  "generated_at": "2026-12-16T06:00:00Z",
+  "page": "ratings",
+  "scope": {
+    "event_id": null,
+    "region": null,
+    "stage": null,
+    "patch_id": null,
+    "side": null,
+    "last_n_events": null,
+    "label": "All events"
+  },
+  "method": {
+    "initial_rating": 1500,
+    "k_factor": 32,
+    "games": 1
+  },
+  "teams": [
+    {
+      "rank": 1,
+      "team": {
+        "team_id": "team-focus",
+        "name": "Team Focus"
+      },
+      "rating": 1516.0,
+      "games": 1,
+      "wins": 1,
+      "peak": 1516.0,
+      "last_change": 16.0,
+      "last_played": "2026-12-11T10:31:37Z",
+      "history": [
+        {
+          "match_id": 152324662,
+          "start_time": "2026-12-11T10:31:37Z",
+          "event": {
+            "event_id": "shift06",
+            "name": "Night Shift #06"
+          },
+          "series_id": "shift06-finals-auskr-focus",
+          "opponent": {
+            "team_id": "auskr",
+            "name": "AUSKR"
+          },
+          "won": true,
+          "before": 1500.0,
+          "after": 1516.0,
+          "opponent_before": 1500.0
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "team": {
+        "team_id": "auskr",
+        "name": "AUSKR"
+      },
+      "rating": 1484.0,
+      "games": 1,
+      "wins": 0,
+      "peak": 1500.0,
+      "last_change": -16.0,
+      "last_played": "2026-12-11T10:31:37Z",
+      "history": [
+        {
+          "match_id": 152324662,
+          "start_time": "2026-12-11T10:31:37Z",
+          "event": {
+            "event_id": "shift06",
+            "name": "Night Shift #06"
+          },
+          "series_id": "shift06-finals-auskr-focus",
+          "opponent": {
+            "team_id": "team-focus",
+            "name": "Team Focus"
+          },
+          "won": false,
+          "before": 1500.0,
+          "after": 1484.0,
+          "opponent_before": 1500.0
+        }
+      ]
+    }
+  ]
+}

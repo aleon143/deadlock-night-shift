@@ -15,7 +15,16 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: 72px;
+  /* The one place for header clearance: the two-row sticky header (85 px) plus air. Targets set
+     no scroll-margin of their own, or the two would add up (Codex phase 5 r2). */
+  scroll-padding-top: 104px;
+}
+
+@media (max-width: 640px) {
+  /* The header scrolls away on phones (AppShell), so anchors need no clearance there. */
+  html {
+    scroll-padding-top: var(--space-4);
+  }
 }
 
 body {

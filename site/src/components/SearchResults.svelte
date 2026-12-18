@@ -7,7 +7,7 @@
   import EmptyState from './EmptyState.svelte';
   import ErrorState from './ErrorState.svelte';
   import LoadingState from './LoadingState.svelte';
-  import { buildSearch, KIND_LABEL, loadEntries, type SearchEntry, type SearchHit } from './search-index';
+  import { buildSearch, KIND_LABEL, loadEntries, type SearchEntry, type SearchHit } from '../lib/search-index';
 
   interface Props {
     indexUrl: string;

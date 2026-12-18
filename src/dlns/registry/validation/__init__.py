@@ -8,6 +8,7 @@ from dlns.registry.validation.game_sets import check_game_uniqueness, series_dia
 from dlns.registry.validation.games import check_game_rows, expected_game_keys
 from dlns.registry.validation.reference import check_reference_tables
 from dlns.registry.validation.series import check_series
+from dlns.registry.validation.source_notes import check_source_notes
 
 __all__ = ["errors_only", "expected_game_keys", "validate_registry"]
 
@@ -27,6 +28,7 @@ def validate_registry(registry: Registry) -> list[Issue]:
         *check_game_uniqueness(ctx),
         *series_diagnostics(ctx),
         *check_fetch_state(ctx),
+        *check_source_notes(ctx),
     ]
     return sorted(issues, key=lambda i: (i.file, i.line or 0, i.code, i.message))
 

@@ -395,20 +395,54 @@ export function summarizeHeroes(
     .map(([heroId, rows]) => summarizeHeroRows(heroId, rows, scopeMatches, options));
 }
 
-/** One candidate for a percentile ranking: an entity, its games in scope and its metric value. */
-export interface PercentileEntry<Key> {
-  key: Key;
+/** One member of a percentile population: its games in scope and its metric value. */
+export interface PercentileSubject {
   games: number;
   /** null when the metric is unavailable for this entity. */
   value: number | null;
 }
 
+/** One candidate for a percentile ranking: an entity, its games in scope and its metric value. */
+export interface PercentileEntry<Key> extends PercentileSubject {
+  key: Key;
+}
+
+/**
+ * Percentile of `subject` among `population` (plan §11): 100 × rank / pool, where the pool is
+ * every member with at least `minGames` games in scope and an available value, and the rank
+ * counts from the bottom (1 = lowest value). Tied values share the lower rank, so a tie never
+ * lifts anyone: rank = 1 + members strictly below. Only an untied maximum scores 100 (tied
+ * leaders share the lower rank); a pool of one scores 100. Higher values rank higher; pass negated values for a lower-is-better metric.
+ *
+ * `population` must include the subject (every player in scope, the subject among them).
+ * Returns null (unavailable) when the subject is below the threshold or has no value.
+ */
+export function percentile(
+  subject: PercentileSubject,
+  population: readonly PercentileSubject[],
+  minGames = PERCENTILE_MIN_GAMES,
+): number | null {
+  const value = subject.value;
+  if (subject.games < minGames || value === null) return null;
+  let pool = 0;
+  let below = 0;
+  let tied = 0;
+  for (const other of population) {
+    if (other.games < minGames || other.value === null) continue;
+    pool += 1;
+    if (other.value < value) below += 1;
+    else if (other.value === value) tied += 1;
+  }
+  if (tied === 0) throw new RangeError('percentile: the population must include the subject');
+  return (100 * (below + 1)) / pool;
+}
+
 /** An entity's standing among the qualified pool, or why it has none. */
 export type Percentile =
   | {
-      /** Percentile rank, 0-100: the share of the pool this value beats, counting ties as half. */
+      /** Percentile, 0-100 (see `percentile`): 100 × (1 + values below) / pool. */
       value: number;
-      /** 1 = highest value; tied values share the better rank. */
+      /** 1 = highest value; tied values share the better rank number. */
       rank: number;
       /** Entities in the pool (games >= threshold and a value). */
       pool: number;
@@ -417,12 +451,7 @@ export type Percentile =
   | { value: null; rank: null; pool: number; unavailable_reason: UnavailableReason };
 
 /**
- * Percentile rank among entities with at least `minGames` games in scope (plan §11).
- *
- * The pool is every entry with enough games and an available value. An entry's percentile is
- * the mid-rank form, 100 × (values below + half the values tied with it, itself included) /
- * pool size: it is symmetric, gives tied players the same number, and is defined for a pool
- * of one (50). Higher values rank higher; pass negated values for a lower-is-better metric.
+ * `percentile` for every entry at once, with the rank from the top for display ("3rd of 12").
  *
  * Entries outside the pool are unavailable: `no_games` with zero games, `not_applicable`
  * below the threshold (the contracts have no dedicated reason), `not_recorded` without a value.
@@ -438,19 +467,15 @@ export function percentileRanks<Key>(
   const ranks = new Map<Key, Percentile>();
   for (const entry of entries) {
     const value = entry.value;
-    if (entry.games < minGames || value === null) {
+    const pct = percentile(entry, entries, minGames);
+    if (pct === null || value === null) {
       const reason: UnavailableReason =
         entry.games === 0 ? 'no_games' : entry.games < minGames ? 'not_applicable' : 'not_recorded';
       ranks.set(entry.key, { value: null, rank: null, pool: pool.length, unavailable_reason: reason });
       continue;
     }
-    const below = pool.filter((other) => other < value).length;
-    const tied = pool.filter((other) => other === value).length;
-    ranks.set(entry.key, {
-      value: (100 * (below + tied / 2)) / pool.length,
-      rank: pool.length - below - tied + 1,
-      pool: pool.length,
-    });
+    const above = pool.filter((other) => other > value).length;
+    ranks.set(entry.key, { value: pct, rank: above + 1, pool: pool.length });
   }
   return ranks;
 }

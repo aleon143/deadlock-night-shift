@@ -8,8 +8,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { FactsHeroMatch, FactsPlayerMatch, FactsTeamMatch, PageHeadToHead, PageHero, PageHeroes, PagePlayers, PageTeam } from '../src/lib/contracts.gen';
-import { groupRows, sideWinRates, summarizeHeroes, summarizePlayerRows, summarizeTeamRows } from '../src/lib/metrics';
+import type { FactsHeroMatch, FactsPlayerMatch, FactsTeamMatch, PageHeadToHead, PageHero, PageHeroes, PageMatches, PagePlayers, PageRatings, PageTeam } from '../src/lib/contracts.gen';
+import { groupRows, percentile, sideWinRates, summarizeHeroes, summarizePlayerRows, summarizeTeamRows, type PercentileSubject } from '../src/lib/metrics';
+import { INITIAL_RATING, eloStep } from '../src/lib/ratings';
 
 const DATA = fileURLToPath(new URL('./fixtures/data/', import.meta.url));
 const read = <T>(path: string): T => JSON.parse(readFileSync(DATA + path, 'utf-8')) as T;
@@ -130,6 +131,72 @@ describe('payload parity with metrics.ts', () => {
         const scoped = summarizeHeroes(heroFacts, { patch_id: row.patch.value.patch_id }).find((x) => x.hero_id === id);
         expect([row.pick_rate, row.win_rate, row.kda], `${file} ${row.patch.value.patch_id}`).toEqual([scoped?.pick_rate, scoped?.win_rate, scoped?.kda]);
       }
+    }
+  });
+
+  it('ratings: an independent Elo replay of the team facts reproduces every exported step', () => {
+    const page = read<PageRatings>('pages/ratings.json');
+    const start = new Map(read<PageMatches>('pages/matches.json').rows.map((m) => [m.match_id, m.start_time]));
+    const byMatch = groupRows(teamFacts.rows, (row) => row.match_id);
+    const games = [...byMatch.entries()]
+      .map(([matchId, rows]) => ({
+        matchId,
+        start: start.get(matchId) ?? '',
+        winner: rows.find((r) => r.wins === 1)?.team_id ?? '',
+        loser: rows.find((r) => r.wins === 0)?.team_id ?? '',
+      }))
+      .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.matchId - b.matchId));
+    expect(page.method.games).toBe(games.length);
+    const rating = new Map<string, number>();
+    const steps = new Map<string, { matchId: number; before: number; after: number; opponentBefore: number; won: boolean }[]>();
+    const push = (team: string, step: { matchId: number; before: number; after: number; opponentBefore: number; won: boolean }) =>
+      steps.set(team, [...(steps.get(team) ?? []), step]);
+    for (const g of games) {
+      expect(g.start, `start of ${g.matchId}`).not.toBe('');
+      const w = rating.get(g.winner) ?? INITIAL_RATING;
+      const l = rating.get(g.loser) ?? INITIAL_RATING;
+      rating.set(g.winner, eloStep(w, l, true));
+      rating.set(g.loser, eloStep(l, w, false));
+      push(g.winner, { matchId: g.matchId, before: w, after: rating.get(g.winner) ?? 0, opponentBefore: l, won: true });
+      push(g.loser, { matchId: g.matchId, before: l, after: rating.get(g.loser) ?? 0, opponentBefore: w, won: false });
+    }
+    expect(page.teams.map((t) => t.team.team_id).sort()).toEqual([...steps.keys()].sort());
+    for (const team of page.teams) {
+      const mine = steps.get(team.team.team_id) ?? [];
+      const id = team.team.team_id;
+      expect(team.history.map((h) => h.match_id), id).toEqual(mine.map((s) => s.matchId));
+      expect(team.history.map((h) => h.won), id).toEqual(mine.map((s) => s.won));
+      team.history.forEach((h, i) => {
+        const s = mine[i];
+        expect(h.before, `${id} ${h.match_id}`).toBeCloseTo(s?.before ?? NaN, 2);
+        expect(h.after, `${id} ${h.match_id}`).toBeCloseTo(s?.after ?? NaN, 2);
+        expect(h.opponent_before, `${id} ${h.match_id}`).toBeCloseTo(s?.opponentBefore ?? NaN, 2);
+        // The exported step recomputes from its own rounded inputs.
+        expect(eloStep(h.before, h.opponent_before, h.won)).toBeCloseTo(h.after, 1);
+        if (i > 0) expect(h.before, `${id} chain`).toBe(team.history[i - 1]?.after);
+      });
+      const last = team.history[team.history.length - 1];
+      expect(team.rating).toBe(last?.after);
+      expect(team.games).toBe(team.history.length);
+      expect(team.wins).toBe(team.history.filter((h) => h.won).length);
+      expect(team.peak).toBe(Math.max(INITIAL_RATING, ...team.history.map((h) => h.after)));
+      expect(team.last_change).toBeCloseTo((last?.after ?? NaN) - (last?.before ?? NaN), 2);
+    }
+    // Ranked by rating; equal ratings share a rank.
+    page.teams.forEach((t, i) => {
+      expect(t.rank).toBe(1 + page.teams.filter((o) => o.rating > t.rating).length);
+      if (i > 0) expect(t.rating).toBeLessThanOrEqual(page.teams[i - 1]?.rating ?? Infinity);
+    });
+  });
+
+  it('percentile: the shared cases give the same numbers as dlns.export.metrics', () => {
+    // tests/export/test_percentile_parity.py checks the Python mirror against the same file.
+    const shared = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/percentile-parity.json', import.meta.url)), 'utf-8')) as {
+      cases: { name: string; min_games: number; population: PercentileSubject[]; expected: (number | null)[] }[];
+    };
+    expect(shared.cases.length).toBeGreaterThanOrEqual(5);
+    for (const c of shared.cases) {
+      expect(c.population.map((member) => percentile(member, c.population, c.min_games)), c.name).toEqual(c.expected);
     }
   });
 });

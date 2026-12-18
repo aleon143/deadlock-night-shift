@@ -14,11 +14,22 @@ from dlns.registry.loader import (
     PATCHES,
     PLAYERS,
     SERIES,
+    SOURCE_NOTES,
     TEAM_ALIASES,
     TEAMS,
 )
 
-ALL_TABLES = (EVENTS, SERIES, GAMES, TEAMS, TEAM_ALIASES, PLAYERS, PATCHES, FETCH_STATE)
+ALL_TABLES = (
+    EVENTS,
+    SERIES,
+    GAMES,
+    TEAMS,
+    TEAM_ALIASES,
+    PLAYERS,
+    PATCHES,
+    FETCH_STATE,
+    SOURCE_NOTES,
+)
 
 
 def test_committed_files_have_the_documented_headers() -> None:

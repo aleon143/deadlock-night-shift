@@ -1,0 +1,447 @@
+{
+  "generated_at": "2026-12-17T00:00:00Z",
+  "method": {"games": 15, "initial_rating": 1500, "k_factor": 32},
+  "page": "ratings",
+  "schema_version": "1.1.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "teams": [
+    {
+      "games": 4,
+      "history": [
+        {
+          "after": 1516.74,
+          "before": 1500.0,
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "match_id": 39950076,
+          "opponent": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "opponent_before": 1516.0,
+          "series_id": "ns-week-03-na-finals",
+          "start_time": "2025-08-28T00:50:01Z",
+          "won": true
+        },
+        {
+          "after": 1531.93,
+          "before": 1516.74,
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "match_id": 39955841,
+          "opponent": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "opponent_before": 1499.26,
+          "series_id": "ns-week-03-na-finals",
+          "start_time": "2025-08-28T01:33:27Z",
+          "won": true
+        },
+        {
+          "after": 1546.5,
+          "before": 1531.93,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40968590,
+          "opponent": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "opponent_before": 1500.8,
+          "series_id": "ns-week-04-na-finals",
+          "start_time": "2025-09-04T01:27:32Z",
+          "won": true
+        },
+        {
+          "after": 1559.75,
+          "before": 1546.5,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40973442,
+          "opponent": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "opponent_before": 1486.23,
+          "series_id": "ns-week-04-na-finals",
+          "start_time": "2025-09-04T02:11:16Z",
+          "won": true
+        }
+      ],
+      "last_change": 13.25,
+      "last_played": "2025-09-04T02:11:16Z",
+      "peak": 1559.75,
+      "rank": 1,
+      "rating": 1559.75,
+      "team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "wins": 4
+    },
+    {
+      "games": 2,
+      "history": [
+        {
+          "after": 1516.0,
+          "before": 1500.0,
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "match_id": 152324662,
+          "opponent": {"name": "AUSKR", "team_id": "auskr"},
+          "opponent_before": 1500.0,
+          "series_id": "shift06-apac-finals",
+          "start_time": "2026-12-11T10:31:37Z",
+          "won": true
+        },
+        {
+          "after": 1530.53,
+          "before": 1516.0,
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "match_id": 152343093,
+          "opponent": {"name": "AUSKR", "team_id": "auskr"},
+          "opponent_before": 1484.0,
+          "series_id": "shift06-apac-finals",
+          "start_time": "2026-12-11T11:45:38Z",
+          "won": true
+        }
+      ],
+      "last_change": 14.53,
+      "last_played": "2026-12-11T11:45:38Z",
+      "peak": 1530.53,
+      "rank": 2,
+      "rating": 1530.53,
+      "team": {"name": "Team Focus", "team_id": "team-focus"},
+      "wins": 2
+    },
+    {
+      "games": 7,
+      "history": [
+        {
+          "after": 1516.0,
+          "before": 1500.0,
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "match_id": 39915107,
+          "opponent": {"name": "Lotos", "team_id": "lotos"},
+          "opponent_before": 1500.0,
+          "series_id": "ns-week-03-eu-challenger",
+          "start_time": "2025-08-27T20:21:00Z",
+          "won": true
+        },
+        {
+          "after": 1499.26,
+          "before": 1516.0,
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "match_id": 39923394,
+          "opponent": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "opponent_before": 1500.0,
+          "series_id": "ns-week-03-eu-finals",
+          "start_time": "2025-08-27T21:23:53Z",
+          "won": false
+        },
+        {
+          "after": 1484.07,
+          "before": 1499.26,
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "match_id": 39933352,
+          "opponent": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "opponent_before": 1516.74,
+          "series_id": "ns-week-03-eu-finals",
+          "start_time": "2025-08-27T22:33:55Z",
+          "won": false
+        },
+        {
+          "after": 1500.06,
+          "before": 1484.07,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40937186,
+          "opponent": {"name": "Lotos", "team_id": "lotos"},
+          "opponent_before": 1484.0,
+          "series_id": "ns-week-04-eu-challenger",
+          "start_time": "2025-09-03T20:21:06Z",
+          "won": true
+        },
+        {
+          "after": 1485.53,
+          "before": 1500.06,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40943703,
+          "opponent": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "opponent_before": 1531.93,
+          "series_id": "ns-week-04-eu-finals",
+          "start_time": "2025-09-03T21:21:31Z",
+          "won": false
+        },
+        {
+          "after": 1504.31,
+          "before": 1485.53,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40948993,
+          "opponent": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "opponent_before": 1546.47,
+          "series_id": "ns-week-04-eu-finals",
+          "start_time": "2025-09-03T22:14:13Z",
+          "won": true
+        },
+        {
+          "after": 1521.38,
+          "before": 1504.31,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40953951,
+          "opponent": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "opponent_before": 1527.69,
+          "series_id": "ns-week-04-eu-finals",
+          "start_time": "2025-09-03T23:05:39Z",
+          "won": true
+        }
+      ],
+      "last_change": 17.07,
+      "last_played": "2025-09-03T23:05:39Z",
+      "peak": 1521.38,
+      "rank": 3,
+      "rating": 1521.38,
+      "team": {"name": "Abrahams", "team_id": "abrahams"},
+      "wins": 4
+    },
+    {
+      "games": 5,
+      "history": [
+        {
+          "after": 1516.74,
+          "before": 1500.0,
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "match_id": 39923394,
+          "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+          "opponent_before": 1516.0,
+          "series_id": "ns-week-03-eu-finals",
+          "start_time": "2025-08-27T21:23:53Z",
+          "won": true
+        },
+        {
+          "after": 1531.93,
+          "before": 1516.74,
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "match_id": 39933352,
+          "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+          "opponent_before": 1499.26,
+          "series_id": "ns-week-03-eu-finals",
+          "start_time": "2025-08-27T22:33:55Z",
+          "won": true
+        },
+        {
+          "after": 1546.47,
+          "before": 1531.93,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40943703,
+          "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+          "opponent_before": 1500.06,
+          "series_id": "ns-week-04-eu-finals",
+          "start_time": "2025-09-03T21:21:31Z",
+          "won": true
+        },
+        {
+          "after": 1527.69,
+          "before": 1546.47,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40948993,
+          "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+          "opponent_before": 1485.53,
+          "series_id": "ns-week-04-eu-finals",
+          "start_time": "2025-09-03T22:14:13Z",
+          "won": false
+        },
+        {
+          "after": 1510.62,
+          "before": 1527.69,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40953951,
+          "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+          "opponent_before": 1504.31,
+          "series_id": "ns-week-04-eu-finals",
+          "start_time": "2025-09-03T23:05:39Z",
+          "won": false
+        }
+      ],
+      "last_change": -17.07,
+      "last_played": "2025-09-03T23:05:39Z",
+      "peak": 1546.47,
+      "rank": 4,
+      "rating": 1510.62,
+      "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "wins": 3
+    },
+    {
+      "games": 1,
+      "history": [
+        {
+          "after": 1484.0,
+          "before": 1500.0,
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "match_id": 39943414,
+          "opponent": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "opponent_before": 1500.0,
+          "series_id": "ns-week-03-na-challenger",
+          "start_time": "2025-08-27T23:52:59Z",
+          "won": false
+        }
+      ],
+      "last_change": -16.0,
+      "last_played": "2025-08-27T23:52:59Z",
+      "peak": 1500.0,
+      "rank": 5,
+      "rating": 1484.0,
+      "team": {"name": "PKP", "team_id": "pkp"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "history": [
+        {
+          "after": 1483.27,
+          "before": 1500.0,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40961317,
+          "opponent": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "opponent_before": 1484.07,
+          "series_id": "ns-week-04-na-challenger",
+          "start_time": "2025-09-04T00:19:57Z",
+          "won": false
+        }
+      ],
+      "last_change": -16.73,
+      "last_played": "2025-09-04T00:19:57Z",
+      "peak": 1500.0,
+      "rank": 6,
+      "rating": 1483.27,
+      "team": {"name": "Cloud9", "team_id": "cloud9"},
+      "wins": 0
+    },
+    {
+      "games": 6,
+      "history": [
+        {
+          "after": 1516.0,
+          "before": 1500.0,
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "match_id": 39943414,
+          "opponent": {"name": "PKP", "team_id": "pkp"},
+          "opponent_before": 1500.0,
+          "series_id": "ns-week-03-na-challenger",
+          "start_time": "2025-08-27T23:52:59Z",
+          "won": true
+        },
+        {
+          "after": 1499.26,
+          "before": 1516.0,
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "match_id": 39950076,
+          "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "opponent_before": 1500.0,
+          "series_id": "ns-week-03-na-finals",
+          "start_time": "2025-08-28T00:50:01Z",
+          "won": false
+        },
+        {
+          "after": 1484.07,
+          "before": 1499.26,
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "match_id": 39955841,
+          "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "opponent_before": 1516.74,
+          "series_id": "ns-week-03-na-finals",
+          "start_time": "2025-08-28T01:33:27Z",
+          "won": false
+        },
+        {
+          "after": 1500.8,
+          "before": 1484.07,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40961317,
+          "opponent": {"name": "Cloud9", "team_id": "cloud9"},
+          "opponent_before": 1500.0,
+          "series_id": "ns-week-04-na-challenger",
+          "start_time": "2025-09-04T00:19:57Z",
+          "won": true
+        },
+        {
+          "after": 1486.23,
+          "before": 1500.8,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40968590,
+          "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "opponent_before": 1531.93,
+          "series_id": "ns-week-04-na-finals",
+          "start_time": "2025-09-04T01:27:32Z",
+          "won": false
+        },
+        {
+          "after": 1472.98,
+          "before": 1486.23,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40973442,
+          "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "opponent_before": 1546.5,
+          "series_id": "ns-week-04-na-finals",
+          "start_time": "2025-09-04T02:11:16Z",
+          "won": false
+        }
+      ],
+      "last_change": -13.25,
+      "last_played": "2025-09-04T02:11:16Z",
+      "peak": 1516.0,
+      "rank": 7,
+      "rating": 1472.98,
+      "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "history": [
+        {
+          "after": 1484.0,
+          "before": 1500.0,
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "match_id": 152324662,
+          "opponent": {"name": "Team Focus", "team_id": "team-focus"},
+          "opponent_before": 1500.0,
+          "series_id": "shift06-apac-finals",
+          "start_time": "2026-12-11T10:31:37Z",
+          "won": false
+        },
+        {
+          "after": 1469.47,
+          "before": 1484.0,
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "match_id": 152343093,
+          "opponent": {"name": "Team Focus", "team_id": "team-focus"},
+          "opponent_before": 1516.0,
+          "series_id": "shift06-apac-finals",
+          "start_time": "2026-12-11T11:45:38Z",
+          "won": false
+        }
+      ],
+      "last_change": -14.53,
+      "last_played": "2026-12-11T11:45:38Z",
+      "peak": 1500.0,
+      "rank": 8,
+      "rating": 1469.47,
+      "team": {"name": "AUSKR", "team_id": "auskr"},
+      "wins": 0
+    },
+    {
+      "games": 2,
+      "history": [
+        {
+          "after": 1484.0,
+          "before": 1500.0,
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "match_id": 39915107,
+          "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+          "opponent_before": 1500.0,
+          "series_id": "ns-week-03-eu-challenger",
+          "start_time": "2025-08-27T20:21:00Z",
+          "won": false
+        },
+        {
+          "after": 1468.0,
+          "before": 1484.0,
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "match_id": 40937186,
+          "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+          "opponent_before": 1484.07,
+          "series_id": "ns-week-04-eu-challenger",
+          "start_time": "2025-09-03T20:21:06Z",
+          "won": false
+        }
+      ],
+      "last_change": -16.0,
+      "last_played": "2025-09-03T20:21:06Z",
+      "peak": 1500.0,
+      "rank": 9,
+      "rating": 1468.0,
+      "team": {"name": "Lotos", "team_id": "lotos"},
+      "wins": 0
+    }
+  ]
+}

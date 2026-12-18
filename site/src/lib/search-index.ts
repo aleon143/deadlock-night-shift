@@ -5,8 +5,8 @@
  * fuzziness tolerates a typo in longer words. Links come from `kind` and `id` only.
  */
 import MiniSearch from 'minisearch';
-import type { SearchIndex } from '../lib/contracts.gen';
-import { href } from '../lib/nav';
+import type { SearchIndex } from './contracts.gen';
+import { href } from './nav';
 
 export type SearchEntry = SearchIndex['entries'][number];
 export type SearchKind = SearchEntry['kind'];
@@ -42,6 +42,28 @@ interface Doc {
 /** Case-, width- and spacing-insensitive form used for exact name and alias matches. */
 export function normalizeName(text: string): string {
   return text.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+/**
+ * Display labels that tell apart entries sharing a name: when two or more entries have the same
+ * normalized name, each of them is labelled "Name (id)"; any other entry keeps its name. Player
+ * handles are not unique (two accounts are both "Mayonese"), so the comparison and its picker
+ * label colliding players by account id (Codex phase 5 r1).
+ */
+export function disambiguateNames(entries: readonly { id: string; name: string }[]): Map<string, string> {
+  const ids = new Map<string, Set<string>>();
+  for (const e of entries) {
+    const key = normalizeName(e.name);
+    const set = ids.get(key) ?? new Set<string>();
+    set.add(e.id);
+    ids.set(key, set);
+  }
+  const labels = new Map<string, string>();
+  for (const e of entries) {
+    const shared = (ids.get(normalizeName(e.name))?.size ?? 0) > 1;
+    labels.set(e.id, shared ? `${e.name.trim()} (${e.id})` : e.name);
+  }
+  return labels;
 }
 
 /**

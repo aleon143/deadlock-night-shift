@@ -1,0 +1,60 @@
+---
+/**
+ * A team page's "Rating" section (F16): current Elo, rank, peak and last change, and the rating
+ * history chart, read from `pages/ratings.json` at build time (the team payload is unchanged).
+ */
+import RatingChart from './RatingChart.svelte';
+import StatTile from './StatTile.svelte';
+import { hasData, loadRatings } from '../lib/data';
+import { href } from '../lib/nav';
+import { teamRating } from '../lib/ratings';
+
+interface Props {
+  teamId: string;
+  name: string;
+}
+const { teamId, name } = Astro.props;
+const page = hasData('pages/ratings.json') ? loadRatings() : null;
+const r = page ? teamRating(page, teamId) : null;
+---
+
+<section aria-labelledby="h-rating">
+  <h2 id="h-rating">Rating</h2>
+  {
+    page === null ? (
+      <p class="muted note">Ratings are not exported in this build.</p>
+    ) : r === null ? (
+      <p class="muted note">{name} has no eligible game (both teams and sides known), so it has no rating.</p>
+    ) : (
+      <>
+        <p class="muted note">
+          Elo, illustrative, not predictive: rank {r.rank} of {page.teams.length} on the <a href={href('ratings/')}>ratings table</a>.
+          Every team starts at {page.method.initial_rating}; see the <a href={`${href('glossary/')}#elo`}>glossary</a>.
+        </p>
+        <div class="tiles">
+          <StatTile label="Rating" value={r.rating} digits={0} n={r.games} nLabel="games" delta={r.last_change} deltaLabel="in the latest game" />
+          <StatTile label="Peak" value={r.peak} digits={0} />
+          <StatTile label="Rank" value={r.rank} display={`#${r.rank}`} unit={`of ${page.teams.length}`} />
+        </div>
+        <RatingChart client:visible history={r.history} title={`${name} rating history`} footnote={`Rating after each eligible game, oldest first; K = ${page.method.k_factor}, no margin of victory. The dashed line is the ${page.method.initial_rating} start.`} />
+      </>
+    )
+  }
+</section>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .note {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-3);
+  }
+</style>

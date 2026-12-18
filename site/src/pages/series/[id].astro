@@ -2,7 +2,8 @@
 /**
  * Series preview / result, the "broadcast kit" (plan §12): teams header → head-to-head history →
  * recent form (last 5 series) → rosters with hero pools and per-minute stats → games. Everything
- * is "going in": the payload counts only what started before the series' first game (`cutoff`).
+ * is "going in": head-to-head and recent form count only what started before the series' first game
+ * (`cutoff`); rosters use their own window, or all counted games for a team's first series.
  * Every number comes from the payload (`dlns.export.metrics`, the mirror of metrics.ts).
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ import DataTable from '../../components/DataTable.svelte';
 import EmptyState from '../../components/EmptyState.svelte';
 import SeriesList from '../../components/SeriesList.astro';
 import type { PageSeries } from '../../lib/contracts.gen';
-import { dataDir, hasData } from '../../lib/data';
+import { dataDir, hasData, loadHeroes, loadPlayerFacts } from '../../lib/data';
 import {
   STAGE_LABEL,
   eventHref,
@@ -28,6 +29,7 @@ import {
 } from '../../lib/entity-tables';
 import { href } from '../../lib/nav';
 import type { Column, TableRow } from '../../lib/table-types';
+import { needsAllGames, rosterFromFacts, seriesScopeText, type RosterEntry } from '../../lib/series-roster';
 
 export function getStaticPaths() {
   const dir = join(dataDir(), 'pages', 'series');
@@ -78,8 +80,17 @@ const ROSTER_COLUMNS: Column[] = [
   { key: 'hpm', label: 'Heal/min', title: 'Healing per minute', kind: 'int', sortable: true, priority: 'secondary' },
   { key: 'heroes', label: 'Hero pool', title: 'Heroes played (games)', kind: 'text' },
 ];
+// A team's first series has no stats window: show the roster over all counted games instead.
+const heroRefs = new Map(loadHeroes().rows.map((r) => [r.hero.hero_id, r.hero]));
+const allGames = (side: PageSeries['team_a']): RosterEntry[] =>
+  rosterFromFacts(
+    side.roster.map((p) => p.player),
+    loadPlayerFacts().rows,
+    heroRefs,
+  );
+const rosterOf = (side: PageSeries['team_a']): RosterEntry[] => (needsAllGames(side) ? allGames(side) : side.roster);
 const rosterRows = (side: PageSeries['team_a']): TableRow[] =>
-  side.roster.map((p) => ({
+  rosterOf(side).map((p) => ({
     id: String(p.player.account_id),
     lowSample: p.win_rate.low_sample,
     cells: {
@@ -101,9 +112,16 @@ const ROSTER_SOURCE = {
 } as const;
 const windowText = (side: PageSeries['team_a']): string =>
   side.window.from === null
-    ? `No series before this one, so no stats window (${ROSTER_SOURCE[side.roster_source].toLowerCase()}).`
+    ? needsAllGames(side)
+      ? `${ROSTER_SOURCE[side.roster_source]}. No series before this one, so stats are over all their counted games (any team, this series and later games included), not a pre-series window.`
+      : `No series before this one, so no stats window (${ROSTER_SOURCE[side.roster_source].toLowerCase()}).`
     : `${ROSTER_SOURCE[side.roster_source]}; stats from ${formatDate(side.window.from)} ${side.window.to === null ? 'to date' : `to before ${formatDate(side.window.to)}`}, every counted game.`;
 const sides = [page.team_a, page.team_b] as const;
+const scopeText = seriesScopeText(
+  going,
+  played,
+  sides.filter(needsAllGames).map((side) => side.team.name),
+);
 ---
 
 <AppShell
@@ -128,9 +146,7 @@ const sides = [page.team_a, page.team_b] as const;
     </Fragment>
   </PageHeader>
   <div class="container page">
-    <p class="muted sample">
-      Head-to-head, form and roster stats count only what started {going}{played ? ' (the form these teams brought to it)' : ''}.
-    </p>
+    <p class="muted sample" data-testid="series-scope">{scopeText}</p>
 
     <section aria-labelledby="h-h2h">
       <h2 id="h-h2h">Head-to-head</h2>

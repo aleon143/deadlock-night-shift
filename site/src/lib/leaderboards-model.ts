@@ -15,9 +15,9 @@
  * - records: single player-match values (match duration for `duration`), highest first, ties
  *   by match id then account id; rows without the stat are counted in `unrecorded`.
  */
-import type { EventRef, HeroRef, PageLeaderboards, ScopeDimensions } from '../lib/contracts.gen';
-import { groupRows, isLowSample, summarizePlayerRows, type PlayerMatchRow, type PlayerSummary } from '../lib/metrics';
-import { filterFacts, resolveScope, type ScopeFilter } from '../lib/scope';
+import type { EventRef, HeroRef, PageLeaderboards, ScopeDimensions } from './contracts.gen';
+import { groupRows, isLowSample, summarizePlayerRows, type PlayerMatchRow, type PlayerSummary } from './metrics';
+import { filterFacts, resolveScope, type ScopeFilter } from './scope';
 
 export type Board = PageLeaderboards['boards'][number];
 export type Ranking = NonNullable<Board['average']>;
