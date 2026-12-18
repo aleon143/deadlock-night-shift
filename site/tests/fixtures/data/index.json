@@ -119,6 +119,7 @@
     {"contract": "page-player", "path": "pages/player/911856667.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-player.schema.json", "schema_version": "1.0.0"},
     {"contract": "page-player", "path": "pages/player/97533101.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-player.schema.json", "schema_version": "1.0.0"},
     {"contract": "page-players", "path": "pages/players.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-players.schema.json", "schema_version": "1.0.0"},
+    {"contract": "page-ratings", "path": "pages/ratings.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-ratings.schema.json", "schema_version": "1.0.0"},
     {"contract": "page-series", "path": "pages/series/ns-week-03-eu-challenger.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-series.schema.json", "schema_version": "1.0.0"},
     {"contract": "page-series", "path": "pages/series/ns-week-03-eu-finals.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-series.schema.json", "schema_version": "1.0.0"},
     {"contract": "page-series", "path": "pages/series/ns-week-03-na-challenger.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-series.schema.json", "schema_version": "1.0.0"},

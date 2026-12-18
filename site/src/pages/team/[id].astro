@@ -5,6 +5,7 @@ import DataTable from '../../components/DataTable.svelte';
 import RosterTimeline from '../../components/RosterTimeline.astro';
 import SeriesList from '../../components/SeriesList.astro';
 import StatTile from '../../components/StatTile.svelte';
+import TeamRatingSection from '../../components/TeamRatingSection.astro';
 import SideBadge from '../../components/SideBadge.svelte';
 import { hasData, loadTeam, teamIds } from '../../lib/data';
 import {
@@ -78,6 +79,8 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
         }
       </div>
     </section>
+
+    <TeamRatingSection teamId={t.team.team_id} name={name} />
 
     <section aria-labelledby="h-roster">
       <h2 id="h-roster">Roster</h2>

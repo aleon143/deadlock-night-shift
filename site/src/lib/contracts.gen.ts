@@ -943,6 +943,46 @@ export type PagePlayers = PayloadBase & {
   })[];
 };
 
+/** Illustrative, not predictive: an Elo rating per team over every eligible game (both teams and sides known), in start_time order (ties by match id). Every team enters at initial_rating on its first game; each game moves the two teams by k_factor times (result minus expected score), with no margin of victory. Ratings are rounded to two decimals; the replay keeps full precision. */
+export type PageRatings = PayloadBase & {
+  page: 'ratings';
+  method: {
+    initial_rating: 1500;
+    k_factor: 32;
+    /** Eligible games replayed. */
+    games: number;
+  };
+  /** Every team with an eligible game, highest current rating first, then team id. */
+  teams: ({
+    /** Competition rank by rounded rating: equal ratings share the rank (1, 1, 3). */
+    rank: number;
+    team: TeamRef;
+    /** Rating after the team's latest eligible game. */
+    rating: number;
+    games: number;
+    wins: number;
+    /** Highest rating the team has held, the initial rating included (a team that never won peaks at 1500). */
+    peak: number;
+    /** after minus before of the team's latest game (rounded values). */
+    last_change: number;
+    last_played: string;
+    /** Every eligible game of the team, oldest first. Each entry's before equals the previous entry's after. */
+    history: ({
+      match_id: MatchId;
+      start_time: string;
+      event: EventRef;
+      /** null for ungrouped games. */
+      series_id: SeriesId | null;
+      opponent: TeamRef;
+      won: boolean;
+      before: number;
+      after: number;
+      /** The opponent's rating going into the game, so the step can be recomputed. */
+      opponent_before: number;
+    })[];
+  })[];
+};
+
 /** The broadcast kit: teams header, head-to-head history, recent form, rosters with hero pools and per-minute stats, games. */
 export type PageSeries = PayloadBase & {
   page: 'series';

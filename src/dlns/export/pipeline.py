@@ -17,6 +17,7 @@ from dlns.export.catalog import exports_index
 from dlns.export.common import JsonObject
 from dlns.export.context import PageContext
 from dlns.export.coverage import coverage_page
+from dlns.export.elo import ratings_page
 from dlns.export.events import event_pages, home_page
 from dlns.export.facts import facts_documents, load_fact_rows, scope_dimensions
 from dlns.export.glossary import glossary_page
@@ -84,6 +85,7 @@ def build_documents(
     for series_id, page in series_pages(ctx, generated_at):
         yield Document("page-series", page, {"series_id": series_id})
     yield Document("page-leaderboards", leaderboards_page(ctx, generated_at))
+    yield Document("page-ratings", ratings_page(ctx, generated_at))
     yield Document("search-index", search_index(con, ctx, teams, steam_names, generated_at))
 
 

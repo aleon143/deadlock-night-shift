@@ -1,0 +1,77 @@
+---
+/**
+ * Team ratings (F16, plan §11): every team's current Elo with rank, games, peak and trend, from
+ * `pages/ratings.json`. Illustrative, not predictive.
+ */
+import AppShell from '../../layouts/AppShell.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DataTable from '../../components/DataTable.svelte';
+import PartialDataNotice from '../../components/PartialDataNotice.svelte';
+import { hasData, loadRatings } from '../../lib/data';
+import { href } from '../../lib/nav';
+import { RATING_COLUMNS, ratingTableRows } from '../../lib/ratings';
+
+const ratings = hasData('pages/ratings.json') ? loadRatings() : null;
+---
+
+<AppShell title="Ratings" current="ratings" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Ratings' }]}>
+  <PageHeader
+    eyebrow="Teams"
+    title="Ratings"
+    subtitle="Team Elo ratings over every game where both teams and sides are known. Illustrative, not predictive."
+  />
+  <div class="container page">
+    {
+      ratings ? (
+        <>
+          <div class="explain card">
+            <p>
+              Every team starts at <b class="num">{ratings.method.initial_rating}</b>. After each game the winner gains
+              and the loser loses the same amount: up to <b class="num">{ratings.method.k_factor}</b> points, more for
+              an upset, less for an expected win. Score margins do not count. Games are replayed oldest first.
+            </p>
+            <p>
+              Regions rarely play each other, so ratings compare best within a region, and a team that stopped
+              playing keeps its last rating (see Last played). Formula in the <a href={`${href('glossary/')}#elo`}>glossary</a>;
+              each team page charts its history.
+            </p>
+          </div>
+          <DataTable
+            client:load
+            id="ratings"
+            caption="Team ratings"
+            note={`${ratings.teams.length} teams · ${ratings.method.games} eligible games rated · trend = change in the latest game`}
+            columns={RATING_COLUMNS}
+            rows={ratingTableRows(ratings.teams)}
+            initialSort={{ key: 'rank', direction: 'ascending' }}
+            pageSize={50}
+            emptyTitle="No ratings yet"
+            emptyMessage="No team has an eligible game."
+          />
+        </>
+      ) : (
+        <PartialDataNotice title="Ratings not exported yet" message="The ratings export is missing from this build, so the table is empty." />
+      )
+    }
+  </div>
+</AppShell>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .explain {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    max-width: 80ch;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+  .explain p {
+    margin: 0;
+  }
+</style>

@@ -146,6 +146,18 @@
     },
     {
       "available": true,
+      "definition": "Illustrative, not predictive: a running rating per team. Every team starts at 1500; each eligible game, in start-time order (ties by match id), moves the winner up and the loser down by the same amount, larger for an upset. No margin of victory; regions rarely meet, so ratings compare best within a region.",
+      "eligibility": ["eligible"],
+      "facts_source": ["team_match.wins"],
+      "formula": "R' = R + 32 × (S − 1 / (1 + 10^((R_opp − R) / 400))), S = 1 win, 0 loss",
+      "low_sample_threshold": null,
+      "metric_id": "elo",
+      "name": "Team rating (Elo)",
+      "unavailable_reason": null,
+      "unit": "rating"
+    },
+    {
+      "available": true,
       "definition": "Amber and sapphire win rates.",
       "eligibility": ["eligible"],
       "facts_source": ["team_match.side", "team_match.wins"],

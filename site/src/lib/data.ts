@@ -28,6 +28,7 @@ import type {
   PageMatches,
   PagePlayer,
   PagePlayers,
+  PageRatings,
   PageTeam,
   PageTeams,
   TeamId,
@@ -78,6 +79,7 @@ export const loadHeroes = (): PageHeroes => readJson('pages/heroes.json');
 export const loadHero = (id: HeroId): PageHero => readJson(`pages/hero/${id}.json`);
 export const loadCoverage = (): PageCoverage => readJson('pages/coverage.json');
 export const loadGlossary = (): PageGlossary => readJson('pages/glossary.json');
+export const loadRatings = (): PageRatings => readJson('pages/ratings.json');
 
 export const matchIds = (): MatchId[] => idsIn('match').map(Number);
 export const eventIds = (): EventId[] => idsIn('event');

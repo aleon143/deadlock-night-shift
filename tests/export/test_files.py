@@ -38,6 +38,7 @@ EXPECTED_FILES = sorted(
         "pages/matches.json",
         *(f"pages/player/{account}.json" for account in ACCOUNTS),
         "pages/players.json",
+        "pages/ratings.json",
         "pages/series/shift06-finals-auskr-focus.json",
         "pages/team/auskr.json",
         "pages/team/team-focus.json",
@@ -66,6 +67,7 @@ CONTRACT_OF = {
     "pages/match/": "page-match",
     "pages/matches": "page-matches",
     "pages/leaderboards": "page-leaderboards",
+    "pages/ratings": "page-ratings",
     "search/index": "search-index",
     "index": "exports-index",
 }

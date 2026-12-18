@@ -255,6 +255,7 @@ head-to-head).
 | `page-glossary` | `pages/glossary.json` | per metric: definition, formula, unit, eligible statuses, facts columns, threshold, availability (ban rate: unavailable, `no_data_source`) |
 | `page-coverage` | `pages/coverage.json` | counts per status overall and per event, diagnostics, every game not in stats with its reason |
 | `page-leaderboards` | `pages/leaderboards.json` | per glossary player metric: top players by average (games threshold) and by total; top single-game records linking to their match; player and hero directories for recomputed scopes |
+| `page-ratings` | `pages/ratings.json` | team Elo ratings (illustrative, not predictive): method (start 1500, K = 32, eligible games replayed), per team rank, current rating, games, wins, peak, last change, last played and the full history (match, start, event, series, opponent, result, before, after, opponent's rating before), highest rating first |
 | `search-index` | `search/index.json` | every searchable entity with a page: kind, id, name, aliases (Steam name and account id for players, every `team_aliases.csv` name for teams), detail line |
 | `exports-index` | `index.json` | every other exported file: path, contract, `schema_version`, schema URL (the contract's `$id`) |
 
