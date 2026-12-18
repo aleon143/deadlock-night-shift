@@ -32,7 +32,10 @@ test.describe('Ratings (F16)', () => {
     await expect(page.getByText(`rank ${team.rank} of ${ratings.teams.length}`)).toBeVisible();
     const chart = page.getByRole('figure', { name: `${team.team.name} rating history` });
     await expect(chart).toBeVisible();
-    await expect(chart.locator('svg').first()).toBeVisible();
+    // The drawn chart, not the toggle icon: Plot's svg inside the host, one dot per rated game.
+    const plot = chart.locator('.plot svg');
+    await expect(plot).toBeVisible();
+    await expect(plot.locator('g[aria-label="dot"] circle')).toHaveCount(team.history.length);
     await expectNoSeriousViolations(page);
 
     // The accessible table alternative lists every rated game, oldest first.
