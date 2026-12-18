@@ -10,6 +10,8 @@ import {
   percentileExplanation,
   comparePlayers,
   compareRows,
+  heroRows,
+  percentileOrdinal,
   metricCell,
   ordinal,
   percentileView,
@@ -260,5 +262,32 @@ describe('identical handles (Codex phase 5 r1, finding 5)', () => {
     expect(labels.get('914913299')).toBe('Mayonese (914913299)');
     expect(labels.get('1217629348')).toBe('mayonese (1217629348)');
     expect(labels.get('24362522')).toBe('Bischu');
+  });
+});
+
+describe('Codex phase 5 r2', () => {
+  it('P5-1: only an exact 100 reads "100th percentile"; near-100 values keep a decimal', () => {
+    expect(percentileOrdinal(100)).toBe('100th');
+    expect(percentileOrdinal(99.5)).toBe('99.5th'); // tied leaders among 200 players
+    expect(percentileOrdinal(99.96)).toBe('99.9th');
+    expect(percentileOrdinal(99)).toBe('99th');
+    expect(percentileView({ value: 99.5, rank: 199, pool: 200, unavailable_reason: null }, 10).text).toBe('99.5th percentile');
+  });
+
+  it('P5-2: hero-pool souls/min says low sample when abandons leave fewer than 10 games', () => {
+    const template = facts.rows[0];
+    if (!template) throw new Error('fixture has no rows');
+    const rows = Array.from({ length: 10 }, (_, i) => ({
+      ...template,
+      account_id: 1,
+      match_id: 950_000 + i,
+      hero_id: template.hero_id,
+      net_worth: 30_000,
+      duration_s: 1_800,
+      abandoned: (i === 0 ? 1 : 0) as 0 | 1,
+    }));
+    const [row] = heroRows(rows, {}, 10);
+    expect(row?.lowSample).toBe(false);
+    expect((row?.cells.spm as { sub?: string }).sub).toContain('low sample');
   });
 });

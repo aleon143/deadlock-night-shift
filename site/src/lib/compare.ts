@@ -136,9 +136,21 @@ export function percentileView(p: Percentile, minGames: number, n?: number, lowS
   const low = n !== undefined && isLowSample(n, lowSampleThreshold) ? ` · ${LOW_SAMPLE_TEXT} (${plural(n, 'game')})` : '';
   return {
     fill: p.value,
-    text: `${ordinal(Math.round(p.value))} percentile`,
+    text: `${percentileOrdinal(p.value)} percentile`,
     detail: `rank ${p.rank} of ${p.pool}${low}`,
   };
+}
+
+/**
+ * "99th", "99.5th", "100th": 100 is shown only for an exact 100 (an untied best value), so a
+ * tied leader or a runner-up never rounds up to it (Codex phase 5 r2, P5-1).
+ */
+export function percentileOrdinal(value: number): string {
+  if (value >= 100) return ordinal(100);
+  const whole = Math.round(value);
+  if (whole < 100) return ordinal(whole);
+  const precise = Math.floor(value * 10) / 10;
+  return `${precise.toFixed(1)}th`;
 }
 
 /**
@@ -185,7 +197,7 @@ export const HERO_POOL_COMPARE_COLUMNS: Column[] = [
   { key: 'spm', label: 'Souls/min', title: 'Souls per minute', kind: 'int', sortable: true },
 ];
 
-function heroRows(rows: readonly PlayerMatchRow[], heroNames: Record<string, string>, lowSampleThreshold: number): TableRow[] {
+export function heroRows(rows: readonly PlayerMatchRow[], heroNames: Record<string, string>, lowSampleThreshold: number): TableRow[] {
   const byHero = groupRows(rows, (row) => row.hero_id);
   return [...byHero].map(([heroId, heroRowsOf]) => {
     const s = summarizePlayerRows(heroRowsOf, { lowSampleThreshold });
@@ -198,7 +210,7 @@ function heroRows(rows: readonly PlayerMatchRow[], heroNames: Record<string, str
         games: s.games,
         win_rate: metricCell(s, { key: 'win_rate', label: 'Win rate', digits: 0 }),
         kda: metricCell(s, { key: 'kda', label: 'KDA', digits: 2 }),
-        spm: metricCell(s, { key: 'souls_per_min', label: 'Souls per minute', digits: 0 }),
+        spm: metricCell(s, { key: 'souls_per_min', label: 'Souls per minute', digits: 0 }, lowSampleThreshold),
       },
     };
   });

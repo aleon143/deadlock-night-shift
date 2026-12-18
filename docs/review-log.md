@@ -64,6 +64,9 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P5-7 | Phase 5 r1 | P2 | Ratings and Compare made the header overflow between 880 and ~1,480 px | Fix | Two-row header at every width (search and logo on top, nav below); journey at 1024 and 1280 px | |
 | P5-8 | Phase 5 r1 | P2 | New contracts shipped without the minor version bump | Fix | Contract set 1.1.0 (`SCHEMA_VERSION`, examples, tests, differential fixture, docs/schema.md); test pins examples to `SCHEMA_VERSION` | |
 | P5-9 | Phase 5 r1 | P2 | Ratings journey matched the toggle icon, not the chart | Fix | Asserts `.plot svg` with one dot per history step | |
+| P5-1b | Phase 5 r2 | P2 | Rounded percentiles still showed tied leaders and runners-up as "100th" | Fix | `percentileOrdinal`: 100th only for an exact 100, one decimal near it; 200-player tests | |
+| P5-2b | Phase 5 r2 | P2 | Hero-pool souls/min had no low-sample warning when abandons cut its sample | Fix | Threshold passed to the hero-pool cell; abandonment test | |
+| P5-10 | Phase 5 r2 | P2 | Header clearance applied twice on anchor links (root padding + target margins), and kept when the header is static on phones | Fix | One root `scroll-padding-top`, reset on phones; short-viewport fragment journeys | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
@@ -83,3 +86,4 @@ Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 par
 | 2026-12-18 | No demo video: the submission is the live link (https://aleon143.github.io/deadlock-night-shift/) | §16 phase 6, §20, open questions | Not needed (scope) |
 | 2026-12-18 | Each week is one Night Shift: weekly events are named "Night Shift #NN" (ids `ns-week-NN` and URLs unchanged); APAC shifts keep their own numbering | `events.csv` names, `dlns.discover.candidate.week_event`, open question 6 | Not needed (naming) |
 | 2026-12-18 | 17 matches where dlns-stats' sides/teams differ from ours (rosters confirm ours, see `docs/research/cross-check-full.md`): keep ours, add a note on each match page and list them on the coverage page (phase 5: `source_notes.csv` → `pages/source_notes.json`) | match page, coverage page | Pending |
+| 2026-12-18 | Two-row header at every width (logo and search, nav below), 85 px | AppShell, §13 | Phase 5 r2: layout accepted, offsets fixed (P5-10) |

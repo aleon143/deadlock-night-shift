@@ -86,3 +86,20 @@ test('coverage source notes stay readable at 375 px', async ({ page }) => {
     expect(await hitsAt(page, noteCell, noteEdge), `note of ${n.match_id} is covered`).toBe(true);
   }
 });
+
+test.describe('fragment navigation clears the header once (Codex phase 5 r2)', () => {
+  for (const size of [
+    { width: 1280, height: 400 },
+    { width: 375, height: 500 },
+  ]) {
+    test(`/glossary/#elo heading is in view at ${size.width}×${size.height}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/glossary/#elo');
+      const heading = page.locator('#elo-name');
+      await expect(heading).toBeInViewport();
+      const box = await heading.boundingBox();
+      // Below the sticky header (desktop) but not pushed far down by a doubled offset.
+      expect(box?.y ?? 999).toBeLessThan(size.width > 640 ? 180 : 80);
+    });
+  }
+});
