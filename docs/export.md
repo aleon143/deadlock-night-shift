@@ -40,6 +40,9 @@ The paths come from each contract's `x-export-path` annotation (`docs/schema.md`
 | `pages/team/{team_id}.json` | `page-team` | one page per team of the teams list |
 | `pages/h2h/{team_a}--{team_b}.json` | `page-head-to-head` | one page per pair of teams in the team facts (met in an `eligible` game) |
 | `pages/series/{series_id}.json` | `page-series` | one page per registered series |
+| `pages/leaderboards.json` | `page-leaderboards` | player facts rows (both counted statuses) |
+| `search/index.json` | `search-index` | players with a counted game, teams of the teams list with `team_alias`, picked heroes, registered events, counted matches |
+| `index.json` | `exports-index` | every file above written by this export, by path (written last, validated like the rest) |
 
 The facts rows are the view rows selected with `*`. The contracts forbid extra columns, so a
 drift between the SQL and a schema fails the export instead of shipping. Every facts file
@@ -73,6 +76,9 @@ the events, regions, stages and patches that at least one counted match has. Eve
 | Team | `current_roster` = the players of the team's latest `eligible` game, with the games of their current spell; `roster_history` = every spell, most recent first. Hero pool = picks by the team's players in `eligible` games. Head-to-head: game W–L from the team facts (ungrouped eligible games included), series W–L from counted results; most games first |
 | Head-to-head | Teams in team id order (`team_a` < `team_b`). Series record from counted results only, `unresolved` counts the rest; game record from the team facts (ungrouped eligible games included). Series newest first, unplayed last. Comparison = `summarize_team_rows` over each team's eligible games against the other |
 | Series page | `cutoff` = the series' `first_start_time` (`null` if unplayed: everything counts). Head-to-head = earlier series between the two that started before the cutoff, with their record; games before the cutoff. Recent form = each team's last 5 series started before the cutoff, newest first, from its point of view (`won`, `lost`, `unresolved`). Roster = the team's players in this series' eligible games, else in its latest eligible game before the cutoff (`roster_source`). Each player's numbers (`summarize_player_rows`, any team, every counted game) and hero pool cover the window from the oldest recent-form series' start to the cutoff; without recent form the window is empty and the values are `no_games` |
+| Leaderboards | Boards for `games`, `win_rate`, `kda`, `souls_per_min`, `damage_per_min`, `healing_per_min`. Average = the `summarize_player_rows` metric for players with at least 10 games (`min_games_default`); total = Σ of the facts column (`games`, `wins`, `net_worth`, `damage`, `healing`) over the rows that recorded it, no threshold; games has no average and KDA no total (`null`). Players without a value are not ranked and are counted in `unranked`. Order: value descending, more games, lower account id; competition ranks (ties share a rank); top 25. Win-rate entries carry the Wilson interval; `n` is the games behind the value |
+| Records | Single player-match values of kills, deaths, assists, souls, damage, healing, last hits and denies, and match duration (one value per match, `player`/`hero` null); highest first, ties by match id then account id; top 10; rows without the stat are counted in `unrecorded`. The site's island (`site/src/components/leaderboards-model.ts`) applies the same rules to other scopes and is tested to reproduce this file from the facts |
+| Search | Players: name per "Player names", aliases = pinned Steam name and account id (minus the name); `detail` = current team. Teams: display name, aliases = every `team_alias` name; heroes, events (`detail` = start date) and matches (`name` "Match <id>", `detail` = event and amber vs sapphire teams for `eligible` games). Entries by kind (player, team, hero, event, match), then id. Heroes link to `hero/<id>/` (the heroes slice) |
 | Coverage | Counts every status per event and overall. Every game that does not reach `v_match_scope` is listed with a reason: the registry note, else a default for its status, plus `last fetch error: …` when `fetch_state.csv` recorded one. Diagnostics list each series without a counted result and the series-result rule's reason. `last_sync_utc` is `null` because the database does not record sync times |
 
 ## Steam names
@@ -93,6 +99,6 @@ export, because it would silently rename players.
   written on one line, so each facts row is one diff line. `generated_at` comes from
   `--generated-at`, else `SOURCE_DATE_EPOCH`, else the clock.
 - **Atomic.** Each file is written to a temporary file in its own directory and renamed into
-  place. JSON files under `facts/` and `pages/` that the export did not write (for example, the
+  place. JSON files under `facts/`, `pages/` and `search/` that the export did not write (for example, the
   page of a match that left the registry) are deleted. Other files in the output directory are
   kept.

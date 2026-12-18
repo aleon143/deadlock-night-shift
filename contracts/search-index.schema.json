@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/search-index.schema.json",
+  "title": "Search index",
+  "description": "Every searchable entity with a page: players (curated handle, Steam name, account id), teams (display name and every alias from team_aliases.csv), heroes, events and match ids. The site loads it into MiniSearch; kind and id give the page to link.",
+  "x-export-path": "search/index.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "$ref": "defs.schema.json#/$defs/schema_version"
+    },
+    "generated_at": {
+      "$ref": "defs.schema.json#/$defs/generated_at"
+    },
+    "kind": {
+      "const": "search_index"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "player",
+              "team",
+              "hero",
+              "event",
+              "match"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "account_id, team_id, hero_id, event_id or match_id, as text."
+          },
+          "name": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "description": "Other names that find the entity, without the name itself; sorted, unique."
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "aliases",
+          "detail"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "entries"
+  ],
+  "additionalProperties": false
+}

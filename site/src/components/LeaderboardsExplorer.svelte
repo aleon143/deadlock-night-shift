@@ -1,0 +1,277 @@
+<script lang="ts">
+  /**
+   * Leaderboards and records island (F11): metric picker, average vs total, games threshold
+   * and the finite scope filters, all bound to the URL. The default scope and threshold show
+   * the exported payload; anything else fetches the player facts once and recomputes with
+   * leaderboards-model.ts (metrics.ts for every value).
+   */
+  import { onMount } from 'svelte';
+  import type { FactsPlayerMatch, PageLeaderboards } from '../lib/contracts.gen';
+  import { matchHref, playerFilterDefs, playerHref, playerQuery, teamHref } from '../lib/entity-tables';
+  import { FILTER_EVENT, schemaFromFilters, type FilterDef } from '../lib/filters';
+  import { DASH, formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
+  import { LOW_SAMPLE_GAMES } from '../lib/metrics';
+  import { href } from '../lib/nav';
+  import type { Column, RichCell, TableRow } from '../lib/table-types';
+  import { parseQuery } from '../lib/url-state';
+  import DataTable from './DataTable.svelte';
+  import ErrorState from './ErrorState.svelte';
+  import FilterBar from './FilterBar.svelte';
+  import LoadingState from './LoadingState.svelte';
+  import {
+    boardsFromRows,
+    recordsFromRows,
+    scopedRows,
+    type Board,
+    type BoardRecord,
+    type Mode,
+    type RankEntry,
+  } from './leaderboards-model';
+
+  interface Props {
+    payload: Pick<PageLeaderboards, 'boards' | 'records' | 'players' | 'heroes' | 'min_games_default' | 'top_n' | 'records_top_n'>;
+    dimensions: FactsPlayerMatch['dimensions'];
+    /** URL of facts/player_match.json. */
+    factsUrl: string;
+    /** Gallery only: pin a state instead of reacting to filters. */
+    pinned?: 'loading' | 'error';
+    /** Unique per page: element ids derive from it. */
+    id?: string;
+    filterLabel?: string;
+  }
+  let { payload, dimensions, factsUrl, pinned, id = 'leaderboards', filterLabel = 'Leaderboard filters' }: Props = $props();
+
+  // svelte-ignore state_referenced_locally
+  const { boards: defaultBoards, records: defaultRecords, min_games_default: minDefault } = payload;
+  const pickers: FilterDef[] = [
+    {
+      key: 'metric',
+      label: 'Metric',
+      options: defaultBoards.map((b) => ({ value: b.metric_id, label: b.name })),
+    },
+    {
+      key: 'mode',
+      label: 'Rank by',
+      options: [
+        { value: 'average', label: 'Average' },
+        { value: 'total', label: 'Total' },
+      ],
+    },
+    {
+      key: 'record',
+      label: 'Record',
+      options: defaultRecords.map((r) => ({ value: r.record_id, label: r.name })),
+    },
+  ];
+  // svelte-ignore state_referenced_locally
+  const filters = [...pickers, ...playerFilterDefs(dimensions, minDefault)];
+  const schema = schemaFromFilters(filters);
+
+  let params = $state<Record<string, string | number>>({});
+  const query = $derived(playerQuery(params, minDefault));
+  const isDefault = $derived(query.isDefaultScope && query.minGames === minDefault);
+  let facts = $state<FactsPlayerMatch | null>(null);
+  // svelte-ignore state_referenced_locally
+  let status = $state<'ready' | 'loading' | 'error'>(pinned ?? 'ready');
+  let failure = $state('');
+
+  const scoped = $derived(isDefault || facts === null ? null : scopedRows(facts.rows, dimensions, query.filter));
+  const boards = $derived(
+    scoped === null ? defaultBoards : boardsFromRows(scoped, defaultBoards, payload.players, query.minGames, payload.top_n),
+  );
+  const records = $derived(
+    scoped === null
+      ? defaultRecords
+      : recordsFromRows(
+          scoped,
+          defaultRecords,
+          payload.players,
+          payload.heroes,
+          dimensions.events.map((e) => ({ event_id: e.event_id, name: e.name })),
+          payload.records_top_n,
+        ),
+  );
+
+  const board = $derived(boards.find((b) => b.metric_id === params.metric) ?? (boards[0] as Board));
+  const record = $derived(records.find((r) => r.record_id === params.record) ?? (records[0] as BoardRecord));
+  // A board without the chosen mode falls back to the one it has.
+  const mode = $derived<Mode>(
+    params.mode === 'total' ? (board.total ? 'total' : 'average') : board.average ? 'average' : 'total',
+  );
+  const ranking = $derived(mode === 'average' ? board.average : board.total);
+
+  function valueCell(entry: RankEntry): RichCell {
+    let text: string;
+    let sub: string | undefined;
+    if (mode === 'average' && board.metric_id === 'win_rate') {
+      text = formatPercent(entry.value);
+      if (entry.interval) sub = `CI ${formatPercent(entry.interval.low, 0).replace('%', '')}–${formatPercent(entry.interval.high, 0)}`;
+    } else if (mode === 'average' && board.metric_id === 'kda') {
+      text = formatDecimal(entry.value, 2);
+    } else {
+      text = formatInt(entry.value);
+    }
+    if (!sub && entry.n !== entry.games) sub = `from ${entry.n} of ${entry.games} games`;
+    return { text, sort: entry.value, ...(sub ? { sub } : {}) };
+  }
+
+  const rankColumns = $derived<Column[]>([
+    { key: 'rank', label: 'Rank', kind: 'int', priority: 'primary' },
+    { key: 'player', label: 'Player', kind: 'entity', priority: 'primary' },
+    { key: 'team', label: 'Team', kind: 'entity', priority: 'secondary' },
+    { key: 'games', label: 'Games', kind: 'int' },
+    { key: 'value', label: ranking?.label ?? board.name, kind: 'int', align: 'end', priority: 'primary' },
+  ]);
+  const rankRows = $derived<TableRow[]>(
+    (ranking?.entries ?? []).map((entry) => ({
+      id: String(entry.player.account_id),
+      lowSample: entry.low_sample,
+      cells: {
+        rank: entry.rank,
+        player: { text: entry.player.name, href: playerHref(entry.player.account_id) },
+        team: entry.current_team ? { text: entry.current_team.name, href: teamHref(entry.current_team.team_id) } : { text: 'No team', sort: null },
+        games: entry.games,
+        value: valueCell(entry),
+      },
+    })),
+  );
+  const rankNote = $derived(
+    [
+      mode === 'average' ? `Players with ${query.minGames}+ games` : 'Every player, no games threshold',
+      `top ${payload.top_n}`,
+      ranking && ranking.unranked > 0 ? `${ranking.unranked} without a recorded value not ranked` : null,
+      `samples under ${LOW_SAMPLE_GAMES} games are flagged`,
+      board.metric_id === 'win_rate' && mode === 'average' ? 'win rate with 95% Wilson interval' : null,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  );
+
+  const recordColumns: Column[] = [
+    { key: 'rank', label: 'Rank', kind: 'int', priority: 'primary' },
+    { key: 'value', label: 'Value', kind: 'int', align: 'end', priority: 'primary' },
+    { key: 'player', label: 'Player', kind: 'entity', priority: 'primary' },
+    { key: 'hero', label: 'Hero', kind: 'entity', priority: 'secondary' },
+    { key: 'match', label: 'Match', kind: 'entity', priority: 'primary' },
+    { key: 'event', label: 'Event', kind: 'entity', priority: 'secondary' },
+  ];
+  const recordRows = $derived<TableRow[]>(
+    record.entries.map((entry, i) => ({
+      id: `${entry.match_id}-${entry.player?.account_id ?? 'match'}-${i}`,
+      cells: {
+        rank: entry.rank,
+        value: {
+          text: record.unit === 'seconds' ? formatDuration(entry.value) : formatInt(entry.value),
+          sort: entry.value,
+        },
+        player: entry.player ? { text: entry.player.name, href: playerHref(entry.player.account_id) } : { text: 'Whole match', sort: null },
+        hero: entry.hero ? { text: entry.hero.name, href: href(`hero/${entry.hero.hero_id}/`) } : { text: DASH, sort: null },
+        match: { text: String(entry.match_id), href: matchHref(entry.match_id) },
+        event: { text: entry.event.name, href: href(`event/${entry.event.event_id}/`) },
+      },
+    })),
+  );
+  const recordNote = $derived(
+    [
+      `Top ${payload.records_top_n} single-game values`,
+      record.unrecorded > 0 ? `${record.unrecorded} games without this stat are left out, not counted as 0` : null,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  );
+
+  async function ensureFacts() {
+    if (facts !== null || isDefault) return;
+    status = 'loading';
+    try {
+      const response = await fetch(factsUrl);
+      if (!response.ok) throw new Error(`GET ${factsUrl} → ${response.status}`);
+      facts = (await response.json()) as FactsPlayerMatch;
+      status = 'ready';
+    } catch (error) {
+      failure = error instanceof Error ? error.message : String(error);
+      status = 'error';
+    }
+  }
+
+  function readUrl() {
+    if (pinned) return;
+    params = parseQuery(window.location.search, schema);
+    void ensureFacts();
+  }
+
+  onMount(() => {
+    readUrl();
+    window.addEventListener(FILTER_EVENT, readUrl);
+    window.addEventListener('popstate', readUrl);
+    return () => {
+      window.removeEventListener(FILTER_EVENT, readUrl);
+      window.removeEventListener('popstate', readUrl);
+    };
+  });
+</script>
+
+<div class="explorer">
+  <FilterBar {filters} label={filterLabel} />
+  {#if status === 'loading'}
+    <LoadingState variant="table" rows={6} label="Recomputing leaderboards for this scope" />
+  {:else if status === 'error'}
+    <ErrorState detail={failure || `GET ${factsUrl} failed`} />
+  {:else}
+    <section class="block" aria-labelledby="{id}-board-h">
+      <h2 id="{id}-board-h" class="heading">
+        {board.name} · {mode === 'average' ? 'average' : 'total'}
+        {#if (mode === 'average' ? board.total : board.average) === null}<span class="only">(only {mode === 'average' ? 'an average' : 'a total'} exists)</span>{/if}
+      </h2>
+      <DataTable
+        id="{id}-board"
+        caption="{board.name} leaderboard"
+        hideCaption
+        note={rankNote}
+        columns={rankColumns}
+        rows={rankRows}
+        pageSize={0}
+        emptyTitle="No ranked players in this scope"
+        emptyMessage={mode === 'average' ? 'Lower the minimum games or widen the scope.' : 'Widen the scope.'}
+      />
+    </section>
+    <section class="block" aria-labelledby="{id}-record-h">
+      <h2 id="{id}-record-h" class="heading">Records · {record.name}</h2>
+      <DataTable
+        id="{id}-record"
+        caption="{record.name} record"
+        hideCaption
+        note={recordNote}
+        columns={recordColumns}
+        rows={recordRows}
+        pageSize={0}
+        emptyTitle="No records in this scope"
+        emptyMessage="No counted game in this scope recorded this stat."
+      />
+    </section>
+  {/if}
+</div>
+
+<style>
+  .explorer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .heading {
+    margin: 0;
+    font-size: var(--text-lg);
+  }
+  .only {
+    margin-left: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+</style>

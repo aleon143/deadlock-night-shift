@@ -1,0 +1,791 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "detail": "AUSKR",
+      "id": "24362522",
+      "kind": "player",
+      "name": "24362522"
+    },
+    {
+      "aliases": [],
+      "detail": "Buff Enjoyers",
+      "id": "35187362",
+      "kind": "player",
+      "name": "35187362"
+    },
+    {
+      "aliases": [],
+      "detail": "Hydra Nation",
+      "id": "39488687",
+      "kind": "player",
+      "name": "39488687"
+    },
+    {
+      "aliases": [],
+      "detail": "Cloud9",
+      "id": "59313281",
+      "kind": "player",
+      "name": "59313281"
+    },
+    {
+      "aliases": [],
+      "detail": "Buff Enjoyers",
+      "id": "81662458",
+      "kind": "player",
+      "name": "81662458"
+    },
+    {
+      "aliases": [],
+      "detail": "Buff Enjoyers",
+      "id": "87241154",
+      "kind": "player",
+      "name": "87241154"
+    },
+    {
+      "aliases": [],
+      "detail": "Buff Enjoyers",
+      "id": "97533101",
+      "kind": "player",
+      "name": "97533101"
+    },
+    {
+      "aliases": [],
+      "detail": "Lil Troops",
+      "id": "108601750",
+      "kind": "player",
+      "name": "108601750"
+    },
+    {
+      "aliases": [],
+      "detail": "Cloud9",
+      "id": "108672673",
+      "kind": "player",
+      "name": "108672673"
+    },
+    {
+      "aliases": [],
+      "detail": "Hydra Nation",
+      "id": "114943410",
+      "kind": "player",
+      "name": "114943410"
+    },
+    {
+      "aliases": [],
+      "detail": "Cloud9",
+      "id": "123795813",
+      "kind": "player",
+      "name": "123795813"
+    },
+    {
+      "aliases": [],
+      "detail": "Lotos",
+      "id": "124540485",
+      "kind": "player",
+      "name": "124540485"
+    },
+    {
+      "aliases": [],
+      "detail": "Lotos",
+      "id": "130143991",
+      "kind": "player",
+      "name": "130143991"
+    },
+    {
+      "aliases": [],
+      "detail": "Lil Troops",
+      "id": "139205933",
+      "kind": "player",
+      "name": "139205933"
+    },
+    {
+      "aliases": [],
+      "detail": "AUSKR",
+      "id": "147680253",
+      "kind": "player",
+      "name": "147680253"
+    },
+    {
+      "aliases": [],
+      "detail": "AUSKR",
+      "id": "164010109",
+      "kind": "player",
+      "name": "164010109"
+    },
+    {
+      "aliases": [],
+      "detail": "Lil Troops",
+      "id": "176115006",
+      "kind": "player",
+      "name": "176115006"
+    },
+    {
+      "aliases": [],
+      "detail": "PKP",
+      "id": "194833486",
+      "kind": "player",
+      "name": "194833486"
+    },
+    {
+      "aliases": [],
+      "detail": "PKP",
+      "id": "225764206",
+      "kind": "player",
+      "name": "225764206"
+    },
+    {
+      "aliases": [],
+      "detail": "Cloud9",
+      "id": "241312861",
+      "kind": "player",
+      "name": "241312861"
+    },
+    {
+      "aliases": [],
+      "detail": "Cloud9",
+      "id": "244109796",
+      "kind": "player",
+      "name": "244109796"
+    },
+    {
+      "aliases": [],
+      "detail": "Lil Troops",
+      "id": "246214695",
+      "kind": "player",
+      "name": "246214695"
+    },
+    {
+      "aliases": [],
+      "detail": "Team Focus",
+      "id": "257532919",
+      "kind": "player",
+      "name": "257532919"
+    },
+    {
+      "aliases": [],
+      "detail": "Hydra Nation",
+      "id": "271562520",
+      "kind": "player",
+      "name": "271562520"
+    },
+    {
+      "aliases": [],
+      "detail": "Hydra Nation",
+      "id": "279125228",
+      "kind": "player",
+      "name": "279125228"
+    },
+    {
+      "aliases": [],
+      "detail": "Abrahams",
+      "id": "298155885",
+      "kind": "player",
+      "name": "298155885"
+    },
+    {
+      "aliases": [],
+      "detail": "Buff Enjoyers",
+      "id": "298305257",
+      "kind": "player",
+      "name": "298305257"
+    },
+    {
+      "aliases": [],
+      "detail": "Team Focus",
+      "id": "348149028",
+      "kind": "player",
+      "name": "348149028"
+    },
+    {
+      "aliases": [],
+      "detail": "Hydra Nation",
+      "id": "399289886",
+      "kind": "player",
+      "name": "399289886"
+    },
+    {
+      "aliases": [],
+      "detail": "Lotos",
+      "id": "407786402",
+      "kind": "player",
+      "name": "407786402"
+    },
+    {
+      "aliases": [],
+      "detail": "Abrahams",
+      "id": "409056238",
+      "kind": "player",
+      "name": "409056238"
+    },
+    {
+      "aliases": [],
+      "detail": "AUSKR",
+      "id": "446919781",
+      "kind": "player",
+      "name": "446919781"
+    },
+    {
+      "aliases": [],
+      "detail": "Team Focus",
+      "id": "685742997",
+      "kind": "player",
+      "name": "685742997"
+    },
+    {
+      "aliases": [],
+      "detail": "Abrahams",
+      "id": "888853854",
+      "kind": "player",
+      "name": "888853854"
+    },
+    {
+      "aliases": [],
+      "detail": "Team Focus",
+      "id": "896290672",
+      "kind": "player",
+      "name": "896290672"
+    },
+    {
+      "aliases": [],
+      "detail": "Lotos",
+      "id": "906011648",
+      "kind": "player",
+      "name": "906011648"
+    },
+    {
+      "aliases": [],
+      "detail": "AUSKR",
+      "id": "907919993",
+      "kind": "player",
+      "name": "907919993"
+    },
+    {
+      "aliases": [],
+      "detail": "Buff Enjoyers",
+      "id": "911856667",
+      "kind": "player",
+      "name": "911856667"
+    },
+    {
+      "aliases": [],
+      "detail": "Abrahams",
+      "id": "1009703898",
+      "kind": "player",
+      "name": "1009703898"
+    },
+    {
+      "aliases": [],
+      "detail": "Lil Troops",
+      "id": "1014484221",
+      "kind": "player",
+      "name": "1014484221"
+    },
+    {
+      "aliases": [],
+      "detail": "Lotos",
+      "id": "1045169707",
+      "kind": "player",
+      "name": "1045169707"
+    },
+    {
+      "aliases": [],
+      "detail": "Abrahams",
+      "id": "1055638874",
+      "kind": "player",
+      "name": "1055638874"
+    },
+    {
+      "aliases": [],
+      "detail": "Lil Troops",
+      "id": "1090618511",
+      "kind": "player",
+      "name": "1090618511"
+    },
+    {
+      "aliases": [],
+      "detail": "Lotos",
+      "id": "1120368512",
+      "kind": "player",
+      "name": "1120368512"
+    },
+    {
+      "aliases": [],
+      "detail": "Lotos",
+      "id": "1255354474",
+      "kind": "player",
+      "name": "1255354474"
+    },
+    {
+      "aliases": [],
+      "detail": "PKP",
+      "id": "1285605078",
+      "kind": "player",
+      "name": "1285605078"
+    },
+    {
+      "aliases": [],
+      "detail": "Hydra Nation",
+      "id": "1387549649",
+      "kind": "player",
+      "name": "1387549649"
+    },
+    {
+      "aliases": [],
+      "detail": "PKP",
+      "id": "1395432137",
+      "kind": "player",
+      "name": "1395432137"
+    },
+    {
+      "aliases": [],
+      "detail": "Abrahams",
+      "id": "1444662928",
+      "kind": "player",
+      "name": "1444662928"
+    },
+    {
+      "aliases": [],
+      "detail": "Cloud9",
+      "id": "1595498032",
+      "kind": "player",
+      "name": "1595498032"
+    },
+    {
+      "aliases": [],
+      "detail": "Team Focus",
+      "id": "1810436837",
+      "kind": "player",
+      "name": "1810436837"
+    },
+    {
+      "aliases": [],
+      "detail": "AUSKR",
+      "id": "1834819806",
+      "kind": "player",
+      "name": "1834819806"
+    },
+    {
+      "aliases": [],
+      "detail": "Hydra Nation",
+      "id": "1871021649",
+      "kind": "player",
+      "name": "1871021649"
+    },
+    {
+      "aliases": [],
+      "detail": "Abrahams",
+      "id": "1912069048",
+      "kind": "player",
+      "name": "1912069048"
+    },
+    {
+      "aliases": [],
+      "detail": "Team Focus",
+      "id": "1920728237",
+      "kind": "player",
+      "name": "1920728237"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "abrahams",
+      "kind": "team",
+      "name": "Abrahams"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "auskr",
+      "kind": "team",
+      "name": "AUSKR"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "buff-enjoyers",
+      "kind": "team",
+      "name": "Buff Enjoyers"
+    },
+    {
+      "aliases": ["Melee Creeps"],
+      "detail": null,
+      "id": "cloud9",
+      "kind": "team",
+      "name": "Cloud9"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "hydra-nation",
+      "kind": "team",
+      "name": "Hydra Nation"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "lil-troops",
+      "kind": "team",
+      "name": "Lil Troops"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "lotos",
+      "kind": "team",
+      "name": "Lotos"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "pkp",
+      "kind": "team",
+      "name": "PKP"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "team-focus",
+      "kind": "team",
+      "name": "Team Focus"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "1",
+      "kind": "hero",
+      "name": "Infernus"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "2",
+      "kind": "hero",
+      "name": "Seven"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "3",
+      "kind": "hero",
+      "name": "Vindicta"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "4",
+      "kind": "hero",
+      "name": "Lady Geist"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "6",
+      "kind": "hero",
+      "name": "Abrams"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "7",
+      "kind": "hero",
+      "name": "Wraith"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "10",
+      "kind": "hero",
+      "name": "Paradox"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "12",
+      "kind": "hero",
+      "name": "Kelvin"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "13",
+      "kind": "hero",
+      "name": "Haze"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "14",
+      "kind": "hero",
+      "name": "Holliday"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "16",
+      "kind": "hero",
+      "name": "Calico"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "17",
+      "kind": "hero",
+      "name": "Grey Talon"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "18",
+      "kind": "hero",
+      "name": "Mo & Krill"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "19",
+      "kind": "hero",
+      "name": "Shiv"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "20",
+      "kind": "hero",
+      "name": "Ivy"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "25",
+      "kind": "hero",
+      "name": "Warden"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "27",
+      "kind": "hero",
+      "name": "Yamato"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "31",
+      "kind": "hero",
+      "name": "Lash"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "35",
+      "kind": "hero",
+      "name": "Viscous"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "50",
+      "kind": "hero",
+      "name": "Pocket"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "52",
+      "kind": "hero",
+      "name": "Mirage"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "60",
+      "kind": "hero",
+      "name": "Sinclair"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "65",
+      "kind": "hero",
+      "name": "Venator"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "66",
+      "kind": "hero",
+      "name": "Victor"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "67",
+      "kind": "hero",
+      "name": "Paige"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "69",
+      "kind": "hero",
+      "name": "The Doorman"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "72",
+      "kind": "hero",
+      "name": "Billy"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "80",
+      "kind": "hero",
+      "name": "Silver"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "85",
+      "kind": "hero",
+      "name": "Solomon"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "88",
+      "kind": "hero",
+      "name": "Baba"
+    },
+    {
+      "aliases": [],
+      "detail": "2025-08-27",
+      "id": "ns-week-03",
+      "kind": "event",
+      "name": "Night Shift Week 3"
+    },
+    {
+      "aliases": [],
+      "detail": "2025-09-03",
+      "id": "ns-week-04",
+      "kind": "event",
+      "name": "Night Shift Week 4"
+    },
+    {
+      "aliases": [],
+      "detail": "2026-12-11",
+      "id": "shift06-apac",
+      "kind": "event",
+      "name": "Night Shift #06 APAC"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 3 · Abrahams vs Lotos",
+      "id": "39915107",
+      "kind": "match",
+      "name": "Match 39915107"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 3 · Buff Enjoyers vs Abrahams",
+      "id": "39923394",
+      "kind": "match",
+      "name": "Match 39923394"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 3 · Buff Enjoyers vs Abrahams",
+      "id": "39933352",
+      "kind": "match",
+      "name": "Match 39933352"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 3 · PKP vs Lil Troops",
+      "id": "39943414",
+      "kind": "match",
+      "name": "Match 39943414"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 3 · Hydra Nation vs Lil Troops",
+      "id": "39950076",
+      "kind": "match",
+      "name": "Match 39950076"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 3 · Hydra Nation vs Lil Troops",
+      "id": "39955841",
+      "kind": "match",
+      "name": "Match 39955841"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 4 · Abrahams vs Lotos",
+      "id": "40937186",
+      "kind": "match",
+      "name": "Match 40937186"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 4 · Buff Enjoyers vs Abrahams",
+      "id": "40943703",
+      "kind": "match",
+      "name": "Match 40943703"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 4 · Buff Enjoyers vs Abrahams",
+      "id": "40948993",
+      "kind": "match",
+      "name": "Match 40948993"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 4 · Buff Enjoyers vs Abrahams",
+      "id": "40953951",
+      "kind": "match",
+      "name": "Match 40953951"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 4 · Cloud9 vs Lil Troops",
+      "id": "40961317",
+      "kind": "match",
+      "name": "Match 40961317"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 4 · Hydra Nation vs Lil Troops",
+      "id": "40968590",
+      "kind": "match",
+      "name": "Match 40968590"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift Week 4 · Hydra Nation vs Lil Troops",
+      "id": "40973442",
+      "kind": "match",
+      "name": "Match 40973442"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift #06 APAC · AUSKR vs Team Focus",
+      "id": "152324662",
+      "kind": "match",
+      "name": "Match 152324662"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift #06 APAC · AUSKR vs Team Focus",
+      "id": "152343093",
+      "kind": "match",
+      "name": "Match 152343093"
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "kind": "search_index",
+  "schema_version": "1.0.0"
+}

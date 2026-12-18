@@ -254,9 +254,28 @@ head-to-head).
 | `page-series` | `pages/series/{series_id}.json` | one page per registered series: summary and games, `cutoff` (first game start), head-to-head before the cutoff, per team recent form (last 5 series before the cutoff), stats window, roster with hero pool and per-minute stats in that window |
 | `page-glossary` | `pages/glossary.json` | per metric: definition, formula, unit, eligible statuses, facts columns, threshold, availability (ban rate: unavailable, `no_data_source`) |
 | `page-coverage` | `pages/coverage.json` | counts per status overall and per event, diagnostics, every game not in stats with its reason |
+| `page-leaderboards` | `pages/leaderboards.json` | per glossary player metric: top players by average (games threshold) and by total; top single-game records linking to their match; player and hero directories for recomputed scopes |
+| `search-index` | `search/index.json` | every searchable entity with a page: kind, id, name, aliases (Steam name and account id for players, every `team_aliases.csv` name for teams), detail line |
+| `exports-index` | `index.json` | every other exported file: path, contract, `schema_version`, schema URL (the contract's `$id`) |
 
 Page payloads are computed for the default scope and may contain display-ready numbers. Other
 scopes are recomputed in the browser from the facts files.
+
+### Versions
+
+Every exported file carries `schema_version` (`defs.schema.json#/$defs/schema_version`), the
+semantic version of the contract set, currently `1.0.0` (`SCHEMA_VERSION` in
+`src/dlns/export/common.py`). The site publishes every schema at its `$id`
+(`/contracts/<name>.schema.json`) and lists the files in `index.json`.
+
+| Change | Bump | Examples |
+|---|---|---|
+| Descriptions, examples or docs only; files unchanged | patch (`1.0.x`) | clearer field description |
+| Additive: readers that ignore unknown fields keep working | minor (`1.x.0`) | new contract or file, new optional field, new enum value |
+| Breaking: a field is removed, renamed, retyped or changes meaning | major (`2.0.0`) | every `$id` moves with it and the `schema_version` pattern changes |
+
+Bump `SCHEMA_VERSION` and the pattern in `defs.schema.json` together, in the same PR as the
+contract change, and note it in the review log.
 
 ### Examples
 

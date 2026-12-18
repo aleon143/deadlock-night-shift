@@ -277,6 +277,21 @@ export type PayloadBase = {
   scope: Scope;
 };
 
+/** Every file of the public JSON export with its contract, contract version and schema URL. Paths are relative to this file (data/). */
+export type ExportsIndex = {
+  schema_version: SchemaVersion;
+  generated_at: GeneratedAt;
+  kind: 'exports_index';
+  files: ({
+    /** Relative URL of the file from data/, e.g. pages/home.json. */
+    path: string;
+    contract: string;
+    schema_version: SchemaVersion;
+    /** The contract's $id; the site serves the schema there. */
+    schema_url: string;
+  })[];
+};
+
 /** One row per hero per eligible or eligible_no_sides match, plus scope_matches, the list of matches that form pick-rate denominators. Rows hold only additive columns (counts and sums) plus scope keys; ratios are computed by site/src/lib/metrics.ts. A null measure means 'not recorded for this row' and is excluded from both numerator and denominator. */
 export type FactsHeroMatch = {
   schema_version: SchemaVersion;
@@ -641,6 +656,73 @@ export type PageHome = PayloadBase & {
     events_covered: number;
     pending_games: number;
   };
+};
+
+/** Default-scope leaderboards per glossary player metric (average with a games threshold, and total) and top single-game records, each linking to its match. Other scopes and thresholds are recomputed in the browser from facts/player_match.json with metrics.ts; players and heroes label those rows. */
+export type PageLeaderboards = PayloadBase & {
+  page: 'leaderboards';
+  min_games_default: number;
+  /** Entries per leaderboard. */
+  top_n: number;
+  /** Entries per record. */
+  records_top_n: number;
+  boards: ({
+    /** Glossary metric (pages/glossary.json). */
+    metric_id: 'games' | 'win_rate' | 'kda' | 'souls_per_min' | 'damage_per_min' | 'healing_per_min';
+    name: string;
+    average: {
+      label: string;
+      entries: ({
+        rank: number;
+        player: PlayerRef;
+        current_team: TeamRef | null;
+        games: number;
+        value: number;
+        n: number;
+        interval: WilsonInterval | null;
+        low_sample: boolean;
+      })[];
+      /** Qualifying players left out because their value is unavailable (e.g. damage without a stats snapshot). */
+      unranked: number;
+    } | null;
+    total: {
+      label: string;
+      entries: ({
+        rank: number;
+        player: PlayerRef;
+        current_team: TeamRef | null;
+        games: number;
+        value: number;
+        n: number;
+        interval: WilsonInterval | null;
+        low_sample: boolean;
+      })[];
+      /** Qualifying players left out because their value is unavailable (e.g. damage without a stats snapshot). */
+      unranked: number;
+    } | null;
+  })[];
+  records: ({
+    record_id: 'kills' | 'deaths' | 'assists' | 'souls' | 'damage' | 'healing' | 'last_hits' | 'denies' | 'duration';
+    name: string;
+    unit: 'count' | 'souls' | 'damage' | 'seconds';
+    entries: ({
+      rank: number;
+      value: number;
+      match_id: MatchId;
+      event: EventRef;
+      player: PlayerRef | null;
+      hero: HeroRef | null;
+    })[];
+    /** Rows in scope without this stat (e.g. no stats snapshot); they hold no record and are never read as 0. */
+    unrecorded: number;
+  })[];
+  /** Every player with a counted game: names and current team for recomputed rows. */
+  players: ({
+    player: PlayerRef;
+    current_team: TeamRef | null;
+  })[];
+  /** Every hero picked in a counted game. */
+  heroes: HeroRef[];
 };
 
 /** Header, series strip, scoreboard per side, souls lead, objectives, mid boss and pauses. */
@@ -1046,5 +1128,21 @@ export type PageTeams = PayloadBase & {
       series_losses: number;
     };
     last_played: string | null;
+  })[];
+};
+
+/** Every searchable entity with a page: players (curated handle, Steam name, account id), teams (display name and every alias from team_aliases.csv), heroes, events and match ids. The site loads it into MiniSearch; kind and id give the page to link. */
+export type SearchIndex = {
+  schema_version: SchemaVersion;
+  generated_at: GeneratedAt;
+  kind: 'search_index';
+  entries: ({
+    kind: 'player' | 'team' | 'hero' | 'event' | 'match';
+    /** account_id, team_id, hero_id, event_id or match_id, as text. */
+    id: string;
+    name: string;
+    /** Other names that find the entity, without the name itself; sorted, unique. */
+    aliases: string[];
+    detail: string | null;
   })[];
 };

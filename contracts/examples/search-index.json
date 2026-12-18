@@ -1,0 +1,203 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "detail": "AUSKR",
+      "id": "24362522",
+      "kind": "player",
+      "name": "24362522"
+    },
+    {
+      "aliases": [],
+      "detail": "AUSKR",
+      "id": "147680253",
+      "kind": "player",
+      "name": "147680253"
+    },
+    {
+      "aliases": [],
+      "detail": "AUSKR",
+      "id": "164010109",
+      "kind": "player",
+      "name": "164010109"
+    },
+    {
+      "aliases": [],
+      "detail": "Team Focus",
+      "id": "257532919",
+      "kind": "player",
+      "name": "257532919"
+    },
+    {
+      "aliases": [],
+      "detail": "Team Focus",
+      "id": "348149028",
+      "kind": "player",
+      "name": "348149028"
+    },
+    {
+      "aliases": [],
+      "detail": "AUSKR",
+      "id": "446919781",
+      "kind": "player",
+      "name": "446919781"
+    },
+    {
+      "aliases": [],
+      "detail": "Team Focus",
+      "id": "685742997",
+      "kind": "player",
+      "name": "685742997"
+    },
+    {
+      "aliases": [],
+      "detail": "Team Focus",
+      "id": "896290672",
+      "kind": "player",
+      "name": "896290672"
+    },
+    {
+      "aliases": [],
+      "detail": "AUSKR",
+      "id": "907919993",
+      "kind": "player",
+      "name": "907919993"
+    },
+    {
+      "aliases": [],
+      "detail": "Team Focus",
+      "id": "1810436837",
+      "kind": "player",
+      "name": "1810436837"
+    },
+    {
+      "aliases": [],
+      "detail": "AUSKR",
+      "id": "1834819806",
+      "kind": "player",
+      "name": "1834819806"
+    },
+    {
+      "aliases": [],
+      "detail": "Team Focus",
+      "id": "1920728237",
+      "kind": "player",
+      "name": "1920728237"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "auskr",
+      "kind": "team",
+      "name": "AUSKR"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "team-focus",
+      "kind": "team",
+      "name": "Team Focus"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "10",
+      "kind": "hero",
+      "name": "Paradox"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "14",
+      "kind": "hero",
+      "name": "Holliday"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "16",
+      "kind": "hero",
+      "name": "Calico"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "19",
+      "kind": "hero",
+      "name": "Shiv"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "25",
+      "kind": "hero",
+      "name": "Warden"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "31",
+      "kind": "hero",
+      "name": "Lash"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "50",
+      "kind": "hero",
+      "name": "Pocket"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "52",
+      "kind": "hero",
+      "name": "Mirage"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "65",
+      "kind": "hero",
+      "name": "Venator"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "67",
+      "kind": "hero",
+      "name": "Paige"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "72",
+      "kind": "hero",
+      "name": "Billy"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "85",
+      "kind": "hero",
+      "name": "Solomon"
+    },
+    {
+      "aliases": [],
+      "detail": "2026-12-11",
+      "id": "shift06-apac",
+      "kind": "event",
+      "name": "Night Shift #06 APAC"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift #06 APAC · AUSKR vs Team Focus",
+      "id": "152324662",
+      "kind": "match",
+      "name": "Match 152324662"
+    }
+  ],
+  "generated_at": "2026-12-16T06:00:00Z",
+  "kind": "search_index",
+  "schema_version": "1.0.0"
+}

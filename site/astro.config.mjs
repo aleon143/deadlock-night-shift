@@ -1,5 +1,5 @@
 // @ts-check
-import { cpSync, existsSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
@@ -25,10 +25,16 @@ function dlnsData() {
     hooks: {
       'astro:build:done': ({ dir }) => {
         if (inPublic || !existsSync(dataDir)) return;
-        // Replace, don't overlay: Astro has already copied public/data (a local full export,
-        // if any) into dist/data, and none of it may leak into a fixture build.
+        // Astro has already copied public/data (a local full export, if any) into dist/data;
+        // none of it may leak into a fixture build (P3-5). Remove exactly what came from
+        // public/data, not the whole folder: the Data page is built at dist/data/index.html.
         const target = fileURLToPath(new URL('data/', dir));
-        rmSync(target, { recursive: true, force: true });
+        const publicData = resolve(siteDir, 'public/data');
+        if (existsSync(publicData)) {
+          for (const entry of readdirSync(publicData)) {
+            rmSync(resolve(target, entry), { recursive: true, force: true });
+          }
+        }
         cpSync(dataDir, target, { recursive: true });
       },
     },

@@ -44,6 +44,20 @@ import exampleMatchesJson from '../../../../contracts/examples/page-matches.json
 import exampleHeroesJson from '../../../../contracts/examples/page-heroes.json';
 import exampleHeroJson from '../../../../contracts/examples/page-hero.json';
 import { trendPoints } from '../../lib/hero-tables';
+import exampleSearchJson from '../../../../contracts/examples/search-index.json';
+import exampleLeaderboardsJson from '../../../../contracts/examples/page-leaderboards.json';
+import GlobalSearch from '../../components/GlobalSearch.svelte';
+import SearchResults from '../../components/SearchResults.svelte';
+import LeaderboardsExplorer from '../../components/LeaderboardsExplorer.svelte';
+import type { PageLeaderboards, SearchIndex } from '../../lib/contracts.gen';
+
+// Phase 4: search and leaderboards from the contract examples, plus a team alias (the example
+// event has none) so the "also known as" line shows.
+const searchEntries: SearchIndex['entries'] = [
+  ...(exampleSearchJson as SearchIndex).entries,
+  { kind: 'team', id: 'sample-c9', name: 'Sample Cloud', aliases: ['Sample Melee'], detail: null },
+];
+const exampleLeaderboards = exampleLeaderboardsJson as PageLeaderboards;
 
 // Phase 3 page components, rendered from the contract examples (contracts/examples/).
 const exampleMatch = exampleMatchJson as PageMatch;
@@ -155,6 +169,7 @@ const sections = [
   ['navigation', 'Tabs & tooltip'],
   ['entity', 'Entity pages'],
   ['states', 'States'],
+  ['search-boards', 'Search & leaderboards'],
 ] as const;
 
 const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -485,6 +500,54 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
       </div>
     </section>
 
+    <section id="search-boards" class="block" aria-labelledby="h-search-boards">
+      <h2 id="h-search-boards">Search and leaderboards</h2>
+      <div class="grid-2">
+        <div class="card pad stack search-demo">
+          <h3 class="sub-h">Global search · suggestions (alias match)</h3>
+          <GlobalSearch client:visible indexUrl={dataUrl('search/index.json')} action={href('search/')} id="g-search-hits" entries={searchEntries} initialQuery="sample mel" />
+        </div>
+        <div class="card pad stack search-demo">
+          <h3 class="sub-h">Global search · no results</h3>
+          <GlobalSearch client:visible indexUrl={dataUrl('search/index.json')} action={href('search/')} id="g-search-none" entries={searchEntries} initialQuery="zzzz" />
+        </div>
+        <div class="card pad stack search-demo">
+          <h3 class="sub-h">Global search · loading</h3>
+          <GlobalSearch client:visible indexUrl={dataUrl('search/index.json')} action={href('search/')} id="g-search-loading" pinned="loading" initialQuery="auskr" />
+        </div>
+        <div class="card pad stack search-demo">
+          <h3 class="sub-h">Global search · error</h3>
+          <GlobalSearch client:visible indexUrl={dataUrl('search/missing.json')} action={href('search/')} id="g-search-error" pinned="error" initialQuery="auskr" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card pad stack">
+          <h3 class="sub-h">Search results · results</h3>
+          <SearchResults client:visible indexUrl={dataUrl('search/index.json')} entries={searchEntries} query="team" id="g-results" />
+        </div>
+        <div class="card pad stack">
+          <h3 class="sub-h">Search results · empty, loading, error</h3>
+          <SearchResults client:visible indexUrl={dataUrl('search/index.json')} entries={searchEntries} query="" id="g-results-empty" />
+          <SearchResults client:visible indexUrl={dataUrl('search/index.json')} query="auskr" pinned="loading" id="g-results-loading" />
+          <SearchResults client:visible indexUrl={dataUrl('search/missing.json')} query="auskr" pinned="error" id="g-results-error" />
+        </div>
+      </div>
+      <div class="card pad stack">
+        <h3 class="sub-h">Leaderboards explorer · default scope (contract example, one match)</h3>
+        <LeaderboardsExplorer client:visible payload={exampleLeaderboards} dimensions={exampleMatches.dimensions} factsUrl={dataUrl('facts/player_match.json')} id="g-boards" filterLabel="Sample leaderboard filters" />
+      </div>
+      <div class="grid-2">
+        <div class="card pad stack">
+          <h3 class="sub-h">Leaderboards explorer · loading</h3>
+          <LeaderboardsExplorer client:visible payload={exampleLeaderboards} dimensions={exampleMatches.dimensions} factsUrl={dataUrl('facts/player_match.json')} pinned="loading" id="g-boards-loading" filterLabel="Sample leaderboard filters (loading)" />
+        </div>
+        <div class="card pad stack">
+          <h3 class="sub-h">Leaderboards explorer · error</h3>
+          <LeaderboardsExplorer client:visible payload={exampleLeaderboards} dimensions={exampleMatches.dimensions} factsUrl={dataUrl('facts/missing.json')} pinned="error" id="g-boards-error" filterLabel="Sample leaderboard filters (error)" />
+        </div>
+      </div>
+    </section>
+
     <section id="pages" class="block" aria-labelledby="h-pages">
       <h2 id="h-pages">Page components</h2>
       <div class="stack">
@@ -543,6 +606,9 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
     flex: 1;
     height: 1px;
     background: linear-gradient(90deg, var(--border), transparent);
+  }
+  .search-demo {
+    min-height: 260px;
   }
   .grid-2 {
     display: grid;
