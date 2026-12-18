@@ -44,6 +44,14 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P3-5 | Phase 3 r1 | P2 | Fixture builds kept production-only JSON from `public/data` | Fix | `dist/data` replaced, not overlaid; Playwright test that a production-only match is 404 | |
 | P3-6 | Phase 3 r2 | P2 | Deploy fixes P3-2/P3-3 had no committed regression tests | Fix | `tools/sync_mode.sh` (workflow calls it) + `tests/test_workflow.py`: multi-commit push, unknown before-SHA, scheduled runs, upload-on-failure and deploy-blocking step conditions | |
 | P3-7 | Phase 3 r3 | P2 | `git diff \| grep -q` under pipefail can SIGPIPE on a large push and skip the sync | Fix | `git diff --quiet -- data/nightshift/`; regression test with a 20,000-file registry diff (fails before, passes after) | |
+| P4-1 | Phase 4 r1 | P1 | Completed series without timestamps got an unrestricted cutoff: previews leaked later meetings (ns-week-22-na-challenger 5–3 instead of 1–1) | Fix | Null cutoff only for unplayed series of the newest event; others use the event start. Regression tests; full data now 1–1 | |
+| P4-2 | Phase 4 r1 | P2 | Earlier series contributed games after the cutoff to scores, results and form | Fix | `SeriesRecord.as_of()` filters games before computing; test with a cutoff between games | |
+| P4-3 | Phase 4 r1 | P2 | Leaderboard `low_sample` used total games, not the entry's `n` | Fix | `n < 10` in `leaderboards.py` and `leaderboards-model.ts`; tests with missing values | |
+| P4-4 | Phase 4 r1 | P2 | Hero portrait links had no visible focus ring | Fix | `a.portrait:focus-visible` rule; J6 keyboard-focus assertion | |
+| P4-5 | Phase 4 r1 | P2 | Punctuation-only handles were unsearchable; J5 used the account-id fallback | Fix | Exact normalized name/alias match merged before the limit; unit tests; J5 checks a real alias | |
+| P4-6 | Phase 4 r1 | P2 | Hero trend tables omitted the pick-rate denominator | Fix | Matches shown per row; tests with differing denominators | |
+| P4-7 | Phase 4 r1 | P2 | Heroes/leaderboards explorers stuck in error after Reset | Fix | Default scope shows the payload; stale responses ignored; `e2e/explorer-recovery.spec.ts` | |
+| P4-8 | Phase 4 r1 | P2 | Leaderboard threshold and missing-data notes hidden with the caption | Fix | `DataTable` renders notes under hidden captions; assertions added | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
