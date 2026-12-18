@@ -206,10 +206,10 @@
     },
     {
       "available": true,
-      "definition": "Rank among players with at least 10 games in scope.",
+      "definition": "Rank among players with at least 10 games in scope, counted from the bottom; tied values share the lower rank, so the best value is 100.",
       "eligibility": ["eligible", "eligible_no_sides"],
       "facts_source": ["player_match.*"],
-      "formula": "rank / players",
+      "formula": "100 * (1 + players below) / players",
       "low_sample_threshold": 10,
       "metric_id": "percentile",
       "name": "Percentile",
