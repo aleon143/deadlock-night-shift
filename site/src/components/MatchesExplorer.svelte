@@ -60,7 +60,10 @@
   const partial = $derived(!complete && JSON.stringify(filter) !== defaultFilter);
   const waiting = $derived(partial || (filter.player !== null && playerMatches === null));
   const kept = $derived(waiting ? [] : filterMatches(allRows, payload.dimensions, filter, playerMatches));
-  const shownCount = $derived(complete ? kept.length : total);
+  // Until the full list arrives the table holds only the newest rows: no sorting, and the
+  // sample line says how many (Codex phase 6 r2).
+  const columns = $derived(complete ? MATCH_COLUMNS : MATCH_COLUMNS.map((c) => ({ ...c, sortable: false })));
+  const resetKey = $derived(JSON.stringify(filter));
   const rows = $derived(matchTableRows(kept));
   const low = $derived(kept.length > 0 && isLowSample(kept.length));
 
@@ -117,8 +120,11 @@
       <span class="muted">Loading all matches…</span>
     {:else if waiting && !partial}
       <span class="muted">Loading player matches…</span>
+    {:else if !complete && !partial}
+      <span class="num">Newest <strong>{allRows.length.toLocaleString('en-US')}</strong> of {total.toLocaleString('en-US')} matches</span>
+      {#if rowsError === null}<span class="muted">Loading the rest; sorting starts when it arrives.</span>{/if}
     {:else if !partial}
-      <span class="num"><strong>{shownCount.toLocaleString('en-US')}</strong> of {total.toLocaleString('en-US')} matches</span>
+      <span class="num"><strong>{kept.length.toLocaleString('en-US')}</strong> of {total.toLocaleString('en-US')} matches</span>
       {#if low}
         <LowSampleBadge n={kept.length} />
         <span class="muted">Under {LOW_SAMPLE_GAMES} games: treat rates in this scope with caution.</span>
@@ -143,12 +149,20 @@
   {:else if waiting}
     <LoadingState variant="table" rows={6} label="Loading player matches" />
   {:else}
+    {#if rowsError !== null && !complete}
+      <ErrorState
+        title="Could not load all matches"
+        message="Only the newest matches below are available, without sorting or filters. Reload the page to try again."
+        detail={rowsError}
+      />
+    {/if}
     <DataTable
       id="matches"
       caption="Matches"
       hideCaption
-      columns={MATCH_COLUMNS}
+      {columns}
       {rows}
+      {resetKey}
       {pageSize}
       initialSort={{ key: 'date', direction: 'descending' }}
       emptyTitle="No matches in this scope"

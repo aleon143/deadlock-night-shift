@@ -14,8 +14,9 @@ a player page), with Lighthouse's mobile emulation,
 - **Lighthouse CI** ([`site/lighthouserc.cjs`](../site/lighthouserc.cjs)). `npm run lhci` in
   `site/` builds the site from the committed fixture (`DLNS_DATA_DIR=tests/fixtures/data`),
   serves `dist/` with LHCI's static server (gzip on, like GitHub Pages), and audits `/`, the
-  fixture's largest match page and its largest player page, three runs each. Assertions use the
-  median run. Settings are Lighthouse's mobile defaults: Moto G Power viewport, simulated slow
+  fixture's largest match page and its largest player page, three runs each. Assertions use each
+  metric's median over the runs (the mean of the two middle runs for an even count), the same
+  number `npm run lhci:summary` prints (`scripts/lhci-median.mjs`). Settings are Lighthouse's mobile defaults: Moto G Power viewport, simulated slow
   4G (150 ms RTT, 1.6 Mbps), 4x CPU slowdown. Reports land in `site/.lighthouseci/`
   (git-ignored); `npm run lhci:summary` prints the median table below.
 - **CI**: the `lighthouse` job in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs

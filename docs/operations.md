@@ -177,8 +177,12 @@ uv run python tools/refresh_assets.py heroes       # data/assets/heroes.json
 uv run python tools/refresh_assets.py patches      # appends to data/nightshift/patches.csv
 ```
 
-- **Steam names** (do it after adding new players, or monthly): only the display name is kept.
-  Check the diff contains nothing but `"<account_id>": "<name>"` pairs; real names, countries
+- **Steam names** (do it after adding new players, or monthly): run `tools/archive_release.sh
+  pull` first, because the accounts come from the archived payloads. The command refuses, and
+  writes nothing, when it finds no account, when a pinned account is no longer found, or when
+  the API's answer would leave a pinned account without a name (an empty or partial response).
+  Pass `--allow-shrink` only after checking why names went missing. Only the display name is
+  kept. Check the diff contains nothing but `"<account_id>": "<name>"` pairs; real names, countries
   and avatars must never be committed. A curated handle in `players.csv` always wins over the
   Steam name: use it for a player who asks to be shown differently.
 - **Patches**: check `is_gameplay` on every new row, and that `effective_utc` is when the patch

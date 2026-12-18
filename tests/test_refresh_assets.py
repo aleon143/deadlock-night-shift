@@ -87,3 +87,36 @@ def test_main_exits_nonzero_and_writes_nothing(
 class _Pinned:
     def __init__(self, names: dict[str, str]) -> None:
         self.names = names
+
+
+@pytest.mark.parametrize(
+    ("profiles", "lost"),
+    [
+        ([], 2),  # an empty successful answer
+        ([{"account_id": 11, "personaname": "a2"}], 1),  # a partial answer
+        ([{"account_id": 11, "personaname": "a2"}, {"account_id": 22, "personaname": " "}], 1),
+    ],
+)
+def test_refuses_an_answer_that_drops_pinned_names(
+    monkeypatch: pytest.MonkeyPatch, target: Path, profiles: list[dict[str, Any]], lost: int
+) -> None:
+    monkeypatch.setattr(ra, "_get", lambda client, url, params=None: profiles)
+    with pytest.raises(ra.RefreshError, match=f"drop {lost} pinned names"):
+        _refresh(monkeypatch, target, [11, 22])
+    assert json.loads(target.read_text(encoding="utf-8")) == PINNED
+
+
+def test_a_complete_answer_is_written(monkeypatch: pytest.MonkeyPatch, target: Path) -> None:
+    profiles = [
+        {"account_id": 11, "personaname": "a2"},
+        {"account_id": 22, "personaname": "b"},
+        {"account_id": 33, "personaname": "c"},
+    ]
+    monkeypatch.setattr(ra, "_get", lambda client, url, params=None: profiles)
+    message = _refresh(monkeypatch, target, [11, 22, 33])
+    assert "3 of 3 accounts" in message
+    assert json.loads(target.read_text(encoding="utf-8"))["names"] == {
+        "11": "a2",
+        "22": "b",
+        "33": "c",
+    }

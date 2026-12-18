@@ -132,8 +132,9 @@ def refresh_steam_names(
 
     Accounts come from the curated players and the archived payloads, so on a checkout without
     the archive they shrink to almost nothing. The refresh refuses (writing nothing) when it
-    finds no account, or when an account that already has a pinned name is no longer found,
-    unless `allow_shrink` is set (Codex phase 6 r1).
+    finds no account, when an account that already has a pinned name is no longer found, or
+    when the API's answer would leave a pinned account without a name, unless `allow_shrink`
+    is set (Codex phase 6 r1, r2).
     """
     accounts = _account_ids(registry_dir, archive_dir)
     if not accounts:
@@ -151,6 +152,14 @@ def refresh_steam_names(
         ids = ",".join(str(account_id) for account_id in batch)
         profiles.extend(_get(client, STEAM_PROFILES_ENDPOINT, {"account_ids": ids}))
     pinned = pin_steam_names(profiles, _now())
+    # The API can answer successfully with fewer names (an empty or partial response, blank
+    # persona names): check what would be written, not only the accounts asked for (r2).
+    lost = _pinned_accounts(target) - {int(account_id) for account_id in pinned.names}
+    if lost and not allow_shrink:
+        raise RefreshError(
+            f"the response would drop {len(lost)} pinned names (empty or partial answer from "
+            "the API?); nothing written; pass --allow-shrink to accept"
+        )
     _write_pinned(target, pinned)
     return f"steam-names: {len(pinned.names)} of {len(accounts)} accounts named in {target}"
 

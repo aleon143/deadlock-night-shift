@@ -30,6 +30,11 @@
     /** Extra line under the caption, e.g. sample size and threshold; shown even with `hideCaption`. */
     note?: string;
     id?: string;
+    /**
+     * When set, the table returns to page 1 only when this value changes, not whenever `rows`
+     * is a new array: an explorer that swaps in a larger copy of the same list keeps the page.
+     */
+    resetKey?: string;
   }
 
   let {
@@ -44,6 +49,7 @@
     maxHeight = '70vh',
     note,
     id = 'table',
+    resetKey,
   }: Props = $props();
 
   // Initial values only: later changes come from user interaction.
@@ -60,12 +66,14 @@
   const firstIndex = $derived(info.first);
   const lastIndex = $derived(info.last);
 
-  // New rows (e.g. a filter changed) start again on the first page.
+  // New rows (e.g. a filter changed) start again on the first page; with a reset key, only a
+  // new key does.
   // svelte-ignore state_referenced_locally
-  let seenRows = rows;
+  let seenRows: unknown = resetKey ?? rows;
   $effect.pre(() => {
-    if (rows !== seenRows) {
-      seenRows = rows;
+    const key: unknown = resetKey ?? rows;
+    if (key !== seenRows) {
+      seenRows = key;
       page = 1;
     }
   });
@@ -297,6 +305,10 @@
     display: none;
   }
 
+  /* The region is a tab stop; its decorative edge must not stand in for the focus ring. */
+  .scroll:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
   .scroll {
     position: relative;
     overflow: auto;

@@ -2,6 +2,7 @@
 // as a Markdown table for docs/performance.md. Usage: node scripts/lhci-summary.mjs [dir]
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { median } from './lhci-median.mjs';
 
 const dir = process.argv[2] ?? '.lighthouseci';
 const byUrl = new Map();
@@ -19,7 +20,6 @@ for (const f of readdirSync(dir).filter((n) => /^lhr-.*\.json$/.test(n))) {
   };
   byUrl.set(path, [...(byUrl.get(path) ?? []), run]);
 }
-const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 console.log('| Page | JS (KB gz) | Total (KB) | LCP (ms) | Perf | A11y | Runs |');
 console.log('|---|---:|---:|---:|---:|---:|---:|');
 for (const [path, runs] of [...byUrl].sort()) {

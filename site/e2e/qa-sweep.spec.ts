@@ -92,6 +92,17 @@ test.describe('QA sweep: every template', () => {
           if (el.dataset.qaSeen === '1') return 'cycled' as const;
           el.dataset.qaSeen = '1';
           const style = getComputedStyle(el);
+          // A focus indicator is a change from the element's unfocused look: compare with an
+          // unfocused shallow copy, so a permanent decorative shadow does not pass (Codex r2).
+          const copy = el.cloneNode(false) as HTMLElement;
+          copy.removeAttribute('id');
+          el.parentElement?.insertBefore(copy, el.nextSibling);
+          const plain = getComputedStyle(copy);
+          const visibleOutline = (st: CSSStyleDeclaration) =>
+            st.outlineStyle !== 'none' && st.outlineColor !== 'rgba(0, 0, 0, 0)' && st.outlineWidth !== '0px';
+          const changed =
+            style.boxShadow !== plain.boxShadow || (visibleOutline(style) && !visibleOutline(plain));
+          copy.remove();
           const rect = el.getBoundingClientRect();
           const inView =
             rect.width > 0 &&
@@ -107,7 +118,7 @@ test.describe('QA sweep: every template', () => {
           const covered = inView && hit !== null && hit !== el && !el.contains(hit) && !hit.contains(el);
           return {
             label: `${el.tagName.toLowerCase()} ${el.textContent?.trim().slice(0, 40) ?? ''}`,
-            ring: style.boxShadow !== 'none' || (style.outlineStyle !== 'none' && style.outlineColor !== 'rgba(0, 0, 0, 0)'),
+            ring: changed,
             inView,
             coveredBy: covered ? `${hit.tagName.toLowerCase()}.${hit.className}` : null,
           };

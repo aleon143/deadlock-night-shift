@@ -78,6 +78,12 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P6-8 | Phase 6 r1 | P2 | J4 standings pattern was case-sensitive, so a regionless "Standings" table would fail it | Fix | `/standings$/i`; `eventSubtitle` helper with a regionless unit test (no regionless event in the fixture) | |
 | P6-9 | Phase 6 r1 | P2 | J2 player-filter test accepted duplicate or missing match links | Fix | One link per row, distinct ids, all the player's, full-set equality on one page | |
 | P6-10 | Phase 6 r1 | P2 | QA keyboard sweep stopped after 20 stops and ignored horizontal position and occlusion | Fix | Sweeps until focus cycles (bound 400), checks both axes and what is painted at the centre. It found sort buttons and links under the sticky first column on phones: fixed for every table by `lib/sticky-focus.ts` (one `focusin` listener) | |
+| P6-2b | Phase 6 r2 | P2 | An empty or partial (but successful) Steam answer could still erase pinned names | Fix | Refuses when the names to be written would lose a pinned account; empty, partial and blank-name tests; doc says pull the archive first | |
+| P6-7b | Phase 6 r2 | P2 | Summary median took the upper middle for even run counts; LHCI averages them | Fix | Shared `scripts/lhci-median.mjs`; test checks summary and LHCI agree for odd and even counts; `performance.md` updated | |
+| P6-9b | Phase 6 r2 | P2 | J2 still accepted hidden or repeated match links in a row | Fix | Exactly one visible link per row; ids compared with the player's newest 25 in default order | |
+| P6-10b | Phase 6 r2 | P2 | The focusable table region had no visible focus ring (its edge shadow overrode it), and the sweep accepted any shadow | Fix | `.scroll:focus-visible` ring; the sweep compares the focused look with an unfocused copy. It also caught the match page's game cards (same override), fixed | |
+| P6-11 | Phase 6 r2 | P1 | A failed full-list request left sorting and paging over the first 100 rows under an "all rows" label | Fix | Until the full list arrives: sorting off, label "Newest 100 of N" / "Top 100 by games of N", an error above the table if it fails; component tests with 120 rows | |
+| P6-12 | Phase 6 r2 | P2 | Swapping in the full list sent the table back to page 1 | Fix | DataTable `resetKey`: only a filter change resets the page; component tests (fail without the fix) | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

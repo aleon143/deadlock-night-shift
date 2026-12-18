@@ -84,11 +84,18 @@
     query.isDefaultScope || facts === null ? allRows : playerRowsFromFacts(facts, query.filter, directory, LOW_SAMPLE_GAMES),
   );
   const shown = $derived(playerTableRows(withMinGames(scoped, query.minGames)));
+  // Until the full list arrives the table holds only the players with the most games: no
+  // sorting, and the note says how many (Codex phase 6 r2).
+  const columns = $derived(complete ? PLAYER_COLUMNS : PLAYER_COLUMNS.map((c) => ({ ...c, sortable: false })));
+  const resetKey = $derived(JSON.stringify([query.filter, query.minGames]));
   const counts = $derived(
-    !complete && initialCounts ? initialCounts : { shown: shown.length, total: scoped.length },
+    complete
+      ? `${shown.length} of ${scoped.length} players`
+      : `Top ${shown.length} by games of ${initialCounts?.shown ?? shown.length} players` +
+          (rowsError === null ? ' (loading the rest; sorting starts when it arrives)' : ''),
   );
   const note = $derived(
-    `${counts.shown} of ${counts.total} players with ${query.minGames}+ games · ` +
+    `${counts} with ${query.minGames}+ games · ` +
       `rates under ${LOW_SAMPLE_GAMES} games are flagged · win rate with 95% Wilson interval`,
   );
 
@@ -140,12 +147,20 @@
   {:else if view === 'error'}
     <ErrorState detail={partial ? (rowsError ?? '') : failure || `GET ${factsUrl} failed`} />
   {:else}
+    {#if rowsError !== null && !complete}
+      <ErrorState
+        title="Could not load all players"
+        message="Only the players with the most games below are available, without sorting or filters. Reload the page to try again."
+        detail={rowsError}
+      />
+    {/if}
     <DataTable
       {id}
       caption="Players"
       {note}
-      columns={PLAYER_COLUMNS}
+      {columns}
       rows={shown}
+      {resetKey}
       initialSort={{ key: 'games', direction: 'descending' }}
       pageSize={50}
       emptyTitle="No players in this scope"

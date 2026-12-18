@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
+import { median } from '../scripts/lhci-median.mjs';
 
 // Codex phase 6 r1: the Lighthouse assertions must use each metric's median, the number
 // scripts/lhci-summary.mjs prints, not one representative run picked by FCP and TTI.
@@ -42,5 +43,14 @@ describe('lighthouserc assertions', () => {
   it('fail when the LCP median is over the limit, whichever run is representative', () => {
     const runs = [lhr(2700, 900), lhr(2200, 1000), lhr(2800, 1100)];
     expect(getAllAssertionResults(lcpOnly, runs)).not.toHaveLength(0);
+  });
+
+  it('the summary median equals the one LHCI asserts on, for odd and even run counts', () => {
+    for (const runs of [[2200, 3000, 2300], [2700, 2200, 2800], [2000, 2800], [2600, 2400, 2500, 2700]]) {
+      const lhrs = runs.map((lcp, i) => lhr(lcp, 900 + i * 100));
+      const passes = getAllAssertionResults(lcpOnly, lhrs).length === 0;
+      expect(passes, `runs ${runs.join(', ')}`).toBe(median(runs) <= 2500);
+    }
+    expect(median([2000, 2800])).toBe(2400);
   });
 });

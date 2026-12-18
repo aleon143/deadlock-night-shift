@@ -11,17 +11,28 @@ const eventId = matches.rows[0]?.event.event_id ?? '';
 const inEvent = matches.rows.filter((r) => r.event.event_id === eventId).length;
 
 const LISTS = [
-  { name: 'matches', path: '/matches/', data: '**/data/pages/matches.json', table: 'Matches', loading: 'Loading all matches' },
-  { name: 'players', path: '/players/', data: '**/data/pages/players.json', table: 'Players', loading: 'Loading all players' },
+  { name: 'matches', path: '/matches/', data: '**/data/pages/matches.json', table: 'Matches', loading: 'Loading all matches', failed: 'Could not load all matches' },
+  { name: 'players', path: '/players/', data: '**/data/pages/players.json', table: 'Players', loading: 'Loading all players', failed: 'Could not load all players' },
 ];
 
 for (const list of LISTS) {
   test.describe(`${list.name} list with deferred rows`, () => {
-    test('the default view renders without the full payload', async ({ page }) => {
+    test('without the full payload the default view shows its first rows, unsorted, and says so', async ({ page }) => {
       await page.route(list.data, (route) => route.abort());
       await page.goto(list.path);
       await waitForIslands(page);
-      await expect(page.getByRole('table', { name: list.table }).locator('tbody tr').first()).toBeVisible();
+      const table = page.getByRole('table', { name: list.table });
+      await expect(table.locator('tbody tr').first()).toBeVisible();
+      // Codex phase 6 r2: a failed request must not pass the subset off as the whole list.
+      await expect(page.getByRole('alert')).toContainText(list.failed);
+      await expect(table.getByRole('columnheader').getByRole('button')).toHaveCount(0);
+    });
+
+    test('sorting turns on once the full payload arrives', async ({ page }) => {
+      await page.goto(list.path);
+      await waitForIslands(page);
+      const table = page.getByRole('table', { name: list.table });
+      await expect(table.getByRole('columnheader').getByRole('button').first()).toBeVisible();
       await expect(page.getByRole('alert')).toHaveCount(0);
     });
 
@@ -50,3 +61,4 @@ for (const list of LISTS) {
     });
   });
 }
+
