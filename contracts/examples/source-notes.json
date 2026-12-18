@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-18T06:00:00Z",
+  "kind": "source_notes",
+  "notes": [
+    {
+      "match_id": 40948993,
+      "source": "dlns-stats",
+      "source_url": "https://dlns-stats.co.uk/matches/40948993",
+      "note": "dlns-stats shows these sides reversed; the six accounts on each side play for the teams shown here.",
+      "game_key": "ns-week-04-eu-finals-g2",
+      "event": {
+        "event_id": "ns-week-04",
+        "name": "Night Shift #04"
+      },
+      "series_id": "ns-week-04-eu-finals",
+      "game_number": 2,
+      "amber_team": {
+        "team_id": "buff-enjoyers",
+        "name": "Buff Enjoyers"
+      },
+      "sapphire_team": {
+        "team_id": "abrahams",
+        "name": "Abrahams"
+      },
+      "start_time": "2025-09-03T22:14:13Z",
+      "in_stats": true
+    }
+  ]
+}

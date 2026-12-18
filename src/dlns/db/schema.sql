@@ -108,6 +108,14 @@ CREATE TABLE game (
     CHECK (status <> 'rejected' OR note IS NOT NULL)
 );
 
+-- Where an outside source disagrees with the registry about a match (source_notes.csv).
+CREATE TABLE source_note (
+    match_id  BIGINT NOT NULL REFERENCES game (match_id),
+    source    VARCHAR NOT NULL CHECK (source IN ('dlns-stats')),
+    note      VARCHAR NOT NULL,
+    PRIMARY KEY (match_id, source)
+);
+
 CREATE TABLE objective_kind (
     raw_objective_id    SMALLINT PRIMARY KEY CHECK (raw_objective_id BETWEEN 0 AND 63),
     name                VARCHAR NOT NULL UNIQUE,  -- bulk-endpoint name, e.g. 'Tier1Lane1', 'Core'

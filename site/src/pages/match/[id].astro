@@ -17,6 +17,8 @@ import { formatDuration } from '../../lib/format';
 import { REASON_LABELS, SIDE_LABELS, STAGE_LABELS, formatDateTime } from '../../lib/matches-list';
 import { href } from '../../lib/nav';
 import type { Column, TableRow } from '../../lib/table-types';
+import { SOURCE_LABEL, notesForMatch } from '../../lib/source-notes';
+import { loadSourceNotes } from '../../lib/data';
 
 export function getStaticPaths() {
   return matchIds().map((id) => ({ params: { id: String(id) } }));
@@ -106,6 +108,8 @@ const pauseRows: TableRow[] = m.pauses.map((p, i) => ({
 }));
 
 const firstGuardian = m.first_guardian.value;
+/** Where dlns-stats shows other sides or teams (owner 2026-12-18: ours stand, say so). */
+const sourceNotes = notesForMatch(loadSourceNotes().notes, h.match_id);
 const strip = m.series_strip;
 ---
 
@@ -133,6 +137,22 @@ const strip = m.series_strip;
   </PageHeader>
 
   <div class="container match">
+    {
+      sourceNotes.length > 0 && (
+        <section class="source-notes" aria-label="Other sources" data-testid="source-notes">
+          {sourceNotes.map((n) => (
+            <PartialDataNotice title={`${SOURCE_LABEL[n.source]} differs`} message={n.note} />
+          ))}
+          <p class="source-links">
+            {sourceNotes.map((n) => (
+              <a href={n.source_url} rel="external">Match {n.match_id} on {SOURCE_LABEL[n.source]}</a>
+            ))}
+            <a href={href('coverage/#source-notes-title')}>Every match where sources differ</a>
+          </p>
+        </section>
+      )
+    }
+
     {
       h.status === 'eligible_no_sides' && (
         <PartialDataNotice
@@ -279,6 +299,18 @@ const strip = m.series_strip;
 </AppShell>
 
 <style>
+  .source-notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .source-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+    font-size: var(--text-sm);
+  }
   .match {
     display: flex;
     flex-direction: column;

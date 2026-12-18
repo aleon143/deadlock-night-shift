@@ -18,6 +18,8 @@ import {
   teamHeroPoolRows,
 } from '../../lib/entity-tables';
 import { href } from '../../lib/nav';
+import { PATCH_TREND_COLUMNS, teamPatchRows } from '../../lib/patch-trends';
+import { loadTeamFacts } from '../../lib/data';
 
 export function getStaticPaths() {
   return teamIds().map((id) => ({ params: { id } }));
@@ -48,6 +50,8 @@ const h2hRows = headToHeadRows(t.head_to_head).map((row) => {
     : { text: 'No eligible game', sort: null };
   return { ...row, cells: { ...row.cells, details } };
 });
+const teamFacts = loadTeamFacts();
+const byPatch = teamPatchRows(teamFacts.rows, teamFacts.dimensions, t.team.team_id);
 const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 ---
 
@@ -77,6 +81,22 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
           ))
         }
       </div>
+    </section>
+
+    <section aria-labelledby="h-by-patch">
+      <h2 id="h-by-patch">By patch</h2>
+      <DataTable
+        client:visible
+        id="by-patch"
+        caption="By patch"
+        hideCaption
+        note="Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample."
+        columns={PATCH_TREND_COLUMNS}
+        rows={byPatch}
+        pageSize={0}
+        emptyTitle="No games"
+        emptyMessage="No counted games."
+      />
     </section>
 
     <section aria-labelledby="h-roster">

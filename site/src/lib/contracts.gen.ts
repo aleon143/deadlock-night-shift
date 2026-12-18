@@ -1146,3 +1146,32 @@ export type SearchIndex = {
     detail: string | null;
   })[];
 };
+
+/** Matches where an outside source (dlns-stats) disagrees with the registry, from data/nightshift/source_notes.csv, with the reason the registry stands. Shown on each match page and listed on the coverage page. */
+export type SourceNotes = {
+  schema_version: SchemaVersion;
+  generated_at: GeneratedAt;
+  kind: 'source_notes';
+  /** One entry per match and source, newest match first (start time, then match id; matches without match data last, by match id). */
+  notes: ({
+    match_id: MatchId;
+    /** Outside source the registry was compared with. */
+    source: 'dlns-stats';
+    /** The match on the outside source, e.g. https://dlns-stats.co.uk/matches/{match_id}. */
+    source_url: string;
+    /** What the source shows and why the registry's sides and teams stand. */
+    note: string;
+    game_key: GameKey;
+    event: EventRef;
+    series_id: SeriesId | null;
+    game_number: number | null;
+    /** Team on amber per the registry; null when not recorded. */
+    amber_team: TeamRef | null;
+    /** Team on sapphire per the registry; null when not recorded. */
+    sapphire_team: TeamRef | null;
+    /** Match start (UTC); null when the match is not in the build. */
+    start_time: string | null;
+    /** True when the match is counted, so pages/match/{match_id}.json exists. */
+    in_stats: boolean;
+  })[];
+};

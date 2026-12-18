@@ -28,6 +28,7 @@ from dlns.domain.sides import Side
 from dlns.registry.enums import (
     EventKind,
     GameStatus,
+    NoteSource,
     Region,
     SeriesFormat,
     SeriesStatus,
@@ -227,6 +228,18 @@ class FetchState(CsvModel):
         if self.consecutive_failed_weeks > self.attempts:
             raise ValueError("consecutive_failed_weeks is larger than attempts")
         return self
+
+
+class SourceNote(CsvModel):
+    """Where an outside source disagrees with the registry about a match (``source_notes.csv``).
+
+    Optional file: a registry without it simply has no notes. The note is shown on the match
+    page and listed on the coverage page.
+    """
+
+    match_id: MatchId
+    source: NoteSource
+    note: Text
 
 
 def default_fetch_state(game_key: str) -> FetchState:

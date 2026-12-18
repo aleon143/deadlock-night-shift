@@ -28,6 +28,7 @@ def test_every_registry_row_loads(empty_db: duckdb.DuckDBPyConnection, name: str
         "patch": len(registry.patches),
         "series": len(registry.series),
         "game": len(registry.games),
+        "source_note": len(registry.source_notes),
     }
     for table, count in expected.items():
         assert empty_db.execute(f"SELECT COUNT(*) FROM {table}").fetchone() == (count,), table
@@ -44,3 +45,15 @@ def test_fetch_error_is_attached_to_its_game(empty_db: duckdb.DuckDBPyConnection
     ).fetchall()
     assert expected
     assert dict(stored) == expected
+
+
+def test_source_notes_load_and_need_a_registered_match(
+    empty_db: duckdb.DuckDBPyConnection,
+) -> None:
+    insert_registry(empty_db, load_registry(REGISTRIES["seed"]))
+    rows = empty_db.execute("SELECT source, COUNT(*) FROM source_note GROUP BY source").fetchall()
+    assert rows == [("dlns-stats", 17)]
+    with pytest.raises(duckdb.ConstraintException):
+        empty_db.execute("INSERT INTO source_note VALUES (999999999, 'dlns-stats', 'x')")
+    with pytest.raises(duckdb.ConstraintException):
+        empty_db.execute("INSERT INTO source_note VALUES (40948993, 'dlns-stats', 'again')")

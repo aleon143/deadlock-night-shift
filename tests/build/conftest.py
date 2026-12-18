@@ -19,6 +19,7 @@ import pytest
 
 from dlns.build import BuildReport, build_database
 from dlns.registry.csvio import write_table
+from dlns.registry.enums import NoteSource
 from dlns.registry.loader import (
     EVENTS,
     FETCH_STATE,
@@ -26,10 +27,11 @@ from dlns.registry.loader import (
     PATCHES,
     PLAYERS,
     SERIES,
+    SOURCE_NOTES,
     TEAM_ALIASES,
     TEAMS,
 )
-from dlns.registry.models import Event, Game, Patch, Series, Team
+from dlns.registry.models import Event, Game, Patch, Series, SourceNote, Team
 
 ROOT = Path(__file__).resolve().parents[2]
 MATCH_FIXTURES = ROOT / "tests" / "fixtures" / "matches"
@@ -158,6 +160,10 @@ class Workspace:
         write_table(self.registry_dir, PATCHES, self.patches)
         for empty in (TEAM_ALIASES, PLAYERS, FETCH_STATE):
             write_table(self.registry_dir, empty, [])
+        # One source note on M1 whenever its game is registered, so builds load the table.
+        note = SourceNote(match_id=M1, source=NoteSource.DLNS_STATS, note="test note")
+        has_m1 = any(g.match_id == M1 for g in self.games)
+        write_table(self.registry_dir, SOURCE_NOTES, [note] if has_m1 else [])
 
     def build(self) -> BuildReport:
         """Write the registry as currently configured and run the build."""
