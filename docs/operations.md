@@ -187,9 +187,20 @@ uv run python tools/refresh_assets.py patches      # appends to data/nightshift/
   and avatars must never be committed. A curated handle in `players.csv` always wins over the
   Steam name: use it for a player who asks to be shown differently.
 - **Heroes and hero art** (after a game update adds or renames a hero): run `heroes`, then
-  `hero-images`, which downloads only what is new or changed. If it exits non-zero, the files
-  it names were kept as they were; run it again later. Look at the new images before
+  `hero-images`, which downloads only what is new or changed. Look at the new images before
   committing, and rerun `tools/make_site_fixture.py` if a hero of the fixture changed.
+  `hero-images` never deletes anything and exits non-zero in two cases:
+  - `failed <file>`: a download failed or was not the image expected (a bad address, an error
+    page, a format other than WebP). The file and its manifest entry were kept as they were;
+    run it again later.
+  - `retired <file>`: `manifest.json` still lists an image that `heroes.json` no longer has an
+    address for (upstream removed the art, or the hero). The file and its entry were kept, so
+    the manifest disagrees with the pin and `tests/build/test_pinned_inputs.py` fails until a
+    person reconciles them. Read the `heroes.json` diff first. If the address vanished by
+    mistake (a partial API answer), restore `heroes.json` (`git checkout data/assets/heroes.json`)
+    and run `heroes` again later. If the art is really gone, `git rm` the named file under
+    `data/assets/heroes/`, delete its entry from `data/assets/heroes/manifest.json`, and run
+    `hero-images` again: it must exit 0. The site then shows that hero's name without the image.
 - **Patches**: check `is_gameplay` on every new row, and that `effective_utc` is when the patch
   went live, not when the notes were posted.
 - Commit the diff in a pull request; the merge redeploys.

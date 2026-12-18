@@ -113,6 +113,21 @@ def _accent(colors: object) -> str | None:
     return None
 
 
+def pinned_image_sources(heroes: Sequence[PinnedHero]) -> dict[str, str]:
+    """Upstream address of every image the pin calls for, by ``<hero_id>/<file name>``.
+
+    These are the keys of the art manifest (``data/assets/heroes/manifest.json``): the manifest
+    is consistent with the pin when its entries carry exactly these addresses.
+    """
+    sources: dict[str, str] = {}
+    for hero in heroes:
+        for kind, file_name in HERO_IMAGE_FILES.items():
+            url: str | None = getattr(hero, HERO_IMAGE_SOURCES[kind])
+            if url is not None:
+                sources[f"{hero.id}/{file_name}"] = url
+    return sources
+
+
 def load_pinned_heroes(path: Path) -> tuple[PinnedHero, ...]:
     """Read the pinned heroes; a missing, malformed or ambiguous file stops the build."""
     try:

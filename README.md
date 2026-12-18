@@ -233,7 +233,9 @@ profile links.
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). Tournament metadata derived from dlns-stats is
-used under its MIT licence (above). Match statistics are from deadlock-api; Deadlock game
-assets, including the hero art in `data/assets/heroes/`, belong to Valve and are not covered by
-the MIT licence.
+The code and the exported JSON data files are under the [MIT licence](LICENSE); credit
+deadlock-api (match data) and dlns-stats (tournament schedules, series and match ids) when you
+reuse the data. Tournament metadata derived from dlns-stats is used under its MIT licence
+(above). The hero artwork is not covered by the MIT licence: the files pinned in
+`data/assets/heroes/` and exported beside the data in `data/heroes/` (portraits, cards and
+backgrounds) are official Deadlock artwork © Valve, served by deadlock-api.

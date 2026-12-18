@@ -32,7 +32,7 @@ import { dataUrl } from '../../lib/nav';
 import { SAMPLE_NOTICE, heroes, match, playerSummaries, teams } from '../../fixtures/sample';
 import { playerColumns, playerRows } from '../../fixtures/tables';
 import { formatDuration } from '../../lib/format';
-import { wilson } from '../../lib/metrics';
+import { rate, wilson } from '../../lib/metrics';
 import { assetHref, href } from '../../lib/nav';
 import type { FilterDef } from '../../lib/filters';
 import MatchScoreboard from '../../components/MatchScoreboard.astro';
@@ -103,14 +103,38 @@ const bannerStates: { id: string; title: string; art: PageHero['art']; record: P
     id: 'text-only',
     title: 'no art at all, win rate unavailable',
     art: { card: null, background: null, accent: null },
+    // Never picked: every figure of the record follows from zero picks (rates via metrics.ts).
     record: {
       ...exampleHero.record,
       picks: 0,
       wins: 0,
       losses: 0,
-      win_rate: { value: null, numerator: 0, denominator: 0, interval: null, low_sample: true, unavailable_reason: 'no_games' },
+      win_rate: rate(0, 0),
+      pick_rate: rate(0, exampleHero.record.pick_rate.denominator, { lowSampleThreshold: null }),
     },
   },
+];
+// DataTable cell with several entries (a series roster's hero pool): portrait, linked name, count.
+// The contract examples carry one hero with a portrait; the others show the initials fallback.
+const poolHeroes = [exampleHero.hero, ...exampleHeroes.rows.map((r) => r.hero).filter((h) => h.hero_id !== exampleHero.hero.hero_id)].slice(0, 3);
+const poolItem = (h: (typeof poolHeroes)[number], games: number) => ({
+  text: h.name,
+  href: href(`hero/${h.hero_id}/`),
+  portrait: assetHref(h.portrait),
+  sub: `(${games})`,
+});
+const poolColumns = [
+  { key: 'player', label: 'Player', kind: 'entity' as const },
+  { key: 'games', label: 'Games', kind: 'int' as const },
+  { key: 'heroes', label: 'Hero pool', title: 'Heroes played (games)', kind: 'text' as const },
+];
+const poolRows = [
+  {
+    id: 'pool-mixed',
+    cells: { player: { text: 'Sample One' }, games: 6, heroes: { text: 'pool', items: poolHeroes.map((h, i) => poolItem(h, 3 - i)) } },
+  },
+  { id: 'pool-one', cells: { player: { text: 'Sample Two' }, games: 2, heroes: { text: 'pool', items: poolHeroes.slice(0, 1).map((h) => poolItem(h, 2)) } } },
+  { id: 'pool-empty', cells: { player: { text: 'Sample Three' }, games: 0, heroes: { text: 'No games in window', sort: null } } },
 ];
 const [exAmber, exSapphire] = exampleMatch.sides;
 if (!exAmber || !exSapphire) throw new Error('contract example: match sides missing');
@@ -422,6 +446,10 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
           rows={rows.slice(0, 3)}
           pageSize={0}
         />
+      </div>
+      <div id="pool-table">
+        <h3 class="sub-h">Cell with several entries · hero pool with a portrait and initials fallbacks, one hero, empty pool</h3>
+        <DataTable client:load id="pool" caption="Roster · hero pool cell" columns={poolColumns} rows={poolRows} pageSize={0} />
       </div>
     </section>
 

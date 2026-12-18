@@ -273,3 +273,30 @@ def test_cli_defaults_use_the_committed_art(tmp_path: Path) -> None:
     }
     pinned = Path("data/assets/heroes/50/card.webp").read_bytes()
     assert (out / "heroes/50/card.webp").read_bytes() == pinned
+
+
+def test_a_reused_hero_art_copies_only_what_each_export_refers_to(
+    tmp_path: Path, toy_db: duckdb.DuckDBPyConnection, contracts: Contracts, art_dir: Path
+) -> None:
+    """Codex hero-art r1, finding 1: references must not carry over to the next export."""
+    art = HeroArt(art_dir)
+    first, second, third = tmp_path / "toy", tmp_path / "empty", tmp_path / "after-unpin"
+    written = _export(toy_db, first, contracts, art)
+    assert len([p for p in written if p.suffix == ".webp"]) == 5
+
+    # A database without matches refers to no hero, so nothing may be copied for it.
+    empty = create_database()
+    try:
+        written = _export(empty, second, contracts, art)
+    finally:
+        empty.close()
+    assert not [p for p in written if p.suffix == ".webp"]
+    assert not (second / "heroes").exists()
+    assert not [path for path in _files(second) if path.endswith(".webp")]
+
+    # An image unpinned between two exports is neither copied nor missed by the later one.
+    (art_dir / "25" / "portrait.webp").unlink()
+    _export(toy_db, third, contracts, art)
+    assert sorted(p.name for p in (third / "heroes").iterdir()) == ["19", "50"]
+    # The instance handed in is left as it was: the export tracks on its own copy.
+    assert art.files() == {}

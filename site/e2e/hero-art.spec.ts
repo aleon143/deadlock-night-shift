@@ -4,7 +4,7 @@
  * the 24 px portraits wherever a table or scoreboard names a hero.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import type { PageHero, PageHeroes, PageMatch } from '../src/lib/contracts.gen';
+import type { PageHero, PageHeroes, PageMatch, PageSeries } from '../src/lib/contracts.gen';
 import { waitForIslands } from './entity-helpers';
 import { expectAllImagesLoaded, expectNoSeriousA11yViolations, fixture, fixtureIds } from './journey-utils';
 
@@ -190,6 +190,35 @@ test.describe('hero banner fallbacks (gallery states)', () => {
     await expect(banner.locator('img')).toHaveCount(0);
     await expect(banner.locator('.stat').nth(1)).toContainText('Unavailable');
     await expect(banner.locator('.stat').nth(1)).toContainText('No games');
+    // Never picked: the three figures agree (0 picks, no win rate, 0.0% pick rate).
+    const picks = banner.locator('.stat').nth(0);
+    await expect(picks.locator('.value')).toHaveText('0');
+    await expect(picks).toContainText(/of \d+ matches · 0–0/);
+    const pickRate = banner.locator('.stat').nth(2);
+    await expect(pickRate.locator('.value')).toHaveText('0.0%');
+    await expect(pickRate).toContainText('95% CI 0.0%');
+    await expect(banner).not.toContainText('100.0%');
+  });
+
+  test('table cell with several heroes: portrait, initials fallback, plain text when empty', async ({ page }) => {
+    const table = page.getByRole('table', { name: 'Roster · hero pool cell' });
+    const rows = table.locator('tbody tr');
+    // First row: the example hero with its portrait, then heroes without one (initials).
+    const items = rows.nth(0).locator('ul.items li');
+    const entries = await items.count();
+    expect(entries).toBeGreaterThan(1);
+    await expect(rows.nth(0).locator('ul.items a.entity')).toHaveCount(entries);
+    await expect(rows.nth(0).locator('ul.items .portrait')).toHaveCount(entries);
+    await expect(items.first().locator('.portrait img')).toHaveCount(1);
+    await expectLoaded(items.first().locator('img'));
+    await expect(items.first()).toContainText('(3)');
+    const fallback = items.nth(1);
+    await expect(fallback.locator('img')).toHaveCount(0);
+    const name = (await fallback.locator('a.entity').textContent()) ?? '';
+    await expect(fallback.locator('.portrait')).toHaveText(name.slice(0, 2));
+    await expect(rows.nth(1).locator('ul.items li')).toHaveCount(1);
+    await expect(rows.nth(2).locator('ul.items')).toHaveCount(0);
+    await expect(rows.nth(2)).toContainText('No games in window');
   });
 });
 
@@ -264,10 +293,58 @@ test.describe('hero portraits', () => {
     });
   }
 
+  test('series rosters: each hero of a pool shows its portrait, name and games', async ({ page }) => {
+    const seriesId = 'ns-week-04-eu-finals';
+    const series = fixture<PageSeries>(`pages/series/${seriesId}.json`);
+    await page.goto(`/series/${seriesId}/`);
+    // axe first, at the top of the page: once the rosters are scrolled under the sticky site
+    // header, axe counts the overlap as a target-size failure (any scrolled content would).
+    await expectNoSeriousA11yViolations(page);
+    let portraits = 0;
+    for (const side of [series.team_a, series.team_b]) {
+      const table = page.getByRole('table', { name: `${side.team.name} roster` });
+      await table.scrollIntoViewIfNeeded();
+      await expect(table.locator('tbody tr')).toHaveCount(side.roster.length);
+      for (const player of side.roster) {
+        const row = table.locator('tbody tr', { has: page.getByRole('link', { name: player.player.name, exact: true }) });
+        await expect(row.locator('ul.items li')).toHaveCount(player.hero_pool.length);
+        for (const entry of player.hero_pool) {
+          const item = row.locator('ul.items li', { has: page.getByRole('link', { name: entry.hero.name, exact: true }) });
+          await expect(item.getByRole('link')).toHaveAttribute('href', new RegExp(`/hero/${entry.hero.hero_id}/$`));
+          await expect(item).toContainText(`(${entry.games})`);
+          if (entry.hero.portrait === null) {
+            // Text fallback: initials in the portrait box, no image.
+            await expect(item.locator('img')).toHaveCount(0);
+            await expect(item.locator('.portrait')).toHaveText(entry.hero.name.slice(0, 2));
+          } else {
+            portraits += 1;
+            const img = item.locator('.portrait img');
+            expect(pathOf(await img.evaluate((el: HTMLImageElement) => el.src))).toBe(`/${entry.hero.portrait}`);
+            await expect(img).toHaveAttribute('alt', '');
+            await expect(img).toHaveAttribute('loading', 'lazy');
+          }
+        }
+      }
+      if (side.roster.some((p) => p.hero_pool.some((h) => h.hero.portrait !== null))) await expectLoaded(table.locator('ul.items img'));
+    }
+    expect(portraits, 'the fixture series has hero portraits in its rosters').toBeGreaterThan(0);
+  });
+
   test('footer credits the art', async ({ page }) => {
     await page.goto('/');
     const credit = page.locator('footer .credits li', { hasText: 'Hero art' });
     await expect(credit).toContainText('official Deadlock artwork © Valve');
     await expect(credit.getByRole('link', { name: 'deadlock-api' })).toHaveAttribute('href', 'https://deadlock-api.com');
+  });
+
+  test('data page: MIT covers the code and JSON data, not the hero artwork', async ({ page }) => {
+    await page.goto('/data/');
+    const licence = page.locator('section[aria-labelledby="h-licence"]');
+    await expect(licence).toContainText('The code and the exported JSON data files are published under the MIT licence');
+    await expect(licence).not.toContainText('exported files are published under the MIT');
+    const art = licence.getByTestId('art-licence');
+    await expect(art).toContainText('not covered by the MIT licence');
+    await expect(art).toContainText('© Valve');
+    await expect(art.getByRole('link', { name: 'deadlock-api' })).toHaveAttribute('href', 'https://deadlock-api.com');
   });
 });

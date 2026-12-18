@@ -14,7 +14,9 @@ Usage::
 ``hero-images`` downloads the official art pinned in ``heroes.json`` (Valve's, served by
 deadlock-api): portrait and card as they are, the background scaled down and re-encoded. It
 skips files whose pinned copy still matches the manifest (``--force`` fetches them again) and
-never deletes a file: a failed download keeps the old copy and the tool exits non-zero.
+never deletes a file: a failed download keeps the old copy and the tool exits non-zero. It
+also exits non-zero when the manifest still lists an image the pin no longer calls for (a
+"retired" entry), which a person reconciles by hand (``docs/operations.md``).
 ``steam-names`` looks up the accounts of ``players.csv`` and of every archived match of the
 registry. Requests carry a generic User-Agent and no key or personal data.
 """
@@ -48,6 +50,7 @@ from dlns.build.heroes import (
     HEROES_ENDPOINT,
     load_pinned_heroes,
     pin_heroes,
+    pinned_image_sources,
 )
 from dlns.build.patch_history import derive_patches, merge_patches
 from dlns.build.steam_names import MAX_IDS_PER_REQUEST, STEAM_PROFILES_ENDPOINT, pin_steam_names
@@ -204,8 +207,13 @@ def _fetch_image(
         data, (width, height) = shrink_background(source)
         entry |= {"source_sha256": _sha256(source), "source_bytes": len(source)}
     else:
+        # Kept byte for byte under a ``.webp`` name, so it must be WebP: another format that
+        # Pillow happens to decode (TIFF, GIF, PNG) would be served as an image browsers refuse.
+        image = _open_image(source)
+        if image.format != "WEBP":
+            raise ImageError(f"not a WebP image: {image.format or 'unknown format'}")
         data = source
-        width, height = _open_image(source).size
+        width, height = image.size
     entry |= {"sha256": _sha256(data), "bytes": len(data), "width": width, "height": height}
     return data, entry
 
@@ -218,19 +226,25 @@ def refresh_hero_images(
     force: bool = False,
     fetched_at: str | None = None,
     sleep: Callable[[float], None] = time.sleep,
-) -> tuple[str, list[str]]:
+) -> tuple[str, list[str], list[str]]:
     """Download the art of every pinned hero into ``target_dir/<hero_id>/``.
 
-    Returns the summary line and the failures (``"<file>: <reason>"``). A failure leaves the
-    file and its manifest entry as they were; every other file is still fetched, so one broken
-    address does not hold back the rest. Nothing is ever deleted.
+    Returns the summary line, the failures (``"<file>: <reason>"``) and the retired entries.
+    A failure leaves the file and its manifest entry as they were; every other file is still
+    fetched, so one broken address does not hold back the rest.
+
+    A retired entry is a manifest key (``"<hero_id>/<file>"``) the pin no longer calls for: its
+    address became ``null`` upstream, or its hero left ``heroes.json``. Nothing is ever deleted,
+    so the file and its entry stay, but the manifest then disagrees with the pin and the
+    committed-input test fails; the caller must report them for a person to reconcile.
     """
     fetched_at = fetched_at or _now()
     manifest_path = target_dir / MANIFEST_NAME
     files = _load_manifest(manifest_path)
     fetched, kept = 0, 0
     failures: list[str] = []
-    for hero in load_pinned_heroes(heroes_path):
+    heroes = load_pinned_heroes(heroes_path)
+    for hero in heroes:
         for kind, file_name in HERO_IMAGE_FILES.items():
             url: str | None = getattr(hero, HERO_IMAGE_SOURCES[kind])
             if url is None:
@@ -244,7 +258,7 @@ def refresh_hero_images(
                 sleep(PAUSE_S)
             try:
                 data, entry = _fetch_image(client, url, kind, fetched_at)
-            except (httpx.HTTPError, ImageError) as exc:
+            except (httpx.HTTPError, httpx.InvalidURL, ImageError) as exc:
                 failures.append(f"{key}: {exc}")
                 continue
             _write_bytes(path, data)
@@ -262,11 +276,14 @@ def refresh_hero_images(
     text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     _write_bytes(manifest_path, text.encode("utf-8"))
     total = sum(entry["bytes"] for entry in files.values())
+    retired = sorted(set(files) - set(pinned_image_sources(heroes)), key=_manifest_order)
     summary = (
         f"hero-images: {fetched} fetched, {kept} unchanged, {len(failures)} failed; "
         f"{len(files)} files, {total / 1_000_000:.1f} MB in {target_dir}"
     )
-    return summary, failures
+    if retired:
+        summary += f"; {len(retired)} retired"
+    return summary, failures, retired
 
 
 def _manifest_order(key: str) -> tuple[int, str]:
@@ -371,13 +388,26 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.what == "heroes":
             message = refresh_heroes(client, args.assets / "heroes.json")
         elif args.what == "hero-images":
-            message, failures = refresh_hero_images(
+            message, failures, retired = refresh_hero_images(
                 client, args.assets / "heroes.json", args.assets / "heroes", force=args.force
             )
-            if failures:
+            if failures or retired:
                 print(message)
                 for failure in failures:
                     print(f"hero-images: failed {failure}", file=sys.stderr)
+                for key in retired:
+                    print(
+                        f"hero-images: retired {key}: heroes.json no longer has an address for "
+                        "it; the file and its manifest entry were kept",
+                        file=sys.stderr,
+                    )
+                if retired:
+                    print(
+                        "hero-images: reconcile the retired entries by hand "
+                        "(docs/operations.md, 'Heroes and hero art'); until then "
+                        "tests/build/test_pinned_inputs.py fails",
+                        file=sys.stderr,
+                    )
                 return 1
         else:
             try:

@@ -108,14 +108,17 @@ def export(
     """Export every document into ``out_dir`` and return the written paths, sorted.
 
     With ``hero_art``, the documents refer to the pinned hero images and the export copies
-    those images (only the ones referred to) into ``out_dir/heroes/``. They are binary files
+    those images (only the ones this export refers to, even when ``hero_art`` was used for
+    another export before) into ``out_dir/heroes/``. They are binary files
     without a contract, so ``index.json`` does not list them.
 
     Raises:
         dlns.contracts.ContractError: a document breaks its contract; nothing is written.
     """
     contracts = contracts or Contracts()
-    hero_art = hero_art or HeroArt()
+    # A fresh tracker per export: only the images this export's documents refer to are copied,
+    # whatever the caller's instance was used for before (Codex hero-art r1, finding 1).
+    hero_art = hero_art.fresh() if hero_art is not None else HeroArt()
     rendered: dict[Path, bytes] = {}
     catalogue: list[tuple[str, str, str]] = []
     for document in build_documents(con, generated_at, steam_names or {}, hero_art):

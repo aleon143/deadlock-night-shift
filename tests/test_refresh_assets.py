@@ -22,6 +22,8 @@ import httpx
 import pytest
 from PIL import Image
 
+from dlns.build.heroes import load_pinned_heroes, pinned_image_sources
+
 _SPEC = importlib.util.spec_from_file_location(
     "tools_refresh_assets", Path(__file__).resolve().parents[1] / "tools" / "refresh_assets.py"
 )
@@ -192,7 +194,7 @@ def _images(
     tmp_path: Path, client: _FakeAssets, heroes: list[dict[str, Any]], at: str = T1, **kwargs: Any
 ) -> tuple[str, list[str], list[float]]:
     pauses: list[float] = []
-    summary, failures = ra.refresh_hero_images(
+    summary, failures, _retired = ra.refresh_hero_images(
         client,
         _pin(tmp_path, heroes),
         tmp_path / "heroes",
@@ -397,3 +399,180 @@ def test_main_hero_images_exits_nonzero_on_a_failure(
     fake.answers[CARD] = _image(280, 380)
     assert ra.main(["hero-images", "--assets", str(tmp_path)]) == 0
     assert fake.calls[-1] == CARD  # only the missing file was fetched again
+
+
+# --- Codex hero-art r1 ---------------------------------------------------------------------
+
+
+def _fake_client(monkeypatch: pytest.MonkeyPatch, fake: _FakeAssets) -> None:
+    """Make ``main`` talk to ``fake`` instead of the network, without pauses."""
+
+    class _Client:
+        def __init__(self, **kwargs: Any) -> None:
+            pass
+
+        def __enter__(self) -> _FakeAssets:
+            return fake
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+    monkeypatch.setattr(ra.httpx, "Client", _Client)
+    monkeypatch.setattr(ra.time, "sleep", lambda seconds: None)
+
+
+def _manifest_matches_pin(tmp_path: Path) -> bool:
+    """The check of ``test_committed_hero_images_match_their_manifest``, on a temporary pin."""
+    files = _manifest(tmp_path)["files"]
+    on_disk = {
+        p.relative_to(tmp_path / "heroes").as_posix() for p in (tmp_path / "heroes").rglob("*.webp")
+    }
+    expected = pinned_image_sources(load_pinned_heroes(tmp_path / "heroes.json"))
+    sources = {key: entry["source_url"] for key, entry in files.items()}
+    return on_disk == set(files) and sources == expected
+
+
+def test_a_retired_image_is_reported_and_fails_until_reconciled(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Finding 2: an address that becomes null upstream must not pass as a clean refresh."""
+    small, card, other = _image(128, 128), _image(280, 380), _image(128, 128, (1, 2, 3))
+    fake = _FakeAssets({SMALL: small, CARD: card, OTHER_SMALL: other})
+    _fake_client(monkeypatch, fake)
+    argv = ["hero-images", "--assets", str(tmp_path)]
+    _pin(tmp_path, [_hero(7, SMALL, CARD, None), _hero(12, OTHER_SMALL, None, None)])
+    assert ra.main(argv) == 0
+    assert _manifest_matches_pin(tmp_path)
+    capsys.readouterr()
+
+    # Upstream drops hero 7's card and hero 12 altogether.
+    _pin(tmp_path, [_hero(7, SMALL, None, None)])
+    fake.calls.clear()
+    assert ra.main(argv) == 1
+    captured = capsys.readouterr()
+    assert "0 fetched, 1 unchanged, 0 failed; 3 files" in captured.out
+    assert "; 2 retired" in captured.out
+    assert "hero-images: retired 7/card.webp" in captured.err
+    assert "hero-images: retired 12/portrait.webp" in captured.err
+    assert "docs/operations.md" in captured.err
+    assert "hero-images: failed" not in captured.err
+    # Nothing was fetched or deleted, and the manifest is the one CI would refuse.
+    assert fake.calls == []
+    assert (tmp_path / "heroes/7/card.webp").read_bytes() == card
+    assert (tmp_path / "heroes/12/portrait.webp").read_bytes() == other
+    assert set(_manifest(tmp_path)["files"]) == {
+        "7/portrait.webp",
+        "7/card.webp",
+        "12/portrait.webp",
+    }
+    assert not _manifest_matches_pin(tmp_path)
+    assert ra.main(argv) == 1  # and it keeps failing until someone reconciles
+
+    # The documented reconciliation: remove the files and their manifest entries by hand.
+    manifest_path = tmp_path / "heroes" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    for key in ("7/card.webp", "12/portrait.webp"):
+        (tmp_path / "heroes" / key).unlink()
+        del manifest["files"][key]
+    manifest_path.write_text(json.dumps(manifest))
+    capsys.readouterr()
+    assert ra.main(argv) == 0
+    captured = capsys.readouterr()
+    assert " retired" not in captured.out + captured.err
+    assert _manifest_matches_pin(tmp_path)
+
+
+def test_retired_entries_are_returned_next_to_failures(tmp_path: Path) -> None:
+    small, card = _image(128, 128), _image(280, 380)
+    _images(tmp_path, _FakeAssets({SMALL: small, CARD: card}), [_hero(7, SMALL, CARD, None)])
+    summary, failures, retired = ra.refresh_hero_images(
+        _FakeAssets({SMALL: 503}),
+        _pin(tmp_path, [_hero(7, SMALL, None, None)]),
+        tmp_path / "heroes",
+        force=True,
+        sleep=lambda seconds: None,
+    )
+    assert [failure.split(":")[0] for failure in failures] == ["7/portrait.webp"]
+    assert retired == ["7/card.webp"]
+    assert summary.endswith("; 1 retired")
+
+
+def test_a_malformed_address_is_reported_and_the_rest_still_pinned(tmp_path: Path) -> None:
+    """Finding 3: ``httpx.InvalidURL`` is not an ``httpx.HTTPError``; it must not abort the loop."""
+    bad_card = "https://assets-bucket.deadlock-api.com:bad/card.webp"
+    answers = {SMALL: _image(128, 128), BACKGROUND: _image(1600, 900)}
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(str(request.url))
+        return httpx.Response(200, content=answers[str(request.url)])
+
+    # A real client over a mock transport, so the error is httpx's own.
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(httpx.InvalidURL):
+            client.get(bad_card)
+        assert not issubclass(httpx.InvalidURL, httpx.HTTPError)
+        summary, failures, retired = ra.refresh_hero_images(
+            client,
+            _pin(tmp_path, [_hero(7, SMALL, bad_card, BACKGROUND)]),
+            tmp_path / "heroes",
+            fetched_at=T1,
+            sleep=lambda seconds: None,
+        )
+    assert [failure.split(":")[0] for failure in failures] == ["7/card.webp"]
+    assert retired == []
+    assert "2 fetched, 0 unchanged, 1 failed; 2 files" in summary
+    assert requested == [SMALL, BACKGROUND]
+    files = _manifest(tmp_path)["files"]
+    assert sorted(files) == ["7/background.webp", "7/portrait.webp"]
+    assert files["7/portrait.webp"]["source_url"] == SMALL
+    assert files["7/background.webp"]["source_url"] == BACKGROUND
+    assert (tmp_path / "heroes/7/portrait.webp").read_bytes() == answers[SMALL]
+    assert (tmp_path / "heroes/7/background.webp").is_file()
+    assert not (tmp_path / "heroes/7/card.webp").exists()
+
+
+def _encoded(image_format: str, width: int, height: int) -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (width, height), (0, 0, 255)).save(buffer, format=image_format)
+    return buffer.getvalue()
+
+
+@pytest.mark.parametrize("image_format", ["TIFF", "GIF", "PNG"])
+def test_a_portrait_or_card_that_is_not_webp_keeps_the_old_file(
+    tmp_path: Path, image_format: str
+) -> None:
+    """Finding 4: bytes kept as they are under ``.webp`` must be WebP, not merely decodable."""
+    old_small, old_card = _image(128, 128), _image(280, 380)
+    heroes = [_hero(7, SMALL, CARD, None)]
+    _images(tmp_path, _FakeAssets({SMALL: old_small, CARD: old_card}), heroes)
+    old_manifest = _manifest(tmp_path)
+
+    client = _FakeAssets(
+        {SMALL: _encoded(image_format, 128, 128), CARD: _encoded(image_format, 280, 380)}
+    )
+    summary, failures, _ = _images(tmp_path, client, heroes, at=T2, force=True)
+    assert [failure.split(":")[0] for failure in failures] == ["7/portrait.webp", "7/card.webp"]
+    assert all(f"not a WebP image: {image_format}" in failure for failure in failures)
+    assert "0 fetched, 0 unchanged, 2 failed; 2 files" in summary
+    assert (tmp_path / "heroes/7/portrait.webp").read_bytes() == old_small
+    assert (tmp_path / "heroes/7/card.webp").read_bytes() == old_card
+    assert _manifest(tmp_path) == old_manifest
+    assert not [p for p in (tmp_path / "heroes").rglob("*") if p.name.endswith(".tmp")]
+
+
+def test_a_first_download_that_is_not_webp_writes_no_file(tmp_path: Path) -> None:
+    client = _FakeAssets({SMALL: _encoded("TIFF", 128, 128)})
+    _, failures, _ = _images(tmp_path, client, [_hero(7, SMALL, None, None)])
+    assert len(failures) == 1
+    assert not (tmp_path / "heroes/7/portrait.webp").exists()
+    assert _manifest(tmp_path)["files"] == {}
+
+
+def test_a_background_in_another_format_is_still_re_encoded_as_webp(tmp_path: Path) -> None:
+    """The background is always re-encoded, so its upstream format does not matter."""
+    client = _FakeAssets({BACKGROUND: _encoded("PNG", 1600, 900)})
+    _, failures, _ = _images(tmp_path, client, [_hero(7, None, None, BACKGROUND)])
+    assert failures == []
+    pinned = Image.open(tmp_path / "heroes/7/background.webp")
+    assert (pinned.format, pinned.size) == ("WEBP", (1280, 720))

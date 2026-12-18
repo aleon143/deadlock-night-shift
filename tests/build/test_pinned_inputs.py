@@ -11,11 +11,11 @@ import pytest
 
 from dlns.build import BuildError, build_database, load_steam_names
 from dlns.build.heroes import (
-    HERO_IMAGE_FILES,
     HERO_IMAGE_SOURCES,
     PinnedHeroes,
     load_pinned_heroes,
     pin_heroes,
+    pinned_image_sources,
 )
 from dlns.build.patch_history import derive_patches, merge_patches, parse_builds
 from dlns.build.pipeline import COUNTED_STATUSES
@@ -218,12 +218,7 @@ def test_committed_hero_images_match_their_manifest() -> None:
     files = json.loads((art_dir / "manifest.json").read_text(encoding="utf-8"))["files"]
     on_disk = {p.relative_to(art_dir).as_posix() for p in art_dir.rglob("*.webp")}
     assert on_disk == set(files)
-    expected = {}
-    for hero in load_pinned_heroes(PINNED_HEROES):
-        for kind, file_name in HERO_IMAGE_FILES.items():
-            url = getattr(hero, HERO_IMAGE_SOURCES[kind])
-            if url is not None:
-                expected[f"{hero.id}/{file_name}"] = url
+    expected = pinned_image_sources(load_pinned_heroes(PINNED_HEROES))
     assert {key: entry["source_url"] for key, entry in files.items()} == expected
     for key, entry in files.items():
         data = (art_dir / key).read_bytes()

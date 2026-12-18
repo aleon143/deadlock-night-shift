@@ -51,6 +51,14 @@ class HeroArt:
             accents = {hero.id: hero.accent_hex for hero in load_pinned_heroes(heroes_path)}
         return cls(art_dir if art_dir.is_dir() else None, accents)
 
+    def fresh(self) -> HeroArt:
+        """The same pinned art and accents, with no image referred to yet.
+
+        Each export tracks its own references through one of these, so an instance used for
+        several exports never carries the images of an earlier one into the next.
+        """
+        return HeroArt(self._dir, self._accents)
+
     def _path(self, hero_id: int, kind: str) -> str | None:
         """Site-relative path of one image, or ``None`` when no pinned copy exists."""
         if self._dir is None:

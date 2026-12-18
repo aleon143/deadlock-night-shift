@@ -20,6 +20,7 @@ import {
   eventHref,
   formatDate,
   gameLinks,
+  heroHref,
   playerHref,
   rateCell,
   seriesFraming,
@@ -27,7 +28,8 @@ import {
   statCell,
   teamHref,
 } from '../../lib/entity-tables';
-import { href } from '../../lib/nav';
+import { formatInt } from '../../lib/format';
+import { assetHref, href } from '../../lib/nav';
 import type { Column, TableRow } from '../../lib/table-types';
 import { needsAllGames, rosterFromFacts, seriesScopeText, type RosterEntry } from '../../lib/series-roster';
 
@@ -101,7 +103,18 @@ const rosterRows = (side: PageSeries['team_a']): TableRow[] =>
       spm: statCell(p.souls_per_min, 0),
       dpm: statCell(p.damage_per_min, 0),
       hpm: statCell(p.healing_per_min, 0),
-      heroes: p.hero_pool.length === 0 ? { text: 'No games in window', sort: null } : p.hero_pool.map((h) => `${h.hero.name} (${h.games})`).join(', '),
+      heroes:
+        p.hero_pool.length === 0
+          ? { text: 'No games in window', sort: null }
+          : {
+              text: p.hero_pool.map((h) => `${h.hero.name} (${h.games})`).join(', '),
+              items: p.hero_pool.map((h) => ({
+                text: h.hero.name,
+                href: heroHref(h.hero.hero_id),
+                portrait: assetHref(h.hero.portrait),
+                sub: `(${formatInt(h.games)})`,
+              })),
+            },
     },
   }));
 

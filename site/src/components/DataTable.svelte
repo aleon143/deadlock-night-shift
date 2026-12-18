@@ -229,7 +229,21 @@
                     class:secondary={col.priority === 'secondary'}
                     class:missing={cell === null || cell === undefined}
                   >
-                    {#if r?.portrait !== undefined}
+                    {#if r?.items}
+                      <ul class="items">
+                        {#each r.items as item (item.text)}
+                          <li class="first">
+                            {#if item.portrait !== undefined}
+                              <span class="portrait" aria-hidden="true">
+                                {#if item.portrait}<img src={item.portrait} alt="" width="24" height="24" loading="lazy" />{:else}{item.text.slice(0, 2)}{/if}
+                              </span>
+                            {/if}
+                            {#if item.href}<a class="entity" href={item.href}>{item.text}</a>{:else}<span>{item.text}</span>{/if}
+                            {#if item.sub}<span class="sub">{item.sub}</span>{/if}
+                          </li>
+                        {/each}
+                      </ul>
+                    {:else if r?.portrait !== undefined}
                       <span class="first">
                         <span class="portrait" aria-hidden="true">
                           {#if r.portrait}<img src={r.portrait} alt="" width="24" height="24" loading="lazy" />{:else}{r.text.slice(0, 2)}{/if}
@@ -241,7 +255,7 @@
                     {:else}
                       {formatCell(cell, col.kind)}
                     {/if}
-                    {#if r?.sub && ci !== 0}<span class="sub">{r.sub}</span>{/if}
+                    {#if r?.sub && !r.items}<span class="sub">{r.sub}</span>{/if}
                     {#if cell === null || cell === undefined}<span class="visually-hidden">not available</span>{/if}
                   </td>
                 {/if}
@@ -369,6 +383,10 @@
     align-items: center;
     gap: 6px;
     height: 24px;
+    /* A squeezed column must not shrink the button below the 24 px target (axe target-size). */
+    min-width: 24px;
+    flex-shrink: 0;
+    white-space: nowrap;
     margin-inline: -6px;
     padding: 0 6px;
     background: none;
@@ -446,6 +464,15 @@
   }
   .first .sub {
     margin-left: 0;
+  }
+  /* Several entries in one cell (a hero pool): a wrapping row of portrait, name and count. */
+  .items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   .portrait {
     display: grid;

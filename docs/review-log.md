@@ -85,6 +85,14 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P6-11 | Phase 6 r2 | P1 | A failed full-list request left sorting and paging over the first 100 rows under an "all rows" label | Fix | Until the full list arrives: sorting off, label "Newest 100 of N" / "Top 100 by games of N", an error above the table if it fails; component tests with 120 rows | |
 | P6-12 | Phase 6 r2 | P2 | Swapping in the full list sent the table back to page 1 | Fix | DataTable `resetKey`: only a filter change resets the page; component tests (fail without the fix) | |
 | P6-13 | Phase 6 r3 | P3 | J2 compared match ids as sets (order unchecked); the players failure test accepted an empty-state row | Fix | Ordered id comparison; synthetic 120-player failure test asserts player links. Round 3: no P2+ findings | |
+| HA-1 | Hero art r1 | P2 | A reused `HeroArt` copied images from an earlier export | Fix | Per-export tracking (`HeroArt.fresh()`); two-export regression test | |
+| HA-2 | Hero art r1 | P2 | Art removed upstream kept its file and manifest entry and broke the pinned-input test | Fix | Retired entries reported, exit 1, nothing deleted; reconcile steps in `operations.md`; refresh + manifest test | |
+| HA-3 | Hero art r1 | P2 | `httpx.InvalidURL` aborted the image refresh before the manifest was written | Fix | Caught with the other errors; malformed URL between two good downloads test | |
+| HA-4 | Hero art r1 | P2 | Portraits and cards kept any decodable image bytes under `.webp` | Fix | Must be WebP or the old file stays; TIFF/GIF/PNG tests | |
+| HA-5 | Hero art r1 | P2 | Data page called the whole export MIT, which now includes Valve artwork | Fix | MIT limited to code and JSON data; artwork © Valve via deadlock-api; README matches; e2e on the wording | |
+| HA-6 | Hero art r1 | P3 | Series roster hero pools had no portraits | Fix | Portrait, linked name and games per hero (`RichCell.items`); roster e2e. Its axe check moved to the top of the page (scrolled content under the sticky header counts as a target-size overlap); sort buttons keep 24 px minimum width | |
+| HA-7 | Hero art r1 | P3 | No test of asset URLs under the production base path | Fix | `tests/nav.test.ts` with `/deadlock-night-shift` and `/deadlock-night-shift/` | |
+| HA-8 | Hero art r1 | P3 | Gallery text-only banner showed 0 picks with a 100% pick rate | Fix | Record built with `rate()`; gallery test asserts the values | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
