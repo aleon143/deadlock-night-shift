@@ -34,6 +34,8 @@ test.describe('Ratings (F16)', () => {
     await expect(chart).toBeVisible();
     // The drawn chart, not the toggle icon: Plot's svg inside the host, one dot per rated game.
     const plot = chart.locator('.plot svg');
+    // The chart is a client:visible island: below the fold on a phone it draws once scrolled to.
+    await chart.scrollIntoViewIfNeeded();
     await expect(plot).toBeVisible();
     await expect(plot.locator('g[aria-label="dot"] circle')).toHaveCount(team.history.length);
     await expectNoSeriousViolations(page);

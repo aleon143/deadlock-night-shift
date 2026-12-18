@@ -4,8 +4,11 @@ import { resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
-/** The committed fixture slice Playwright builds with (playwright.config.ts). */
-export const FIXTURE_DIR = resolve(process.cwd(), 'tests/fixtures/data');
+/**
+ * The data the preview server was built from: the committed fixture slice (playwright.config.ts),
+ * or a full export when the QA config builds with DLNS_DATA_DIR (playwright.qa.config.ts).
+ */
+export const FIXTURE_DIR = resolve(process.cwd(), process.env.DLNS_DATA_DIR ?? 'tests/fixtures/data');
 
 export function fixture<T>(path: string): T {
   return JSON.parse(readFileSync(resolve(FIXTURE_DIR, path), 'utf-8')) as T;

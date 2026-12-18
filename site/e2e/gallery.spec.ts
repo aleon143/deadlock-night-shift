@@ -103,6 +103,9 @@ test.describe('component gallery', () => {
     await expect(gamesHeader).toHaveAttribute('aria-sort', 'none');
     await expect(table.getByRole('columnheader', { name: /Souls\/min/ })).toHaveAttribute('aria-sort', 'descending');
 
+    // On a phone the secondary columns (Main hero) are behind "More columns".
+    const more = page.locator('#players-scroll').locator('xpath=..').getByRole('button', { name: 'More columns' });
+    if (await more.isVisible()) await more.click();
     // Tab from the element before the table until the Games sort button has focus.
     const button = gamesHeader.getByRole('button');
     await table.getByRole('columnheader', { name: /Main hero/ }).getByRole('button').focus();
