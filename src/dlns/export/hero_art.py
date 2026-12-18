@@ -2,7 +2,8 @@
 
 ``tools/refresh_assets.py hero-images`` pins the art (Valve's, served by deadlock-api) in
 ``data/assets/heroes/<hero_id>/``. The export never fetches anything: a document refers to an
-image only when its pinned copy exists, and the export copies exactly the images its documents
+image only when its pinned copy exists and ``manifest.json`` lists it (a stray file left by
+an interrupted refresh is never published), and the export copies exactly the images its documents
 refer to into ``<out>/heroes/<hero_id>/``, so the static site serves them from its own origin.
 
 Path convention: every path is **site-relative**, without a leading slash, and starts with the
@@ -13,6 +14,7 @@ deployment base. ``null`` means no image: the site shows the hero's name only.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -38,6 +40,7 @@ class HeroArt:
         self._dir = art_dir
         self._accents = dict(accents or {})
         self._used: dict[str, Path] = {}
+        self._listed = _manifest_keys(art_dir)
 
     @classmethod
     def load(cls, art_dir: Path, heroes_path: Path) -> HeroArt:
@@ -63,8 +66,9 @@ class HeroArt:
         """Site-relative path of one image, or ``None`` when no pinned copy exists."""
         if self._dir is None:
             return None
-        source = self._dir / str(hero_id) / HERO_IMAGE_FILES[kind]
-        if not source.is_file():
+        key = f"{hero_id}/{HERO_IMAGE_FILES[kind]}"
+        source = self._dir / key
+        if key not in self._listed or not source.is_file():
             return None
         relative = f"{ART_SUBDIR}/{hero_id}/{HERO_IMAGE_FILES[kind]}"
         self._used[relative] = source
@@ -85,3 +89,12 @@ class HeroArt:
     def files(self) -> dict[str, Path]:
         """The images referred to so far: path relative to the output directory -> pinned copy."""
         return dict(sorted(self._used.items()))
+
+
+def _manifest_keys(art_dir: Path | None) -> frozenset[str]:
+    """Images ``manifest.json`` lists (``<hero_id>/<file>``); none without a manifest."""
+    if art_dir is None or not (art_dir / "manifest.json").is_file():
+        return frozenset()
+    manifest = json.loads((art_dir / "manifest.json").read_text(encoding="utf-8"))
+    files = manifest.get("files", {}) if isinstance(manifest, dict) else {}
+    return frozenset(files) if isinstance(files, dict) else frozenset()

@@ -51,6 +51,7 @@ def art_dir(tmp_path: Path) -> Path:
     """Pinned art: everything for Pocket, a portrait for Warden, a card for Shiv, and a hero
     no match features. Paradox and the rest have nothing."""
     root = tmp_path / "pinned"
+    listed: dict[str, dict[str, str]] = {}
     for hero, names in {
         POCKET: ("portrait", "card", "background"),
         WARDEN: ("portrait",),
@@ -60,7 +61,8 @@ def art_dir(tmp_path: Path) -> Path:
         (root / str(hero)).mkdir(parents=True)
         for name in names:
             (root / str(hero) / f"{name}.webp").write_bytes(f"{hero}-{name}".encode())
-    (root / "manifest.json").write_text("{}")
+            listed[f"{hero}/{name}.webp"] = {"source_url": f"https://example.test/{hero}/{name}"}
+    (root / "manifest.json").write_text(json.dumps({"files": listed}))
     (root / str(PARADOX)).mkdir()  # an empty directory is not an image
     return root
 
@@ -300,3 +302,14 @@ def test_a_reused_hero_art_copies_only_what_each_export_refers_to(
     assert sorted(p.name for p in (third / "heroes").iterdir()) == ["19", "50"]
     # The instance handed in is left as it was: the export tracks on its own copy.
     assert art.files() == {}
+
+
+def test_an_image_the_manifest_does_not_list_is_not_published(
+    toy_db: duckdb.DuckDBPyConnection, art_dir: Path, tmp_path: Path, contracts: Contracts
+) -> None:
+    """Codex hero-art r3: a file an interrupted refresh left behind is not pinned art."""
+    (art_dir / str(PARADOX) / "portrait.webp").write_bytes(b"stray")
+    out = tmp_path / "out"
+    _export(toy_db, out, contracts, HeroArt(art_dir))
+    assert not (out / "heroes" / str(PARADOX)).exists()
+    assert f"heroes/{PARADOX}/portrait.webp" not in json.dumps(_hero_refs(out))

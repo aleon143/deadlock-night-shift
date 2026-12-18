@@ -96,6 +96,7 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | HA-2b | Hero art r2 | P2 | Retirement steps treated a removed hero like removed art and could leave the build failing | Fix | `heroes` keeps a hero the API stops listing (with its art), so only art can retire; steps end with tests, build and export; kept-hero tests | |
 | HA-9 | Hero art r2 | P2 | Recovering from a partial answer restored `heroes.json` only, not images already replaced | Fix | Steps restore `heroes.json` and `data/assets/heroes/` together | |
 | HA-10 | Hero art r2 | P3 | Cell entries keyed by display text crash on two heroes with one name | Fix | Keyed by link (or position); Vitest with duplicate names fails on the old key | |
+| HA-9b | Hero art r3 | P2 | Recovery left images a failed refresh newly downloaded, and the export would publish them | Fix | Steps add `git clean` limited to `data/assets/heroes/`; the export publishes only images `manifest.json` lists; stray-file test (fails without the check). The pinned-input test already requires disk = manifest = pin | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

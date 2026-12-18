@@ -201,8 +201,13 @@ uv run python tools/refresh_assets.py patches      # appends to data/nightshift/
     `heroes.json` diff first, then one of:
     - **The address vanished by mistake** (a partial API answer): restore every pinned hero input
       together, because the same run may already have replaced other images and their manifest
-      entries: `git restore data/assets/heroes.json data/assets/heroes/`. Run `heroes` and
-      `hero-images` again later.
+      entries, and may have downloaded images that were not pinned before:
+      `git restore data/assets/heroes.json data/assets/heroes/`, then list what is left that git
+      does not track with `git clean -n data/assets/heroes/` and remove it with
+      `git clean -f data/assets/heroes/` (only that folder). `git status` must then show nothing
+      under `data/assets/`. Run `heroes` and `hero-images` again later. The export publishes
+      only images `manifest.json` lists, and `tests/build/test_pinned_inputs.py` requires the
+      files on disk, the manifest and `heroes.json` to agree exactly.
     - **The art is really gone**: `git rm` the named file under `data/assets/heroes/`, delete its
       entry from `data/assets/heroes/manifest.json`, and run `hero-images` again: it must exit 0.
   - Either way, finish with `uv run pytest -m "not network"` (a pinned-input test names a few
