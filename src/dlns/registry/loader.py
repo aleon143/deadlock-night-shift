@@ -13,6 +13,7 @@ from dlns.registry.models import (
     Patch,
     Player,
     Series,
+    SourceNote,
     Team,
     TeamAlias,
 )
@@ -25,6 +26,10 @@ TEAM_ALIASES = TableSpec("team_aliases.csv", TeamAlias)
 PLAYERS = TableSpec("players.csv", Player)
 PATCHES = TableSpec("patches.csv", Patch)
 FETCH_STATE = TableSpec("fetch_state.csv", FetchState)
+SOURCE_NOTES = TableSpec("source_notes.csv", SourceNote)
+
+#: Tables a registry may leave out; a missing optional file loads as no rows, not an issue.
+OPTIONAL_TABLES = frozenset({SOURCE_NOTES.filename})
 
 
 @dataclass(frozen=True)
@@ -43,6 +48,7 @@ class Registry:
     players: tuple[Row[Player], ...]
     patches: tuple[Row[Patch], ...]
     fetch_state: tuple[Row[FetchState], ...]
+    source_notes: tuple[Row[SourceNote], ...]
     load_issues: tuple[Issue, ...]
 
 
@@ -52,6 +58,8 @@ def load_registry(path: Path | str) -> Registry:
     issues: list[Issue] = []
 
     def load[M: CsvModel](spec: TableSpec[M]) -> tuple[Row[M], ...]:
+        if spec.filename in OPTIONAL_TABLES and not (root / spec.filename).is_file():
+            return ()
         rows, found = read_table(root, spec)
         issues.extend(found)
         return tuple(rows)
@@ -66,5 +74,6 @@ def load_registry(path: Path | str) -> Registry:
         players=load(PLAYERS),
         patches=load(PATCHES),
         fetch_state=load(FETCH_STATE),
+        source_notes=load(SOURCE_NOTES),
         load_issues=tuple(issues),
     )

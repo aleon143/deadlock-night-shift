@@ -21,6 +21,8 @@ import {
   teammateRows,
 } from '../../lib/entity-tables';
 import { href } from '../../lib/nav';
+import { PATCH_TREND_COLUMNS, playerPatchRows } from '../../lib/patch-trends';
+import { loadPlayerFacts } from '../../lib/data';
 
 export function getStaticPaths() {
   return playerIds().map((id) => ({ params: { id: String(id) } }));
@@ -39,6 +41,8 @@ const averages = [
   ['Healing', p.averages.healing_per_min, 0, 'per min'],
   ['Last hits', p.averages.last_hits_per_min, 1, 'per min'],
 ] as const;
+const playerFacts = loadPlayerFacts();
+const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.player.account_id);
 ---
 
 <AppShell
@@ -94,6 +98,22 @@ const averages = [
           })
         }
       </div>
+    </section>
+
+    <section aria-labelledby="h-by-patch">
+      <h2 id="h-by-patch">By patch</h2>
+      <DataTable
+        client:visible
+        id="by-patch"
+        caption="By patch"
+        hideCaption
+        note="Every counted game, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample."
+        columns={PATCH_TREND_COLUMNS}
+        rows={byPatch}
+        pageSize={0}
+        emptyTitle="No games"
+        emptyMessage="No counted games."
+      />
     </section>
 
     <section aria-labelledby="h-heroes">

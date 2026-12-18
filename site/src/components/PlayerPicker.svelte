@@ -5,7 +5,7 @@
    * Enter or a click picks one, Escape closes the list. Picking calls `onpick`; the page decides
    * what to do with it (write the URL). The current choice is shown with a Clear button.
    */
-  import { buildSearch, loadEntries, type SearchEntry, type SearchHit } from './search-index';
+  import { buildSearch, loadEntries, type SearchEntry, type SearchHit } from '../lib/search-index';
 
   interface Props {
     /** Visible label, e.g. "Player A". */

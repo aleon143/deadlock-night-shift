@@ -129,6 +129,7 @@
     {"contract": "page-series", "path": "pages/series/ns-week-04-na-challenger.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-series.schema.json", "schema_version": "1.0.0"},
     {"contract": "page-series", "path": "pages/series/ns-week-04-na-finals.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-series.schema.json", "schema_version": "1.0.0"},
     {"contract": "page-series", "path": "pages/series/shift06-apac-finals.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-series.schema.json", "schema_version": "1.0.0"},
+    {"contract": "source-notes", "path": "pages/source_notes.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/source-notes.schema.json", "schema_version": "1.0.0"},
     {"contract": "page-team", "path": "pages/team/abrahams.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-team.schema.json", "schema_version": "1.0.0"},
     {"contract": "page-team", "path": "pages/team/auskr.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-team.schema.json", "schema_version": "1.0.0"},
     {"contract": "page-team", "path": "pages/team/buff-enjoyers.json", "schema_url": "https://aleon143.github.io/deadlock-night-shift/contracts/page-team.schema.json", "schema_version": "1.0.0"},

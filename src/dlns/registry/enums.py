@@ -83,3 +83,9 @@ class Source(StrEnum):
     DLNS_REPO = "dlns_repo"
     DLNS_WEEK_PAGES = "dlns_week_pages"
     MANUAL = "manual"
+
+
+class NoteSource(StrEnum):
+    """Outside source a ``source_notes.csv`` row compares the registry with."""
+
+    DLNS_STATS = "dlns-stats"

@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/source-notes.schema.json",
+  "title": "Source notes",
+  "description": "Matches where an outside source (dlns-stats) disagrees with the registry, from data/nightshift/source_notes.csv, with the reason the registry stands. Shown on each match page and listed on the coverage page.",
+  "x-export-path": "pages/source_notes.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "$ref": "defs.schema.json#/$defs/schema_version"
+    },
+    "generated_at": {
+      "$ref": "defs.schema.json#/$defs/generated_at"
+    },
+    "kind": {
+      "const": "source_notes"
+    },
+    "notes": {
+      "type": "array",
+      "description": "One entry per match and source, newest match first (start time, then match id; matches without match data last, by match id).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "match_id": {
+            "$ref": "defs.schema.json#/$defs/match_id"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "dlns-stats"
+            ],
+            "description": "Outside source the registry was compared with."
+          },
+          "source_url": {
+            "type": "string",
+            "pattern": "^https://\\S+$",
+            "description": "The match on the outside source, e.g. https://dlns-stats.co.uk/matches/{match_id}."
+          },
+          "note": {
+            "type": "string",
+            "description": "What the source shows and why the registry's sides and teams stand.",
+            "pattern": "\\S"
+          },
+          "game_key": {
+            "$ref": "defs.schema.json#/$defs/game_key"
+          },
+          "event": {
+            "$ref": "defs.schema.json#/$defs/event_ref"
+          },
+          "series_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/series_id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "game_number": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amber_team": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/team_ref"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Team on amber per the registry; null when not recorded."
+          },
+          "sapphire_team": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/team_ref"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Team on sapphire per the registry; null when not recorded."
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Match start (UTC); null when the match is not in the build."
+          },
+          "in_stats": {
+            "type": "boolean",
+            "description": "True when the match is counted, so pages/match/{match_id}.json exists."
+          }
+        },
+        "required": [
+          "match_id",
+          "source",
+          "source_url",
+          "note",
+          "game_key",
+          "event",
+          "series_id",
+          "game_number",
+          "amber_team",
+          "sapphire_team",
+          "start_time",
+          "in_stats"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "notes"
+  ],
+  "additionalProperties": false
+}

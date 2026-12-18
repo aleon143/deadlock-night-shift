@@ -5,8 +5,8 @@
  * fuzziness tolerates a typo in longer words. Links come from `kind` and `id` only.
  */
 import MiniSearch from 'minisearch';
-import type { SearchIndex } from '../lib/contracts.gen';
-import { href } from '../lib/nav';
+import type { SearchIndex } from './contracts.gen';
+import { href } from './nav';
 
 export type SearchEntry = SearchIndex['entries'][number];
 export type SearchKind = SearchEntry['kind'];
