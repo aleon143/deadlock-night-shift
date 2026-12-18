@@ -457,7 +457,7 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 
 **Components** (built once, reused everywhere): app shell (top navigation and global search); data table (sort, filter, paginate, sticky header, low-sample badge); stat tile (value, unit, sample size, interval); entity chip (24 px official hero portrait + name; team as a text badge); side-coloured scoreboard; URL-bound filter bar; tabs; tooltip; chart frame (title, legend, "show as table" toggle); empty, loading, error and partial-data states.
 
-**Hero imagery.** Small official hero portraits from deadlock-api assets, copied into the build at a pinned version, with a text-only fallback. Hero pages add a banner with the official card art over the hero's dimmed background (owner, 2026-12-18). The pinned copies live in `data/assets/heroes/` (`tools/refresh_assets.py hero-images`) and reach the site through the export (`docs/schema.md`, "Hero art"). No AI-generated images anywhere.
+**Hero imagery.** Small official hero portraits from deadlock-api assets, copied into the build at a pinned version, with a text-only fallback. Hero pages add a banner with the official card art and the name over the hero's dimmed background, with no stats in it (owner, 2026-12-18). The pinned copies live in `data/assets/heroes/` (`tools/refresh_assets.py hero-images`) and reach the site through the export (`docs/schema.md`, "Hero art"). No AI-generated images anywhere.
 
 **Motion.** 120–200 ms ease-out on hover, tab and filter changes; the beam and glow fade in over 200 ms; nothing decorative loops except the loading ring; everything stops under `prefers-reduced-motion`.
 

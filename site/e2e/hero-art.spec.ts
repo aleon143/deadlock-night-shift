@@ -60,7 +60,7 @@ test.describe('hero page banner', () => {
     // The hero colour is decoration only: a custom property for the rules, never a text colour.
     await expect(banner).toHaveAttribute('data-accent', 'hero');
     expect(await banner.evaluate((el) => getComputedStyle(el).getPropertyValue('--hero-accent').trim().toUpperCase())).toBe(hero.art.accent);
-    const textColours = await banner.evaluate((el) => [...new Set([...el.querySelectorAll('p, h1, dt, dd, span')].map((n) => getComputedStyle(n).color))]);
+    const textColours = await banner.evaluate((el) => [...new Set([...el.querySelectorAll('p, h1, span')].map((n) => getComputedStyle(n).color))]);
     const accentRgb = await banner.evaluate((el) => {
       const probe = document.createElement('span');
       probe.style.color = getComputedStyle(el).getPropertyValue('--hero-accent');
@@ -71,15 +71,9 @@ test.describe('hero page banner', () => {
     });
     expect(textColours).not.toContain(accentRgb);
 
-    // The record beside the name: picks with the match count, win rate and pick rate.
-    const stats = banner.locator('dl.stats');
-    await expect(stats.locator('dt')).toHaveText(['Picks', 'Win rate', 'Pick rate']);
-    await expect(stats.locator('.stat').first()).toContainText(String(hero.record.picks));
-    await expect(stats.locator('.stat').first()).toContainText(`of ${hero.record.pick_rate.denominator} matches`);
-    if (hero.record.win_rate.value !== null) {
-      await expect(stats.locator('.stat').nth(1)).toContainText(`${(hero.record.win_rate.value * 100).toFixed(1)}%`);
-      if (hero.record.win_rate.interval) await expect(stats.locator('.stat').nth(1)).toContainText('95% CI');
-    }
+    // The banner is art and name only (owner decision 2026-12-18): the record is in the tiles below.
+    await expect(banner.locator('dl, .stat')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Pick and win rate' })).toBeVisible();
     await expectNoSeriousA11yViolations(page);
   });
 
@@ -91,7 +85,7 @@ test.describe('hero page banner', () => {
       const edges = await page.locator('header.hero-banner').evaluate((banner) => {
         const box = banner.getBoundingClientRect();
         const right = Math.max(
-          ...[...banner.querySelectorAll('.eyebrow, .name, .subtitle, .value, .note, .badge')].map((el) => {
+          ...[...banner.querySelectorAll('.eyebrow, .name, .subtitle')].map((el) => {
             const range = document.createRange();
             range.selectNodeContents(el);
             return range.getBoundingClientRect().right;
@@ -112,13 +106,13 @@ test.describe('hero page banner', () => {
     const banner = page.locator('header.hero-banner');
     await expect(banner.getByRole('heading', { level: 1, name: hero.hero.name })).toBeVisible();
     await noSidewaysScroll(page);
-    const [card, title, stats] = await Promise.all(
-      ['.card-art', '.name', 'dl.stats'].map((sel) => banner.locator(sel).boundingBox()),
+    const [card, title, subtitle] = await Promise.all(
+      ['.card-art', '.name', '.subtitle'].map((sel) => banner.locator(sel).boundingBox()),
     );
-    if (!card || !title || !stats) throw new Error('banner parts missing');
+    if (!card || !title || !subtitle) throw new Error('banner parts missing');
     expect(title.x, 'title beside the card').toBeGreaterThanOrEqual(card.x + card.width);
-    expect(stats.y, 'stats under the card').toBeGreaterThanOrEqual(card.y + card.height);
-    expect(stats.x + stats.width).toBeLessThanOrEqual(375);
+    expect(subtitle.y, 'subtitle under the card').toBeGreaterThanOrEqual(card.y + card.height);
+    expect(subtitle.x + subtitle.width).toBeLessThanOrEqual(375);
     await expectNoSeriousA11yViolations(page);
   });
 
@@ -185,19 +179,12 @@ test.describe('hero banner fallbacks (gallery states)', () => {
     expect(colours.hero).toBe(colours.theme);
   });
 
-  test('no art at all, rate unavailable: text only, with the reason', async ({ page }) => {
+  test('no art at all: name and subtitle only', async ({ page }) => {
     const banner = state(page, 'text-only');
     await expect(banner.locator('img')).toHaveCount(0);
-    await expect(banner.locator('.stat').nth(1)).toContainText('Unavailable');
-    await expect(banner.locator('.stat').nth(1)).toContainText('No games');
-    // Never picked: the three figures agree (0 picks, no win rate, 0.0% pick rate).
-    const picks = banner.locator('.stat').nth(0);
-    await expect(picks.locator('.value')).toHaveText('0');
-    await expect(picks).toContainText(/of \d+ matches · 0–0/);
-    const pickRate = banner.locator('.stat').nth(2);
-    await expect(pickRate.locator('.value')).toHaveText('0.0%');
-    await expect(pickRate).toContainText('95% CI 0.0%');
-    await expect(banner).not.toContainText('100.0%');
+    await expect(banner.locator('.card-art')).toHaveCount(0);
+    await expect(banner.locator('.name')).toBeVisible();
+    await expect(banner.locator('.subtitle')).toBeVisible();
   });
 
   test('table cell with several heroes: portrait, initials fallback, plain text when empty', async ({ page }) => {

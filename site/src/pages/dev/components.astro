@@ -32,7 +32,7 @@ import { dataUrl } from '../../lib/nav';
 import { SAMPLE_NOTICE, heroes, match, playerSummaries, teams } from '../../fixtures/sample';
 import { playerColumns, playerRows } from '../../fixtures/tables';
 import { formatDuration } from '../../lib/format';
-import { rate, wilson } from '../../lib/metrics';
+import { wilson } from '../../lib/metrics';
 import { assetHref, href } from '../../lib/nav';
 import type { FilterDef } from '../../lib/filters';
 import MatchScoreboard from '../../components/MatchScoreboard.astro';
@@ -93,26 +93,13 @@ const exampleMatch = exampleMatchJson as PageMatch;
 const exampleMatches = exampleMatchesJson as PageMatches;
 const exampleHeroes = exampleHeroesJson as PageHeroes;
 const exampleHero = exampleHeroJson as PageHero;
-// Hero banner states: each part of `art` can be missing on its own; a rate can be unavailable.
-const bannerStates: { id: string; title: string; art: PageHero['art']; record: PageHero['record'] }[] = [
-  { id: 'full', title: 'card, background and hero colour', art: exampleHero.art, record: exampleHero.record },
-  { id: 'no-background', title: 'no background (plain dark surface)', art: { ...exampleHero.art, background: null }, record: exampleHero.record },
-  { id: 'no-card', title: 'no card (text takes its column)', art: { ...exampleHero.art, card: null }, record: exampleHero.record },
-  { id: 'no-accent', title: 'no hero colour (theme accent)', art: { ...exampleHero.art, accent: null }, record: exampleHero.record },
-  {
-    id: 'text-only',
-    title: 'no art at all, win rate unavailable',
-    art: { card: null, background: null, accent: null },
-    // Never picked: every figure of the record follows from zero picks (rates via metrics.ts).
-    record: {
-      ...exampleHero.record,
-      picks: 0,
-      wins: 0,
-      losses: 0,
-      win_rate: rate(0, 0),
-      pick_rate: rate(0, exampleHero.record.pick_rate.denominator, { lowSampleThreshold: null }),
-    },
-  },
+// Hero banner states: each part of `art` can be missing on its own.
+const bannerStates: { id: string; title: string; art: PageHero['art'] }[] = [
+  { id: 'full', title: 'card, background and hero colour', art: exampleHero.art },
+  { id: 'no-background', title: 'no background (plain dark surface)', art: { ...exampleHero.art, background: null } },
+  { id: 'no-card', title: 'no card (text takes its column)', art: { ...exampleHero.art, card: null } },
+  { id: 'no-accent', title: 'no hero colour (theme accent)', art: { ...exampleHero.art, accent: null } },
+  { id: 'text-only', title: 'no art at all', art: { card: null, background: null, accent: null } },
 ];
 // DataTable cell with several entries (a series roster's hero pool): portrait, linked name, count.
 // The contract examples carry one hero with a portrait; the others show the initials fallback.
@@ -709,7 +696,7 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
             <>
               <h3 class="sub-h">Hero banner · {b.title}</h3>
               <div class="banner-frame" data-banner={b.id}>
-                <HeroBanner name={exampleHero.hero.name} art={b.art} record={b.record} heading="p" subtitle="All counted games, eligible and without sides alike." />
+                <HeroBanner name={exampleHero.hero.name} art={b.art} heading="p" subtitle="All counted games, eligible and without sides alike." />
               </div>
             </>
           ))
