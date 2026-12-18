@@ -114,10 +114,18 @@ To correct a game:
 2. Put `sides confirmed` in the row's `note` with how you checked
    (`sides confirmed on the VOD, 2026-12-20`). Without it the next `reenrich` may swap the row
    back; with it the robot never touches that game's sides.
-3. If an outside source (dlns-stats) shows the game differently and ours is right, add a row
+3. Both teams of a game must be the two teams of its series. If the correction brings in a team
+   that is not `team_a` or `team_b` of the game's row in `series.csv`, the registry fails with
+   `team-not-in-series`. Fix the series participants in `series.csv` in the same pull request,
+   then every other game of that series, and `awarded_winner` if the league awarded the series
+   (it must be one of the two teams, and a forfeit's winner must follow the corrected teams).
+4. If an outside source (dlns-stats) shows the game differently and ours is right, add a row
    to `source_notes.csv` so the match page and the coverage page say so (wording in
-   [registry.md](registry.md#source_notescsv-optional)).
-4. Run the checks and open a pull request. The series result, standings and ratings follow
+   [registry.md](registry.md#source_notescsv-optional)). A new row also breaks
+   `tests/registry/test_registry_source_notes.py`, which pins the exact set of 17 audited
+   match ids (`CROSS_CHECK_FULL`) and the three team-naming notes. Update the test's expected
+   set in the same pull request, and only for a note you have verified with roster evidence.
+5. Run the checks and open a pull request. The series result, standings and ratings follow
    from the corrected row on the next build.
 
 The current list of games where dlns-stats differs, with the roster evidence, is in
@@ -137,9 +145,25 @@ tools/archive_release.sh push   # upload local files the release lacks
   `uv run python -m dlns.export --db data/dlns.duckdb` rebuild everything offline.
 - **After any fetch on your own machine** (`dlns.ingest sync`): `push` straight away, or the
   payloads exist only on that machine. This has already cost a set of payloads once.
-- Neither direction overwrites an existing file or asset. To replace a bad payload, delete the
-  local file **and** the release asset (`gh release delete-asset match-archive <id>.json.gz`),
-  then let the next sync fetch it again.
+- Neither direction overwrites an existing file or asset. **Replacing a bad payload** is
+  risky, because the release holds the only durable copy:
+  1. Never delete the release asset first. Copy the local `data/archive/<id>.json.gz` and
+     download the release asset to a backup place.
+  2. Get the replacement payload and check it before replacing anything: it must be gzip of
+     valid JSON for the same match id, and the match must still build (`uv run python -m
+     dlns.build` on a copy of the archive).
+  3. Only then replace the local file, upload the new asset (delete the old asset right before
+     the upload), and run `tools/archive_release.sh push`.
+  - A fresh API fetch does **not** happen on its own. `sync` selects only games whose status is
+    `pending_api` (`due_games`); an `eligible` game is never refetched, `reenrich` skips a game
+    whose payload is missing, and `build` then fails. To refetch, the game must first be
+    `pending_api` in `games.csv` and due in `fetch_state.csv`: clear `last_attempt_week` and
+    `next_retry_utc` and set `consecutive_failed_weeks` to 0 (keep `attempts` and `last_error`
+    as history), remove the local payload, and run `uv run python -m dlns.ingest sync`. A game
+    that is `unavailable` is reset with `uv run python -m dlns.ingest reset <game_key>`
+    instead. A fetched payload replaces nothing on the release (`push` never overwrites), so
+    delete the old asset only after the backup and the check in steps 1 and 2, then run
+    `tools/archive_release.sh push` straight away.
 - A release holds up to 1000 assets; at about 560 matches there is room. When it fills, use a
   second tag (`ARCHIVE_TAG`).
 

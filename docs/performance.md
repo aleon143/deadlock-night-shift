@@ -57,14 +57,16 @@ HTML).
 | `/` | 30.9 | 148.9 | 1,562 | 1.00 | 1.00 |
 | `/match/116137293/` | 30.9 | 177.9 | 1,851 | 1.00 | 1.00 |
 | `/player/298305257/` | 30.9 | 192.9 | 1,953 | 0.99 | 1.00 |
-| `/players/` | 48.1 | 219.1 | **2,515** | 0.97 | 0.99 |
-| `/matches/` | 47.4 | 240.3 | **2,700** | 0.96 | 1.00 |
+| `/players/` | 48.9 | 228.8 | 2,414 | 0.98 | 0.99 |
+| `/matches/` | 48.2 | 246.5 | 2,410 | 0.97 | 1.00 |
 | `/leaderboards/` | 50.6 | 186.8 | 2,407 | 0.98 | 1.00 |
 | `/compare/` | 54.5 | 409.6 | 2,299 | 0.96 | 1.00 |
 | `/heroes/` | 48.7 | 174.4 | 2,260 | 0.99 | 0.99 |
 
-The three budgeted templates meet every budget with full data too. Two list pages, outside the
-budgeted set, are just over the LCP limit; see "Known gaps".
+The three budgeted templates meet every budget with full data too. `/matches/` and `/players/`
+were at 2.70 s and 2.52 s before they stopped embedding every row (owner decision 2026-12-18):
+they now put only their first 100 rows in the HTML (matches 60 → 35 KB gzipped) and fetch the
+full `pages/*.json` after load (`src/lib/initial-rows.ts`). Measured with 3 and 5 runs.
 
 ### JS after scrolling (full data)
 
@@ -85,9 +87,9 @@ Loading each page at 412 px and scrolling to the bottom (Playwright, gzip level 
 - Every page: Astro's island runtime and Svelte (`client.*.js`, about 19 KB gzipped), the
   global search island and the search index loader.
 - Explorer pages (players, matches, leaderboards, heroes, compare) hydrate on load and embed
-  their rows as island props, which makes their HTML large with full data (matches: 956 KB raw,
-  60 KB gzipped). The large document is what pushes their simulated LCP to about 2.5 s; the
-  LCP element itself is the page subtitle, early in the HTML.
+  their rows as island props. With full data that made the matches HTML 956 KB raw (60 KB
+  gzipped) and its simulated LCP about 2.7 s; matches and players now embed only their first
+  100 rows (335 KB raw, 35 KB gzipped for matches) and fetch the rest.
 - Charts (`SoulLeadChart`, `FormChart`, `RatingChart`) are `client:visible` and import Plot
   lazily through `src/lib/plot.ts`. The Plot chunk is about 90 KB gzipped even with named
   imports, because `Plot.plot()` pulls in scales, legends and projections.
@@ -96,13 +98,10 @@ Loading each page at 412 px and scrolling to the bottom (Playwright, gzip level 
 
 1. **Charts take a page past 100 KB once they scroll into view** (125–131 KB on match, player,
    team and hero pages). The budget as Lighthouse measures it, at load, is met with a wide
-   margin (31 KB). Getting the scrolled total under 100 KB means replacing Observable Plot
-   (plan §7, "Charts") with hand-drawn SVG or a smaller library: a design decision, not done
-   here.
-2. **`/matches/` and `/players/` LCP is about 2.5–2.7 s with full data** (simulated), from the
-   row data embedded in the HTML. Options: fetch `pages/matches.json` / the players rows at
-   runtime instead of embedding them (loses the server-rendered first page of the table, which
-   is what screen readers and no-JS visitors get now), or slim the props. Not one of the three
-   budgeted templates; left for a decision.
+   margin (31 KB). The owner accepted this on 2026-12-18: Observable Plot stays, lazy-loaded;
+   getting the scrolled total under 100 KB would mean replacing it (plan §7, "Charts").
+2. **The list pages' first rows are final only in the default view.** Until the full list
+   arrives, any other filter or sort scope shows a loading state (an error if the request
+   fails); sorting a column before it arrives sorts the first 100 rows.
 3. `/players/` and `/heroes/` lose 0.01 accessibility for `heading-order` (the table caption is
    an `h3` directly under the page's `h1`). Not a serious or critical axe finding.

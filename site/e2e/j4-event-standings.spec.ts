@@ -26,8 +26,8 @@ test.describe('J4 event standings → series → match', () => {
       if ((await gameLinks.count()) === 0) continue;
       found = true;
 
-      // Standings: one table per region, rows link to teams.
-      const standings = page.getByRole('table', { name: /standings$/ });
+      // Standings: one table per region ("EU standings", or "Standings" with no region), rows link to teams.
+      const standings = page.getByRole('table', { name: /standings$/i });
       await expect(standings.first()).toBeVisible();
       await expect(standings.first().locator('a[href*="/team/"]').first()).toBeVisible();
       await expectNoSeriousViolations(page);

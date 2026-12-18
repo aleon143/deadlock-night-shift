@@ -2,7 +2,9 @@
   /**
    * Players list island: URL-bound scope filters and games threshold over a sortable table.
    * The default scope uses the exported rows as is; any other scope fetches the player facts
-   * once and recomputes every row with metrics.ts (via entity-tables.ts).
+   * once and recomputes every row with metrics.ts (via entity-tables.ts). With `rowsUrl`, the
+   * page sends only the first rows (`initial-rows.ts`) and the full list is fetched after mount;
+   * any other scope or threshold waits for it.
    */
   import { onMount } from 'svelte';
   import type { FactsPlayerMatch, ScopeDimensions } from '../lib/contracts.gen';
@@ -17,6 +19,7 @@
     type PlayerListRow,
   } from '../lib/entity-tables';
   import { FILTER_EVENT, schemaFromFilters } from '../lib/filters';
+  import { fetchRows } from '../lib/initial-rows';
   import { LOW_SAMPLE_GAMES } from '../lib/metrics';
   import { parseQuery } from '../lib/url-state';
   import DataTable from './DataTable.svelte';
@@ -36,14 +39,32 @@
     /** Unique per page: DataTable element ids derive from it. */
     id?: string;
     filterLabel?: string;
+    /** Where the full rows live when `rows` holds only the first ones. */
+    rowsUrl?: string;
+    /** Default-view counts over all rows, when `rows` holds only the first ones. */
+    initialCounts?: { shown: number; total: number };
   }
-  let { rows, dimensions, minGamesDefault, factsUrl, pinned, id = 'players', filterLabel = 'Player filters' }: Props = $props();
+  let {
+    rows,
+    dimensions,
+    minGamesDefault,
+    factsUrl,
+    pinned,
+    id = 'players',
+    filterLabel = 'Player filters',
+    rowsUrl,
+    initialCounts,
+  }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const filters = playerFilterDefs(dimensions, minGamesDefault);
   const schema = schemaFromFilters(filters);
   // svelte-ignore state_referenced_locally
-  const directory = playerDirectory(rows);
+  let allRows = $state(rows);
+  // svelte-ignore state_referenced_locally
+  let complete = $state(rowsUrl === undefined);
+  let rowsError = $state<string | null>(null);
+  const directory = $derived(playerDirectory(allRows));
 
   // svelte-ignore state_referenced_locally
   let query = $state(playerQuery({}, minGamesDefault));
@@ -54,13 +75,20 @@
 
   // The default scope needs no facts: its rows are always on hand, so a failed or slow facts
   // request never blocks it (Codex phase 3 r1). Loading and error apply to other scopes only.
-  const view = $derived(pinned ?? (query.isDefaultScope ? 'ready' : status));
+  // Until the full list arrives, only the default view (most games first) is exact.
+  const partial = $derived(!complete && !(query.isDefaultScope && query.minGames === minGamesDefault));
+  const view = $derived(
+    pinned ?? (partial ? (rowsError === null ? 'loading' : 'error') : query.isDefaultScope ? 'ready' : status),
+  );
   const scoped = $derived(
-    query.isDefaultScope || facts === null ? rows : playerRowsFromFacts(facts, query.filter, directory, LOW_SAMPLE_GAMES),
+    query.isDefaultScope || facts === null ? allRows : playerRowsFromFacts(facts, query.filter, directory, LOW_SAMPLE_GAMES),
   );
   const shown = $derived(playerTableRows(withMinGames(scoped, query.minGames)));
+  const counts = $derived(
+    !complete && initialCounts ? initialCounts : { shown: shown.length, total: scoped.length },
+  );
   const note = $derived(
-    `${shown.length} of ${scoped.length} players with ${query.minGames}+ games · ` +
+    `${counts.shown} of ${counts.total} players with ${query.minGames}+ games · ` +
       `rates under ${LOW_SAMPLE_GAMES} games are flagged · win rate with 95% Wilson interval`,
   );
 
@@ -84,7 +112,17 @@
     void ensureFacts();
   }
 
+  async function loadRows(url: string) {
+    try {
+      allRows = await fetchRows<PlayerListRow>(url);
+      complete = true;
+    } catch (error) {
+      rowsError = error instanceof Error ? error.message : String(error);
+    }
+  }
+
   onMount(() => {
+    if (rowsUrl !== undefined && !pinned) void loadRows(rowsUrl);
     readUrl();
     window.addEventListener(FILTER_EVENT, readUrl);
     window.addEventListener('popstate', readUrl);
@@ -98,9 +136,9 @@
 <div class="explorer">
   <FilterBar {filters} label={filterLabel} />
   {#if view === 'loading'}
-    <LoadingState variant="table" rows={6} label="Recomputing players for this scope" />
+    <LoadingState variant="table" rows={6} label={partial ? 'Loading all players' : 'Recomputing players for this scope'} />
   {:else if view === 'error'}
-    <ErrorState detail={failure || `GET ${factsUrl} failed`} />
+    <ErrorState detail={partial ? (rowsError ?? '') : failure || `GET ${factsUrl} failed`} />
   {:else}
     <DataTable
       {id}

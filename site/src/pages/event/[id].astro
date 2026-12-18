@@ -14,6 +14,7 @@ import {
   heroPickRows,
   performerRows,
   standingsCaption,
+  eventSubtitle,
   standingsRows,
 } from '../../lib/entity-tables';
 import type { EventId } from '../../lib/contracts.gen';
@@ -39,7 +40,7 @@ const ungrouped = gameLinks(event.ungrouped_games);
   current="events"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Events', href: href('events/') }, { label: event.event.name }]}
 >
-  <PageHeader eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={event.regions.length > 0 ? `${dates} · ${event.regions.join(', ')}` : dates} />
+  <PageHeader eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={eventSubtitle(dates, event.regions)} />
   <div class="container page">
     <p class="muted sample">
       Scope: {event.scope.label} · {event.series.length} series · {event.ungrouped_games.length} games without a series

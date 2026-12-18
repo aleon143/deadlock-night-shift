@@ -68,6 +68,16 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P5-1b | Phase 5 r2 | P2 | Rounded percentiles still showed tied leaders and runners-up as "100th" | Fix | `percentileOrdinal`: 100th only for an exact 100, one decimal near it; 200-player tests | |
 | P5-2b | Phase 5 r2 | P2 | Hero-pool souls/min had no low-sample warning when abandons cut its sample | Fix | Threshold passed to the hero-pool cell; abandonment test | |
 | P5-10 | Phase 5 r2 | P2 | Header clearance applied twice on anchor links (root padding + target margins), and kept when the header is static on phones | Fix | One root `scroll-padding-top`, reset on phones; short-viewport fragment journeys | |
+| P6-1 | Phase 6 r1 | P1 | Archive recovery told you to delete the payload and its release asset and let sync refetch; sync never refetches an eligible game, so a counted match could be lost | Fix | `operations.md`: back up first, validate the replacement before replacing anything, exact `games.csv`/`fetch_state.csv` changes to force a refetch, push straight after | |
+| P6-2 | Phase 6 r1 | P2 | `refresh_assets.py steam-names` on a checkout without the archive would replace 396 pinned names with none | Fix | Refuses with no accounts, or when a pinned account disappears (`--allow-shrink` to override); writes nothing; 4 offline tests; doc says pull the archive first | |
+| P6-3 | Phase 6 r1 | P2 | Team-correction steps missed series participants and the pinned source-notes test | Fix | `operations.md` names series participants, other games, `awarded_winner`, and the test's expected set | |
+| P6-4 | Phase 6 r1 | P2 | `metrics.md` said pick rate has no interval | Fix | Pick rate listed with the Wilson metrics; no low-sample flag kept | |
+| P6-5 | Phase 6 r1 | P2 | `metrics.md` omitted series format inference | Fix | BO1/BO3 inference rules as in `series_result.py` | |
+| P6-6 | Phase 6 r1 | P2 | `metrics.md` called all 17 disagreements reversed sides | Fix | 14 reversed sides, 3 different teams, as in `cross-check-full.md` | |
+| P6-7 | Phase 6 r1 | P2 | Lighthouse asserted on the median run (picked by FCP/TTI) while the summary prints per-metric medians | Fix | `aggregationMethod: 'median'`; Vitest drives the LHCI assertion library with divergent runs | |
+| P6-8 | Phase 6 r1 | P2 | J4 standings pattern was case-sensitive, so a regionless "Standings" table would fail it | Fix | `/standings$/i`; `eventSubtitle` helper with a regionless unit test (no regionless event in the fixture) | |
+| P6-9 | Phase 6 r1 | P2 | J2 player-filter test accepted duplicate or missing match links | Fix | One link per row, distinct ids, all the player's, full-set equality on one page | |
+| P6-10 | Phase 6 r1 | P2 | QA keyboard sweep stopped after 20 stops and ignored horizontal position and occlusion | Fix | Sweeps until focus cycles (bound 400), checks both axes and what is painted at the centre. It found sort buttons and links under the sticky first column on phones: fixed for every table by `lib/sticky-focus.ts` (one `focusin` listener) | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
@@ -89,3 +99,5 @@ Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 par
 | 2026-12-18 | 17 matches where dlns-stats' sides/teams differ from ours (rosters confirm ours, see `docs/research/cross-check-full.md`): keep ours, add a note on each match page and list them on the coverage page (phase 5: `source_notes.csv` → `pages/source_notes.json`) | match page, coverage page | Pending |
 | 2026-12-18 | Two-row header at every width (logo and search, nav below), 85 px | AppShell, §13 | Phase 5 r2: layout accepted, offsets fixed (P5-10) |
 | 2026-12-18 | README has a detailed "How it was built" section: AI agents (Claude Code lead and implementers, Codex reviewer), the review loop, what stays human | README.md | Not needed (docs) |
+| 2026-12-18 | Charts: keep Observable Plot, lazy-loaded. The budget applies to JS at load (31 KB on the budgeted templates); match, player, team and hero pages reach 125–131 KB only after charts scroll into view | `docs/performance.md`, §7 | Not needed (performance) |
+| 2026-12-18 | `/matches/` and `/players/` send only their first 100 rows in the HTML and fetch the full list after load; other filters wait for it. Full-data LCP 2.41 s for both (was 2.70 / 2.52 s) | `lib/initial-rows.ts`, both list pages | Phase 6 r2 |

@@ -23,8 +23,9 @@ numbers already in the pages). The full specification is §11 of the
   dlns-stats, and ten matches were also checked value by value against deadlock-api's analytics
   (healing, last hits, denies, level and sides too). See
   [cross-check-full.md](research/cross-check-full.md) and [cross-check.md](research/cross-check.md).
-  On 17 matches dlns-stats names the teams on the sides the other way round; there, the players'
-  own rosters show our sides are right, and each of those match pages says so.
+  On 17 matches dlns-stats differs on the teams: on 14 it has the sides the other way round, on 3
+  (57604636, 57615842, 85800473) it names a different team. There, the players' own rosters show
+  our registry is right, and each of those match pages says so.
 
 ## Which games count (eligibility)
 
@@ -63,15 +64,15 @@ number and the default one can never be computed differently.
   long game therefore weighs more than a short one in a per-minute rate, as it should.
 - **The sample is always shown.** Each rate carries its numerator and denominator (for example
   "7 of 12 games").
-- **Wilson 95% interval.** Win rates, hero win rates, side win rates, first guardian rate and
-  comeback rate show a Wilson score interval: the range the true rate plausibly lies in, given
+- **Wilson 95% interval.** Win rates, hero win rates, hero pick rates, side win rates, first
+  guardian rate and comeback rate show a Wilson score interval: the range the true rate plausibly lies in, given
   how few games there are. We use Wilson rather than the textbook ±1.96 standard errors because
   samples here are small and many rates are 0% or 100%, where the textbook interval shrinks to
   nothing. At 0 of n the interval starts at exactly 0; at n of n it ends at exactly 1.
-  Pick rate and mid boss control have no interval (the events counted are not independent
-  trials).
+  Mid boss control has no interval (the claims counted are not independent trials).
 - **Low sample.** A rate whose denominator is under **10** is marked "low sample" (hero win rate:
   under 10 picks). It is still shown, with the warning.
+  Pick rate has no low-sample flag: every game in scope is in its denominator.
 - **Unavailable is not zero.** A rate with nothing to divide by is shown as unavailable with the
   reason (no games, nothing recorded, no snapshot), never as 0%.
 
@@ -91,9 +92,13 @@ Wins ÷ games, with a Wilson 95% interval; low sample under 10 games.
 A series has a winner only when we can be sure of it:
 
 1. If the league awarded it (for example a forfeit), that winner stands.
-2. Otherwise the series must be marked `completed`, and one team must have reached the format's
-   win condition (2 wins in a best of 3, 3 in a best of 5) from `eligible` games with no gap in
-   the game numbers.
+2. Otherwise the series must be marked `completed`, with no gap in the game numbers, and exactly
+   one team must have reached the format's win condition (1 win in a best of 1, 2 in a best of 3,
+   3 in a best of 5) from `eligible` games. Games won by a team outside the series make it
+   unresolved.
+   If the format is `unknown`, it is inferred from the eligible games: a team with 2 wins in at
+   most 3 eligible games means best of 3; otherwise exactly one eligible game means best of 1;
+   anything else has no result.
 3. Anything else is **unresolved**: it is left out of series records, standings and
    head-to-head records, though its individual games still count as game wins and losses.
 

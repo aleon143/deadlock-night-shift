@@ -8,8 +8,9 @@ import PageHeader from '../../components/PageHeader.astro';
 import MatchesExplorer from '../../components/MatchesExplorer.svelte';
 import type { AccountId, HeroId, HeroRef, PlayerRef } from '../../lib/contracts.gen';
 import { loadMatch, loadMatches, matchIds } from '../../lib/data';
+import { headRows, INITIAL_ROWS } from '../../lib/initial-rows';
 import { matchFilterDefs } from '../../lib/matches-list';
-import { href } from '../../lib/nav';
+import { dataUrl, href } from '../../lib/nav';
 
 const payload = loadMatches();
 const players = new Map<AccountId, PlayerRef>();
@@ -23,6 +24,8 @@ for (const id of matchIds()) {
   }
 }
 const filters = matchFilterDefs(payload, { players: [...players.values()], heroes: [...heroes.values()] });
+// Only the newest rows go into the HTML (the table's default order); the island fetches the rest.
+const firstRows = headRows(payload.rows, INITIAL_ROWS, (row) => row.start_time);
 ---
 
 <AppShell
@@ -33,6 +36,12 @@ const filters = matchFilterDefs(payload, { players: [...players.values()], heroe
 >
   <PageHeader eyebrow="Archive" title="Matches" subtitle="Every counted game. Filters live in the address bar, so a filtered list can be shared or reloaded." />
   <div class="container">
-    <MatchesExplorer client:load payload={{ rows: payload.rows, dimensions: payload.dimensions }} {filters} />
+    <MatchesExplorer
+      client:load
+      payload={{ rows: firstRows, dimensions: payload.dimensions }}
+      {filters}
+      rowsUrl={dataUrl('pages/matches.json')}
+      totalRows={payload.rows.length}
+    />
   </div>
 </AppShell>

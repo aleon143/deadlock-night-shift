@@ -21,7 +21,9 @@ module.exports = {
       },
     },
     assert: {
-      aggregationMethod: 'median-run',
+      // Each metric's own median, as scripts/lhci-summary.mjs prints it. 'median-run' would judge
+      // one representative run, picked by FCP and TTI, which can disagree (Codex phase 6 r1).
+      aggregationMethod: 'median',
       assertions: {
         // JS transferred (gzipped by the LHCI server), all scripts the page loads.
         'resource-summary:script:size': ['error', { maxNumericValue: 102400 }],

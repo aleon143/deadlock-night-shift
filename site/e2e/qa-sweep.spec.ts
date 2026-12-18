@@ -17,6 +17,8 @@ const PERSONAL = /realname|loccountrycode|locstatecode|loccityid|steamcommunity\
 const first = (kind: string) => fixtureIds(kind)[0];
 const home = fixture<PageHome>('pages/home.json');
 const twoPlayers = fixtureIds('player').slice(0, 2);
+/** Safety bound on the keyboard sweep; the fixture's longest page has well under this many stops. */
+const MAX_TAB_STOPS = 400;
 const firstHero = first('hero');
 
 const TEMPLATES: [string, string | undefined][] = [
@@ -79,23 +81,42 @@ test.describe('QA sweep: every template', () => {
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(/#main$/);
 
-      // Every following stop is visible and shows a focus indicator.
-      for (let i = 0; i < 20; i++) {
+      // Every following stop, until focus leaves the page or comes round again, is on screen,
+      // not under the sticky header, and shows a focus indicator (Codex phase 6 r1: the sweep
+      // used to stop after 20 stops and checked only the vertical position).
+      for (let i = 0; i < MAX_TAB_STOPS; i++) {
         await page.keyboard.press('Tab');
         const state = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement | null;
           if (!el || el === document.body) return null;
+          if (el.dataset.qaSeen === '1') return 'cycled' as const;
+          el.dataset.qaSeen = '1';
           const style = getComputedStyle(el);
           const rect = el.getBoundingClientRect();
+          const inView =
+            rect.width > 0 &&
+            rect.height > 0 &&
+            rect.bottom > 0 &&
+            rect.top < window.innerHeight &&
+            rect.right > 0 &&
+            rect.left < window.innerWidth;
+          // What is painted at the element's visible centre: itself (or a child), not the header.
+          const x = Math.min(Math.max((rect.left + rect.right) / 2, 0), window.innerWidth - 1);
+          const y = Math.min(Math.max((rect.top + rect.bottom) / 2, 0), window.innerHeight - 1);
+          const hit = document.elementFromPoint(x, y);
+          const covered = inView && hit !== null && hit !== el && !el.contains(hit) && !hit.contains(el);
           return {
             label: `${el.tagName.toLowerCase()} ${el.textContent?.trim().slice(0, 40) ?? ''}`,
             ring: style.boxShadow !== 'none' || (style.outlineStyle !== 'none' && style.outlineColor !== 'rgba(0, 0, 0, 0)'),
-            inView: rect.bottom > 0 && rect.top < window.innerHeight && rect.width > 0 && rect.height > 0,
+            inView,
+            coveredBy: covered ? `${hit.tagName.toLowerCase()}.${hit.className}` : null,
           };
         });
+        if (state === 'cycled') break; // back at the first stop
         if (state === null) break; // tabbed out of the page
         expect(state.ring, `focus ring on ${state.label} (${path})`).toBe(true);
         expect(state.inView, `focused ${state.label} is on screen (${path})`).toBe(true);
+        expect(state.coveredBy, `focused ${state.label} is not covered (${path})`).toBeNull();
       }
     });
   }
