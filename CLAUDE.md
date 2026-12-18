@@ -24,7 +24,14 @@ Also read [AGENTS.md](AGENTS.md): its rules apply to Claude as well.
 6. Confirm or dispute each finding with evidence, fix, add a row to `docs/review-log.md`, and
    re-review with the previous findings attached. Max three rounds per disagreement, then ask
    the owner with the evidence.
-7. Run the end-of-phase checklist, open a PR. **The owner merges; never merge yourself.**
+7. Run the end-of-phase checklist and open a PR against `main`. Merging (owner decision,
+   2026-12-17):
+   - Once Codex's review is clean, mark the PR `gh pr merge --auto --merge`. GitHub merges it
+     only after the required CI checks (`python (3.12)`, `python (3.14)`, `site`) pass on
+     the protected `main`. Use merge commits, not squash, so stacked phase branches merge cleanly.
+   - **The owner merges by hand** the final phase 6 PR (the submitted version) and any PR
+     with an open finding or owner question.
+   - Never merge with `gh pr merge` directly, bypass the checks, or change branch protection.
 
 ## Checks (what CI runs)
 
@@ -58,7 +65,8 @@ tools/archive_release.sh push                      # after any new fetch
 - [ ] Codex review has no open P2+ findings; review log updated
 - [ ] New archive files pushed: `tools/archive_release.sh push`
 - [ ] Plan and docs updated for any decision taken (decisions table in the review log)
-- [ ] PR opened; after the owner merges, delete the merged branch
+- [ ] PR opened and marked for auto-merge (or left for the owner, per step 7); delete the
+      branch after it merges
 
 ## New machine
 
