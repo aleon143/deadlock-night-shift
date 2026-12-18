@@ -12,7 +12,7 @@
   "current_team": {"name": "PKP", "team_id": "pkp"},
   "form": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "games": 1,
       "kda": {"n": 1, "value": 0.5},
       "win_rate": {
@@ -46,7 +46,7 @@
       "assists": 3,
       "deaths": 6,
       "duration_s": 1594,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
       "kills": 0,
       "match_id": 39943414,

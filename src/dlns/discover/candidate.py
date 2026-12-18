@@ -20,6 +20,11 @@ from dlns.registry.enums import (
 )
 
 
+def week_event(week: int) -> "EventRef":
+    """The weekly event: each week is one Night Shift, "Night Shift #NN" (owner, 2026-12-18)."""
+    return EventRef(f"ns-week-{week:02d}", f"Night Shift #{week:02d}", EventKind.WEEK)
+
+
 @dataclass(frozen=True, slots=True)
 class EventRef:
     """The event a game belongs to. Dates are not here: most sources do not state them."""

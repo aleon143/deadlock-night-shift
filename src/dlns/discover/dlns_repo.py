@@ -22,7 +22,7 @@ from typing import Any
 
 import httpx
 
-from dlns.discover.candidate import Candidate, EventRef, SeriesRef
+from dlns.discover.candidate import Candidate, EventRef, SeriesRef, week_event
 from dlns.discover.normalize import (
     clean_url,
     parse_best_of,
@@ -137,7 +137,7 @@ def _event_ref(title: str, week: object, week_count: int, ref: str) -> EventRef:
     if not isinstance(week, int) or isinstance(week, bool) or week < 1:
         raise FeedError(f"{ref}: week {week!r} is not a positive number")
     if title == WEEKLY_TITLE:
-        return EventRef(f"ns-week-{week:02d}", f"Night Shift Week {week}", EventKind.WEEK)
+        return week_event(week)
     slug = slugify(title.removeprefix(_TITLE_PREFIX))
     if not slug:
         raise FeedError(f"{ref}: cannot build an event id from title {title!r}")

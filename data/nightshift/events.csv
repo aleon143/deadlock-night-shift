@@ -1,69 +1,69 @@
 event_id,name,kind,regions,start_date,end_date
 shift06-apac,Night Shift #06 APAC,shift,APAC,2026-12-11,2026-12-11
 open-1,Night Shift Open 1,open,,2026-05-29,2026-05-31
-ns-week-01,Night Shift Week 1,week,EU;NA,2025-08-13,2025-08-14
-ns-week-02,Night Shift Week 2,week,EU;NA,2025-08-20,2025-08-21
-ns-week-03,Night Shift Week 3,week,EU;NA,2025-08-27,2025-08-28
-ns-week-04,Night Shift Week 4,week,EU;NA,2025-09-03,2025-09-04
-ns-week-05,Night Shift Week 5,week,EU;NA,2025-09-10,2025-09-11
-ns-week-06,Night Shift Week 6,week,EU;NA,2025-09-17,2025-09-18
-ns-week-07,Night Shift Week 7,week,EU;NA,2025-09-24,2025-09-25
-ns-week-08,Night Shift Week 8,week,EU;NA,2025-10-01,2025-10-02
-ns-week-09,Night Shift Week 9,week,EU;NA,2025-10-08,2025-10-09
-ns-week-10,Night Shift Week 10,week,EU;NA,2025-10-15,2025-10-16
-ns-week-11,Night Shift Week 11,week,EU;NA,2025-10-22,2025-10-23
-ns-week-12,Night Shift Week 12,week,EU;NA,2025-10-29,2025-10-30
-ns-week-13,Night Shift Week 13,week,EU;NA,2025-11-05,2025-11-06
-ns-week-14,Night Shift Week 14,week,EU;NA,2025-11-12,2025-11-13
-ns-week-15,Night Shift Week 15,week,EU;NA,2025-11-19,2025-11-20
-ns-week-16,Night Shift Week 16,week,EU;NA,2025-11-26,2025-11-27
-ns-week-17,Night Shift Week 17,week,EU;NA,2025-12-03,2025-12-04
-ns-week-18,Night Shift Week 18,week,EU;NA,2025-12-10,2025-12-11
-ns-week-19,Night Shift Week 19,week,EU;NA,2025-12-17,2025-12-18
-ns-week-20,Night Shift Week 20,week,EU;NA,2026-01-07,2026-01-08
-ns-week-21,Night Shift Week 21,week,EU;NA,2026-01-14,2026-01-15
-ns-week-22,Night Shift Week 22,week,EU;NA,2026-01-21,2026-01-22
-ns-week-23,Night Shift Week 23,week,EU;NA,2026-01-28,2026-01-29
-ns-week-24,Night Shift Week 24,week,EU;NA,2026-02-04,2026-02-05
-ns-week-25,Night Shift Week 25,week,EU;NA,2026-02-11,2026-02-12
-ns-week-26,Night Shift Week 26,week,EU;NA,2026-02-18,2026-02-19
-ns-week-27,Night Shift Week 27,week,EU;NA,2026-02-25,2026-02-26
-ns-week-28,Night Shift Week 28,week,EU;NA,2026-03-04,2026-03-05
-ns-week-29,Night Shift Week 29,week,EU;NA,2026-03-11,2026-03-12
-ns-week-30,Night Shift Week 30,week,EU;NA,2026-03-18,2026-03-19
-ns-week-31,Night Shift Week 31,week,EU;NA,2026-03-25,2026-03-26
-ns-week-32,Night Shift Week 32,week,EU;NA,2026-04-01,2026-04-02
-ns-week-33,Night Shift Week 33,week,EU;NA,2026-04-08,2026-04-09
-ns-week-34,Night Shift Week 34,week,EU;NA,2026-04-15,2026-04-16
-ns-week-35,Night Shift Week 35,week,EU;NA,2026-04-22,2026-04-23
-ns-week-36,Night Shift Week 36,week,EU;NA,2026-04-29,2026-04-30
-ns-week-37,Night Shift Week 37,week,EU;NA,2026-05-06,2026-05-07
-ns-week-38,Night Shift Week 38,week,EU;NA,2026-05-13,2026-05-14
-ns-week-39,Night Shift Week 39,week,EU;NA,2026-05-20,2026-05-21
-ns-week-40,Night Shift Week 40,week,EU;NA,2026-05-27,2026-05-28
-ns-week-41,Night Shift Week 41,week,EU;NA,2026-06-03,2026-06-04
-ns-week-42,Night Shift Week 42,week,EU;NA,2026-06-10,2026-06-11
-ns-week-43,Night Shift Week 43,week,EU;NA,2026-06-17,2026-06-18
-ns-week-44,Night Shift Week 44,week,EU;NA,2026-06-24,2026-06-25
-ns-week-45,Night Shift Week 45,week,EU;NA,2026-07-01,2026-07-02
-ns-week-46,Night Shift Week 46,week,EU;NA,2026-07-07,2026-07-09
-ns-week-47,Night Shift Week 47,week,EU;NA,2026-07-14,2026-07-16
-ns-week-48,Night Shift Week 48,week,EU;NA,2026-07-20,2026-07-23
-ns-week-49,Night Shift Week 49,week,EU;NA,2026-07-28,2026-07-30
-ns-week-50,Night Shift Week 50,week,EU;NA,2026-08-05,2026-08-06
-ns-week-51,Night Shift Week 51,week,EU;NA,2026-08-11,2026-08-13
-ns-week-52,Night Shift Week 52,week,EU;NA,2026-08-19,2026-08-20
-ns-week-53,Night Shift Week 53,week,EU;NA,2026-08-26,2026-08-27
-ns-week-54,Night Shift Week 54,week,EU;NA,2026-09-02,2026-09-03
-ns-week-55,Night Shift Week 55,week,EU;NA,2026-09-09,2026-09-10
-ns-week-56,Night Shift Week 56,week,EU;NA,2026-09-16,2026-09-17
-ns-week-57,Night Shift Week 57,week,EU;NA,2026-09-23,2026-09-24
-ns-week-58,Night Shift Week 58,week,EU;NA,2026-09-30,2026-10-01
-ns-week-59,Night Shift Week 59,week,EU;NA,2026-10-05,2026-10-08
-ns-week-60,Night Shift Week 60,week,,2026-10-13,2026-10-15
-ns-week-61,Night Shift Week 61,week,,2026-10-18,2026-10-22
-ns-week-62,Night Shift Week 62,week,,2026-10-28,2026-10-29
-ns-week-63,Night Shift Week 63,week,,2026-11-04,2026-11-05
-ns-week-64,Night Shift Week 64,week,,2026-11-11,2026-11-12
-ns-week-65,Night Shift Week 65,week,,2026-11-18,2026-11-19
-ns-week-66,Night Shift Week 66,week,,2026-11-23,2026-11-26
+ns-week-01,Night Shift #01,week,EU;NA,2025-08-13,2025-08-14
+ns-week-02,Night Shift #02,week,EU;NA,2025-08-20,2025-08-21
+ns-week-03,Night Shift #03,week,EU;NA,2025-08-27,2025-08-28
+ns-week-04,Night Shift #04,week,EU;NA,2025-09-03,2025-09-04
+ns-week-05,Night Shift #05,week,EU;NA,2025-09-10,2025-09-11
+ns-week-06,Night Shift #06,week,EU;NA,2025-09-17,2025-09-18
+ns-week-07,Night Shift #07,week,EU;NA,2025-09-24,2025-09-25
+ns-week-08,Night Shift #08,week,EU;NA,2025-10-01,2025-10-02
+ns-week-09,Night Shift #09,week,EU;NA,2025-10-08,2025-10-09
+ns-week-10,Night Shift #10,week,EU;NA,2025-10-15,2025-10-16
+ns-week-11,Night Shift #11,week,EU;NA,2025-10-22,2025-10-23
+ns-week-12,Night Shift #12,week,EU;NA,2025-10-29,2025-10-30
+ns-week-13,Night Shift #13,week,EU;NA,2025-11-05,2025-11-06
+ns-week-14,Night Shift #14,week,EU;NA,2025-11-12,2025-11-13
+ns-week-15,Night Shift #15,week,EU;NA,2025-11-19,2025-11-20
+ns-week-16,Night Shift #16,week,EU;NA,2025-11-26,2025-11-27
+ns-week-17,Night Shift #17,week,EU;NA,2025-12-03,2025-12-04
+ns-week-18,Night Shift #18,week,EU;NA,2025-12-10,2025-12-11
+ns-week-19,Night Shift #19,week,EU;NA,2025-12-17,2025-12-18
+ns-week-20,Night Shift #20,week,EU;NA,2026-01-07,2026-01-08
+ns-week-21,Night Shift #21,week,EU;NA,2026-01-14,2026-01-15
+ns-week-22,Night Shift #22,week,EU;NA,2026-01-21,2026-01-22
+ns-week-23,Night Shift #23,week,EU;NA,2026-01-28,2026-01-29
+ns-week-24,Night Shift #24,week,EU;NA,2026-02-04,2026-02-05
+ns-week-25,Night Shift #25,week,EU;NA,2026-02-11,2026-02-12
+ns-week-26,Night Shift #26,week,EU;NA,2026-02-18,2026-02-19
+ns-week-27,Night Shift #27,week,EU;NA,2026-02-25,2026-02-26
+ns-week-28,Night Shift #28,week,EU;NA,2026-03-04,2026-03-05
+ns-week-29,Night Shift #29,week,EU;NA,2026-03-11,2026-03-12
+ns-week-30,Night Shift #30,week,EU;NA,2026-03-18,2026-03-19
+ns-week-31,Night Shift #31,week,EU;NA,2026-03-25,2026-03-26
+ns-week-32,Night Shift #32,week,EU;NA,2026-04-01,2026-04-02
+ns-week-33,Night Shift #33,week,EU;NA,2026-04-08,2026-04-09
+ns-week-34,Night Shift #34,week,EU;NA,2026-04-15,2026-04-16
+ns-week-35,Night Shift #35,week,EU;NA,2026-04-22,2026-04-23
+ns-week-36,Night Shift #36,week,EU;NA,2026-04-29,2026-04-30
+ns-week-37,Night Shift #37,week,EU;NA,2026-05-06,2026-05-07
+ns-week-38,Night Shift #38,week,EU;NA,2026-05-13,2026-05-14
+ns-week-39,Night Shift #39,week,EU;NA,2026-05-20,2026-05-21
+ns-week-40,Night Shift #40,week,EU;NA,2026-05-27,2026-05-28
+ns-week-41,Night Shift #41,week,EU;NA,2026-06-03,2026-06-04
+ns-week-42,Night Shift #42,week,EU;NA,2026-06-10,2026-06-11
+ns-week-43,Night Shift #43,week,EU;NA,2026-06-17,2026-06-18
+ns-week-44,Night Shift #44,week,EU;NA,2026-06-24,2026-06-25
+ns-week-45,Night Shift #45,week,EU;NA,2026-07-01,2026-07-02
+ns-week-46,Night Shift #46,week,EU;NA,2026-07-07,2026-07-09
+ns-week-47,Night Shift #47,week,EU;NA,2026-07-14,2026-07-16
+ns-week-48,Night Shift #48,week,EU;NA,2026-07-20,2026-07-23
+ns-week-49,Night Shift #49,week,EU;NA,2026-07-28,2026-07-30
+ns-week-50,Night Shift #50,week,EU;NA,2026-08-05,2026-08-06
+ns-week-51,Night Shift #51,week,EU;NA,2026-08-11,2026-08-13
+ns-week-52,Night Shift #52,week,EU;NA,2026-08-19,2026-08-20
+ns-week-53,Night Shift #53,week,EU;NA,2026-08-26,2026-08-27
+ns-week-54,Night Shift #54,week,EU;NA,2026-09-02,2026-09-03
+ns-week-55,Night Shift #55,week,EU;NA,2026-09-09,2026-09-10
+ns-week-56,Night Shift #56,week,EU;NA,2026-09-16,2026-09-17
+ns-week-57,Night Shift #57,week,EU;NA,2026-09-23,2026-09-24
+ns-week-58,Night Shift #58,week,EU;NA,2026-09-30,2026-10-01
+ns-week-59,Night Shift #59,week,EU;NA,2026-10-05,2026-10-08
+ns-week-60,Night Shift #60,week,,2026-10-13,2026-10-15
+ns-week-61,Night Shift #61,week,,2026-10-18,2026-10-22
+ns-week-62,Night Shift #62,week,,2026-10-28,2026-10-29
+ns-week-63,Night Shift #63,week,,2026-11-04,2026-11-05
+ns-week-64,Night Shift #64,week,,2026-11-11,2026-11-12
+ns-week-65,Night Shift #65,week,,2026-11-18,2026-11-19
+ns-week-66,Night Shift #66,week,,2026-11-23,2026-11-26

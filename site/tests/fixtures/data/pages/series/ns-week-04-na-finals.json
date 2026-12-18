@@ -8,7 +8,7 @@
     },
     "series": [
       {
-        "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+        "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
         "first_start_time": "2025-08-28T00:50:01Z",
         "format": "bo3",
         "games": [
@@ -47,7 +47,7 @@
   "schema_version": "1.0.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": {
-    "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+    "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
     "first_start_time": "2025-09-04T01:27:32Z",
     "format": "bo3",
     "games": [
@@ -83,7 +83,7 @@
   "team_a": {
     "recent_form": [
       {
-        "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+        "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
         "first_start_time": "2025-08-28T00:50:01Z",
         "opponent": {"name": "Lil Troops", "team_id": "lil-troops"},
         "result": "won",
@@ -237,7 +237,7 @@
   "team_b": {
     "recent_form": [
       {
-        "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+        "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
         "first_start_time": "2025-09-04T00:19:57Z",
         "opponent": {"name": "Cloud9", "team_id": "cloud9"},
         "result": "won",
@@ -246,7 +246,7 @@
         "stage": "challenger"
       },
       {
-        "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+        "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
         "first_start_time": "2025-08-28T00:50:01Z",
         "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
         "result": "lost",
@@ -255,7 +255,7 @@
         "stage": "finals"
       },
       {
-        "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+        "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
         "first_start_time": "2025-08-27T23:52:59Z",
         "opponent": {"name": "PKP", "team_id": "pkp"},
         "result": "won",

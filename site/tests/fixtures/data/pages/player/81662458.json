@@ -12,7 +12,7 @@
   "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
   "form": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "games": 2,
       "kda": {"n": 2, "value": 2.0588235294117645},
       "win_rate": {
@@ -24,7 +24,7 @@
       }
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "games": 3,
       "kda": {"n": 3, "value": 1.8125},
       "win_rate": {
@@ -86,7 +86,7 @@
       "assists": 0,
       "deaths": 5,
       "duration_s": 1761,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
       "kills": 1,
       "match_id": 40953951,
@@ -101,7 +101,7 @@
       "assists": 5,
       "deaths": 6,
       "duration_s": 1648,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
       "kills": 3,
       "match_id": 40948993,
@@ -116,7 +116,7 @@
       "assists": 13,
       "deaths": 5,
       "duration_s": 1846,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
       "kills": 7,
       "match_id": 40943703,
@@ -131,7 +131,7 @@
       "assists": 18,
       "deaths": 8,
       "duration_s": 1944,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
       "kills": 4,
       "match_id": 39933352,
@@ -146,7 +146,7 @@
       "assists": 13,
       "deaths": 9,
       "duration_s": 2615,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
       "kills": 0,
       "match_id": 39923394,

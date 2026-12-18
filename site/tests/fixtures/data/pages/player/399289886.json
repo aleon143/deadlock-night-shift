@@ -12,7 +12,7 @@
   "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
   "form": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "games": 2,
       "kda": {"n": 2, "value": 10.75},
       "win_rate": {
@@ -46,7 +46,7 @@
       "assists": 13,
       "deaths": 3,
       "duration_s": 1954,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
       "kills": 12,
       "match_id": 39955841,
@@ -61,7 +61,7 @@
       "assists": 13,
       "deaths": 1,
       "duration_s": 1594,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
       "kills": 5,
       "match_id": 39950076,

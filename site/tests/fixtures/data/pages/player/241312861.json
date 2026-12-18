@@ -12,7 +12,7 @@
   "current_team": {"name": "Cloud9", "team_id": "cloud9"},
   "form": [
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "games": 1,
       "kda": {"n": 1, "value": 1.8333333333333333},
       "win_rate": {
@@ -46,7 +46,7 @@
       "assists": 8,
       "deaths": 6,
       "duration_s": 2110,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
       "kills": 3,
       "match_id": 40961317,

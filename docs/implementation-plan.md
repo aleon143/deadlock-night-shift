@@ -588,4 +588,4 @@ User tracks in parallel: keep the organizers' UI permission and Jonesy's data pe
 | 3 | ~~OK to build on dlns-stats data?~~ **Answered 2026-12-16: yes (project owner)** | — | — |
 | 4 | Can we show hero portraits from the game files? | Organizers | No (text fallback) |
 | 5 | ~~Does the form want a live URL, a demo video, or both?~~ Owner: live link only, no video (2026-12-18) | Owner | No |
-| 6 | Event taxonomy: how do "weeks" relate to "Shifts" (Shift #06 APAC, Dec 2026)? | Organizers | Event pages |
+| 6 | ~~Event taxonomy: how do "weeks" relate to "Shifts"?~~ Owner: each week is one Night Shift, "Night Shift #NN"; APAC numbered separately (2026-12-18) | Owner | Event pages |

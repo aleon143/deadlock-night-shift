@@ -88,3 +88,12 @@ def test_clean_url_rejects_blanks_and_non_links() -> None:
     assert clean_url("youtu.be/abc") is None
     assert clean_url("https://youtu.be/a b") is None
     assert clean_url(None) is None
+
+
+def test_week_events_are_named_as_night_shifts() -> None:
+    """Owner 2026-12-18: each week is one Night Shift, "Night Shift #NN" (ids unchanged)."""
+    from dlns.discover.candidate import week_event
+
+    assert week_event(3).event_id == "ns-week-03"
+    assert week_event(3).name == "Night Shift #03"
+    assert week_event(68).name == "Night Shift #68"

@@ -12,7 +12,7 @@
   "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
   "form": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "games": 2,
       "kda": {"n": 2, "value": 8.166666666666666},
       "win_rate": {
@@ -24,7 +24,7 @@
       }
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "games": 2,
       "kda": {"n": 2, "value": 45.0},
       "win_rate": {
@@ -86,7 +86,7 @@
       "assists": 27,
       "deaths": 0,
       "duration_s": 1715,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
       "kills": 2,
       "match_id": 40973442,
@@ -101,7 +101,7 @@
       "assists": 14,
       "deaths": 0,
       "duration_s": 1332,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
       "kills": 2,
       "match_id": 40968590,
@@ -116,7 +116,7 @@
       "assists": 20,
       "deaths": 4,
       "duration_s": 1954,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
       "kills": 2,
       "match_id": 39955841,
@@ -131,7 +131,7 @@
       "assists": 23,
       "deaths": 2,
       "duration_s": 1594,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
       "kills": 4,
       "match_id": 39950076,

@@ -7,7 +7,7 @@
   },
   "by_event": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "kda": {"n": 3, "value": 9.714285714285714},
       "pick_rate": {
         "denominator": 6,
@@ -27,7 +27,7 @@
       "wins": 3
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "kda": {"n": 3, "value": 5.2727272727272725},
       "pick_rate": {
         "denominator": 7,
@@ -134,7 +134,7 @@
       "assists": 14,
       "deaths": 8,
       "duration_s": 1715,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "kills": 8,
       "match_id": 40973442,
       "net_worth": 33328,
@@ -147,7 +147,7 @@
       "assists": 10,
       "deaths": 2,
       "duration_s": 1332,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "kills": 6,
       "match_id": 40968590,
       "net_worth": 29210,
@@ -160,7 +160,7 @@
       "assists": 16,
       "deaths": 1,
       "duration_s": 1761,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "kills": 4,
       "match_id": 40953951,
       "net_worth": 40089,
@@ -173,7 +173,7 @@
       "assists": 17,
       "deaths": 3,
       "duration_s": 1954,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "kills": 4,
       "match_id": 39955841,
       "net_worth": 39426,
@@ -186,7 +186,7 @@
       "assists": 18,
       "deaths": 2,
       "duration_s": 1594,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "kills": 11,
       "match_id": 39950076,
       "net_worth": 33443,
@@ -199,7 +199,7 @@
       "assists": 14,
       "deaths": 2,
       "duration_s": 1594,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "kills": 4,
       "match_id": 39943414,
       "net_worth": 36571,

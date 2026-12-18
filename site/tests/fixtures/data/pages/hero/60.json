@@ -7,7 +7,7 @@
   },
   "by_event": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "kda": {"n": 2, "value": 4.666666666666667},
       "pick_rate": {
         "denominator": 6,
@@ -27,7 +27,7 @@
       "wins": 0
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "kda": {"n": 1, "value": 2.6666666666666665},
       "pick_rate": {
         "denominator": 7,
@@ -79,7 +79,7 @@
       "assists": 14,
       "deaths": 6,
       "duration_s": 1899,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "kills": 2,
       "match_id": 40937186,
       "net_worth": 31322,
@@ -92,7 +92,7 @@
       "assists": 6,
       "deaths": 2,
       "duration_s": 1954,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "kills": 3,
       "match_id": 39955841,
       "net_worth": 24969,
@@ -105,7 +105,7 @@
       "assists": 16,
       "deaths": 4,
       "duration_s": 1944,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "kills": 3,
       "match_id": 39933352,
       "net_worth": 27430,

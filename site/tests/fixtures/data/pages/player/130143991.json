@@ -12,7 +12,7 @@
   "current_team": {"name": "Lotos", "team_id": "lotos"},
   "form": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "games": 1,
       "kda": {"n": 1, "value": 0.625},
       "win_rate": {
@@ -24,7 +24,7 @@
       }
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "games": 1,
       "kda": {"n": 1, "value": 2.0},
       "win_rate": {
@@ -72,7 +72,7 @@
       "assists": 7,
       "deaths": 4,
       "duration_s": 1899,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
       "kills": 1,
       "match_id": 40937186,
@@ -87,7 +87,7 @@
       "assists": 3,
       "deaths": 8,
       "duration_s": 1929,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
       "kills": 2,
       "match_id": 39915107,

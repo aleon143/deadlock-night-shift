@@ -12,7 +12,7 @@
   "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
   "form": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "games": 2,
       "kda": {"n": 2, "value": 10.0},
       "win_rate": {
@@ -24,7 +24,7 @@
       }
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "games": 2,
       "kda": {"n": 2, "value": 3.8},
       "win_rate": {
@@ -58,7 +58,7 @@
       "assists": 14,
       "deaths": 8,
       "duration_s": 1715,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
       "kills": 8,
       "match_id": 40973442,
@@ -73,7 +73,7 @@
       "assists": 10,
       "deaths": 2,
       "duration_s": 1332,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
       "kills": 6,
       "match_id": 40968590,
@@ -88,7 +88,7 @@
       "assists": 17,
       "deaths": 3,
       "duration_s": 1954,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
       "kills": 4,
       "match_id": 39955841,
@@ -103,7 +103,7 @@
       "assists": 18,
       "deaths": 2,
       "duration_s": 1594,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
       "kills": 11,
       "match_id": 39950076,

@@ -142,7 +142,7 @@ describe('players list', () => {
 describe('events list', () => {
   const coverage: PageCoverage['events'] = [
     {
-      event: { event_id: 'ns-week-03', name: 'Night Shift Week 3' },
+      event: { event_id: 'ns-week-03', name: 'Night Shift #03' },
       counts: { pending_api: 1, eligible: 4, eligible_no_sides: 2, forfeit: 1, unavailable: 0, rejected: 1 },
       diagnostics: [],
     },

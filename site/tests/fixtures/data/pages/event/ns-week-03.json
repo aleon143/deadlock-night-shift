@@ -1,6 +1,6 @@
 {
   "end_date": "2025-08-28",
-  "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+  "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
   "generated_at": "2026-12-17T00:00:00Z",
   "hero_picks": [
     {
@@ -416,10 +416,10 @@
   "page": "event",
   "regions": ["EU", "NA"],
   "schema_version": "1.0.0",
-  "scope": {"event_id": "ns-week-03", "label": "Night Shift Week 3", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "scope": {"event_id": "ns-week-03", "label": "Night Shift #03", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-27T20:21:00Z",
       "format": "bo1",
       "games": [
@@ -444,7 +444,7 @@
       "winner": {"name": "Abrahams", "team_id": "abrahams"}
     },
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-27T21:23:53Z",
       "format": "bo3",
       "games": [
@@ -478,7 +478,7 @@
       "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
     },
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-27T23:52:59Z",
       "format": "bo1",
       "games": [
@@ -503,7 +503,7 @@
       "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-28T00:50:01Z",
       "format": "bo3",
       "games": [

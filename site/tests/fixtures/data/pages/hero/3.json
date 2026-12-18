@@ -7,7 +7,7 @@
   },
   "by_event": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "kda": {"n": 3, "value": 4.909090909090909},
       "pick_rate": {
         "denominator": 6,
@@ -27,7 +27,7 @@
       "wins": 2
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "kda": {"n": 2, "value": 7.6},
       "pick_rate": {
         "denominator": 7,
@@ -79,7 +79,7 @@
       "assists": 18,
       "deaths": 1,
       "duration_s": 1761,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "kills": 6,
       "match_id": 40953951,
       "net_worth": 29885,
@@ -92,7 +92,7 @@
       "assists": 9,
       "deaths": 4,
       "duration_s": 1846,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "kills": 5,
       "match_id": 40943703,
       "net_worth": 22978,
@@ -105,7 +105,7 @@
       "assists": 14,
       "deaths": 6,
       "duration_s": 1944,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "kills": 7,
       "match_id": 39933352,
       "net_worth": 26477,
@@ -118,7 +118,7 @@
       "assists": 12,
       "deaths": 4,
       "duration_s": 2615,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "kills": 2,
       "match_id": 39923394,
       "net_worth": 47502,
@@ -131,7 +131,7 @@
       "assists": 11,
       "deaths": 1,
       "duration_s": 1929,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "kills": 8,
       "match_id": 39915107,
       "net_worth": 36269,

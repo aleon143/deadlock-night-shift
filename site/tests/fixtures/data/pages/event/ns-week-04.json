@@ -1,6 +1,6 @@
 {
   "end_date": "2025-09-04",
-  "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+  "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
   "generated_at": "2026-12-17T00:00:00Z",
   "hero_picks": [
     {
@@ -399,10 +399,10 @@
   "page": "event",
   "regions": ["EU", "NA"],
   "schema_version": "1.0.0",
-  "scope": {"event_id": "ns-week-04", "label": "Night Shift Week 4", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "scope": {"event_id": "ns-week-04", "label": "Night Shift #04", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-03T20:21:06Z",
       "format": "bo1",
       "games": [
@@ -427,7 +427,7 @@
       "winner": {"name": "Abrahams", "team_id": "abrahams"}
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-03T21:21:31Z",
       "format": "bo3",
       "games": [
@@ -470,7 +470,7 @@
       "winner": {"name": "Abrahams", "team_id": "abrahams"}
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-04T00:19:57Z",
       "format": "bo1",
       "games": [
@@ -495,7 +495,7 @@
       "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-04T01:27:32Z",
       "format": "bo3",
       "games": [

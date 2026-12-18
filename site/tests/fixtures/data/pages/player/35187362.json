@@ -12,7 +12,7 @@
   "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
   "form": [
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "games": 2,
       "kda": {"n": 2, "value": 5.375},
       "win_rate": {
@@ -24,7 +24,7 @@
       }
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "games": 3,
       "kda": {"n": 3, "value": 2.6666666666666665},
       "win_rate": {
@@ -72,7 +72,7 @@
       "assists": 0,
       "deaths": 5,
       "duration_s": 1761,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
       "kills": 1,
       "match_id": 40953951,
@@ -87,7 +87,7 @@
       "assists": 8,
       "deaths": 4,
       "duration_s": 1648,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
       "kills": 3,
       "match_id": 40948993,
@@ -102,7 +102,7 @@
       "assists": 14,
       "deaths": 3,
       "duration_s": 1846,
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
       "kills": 6,
       "match_id": 40943703,
@@ -117,7 +117,7 @@
       "assists": 23,
       "deaths": 3,
       "duration_s": 1944,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
       "kills": 6,
       "match_id": 39933352,
@@ -132,7 +132,7 @@
       "assists": 6,
       "deaths": 5,
       "duration_s": 2615,
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
       "kills": 8,
       "match_id": 39923394,

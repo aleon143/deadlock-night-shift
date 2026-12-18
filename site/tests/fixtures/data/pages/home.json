@@ -237,7 +237,7 @@
       "winner": {"name": "Team Focus", "team_id": "team-focus"}
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-04T01:27:32Z",
       "format": "bo3",
       "games": [
@@ -271,7 +271,7 @@
       "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-04T00:19:57Z",
       "format": "bo1",
       "games": [
@@ -296,7 +296,7 @@
       "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-03T21:21:31Z",
       "format": "bo3",
       "games": [
@@ -339,7 +339,7 @@
       "winner": {"name": "Abrahams", "team_id": "abrahams"}
     },
     {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-03T20:21:06Z",
       "format": "bo1",
       "games": [
@@ -364,7 +364,7 @@
       "winner": {"name": "Abrahams", "team_id": "abrahams"}
     },
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-28T00:50:01Z",
       "format": "bo3",
       "games": [
@@ -398,7 +398,7 @@
       "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-27T23:52:59Z",
       "format": "bo1",
       "games": [
@@ -423,7 +423,7 @@
       "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
-      "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+      "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
       "first_start_time": "2025-08-27T21:23:53Z",
       "format": "bo3",
       "games": [

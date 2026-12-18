@@ -1593,7 +1593,7 @@
     {
       "entries": [
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
           "match_id": 40961317,
           "player": {"account_id": 139205933, "name": "139205933", "name_source": "account_id"},
@@ -1601,7 +1601,7 @@
           "value": 16
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
           "match_id": 40973442,
           "player": {"account_id": 1871021649, "name": "1871021649", "name_source": "account_id"},
@@ -1609,7 +1609,7 @@
           "value": 14
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
           "match_id": 39933352,
           "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"},
@@ -1617,7 +1617,7 @@
           "value": 12
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
           "match_id": 39955841,
           "player": {"account_id": 399289886, "name": "399289886", "name_source": "account_id"},
@@ -1625,7 +1625,7 @@
           "value": 12
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
           "match_id": 40943703,
           "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"},
@@ -1633,7 +1633,7 @@
           "value": 12
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
           "match_id": 39950076,
           "player": {"account_id": 279125228, "name": "279125228", "name_source": "account_id"},
@@ -1641,7 +1641,7 @@
           "value": 11
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
           "match_id": 40953951,
           "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
@@ -1657,7 +1657,7 @@
           "value": 11
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
           "match_id": 39915107,
           "player": {"account_id": 298155885, "name": "298155885", "name_source": "account_id"},
@@ -1665,7 +1665,7 @@
           "value": 10
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
           "match_id": 40968590,
           "player": {"account_id": 114943410, "name": "114943410", "name_source": "account_id"},
@@ -1681,7 +1681,7 @@
     {
       "entries": [
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
           "match_id": 40948993,
           "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"},
@@ -1689,7 +1689,7 @@
           "value": 11
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
           "match_id": 39955841,
           "player": {"account_id": 1014484221, "name": "1014484221", "name_source": "account_id"},
@@ -1697,7 +1697,7 @@
           "value": 10
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 27, "name": "Yamato", "portrait": null},
           "match_id": 40973442,
           "player": {"account_id": 1014484221, "name": "1014484221", "name_source": "account_id"},
@@ -1713,7 +1713,7 @@
           "value": 10
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
           "match_id": 39915107,
           "player": {"account_id": 1045169707, "name": "1045169707", "name_source": "account_id"},
@@ -1721,7 +1721,7 @@
           "value": 9
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
           "match_id": 39923394,
           "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"},
@@ -1729,7 +1729,7 @@
           "value": 9
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
           "match_id": 39950076,
           "player": {"account_id": 108601750, "name": "108601750", "name_source": "account_id"},
@@ -1737,7 +1737,7 @@
           "value": 9
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
           "match_id": 39955841,
           "player": {"account_id": 108601750, "name": "108601750", "name_source": "account_id"},
@@ -1745,7 +1745,7 @@
           "value": 9
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
           "match_id": 40968590,
           "player": {"account_id": 108601750, "name": "108601750", "name_source": "account_id"},
@@ -1769,7 +1769,7 @@
     {
       "entries": [
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
           "match_id": 40973442,
           "player": {"account_id": 39488687, "name": "39488687", "name_source": "account_id"},
@@ -1777,7 +1777,7 @@
           "value": 27
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
           "match_id": 40961317,
           "player": {"account_id": 1014484221, "name": "1014484221", "name_source": "account_id"},
@@ -1785,7 +1785,7 @@
           "value": 25
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
           "match_id": 39933352,
           "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
@@ -1793,7 +1793,7 @@
           "value": 23
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
           "match_id": 39950076,
           "player": {"account_id": 39488687, "name": "39488687", "name_source": "account_id"},
@@ -1801,7 +1801,7 @@
           "value": 23
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
           "match_id": 40961317,
           "player": {"account_id": 108601750, "name": "108601750", "name_source": "account_id"},
@@ -1825,7 +1825,7 @@
           "value": 22
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
           "match_id": 39933352,
           "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"},
@@ -1841,7 +1841,7 @@
           "value": 21
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
           "match_id": 39955841,
           "player": {"account_id": 39488687, "name": "39488687", "name_source": "account_id"},
@@ -1865,7 +1865,7 @@
           "value": 64405
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
           "match_id": 39923394,
           "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
@@ -1873,7 +1873,7 @@
           "value": 63282
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
           "match_id": 39923394,
           "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
@@ -1897,7 +1897,7 @@
           "value": 54646
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
           "match_id": 39923394,
           "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"},
@@ -1905,7 +1905,7 @@
           "value": 52720
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
           "match_id": 39923394,
           "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
@@ -1913,7 +1913,7 @@
           "value": 51357
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
           "match_id": 39955841,
           "player": {"account_id": 114943410, "name": "114943410", "name_source": "account_id"},
@@ -1929,7 +1929,7 @@
           "value": 50603
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
           "match_id": 40943703,
           "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
@@ -1961,7 +1961,7 @@
           "value": 50707
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
           "match_id": 39923394,
           "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
@@ -1969,7 +1969,7 @@
           "value": 48902
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
           "match_id": 40973442,
           "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
@@ -1977,7 +1977,7 @@
           "value": 44309
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
           "match_id": 39923394,
           "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
@@ -1993,7 +1993,7 @@
           "value": 42863
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
           "match_id": 40961317,
           "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
@@ -2001,7 +2001,7 @@
           "value": 42550
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
           "match_id": 40961317,
           "player": {"account_id": 241312861, "name": "241312861", "name_source": "account_id"},
@@ -2009,7 +2009,7 @@
           "value": 40469
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
           "match_id": 40953951,
           "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
@@ -2033,7 +2033,7 @@
     {
       "entries": [
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 66, "name": "Victor", "portrait": null},
           "match_id": 40953951,
           "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
@@ -2041,7 +2041,7 @@
           "value": 34873
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
           "match_id": 40961317,
           "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
@@ -2049,7 +2049,7 @@
           "value": 33314
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 66, "name": "Victor", "portrait": null},
           "match_id": 40973442,
           "player": {"account_id": 271562520, "name": "271562520", "name_source": "account_id"},
@@ -2057,7 +2057,7 @@
           "value": 32616
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
           "match_id": 39923394,
           "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
@@ -2065,7 +2065,7 @@
           "value": 30647
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 66, "name": "Victor", "portrait": null},
           "match_id": 40948993,
           "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
@@ -2073,7 +2073,7 @@
           "value": 25303
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
           "match_id": 40953951,
           "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
@@ -2081,7 +2081,7 @@
           "value": 22997
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
           "match_id": 40961317,
           "player": {"account_id": 244109796, "name": "244109796", "name_source": "account_id"},
@@ -2089,7 +2089,7 @@
           "value": 22197
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
           "match_id": 40973442,
           "player": {"account_id": 39488687, "name": "39488687", "name_source": "account_id"},
@@ -2097,7 +2097,7 @@
           "value": 21656
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
           "match_id": 39955841,
           "player": {"account_id": 246214695, "name": "246214695", "name_source": "account_id"},
@@ -2105,7 +2105,7 @@
           "value": 18624
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
           "match_id": 40948993,
           "player": {"account_id": 409056238, "name": "409056238", "name_source": "account_id"},
@@ -2129,7 +2129,7 @@
           "value": 315
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
           "match_id": 39923394,
           "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
@@ -2145,7 +2145,7 @@
           "value": 304
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
           "match_id": 39923394,
           "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
@@ -2153,7 +2153,7 @@
           "value": 279
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
           "match_id": 39955841,
           "player": {"account_id": 114943410, "name": "114943410", "name_source": "account_id"},
@@ -2177,7 +2177,7 @@
           "value": 261
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
           "match_id": 40943703,
           "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
@@ -2185,7 +2185,7 @@
           "value": 251
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
           "match_id": 39923394,
           "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
@@ -2193,7 +2193,7 @@
           "value": 244
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
           "match_id": 39933352,
           "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
@@ -2217,7 +2217,7 @@
           "value": 12
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
           "match_id": 39933352,
           "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"},
@@ -2225,7 +2225,7 @@
           "value": 11
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
           "match_id": 40961317,
           "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
@@ -2233,7 +2233,7 @@
           "value": 11
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
           "match_id": 39950076,
           "player": {"account_id": 39488687, "name": "39488687", "name_source": "account_id"},
@@ -2241,7 +2241,7 @@
           "value": 10
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
           "match_id": 40937186,
           "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
@@ -2249,7 +2249,7 @@
           "value": 10
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
           "match_id": 39915107,
           "player": {"account_id": 1045169707, "name": "1045169707", "name_source": "account_id"},
@@ -2257,7 +2257,7 @@
           "value": 9
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
           "match_id": 39923394,
           "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
@@ -2265,7 +2265,7 @@
           "value": 9
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
           "match_id": 40937186,
           "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
@@ -2281,7 +2281,7 @@
           "value": 9
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
           "match_id": 39915107,
           "player": {"account_id": 1120368512, "name": "1120368512", "name_source": "account_id"},
@@ -2297,7 +2297,7 @@
     {
       "entries": [
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": null,
           "match_id": 39923394,
           "player": null,
@@ -2313,7 +2313,7 @@
           "value": 2591
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": null,
           "match_id": 40961317,
           "player": null,
@@ -2329,7 +2329,7 @@
           "value": 2037
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": null,
           "match_id": 39955841,
           "player": null,
@@ -2337,7 +2337,7 @@
           "value": 1954
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": null,
           "match_id": 39933352,
           "player": null,
@@ -2345,7 +2345,7 @@
           "value": 1944
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift Week 3"},
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": null,
           "match_id": 39915107,
           "player": null,
@@ -2353,7 +2353,7 @@
           "value": 1929
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": null,
           "match_id": 40937186,
           "player": null,
@@ -2361,7 +2361,7 @@
           "value": 1899
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": null,
           "match_id": 40943703,
           "player": null,
@@ -2369,7 +2369,7 @@
           "value": 1846
         },
         {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift Week 4"},
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": null,
           "match_id": 40953951,
           "player": null,
