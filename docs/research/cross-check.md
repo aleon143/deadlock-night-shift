@@ -13,6 +13,11 @@ which side**. Two come from one registry row: week 4 EU finals game 2 (40948993)
 reversed. That row was copied from the dlns-stats feed, and it flips the series winner. The
 third is an error on a dlns-stats page (111701120); our data is right there.
 
+**Update (phase 6 rerun).** The registry row of 40948993 has since been corrected from the
+rosters, so the roster check now agrees 18/18 and the only differences left are on dlns-stats:
+both 40948993 and 111701120 show the sides reversed there. All other numbers below are
+unchanged; see [cross-check-full.md](cross-check-full.md).
+
 ## Method
 
 `tools/cross_check.py` (read-only, needs the network, run by hand, not in CI):

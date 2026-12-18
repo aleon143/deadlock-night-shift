@@ -16,7 +16,9 @@ from dlns.export.metrics import (
     per_minute,
     percentile,
     rate,
+    side_win_rates,
     summarize_hero_rows,
+    summarize_player_rows,
     summarize_team_rows,
     wilson,
 )
@@ -192,3 +194,97 @@ def test_percentile_ranks_from_the_bottom_with_ties_sharing_the_lower_rank() -> 
     assert percentile({"games": 9, "value": 1.5}, [{"games": 9, "value": 1.5}]) is None
     with pytest.raises(ValueError, match="population"):
         percentile({"games": 12, "value": 15}, pool)
+
+
+def _player_row(**values: Any) -> dict[str, Any]:
+    """A full ``v_player_match_facts`` row: one played match of 10 minutes."""
+    stats = {"net_worth": 0, "damage": 0, "healing": 0, "last_hits": 0, "denies": 0}
+    return _row(duration_s=600, **stats) | values
+
+
+def test_player_games_and_win_rate_sum_before_dividing() -> None:
+    # games: Σ games = 3 (one row per played match). win_rate: Σ wins / Σ games = 2 / 3, with
+    # the Wilson interval of test_wilson_matches_hand_computation; 3 < 10 games is low sample.
+    rows = [_player_row(wins=1), _player_row(wins=1), _player_row()]
+    summary = summarize_player_rows(rows)
+    assert (summary["games"], summary["wins"], summary["losses"]) == (3, 2, 1)
+    win_rate = summary["win_rate"]
+    assert (win_rate["numerator"], win_rate["denominator"]) == (2, 3)
+    assert win_rate["value"] == pytest.approx(2 / 3)
+    assert win_rate["interval"]["low"] == pytest.approx(0.207660, abs=1e-6)
+    assert win_rate["interval"]["high"] == pytest.approx(0.938508, abs=1e-6)
+    assert win_rate["low_sample"] is True
+    assert summary["low_sample"] is True
+    # The threshold is inclusive: three games are enough when the threshold is three.
+    assert summarize_player_rows(rows, low_sample_threshold=3)["win_rate"]["low_sample"] is False
+    # No games: no rate, and the reason says why.
+    assert summarize_player_rows([])["win_rate"]["unavailable_reason"] == "no_games"
+
+
+def test_souls_and_healing_per_min_sum_both_terms_over_counted_rows() -> None:
+    rows = [
+        _player_row(net_worth=30000, healing=4000, duration_s=1800),  # 30 min
+        _player_row(net_worth=12000, healing=None, duration_s=600),  # 10 min, no healing
+        _player_row(net_worth=5000, healing=500, duration_s=300, abandoned=1),  # left early
+    ]
+    summary = summarize_player_rows(rows)
+    # Souls: the abandon leaves both terms: (30000 + 12000) / (30 + 10 min) = 1050.
+    assert summary["souls_per_min"] == {"value": 1050.0, "n": 2}
+    # Healing: the unrecorded row also leaves both terms: 4000 / 30 min.
+    assert summary["healing_per_min"]["n"] == 1
+    assert summary["healing_per_min"]["value"] == pytest.approx(4000 / 30)
+
+
+def test_objective_damage_is_a_team_mean_and_never_a_player_stat() -> None:
+    # The toy finals: AUSKR did 11832 objective damage in M1 and 2000 in M2 (test_facts).
+    rows = [_team_row(objective_damage=11832), _team_row(objective_damage=2000)]
+    # Σ objective_damage / Σ games = 13832 / 2.
+    assert summarize_team_rows(rows)["objective_damage_per_game"] == {"value": 6916.0, "n": 2}
+    assert "objective_damage_per_game" not in summarize_player_rows([_player_row()])
+
+
+def test_side_win_rates_count_each_side_on_its_own() -> None:
+    rows = [
+        _team_row(side="amber", wins=1),
+        _team_row(side="amber", wins=1),
+        _team_row(side="amber"),
+        _team_row(side="sapphire"),
+    ]
+    split = side_win_rates(rows)
+    # Amber: 2 wins in 3 games; sapphire: 0 in 1 (Wilson 0/1 starts at exactly 0).
+    assert (split["amber"]["numerator"], split["amber"]["denominator"]) == (2, 3)
+    assert (split["sapphire"]["value"], split["sapphire"]["denominator"]) == (0.0, 1)
+    assert split["sapphire"]["interval"]["low"] == 0
+    assert split["sapphire"]["interval"]["high"] == pytest.approx(0.793451, abs=1e-6)
+    assert split["amber"]["low_sample"] is True
+    assert split["sapphire"]["low_sample"] is True
+    # A team that never played sapphire has no sapphire rate.
+    assert side_win_rates(rows[:1])["sapphire"]["unavailable_reason"] == "no_games"
+
+
+def test_hero_win_rate_is_wins_over_picks() -> None:
+    def pick(won: int) -> dict[str, Any]:
+        return {
+            "picks": 1,
+            "wins": won,
+            "kills": 0,
+            "deaths": 0,
+            "assists": 0,
+            "net_worth": 0,
+            "damage": 0,
+            "healing": 0,
+            "duration_s": 60,
+            "abandoned": 0,
+        }
+
+    # 9 wins in 12 picks: p = 0.75; Wilson centre 0.910061, margin 0.292647, denominator
+    # 1.320122, so the interval is 0.467695 to 0.911058. 12 picks is not low sample.
+    twelve = [pick(1)] * 9 + [pick(0)] * 3
+    win_rate = summarize_hero_rows(twelve, scope_matches=20)["win_rate"]
+    assert (win_rate["value"], win_rate["numerator"], win_rate["denominator"]) == (0.75, 9, 12)
+    assert win_rate["interval"]["low"] == pytest.approx(0.467695, abs=1e-6)
+    assert win_rate["interval"]["high"] == pytest.approx(0.911058, abs=1e-6)
+    assert win_rate["low_sample"] is False
+    # The denominator is picks, not matches in scope: 9 picks is under the threshold of 10.
+    nine = summarize_hero_rows([pick(1)] * 9, scope_matches=20)
+    assert (nine["win_rate"]["value"], nine["win_rate"]["low_sample"]) == (1.0, True)
