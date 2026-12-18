@@ -2,7 +2,8 @@
 /**
  * Series preview / result, the "broadcast kit" (plan §12): teams header → head-to-head history →
  * recent form (last 5 series) → rosters with hero pools and per-minute stats → games. Everything
- * is "going in": the payload counts only what started before the series' first game (`cutoff`).
+ * is "going in": head-to-head and recent form count only what started before the series' first game
+ * (`cutoff`); rosters use their own window, or all counted games for a team's first series.
  * Every number comes from the payload (`dlns.export.metrics`, the mirror of metrics.ts).
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -28,7 +29,7 @@ import {
 } from '../../lib/entity-tables';
 import { href } from '../../lib/nav';
 import type { Column, TableRow } from '../../lib/table-types';
-import { needsAllGames, rosterFromFacts, type RosterEntry } from '../../lib/series-roster';
+import { needsAllGames, rosterFromFacts, seriesScopeText, type RosterEntry } from '../../lib/series-roster';
 
 export function getStaticPaths() {
   const dir = join(dataDir(), 'pages', 'series');
@@ -116,6 +117,11 @@ const windowText = (side: PageSeries['team_a']): string =>
       : `No series before this one, so no stats window (${ROSTER_SOURCE[side.roster_source].toLowerCase()}).`
     : `${ROSTER_SOURCE[side.roster_source]}; stats from ${formatDate(side.window.from)} ${side.window.to === null ? 'to date' : `to before ${formatDate(side.window.to)}`}, every counted game.`;
 const sides = [page.team_a, page.team_b] as const;
+const scopeText = seriesScopeText(
+  going,
+  played,
+  sides.filter(needsAllGames).map((side) => side.team.name),
+);
 ---
 
 <AppShell
@@ -140,9 +146,7 @@ const sides = [page.team_a, page.team_b] as const;
     </Fragment>
   </PageHeader>
   <div class="container page">
-    <p class="muted sample">
-      Head-to-head, form and roster stats count only what started {going}{played ? ' (the form these teams brought to it)' : ''}.
-    </p>
+    <p class="muted sample" data-testid="series-scope">{scopeText}</p>
 
     <section aria-labelledby="h-h2h">
       <h2 id="h-h2h">Head-to-head</h2>

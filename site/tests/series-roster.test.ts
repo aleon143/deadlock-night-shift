@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { FactsPlayerMatch, PageHeroes, PageMatches, PageSeries } from '../src/lib/contracts.gen';
 import { summarizePlayerRows, type PlayerMatchRow } from '../src/lib/metrics';
-import { needsAllGames, rosterFromFacts } from '../src/lib/series-roster';
+import { needsAllGames, rosterFromFacts, seriesScopeText } from '../src/lib/series-roster';
 
 const DATA = fileURLToPath(new URL('./fixtures/data/', import.meta.url));
 const read = <T>(path: string): T => JSON.parse(readFileSync(DATA + path, 'utf-8')) as T;
@@ -94,5 +94,24 @@ describe('rosterFromFacts', () => {
     expect(needsAllGames(side)).toBe(true);
     expect(needsAllGames({ ...side, roster: [] })).toBe(false);
     expect(needsAllGames({ ...side, window: { ...side.window, from: '2025-01-01T00:00:00Z' } })).toBe(false);
+  });
+});
+
+describe('seriesScopeText (the intro agrees with the roster captions)', () => {
+  it('limits the cutoff to head-to-head and recent form and names fallback rosters', () => {
+    const text = seriesScopeText('before Dec 11, 2026', true, ['AUSKR', 'Team Focus']);
+    expect(text).toBe(
+      'Head-to-head and recent form count only what started before Dec 11, 2026 (the form these teams brought to it). ' +
+        "Roster stats use the window in each roster's caption: AUSKR and Team Focus have no earlier series, " +
+        'so their rosters count all counted games, this series included.',
+    );
+    expect(text).not.toMatch(/roster stats count only/i);
+  });
+
+  it('one fallback team, and none', () => {
+    expect(seriesScopeText('to date', false, ['AUSKR'])).toContain('AUSKR has no earlier series, so its roster counts');
+    expect(seriesScopeText('to date', false, [])).toBe(
+      "Head-to-head and recent form count only what started to date. Roster stats use the window in each roster's caption.",
+    );
   });
 });

@@ -73,6 +73,18 @@ test.describe('source notes and per-patch trends', () => {
     await expect(roster.locator('tbody tr')).toHaveCount(side.roster.length);
     await expect(roster).not.toContainText('No games in window');
     await expect(page.getByText('stats are over all their counted games').first()).toBeVisible();
+    // The intro and the roster caption agree: the cutoff covers head-to-head and recent form
+    // only, and the intro points to the caption of each roster on the all-games fallback.
+    const intro = page.getByTestId('series-scope');
+    await expect(intro).toContainText('Head-to-head and recent form count only what started before');
+    await expect(intro).not.toContainText('roster stats count only');
+    for (const s of [series.team_a, series.team_b]) {
+      await expect(intro).toContainText(s.team.name);
+      await expect(page.getByRole('table', { name: `${s.team.name} roster` })).toHaveAccessibleDescription(
+        /stats are over all their counted games/,
+      );
+    }
+    await expect(intro).toContainText("roster's caption");
     await expectNoSeriousViolations(page);
   });
 });
