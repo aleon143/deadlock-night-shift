@@ -46,6 +46,28 @@ describe('leaderboards model', () => {
     });
   });
 
+  it('flags low samples by the games behind each value, not all games (Codex phase 4 r1)', () => {
+    const base = must(facts.rows[0]);
+    // Ten games: damage recorded in one, and one abandon (excluded from per-minute rates).
+    const rows = Array.from({ length: 10 }, (_, i) => ({
+      ...base,
+      account_id: 999_000_001,
+      match_id: 900_000 + i,
+      damage: i === 0 ? 12_000 : null,
+      abandoned: (i === 9 ? 1 : 0) as 0 | 1,
+    }));
+    const boards = boardsFromRows(rows, page.boards, page.players, 10, page.top_n);
+    const damage = must(boards.find((b) => b.metric_id === 'damage_per_min'));
+    expect(damage.average?.entries[0]).toMatchObject({ games: 10, n: 1, low_sample: true });
+    expect(damage.total?.entries[0]).toMatchObject({ games: 10, n: 1, low_sample: true });
+    const souls = must(boards.find((b) => b.metric_id === 'souls_per_min'));
+    expect(souls.average?.entries[0]).toMatchObject({ games: 10, n: 9, low_sample: true });
+    const games = must(boards.find((b) => b.metric_id === 'games'));
+    expect(games.total?.entries[0]).toMatchObject({ games: 10, n: 10, low_sample: false });
+    const winRate = must(boards.find((b) => b.metric_id === 'win_rate'));
+    expect(winRate.average?.entries[0]).toMatchObject({ games: 10, n: 10, low_sample: false });
+  });
+
   it('filters records to the scope', () => {
     const event = must(events[0]);
     const rows = scopedRows(facts.rows, facts.dimensions, { event_id: event.event_id });
@@ -76,6 +98,50 @@ describe('search model', () => {
   it('finds nothing for an empty or unknown query', () => {
     expect(search('   ')).toEqual([]);
     expect(search('zzzzqqq')).toEqual([]);
+  });
+
+  describe('punctuation-only handles and aliases (Codex phase 4 r1)', () => {
+    const player = (id: string, name: string, aliases: string[] = []): SearchIndex['entries'][number] => ({
+      kind: 'player',
+      id,
+      name,
+      aliases,
+      detail: null,
+    });
+    const entries = [
+      player('101', '???'),
+      player('102', '...'),
+      player('103', 'Night Owl', ['-_-']),
+      player('104', 'Owl Watcher'),
+      ...index.entries,
+    ];
+    const punct = buildSearch(entries);
+
+    it('finds a handle with no letters or digits by its exact text', () => {
+      expect(punct('???').map((h) => h.entry.id)).toEqual(['101']);
+      expect(punct(' ... ').map((h) => h.entry.id)).toEqual(['102']);
+    });
+
+    it('finds a player by a punctuation-only alias and names the alias', () => {
+      const [hit] = punct('-_-');
+      expect(hit?.entry.id).toBe('103');
+      expect(hit?.via).toBe('-_-');
+      expect(hit?.href).toBe('/player/103/');
+    });
+
+    it('lists exact matches before the limit cuts the fuzzy ones', () => {
+      const many = buildSearch([
+        ...Array.from({ length: 12 }, (_, i) => player(String(200 + i), `owl ${i}`)),
+        player('300', 'OWL'),
+      ]);
+      const hits = many('owl', 3);
+      expect(hits).toHaveLength(3);
+      expect(hits[0]?.entry.id).toBe('300');
+    });
+
+    it('matches exact names case- and spacing-insensitively', () => {
+      expect(punct('night   OWL')[0]?.entry.id).toBe('103');
+    });
   });
 
   it('links each kind to its page', () => {

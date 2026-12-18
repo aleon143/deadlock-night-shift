@@ -52,6 +52,7 @@ export function heroTableRows(rows: readonly HeroListRow[]): TableRow[] {
     cells: {
       hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: row.hero.portrait },
       picks: row.picks,
+      matches: row.pick_rate.denominator,
       pick_rate: rateCell(row.pick_rate),
       win_rate: rateCell(row.win_rate),
       kda: statCell(row.kda, 2),
@@ -126,6 +127,8 @@ export function trendPoints(rows: readonly HeroTrendRow[]): FormPoint[] {
 export const TREND_COLUMNS = (label: string): Column[] => [
   { key: 'label', label, kind: 'entity' },
   { key: 'picks', label: 'Picks', kind: 'int' },
+  // Each row's pick-rate denominator differs, so it is shown (plan §11; Codex phase 4 r1).
+  { key: 'matches', label: 'Matches', title: 'Counted matches in that ' + label.toLowerCase() + ' (pick-rate denominator)', kind: 'int' },
   rateColumn('pick_rate', 'Pick rate', 'Matches with the hero over matches in that ' + label.toLowerCase()),
   rateColumn('win_rate', 'Win rate', 'Wins over picks'),
 ];
@@ -137,6 +140,7 @@ export function trendRows(rows: readonly HeroTrendRow[]): TableRow[] {
     cells: {
       label: 'event' in row ? { text: row.event.name, href: eventHref(row.event.event_id) } : { text: trendLabel(row) },
       picks: row.picks,
+      matches: row.pick_rate.denominator,
       pick_rate: rateCell(row.pick_rate),
       win_rate: rateCell(row.win_rate),
     },

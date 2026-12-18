@@ -8,11 +8,13 @@ import {
   heroRowsFromFacts,
   heroTableRows,
   recentMatchRows,
+  TREND_COLUMNS,
   topPlayerRows,
   trendLabel,
   trendPoints,
   trendRows,
 } from '../src/lib/hero-tables';
+import { rate } from '../src/lib/metrics';
 import { filterFacts, resolveScope } from '../src/lib/scope';
 import type { RichCell } from '../src/lib/table-types';
 
@@ -68,6 +70,19 @@ describe('hero page', () => {
     const points = trendPoints(page.by_event);
     expect(points.map((p) => p.games)).toEqual(page.by_event.map((r) => r.picks));
     expect(points[0]?.label).toBe(page.by_event[0]?.event.name);
+  });
+
+  it('shows each trend row its own pick-rate denominator (Codex phase 4 r1)', () => {
+    const [first] = page.by_event;
+    if (first === undefined) throw new Error('fixture hero has no event row');
+    const six = { ...first, picks: 2, pick_rate: rate(2, 6) };
+    const forty = { ...first, picks: 8, pick_rate: rate(8, 40) };
+    expect(TREND_COLUMNS('Event').map((c) => c.key)).toContain('matches');
+    const rows = trendRows([six, forty]);
+    expect(rows.map((r) => r.cells.matches)).toEqual([6, 40]);
+    expect(rows.map((r) => r.cells.picks)).toEqual([2, 8]);
+    const patchRows = trendRows(page.by_patch);
+    expect(patchRows.map((r) => r.cells.matches)).toEqual(page.by_patch.map((r) => r.pick_rate.denominator));
   });
 
   it('links top players and recent matches', () => {

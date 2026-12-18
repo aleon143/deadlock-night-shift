@@ -74,6 +74,10 @@
   // svelte-ignore state_referenced_locally
   let status = $state<'ready' | 'loading' | 'error'>(pinned ?? 'ready');
   let failure = $state('');
+  // The default view needs no facts: its payload is always on hand, so a failed or slow facts
+  // request never blocks it after Reset (Codex phase 4 r1, as in PlayersExplorer). Loading and
+  // error apply to other views only; a completion after Reset only fills `facts`.
+  const view = $derived(pinned ?? (isDefault ? 'ready' : status));
 
   const scoped = $derived(isDefault || facts === null ? null : scopedRows(facts.rows, dimensions, query.filter));
   const boards = $derived(
@@ -181,7 +185,7 @@
   );
 
   async function ensureFacts() {
-    if (facts !== null || isDefault) return;
+    if (facts !== null || isDefault || status === 'loading') return;
     status = 'loading';
     try {
       const response = await fetch(factsUrl);
@@ -213,9 +217,9 @@
 
 <div class="explorer">
   <FilterBar {filters} label={filterLabel} />
-  {#if status === 'loading'}
+  {#if view === 'loading'}
     <LoadingState variant="table" rows={6} label="Recomputing leaderboards for this scope" />
-  {:else if status === 'error'}
+  {:else if view === 'error'}
     <ErrorState detail={failure || `GET ${factsUrl} failed`} />
   {:else}
     <section class="block" aria-labelledby="{id}-board-h">

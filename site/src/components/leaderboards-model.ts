@@ -8,6 +8,9 @@
  *   metric (metrics.ts computes every value); totals rank every player by the summed facts
  *   column over the rows that recorded it;
  * - a player without a value is not ranked (counted in `unranked`), never ranked as 0;
+ * - `low_sample` is `n < LOW_SAMPLE_GAMES`, where `n` is the games that recorded the value
+ *   (missing damage or healing, abandons in per-minute rates); `minGames` is only the average
+ *   boards' eligibility threshold;
  * - order: value descending, more games, lower account id; standard competition ranks;
  * - records: single player-match values (match duration for `duration`), highest first, ties
  *   by match id then account id; rows without the stat are counted in `unrecorded`.
@@ -126,6 +129,7 @@ function average(
       continue;
     }
     const isRate = 'denominator' in metric;
+    const n = isRate ? metric.denominator : metric.n;
     candidates.push({
       value: metric.value,
       games: summary.games,
@@ -133,9 +137,10 @@ function average(
       entry: {
         games: summary.games,
         value: metric.value,
-        n: isRate ? metric.denominator : metric.n,
+        n,
         interval: isRate ? metric.interval : null,
-        low_sample: summary.low_sample,
+        // The flag follows the games behind this value (n), not all games (Codex phase 4 r1).
+        low_sample: isLowSample(n),
       },
     });
   }
@@ -168,7 +173,7 @@ function total(
       value: sum,
       games: rows.length,
       account,
-      entry: { games: rows.length, value: sum, n: recorded, interval: null, low_sample: isLowSample(rows.length) },
+      entry: { games: rows.length, value: sum, n: recorded, interval: null, low_sample: isLowSample(recorded) },
     });
   }
   return { label, entries: ranked(candidates, limit, names), unranked };

@@ -360,6 +360,19 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         emptyTitle="No matches in this scope"
         emptyMessage="No games match Region: Asia and Stage: Groups. Clear a filter to widen the scope."
       />
+      <div id="hidden-caption-table">
+        <h3 class="sub-h">Caption hidden under a section heading · note still shown</h3>
+        <DataTable
+          client:load
+          id="hidden-caption"
+          caption="Players · hidden caption"
+          hideCaption
+          note="Every player, no games threshold · 2 without a recorded value not ranked"
+          columns={playerColumns.slice(0, 5)}
+          rows={rows.slice(0, 3)}
+          pageSize={0}
+        />
+      </div>
     </section>
 
     <!-- ── Entity pages (phase 3) ──────────────────────────────── -->

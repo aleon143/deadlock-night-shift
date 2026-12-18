@@ -23,7 +23,17 @@ test.describe('J6 match → hero → top player', () => {
   test('match → hero page → top player', async ({ page }) => {
     const { matchId, heroId, heroName, topPlayer } = pickJourney();
     await page.goto(`/match/${matchId}/`);
-    await page.locator(`main a[href$="/hero/${heroId}/"]`).first().click();
+    // Keyboard focus on a scoreboard hero portrait shows the focus ring and keeps the side
+    // stripe (Codex phase 4 r1: the stripe's box-shadow hid the ring).
+    const portrait = page.locator(`main a.portrait[href$="/hero/${heroId}/"]`).first();
+    await page.keyboard.press('Tab');
+    await portrait.focus();
+    await expect(portrait).toBeFocused();
+    expect(await portrait.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
+    const shadow = await portrait.evaluate((el) => getComputedStyle(el).boxShadow);
+    expect(shadow, 'focus ring (2px spread)').toMatch(/0px 0px 0px 2px/);
+    expect(shadow, 'side stripe kept').toMatch(/inset/);
+    await page.keyboard.press('Enter');
 
     await expect(page).toHaveURL(new RegExp(`/hero/${heroId}/$`));
     await expect(page.getByRole('heading', { level: 1, name: heroName })).toBeVisible();

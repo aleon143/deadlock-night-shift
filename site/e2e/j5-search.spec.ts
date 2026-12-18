@@ -7,8 +7,16 @@ import { expectNoSeriousA11yViolations, fixture } from './journey-utils';
 const index = fixture<SearchIndex>('search/index.json');
 const teamWithAlias = index.entries.find((e) => e.kind === 'team' && e.aliases.length > 0);
 // Fixture players have no curated handle or pinned Steam name, so their account id is the name
-// they are known by; a player with an alias (when the fixture has one) is preferred.
-const player = index.entries.find((e) => e.kind === 'player' && e.aliases.length > 0) ?? index.entries.find((e) => e.kind === 'player');
+// they are known by. To exercise a real alias lookup in the browser, the served search index is
+// intercepted and one fixture player is given a handle and a punctuation-only alias (Codex
+// phase 4 r1: such aliases were unsearchable). The fixture files themselves are unchanged; the
+// account-id lookup is covered by tests/leaderboards-search.test.ts.
+const fixturePlayer = index.entries.find((e) => e.kind === 'player');
+const player = fixturePlayer ? { ...fixturePlayer, name: 'Night Owl', aliases: ['-_-'] } : undefined;
+const servedIndex: SearchIndex = {
+  ...index,
+  entries: index.entries.map((e) => (player && e.kind === 'player' && e.id === player.id ? player : e)),
+};
 const match = index.entries.find((e) => e.kind === 'match');
 
 /** The shell search box once its island (client:idle) has hydrated. */
@@ -20,12 +28,14 @@ async function searchBox(page: Page) {
 }
 
 test.describe('J5 global search', () => {
-  test('a team alias, a player and a match id each open their page', async ({ page }) => {
+  test('a team alias, a player alias and a match id each open their page', async ({ page }) => {
     expect(teamWithAlias, 'fixture team with an alias').toBeDefined();
     expect(player, 'fixture player').toBeDefined();
     expect(match, 'fixture match').toBeDefined();
     if (!teamWithAlias || !player || !match) return;
     const alias = teamWithAlias.aliases[0] ?? '';
+
+    await page.route('**/data/search/index.json', (route) => route.fulfill({ json: servedIndex }));
 
     // Team alias: the suggestion names the team and the alias that matched.
     await page.goto('/');
@@ -43,11 +53,10 @@ test.describe('J5 global search', () => {
     await expect(page).toHaveURL(new RegExp(`/team/${teamWithAlias.id}/$`));
     await expect(page.getByRole('heading', { level: 1, name: teamWithAlias.name })).toBeVisible();
 
-    // Player: by alias (or account id) from the team page's shell.
-    const term = player.aliases[0] ?? player.name;
+    // Player: by the alias alone, from the team page's shell.
     box = await searchBox(page);
-    await box.fill(term);
-    await listbox.getByRole('option', { name: new RegExp(player.name) }).first().click();
+    await box.fill('-_-');
+    await listbox.getByRole('option', { name: /Night Owl.*also known as -_-/ }).click();
     await expect(page).toHaveURL(new RegExp(`/player/${player.id}/$`));
 
     // Match id: Escape closes the list; Enter with no option chosen opens the results page.

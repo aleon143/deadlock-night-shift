@@ -99,6 +99,17 @@
   .portrait.sapphire {
     box-shadow: inset 0 -2px 0 var(--sapphire);
   }
+  /* The side stripe above outranks the global :focus-visible ring, so linked portraits restate
+     the ring and keep the stripe (Codex phase 4 r1). */
+  a.portrait:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+  a.portrait.amber:focus-visible {
+    box-shadow: inset 0 -2px 0 var(--amber), var(--focus-ring);
+  }
+  a.portrait.sapphire:focus-visible {
+    box-shadow: inset 0 -2px 0 var(--sapphire), var(--focus-ring);
+  }
   .portrait img {
     width: 100%;
     height: 100%;

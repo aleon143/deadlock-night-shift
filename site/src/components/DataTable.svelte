@@ -27,7 +27,7 @@
     emptyMessage?: string;
     /** Scroll container height so the header can stick (CSS length). */
     maxHeight?: string;
-    /** Extra line under the caption, e.g. sample size and threshold. */
+    /** Extra line under the caption, e.g. sample size and threshold; shown even with `hideCaption`. */
     note?: string;
     id?: string;
   }
@@ -129,12 +129,14 @@
 </script>
 
 <div class="dt" class:more={moreColumns}>
-  {#if !hideCaption || hasSecondary}
+  {#if !hideCaption || note || hasSecondary}
     <div class="dt-top">
-      {#if !hideCaption}
+      <!-- A hidden caption hides only the title: the note carries thresholds and missing-data
+           counts, so it always shows (Codex phase 4 r1). -->
+      {#if !hideCaption || note}
         <div>
-          <h3 class="dt-caption" id="{id}-caption">{caption}</h3>
-          {#if note}<p class="dt-note">{note}</p>{/if}
+          {#if !hideCaption}<h3 class="dt-caption" id="{id}-caption">{caption}</h3>{/if}
+          {#if note}<p class="dt-note" id="{id}-note">{note}</p>{/if}
         </div>
       {/if}
       {#if hasSecondary}
@@ -152,7 +154,7 @@
   {/if}
 
   <div class="scroll" id="{id}-scroll" style:max-height={maxHeight}>
-    <table aria-labelledby={hideCaption ? undefined : `${id}-caption`} aria-label={hideCaption ? caption : undefined}>
+    <table aria-labelledby={hideCaption ? undefined : `${id}-caption`} aria-label={hideCaption ? caption : undefined} aria-describedby={note ? `${id}-note` : undefined}>
       <thead>
         <tr>
           {#each columns as col, ci (col.key)}

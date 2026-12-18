@@ -39,12 +39,32 @@ interface Doc {
   id: string;
 }
 
-/** A search function over the index entries; an empty query finds nothing. */
+/** Case-, width- and spacing-insensitive form used for exact name and alias matches. */
+export function normalizeName(text: string): string {
+  return text.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+/**
+ * A search function over the index entries; an empty query finds nothing.
+ *
+ * MiniSearch's tokenizer drops punctuation, so a handle such as `???` or `-_-` has no tokens
+ * and could never match (Codex phase 4 r1). Exact normalized matches on a name, alias or id
+ * are therefore looked up separately and listed first, before the result limit applies.
+ */
 export function buildSearch(entries: readonly SearchEntry[]): (query: string, limit?: number) => SearchHit[] {
   const byKey = new Map<string, SearchEntry>();
+  const exact = new Map<string, string[]>();
+  const addExact = (text: string, key: string) => {
+    const norm = normalizeName(text);
+    if (norm === '') return;
+    const keys = exact.get(norm) ?? [];
+    if (!keys.includes(key)) keys.push(key);
+    exact.set(norm, keys);
+  };
   const docs: Doc[] = entries.map((entry) => {
     const key = `${entry.kind}:${entry.id}`;
     byKey.set(key, entry);
+    for (const text of [entry.name, entry.id, ...entry.aliases]) addExact(text, key);
     return { key, name: entry.name, aliases: entry.aliases.join(' | '), id: entry.id };
   });
   const index = new MiniSearch<Doc>({
@@ -61,13 +81,19 @@ export function buildSearch(entries: readonly SearchEntry[]): (query: string, li
   return (query, limit = 8) => {
     const q = query.trim();
     if (q === '') return [];
-    return index.search(q).slice(0, limit).flatMap((result) => {
-      const entry = byKey.get(String(result.id));
+    const norm = normalizeName(q);
+    const keys = [...(exact.get(norm) ?? [])];
+    for (const result of index.search(q)) {
+      const key = String(result.id);
+      if (!keys.includes(key)) keys.push(key);
+    }
+    return keys.slice(0, limit).flatMap((key) => {
+      const entry = byKey.get(key);
       if (!entry) return [];
-      const lower = q.toLowerCase();
-      const nameHit = entry.name.toLowerCase().includes(lower) || entry.id.toLowerCase().includes(lower);
-      const via = nameHit ? null : (entry.aliases.find((a) => a.toLowerCase().includes(lower)) ?? null);
-      return [{ key: String(result.id), entry, href: entryHref(entry), via }];
+      const includes = (text: string) => normalizeName(text).includes(norm);
+      const nameHit = includes(entry.name) || includes(entry.id);
+      const via = nameHit ? null : (entry.aliases.find(includes) ?? null);
+      return [{ key, entry, href: entryHref(entry), via }];
     });
   };
 }
