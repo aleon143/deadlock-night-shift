@@ -8,8 +8,13 @@ Usage::
     uv run python tools/refresh_assets.py patches      # data/nightshift/patches.csv
     uv run python tools/refresh_assets.py heroes       # data/assets/heroes.json
     uv run python tools/refresh_assets.py steam-names  # data/assets/steam_names.json
+    uv run python tools/refresh_assets.py hero-images  # data/assets/heroes/<id>/*.webp
 
 ``patches`` only appends rows (reviewed rows win); check ``is_gameplay`` of every new row.
+``hero-images`` downloads the official art pinned in ``heroes.json`` (Valve's, served by
+deadlock-api): portrait and card as they are, the background scaled down and re-encoded. It
+skips files whose pinned copy still matches the manifest (``--force`` fetches them again) and
+never deletes a file: a failed download keeps the old copy and the tool exits non-zero.
 ``steam-names`` looks up the accounts of ``players.csv`` and of every archived match of the
 registry. Requests carry a generic User-Agent and no key or personal data.
 """
@@ -18,22 +23,32 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
+import io
 import json
 import os
 import sys
 import tempfile
-from collections.abc import Sequence
+import time
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from itertools import batched
 from pathlib import Path
 from typing import Any
 
 import httpx
+from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel
 
 from dlns.api import parse_match
 from dlns.build.archive import archive_path
-from dlns.build.heroes import HEROES_ENDPOINT, pin_heroes
+from dlns.build.heroes import (
+    HERO_IMAGE_FILES,
+    HERO_IMAGE_SOURCES,
+    HEROES_ENDPOINT,
+    load_pinned_heroes,
+    pin_heroes,
+)
 from dlns.build.patch_history import derive_patches, merge_patches
 from dlns.build.steam_names import MAX_IDS_PER_REQUEST, STEAM_PROFILES_ENDPOINT, pin_steam_names
 from dlns.registry import load_registry
@@ -46,6 +61,16 @@ PATCH_NOTES_ENDPOINT = f"{API}/v2/patches"
 BIG_DAYS_ENDPOINT = f"{API}/v1/patches/big-days"
 USER_AGENT = "dlns-stats-refresh/0.1"
 TIMEOUT_S = 60.0
+
+#: Backgrounds are 1-2 MB upstream; the site shows them dimmed behind a banner, so they are
+#: scaled to this longest side and re-encoded as WebP, stepping the quality down until the
+#: file fits the budget (the last quality is kept even when it does not).
+BACKGROUND_MAX_SIDE = 1280
+BACKGROUND_QUALITIES = (62, 55, 48, 40)
+BACKGROUND_MAX_BYTES = 150_000
+#: Pause between two downloads, so the asset host sees a slow, sequential client.
+PAUSE_S = 0.1
+MANIFEST_NAME = "manifest.json"
 
 
 def _get(client: httpx.Client, url: str, params: dict[str, str] | None = None) -> Any:
@@ -93,6 +118,160 @@ def refresh_heroes(client: httpx.Client, target: Path) -> str:
     pinned = pin_heroes(_get(client, HEROES_ENDPOINT), _now())
     _write_pinned(target, pinned)
     return f"heroes: {len(pinned.heroes)} pinned in {target}"
+
+
+class ImageError(Exception):
+    """A downloaded file that is not the image it should be."""
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _write_bytes(path: Path, data: bytes) -> None:
+    """Replace ``path`` atomically, so a crash never leaves half an image."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        Path(tmp_name).replace(path)
+    except BaseException:
+        Path(tmp_name).unlink(missing_ok=True)
+        raise
+
+
+def _open_image(data: bytes) -> Image.Image:
+    """Decode ``data`` fully, so a truncated or non-image answer is refused."""
+    try:
+        image = Image.open(io.BytesIO(data))
+        image.load()
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as exc:
+        raise ImageError(f"not a readable image: {exc}") from exc
+    return image
+
+
+def shrink_background(data: bytes) -> tuple[bytes, tuple[int, int]]:
+    """Scale a background to :data:`BACKGROUND_MAX_SIDE` and re-encode it as WebP.
+
+    Returns the encoded bytes and their pixel size. An image already small enough is not
+    enlarged, only re-encoded.
+    """
+    image = _open_image(data)
+    if image.mode not in ("RGB", "RGBA"):
+        image = image.convert("RGBA" if "A" in image.getbands() else "RGB")
+    scale = BACKGROUND_MAX_SIDE / max(image.size)
+    if scale < 1:
+        size = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
+        image = image.resize(size, Image.Resampling.LANCZOS)
+    encoded = b""
+    for quality in BACKGROUND_QUALITIES:
+        buffer = io.BytesIO()
+        image.save(buffer, format="WEBP", quality=quality, method=6)
+        encoded = buffer.getvalue()
+        if len(encoded) <= BACKGROUND_MAX_BYTES:
+            break
+    return encoded, image.size
+
+
+def _load_manifest(path: Path) -> dict[str, dict[str, Any]]:
+    """The ``files`` of an existing manifest; none when the file is absent."""
+    if not path.is_file():
+        return {}
+    files: dict[str, dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))["files"]
+    return files
+
+
+def _is_current(path: Path, entry: dict[str, Any] | None, url: str) -> bool:
+    """Whether the pinned copy is the one the manifest describes for this source address."""
+    return (
+        entry is not None
+        and entry.get("source_url") == url
+        and path.is_file()
+        and _sha256(path.read_bytes()) == entry.get("sha256")
+    )
+
+
+def _fetch_image(
+    client: httpx.Client, url: str, kind: str, fetched_at: str
+) -> tuple[bytes, dict[str, Any]]:
+    """Download one image; return the bytes to pin and their manifest entry."""
+    response = client.get(url)
+    response.raise_for_status()
+    source: bytes = response.content
+    entry: dict[str, Any] = {"source_url": url, "fetched_at": fetched_at}
+    if kind == "background":
+        data, (width, height) = shrink_background(source)
+        entry |= {"source_sha256": _sha256(source), "source_bytes": len(source)}
+    else:
+        data = source
+        width, height = _open_image(source).size
+    entry |= {"sha256": _sha256(data), "bytes": len(data), "width": width, "height": height}
+    return data, entry
+
+
+def refresh_hero_images(
+    client: httpx.Client,
+    heroes_path: Path,
+    target_dir: Path,
+    *,
+    force: bool = False,
+    fetched_at: str | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> tuple[str, list[str]]:
+    """Download the art of every pinned hero into ``target_dir/<hero_id>/``.
+
+    Returns the summary line and the failures (``"<file>: <reason>"``). A failure leaves the
+    file and its manifest entry as they were; every other file is still fetched, so one broken
+    address does not hold back the rest. Nothing is ever deleted.
+    """
+    fetched_at = fetched_at or _now()
+    manifest_path = target_dir / MANIFEST_NAME
+    files = _load_manifest(manifest_path)
+    fetched, kept = 0, 0
+    failures: list[str] = []
+    for hero in load_pinned_heroes(heroes_path):
+        for kind, file_name in HERO_IMAGE_FILES.items():
+            url: str | None = getattr(hero, HERO_IMAGE_SOURCES[kind])
+            if url is None:
+                continue
+            key = f"{hero.id}/{file_name}"
+            path = target_dir / str(hero.id) / file_name
+            if not force and _is_current(path, files.get(key), url):
+                kept += 1
+                continue
+            if fetched or failures:
+                sleep(PAUSE_S)
+            try:
+                data, entry = _fetch_image(client, url, kind, fetched_at)
+            except (httpx.HTTPError, ImageError) as exc:
+                failures.append(f"{key}: {exc}")
+                continue
+            _write_bytes(path, data)
+            files[key] = entry
+            fetched += 1
+    manifest = {
+        "source": HEROES_ENDPOINT,
+        "note": (
+            "Official Deadlock hero art (Valve), served by deadlock-api. Portrait and card "
+            f"are the upstream files; the background is scaled to {BACKGROUND_MAX_SIDE} px and "
+            "re-encoded as WebP."
+        ),
+        "files": {key: files[key] for key in sorted(files, key=_manifest_order)},
+    }
+    text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+    _write_bytes(manifest_path, text.encode("utf-8"))
+    total = sum(entry["bytes"] for entry in files.values())
+    summary = (
+        f"hero-images: {fetched} fetched, {kept} unchanged, {len(failures)} failed; "
+        f"{len(files)} files, {total / 1_000_000:.1f} MB in {target_dir}"
+    )
+    return summary, failures
+
+
+def _manifest_order(key: str) -> tuple[int, str]:
+    hero_id, _, file_name = key.partition("/")
+    return int(hero_id), file_name
 
 
 def _account_ids(registry_dir: Path, archive_dir: Path) -> list[int]:
@@ -166,7 +345,7 @@ def refresh_steam_names(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("what", choices=("patches", "heroes", "steam-names"))
+    parser.add_argument("what", choices=("patches", "heroes", "steam-names", "hero-images"))
     parser.add_argument("--registry", type=Path, default=Path("data/nightshift"))
     parser.add_argument("--archive", type=Path, default=Path("data/archive"))
     parser.add_argument("--assets", type=Path, default=Path("data/assets"))
@@ -174,6 +353,11 @@ def _parser() -> argparse.ArgumentParser:
         "--allow-shrink",
         action="store_true",
         help="steam-names: drop pinned accounts that are no longer found",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="hero-images: download again the files whose pinned copy matches the manifest",
     )
     return parser
 
@@ -186,6 +370,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             message = refresh_patches(client, args.registry)
         elif args.what == "heroes":
             message = refresh_heroes(client, args.assets / "heroes.json")
+        elif args.what == "hero-images":
+            message, failures = refresh_hero_images(
+                client, args.assets / "heroes.json", args.assets / "heroes", force=args.force
+            )
+            if failures:
+                print(message)
+                for failure in failures:
+                    print(f"hero-images: failed {failure}", file=sys.stderr)
+                return 1
         else:
             try:
                 message = refresh_steam_names(

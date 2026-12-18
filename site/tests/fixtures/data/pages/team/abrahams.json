@@ -47,7 +47,7 @@
   ],
   "hero_pool": [
     {
-      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
       "picks": 4,
       "win_rate": {
         "denominator": 4,
@@ -59,7 +59,7 @@
       "wins": 3
     },
     {
-      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
       "picks": 4,
       "win_rate": {
         "denominator": 4,
@@ -71,7 +71,7 @@
       "wins": 3
     },
     {
-      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
       "picks": 4,
       "win_rate": {
         "denominator": 4,
@@ -83,7 +83,7 @@
       "wins": 2
     },
     {
-      "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
       "picks": 3,
       "win_rate": {
         "denominator": 3,
@@ -95,7 +95,7 @@
       "wins": 3
     },
     {
-      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
       "picks": 3,
       "win_rate": {
         "denominator": 3,
@@ -107,7 +107,7 @@
       "wins": 2
     },
     {
-      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
       "picks": 3,
       "win_rate": {
         "denominator": 3,
@@ -119,7 +119,7 @@
       "wins": 2
     },
     {
-      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "picks": 3,
       "win_rate": {
         "denominator": 3,
@@ -131,7 +131,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "picks": 2,
       "win_rate": {
         "denominator": 2,
@@ -143,7 +143,7 @@
       "wins": 2
     },
     {
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "picks": 2,
       "win_rate": {
         "denominator": 2,
@@ -155,7 +155,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 60, "name": "Sinclair", "portrait": null},
+      "hero": {"hero_id": 60, "name": "Sinclair", "portrait": "data/heroes/60/portrait.webp"},
       "picks": 2,
       "win_rate": {
         "denominator": 2,
@@ -167,7 +167,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "picks": 2,
       "win_rate": {
         "denominator": 2,
@@ -179,7 +179,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -191,7 +191,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+      "hero": {"hero_id": 16, "name": "Calico", "portrait": "data/heroes/16/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -203,7 +203,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 20, "name": "Ivy", "portrait": null},
+      "hero": {"hero_id": 20, "name": "Ivy", "portrait": "data/heroes/20/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -215,7 +215,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -227,7 +227,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -239,7 +239,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 13, "name": "Haze", "portrait": null},
+      "hero": {"hero_id": 13, "name": "Haze", "portrait": "data/heroes/13/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -251,7 +251,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -263,7 +263,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -275,7 +275,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -287,7 +287,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": null},
+      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -377,7 +377,7 @@
       "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

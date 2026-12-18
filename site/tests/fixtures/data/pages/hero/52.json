@@ -1,4 +1,5 @@
 {
+  "art": {"accent": "#6A2E68", "background": "data/heroes/52/background.webp", "card": "data/heroes/52/card.webp"},
   "averages": {
     "damage_per_min": {"n": 7, "value": 937.2027748983334},
     "healing_per_min": {"n": 7, "value": 249.03277250617973},
@@ -114,7 +115,7 @@
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
-  "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+  "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
   "page": "hero",
   "recent_matches": [
     {
@@ -229,7 +230,7 @@
     },
     "wins": 7
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [
     {

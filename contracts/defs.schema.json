@@ -764,7 +764,7 @@
               "type": "null"
             }
           ],
-          "description": "Site-relative path of the pinned portrait; null = text only."
+          "description": "Site-relative path of the pinned official portrait (128 px WebP), e.g. data/heroes/15/portrait.webp: no leading slash, joined onto the site's base URL. null = text only."
         }
       },
       "required": [

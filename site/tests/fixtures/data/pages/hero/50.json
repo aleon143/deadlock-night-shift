@@ -1,4 +1,5 @@
 {
+  "art": {"accent": "#858617", "background": "data/heroes/50/background.webp", "card": "data/heroes/50/card.webp"},
   "averages": {
     "damage_per_min": {"n": 8, "value": 1199.7094791731329},
     "healing_per_min": {"n": 8, "value": 18.08678378546154},
@@ -114,7 +115,7 @@
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
-  "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+  "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
   "page": "hero",
   "recent_matches": [
     {
@@ -242,7 +243,7 @@
     },
     "wins": 4
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [],
   "top_players_min_games": 3

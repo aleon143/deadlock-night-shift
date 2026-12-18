@@ -40,7 +40,7 @@
   "hero_pool": [
     {
       "games": 3,
-      "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+      "hero": {"hero_id": 7, "name": "Wraith", "portrait": "data/heroes/7/portrait.webp"},
       "kda": {"n": 3, "value": 4.5},
       "souls_per_min": {"n": 3, "value": 1369.3378443692604},
       "win_rate": {
@@ -54,7 +54,7 @@
     },
     {
       "games": 2,
-      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
       "kda": {"n": 2, "value": 2.625},
       "souls_per_min": {"n": 2, "value": 1287.6296090934295},
       "win_rate": {
@@ -73,7 +73,7 @@
       "deaths": 5,
       "duration_s": 1761,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
       "kills": 1,
       "match_id": 40953951,
       "net_worth": 28783,
@@ -88,7 +88,7 @@
       "deaths": 4,
       "duration_s": 1648,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+      "hero": {"hero_id": 7, "name": "Wraith", "portrait": "data/heroes/7/portrait.webp"},
       "kills": 3,
       "match_id": 40948993,
       "net_worth": 30313,
@@ -103,7 +103,7 @@
       "deaths": 3,
       "duration_s": 1846,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
       "kills": 6,
       "match_id": 40943703,
       "net_worth": 48625,
@@ -118,7 +118,7 @@
       "deaths": 3,
       "duration_s": 1944,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+      "hero": {"hero_id": 7, "name": "Wraith", "portrait": "data/heroes/7/portrait.webp"},
       "kills": 6,
       "match_id": 39933352,
       "net_worth": 48063,
@@ -133,7 +133,7 @@
       "deaths": 5,
       "duration_s": 2615,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+      "hero": {"hero_id": 7, "name": "Wraith", "portrait": "data/heroes/7/portrait.webp"},
       "kills": 8,
       "match_id": 39923394,
       "net_worth": 63282,
@@ -158,7 +158,7 @@
     },
     "wins": 3
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

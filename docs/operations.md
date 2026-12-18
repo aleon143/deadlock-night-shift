@@ -174,6 +174,7 @@ These inputs are pinned in the repository and refreshed by hand, never by CI:
 ```sh
 uv run python tools/refresh_assets.py steam-names  # data/assets/steam_names.json
 uv run python tools/refresh_assets.py heroes       # data/assets/heroes.json
+uv run python tools/refresh_assets.py hero-images  # data/assets/heroes/<id>/*.webp
 uv run python tools/refresh_assets.py patches      # appends to data/nightshift/patches.csv
 ```
 
@@ -185,6 +186,10 @@ uv run python tools/refresh_assets.py patches      # appends to data/nightshift/
   kept. Check the diff contains nothing but `"<account_id>": "<name>"` pairs; real names, countries
   and avatars must never be committed. A curated handle in `players.csv` always wins over the
   Steam name: use it for a player who asks to be shown differently.
+- **Heroes and hero art** (after a game update adds or renames a hero): run `heroes`, then
+  `hero-images`, which downloads only what is new or changed. If it exits non-zero, the files
+  it names were kept as they were; run it again later. Look at the new images before
+  committing, and rerun `tools/make_site_fixture.py` if a hero of the fixture changed.
 - **Patches**: check `is_gameplay` on every new row, and that `effective_utc` is when the patch
   went live, not when the notes were posted.
 - Commit the diff in a pull request; the merge redeploys.

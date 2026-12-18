@@ -1,4 +1,9 @@
 {
+  "art": {
+    "accent": "#858617",
+    "background": "data/heroes/50/background.webp",
+    "card": "data/heroes/50/card.webp"
+  },
   "averages": {
     "damage_per_min": {
       "n": 3,
@@ -127,7 +132,7 @@
   "hero": {
     "hero_id": 50,
     "name": "Pocket",
-    "portrait": null
+    "portrait": "data/heroes/50/portrait.webp"
   },
   "page": "hero",
   "recent_matches": [
@@ -220,7 +225,7 @@
     },
     "wins": 2
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {
     "event_id": null,
     "label": "All events",

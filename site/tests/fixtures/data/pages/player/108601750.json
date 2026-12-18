@@ -40,7 +40,7 @@
   "hero_pool": [
     {
       "games": 4,
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kda": {"n": 4, "value": 1.3448275862068966},
       "souls_per_min": {"n": 4, "value": 882.6320667284522},
       "win_rate": {
@@ -54,7 +54,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kda": {"n": 1, "value": 6.25},
       "souls_per_min": {"n": 1, "value": 1129.4786729857822},
       "win_rate": {
@@ -68,7 +68,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "kda": {"n": 1, "value": 2.1666666666666665},
       "souls_per_min": {"n": 1, "value": 1015.1020408163266},
       "win_rate": {
@@ -87,7 +87,7 @@
       "deaths": 6,
       "duration_s": 1715,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "kills": 5,
       "match_id": 40973442,
       "net_worth": 29015,
@@ -102,7 +102,7 @@
       "deaths": 9,
       "duration_s": 1332,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kills": 2,
       "match_id": 40968590,
       "net_worth": 18607,
@@ -117,7 +117,7 @@
       "deaths": 4,
       "duration_s": 2110,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kills": 2,
       "match_id": 40961317,
       "net_worth": 39720,
@@ -132,7 +132,7 @@
       "deaths": 9,
       "duration_s": 1954,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kills": 3,
       "match_id": 39955841,
       "net_worth": 26079,
@@ -147,7 +147,7 @@
       "deaths": 9,
       "duration_s": 1594,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kills": 1,
       "match_id": 39950076,
       "net_worth": 21422,
@@ -162,7 +162,7 @@
       "deaths": 2,
       "duration_s": 1594,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kills": 6,
       "match_id": 39943414,
       "net_worth": 29128,
@@ -187,7 +187,7 @@
     },
     "wins": 2
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

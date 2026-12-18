@@ -146,7 +146,7 @@ Primary key: `(match_id, raw_team, raw_objective_id)`.
 | `mid_boss` | (`match_id`, `kill_index`) | `t_s`, raw and side values for killer and claimer (`team_killed`, `team_claimed`) |
 | `death` | (`match_id`, `account_id`, `death_index`) | `t_s`, `killer_slot` (0 = non-hero unit), `time_to_kill_s` (raw −1 = not recorded → NULL), `death_duration_s`, death position |
 | `pause` | (`match_id`, `pause_index`) | `t_s`, `duration_s` (0 = unpause/ready event), `player_slot` |
-| `hero` | `hero_id` | `name`, `class_name` from the pinned `data/assets/heroes.json`; `image_small_url` (path of a portrait copy shipped with the site; NULL until use of the art is cleared, see [build.md](build.md)) |
+| `hero` | `hero_id` | `name`, `class_name` from the pinned `data/assets/heroes.json`; `image_small_url` is unused and always NULL: which pinned image a document refers to is decided by the export ("Hero art" below) |
 | `roster_spell` | (`team_id`, `account_id`, `first_match_id`) | One contiguous stint of a player on a team: first/last match and start time, `games`. Built from `eligible` games in start order; an appearance for another team ends the stint (A, B, A = three rows) |
 
 ### DuckDB note for loaders
@@ -247,7 +247,7 @@ head-to-head).
 | `page-players` | `pages/players.json` | per player: record, win rate, KDA, souls/min, damage/min, low-sample flag |
 | `page-player` | `pages/player/{account_id}.json` | teams history, record, averages, hero pool, form by event, teammates, match history |
 | `page-heroes` | `pages/heroes.json` | per hero picked: picks, pick rate, win rate, KDA, souls/min, damage/min, low-sample flag, plus the pick-rate denominator |
-| `page-hero` | `pages/hero/{hero_id}.json` | record (picks, pick rate, win rate), averages, trend by patch and by event, top players (minimum games), recent matches |
+| `page-hero` | `pages/hero/{hero_id}.json` | record (picks, pick rate, win rate), averages, trend by patch and by event, top players (minimum games), recent matches, and `art` (card, background, accent colour; see "Hero art") |
 | `page-teams` | `pages/teams.json` | per team: aliases, record, series record, last played |
 | `page-team` | `pages/team/{team_id}.json` | aliases, record, roster and roster history, series, hero pool, objective habits, side split, head-to-head |
 | `page-event` | `pages/event/{event_id}.json` | standings per region, series, ungrouped games, top performers, hero picks |
@@ -267,7 +267,7 @@ scopes are recomputed in the browser from the facts files.
 ### Versions
 
 Every exported file carries `schema_version` (`defs.schema.json#/$defs/schema_version`), the
-semantic version of the contract set, currently `1.1.0` (`SCHEMA_VERSION` in
+semantic version of the contract set, currently `1.2.0` (`SCHEMA_VERSION` in
 `src/dlns/export/common.py`). The site publishes every schema at its `$id`
 (`/contracts/<name>.schema.json`) and lists the files in `index.json`.
 
@@ -281,7 +281,36 @@ Bump `SCHEMA_VERSION` and the pattern in `defs.schema.json` together, in the sam
 contract change, and note it in the review log.
 
 History: `1.0.0` (phases 1–4); `1.1.0` (phase 5) adds the `source-notes` and `page-ratings`
-contracts and files.
+contracts and files; `1.2.0` (hero art) adds the required `art` object to `page-hero` and fills
+`hero_ref.portrait`, which was always `null` before (its type is unchanged).
+
+### Hero art
+
+Official hero art (Valve's, served by deadlock-api) is pinned in `data/assets/heroes/<hero_id>/`
+([build.md](build.md), "Heroes") and copied by the export into `heroes/<hero_id>/` of its output
+directory, which the site serves as `data/`. Three fields refer to it:
+
+| Field | File | Image |
+|---|---|---|
+| `hero_ref.portrait` (every document that names a hero) | `data/heroes/<id>/portrait.webp` | 128 × 128 portrait, the upstream file |
+| `page-hero` `art.card` | `data/heroes/<id>/card.webp` | 280 × 380 hero card, the upstream file |
+| `page-hero` `art.background` | `data/heroes/<id>/background.webp` | background scaled to 1280 px on its longest side, re-encoded (has transparency) |
+
+**Path convention.** A path is *site-relative*: it has no leading slash and no host, and starts
+with `data/`, the directory the site serves the export from. A reader joins it onto the site's
+base URL: in the site that is `href(path)` or `assetHref(path)` (`site/src/lib/nav.ts`), which
+gives `/deadlock-night-shift/data/heroes/15/portrait.webp` on GitHub Pages. This differs on
+purpose from `dataUrl(path)` and from the paths in `index.json`, which are relative to the
+`data/` directory itself (`pages/home.json`): strip the `data/` prefix to get a path of that
+kind.
+
+A field is `null` when no copy of that image is pinned (the hero has none upstream, or the
+export ran without the pinned directory); the site then shows the hero's name only. A path is
+only ever written when its file was copied in the same export, and only the images some document
+refers to are copied. `art.accent` is the hero's colour as `#RRGGBB` (deadlock-api's
+`colors.style_hex`) or `null`; it does not depend on the images.
+
+The images follow no contract, so `index.json` lists the JSON documents only.
 
 ### Examples
 

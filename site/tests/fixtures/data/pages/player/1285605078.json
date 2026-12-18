@@ -28,7 +28,7 @@
   "hero_pool": [
     {
       "games": 1,
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "kda": {"n": 1, "value": 3.0},
       "souls_per_min": {"n": 1, "value": 928.1179422835634},
       "win_rate": {
@@ -47,7 +47,7 @@
       "deaths": 4,
       "duration_s": 1594,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "kills": 7,
       "match_id": 39943414,
       "net_worth": 24657,
@@ -72,7 +72,7 @@
     },
     "wins": 0
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

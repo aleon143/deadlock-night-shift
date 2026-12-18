@@ -31,7 +31,7 @@
   "generated_at": "2026-12-17T00:00:00Z",
   "hero_pick_leaders": [
     {
-      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
       "pick_rate": {
         "denominator": 15,
         "interval": {"high": 0.9295245065301844, "level": 0.95, "low": 0.5481455128483065},
@@ -48,7 +48,7 @@
       }
     },
     {
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "pick_rate": {
         "denominator": 15,
         "interval": {"high": 0.9295245065301844, "level": 0.95, "low": 0.5481455128483065},
@@ -65,7 +65,7 @@
       }
     },
     {
-      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "pick_rate": {
         "denominator": 15,
         "interval": {"high": 0.8910254667430763, "level": 0.95, "low": 0.48049565944019434},
@@ -82,7 +82,7 @@
       }
     },
     {
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "pick_rate": {
         "denominator": 15,
         "interval": {"high": 0.8910254667430763, "level": 0.95, "low": 0.48049565944019434},
@@ -99,7 +99,7 @@
       }
     },
     {
-      "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
       "pick_rate": {
         "denominator": 15,
         "interval": {"high": 0.8482367556028527, "level": 0.95, "low": 0.41713547738519774},
@@ -116,7 +116,7 @@
       }
     },
     {
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "pick_rate": {
         "denominator": 15,
         "interval": {"high": 0.8482367556028527, "level": 0.95, "low": 0.41713547738519774},
@@ -133,7 +133,7 @@
       }
     },
     {
-      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
       "pick_rate": {
         "denominator": 15,
         "interval": {"high": 0.8017550385865843, "level": 0.95, "low": 0.35746830120624606},
@@ -150,7 +150,7 @@
       }
     },
     {
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "pick_rate": {
         "denominator": 15,
         "interval": {"high": 0.8017550385865843, "level": 0.95, "low": 0.35746830120624606},
@@ -167,7 +167,7 @@
       }
     },
     {
-      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
       "pick_rate": {
         "denominator": 15,
         "interval": {"high": 0.7519046463426261, "level": 0.95, "low": 0.30116980025498397},
@@ -184,7 +184,7 @@
       }
     },
     {
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "pick_rate": {
         "denominator": 15,
         "interval": {"high": 0.7519046463426261, "level": 0.95, "low": 0.30116980025498397},
@@ -458,7 +458,7 @@
     }
   ],
   "page": "home",
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_performers": [
     {

@@ -28,7 +28,7 @@
   "hero_pool": [
     {
       "games": 1,
-      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
       "kda": {"n": 1, "value": 18.0},
       "souls_per_min": {"n": 1, "value": 1287.2754050073636},
       "win_rate": {
@@ -42,7 +42,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "kda": {"n": 1, "value": 23.0},
       "souls_per_min": {"n": 1, "value": 1491.4318795831725},
       "win_rate": {
@@ -61,7 +61,7 @@
       "deaths": 1,
       "duration_s": 2037,
       "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
       "kills": 7,
       "match_id": 152343093,
       "net_worth": 43703,
@@ -76,7 +76,7 @@
       "deaths": 1,
       "duration_s": 2591,
       "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "kills": 10,
       "match_id": 152324662,
       "net_worth": 64405,
@@ -101,7 +101,7 @@
     },
     "wins": 2
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

@@ -22,6 +22,7 @@ from dlns.export.events import event_pages, home_page
 from dlns.export.facts import facts_documents, load_fact_rows, scope_dimensions
 from dlns.export.glossary import glossary_page
 from dlns.export.head_to_head import head_to_head_pages, series_pages
+from dlns.export.hero_art import ART_SUBDIR, HeroArt
 from dlns.export.heroes import hero_pages, heroes_page
 from dlns.export.leaderboards import leaderboards_page
 from dlns.export.match import MatchPages
@@ -34,7 +35,8 @@ from dlns.export.source_notes import source_notes_page
 from dlns.export.teams import TeamPages
 from dlns.export.writer import remove_stale, render, write_atomic
 
-#: Output subdirectories the exporter owns; stale files there are removed.
+#: Output subdirectories the exporter owns; stale ``*.json`` files there are removed. It also
+#: owns the hero images (``hero_art.ART_SUBDIR``), where every stale file is removed.
 OWNED_DIRS = ("facts", "pages", "search")
 
 
@@ -48,15 +50,19 @@ class Document:
 
 
 def build_documents(
-    con: duckdb.DuckDBPyConnection, generated_at: str, steam_names: Mapping[int, str]
+    con: duckdb.DuckDBPyConnection,
+    generated_at: str,
+    steam_names: Mapping[int, str],
+    hero_art: HeroArt | None = None,
 ) -> Iterator[Document]:
     """Every document: the three facts files and every page payload.
 
     Pages with rates (home, event, players, player, heroes, hero, teams, team) carry them for
     the default scope only, computed by :mod:`dlns.export.metrics` from the same facts rows the
     facts files hold; the site recomputes other scopes from those files with ``metrics.ts``.
+    ``hero_art`` remembers the images the documents refer to (none without it).
     """
-    refs = Refs(con, steam_names)
+    refs = Refs(con, steam_names, hero_art)
     series = load_series(con)
     facts = load_fact_rows(con)
     dimensions = scope_dimensions(con)
@@ -97,16 +103,22 @@ def export(
     generated_at: str,
     steam_names: Mapping[int, str] | None = None,
     contracts: Contracts | None = None,
+    hero_art: HeroArt | None = None,
 ) -> list[Path]:
     """Export every document into ``out_dir`` and return the written paths, sorted.
+
+    With ``hero_art``, the documents refer to the pinned hero images and the export copies
+    those images (only the ones referred to) into ``out_dir/heroes/``. They are binary files
+    without a contract, so ``index.json`` does not list them.
 
     Raises:
         dlns.contracts.ContractError: a document breaks its contract; nothing is written.
     """
     contracts = contracts or Contracts()
+    hero_art = hero_art or HeroArt()
     rendered: dict[Path, bytes] = {}
     catalogue: list[tuple[str, str, str]] = []
-    for document in build_documents(con, generated_at, steam_names or {}):
+    for document in build_documents(con, generated_at, steam_names or {}, hero_art):
         relative = contracts.export_path(document.contract, document.ids)
         contracts.validate(document.contract, document.body, target=relative)
         rendered[out_dir / relative] = render(document.body)
@@ -115,7 +127,11 @@ def export(
     index_path = contracts.export_path("exports-index")
     contracts.validate("exports-index", index, target=index_path)
     rendered[out_dir / index_path] = render(index)
+    # Read before the first write, so an unreadable image also leaves the output untouched.
+    for relative, source in hero_art.files().items():
+        rendered[out_dir / relative] = source.read_bytes()
     for path, data in rendered.items():
         write_atomic(path, data)
     remove_stale(out_dir, OWNED_DIRS, set(rendered))
+    remove_stale(out_dir, (ART_SUBDIR,), set(rendered), pattern="*")
     return sorted(rendered)

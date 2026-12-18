@@ -48,3 +48,12 @@ export function href(path = ''): string {
 export function dataUrl(path: string): string {
   return href(`data/${path.replace(/^\//, '')}`);
 }
+
+/**
+ * URL of an image an exported document names (`hero.portrait`, `art.card`, `art.background`).
+ * Those are site-relative paths without a leading slash, e.g. `data/heroes/15/portrait.webp`
+ * (docs/schema.md, "Hero art"), so they go through `href`; null (no image) stays null.
+ */
+export function assetHref(path: string | null | undefined): string | null {
+  return path ? href(path) : null;
+}

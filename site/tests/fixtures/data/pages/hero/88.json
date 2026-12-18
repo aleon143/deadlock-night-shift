@@ -1,4 +1,5 @@
 {
+  "art": {"accent": "#895672", "background": "data/heroes/88/background.webp", "card": "data/heroes/88/card.webp"},
   "averages": {
     "damage_per_min": {"n": 1, "value": 639.6759941089838},
     "healing_per_min": {"n": 1, "value": 210.27982326951397},
@@ -52,7 +53,7 @@
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
-  "hero": {"hero_id": 88, "name": "Baba", "portrait": null},
+  "hero": {"hero_id": 88, "name": "Baba", "portrait": "data/heroes/88/portrait.webp"},
   "page": "hero",
   "recent_matches": [
     {
@@ -89,7 +90,7 @@
     },
     "wins": 1
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [],
   "top_players_min_games": 3

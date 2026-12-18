@@ -1,4 +1,5 @@
 {
+  "art": {"accent": "#5EB083", "background": "data/heroes/17/background.webp", "card": "data/heroes/17/card.webp"},
   "averages": {
     "damage_per_min": {"n": 6, "value": 1091.1197696086736},
     "healing_per_min": {"n": 6, "value": 29.41555141453498},
@@ -114,7 +115,7 @@
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
-  "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+  "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
   "page": "hero",
   "recent_matches": [
     {
@@ -216,7 +217,7 @@
     },
     "wins": 4
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [
     {

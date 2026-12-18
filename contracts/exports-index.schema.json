@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/exports-index.schema.json",
   "title": "Exports index",
-  "description": "Every file of the public JSON export with its contract, contract version and schema URL. Paths are relative to this file (data/).",
+  "description": "Every JSON file of the public export with its contract, contract version and schema URL. Paths are relative to this file (data/). The hero images under heroes/ follow no contract and are not listed; documents refer to them by path.",
   "x-export-path": "index.json",
   "type": "object",
   "properties": {

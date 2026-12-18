@@ -40,7 +40,7 @@
   "hero_pool": [
     {
       "games": 2,
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kda": {"n": 2, "value": 7.666666666666667},
       "souls_per_min": {"n": 2, "value": 1187.3919719236674},
       "win_rate": {
@@ -54,7 +54,7 @@
     },
     {
       "games": 2,
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "kda": {"n": 2, "value": 1.7142857142857142},
       "souls_per_min": {"n": 2, "value": 841.8304488119683},
       "win_rate": {
@@ -68,7 +68,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
       "kda": {"n": 1, "value": 11.0},
       "souls_per_min": {"n": 1, "value": 1026.923076923077},
       "win_rate": {
@@ -87,7 +87,7 @@
       "deaths": 6,
       "duration_s": 1761,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "kills": 0,
       "match_id": 40953951,
       "net_worth": 21702,
@@ -102,7 +102,7 @@
       "deaths": 1,
       "duration_s": 1648,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "kills": 3,
       "match_id": 40948993,
       "net_worth": 26128,
@@ -117,7 +117,7 @@
       "deaths": 2,
       "duration_s": 1846,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
       "kills": 12,
       "match_id": 40943703,
       "net_worth": 31595,
@@ -132,7 +132,7 @@
       "deaths": 2,
       "duration_s": 1944,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kills": 12,
       "match_id": 39933352,
       "net_worth": 42465,
@@ -147,7 +147,7 @@
       "deaths": 4,
       "duration_s": 2615,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kills": 6,
       "match_id": 39923394,
       "net_worth": 47757,
@@ -172,7 +172,7 @@
     },
     "wins": 3
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

@@ -1,4 +1,5 @@
 {
+  "art": {"accent": "#C58428", "background": "data/heroes/18/background.webp", "card": "data/heroes/18/card.webp"},
   "averages": {
     "damage_per_min": {"n": 9, "value": 329.3261521512945},
     "healing_per_min": {"n": 9, "value": 307.0653038741661},
@@ -72,7 +73,7 @@
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
-  "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+  "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
   "page": "hero",
   "recent_matches": [
     {
@@ -213,7 +214,7 @@
     },
     "wins": 3
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [
     {

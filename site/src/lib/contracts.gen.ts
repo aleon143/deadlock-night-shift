@@ -191,7 +191,7 @@ export type PlayerRef = {
 export type HeroRef = {
   hero_id: HeroId;
   name: string;
-  /** Site-relative path of the pinned portrait; null = text only. */
+  /** Site-relative path of the pinned official portrait (128 px WebP), e.g. data/heroes/15/portrait.webp: no leading slash, joined onto the site's base URL. null = text only. */
   portrait: string | null;
 };
 
@@ -277,7 +277,7 @@ export type PayloadBase = {
   scope: Scope;
 };
 
-/** Every file of the public JSON export with its contract, contract version and schema URL. Paths are relative to this file (data/). */
+/** Every JSON file of the public export with its contract, contract version and schema URL. Paths are relative to this file (data/). The hero images under heroes/ follow no contract and are not listed; documents refer to them by path. */
 export type ExportsIndex = {
   schema_version: SchemaVersion;
   generated_at: GeneratedAt;
@@ -553,10 +553,19 @@ export type PageHeadToHead = PayloadBase & {
   };
 };
 
-/** Pick rate, win rate, averages, trend by patch and by event, top players and recent matches of one hero over every counted game. */
+/** Pick rate, win rate, averages, trend by patch and by event, top players and recent matches of one hero over every counted game, with the official art of its banner. */
 export type PageHero = PayloadBase & {
   page: 'hero';
   hero: HeroRef;
+  /** Official hero art for the page banner (Valve's, served by deadlock-api, pinned copies served by the site). Paths are site-relative like hero_ref.portrait: no leading slash, joined onto the site's base URL. Any of the three may be missing. */
+  art: {
+    /** Site-relative path of the hero card image, e.g. data/heroes/15/card.webp; null = none pinned. */
+    card: string | null;
+    /** Site-relative path of the hero's background image (scaled to 1280 px), e.g. data/heroes/15/background.webp; null = none pinned. */
+    background: string | null;
+    /** The hero's colour as #RRGGBB (deadlock-api colors.style_hex); null = none known. */
+    accent: string | null;
+  };
   record: {
     picks: number;
     wins: number;

@@ -12,6 +12,7 @@ from pathlib import Path
 import duckdb
 
 from dlns.export.common import JsonObject, maybe
+from dlns.export.hero_art import HeroArt
 
 #: Where ``tools/refresh_assets.py steam-names`` pins Steam names (format owned by
 #: :mod:`dlns.build.steam_names`, which also reads it).
@@ -21,17 +22,20 @@ STEAM_NAMES_PATH = Path("data/assets/steam_names.json")
 class Refs:
     """Reference objects keyed by id, read from the curated and derived tables."""
 
-    def __init__(self, con: duckdb.DuckDBPyConnection, steam_names: Mapping[int, str]) -> None:
+    def __init__(
+        self,
+        con: duckdb.DuckDBPyConnection,
+        steam_names: Mapping[int, str],
+        hero_art: HeroArt | None = None,
+    ) -> None:
         self._handles: dict[int, str] = dict(
             con.execute("SELECT account_id, handle FROM player WHERE handle IS NOT NULL").fetchall()
         )
         self._steam_names = dict(steam_names)
-        self._heroes: dict[int, tuple[str, str | None]] = {
-            hero_id: (name, portrait)
-            for hero_id, name, portrait in con.execute(
-                "SELECT hero_id, name, image_small_url FROM hero"
-            ).fetchall()
-        }
+        self._hero_art = hero_art or HeroArt()
+        self._heroes: dict[int, str] = dict(
+            con.execute("SELECT hero_id, name FROM hero").fetchall()
+        )
         self._teams: dict[str, str] = dict(
             con.execute("SELECT team_id, display_name FROM team").fetchall()
         )
@@ -51,9 +55,16 @@ class Refs:
         return _player(account_id, str(account_id), "account_id")
 
     def hero(self, hero_id: int) -> JsonObject:
-        """Hero name and pinned portrait path (``null`` = text only)."""
-        name, portrait = self._heroes[hero_id]
-        return {"hero_id": hero_id, "name": name, "portrait": portrait}
+        """Hero name and the site-relative path of its pinned portrait (``null`` = text only)."""
+        return {
+            "hero_id": hero_id,
+            "name": self._heroes[hero_id],
+            "portrait": self._hero_art.portrait(hero_id),
+        }
+
+    def hero_art(self, hero_id: int) -> JsonObject:
+        """Card, background and accent of a hero page (:meth:`HeroArt.banner`)."""
+        return self._hero_art.banner(hero_id)
 
     def team(self, team_id: str | None) -> JsonObject | None:
         """Team reference, or ``None`` when the team is unknown."""

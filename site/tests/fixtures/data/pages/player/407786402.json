@@ -40,7 +40,7 @@
   "hero_pool": [
     {
       "games": 1,
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "kda": {"n": 1, "value": 1.5},
       "souls_per_min": {"n": 1, "value": 942.9383886255924},
       "win_rate": {
@@ -54,7 +54,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "kda": {"n": 1, "value": 0.7142857142857143},
       "souls_per_min": {"n": 1, "value": 951.5085536547434},
       "win_rate": {
@@ -73,7 +73,7 @@
       "deaths": 6,
       "duration_s": 1899,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "kills": 3,
       "match_id": 40937186,
       "net_worth": 29844,
@@ -88,7 +88,7 @@
       "deaths": 7,
       "duration_s": 1929,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "kills": 2,
       "match_id": 39915107,
       "net_worth": 30591,
@@ -113,7 +113,7 @@
     },
     "wins": 0
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

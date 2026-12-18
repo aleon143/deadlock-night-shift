@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import UTC, datetime
 from pathlib import Path
@@ -9,7 +10,13 @@ from pathlib import Path
 import pytest
 
 from dlns.build import BuildError, build_database, load_steam_names
-from dlns.build.heroes import load_pinned_heroes, pin_heroes
+from dlns.build.heroes import (
+    HERO_IMAGE_FILES,
+    HERO_IMAGE_SOURCES,
+    PinnedHeroes,
+    load_pinned_heroes,
+    pin_heroes,
+)
 from dlns.build.patch_history import derive_patches, merge_patches, parse_builds
 from dlns.build.pipeline import COUNTED_STATUSES
 from dlns.build.steam_names import pin_steam_names
@@ -123,6 +130,108 @@ def test_pin_heroes_keeps_ids_names_and_the_portrait_source() -> None:
         (1, "Infernus", "hero_inferno", "https://assets.example/inferno_sm.webp"),
         (25, "Warden", "hero_warden", None),
     ]
+
+
+def test_pin_heroes_keeps_card_background_and_accent_when_present() -> None:
+    payload = [
+        {
+            "id": 1,
+            "name": "Infernus",
+            "class_name": "hero_inferno",
+            "images": {
+                "icon_image_small_webp": "https://assets.example/inferno_sm.webp",
+                "icon_hero_card_webp": "https://assets.example/inferno_card.webp",
+                "background_image_webp": "https://assets.example/infernus_bg.webp",
+                "icon_hero_card": "https://assets.example/inferno_card.png",
+            },
+            "colors": {"ui": [255, 70, 45], "style_hex": "#c93c26"},
+        },
+        # No card, no background, no colour: an unreleased hero.
+        {
+            "id": 38,
+            "name": "Gunslinger",
+            "class_name": "hero_gunslinger",
+            "images": {"icon_image_small_webp": "https://assets.example/gun_sm.webp"},
+            "colors": {"style_hex": None},
+        },
+        # No images or colours at all, and values that are not what they should be.
+        {"id": 39, "name": "A", "class_name": "hero_a"},
+        {
+            "id": 40,
+            "name": "B",
+            "class_name": "hero_b",
+            "images": {"icon_hero_card_webp": "", "background_image_webp": None},
+            "colors": {"style_hex": "red; background: url(x)"},
+        },
+    ]
+    pinned = {h.id: h for h in pin_heroes(payload, "2026-12-18T00:00:00Z").heroes}
+    assert pinned[1].model_dump() == {
+        "id": 1,
+        "name": "Infernus",
+        "class_name": "hero_inferno",
+        "image_small_source_url": "https://assets.example/inferno_sm.webp",
+        "image_card_source_url": "https://assets.example/inferno_card.webp",
+        "image_background_source_url": "https://assets.example/infernus_bg.webp",
+        "accent_hex": "#C93C26",
+    }
+    assert pinned[38].image_small_source_url == "https://assets.example/gun_sm.webp"
+    for hero_id in (38, 39, 40):
+        hero = pinned[hero_id]
+        assert (hero.image_card_source_url, hero.image_background_source_url) == (None, None)
+        assert hero.accent_hex is None
+    assert pinned[39].image_small_source_url is None
+
+
+def test_pinned_accent_must_be_a_hex_colour(tmp_path: Path) -> None:
+    hero = {
+        "id": 1,
+        "name": "A",
+        "class_name": "hero_a",
+        "image_small_source_url": None,
+        "accent_hex": "red",
+    }
+    bad = tmp_path / "heroes.json"
+    bad.write_text(json.dumps({"source": "s", "fetched_at": "t", "heroes": [hero]}))
+    with pytest.raises(BuildError, match="accent_hex"):
+        load_pinned_heroes(bad)
+
+
+def test_committed_heroes_pin_art_sources_and_accents() -> None:
+    raw = json.loads(PINNED_HEROES.read_text(encoding="utf-8"))
+    pinned = PinnedHeroes.model_validate_json(PINNED_HEROES.read_bytes())
+    assert pinned.model_dump(mode="json") == raw  # every field is written, none defaulted
+    heroes = {hero.id: hero for hero in load_pinned_heroes(PINNED_HEROES)}
+    infernus = heroes[1]
+    assert infernus.image_card_source_url is not None
+    assert infernus.image_card_source_url.endswith("_card.webp")
+    assert infernus.image_background_source_url is not None
+    assert infernus.accent_hex == "#C93C26"
+    for hero in heroes.values():
+        for field in HERO_IMAGE_SOURCES.values():
+            url = getattr(hero, field)
+            assert url is None or url.startswith("https://assets-bucket.deadlock-api.com/")
+
+
+def test_committed_hero_images_match_their_manifest() -> None:
+    """Every pinned image is the file the manifest describes, and every pinned address has one."""
+    art_dir = PINNED_HEROES.parent / "heroes"
+    files = json.loads((art_dir / "manifest.json").read_text(encoding="utf-8"))["files"]
+    on_disk = {p.relative_to(art_dir).as_posix() for p in art_dir.rglob("*.webp")}
+    assert on_disk == set(files)
+    expected = {}
+    for hero in load_pinned_heroes(PINNED_HEROES):
+        for kind, file_name in HERO_IMAGE_FILES.items():
+            url = getattr(hero, HERO_IMAGE_SOURCES[kind])
+            if url is not None:
+                expected[f"{hero.id}/{file_name}"] = url
+    assert {key: entry["source_url"] for key, entry in files.items()} == expected
+    for key, entry in files.items():
+        data = (art_dir / key).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == entry["sha256"], key
+        assert len(data) == entry["bytes"], key
+        if key.endswith("background.webp"):
+            assert max(entry["width"], entry["height"]) <= 1280, key
+            assert entry["bytes"] <= 150_000, key
 
 
 def test_committed_heroes_cover_the_fixture_matches() -> None:

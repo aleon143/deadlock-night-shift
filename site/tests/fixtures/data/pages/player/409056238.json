@@ -40,7 +40,7 @@
   "hero_pool": [
     {
       "games": 2,
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kda": {"n": 2, "value": 2.0},
       "souls_per_min": {"n": 2, "value": 909.5359784801615},
       "win_rate": {
@@ -54,7 +54,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
       "kda": {"n": 1, "value": 19.0},
       "souls_per_min": {"n": 1, "value": 1128.1181959564542},
       "win_rate": {
@@ -68,7 +68,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
       "kda": {"n": 1, "value": 3.6},
       "souls_per_min": {"n": 1, "value": 1201.347087378641},
       "win_rate": {
@@ -82,7 +82,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "kda": {"n": 1, "value": 8.0},
       "souls_per_min": {"n": 1, "value": 1060.5055292259085},
       "win_rate": {
@@ -96,7 +96,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
       "kda": {"n": 1, "value": 20.0},
       "souls_per_min": {"n": 1, "value": 1365.8943781942078},
       "win_rate": {
@@ -110,7 +110,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": null},
+      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
       "kda": {"n": 1, "value": 2.25},
       "souls_per_min": {"n": 1, "value": 921.0185185185186},
       "win_rate": {
@@ -129,7 +129,7 @@
       "deaths": 1,
       "duration_s": 1761,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
       "kills": 4,
       "match_id": 40953951,
       "net_worth": 40089,
@@ -144,7 +144,7 @@
       "deaths": 5,
       "duration_s": 1648,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
       "kills": 5,
       "match_id": 40948993,
       "net_worth": 32997,
@@ -159,7 +159,7 @@
       "deaths": 7,
       "duration_s": 1846,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kills": 1,
       "match_id": 40943703,
       "net_worth": 22979,
@@ -174,7 +174,7 @@
       "deaths": 2,
       "duration_s": 1899,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "kills": 6,
       "match_id": 40937186,
       "net_worth": 33565,
@@ -189,7 +189,7 @@
       "deaths": 8,
       "duration_s": 1944,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": null},
+      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
       "kills": 6,
       "match_id": 39933352,
       "net_worth": 29841,
@@ -204,7 +204,7 @@
       "deaths": 5,
       "duration_s": 2615,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kills": 2,
       "match_id": 39923394,
       "net_worth": 44645,
@@ -219,7 +219,7 @@
       "deaths": 1,
       "duration_s": 1929,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
       "kills": 8,
       "match_id": 39915107,
       "net_worth": 36269,
@@ -244,7 +244,7 @@
     },
     "wins": 4
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

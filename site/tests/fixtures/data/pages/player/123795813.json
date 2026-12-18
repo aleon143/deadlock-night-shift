@@ -28,7 +28,7 @@
   "hero_pool": [
     {
       "games": 1,
-      "hero": {"hero_id": 13, "name": "Haze", "portrait": null},
+      "hero": {"hero_id": 13, "name": "Haze", "portrait": "data/heroes/13/portrait.webp"},
       "kda": {"n": 1, "value": 2.6},
       "souls_per_min": {"n": 1, "value": 1178.957345971564},
       "win_rate": {
@@ -47,7 +47,7 @@
       "deaths": 5,
       "duration_s": 2110,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 13, "name": "Haze", "portrait": null},
+      "hero": {"hero_id": 13, "name": "Haze", "portrait": "data/heroes/13/portrait.webp"},
       "kills": 9,
       "match_id": 40961317,
       "net_worth": 41460,
@@ -72,7 +72,7 @@
     },
     "wins": 0
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

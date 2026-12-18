@@ -46,8 +46,8 @@ def test_every_document_requires_schema_version(contracts: Contracts, name: str)
 
 
 def test_contract_set_version_is_current() -> None:
-    """docs/schema.md "Versions": phase 5 added `source-notes` and `page-ratings`, a minor bump."""
-    assert SCHEMA_VERSION == "1.1.0"
+    """docs/schema.md "Versions": hero art added the required `page-hero.art`, a minor bump."""
+    assert SCHEMA_VERSION == "1.2.0"
 
 
 @pytest.mark.parametrize("name", DOCUMENT_NAMES)
@@ -190,3 +190,44 @@ def test_timestamps_are_checked_without_optional_format_packages(contracts: Cont
     doc = contracts.example("page-match")
     doc["header"]["start_time"] = "2026-12-11 10:31"
     assert not contracts.validator("page-match").is_valid(doc)
+
+
+ART_OK = [
+    {"card": None, "background": None, "accent": None},
+    {"card": "data/heroes/50/card.webp", "background": None, "accent": "#858617"},
+    {"card": None, "background": "data/heroes/7/background.webp", "accent": "#abcdef"},
+]
+ART_BAD = [
+    None,
+    {},
+    {"card": None, "background": None},  # accent is required
+    {"card": None, "background": None, "accent": None, "logo": None},
+    {"card": "/data/heroes/50/card.webp", "background": None, "accent": None},  # leading slash
+    {"card": "https://assets.example/card.webp", "background": None, "accent": None},
+    {"card": "data/heroes/50/background.webp", "background": None, "accent": None},
+    {"card": None, "background": "data/heroes/../x/background.webp", "accent": None},
+    {"card": None, "background": None, "accent": "858617"},
+    {"card": None, "background": None, "accent": "#85861"},
+    {"card": None, "background": None, "accent": "red"},
+]
+
+
+@pytest.mark.parametrize("art", ART_OK)
+def test_page_hero_accepts_art(contracts: Contracts, art: Any) -> None:
+    doc = contracts.example("page-hero")
+    doc["art"] = art
+    contracts.validator("page-hero").validate(doc)
+
+
+@pytest.mark.parametrize("art", ART_BAD)
+def test_page_hero_rejects_bad_art(contracts: Contracts, art: Any) -> None:
+    doc = contracts.example("page-hero")
+    doc["art"] = art
+    assert not contracts.validator("page-hero").is_valid(doc)
+
+
+def test_page_hero_requires_art(contracts: Contracts) -> None:
+    doc = contracts.example("page-hero")
+    assert doc["art"]["card"] == "data/heroes/50/card.webp"
+    del doc["art"]
+    assert not contracts.validator("page-hero").is_valid(doc)

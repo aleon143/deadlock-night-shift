@@ -68,6 +68,7 @@ def hero_pages(ctx: PageContext, generated_at: str) -> Iterator[tuple[int, JsonO
             payload_base("hero", generated_at)
             | {
                 "hero": ctx.refs.hero(hero_id),
+                "art": ctx.refs.hero_art(hero_id),
                 "record": {
                     "picks": s["picks"],
                     "wins": s["wins"],

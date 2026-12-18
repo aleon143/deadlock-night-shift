@@ -28,7 +28,7 @@
   "hero_pool": [
     {
       "games": 1,
-      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "kda": {"n": 1, "value": 20.0},
       "souls_per_min": {"n": 1, "value": 1396.801801801802},
       "win_rate": {
@@ -42,7 +42,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 66, "name": "Victor", "portrait": null},
+      "hero": {"hero_id": 66, "name": "Victor", "portrait": "data/heroes/66/portrait.webp"},
       "kda": {"n": 1, "value": 10.0},
       "souls_per_min": {"n": 1, "value": 1326.262390670554},
       "win_rate": {
@@ -61,7 +61,7 @@
       "deaths": 2,
       "duration_s": 1715,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 66, "name": "Victor", "portrait": null},
+      "hero": {"hero_id": 66, "name": "Victor", "portrait": "data/heroes/66/portrait.webp"},
       "kills": 5,
       "match_id": 40973442,
       "net_worth": 37909,
@@ -76,7 +76,7 @@
       "deaths": 1,
       "duration_s": 1332,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "kills": 5,
       "match_id": 40968590,
       "net_worth": 31009,
@@ -101,7 +101,7 @@
     },
     "wins": 2
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

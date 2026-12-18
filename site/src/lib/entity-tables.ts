@@ -32,7 +32,7 @@ import type {
 import { DASH, formatDecimal, formatDuration, formatInt, formatPercent } from './format';
 import type { FilterDef } from './filters';
 import { groupRows, summarizePlayerRows, LOW_SAMPLE_GAMES } from './metrics';
-import { href } from './nav';
+import { assetHref, href } from './nav';
 import { filterFacts, resolveScope, type ScopeFilter } from './scope';
 import type { Column, RichCell, TableRow } from './table-types';
 
@@ -448,7 +448,7 @@ export function heroPickRows(rows: readonly HeroPickRow[]): TableRow[] {
     id: String(row.hero.hero_id),
     lowSample: row.win_rate.low_sample,
     cells: {
-      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: row.hero.portrait },
+      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) },
       pick_rate: rateCell(row.pick_rate),
       picks: row.pick_rate.numerator,
       win_rate: rateCell(row.win_rate),
@@ -555,7 +555,7 @@ export function playerHeroPoolRows(pool: PagePlayer['hero_pool']): TableRow[] {
     id: String(row.hero.hero_id),
     lowSample: row.win_rate.low_sample,
     cells: {
-      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: row.hero.portrait },
+      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) },
       games: row.games,
       win_rate: rateCell(row.win_rate),
       kda: statCell(row.kda, 2),
@@ -766,7 +766,7 @@ export function teamHeroPoolRows(pool: PageTeam['hero_pool']): TableRow[] {
   return pool.map((row) => ({
     id: String(row.hero.hero_id),
     lowSample: row.win_rate.low_sample,
-    cells: { hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: row.hero.portrait }, picks: row.picks, win_rate: rateCell(row.win_rate) },
+    cells: { hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) }, picks: row.picks, win_rate: rateCell(row.win_rate) },
   }));
 }
 

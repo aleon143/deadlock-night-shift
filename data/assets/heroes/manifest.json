@@ -1,0 +1,1430 @@
+{
+  "source": "https://api.deadlock-api.com/v1/assets/heroes",
+  "note": "Official Deadlock hero art (Valve), served by deadlock-api. Portrait and card are the upstream files; the background is scaled to 1280 px and re-encoded as WebP.",
+  "files": {
+    "1/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/infernus_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "edc6d8a9b78351f66819d568f20a39743b5f4b78bd30dd1d6800e5921eeae2a9",
+      "source_bytes": 1271918,
+      "sha256": "0376bddf3463e42c23c48e0a14d2b3d1162cc7d932d4f3f22d27acee472c6561",
+      "bytes": 32738,
+      "width": 1280,
+      "height": 722
+    },
+    "1/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/inferno_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "e8fd9cb1d07deac77694b71581fa3a8b46fbcd8264fc8205b57904074cdf38db",
+      "bytes": 47702,
+      "width": 280,
+      "height": 380
+    },
+    "1/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/inferno_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "65fcf6e5fbeaf665bc75fe48b11bf0bfab2a0664c5acacf9d4036758e08e8350",
+      "bytes": 10142,
+      "width": 128,
+      "height": 128
+    },
+    "2/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/seven_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "6f4e34d7b97b2345c0b789d781edd7e67641e0d3c2465b6f9e9fb82786651294",
+      "source_bytes": 1626796,
+      "sha256": "681fdb03ec2e4a3cabc28756b4aaa03aa90c5b7de544fe64495b790b269f9934",
+      "bytes": 30398,
+      "width": 1280,
+      "height": 722
+    },
+    "2/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/gigawatt_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "d330f006fe3ec641349f00cef96fd209e29cac0e3488dbe093f80607cf7de2e9",
+      "bytes": 57490,
+      "width": 280,
+      "height": 380
+    },
+    "2/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/gigawatt_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "a6a4f6e28d92956e052237938bea2ac9e61fe6e8a87f16ad3e1d1057aa8bae39",
+      "bytes": 8656,
+      "width": 128,
+      "height": 128
+    },
+    "3/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/vindicta_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "be3a77c417352bcfcde6728f18701bbeae4eb9e553bc3c429c9e227c0802dc0b",
+      "source_bytes": 1079236,
+      "sha256": "b70834a7d9fde81b39d91623efdf3e20613425e56010f8201f112879a534bf6d",
+      "bytes": 23330,
+      "width": 1280,
+      "height": 722
+    },
+    "3/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/hornet_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "db51b1ae77c574be77cd386c6c89c3aa9562714d02274c2ad7c47d01bf26a6a5",
+      "bytes": 58508,
+      "width": 280,
+      "height": 380
+    },
+    "3/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/hornet_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "fdc85968391f952f7040a05d7582010c21e4f9c7e8b6fc5248dcfcd570d21df4",
+      "bytes": 22582,
+      "width": 128,
+      "height": 128
+    },
+    "4/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/geist_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "5820eec326a4acac2cfdfbb7cc30bfd99c63e4e32f961bf5bcf2773ceec45bf5",
+      "source_bytes": 1731764,
+      "sha256": "7593d00d59f5914fb808fe72f01c10ea9709cc0ec06f68e5ac94e0f00e6faa4e",
+      "bytes": 20842,
+      "width": 1280,
+      "height": 722
+    },
+    "4/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/spectre_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "83f1714269022b35ffc11a8adef4dbc2efd0550193db14cc08bd42bbed0efe0c",
+      "bytes": 62532,
+      "width": 280,
+      "height": 380
+    },
+    "4/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/spectre_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "4b6537f9ece4644fd8a403183b67af76ae9c68aed816ea5b888c6d04cb4af3ce",
+      "bytes": 11030,
+      "width": 128,
+      "height": 128
+    },
+    "6/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/abrams_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "945cf8367dd64f280047f187b7943ed1d108a364b8c0f63eddfce82da5d1f7dd",
+      "source_bytes": 1875566,
+      "sha256": "6c1057b08dbe2ff05277c2a5edd191951ba5051eaf80d9c7258872154c4c8fd8",
+      "bytes": 42126,
+      "width": 1280,
+      "height": 722
+    },
+    "6/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bull_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "3599826afe5f1c3d4782e944a8b7141833ad6226ca0c341b991ba27e9d34ce71",
+      "bytes": 48382,
+      "width": 280,
+      "height": 380
+    },
+    "6/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bull_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "cb663f62d68ea241ff3a5c6cd38f128b53f1f470db9819d9669b9464b01b07d9",
+      "bytes": 8696,
+      "width": 128,
+      "height": 128
+    },
+    "7/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/wraith_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "2b71a01fa1228229ed9ec9a31de1f979da3ec12baf92989c484df66cfc8647db",
+      "source_bytes": 1925144,
+      "sha256": "4e6f6a604e1f689a4f5ca779a629706008c10cdf23f39ea9a64d078db852ee16",
+      "bytes": 18672,
+      "width": 1280,
+      "height": 722
+    },
+    "7/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/wraith_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "ad8f18ac46c0cb4b5a60255f43bf496e21087aebcebbf04a486b99f0beee1336",
+      "bytes": 50732,
+      "width": 280,
+      "height": 380
+    },
+    "7/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/wraith_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "067cbb9fc6bce7fd51ca02ddc049b1f1de6e00917e4595a8fb2ca74d606193ac",
+      "bytes": 9146,
+      "width": 128,
+      "height": 128
+    },
+    "8/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/mcginnis_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "edb6b6cf6fd06e3688b632ba17ff19789aeb20238bf45ae4415ab182c9ad8a8a",
+      "source_bytes": 1329570,
+      "sha256": "058532701a39dbb23480cb1cb8977b68d90c03ff0ead572154e00033cd839ba1",
+      "bytes": 18554,
+      "width": 1280,
+      "height": 722
+    },
+    "8/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/engineer_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "01f0188892f235bffb7eb27b9b98bfa19aad700bab7e7f29e522be1650d9775f",
+      "bytes": 56908,
+      "width": 280,
+      "height": 380
+    },
+    "8/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/engineer_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "c80b97db3d01396d37eae03f8dae6aa7f655efb9e8659c9121289a883fd833ac",
+      "bytes": 10556,
+      "width": 128,
+      "height": 128
+    },
+    "10/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/paradox_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "7af558f5499ee022a67844964ab2a2de7bd194bcf6617a1c735104145bb56a35",
+      "source_bytes": 2245904,
+      "sha256": "67b50d30e00750022da3c4cb7bfc2375d2d5e500f07fd4d7983ee788b48a3c12",
+      "bytes": 25182,
+      "width": 1280,
+      "height": 722
+    },
+    "10/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/chrono_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "bc3633384835e0a15b0f057c07173c9d9d2857d571cfc8d5aa25e13500c36f94",
+      "bytes": 44346,
+      "width": 280,
+      "height": 380
+    },
+    "10/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/chrono_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "a2a563cf8bfcf1f540e5c648370e462ca85730b68e587957c6fa322b0f995225",
+      "bytes": 7676,
+      "width": 128,
+      "height": 128
+    },
+    "11/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/dynamo_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "4238db764199227a06477e871ab2765b29e5daf3a1566101e6f2fdde141efa56",
+      "source_bytes": 1576886,
+      "sha256": "558ede0d3eddfe55a7d4b75c4baf5bae502ce1c25874a0da6578190ce3cc9622",
+      "bytes": 36726,
+      "width": 1280,
+      "height": 722
+    },
+    "11/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/sumo_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "45ee52514e5b82b9f712da3cd95149dc144ab6ce672bc74e57d852ea5e8a0bed",
+      "bytes": 60902,
+      "width": 280,
+      "height": 380
+    },
+    "11/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/sumo_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "91323e97094872882927747fb680291b97a68459199fd560f12ae710cdb27937",
+      "bytes": 8648,
+      "width": 128,
+      "height": 128
+    },
+    "12/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/kelvin_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "726cbcb8d061067e69be0f9a2124318a99140b42e23470199f235fd523f95117",
+      "source_bytes": 1640414,
+      "sha256": "d75dcb3daa2fd226d0c8efe77bcf4591161fb23d3d13f2a7e9bb9d43885c3978",
+      "bytes": 31102,
+      "width": 1280,
+      "height": 722
+    },
+    "12/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kelvin_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "cd8209b51084dee898667304c66f11012d14ba856d814e25c873a6112b6b4979",
+      "bytes": 77932,
+      "width": 280,
+      "height": 380
+    },
+    "12/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kelvin_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "7195900af23aa2fe7abc41f7859cd0391ea6f4548e808f7dfb8943d5dc0505c9",
+      "bytes": 11424,
+      "width": 128,
+      "height": 128
+    },
+    "13/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/haze_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "220480efde97e0eec930e143565d48eebe3b2165ef2c58da6d4719da482a316e",
+      "source_bytes": 1352748,
+      "sha256": "e454a57ab656965bb95ca88f3182430da457a1b07a1824b43dffb9af952060a2",
+      "bytes": 26958,
+      "width": 1280,
+      "height": 722
+    },
+    "13/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/haze_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "11d1c48794a8292f017081eb7f956dff981fb78ab92d2dd787e403ec8ff99614",
+      "bytes": 41270,
+      "width": 280,
+      "height": 380
+    },
+    "13/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/haze_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "6e7afc13b2e00426932d26cb47e571e4d161605e5b7c84cb293e9a2a31e5620a",
+      "bytes": 4880,
+      "width": 128,
+      "height": 128
+    },
+    "14/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/astro_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "a6b255177fbaefa863eb84f8bbd1a67440630b0f145d9ddd2218ec3f82fcf154",
+      "source_bytes": 1886296,
+      "sha256": "1daa021f95c3a7b1f31b11569ef75690233e8b9f7947bcea0b40c35fcbcdfaaf",
+      "bytes": 29774,
+      "width": 1280,
+      "height": 722
+    },
+    "14/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/astro_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "9fc014e82b7fcaf01226d1e4b3d963f8bc9e40d4c0ee7a1e45a465f92bee2a56",
+      "bytes": 51818,
+      "width": 280,
+      "height": 380
+    },
+    "14/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/astro_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "f32df81080128fb7a56cf15ee849157aa9931ef40640c5c7007187a375ddb797",
+      "bytes": 9572,
+      "width": 128,
+      "height": 128
+    },
+    "15/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/bebop_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "a7496da4453d94331146c8bb8fb5609a9090c043aa340471c9cdbf7a14447ffd",
+      "source_bytes": 1457614,
+      "sha256": "7f93cd0c158ef5eea4d97e7bccda49d5277798a037e7e640cd53352877af46a6",
+      "bytes": 22286,
+      "width": 1280,
+      "height": 722
+    },
+    "15/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bebop_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "4cdb90463e0d2e621d4f3a86029205415fdfd1784764aacf174423dfe3d167a9",
+      "bytes": 53452,
+      "width": 280,
+      "height": 380
+    },
+    "15/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bebop_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "1bd23d45b631f8f06ba4f62d0a32bc5b13f15c2d3f73638bfd5e21df231f4d3f",
+      "bytes": 9100,
+      "width": 128,
+      "height": 128
+    },
+    "16/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/calico_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "673149b8b6e4af95302d36434cd5fa5f4a1114c880f6399e751935bfe49f257a",
+      "source_bytes": 1191288,
+      "sha256": "c9246a5eb0b631760d1fd9dcc98f8ce1bd985a5476cb6bba6e65251058638cf6",
+      "bytes": 19670,
+      "width": 1280,
+      "height": 722
+    },
+    "16/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nano_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "14c9cb2a4f9a4303e8d9256ab0879bb0b3bbbb3d6744df28698800adb4441ea3",
+      "bytes": 53672,
+      "width": 280,
+      "height": 380
+    },
+    "16/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nano_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "7c8b3efdd09bb13a931ba40e54bfb889d211fb533f0e8990977dde31dd7794c9",
+      "bytes": 6978,
+      "width": 128,
+      "height": 128
+    },
+    "17/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/grey_talon_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "a9f4debdea002b784aa0343a9d30317904aa555e16116be96dc91bdfc284f455",
+      "source_bytes": 1917586,
+      "sha256": "7d387d0e8ff013b4103797ee86207d608747fe6bcdf9552dc48e2ef859b02ce4",
+      "bytes": 20474,
+      "width": 1280,
+      "height": 722
+    },
+    "17/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/archer_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "1e10cfc3ec4c22249e2986a880b688c558c2972be700f5358181aa0f299ca16a",
+      "bytes": 61608,
+      "width": 280,
+      "height": 380
+    },
+    "17/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/archer_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "63f7a896ba81d0dbf9f18e360d6d908aefd53b561241f96dd13b2abbd6418b03",
+      "bytes": 10024,
+      "width": 128,
+      "height": 128
+    },
+    "18/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/krill_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "af6799177232214e59cd999b7f717e1e0b37a64f68dc0f9f39c27f75f5dd839c",
+      "source_bytes": 1503448,
+      "sha256": "2a6d382bb3753d19394bc6fc46e36e03e56ecacb57bfcec1f9b36afcfaa98ffa",
+      "bytes": 28398,
+      "width": 1280,
+      "height": 722
+    },
+    "18/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/digger_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "face4b03f7ae2be97cd4416af5707bce5cb4bb980367d62e5bfba704222ce21d",
+      "bytes": 61108,
+      "width": 280,
+      "height": 380
+    },
+    "18/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/digger_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "9fe6b1835e6a1d5a03b7c9f18e38702787598c7e5e19ab3393d910e4bba4c37e",
+      "bytes": 10028,
+      "width": 128,
+      "height": 128
+    },
+    "19/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/shiv_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "3df0dc6f2c4bed8ccb478824abb048e8f17fb155e79519abb9ed3918eab151c6",
+      "source_bytes": 993390,
+      "sha256": "99f8cc6031cd01b63d135a84e91b566d4eb93c1bda405d3a430f7394d349e9c2",
+      "bytes": 16694,
+      "width": 1280,
+      "height": 722
+    },
+    "19/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/shiv_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "2b5f598f4c072882cc06e2bd5b35f30c275b4061690138beb4713e10fe4fbe26",
+      "bytes": 60228,
+      "width": 280,
+      "height": 380
+    },
+    "19/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/shiv_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "7adc96b7cc1c671302f14a56ea3f604a76e16b8226dbfd3c8c041f78c7c7e59f",
+      "bytes": 9238,
+      "width": 128,
+      "height": 128
+    },
+    "20/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/ivy_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "bb91c8cebde91b72463a155952b98602eb672e8f0b9f45e991aa1a4c58556627",
+      "source_bytes": 1702662,
+      "sha256": "1be59f27140a1f21cf3c8a6dcaf0974dab4147579fdbe4be41ecc89408e93713",
+      "bytes": 16006,
+      "width": 1280,
+      "height": 722
+    },
+    "20/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/tengu_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "e24420f68f99ba9b3e31ad0ec498b64f1eaa6125ffb1c8ee51ba3f6f6ca5f442",
+      "bytes": 56170,
+      "width": 280,
+      "height": 380
+    },
+    "20/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/tengu_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "616d5728696a443f6865f5b61d0a033e342389edc0312a9ce653e12e0f6d3e90",
+      "bytes": 9240,
+      "width": 128,
+      "height": 128
+    },
+    "21/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kali_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "6c8828aebd906fa8f410c1ef4438b3847c947e8ff045f4479d5a9b187f727b37",
+      "bytes": 34998,
+      "width": 280,
+      "height": 380
+    },
+    "21/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kali_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "fd6061ac4733b0af1ce29fc8fab9a8853517c5747dd9581659d9e7e34b1b68c6",
+      "bytes": 8000,
+      "width": 128,
+      "height": 128
+    },
+    "25/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/warden_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "5e4727ca601fafd70f1d84cad16e9db23f673bee7249f467f88813a19c14ca4f",
+      "source_bytes": 1961954,
+      "sha256": "a901de3f208318fe118b38779a7a31baaf974b349372596002213220840ac755",
+      "bytes": 33814,
+      "width": 1280,
+      "height": 722
+    },
+    "25/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/warden_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "7687faa7b5796623c54a4f2a7ab27f30010033a1d411bdc2050f7be7e44a8ebb",
+      "bytes": 48866,
+      "width": 280,
+      "height": 380
+    },
+    "25/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/warden_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "b42945d9eb7446eade06a611743232f42ee0a787eab3ab991501a9eb884f362f",
+      "bytes": 8572,
+      "width": 128,
+      "height": 128
+    },
+    "27/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/yamato_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "369ce71785d79a4ad50387cfeb06c8102ca84475dc4ccf5dd91c028907718f33",
+      "source_bytes": 1005442,
+      "sha256": "8bb3aa2729285d8ad1a5506288b87af090ab4702c429a336a8660d419f5c9c46",
+      "bytes": 20078,
+      "width": 1280,
+      "height": 722
+    },
+    "27/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/yamato_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "53c2866d6c297d71c84b24f103b9cbd756e4672a024fb0a777207e0d308080ec",
+      "bytes": 40178,
+      "width": 280,
+      "height": 380
+    },
+    "27/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/yamato_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "68576bc1a0e782feb50acf30c7b01f87da0461738b8d2396e44b1ba1a00557b3",
+      "bytes": 7224,
+      "width": 128,
+      "height": 128
+    },
+    "31/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/lash_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "b8e039065a20ae5f523474c100f83c5d1ab02f5bd2f92475d3d2609609120200",
+      "source_bytes": 1928740,
+      "sha256": "bdd2623adf51bb85aa22f6303f0832f3fc58281f9562356876d0bc419acbadb3",
+      "bytes": 16750,
+      "width": 1280,
+      "height": 722
+    },
+    "31/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/lash_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "6766beca8615b5f6e2e19a5fff9a17c3e9d64d92a0685811f77a1a9dbd53b4c7",
+      "bytes": 52192,
+      "width": 280,
+      "height": 380
+    },
+    "31/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/lash_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "3fa5ccbd6bfa50c397e6e12c35b66d87063e809e4166ed10ea540a22321c6654",
+      "bytes": 9190,
+      "width": 128,
+      "height": 128
+    },
+    "35/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/viscous_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "691caaa25b8fbac4f7e69a9b7948e153b59169ae59b5425a7dd2ac8bdfe047bf",
+      "source_bytes": 1481598,
+      "sha256": "4f948ef4aae3aecff34865a0cdee4fa8b2ea1e9b3be477388bc616fdea405311",
+      "bytes": 21552,
+      "width": 1280,
+      "height": 722
+    },
+    "35/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/viscous_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "8fdada367810e388ec5350d3e3ef498e4ef0f47583b8f878b1ab9f8fec3354a8",
+      "bytes": 38472,
+      "width": 280,
+      "height": 380
+    },
+    "35/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/viscous_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "d154687abdd3ebe3bbe1befd2697574bb69cb28a8d632ed93969530187c9ca99",
+      "bytes": 7412,
+      "width": 128,
+      "height": 128
+    },
+    "38/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/gunslinger_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "997798c923d5e731350be1bd329dcf12b7f7b7d6637d1df3dadd006f57aacb9d",
+      "bytes": 1152,
+      "width": 128,
+      "height": 128
+    },
+    "38/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/gunslinger_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "997798c923d5e731350be1bd329dcf12b7f7b7d6637d1df3dadd006f57aacb9d",
+      "bytes": 1152,
+      "width": 128,
+      "height": 128
+    },
+    "39/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/yakuza_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "95366e8eaea998a5e91c6ad3381a8f7c3bbd05c06c1c3f9cb1a2f5a295efa797",
+      "bytes": 8306,
+      "width": 128,
+      "height": 128
+    },
+    "39/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/yakuza_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "95366e8eaea998a5e91c6ad3381a8f7c3bbd05c06c1c3f9cb1a2f5a295efa797",
+      "bytes": 8306,
+      "width": 128,
+      "height": 128
+    },
+    "48/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/wrecker_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "447b6a2bc26a8a96c30919755b9500a4f21581dd77f637e22df73afd02f6e89f",
+      "bytes": 48650,
+      "width": 280,
+      "height": 380
+    },
+    "48/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/wrecker_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "d91adb44d38e39ce86216e89d469a840015765fe458308f3df3e55e55fb3ff0c",
+      "bytes": 12276,
+      "width": 128,
+      "height": 128
+    },
+    "49/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/rutger_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "f279380037803d02c911ca426a0639be8378bace4d4cc87bd0c911f4d5abafa9",
+      "bytes": 47358,
+      "width": 280,
+      "height": 380
+    },
+    "49/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/rutger_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "bf58bcc5994ebd1f36faa05b27cec7e8610f0e6470a525813525e82bf2b3dc96",
+      "bytes": 10318,
+      "width": 128,
+      "height": 128
+    },
+    "50/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/pocket_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "b39ee64dbfac621f17ebe37082b14f1954239a594fc9b8b87076ef54cf01219c",
+      "source_bytes": 2388368,
+      "sha256": "335fe063837522f48d93eb66911b0a85b2e48bb0528e18baa8c4f21ba8a260c1",
+      "bytes": 24522,
+      "width": 1280,
+      "height": 722
+    },
+    "50/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/synth_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "dca71c112e561af9a43b24401caac9529c7e59ef4fd361ee9933f91280eed1be",
+      "bytes": 49822,
+      "width": 280,
+      "height": 380
+    },
+    "50/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/synth_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "70a6168f422ecb02495ebf5bac77b5ed767c22496dcd5cf6b89cafecb3e72f48",
+      "bytes": 10460,
+      "width": 128,
+      "height": 128
+    },
+    "51/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/thumper_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "b381833bd34e3fad0ce032f979e29cacba444632978d9bd2b75ded95857bb38c",
+      "bytes": 11658,
+      "width": 128,
+      "height": 128
+    },
+    "51/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/thumper_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "b381833bd34e3fad0ce032f979e29cacba444632978d9bd2b75ded95857bb38c",
+      "bytes": 11658,
+      "width": 128,
+      "height": 128
+    },
+    "52/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/mirage_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "14c258c27ef0b1bc541698cb793c507c4db61fa21f68924e72ffca6e300f37e6",
+      "source_bytes": 1755214,
+      "sha256": "03b4c1e6a50971bd6d6dc19acfa73c661ca7fa3902858e033e9c5205dd78eabf",
+      "bytes": 21096,
+      "width": 1280,
+      "height": 722
+    },
+    "52/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/mirage_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "8a867eb83695db72d050a346859da33336d59a4d44c02c2939d546e8fc2e5192",
+      "bytes": 48610,
+      "width": 280,
+      "height": 380
+    },
+    "52/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/mirage_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "586e939cf194728c408fd3e5de4ee0a84ceb6aa357cf7859909a78707bbbfef7",
+      "bytes": 9310,
+      "width": 128,
+      "height": 128
+    },
+    "53/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/slork_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "4f2720790ce3da98bf84a3bd0fee06df4faff41b084ae51eb8dcc157b4d3fe8c",
+      "bytes": 51308,
+      "width": 280,
+      "height": 380
+    },
+    "53/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/slork_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "a917ff7db88be134b3c34c3bb5cc95e7e22190a6fbdc5e874c43584198a2bab8",
+      "bytes": 12894,
+      "width": 128,
+      "height": 128
+    },
+    "54/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/cadence_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "4caaf4d62fd6ba9934bd32fd55e60d065e386f9bedd2f9012b7ca0961c369784",
+      "bytes": 8702,
+      "width": 128,
+      "height": 128
+    },
+    "54/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/cadence_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "4caaf4d62fd6ba9934bd32fd55e60d065e386f9bedd2f9012b7ca0961c369784",
+      "bytes": 8702,
+      "width": 128,
+      "height": 128
+    },
+    "58/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/vyper_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "602488cd5b6022bfccf028e04f078371407d5a1f897964349576aa730e589830",
+      "source_bytes": 1676796,
+      "sha256": "0ba1834bdced5a688abdd0bbd37732aba54da7cc957475e2e2dd61c087dcb8fb",
+      "bytes": 23782,
+      "width": 1280,
+      "height": 722
+    },
+    "58/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kali_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "6c8828aebd906fa8f410c1ef4438b3847c947e8ff045f4479d5a9b187f727b37",
+      "bytes": 34998,
+      "width": 280,
+      "height": 380
+    },
+    "58/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kali_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "fd6061ac4733b0af1ce29fc8fab9a8853517c5747dd9581659d9e7e34b1b68c6",
+      "bytes": 8000,
+      "width": 128,
+      "height": 128
+    },
+    "59/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/vandal_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "cdc440ae8b394642972b786b584d04910c9a28ff4eab0dbbd0934fb9f88e6be4",
+      "bytes": 51444,
+      "width": 280,
+      "height": 380
+    },
+    "59/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/vandal_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "295ea731ec7833b123fa8240a182f9ccf3da8f8e029ce79ae3c138031ba82b9d",
+      "bytes": 9194,
+      "width": 128,
+      "height": 128
+    },
+    "60/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/magician_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "169995b8adc2c428172e5d9a71d2c60cf1f84da2c9d1689a5df15e55590ecfff",
+      "source_bytes": 937728,
+      "sha256": "3e75e4afa27c6effcfe5026ce2850983b28669b730c067bc9e0f529af2232e24",
+      "bytes": 16342,
+      "width": 1280,
+      "height": 722
+    },
+    "60/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/magician_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "31c3f85b1152fdc0b63913163522c0526894d3f1d21ff9aa4fa64716cd6ede6b",
+      "bytes": 29620,
+      "width": 280,
+      "height": 380
+    },
+    "60/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/magician_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "f9dd69763e2b2623e5eee1fc2b62e43b99f3801ff7b11056db1455b055827e81",
+      "bytes": 7296,
+      "width": 128,
+      "height": 128
+    },
+    "61/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/trapper_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "c298846c5cf9937cc91d153cb9e00dcab2792d9f29bece5c3c4647a46204a101",
+      "bytes": 55720,
+      "width": 280,
+      "height": 380
+    },
+    "61/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/trapper_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "df221f1373c6a719c28dc497bcfc7d40b41060b9d514bcd5a94adccdb0cd0df1",
+      "bytes": 9610,
+      "width": 128,
+      "height": 128
+    },
+    "62/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/operative_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "d733da393beaecf281d2fdd6150e2d25c4b15c5b7f7e64378ce6777ddddfe711",
+      "bytes": 49754,
+      "width": 280,
+      "height": 380
+    },
+    "62/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/operative_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "5a872bb74051af5b73c0581ebbbcc4a57281fc8c30386a8489bc740a7be3d28c",
+      "bytes": 10410,
+      "width": 128,
+      "height": 128
+    },
+    "63/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/mina_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "a2b051fbfc889dae78c89ef9709f248610388681acb2befa32e381936fe3bb1a",
+      "source_bytes": 1178284,
+      "sha256": "1ab9615b1264aa229f77897784c8f789f204b3d2c922dd38106df49cbb6b42c0",
+      "bytes": 23984,
+      "width": 1280,
+      "height": 722
+    },
+    "63/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/vampirebat_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "9efbf9959dd4a057afeda073b5bd758dec25f96e1ac49d7591ba0cf8677da119",
+      "bytes": 50750,
+      "width": 280,
+      "height": 380
+    },
+    "63/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/vampirebat_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "d378a0237752a4afa860bb5f53ced05fb00b7b5cea713a6c1b7c68acb74a1cd0",
+      "bytes": 9364,
+      "width": 128,
+      "height": 128
+    },
+    "64/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/drifter_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "c93b5c4fe699f0a7fde51d00d92500543e5e1f4bca6fbdac78ed156263dc1538",
+      "source_bytes": 1810184,
+      "sha256": "1b208b3237090c852dfdbaaa7b668d654d9ec3078f81b32cb2a45f04bd3c34d3",
+      "bytes": 38396,
+      "width": 1280,
+      "height": 722
+    },
+    "64/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/drifter_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "b4471165bdfd5c652da9660d40a8234fb339d95893accf458fe424d738993650",
+      "bytes": 56660,
+      "width": 280,
+      "height": 380
+    },
+    "64/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/drifter_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "33b585cfb46e3eae6439816530cf1d17738c0bc07a6eed0b2afed9cdd6aa28b6",
+      "bytes": 7686,
+      "width": 128,
+      "height": 128
+    },
+    "65/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/priest_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "e4c1fbf6c43d08595d9c2e5d74ba0aa43a7d8e449d773c384dd61e8ef5822cde",
+      "source_bytes": 1767498,
+      "sha256": "169adb5ecb51fc880375f9dd1f4d221e00c8b4d1ff0151291b00241b26a4b365",
+      "bytes": 25608,
+      "width": 1280,
+      "height": 722
+    },
+    "65/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/priest_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "c8a7cdbd9e289d6c528fc340cb8d31ed7666ceac4296697561f92d41a3c38990",
+      "bytes": 47660,
+      "width": 240,
+      "height": 320
+    },
+    "65/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/priest_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "56172604c500224540860befdd42ebd63a9b5c4566f0127b740c2537c7bc513d",
+      "bytes": 9862,
+      "width": 128,
+      "height": 128
+    },
+    "66/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/victor_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "5af9fa6df00674e195cd3c4a006cbd4dbb263a7f8a61fd50e33e0139a4b2711a",
+      "source_bytes": 1716598,
+      "sha256": "2374a118bae5e2ae03bdbeaeb9b25e3d469fdbbbfa82d0620207840df9eada8f",
+      "bytes": 17474,
+      "width": 1280,
+      "height": 722
+    },
+    "66/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/frank_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "efdbbe9bb8acfc267d80501cab21d33c72450f23d1fa8c008ea0f802e2ed9b15",
+      "bytes": 47886,
+      "width": 280,
+      "height": 380
+    },
+    "66/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/frank_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "71f88de251b4b919943593c12a82750786cddbd30147905415d2c6c56c7f92b4",
+      "bytes": 8104,
+      "width": 128,
+      "height": 128
+    },
+    "67/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/patience_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "26504ff751da755767ae9d1fde3376ef8c054595fafd608d2e30755e389eabf8",
+      "source_bytes": 1582422,
+      "sha256": "64546e99b867dc24aba659a2d3af50e84543f883cf49f90d4cf802388be0acfc",
+      "bytes": 24596,
+      "width": 1280,
+      "height": 722
+    },
+    "67/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bookworm_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "72c6b5c5a504f083b2432fccde6ef46238e9cb1a1faeb1026171eeb4e575caba",
+      "bytes": 58390,
+      "width": 280,
+      "height": 380
+    },
+    "67/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bookworm_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "cfe2129ee0f630e6ee0c54bc14b1fbb94dbaeb78180f5eb82618fa48ad9497c2",
+      "bytes": 10226,
+      "width": 128,
+      "height": 128
+    },
+    "68/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/hornet_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "fdc85968391f952f7040a05d7582010c21e4f9c7e8b6fc5248dcfcd570d21df4",
+      "bytes": 22582,
+      "width": 128,
+      "height": 128
+    },
+    "69/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/doorman_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "372881e4327639d09ff9d3b5a6bffeb4518efb09ae73e1f3d04463a2e5d3bf7d",
+      "source_bytes": 1685474,
+      "sha256": "1ba76d0b2f5f68435cc4ba8a6059018c564a0f3d6871f698cc7d68cff6b5ce04",
+      "bytes": 45870,
+      "width": 1280,
+      "height": 722
+    },
+    "69/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/doorman_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "5f4c418d98fded1ee58c08e9fa56eea30f31944c925a36b9d085f26518ba960e",
+      "bytes": 60582,
+      "width": 280,
+      "height": 380
+    },
+    "69/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/doorman_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "2aec3009dd09f7e98a2d633c58fbc9e7f073e3986a5b39de8d97f74e7cf3a16f",
+      "bytes": 8992,
+      "width": 128,
+      "height": 128
+    },
+    "70/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/skyrunner_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "ba4e7c612ca1cd27b83eb8c06421d6309318872f3f73a9c248b299ddf3497b38",
+      "bytes": 1536,
+      "width": 280,
+      "height": 380
+    },
+    "70/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/skyrunner_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "cef0199148349a3d5d47a6cb95a2cf1391b44a57fd4107e66ee711e4791bfa69",
+      "bytes": 644,
+      "width": 128,
+      "height": 128
+    },
+    "71/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/swan_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "4aefa784670cc1c8828d1fa2fe2b1e0201c1b0253ba03ec55144eccafaa536f9",
+      "bytes": 1652,
+      "width": 280,
+      "height": 380
+    },
+    "71/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/swan_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "7899f991a0068f3f76cb0119ba2ecac19f3855c54205206ec71ceeea0c2a63b0",
+      "bytes": 762,
+      "width": 128,
+      "height": 128
+    },
+    "72/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/billy_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "2a80521da0ed9edf99c7e3929b7b64c8adc3210be325f32689fa13a19278a4b3",
+      "source_bytes": 2038408,
+      "sha256": "9ddcd205c6b93f8fe498259fbe8971a479b4dfa04803305de5623dc85cf4ab30",
+      "bytes": 34356,
+      "width": 1280,
+      "height": 722
+    },
+    "72/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/punkgoat_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "995caff0e95df26a0b45efd8a62ee17abd9982535beadbc5fb3eeb6768d24a9a",
+      "bytes": 48312,
+      "width": 280,
+      "height": 380
+    },
+    "72/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/punkgoat_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "2b01313b328102fbdb2a64738218b4ebd9d0bee488f8218a3c47ae3b3a8a34f1",
+      "bytes": 10154,
+      "width": 128,
+      "height": 128
+    },
+    "73/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/druid_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "04d6e2efcc633ac8007e36778a1585e59812141bfdb4566e86d7659e499ef7ad",
+      "bytes": 900,
+      "width": 280,
+      "height": 380
+    },
+    "73/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/druid_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "e1310b3ec15ec3c420a69416cf8b933d9854bb68cc213d56ba95bdbbf229c3ac",
+      "bytes": 340,
+      "width": 128,
+      "height": 128
+    },
+    "74/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/graf_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "f4fb52d13effc7462676b8c5c0c870a18bdb04b6ceb2285216a4a33e9267cffd",
+      "bytes": 1030,
+      "width": 280,
+      "height": 380
+    },
+    "74/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/graf_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "12e6cacacbce46b9a0a8633b735a83608648d631362b3e4f667f4fd7e8d4d6ed",
+      "bytes": 522,
+      "width": 128,
+      "height": 128
+    },
+    "75/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/fortuna_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "6ccee53b5859e3dace83296b2b923cf4d6110d5dc2fb99376da7ad3f4c37c23c",
+      "bytes": 916,
+      "width": 280,
+      "height": 380
+    },
+    "75/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/fortuna_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "036908caeaae2619ecff793360d863ac5ce846e533a1520a0855506a097f7c77",
+      "bytes": 466,
+      "width": 128,
+      "height": 128
+    },
+    "76/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/necro_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "b34e18a5b1ec79dba5cc08073f8b201e85a24e6150c1f64bec26dc3e0c3c94f9",
+      "source_bytes": 814930,
+      "sha256": "96585666d722493ccbc59ac07cd5db273af3b7f86970a5f22a7545ea5adfeeb4",
+      "bytes": 28844,
+      "width": 1280,
+      "height": 722
+    },
+    "76/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/necro_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "3b4d657716efd5812dd64ff4d79af1d625dbb2a234388f6fc1fb6833289aa573",
+      "bytes": 39994,
+      "width": 240,
+      "height": 320
+    },
+    "76/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/necro_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "10862a7f1ca15570242714d54ac83550360d70f8d6ff3425216c1a8be0c798c3",
+      "bytes": 9406,
+      "width": 128,
+      "height": 128
+    },
+    "77/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/fencer_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "0234a19711e734027d876243cc76733283ba65bf0a1bdb2075b488fa2e475f77",
+      "source_bytes": 2210494,
+      "sha256": "b149b5a6575f2777cd04254a3b78d773488307672894856afa6d706745d4aa04",
+      "bytes": 24022,
+      "width": 1280,
+      "height": 722
+    },
+    "77/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/fencer_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "26b59e289cb03cbc4d38b4d5aeb55ee188571f9aba72bf591168954a42f68445",
+      "bytes": 55734,
+      "width": 280,
+      "height": 380
+    },
+    "77/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/fencer_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "d07bc719cf4b417c4152ad6a887237e3e16ba9a5a8ea15b2aed1cb03a6642b79",
+      "bytes": 8060,
+      "width": 128,
+      "height": 128
+    },
+    "78/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/deadpack_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "0fc1eac3cdde3c514073251caef74abcef6221947d0d467ffa75111336581943",
+      "source_bytes": 868476,
+      "sha256": "eb1a14742b7ff355b2e2bc4cc7b7fb56e853f605c25a7abcc0cb771a30105712",
+      "bytes": 22592,
+      "width": 1280,
+      "height": 722
+    },
+    "78/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/deadpack_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "adab8fb8b303bf8848d727b2d948a09cee86d71d0565d8346e957d1cebc2cb6d",
+      "bytes": 60728,
+      "width": 280,
+      "height": 380
+    },
+    "78/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/deadpack_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "4494ab34db1077dba3b78dc0e0322ae106a10bc18854fa2d199bc1a9d355b082",
+      "bytes": 9616,
+      "width": 128,
+      "height": 128
+    },
+    "79/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/familiar_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "45a05f047668e08f5e6f20b976c31f8ee7df66df68686a517952e56c43001b63",
+      "source_bytes": 2446364,
+      "sha256": "9697a9616305270fb0a286a33ded148150ec08f36600fca4e28da0a4b6c8f47f",
+      "bytes": 30246,
+      "width": 1280,
+      "height": 722
+    },
+    "79/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/familiar_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "4b2497aacaf173f0d122a2279350d1aa3d1c36043d452643d8bddddeb72c705b",
+      "bytes": 50428,
+      "width": 280,
+      "height": 380
+    },
+    "79/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/familiar_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "4dc7a8e2c4d6e4c0ca0d2d4b6b1551d57dc3d2fa8d962df5784e6b4562dccf3b",
+      "bytes": 9382,
+      "width": 128,
+      "height": 128
+    },
+    "80/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/werewolf_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "75d27d67d911f569e1751c9bace178b4139c280d7534ac43a2fff3cdf4fb9357",
+      "source_bytes": 1039666,
+      "sha256": "8d1ae3544ccc423bd5afe4f3f6aa4109e2b6d9d85a8d21cb30ce63bfbf8c2e2f",
+      "bytes": 16858,
+      "width": 1280,
+      "height": 722
+    },
+    "80/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/werewolf_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "8af596f6a2f5afd08d964266d69ea10231a388ea63d328f6b3c6d56c4f82aadc",
+      "bytes": 50972,
+      "width": 240,
+      "height": 320
+    },
+    "80/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/werewolf_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "5ddba58fb6c6202002f286fcba96ddb5d4dea12e344cad5c0d4108aa17abd600",
+      "bytes": 11822,
+      "width": 128,
+      "height": 128
+    },
+    "81/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/unicorn_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "b3be29e7986d89bbae5f3ebf56fcb193fdd6d198ab1d79f4358b9df391576fea",
+      "source_bytes": 1796116,
+      "sha256": "e0f26633d8c75e84d5f444a2a3506208574985f487bb5a98a7746546fa50518b",
+      "bytes": 23136,
+      "width": 1280,
+      "height": 722
+    },
+    "81/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/unicorn_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "b01722454722a8cbfceab53cd0fe2afb0d776c06f0b9b769e1e2a19f217fb736",
+      "bytes": 71334,
+      "width": 280,
+      "height": 380
+    },
+    "81/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/unicorn_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "9131c3566423d14ca7c5e3b0c130c6de78fe3916f6005d57ab90512db45739ec",
+      "bytes": 10368,
+      "width": 128,
+      "height": 128
+    },
+    "83/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nano_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "14c9cb2a4f9a4303e8d9256ab0879bb0b3bbbb3d6744df28698800adb4441ea3",
+      "bytes": 53672,
+      "width": 280,
+      "height": 380
+    },
+    "83/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nano_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "7c8b3efdd09bb13a931ba40e54bfb889d211fb533f0e8990977dde31dd7794c9",
+      "bytes": 6978,
+      "width": 128,
+      "height": 128
+    },
+    "84/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/ratking_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "54c9a9507f6907d6a65b8821300c27176abe3814fae3d374a5b62945be85fdfc",
+      "source_bytes": 1204864,
+      "sha256": "2634c659abfc721b441905ce7f43c8da52a22306c7a4dcce78c297def388c22b",
+      "bytes": 11152,
+      "width": 1280,
+      "height": 722
+    },
+    "84/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/ratking_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "a195e788d7868fa109e037064c41fe3652c09d181397dfa414821769f2e202ec",
+      "bytes": 87912,
+      "width": 280,
+      "height": 380
+    },
+    "84/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/ratking_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "1f262807f9dba02d46cf8d9787ef7237d2ee727687caaa58c8d25c3ae849ca1f",
+      "bytes": 10276,
+      "width": 128,
+      "height": 128
+    },
+    "85/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/chessmaster_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "709b7c02dda5c39c3f62383c5b7b8c172ab19615edcb033f103a258e71edfa4e",
+      "source_bytes": 1382672,
+      "sha256": "f1e25085f772c2b113403510a7e36d4e4c7b9fe7b11b5e4c7de49e09f88eca76",
+      "bytes": 14584,
+      "width": 1280,
+      "height": 722
+    },
+    "85/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/chessmaster_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "278fcfa25bfa1b77d248c567b65300c943acbbbbc30a9c64f765d44ebed09785",
+      "bytes": 61408,
+      "width": 280,
+      "height": 380
+    },
+    "85/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/chessmaster_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "5f09fea2c7918c36c59ab33cb7ead266ad9ab20116cdf731f3b761964f223942",
+      "bytes": 9220,
+      "width": 128,
+      "height": 128
+    },
+    "86/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/artist_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "542393c5f6a7227efc9c4d2599d763f7a204905b329f413f40b103369dd5db70",
+      "source_bytes": 1685812,
+      "sha256": "be5648c79a84435c99ec592c5d6e0c0632175a7c0476a038eb8956572f6de496",
+      "bytes": 56378,
+      "width": 1280,
+      "height": 722
+    },
+    "86/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/artist_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "b7fa641c3f36e3971ca81a489c9863c31675aa6e8c5cf8695581237c49a7b275",
+      "bytes": 59782,
+      "width": 280,
+      "height": 380
+    },
+    "86/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/artist_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "dd483a92182e6e282dc8879e3ac986ac2590a97f40b40eec2c563bdbdcdb2658",
+      "bytes": 11456,
+      "width": 128,
+      "height": 128
+    },
+    "87/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/nurse_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "fc198ba686aaad1d466fe0287013e6ee0457350891137318e5c624c6654191eb",
+      "source_bytes": 1460578,
+      "sha256": "51a9a71e05bd983290911e8ac36b846acda3831be625f471443d6ab719fea4bc",
+      "bytes": 21514,
+      "width": 1280,
+      "height": 722
+    },
+    "87/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nurse_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "2515a97ed25f45c26d2ac623e190cf124756ef5c2023d60fe04585f5024373c6",
+      "bytes": 54484,
+      "width": 280,
+      "height": 380
+    },
+    "87/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nurse_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "1a8d8c6c10f13dd2ebeaa2b1d139669d0b5833474b0018b13b770c933c56c9bd",
+      "bytes": 10502,
+      "width": 128,
+      "height": 128
+    },
+    "88/background.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/backgrounds/baba_bg.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "source_sha256": "4e39d3f0ce739ab5f532c81fab997af1a3f5b62c3c72529c450eaefb1911ad9c",
+      "source_bytes": 2090262,
+      "sha256": "0d6a4e67686adcd82d9331248eb24b0f3ff1090dd0bce2fb0ca903ee5dff6903",
+      "bytes": 18416,
+      "width": 1280,
+      "height": 722
+    },
+    "88/card.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/baba_card.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "b045780a0846acde2819ec76ee4d7c490a71b72f1508248a584c6ad0600b0fa1",
+      "bytes": 62128,
+      "width": 280,
+      "height": 380
+    },
+    "88/portrait.webp": {
+      "source_url": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/baba_sm.webp",
+      "fetched_at": "2026-12-18T21:11:18Z",
+      "sha256": "098607d8e259d61e23fc3d3f6c6150b071942dca7d42e977c0c2766ddbae4f6a",
+      "bytes": 10328,
+      "width": 128,
+      "height": 128
+    }
+  }
+}

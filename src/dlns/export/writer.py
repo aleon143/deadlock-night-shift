@@ -64,16 +64,24 @@ def write_atomic(path: Path, data: bytes) -> None:
         raise
 
 
-def remove_stale(out_dir: Path, subdirs: Iterable[str], written: set[Path]) -> list[Path]:
-    """Delete ``*.json`` files under ``out_dir/<subdir>`` that this export did not write.
+def remove_stale(
+    out_dir: Path, subdirs: Iterable[str], written: set[Path], pattern: str = "*.json"
+) -> list[Path]:
+    """Delete files matching ``pattern`` under ``out_dir/<subdir>`` that this export did not write.
 
     A match dropped from the registry must not keep a page, so the exporter owns these
-    directories entirely; files elsewhere in ``out_dir`` are left alone.
+    directories entirely; files elsewhere in ``out_dir`` are left alone. Directories left
+    empty, ``<subdir>`` included, are removed too.
     """
     removed = []
     for subdir in subdirs:
-        for path in sorted((out_dir / subdir).rglob("*.json")):
-            if path not in written:
+        root = out_dir / subdir
+        for path in sorted(root.rglob(pattern)):
+            if path.is_file() and path not in written:
                 path.unlink()
                 removed.append(path)
+        directories = [root, *(p for p in root.rglob("*") if p.is_dir())]
+        for directory in sorted(directories, reverse=True):
+            if directory.is_dir() and not any(directory.iterdir()):
+                directory.rmdir()
     return removed
