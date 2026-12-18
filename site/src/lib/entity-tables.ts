@@ -780,13 +780,21 @@ export function headToHeadRows(rows: PageTeam['head_to_head']): TableRow[] {
 /**
  * Series page framing. Whether the series was played comes from its registered games, never
  * from the history cutoff: an unplayed series of an old event has a cutoff (its event's start)
- * but no result (Codex phase 4 r2, P4-11).
+ * but no result (P4-11). An official award is a result even without games (P4-12).
  */
-export function seriesFraming(gameCount: number, cutoff: string | null): { eyebrow: string; going: string; played: boolean } {
+export function seriesFraming(
+  gameCount: number,
+  cutoff: string | null,
+  resultSource: 'awarded' | 'inferred' | 'none',
+): { eyebrow: string; going: string; played: boolean; emptyGames: { title: string; message: string } } {
   const played = gameCount > 0;
+  const awarded = resultSource === 'awarded';
   return {
-    eyebrow: played ? 'Series result' : 'Series preview',
+    eyebrow: played || awarded ? 'Series result' : 'Series preview',
     going: cutoff === null ? 'to date' : `before ${formatDate(cutoff)}`,
     played,
+    emptyGames: awarded
+      ? { title: 'No games registered', message: 'The result was awarded by the organizers; no game of this series is registered.' }
+      : { title: 'Not played yet', message: 'No game of this series is registered yet.' },
   };
 }

@@ -20,8 +20,9 @@ Also read [AGENTS.md](AGENTS.md): its rules apply to Claude as well.
 4. Run every check below; all must pass.
 5. Codex review, read-only (AGENTS.md has the rubric):
    `codex review --base main` for code, or
-   `codex exec -s read-only -C . -c model_reasoning_effort=high -o docs/reviews/<phase>-r<n>.md "<prompt with rubric>"`
-   (high effort: it found phase 4's P1 in round 1).
+   `codex exec -s read-only -C . -c model_reasoning_effort=high -o docs/reviews/<phase>-r<n>.md "<prompt with rubric>" </dev/null`
+   (high effort: it found phase 4's P1 in round 1). Always close stdin (`</dev/null`): in a
+   background run Codex otherwise waits for input forever.
 6. Confirm or dispute each finding with evidence, fix, add a row to `docs/review-log.md`, and
    re-review with the previous findings attached. Max three rounds per disagreement, then ask
    the owner with the evidence.

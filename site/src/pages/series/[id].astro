@@ -45,7 +45,7 @@ const page = JSON.parse(
 const s = page.series;
 const view = seriesView(s);
 const games = gameLinks(s.games);
-const { eyebrow, going, played } = seriesFraming(s.games.length, page.cutoff);
+const { eyebrow, going, played, emptyGames } = seriesFraming(s.games.length, page.cutoff, s.result_source);
 const pair = s.team_a.team_id <= s.team_b.team_id ? `${s.team_a.team_id}--${s.team_b.team_id}` : `${s.team_b.team_id}--${s.team_a.team_id}`;
 const h2hHref = hasData(`pages/h2h/${pair}.json`) ? href(`h2h/${pair}/`) : null;
 const h2h = page.head_to_head.record;
@@ -204,7 +204,7 @@ const scopeText = seriesScopeText(
       <h2 id="h-games">Games</h2>
       {
         games.length === 0 ? (
-          <EmptyState title="Not played yet" message="No game of this series is registered yet." />
+          <EmptyState title={emptyGames.title} message={emptyGames.message} />
         ) : (
           <ol class="games card" aria-label="Games of this series">
             {games.map((g) => (

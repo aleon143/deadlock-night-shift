@@ -55,6 +55,7 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P4-9 | Phase 4 r2 | P2 | Weeks 67–68 (added on main) kept "Night Shift Week N" after the rename | Fix | Merged main, renamed both; test checks every registered week name against `week_event()` | |
 | P4-10 | Phase 4 r2 | P2 | Record note called missing player performances "games" | Fix | `unrecordedNote`: player performances, or matches for duration; unit test, J-spec text updated | |
 | P4-11 | Phase 4 r2 | P2 | Unplayed series of an old event labelled "Series result" (cutoff taken as proof of play) | Fix | `seriesFraming` uses registered games; unit test | |
+| P4-12 | Phase 4 r3 | P2 | An awarded series without games would read "Series preview" (P4-11 fix required games) | Fix | `seriesFraming` takes `result_source`: award or games make it a result; own empty-games text; unit test | |
 | P5-1 | Phase 5 r1 | P2 | Percentile text counted everyone in scope as the pool and promised 100 for the best value | Fix | Eligibility described separately; only an untied maximum scores 100 (Compare, glossary, docstrings); mixed-threshold and tied-maximum tests | |
 | P5-2 | Phase 5 r1 | P2 | Compare showed no low-sample warnings | Fix | Per-player warning from each metric's denominator/`n` (< 10), in text; tests on both sides of the threshold | |
 | P5-3 | Phase 5 r1 | P2 | Patch trends hid the souls/min sample (abandons leave per-minute stats) | Fix | Souls/min cell shows its own n, flagged low sample when it differs from games and is under 10; Vitest abandonment case | |
