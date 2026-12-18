@@ -183,7 +183,8 @@ _PLAYER_COLUMNS = f"""
 
 _PLAYERS_OVERALL = f"SELECT {_PLAYER_COLUMNS} FROM ref_player_rows"
 
-# Percentile of souls per minute among players with enough games: mid-rank form, 0-100.
+# Percentile of souls per minute among players with enough games: 100 x rank / pool, the rank
+# counted from the bottom with ties sharing the lower one (RANK() is 1 + rows strictly below).
 _PLAYERS = f"""
 WITH summary AS (
     SELECT account_id, {_PLAYER_COLUMNS} FROM ref_player_rows GROUP BY account_id
@@ -196,8 +197,7 @@ pool AS (
 ranked AS (
     SELECT
         account_id,
-        100.0 * (RANK() OVER (ORDER BY v) - 1 + 0.5 * COUNT(*) OVER (PARTITION BY v))
-            / COUNT(*) OVER () AS value,
+        100.0 * RANK() OVER (ORDER BY v) / COUNT(*) OVER () AS value,
         RANK() OVER (ORDER BY v DESC) AS rank
     FROM pool
 )

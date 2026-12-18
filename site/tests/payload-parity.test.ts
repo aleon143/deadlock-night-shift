@@ -9,7 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { FactsHeroMatch, FactsPlayerMatch, FactsTeamMatch, PageHeadToHead, PageHero, PageHeroes, PageMatches, PagePlayers, PageRatings, PageTeam } from '../src/lib/contracts.gen';
-import { groupRows, sideWinRates, summarizeHeroes, summarizePlayerRows, summarizeTeamRows } from '../src/lib/metrics';
+import { groupRows, percentile, sideWinRates, summarizeHeroes, summarizePlayerRows, summarizeTeamRows, type PercentileSubject } from '../src/lib/metrics';
 import { INITIAL_RATING, eloStep } from '../src/lib/ratings';
 
 const DATA = fileURLToPath(new URL('./fixtures/data/', import.meta.url));
@@ -187,5 +187,16 @@ describe('payload parity with metrics.ts', () => {
       expect(t.rank).toBe(1 + page.teams.filter((o) => o.rating > t.rating).length);
       if (i > 0) expect(t.rating).toBeLessThanOrEqual(page.teams[i - 1]?.rating ?? Infinity);
     });
+  });
+
+  it('percentile: the shared cases give the same numbers as dlns.export.metrics', () => {
+    // tests/export/test_percentile_parity.py checks the Python mirror against the same file.
+    const shared = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/percentile-parity.json', import.meta.url)), 'utf-8')) as {
+      cases: { name: string; min_games: number; population: PercentileSubject[]; expected: (number | null)[] }[];
+    };
+    expect(shared.cases.length).toBeGreaterThanOrEqual(5);
+    for (const c of shared.cases) {
+      expect(c.population.map((member) => percentile(member, c.population, c.min_games)), c.name).toEqual(c.expected);
+    }
   });
 });

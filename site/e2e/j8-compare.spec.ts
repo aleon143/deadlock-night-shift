@@ -1,0 +1,101 @@
+import { expect, test, type Page } from '@playwright/test';
+import type { FactsPlayerMatch, PagePlayers } from '../src/lib/contracts.gen';
+import { expectNoSeriousA11yViolations, fixture, waitForIslands } from './journey-utils';
+
+// J8 (plan §17): open a player, compare with a second player, change the scope, copy the URL,
+// reload it in a new page: same players, scope and numbers.
+const facts = fixture<FactsPlayerMatch>('facts/player_match.json');
+const players = fixture<PagePlayers>('pages/players.json').rows;
+const byGames = [...players].sort((x, y) => y.games - x.games || x.player.account_id - y.player.account_id);
+const eventsOf = (id: number) => new Set(facts.rows.filter((row) => row.account_id === id).map((row) => row.event_id));
+
+/** The busiest player, and a second player sharing an event with them, so both have games in it. */
+function pickPair() {
+  const [first, ...rest] = byGames;
+  if (!first) throw new Error('fixture has no players');
+  const mine = eventsOf(first.player.account_id);
+  for (const row of rest) {
+    const event = facts.dimensions.events.find((e) => mine.has(e.event_id) && eventsOf(row.player.account_id).has(e.event_id));
+    if (event) return { A: first.player, B: row.player, sharedEvent: event };
+  }
+  throw new Error('no two fixture players share an event');
+}
+const { A, B, sharedEvent } = pickPair();
+
+/** Everything the comparison shows that must survive a reload. */
+async function snapshot(page: Page) {
+  const table = page.getByRole('table', { name: `${A.name} vs ${B.name}` });
+  await expect(table).toBeVisible();
+  return {
+    table: await table.locator('tbody').innerText(),
+    bars: await page.getByTestId('compare-percentiles').innerText(),
+    gamesA: await page.getByTestId('compare-games-a').innerText(),
+    gamesB: await page.getByTestId('compare-games-b').innerText(),
+  };
+}
+
+test.describe('J8 compare two players', () => {
+  test('player → compare → second player → scope → shared URL reloads the same view', async ({ page, context }) => {
+    await page.goto(`/player/${A.account_id}/`);
+    await page.getByRole('link', { name: `Compare ${A.name} with another player` }).click();
+    await expect(page).toHaveURL(new RegExp(`/compare/\\?a=${A.account_id}$`));
+    await waitForIslands(page);
+    await expect(page.getByRole('heading', { level: 1, name: 'Compare players' })).toBeVisible();
+    await expect(page.getByText('Choose a second player')).toBeVisible();
+
+    // Pick player B with the keyboard through the search index.
+    const picker = page.getByRole('combobox', { name: 'Player B' });
+    await picker.fill(String(B.account_id));
+    await expect(page.getByRole('listbox', { name: 'Player B suggestions' }).getByRole('option').first()).toBeVisible();
+    await picker.press('ArrowDown');
+    await picker.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`[?&]b=${B.account_id}`));
+    await expect(page.getByRole('table', { name: `${A.name} vs ${B.name}` })).toBeVisible();
+    // Default pool is 10 games; the fixture's players have fewer, so nobody is ranked yet.
+    await expect(page.getByTestId('compare-percentiles').getByText('Under 10 games').first()).toBeVisible();
+
+    // Change the scope: one shared event and a pool of 1+ games.
+    const scope = page.getByRole('search', { name: 'Comparison scope' });
+    await scope.getByLabel('Event', { exact: true }).selectOption(sharedEvent.event_id);
+    await scope.getByLabel('Percentile pool').selectOption('1');
+    await expect(page).toHaveURL(new RegExp(`event=${sharedEvent.event_id}`));
+    await expect(page).toHaveURL(/min=1/);
+    await expect(page.getByTestId('compare-percentiles').getByText(/\d+(st|nd|rd|th) percentile/).first()).toBeVisible();
+    const scopedGames = facts.rows.filter((row) => row.account_id === A.account_id && row.event_id === sharedEvent.event_id).length;
+    await expect(page.getByTestId('compare-games-a')).toHaveText(String(scopedGames));
+    const before = await snapshot(page);
+    await expectNoSeriousA11yViolations(page);
+
+    // "Copy" the URL and open it in a fresh page.
+    const url = page.url();
+    const fresh = await context.newPage();
+    await fresh.goto(url);
+    await waitForIslands(fresh);
+    const scopeAgain = fresh.getByRole('search', { name: 'Comparison scope' });
+    await expect(scopeAgain.getByLabel('Event', { exact: true })).toHaveValue(sharedEvent.event_id);
+    await expect(scopeAgain.getByLabel('Percentile pool')).toHaveValue('1');
+    expect(await snapshot(fresh)).toEqual(before);
+    await fresh.close();
+  });
+
+  test('missing or unknown ids show an empty state, not an error', async ({ page }) => {
+    await page.goto('/compare/');
+    await waitForIslands(page);
+    await expect(page.getByText('Choose two players')).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+
+    await page.goto(`/compare/?a=${A.account_id}&b=4242`);
+    await waitForIslands(page);
+    await expect(page.getByText('No player with account id 4242')).toBeVisible();
+    await expect(page.getByRole('table', { name: /vs/ })).toHaveCount(0);
+  });
+
+  test('the nav links to the comparison and the picker clears a player', async ({ page }) => {
+    await page.goto(`/compare/?a=${A.account_id}&b=${B.account_id}`);
+    await waitForIslands(page);
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Compare' })).toHaveAttribute('aria-current', 'page');
+    await page.getByRole('button', { name: 'Clear Player B' }).click();
+    await expect(page).toHaveURL(new RegExp(`/compare/\\?a=${A.account_id}$`));
+    await expect(page.getByText('Choose a second player')).toBeVisible();
+  });
+});
