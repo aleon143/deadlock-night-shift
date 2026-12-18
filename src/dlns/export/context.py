@@ -61,6 +61,9 @@ class PageContext:
     start_time: dict[int, str] = field(default_factory=dict)
     #: Roster spells, most recent first.
     spells: list[Spell] = field(default_factory=list)
+    #: RFC 3339 UTC start boundary of every registered event: the earlier of its registry
+    #: ``start_date`` (00:00 UTC) and the first start of any of its games with match data.
+    event_start: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def load(
@@ -88,7 +91,22 @@ class PageContext:
                 """,
             )
         ]
-        return cls(refs, facts, series, dimensions, start_time, spells)
+        event_start = dict(
+            con.execute(
+                f"""
+                SELECT e.event_id,
+                       least(
+                           strftime(e.start_date, '%Y-%m-%dT00:00:00Z'),
+                           min({utc_sql("m.start_time")})
+                       )
+                FROM event AS e
+                LEFT JOIN game AS g ON g.event_id = e.event_id
+                LEFT JOIN match AS m ON m.match_id = g.match_id
+                GROUP BY e.event_id, e.start_date
+                """
+            ).fetchall()
+        )
+        return cls(refs, facts, series, dimensions, start_time, spells, event_start)
 
     def event_order(self) -> list[str]:
         """Event ids with counted matches, oldest first (``dimensions.events`` order)."""
