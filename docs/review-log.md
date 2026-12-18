@@ -55,6 +55,7 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P4-9 | Phase 4 r2 | P2 | Weeks 67–68 (added on main) kept "Night Shift Week N" after the rename | Fix | Merged main, renamed both; test checks every registered week name against `week_event()` | |
 | P4-10 | Phase 4 r2 | P2 | Record note called missing player performances "games" | Fix | `unrecordedNote`: player performances, or matches for duration; unit test, J-spec text updated | |
 | P4-11 | Phase 4 r2 | P2 | Unplayed series of an old event labelled "Series result" (cutoff taken as proof of play) | Fix | `seriesFraming` uses registered games; unit test | |
+| P4-12 | Phase 4 r3 | P2 | An awarded series without games would read "Series preview" (P4-11 fix required games) | Fix | `seriesFraming` takes `result_source`: award or games make it a result; own empty-games text; unit test | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

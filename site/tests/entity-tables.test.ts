@@ -261,10 +261,13 @@ describe('player and team pages', () => {
   });
 });
 
-describe('seriesFraming (P4-11)', () => {
-  it('a series is a result only when it has games, whatever its cutoff', () => {
-    expect(seriesFraming(0, '2025-10-01T18:00:00Z')).toEqual({ eyebrow: 'Series preview', going: 'before 1 Oct 2025', played: false });
-    expect(seriesFraming(2, '2025-10-01T18:00:00Z').eyebrow).toBe('Series result');
-    expect(seriesFraming(0, null)).toEqual({ eyebrow: 'Series preview', going: 'to date', played: false });
+describe('seriesFraming (P4-11, P4-12)', () => {
+  it('a series is a result when it has games or an award, whatever its cutoff', () => {
+    const preview = seriesFraming(0, '2025-10-01T18:00:00Z', 'none');
+    expect([preview.eyebrow, preview.going, preview.played, preview.emptyGames.title]).toEqual(['Series preview', 'before 1 Oct 2025', false, 'Not played yet']);
+    expect(seriesFraming(2, '2025-10-01T18:00:00Z', 'inferred').eyebrow).toBe('Series result');
+    expect(seriesFraming(0, null, 'none').going).toBe('to date');
+    const awarded = seriesFraming(0, '2025-10-01T18:00:00Z', 'awarded');
+    expect([awarded.eyebrow, awarded.played, awarded.emptyGames.title]).toEqual(['Series result', false, 'No games registered']);
   });
 });
