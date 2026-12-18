@@ -54,7 +54,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+        "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -65,7 +65,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"},
+        "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -76,7 +76,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+        "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -87,7 +87,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"},
+        "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -98,7 +98,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"},
+        "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -109,7 +109,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"},
+        "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -144,7 +144,7 @@
           }
         ],
         "kda": {"n": 1, "value": 12.0},
-        "player": {"account_id": 298155885, "name": "298155885", "name_source": "account_id"},
+        "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 1212.8149300155521},
         "win_rate": {
           "denominator": 1,
@@ -167,7 +167,7 @@
           }
         ],
         "kda": {"n": 1, "value": 19.0},
-        "player": {"account_id": 409056238, "name": "409056238", "name_source": "account_id"},
+        "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 1128.1181959564542},
         "win_rate": {
           "denominator": 1,
@@ -190,7 +190,7 @@
           }
         ],
         "kda": {"n": 1, "value": 3.25},
-        "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
+        "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 1422.5816485225505},
         "win_rate": {
           "denominator": 1,
@@ -213,7 +213,7 @@
           }
         ],
         "kda": {"n": 1, "value": 13.0},
-        "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+        "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 1108.3670295489892},
         "win_rate": {
           "denominator": 1,
@@ -236,7 +236,7 @@
           }
         ],
         "kda": {"n": 1, "value": 5.666666666666667},
-        "player": {"account_id": 1444662928, "name": "1444662928", "name_source": "account_id"},
+        "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 1083.4214618973563},
         "win_rate": {
           "denominator": 1,
@@ -259,7 +259,7 @@
           }
         ],
         "kda": {"n": 1, "value": 6.5},
-        "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+        "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 1385.2566096423018},
         "win_rate": {
           "denominator": 1,

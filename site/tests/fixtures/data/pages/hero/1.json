@@ -105,7 +105,7 @@
       "kills": 7,
       "match_id": 152343093,
       "net_worth": 43703,
-      "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2026-12-11T11:45:38Z",
       "won": true
@@ -118,7 +118,7 @@
       "kills": 5,
       "match_id": 39923394,
       "net_worth": 51357,
-      "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+      "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-27T21:23:53Z",
       "won": false
@@ -131,7 +131,7 @@
       "kills": 3,
       "match_id": 39915107,
       "net_worth": 39842,
-      "player": {"account_id": 1255354474, "name": "1255354474", "name_source": "account_id"},
+      "player": {"account_id": 1255354474, "name": "xist", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-27T20:21:00Z",
       "won": false

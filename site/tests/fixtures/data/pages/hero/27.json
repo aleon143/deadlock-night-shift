@@ -83,7 +83,7 @@
       "kills": 4,
       "match_id": 40973442,
       "net_worth": 23941,
-      "player": {"account_id": 1014484221, "name": "1014484221", "name_source": "account_id"},
+      "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-04T02:11:16Z",
       "won": false
@@ -96,7 +96,7 @@
       "kills": 1,
       "match_id": 40968590,
       "net_worth": 18376,
-      "player": {"account_id": 139205933, "name": "139205933", "name_source": "account_id"},
+      "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-04T01:27:32Z",
       "won": false
@@ -109,7 +109,7 @@
       "kills": 4,
       "match_id": 40961317,
       "net_worth": 37897,
-      "player": {"account_id": 108672673, "name": "108672673", "name_source": "account_id"},
+      "player": {"account_id": 108672673, "name": "DONT GET BORED", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-04T00:19:57Z",
       "won": false
@@ -122,7 +122,7 @@
       "kills": 1,
       "match_id": 40953951,
       "net_worth": 26883,
-      "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"},
+      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T23:05:39Z",
       "won": false
@@ -135,7 +135,7 @@
       "kills": 3,
       "match_id": 40943703,
       "net_worth": 33195,
-      "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T21:21:31Z",
       "won": true
@@ -148,7 +148,7 @@
       "kills": 6,
       "match_id": 39955841,
       "net_worth": 35363,
-      "player": {"account_id": 139205933, "name": "139205933", "name_source": "account_id"},
+      "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-28T01:33:27Z",
       "won": false

@@ -21,6 +21,7 @@ import {
   statTile,
   withMinGames,
   type FacetRow,
+  seriesFraming,
 } from '../src/lib/entity-tables';
 import { rate, summarizePlayerRows } from '../src/lib/metrics';
 import { filterFacts, resolveScope } from '../src/lib/scope';
@@ -257,5 +258,13 @@ describe('player and team pages', () => {
       { player: { account_id: 1, name: 'P1', name_source: 'curated' }, first_start: '2026-01-01T00:00:00Z', last_start: '2026-01-01T00:00:00Z', games: 1 },
     ]);
     expect(single[0]).toMatchObject({ start: 0, width: 1 });
+  });
+});
+
+describe('seriesFraming (P4-11)', () => {
+  it('a series is a result only when it has games, whatever its cutoff', () => {
+    expect(seriesFraming(0, '2025-10-01T18:00:00Z')).toEqual({ eyebrow: 'Series preview', going: 'before 1 Oct 2025', played: false });
+    expect(seriesFraming(2, '2025-10-01T18:00:00Z').eyebrow).toBe('Series result');
+    expect(seriesFraming(0, null)).toEqual({ eyebrow: 'Series preview', going: 'to date', played: false });
   });
 });

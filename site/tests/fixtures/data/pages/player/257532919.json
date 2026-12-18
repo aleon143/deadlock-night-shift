@@ -88,7 +88,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 257532919, "name": "257532919", "name_source": "account_id"},
+  "player": {"account_id": 257532919, "name": "siofononoder", "name_source": "steam"},
   "record": {
     "games": 2,
     "losses": 0,
@@ -106,27 +106,27 @@
   "teammates": [
     {
       "games": 2,
-      "player": {"account_id": 348149028, "name": "348149028", "name_source": "account_id"},
+      "player": {"account_id": 348149028, "name": "入", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 685742997, "name": "685742997", "name_source": "account_id"},
+      "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 896290672, "name": "896290672", "name_source": "account_id"},
+      "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 1810436837, "name": "1810436837", "name_source": "account_id"},
+      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 1920728237, "name": "1920728237", "name_source": "account_id"},
+      "player": {"account_id": 1920728237, "name": "KUH954", "name_source": "steam"},
       "wins": 2
     }
   ],

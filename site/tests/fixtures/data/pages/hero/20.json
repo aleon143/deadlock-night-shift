@@ -83,7 +83,7 @@
       "kills": 5,
       "match_id": 40961317,
       "net_worth": 31430,
-      "player": {"account_id": 59313281, "name": "59313281", "name_source": "account_id"},
+      "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-04T00:19:57Z",
       "won": false
@@ -96,7 +96,7 @@
       "kills": 4,
       "match_id": 40948993,
       "net_worth": 29466,
-      "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+      "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-03T22:14:13Z",
       "won": true
@@ -109,7 +109,7 @@
       "kills": 4,
       "match_id": 39950076,
       "net_worth": 25511,
-      "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
+      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-28T00:50:01Z",
       "won": false

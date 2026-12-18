@@ -220,3 +220,13 @@ export function recordsFromRows(
     return { ...record, entries, unrecorded: source.length - recorded.length };
   });
 }
+
+/**
+ * The missing-data part of a record board's note. Player records count player performances
+ * (one row per player per match); `duration` counts matches (Codex phase 4 r2, P4-10).
+ */
+export function unrecordedNote(recordId: string, unrecorded: number): string | null {
+  if (unrecorded <= 0) return null;
+  const unit = recordId === 'duration' ? (unrecorded === 1 ? 'match' : 'matches') : unrecorded === 1 ? 'player performance' : 'player performances';
+  return `${unrecorded} ${unit} without this stat ${unrecorded === 1 ? 'is' : 'are'} left out, not counted as 0`;
+}

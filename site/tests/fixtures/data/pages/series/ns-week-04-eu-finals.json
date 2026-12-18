@@ -114,7 +114,7 @@
           }
         ],
         "kda": {"n": 2, "value": 5.375},
-        "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+        "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
         "souls_per_min": {"n": 2, "value": 1465.387146304014},
         "win_rate": {
           "denominator": 2,
@@ -142,7 +142,7 @@
           }
         ],
         "kda": {"n": 2, "value": 2.0588235294117645},
-        "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"},
+        "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
         "souls_per_min": {"n": 2, "value": 1035.7271331432332},
         "win_rate": {
           "denominator": 2,
@@ -165,7 +165,7 @@
           }
         ],
         "kda": {"n": 2, "value": 5.4},
-        "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+        "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
         "souls_per_min": {"n": 2, "value": 1246.5233603860495},
         "win_rate": {
           "denominator": 2,
@@ -188,7 +188,7 @@
           }
         ],
         "kda": {"n": 2, "value": 3.0},
-        "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"},
+        "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
         "souls_per_min": {"n": 2, "value": 1151.2787892081597},
         "win_rate": {
           "denominator": 2,
@@ -211,7 +211,7 @@
           }
         ],
         "kda": {"n": 2, "value": 7.666666666666667},
-        "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"},
+        "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
         "souls_per_min": {"n": 2, "value": 1187.3919719236674},
         "win_rate": {
           "denominator": 2,
@@ -239,7 +239,7 @@
           }
         ],
         "kda": {"n": 2, "value": 4.0},
-        "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"},
+        "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
         "souls_per_min": {"n": 2, "value": 1093.4766396139505},
         "win_rate": {
           "denominator": 2,
@@ -313,7 +313,7 @@
           }
         ],
         "kda": {"n": 4, "value": 7.090909090909091},
-        "player": {"account_id": 298155885, "name": "298155885", "name_source": "account_id"},
+        "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 1037.4055085250984},
         "win_rate": {
           "denominator": 4,
@@ -351,7 +351,7 @@
           }
         ],
         "kda": {"n": 4, "value": 4.3125},
-        "player": {"account_id": 409056238, "name": "409056238", "name_source": "account_id"},
+        "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 1032.4549898652676},
         "win_rate": {
           "denominator": 4,
@@ -384,7 +384,7 @@
           }
         ],
         "kda": {"n": 4, "value": 3.3684210526315788},
-        "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
+        "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 1171.8993680696317},
         "win_rate": {
           "denominator": 4,
@@ -417,7 +417,7 @@
           }
         ],
         "kda": {"n": 4, "value": 4.571428571428571},
-        "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+        "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 940.6987003696197},
         "win_rate": {
           "denominator": 4,
@@ -450,7 +450,7 @@
           }
         ],
         "kda": {"n": 4, "value": 3.7142857142857144},
-        "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+        "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 1192.4669130797663},
         "win_rate": {
           "denominator": 4,
@@ -473,7 +473,7 @@
           }
         ],
         "kda": {"n": 1, "value": 7.0},
-        "player": {"account_id": 1009703898, "name": "1009703898", "name_source": "account_id"},
+        "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 998.6097946287521},
         "win_rate": {
           "denominator": 1,

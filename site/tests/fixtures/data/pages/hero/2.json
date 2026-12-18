@@ -83,7 +83,7 @@
       "kills": 4,
       "match_id": 40973442,
       "net_worth": 40680,
-      "player": {"account_id": 114943410, "name": "114943410", "name_source": "account_id"},
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-04T02:11:16Z",
       "won": true
@@ -96,7 +96,7 @@
       "kills": 0,
       "match_id": 40968590,
       "net_worth": 18863,
-      "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
+      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-04T01:27:32Z",
       "won": false
@@ -109,7 +109,7 @@
       "kills": 5,
       "match_id": 40961317,
       "net_worth": 45506,
-      "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
+      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-04T00:19:57Z",
       "won": true
@@ -122,7 +122,7 @@
       "kills": 1,
       "match_id": 40953951,
       "net_worth": 28783,
-      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T23:05:39Z",
       "won": false
@@ -135,7 +135,7 @@
       "kills": 1,
       "match_id": 40948993,
       "net_worth": 35300,
-      "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+      "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-03T22:14:13Z",
       "won": true
@@ -148,7 +148,7 @@
       "kills": 6,
       "match_id": 40943703,
       "net_worth": 48625,
-      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T21:21:31Z",
       "won": true
@@ -161,7 +161,7 @@
       "kills": 7,
       "match_id": 40937186,
       "net_worth": 39602,
-      "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+      "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T20:21:06Z",
       "won": true
@@ -174,7 +174,7 @@
       "kills": 5,
       "match_id": 39955841,
       "net_worth": 50850,
-      "player": {"account_id": 114943410, "name": "114943410", "name_source": "account_id"},
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-28T01:33:27Z",
       "won": true
@@ -187,7 +187,7 @@
       "kills": 8,
       "match_id": 39950076,
       "net_worth": 38204,
-      "player": {"account_id": 114943410, "name": "114943410", "name_source": "account_id"},
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-28T00:50:01Z",
       "won": true
@@ -200,7 +200,7 @@
       "kills": 0,
       "match_id": 39943414,
       "net_worth": 27246,
-      "player": {"account_id": 225764206, "name": "225764206", "name_source": "account_id"},
+      "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T23:52:59Z",
       "won": false
@@ -213,7 +213,7 @@
       "kills": 1,
       "match_id": 39933352,
       "net_worth": 31192,
-      "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+      "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-27T22:33:55Z",
       "won": false
@@ -226,7 +226,7 @@
       "kills": 2,
       "match_id": 39915107,
       "net_worth": 45736,
-      "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
+      "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T20:21:00Z",
       "won": true
@@ -259,7 +259,7 @@
       "games": 3,
       "kda": {"n": 3, "value": 17.0},
       "low_sample": true,
-      "player": {"account_id": 114943410, "name": "114943410", "name_source": "account_id"},
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
       "souls_per_min": {"n": 3, "value": 1479.0119703591108},
       "win_rate": {
         "denominator": 3,
@@ -274,7 +274,7 @@
       "games": 3,
       "kda": {"n": 3, "value": 3.0833333333333335},
       "low_sample": true,
-      "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+      "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
       "souls_per_min": {"n": 3, "value": 1159.286104534693},
       "win_rate": {
         "denominator": 3,

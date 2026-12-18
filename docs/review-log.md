@@ -52,6 +52,9 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P4-6 | Phase 4 r1 | P2 | Hero trend tables omitted the pick-rate denominator | Fix | Matches shown per row; tests with differing denominators | |
 | P4-7 | Phase 4 r1 | P2 | Heroes/leaderboards explorers stuck in error after Reset | Fix | Default scope shows the payload; stale responses ignored; `e2e/explorer-recovery.spec.ts` | |
 | P4-8 | Phase 4 r1 | P2 | Leaderboard threshold and missing-data notes hidden with the caption | Fix | `DataTable` renders notes under hidden captions; assertions added | |
+| P4-9 | Phase 4 r2 | P2 | Weeks 67–68 (added on main) kept "Night Shift Week N" after the rename | Fix | Merged main, renamed both; test checks every registered week name against `week_event()` | |
+| P4-10 | Phase 4 r2 | P2 | Record note called missing player performances "games" | Fix | `unrecordedNote`: player performances, or matches for duration; unit test, J-spec text updated | |
+| P4-11 | Phase 4 r2 | P2 | Unplayed series of an old event labelled "Series result" (cutoff taken as proof of play) | Fix | `seriesFraming` uses registered games; unit test | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

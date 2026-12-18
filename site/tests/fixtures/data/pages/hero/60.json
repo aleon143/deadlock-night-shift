@@ -83,7 +83,7 @@
       "kills": 2,
       "match_id": 40937186,
       "net_worth": 31322,
-      "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+      "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T20:21:06Z",
       "won": true
@@ -96,7 +96,7 @@
       "kills": 3,
       "match_id": 39955841,
       "net_worth": 24969,
-      "player": {"account_id": 1090618511, "name": "1090618511", "name_source": "account_id"},
+      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-28T01:33:27Z",
       "won": false
@@ -109,7 +109,7 @@
       "kills": 3,
       "match_id": 39933352,
       "net_worth": 27430,
-      "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+      "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-27T22:33:55Z",
       "won": false

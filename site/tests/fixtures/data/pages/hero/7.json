@@ -83,7 +83,7 @@
       "kills": 5,
       "match_id": 40973442,
       "net_worth": 36000,
-      "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
+      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-09-04T02:11:16Z",
       "won": false
@@ -96,7 +96,7 @@
       "kills": 3,
       "match_id": 40948993,
       "net_worth": 30313,
-      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T22:14:13Z",
       "won": false
@@ -109,7 +109,7 @@
       "kills": 3,
       "match_id": 39955841,
       "net_worth": 37622,
-      "player": {"account_id": 176115006, "name": "176115006", "name_source": "account_id"},
+      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-28T01:33:27Z",
       "won": false
@@ -122,7 +122,7 @@
       "kills": 6,
       "match_id": 39933352,
       "net_worth": 48063,
-      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T22:33:55Z",
       "won": true
@@ -135,7 +135,7 @@
       "kills": 8,
       "match_id": 39923394,
       "net_worth": 63282,
-      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T21:23:53Z",
       "won": true
@@ -168,7 +168,7 @@
       "games": 3,
       "kda": {"n": 3, "value": 4.5},
       "low_sample": true,
-      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"},
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
       "souls_per_min": {"n": 3, "value": 1369.3378443692604},
       "win_rate": {
         "denominator": 3,

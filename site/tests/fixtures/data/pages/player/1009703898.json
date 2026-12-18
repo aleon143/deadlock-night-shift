@@ -132,7 +132,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 1009703898, "name": "1009703898", "name_source": "account_id"},
+  "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
   "record": {
     "games": 4,
     "losses": 1,
@@ -150,27 +150,27 @@
   "teammates": [
     {
       "games": 4,
-      "player": {"account_id": 298155885, "name": "298155885", "name_source": "account_id"},
+      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 4,
-      "player": {"account_id": 409056238, "name": "409056238", "name_source": "account_id"},
+      "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 4,
-      "player": {"account_id": 888853854, "name": "888853854", "name_source": "account_id"},
+      "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 4,
-      "player": {"account_id": 1055638874, "name": "1055638874", "name_source": "account_id"},
+      "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
       "wins": 3
     },
     {
       "games": 4,
-      "player": {"account_id": 1912069048, "name": "1912069048", "name_source": "account_id"},
+      "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
       "wins": 3
     }
   ],

@@ -125,7 +125,7 @@
       "kills": 1,
       "match_id": 152343093,
       "net_worth": 29690,
-      "player": {"account_id": 446919781, "name": "446919781", "name_source": "account_id"},
+      "player": {"account_id": 446919781, "name": "molodoy", "name_source": "steam"},
       "side": "amber",
       "start_time": "2026-12-11T11:45:38Z",
       "won": false
@@ -138,7 +138,7 @@
       "kills": 0,
       "match_id": 152324662,
       "net_worth": 45809,
-      "player": {"account_id": 348149028, "name": "348149028", "name_source": "account_id"},
+      "player": {"account_id": 348149028, "name": "入", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2026-12-11T10:31:37Z",
       "won": true
@@ -151,7 +151,7 @@
       "kills": 2,
       "match_id": 40968590,
       "net_worth": 29138,
-      "player": {"account_id": 39488687, "name": "39488687", "name_source": "account_id"},
+      "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-04T01:27:32Z",
       "won": true
@@ -164,7 +164,7 @@
       "kills": 1,
       "match_id": 40948993,
       "net_worth": 22275,
-      "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"},
+      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T22:14:13Z",
       "won": false
@@ -177,7 +177,7 @@
       "kills": 2,
       "match_id": 39955841,
       "net_worth": 35395,
-      "player": {"account_id": 39488687, "name": "39488687", "name_source": "account_id"},
+      "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-28T01:33:27Z",
       "won": true

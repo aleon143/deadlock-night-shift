@@ -5,27 +5,27 @@
   "current_roster": [
     {
       "games": 5,
-      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"}
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"}
     },
     {
       "games": 5,
-      "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"}
+      "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"}
     },
     {
       "games": 5,
-      "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"}
+      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"}
     },
     {
       "games": 5,
-      "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"}
+      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"}
     },
     {
       "games": 5,
-      "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"}
+      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"}
     },
     {
       "games": 5,
-      "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"}
+      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"}
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
@@ -271,37 +271,37 @@
       "first_start": "2025-08-27T21:23:53Z",
       "games": 5,
       "last_start": "2025-09-03T23:05:39Z",
-      "player": {"account_id": 35187362, "name": "35187362", "name_source": "account_id"}
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T21:23:53Z",
       "games": 5,
       "last_start": "2025-09-03T23:05:39Z",
-      "player": {"account_id": 81662458, "name": "81662458", "name_source": "account_id"}
+      "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T21:23:53Z",
       "games": 5,
       "last_start": "2025-09-03T23:05:39Z",
-      "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"}
+      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T21:23:53Z",
       "games": 5,
       "last_start": "2025-09-03T23:05:39Z",
-      "player": {"account_id": 97533101, "name": "97533101", "name_source": "account_id"}
+      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T21:23:53Z",
       "games": 5,
       "last_start": "2025-09-03T23:05:39Z",
-      "player": {"account_id": 298305257, "name": "298305257", "name_source": "account_id"}
+      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T21:23:53Z",
       "games": 5,
       "last_start": "2025-09-03T23:05:39Z",
-      "player": {"account_id": 911856667, "name": "911856667", "name_source": "account_id"}
+      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"}
     }
   ],
   "schema_version": "1.0.0",

@@ -63,7 +63,7 @@
       "kills": 5,
       "match_id": 40973442,
       "net_worth": 37909,
-      "player": {"account_id": 271562520, "name": "271562520", "name_source": "account_id"},
+      "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-04T02:11:16Z",
       "won": true
@@ -76,7 +76,7 @@
       "kills": 0,
       "match_id": 40953951,
       "net_worth": 30756,
-      "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T23:05:39Z",
       "won": false
@@ -89,7 +89,7 @@
       "kills": 3,
       "match_id": 40948993,
       "net_worth": 35618,
-      "player": {"account_id": 87241154, "name": "87241154", "name_source": "account_id"},
+      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-09-03T22:14:13Z",
       "won": false

@@ -88,7 +88,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 24362522, "name": "24362522", "name_source": "account_id"},
+  "player": {"account_id": 24362522, "name": "Bischu", "name_source": "steam"},
   "record": {
     "games": 2,
     "losses": 2,
@@ -106,27 +106,27 @@
   "teammates": [
     {
       "games": 2,
-      "player": {"account_id": 147680253, "name": "147680253", "name_source": "account_id"},
+      "player": {"account_id": 147680253, "name": "Fragmaz", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 2,
-      "player": {"account_id": 164010109, "name": "164010109", "name_source": "account_id"},
+      "player": {"account_id": 164010109, "name": "xyz", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 2,
-      "player": {"account_id": 446919781, "name": "446919781", "name_source": "account_id"},
+      "player": {"account_id": 446919781, "name": "molodoy", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 2,
-      "player": {"account_id": 907919993, "name": "907919993", "name_source": "account_id"},
+      "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 2,
-      "player": {"account_id": 1834819806, "name": "1834819806", "name_source": "account_id"},
+      "player": {"account_id": 1834819806, "name": "ignore", "name_source": "steam"},
       "wins": 0
     }
   ],

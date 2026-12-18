@@ -100,7 +100,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 1045169707, "name": "1045169707", "name_source": "account_id"},
+  "player": {"account_id": 1045169707, "name": "sai", "name_source": "steam"},
   "record": {
     "games": 2,
     "losses": 2,
@@ -118,32 +118,32 @@
   "teammates": [
     {
       "games": 2,
-      "player": {"account_id": 130143991, "name": "130143991", "name_source": "account_id"},
+      "player": {"account_id": 130143991, "name": "пирочв", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 2,
-      "player": {"account_id": 407786402, "name": "407786402", "name_source": "account_id"},
+      "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 2,
-      "player": {"account_id": 906011648, "name": "906011648", "name_source": "account_id"},
+      "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 2,
-      "player": {"account_id": 1120368512, "name": "1120368512", "name_source": "account_id"},
+      "player": {"account_id": 1120368512, "name": "муж кизару", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 124540485, "name": "124540485", "name_source": "account_id"},
+      "player": {"account_id": 124540485, "name": "gyuo8ilolg", "name_source": "steam"},
       "wins": 0
     },
     {
       "games": 1,
-      "player": {"account_id": 1255354474, "name": "1255354474", "name_source": "account_id"},
+      "player": {"account_id": 1255354474, "name": "xist", "name_source": "steam"},
       "wins": 0
     }
   ],

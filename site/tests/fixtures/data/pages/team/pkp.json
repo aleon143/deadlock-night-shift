@@ -5,27 +5,27 @@
   "current_roster": [
     {
       "games": 1,
-      "player": {"account_id": 194833486, "name": "194833486", "name_source": "account_id"}
+      "player": {"account_id": 194833486, "name": "Waige", "name_source": "steam"}
     },
     {
       "games": 1,
-      "player": {"account_id": 225764206, "name": "225764206", "name_source": "account_id"}
+      "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"}
     },
     {
       "games": 1,
-      "player": {"account_id": 244109796, "name": "244109796", "name_source": "account_id"}
+      "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"}
     },
     {
       "games": 1,
-      "player": {"account_id": 1285605078, "name": "1285605078", "name_source": "account_id"}
+      "player": {"account_id": 1285605078, "name": "YFP Goober", "name_source": "steam"}
     },
     {
       "games": 1,
-      "player": {"account_id": 1395432137, "name": "1395432137", "name_source": "account_id"}
+      "player": {"account_id": 1395432137, "name": "acts", "name_source": "steam"}
     },
     {
       "games": 1,
-      "player": {"account_id": 1595498032, "name": "1595498032", "name_source": "account_id"}
+      "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"}
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
@@ -145,37 +145,37 @@
       "first_start": "2025-08-27T23:52:59Z",
       "games": 1,
       "last_start": "2025-08-27T23:52:59Z",
-      "player": {"account_id": 194833486, "name": "194833486", "name_source": "account_id"}
+      "player": {"account_id": 194833486, "name": "Waige", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T23:52:59Z",
       "games": 1,
       "last_start": "2025-08-27T23:52:59Z",
-      "player": {"account_id": 225764206, "name": "225764206", "name_source": "account_id"}
+      "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T23:52:59Z",
       "games": 1,
       "last_start": "2025-08-27T23:52:59Z",
-      "player": {"account_id": 244109796, "name": "244109796", "name_source": "account_id"}
+      "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T23:52:59Z",
       "games": 1,
       "last_start": "2025-08-27T23:52:59Z",
-      "player": {"account_id": 1285605078, "name": "1285605078", "name_source": "account_id"}
+      "player": {"account_id": 1285605078, "name": "YFP Goober", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T23:52:59Z",
       "games": 1,
       "last_start": "2025-08-27T23:52:59Z",
-      "player": {"account_id": 1395432137, "name": "1395432137", "name_source": "account_id"}
+      "player": {"account_id": 1395432137, "name": "acts", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T23:52:59Z",
       "games": 1,
       "last_start": "2025-08-27T23:52:59Z",
-      "player": {"account_id": 1595498032, "name": "1595498032", "name_source": "account_id"}
+      "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"}
     }
   ],
   "schema_version": "1.0.0",

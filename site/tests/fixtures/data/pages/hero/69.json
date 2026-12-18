@@ -63,7 +63,7 @@
       "kills": 5,
       "match_id": 39950076,
       "net_worth": 29856,
-      "player": {"account_id": 1871021649, "name": "1871021649", "name_source": "account_id"},
+      "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-28T00:50:01Z",
       "won": true
@@ -76,7 +76,7 @@
       "kills": 1,
       "match_id": 39943414,
       "net_worth": 24661,
-      "player": {"account_id": 1595498032, "name": "1595498032", "name_source": "account_id"},
+      "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"},
       "side": "amber",
       "start_time": "2025-08-27T23:52:59Z",
       "won": false
@@ -89,7 +89,7 @@
       "kills": 6,
       "match_id": 39933352,
       "net_worth": 29841,
-      "player": {"account_id": 409056238, "name": "409056238", "name_source": "account_id"},
+      "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-27T22:33:55Z",
       "won": false
