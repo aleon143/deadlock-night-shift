@@ -61,6 +61,10 @@ test.describe('J8 compare two players', () => {
     await expect(page).toHaveURL(new RegExp(`event=${sharedEvent.event_id}`));
     await expect(page).toHaveURL(/min=1/);
     await expect(page.getByTestId('compare-percentiles').getByText(/\d+(st|nd|rd|th) percentile/).first()).toBeVisible();
+    // Ranked with a pool of 1+, yet under 10 games: each value still says "low sample" in text.
+    const winRateRow = page.getByRole('table', { name: `${A.name} vs ${B.name}` }).getByRole('row', { name: /^Win rate/ });
+    await expect(winRateRow).toContainText('low sample');
+    await expect(page.getByTestId('compare-percentiles').getByText(/low sample \(\d+ games?\)/).first()).toBeVisible();
     const scopedGames = facts.rows.filter((row) => row.account_id === A.account_id && row.event_id === sharedEvent.event_id).length;
     await expect(page.getByTestId('compare-games-a')).toHaveText(String(scopedGames));
     const before = await snapshot(page);
@@ -97,5 +101,41 @@ test.describe('J8 compare two players', () => {
     await page.getByRole('button', { name: 'Clear Player B' }).click();
     await expect(page).toHaveURL(new RegExp(`/compare/\\?a=${A.account_id}$`));
     await expect(page.getByText('Choose a second player')).toBeVisible();
+  });
+
+  test('two accounts sharing a handle are told apart by account id', async ({ page }) => {
+    // The fixture has no shared handle; the live data has (two "Mayonese"). Rename B to A's
+    // handle in the search index the picker loads, then check the suggestions.
+    await page.route('**/data/search/index.json', async (route) => {
+      const response = await route.fetch();
+      const index = (await response.json()) as { entries: { kind: string; id: string; name: string }[] };
+      for (const entry of index.entries) if (entry.kind === 'player' && entry.id === String(B.account_id)) entry.name = A.name;
+      await route.fulfill({ response, json: index });
+    });
+    await page.goto(`/compare/?a=${A.account_id}`);
+    await waitForIslands(page);
+    const picker = page.getByRole('combobox', { name: 'Player B' });
+    await picker.fill(A.name);
+    const options = page.getByRole('listbox', { name: 'Player B suggestions' }).getByRole('option');
+    await expect(options.filter({ hasText: `${A.name} (${A.account_id})` })).toHaveCount(1);
+    await expect(options.filter({ hasText: `${A.name} (${B.account_id})` })).toHaveCount(1);
+
+    // The comparison itself, in the gallery state with one handle for both accounts.
+    await page.goto('/dev/components/');
+    const card = (title: string) => page.locator('.card').filter({ has: page.getByRole('heading', { level: 3, name: title, exact: true }) });
+    const twins = card('Compare explorer · two accounts with one handle');
+    await twins.scrollIntoViewIfNeeded();
+    const table = twins.getByRole('table', { name: /^Sample Twin \(\d+\) vs Sample Twin \(\d+\)$/ });
+    await expect(table).toBeVisible();
+    const headers = (await table.getByRole('columnheader').allTextContents()).slice(1).map((h) => h.trim());
+    expect(headers).toEqual([expect.stringMatching(/^Sample Twin \(\d+\)/), expect.stringMatching(/^Sample Twin \(\d+\)/)]);
+    expect(new Set(headers).size).toBe(2);
+    const bars = twins.getByRole('list', { name: 'Win rate percentiles' });
+    await expect(bars.getByRole('listitem')).toHaveText([/^Sample Twin \(\d+\)/, /^Sample Twin \(\d+\)/]);
+    await expect(twins.getByRole('table', { name: /^Sample Twin \(\d+\): hero pool$/ })).toHaveCount(2);
+
+    const twinPicker = card('Player picker · two players with one handle');
+    await twinPicker.scrollIntoViewIfNeeded();
+    await expect(twinPicker.getByRole('option')).toHaveText([/Sample Twin \(914913299\)/, /Sample Twin \(1217629348\)/]);
   });
 });

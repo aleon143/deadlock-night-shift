@@ -4,7 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   COMPARE_METRICS,
+  compareColumns,
   compareFilterDefs,
+  compareLabels,
+  percentileExplanation,
   comparePlayers,
   compareRows,
   metricCell,
@@ -17,6 +20,7 @@ import { playerFilterDefs } from '../src/lib/entity-tables';
 import { groupRows, percentile, summarizePlayerRows } from '../src/lib/metrics';
 import { filterFacts, resolveScope } from '../src/lib/scope';
 import { parseQuery } from '../src/lib/url-state';
+import { disambiguateNames } from '../src/lib/search-index';
 import { COMPARE_PLAYER_SCHEMA } from '../src/lib/compare';
 
 const DATA = fileURLToPath(new URL('./fixtures/data/', import.meta.url));
@@ -111,7 +115,7 @@ describe('comparison table and labels', () => {
     const rows = compareRows(a, b);
     expect(rows.map((row) => row.id)).toEqual(['games', 'record', ...COMPARE_METRICS.map((m) => m.key)]);
     const winRate = rows.find((row) => row.id === 'win_rate')?.cells;
-    expect(winRate?.a).toMatchObject({ sub: expect.stringMatching(/^CI \d+–\d+% · \d+ games?$/) });
+    expect(winRate?.a).toMatchObject({ sub: expect.stringMatching(/^CI \d+–\d+% · \d+ games?( · low sample)?$/) });
     expect(winRate?.b).toMatchObject({ text: 'No games' });
   });
 
@@ -137,5 +141,124 @@ describe('comparison table and labels', () => {
   it('reads the players from the URL and ignores bad ids', () => {
     expect(parseQuery('?a=24362522&b=35187362&event=x', COMPARE_PLAYER_SCHEMA)).toEqual({ a: 24362522, b: 35187362 });
     expect(parseQuery('?a=abc&b=-4', COMPARE_PLAYER_SCHEMA)).toEqual({ a: 0, b: 0 });
+  });
+});
+
+/** Synthetic facts: `games` rows for each player, `wins` of them won, one match per row. */
+function syntheticFacts(players: { id: number; games: number; wins: number }[]): Pick<FactsPlayerMatch, 'dimensions' | 'rows'> {
+  const template = facts.rows[0];
+  if (!template) throw new Error('fixture has no rows');
+  let match = 1;
+  const rows = players.flatMap(({ id, games, wins }) =>
+    Array.from({ length: games }, (_, i) => ({ ...template, account_id: id, match_id: match++, wins: (i < wins ? 1 : 0) as 0 | 1, abandoned: 0 as const })),
+  );
+  return { dimensions: facts.dimensions, rows };
+}
+const synthDirectory = (names: Record<number, string>): CompareDirectory =>
+  Object.fromEntries(
+    Object.entries(names).map(([id, name]) => [id, { player: { account_id: Number(id), name, name_source: 'curated' as const }, current_team: null }]),
+  );
+
+describe('percentile explanation (Codex phase 5 r1, finding 1)', () => {
+  it('ranks a tied maximum below 100 when a player under the threshold is in scope', () => {
+    // Three players with 10, 10 and 1 games and the same win rate: the pool is the two with 10+.
+    const synth = syntheticFacts([
+      { id: 1, games: 10, wins: 10 },
+      { id: 2, games: 10, wins: 10 },
+      { id: 3, games: 1, wins: 1 },
+    ]);
+    const view = comparePlayers(synth, {}, { a: 1, b: 2 }, synthDirectory({ 1: 'One', 2: 'Two', 3: 'Three' }), {}, 10);
+    if (view.a.status !== 'ready' || view.b.status !== 'ready') throw new Error('expected two ready sides');
+    expect(view.scopePlayers).toBe(3);
+    for (const side of [view.a, view.b]) {
+      expect(side.percentiles.win_rate).toMatchObject({ fill: 50, text: '50th percentile' });
+      expect(side.percentiles.win_rate.detail).toMatch(/^rank 1 of 2\b/);
+    }
+  });
+
+  it('never names the scope population as the pool, and promises 100 only to an untied best value', () => {
+    const text = percentileExplanation(10);
+    expect(text).toContain('10+ games');
+    expect(text).toMatch(/untied/);
+    expect(text).not.toMatch(/the best value is 100|100 is the best value/);
+    expect(text).not.toMatch(/\d+ players/);
+  });
+
+  it('glossary definition says only an untied best value is guaranteed 100', () => {
+    const glossary = JSON.parse(readFileSync(fileURLToPath(new URL('../../src/dlns/export/glossary.json', import.meta.url)), 'utf-8')) as {
+      metric_id: string;
+      definition: string;
+    }[];
+    const entry = glossary.find((e) => e.metric_id === 'percentile');
+    expect(entry?.definition).toMatch(/untied/);
+    expect(entry?.definition).not.toMatch(/so the best value is 100/);
+  });
+});
+
+describe('low-sample warnings (Codex phase 5 r1, finding 2)', () => {
+  const synth = syntheticFacts([
+    { id: 1, games: 1, wins: 1 },
+    { id: 2, games: 12, wins: 6 },
+  ]);
+  // Pool of 1+ games: both are ranked, so the warning cannot come from the percentile threshold.
+  const view = comparePlayers(synth, {}, { a: 1, b: 2 }, synthDirectory({ 1: 'Rookie', 2: 'Veteran' }), {}, 1);
+  if (view.a.status !== 'ready' || view.b.status !== 'ready') throw new Error('expected two ready sides');
+  const rows = compareRows(view.a.summary, view.b.summary);
+
+  it('flags in text every metric of the player under 10 games, and none of the other', () => {
+    for (const metric of COMPARE_METRICS) {
+      const cells = rows.find((row) => row.id === metric.key)?.cells;
+      expect((cells?.a as { sub?: string }).sub, metric.key).toMatch(/low sample/i);
+      expect((cells?.b as { sub?: string }).sub ?? '', metric.key).not.toMatch(/low sample/i);
+    }
+    const games = rows.find((row) => row.id === 'games')?.cells;
+    expect((games?.a as { sub?: string }).sub).toMatch(/low sample/i);
+    expect((games?.b as { sub?: string }).sub ?? '').not.toMatch(/low sample/i);
+  });
+
+  it('flags the ranked percentile of the low-sample player only', () => {
+    for (const metric of COMPARE_METRICS) {
+      expect(view.a.status === 'ready' && view.a.percentiles[metric.key].fill).not.toBeNull();
+      expect(view.a.status === 'ready' && view.a.percentiles[metric.key].detail).toMatch(/low sample/i);
+      expect(view.b.status === 'ready' && view.b.percentiles[metric.key].detail).not.toMatch(/low sample/i);
+    }
+  });
+
+  it('uses the metric sample size, not only the games count', () => {
+    expect(percentileView({ value: 100, rank: 1, pool: 3 }, 1, 4)).toMatchObject({ detail: 'rank 1 of 3 · low sample (4 games)' });
+    expect(percentileView({ value: 100, rank: 1, pool: 3 }, 1, 10)).toMatchObject({ detail: 'rank 1 of 3' });
+  });
+});
+
+describe('identical handles (Codex phase 5 r1, finding 5)', () => {
+  const synth = syntheticFacts([
+    { id: 914913299, games: 2, wins: 1 },
+    { id: 1217629348, games: 3, wins: 2 },
+  ]);
+  const dir = synthDirectory({ 914913299: 'Mayonese', 1217629348: 'Mayonese' });
+
+  it('appends the account id to both labels when two accounts share a handle', () => {
+    const view = comparePlayers(synth, {}, { a: 914913299, b: 1217629348 }, dir, {}, 1);
+    const labels = compareLabels(view);
+    expect(labels).toEqual({ a: 'Mayonese (914913299)', b: 'Mayonese (1217629348)' });
+    expect(compareColumns(labels.a, labels.b).map((c) => c.label)).toEqual(['Metric', 'Mayonese (914913299)', 'Mayonese (1217629348)']);
+  });
+
+  it('keeps plain names when they differ, and when both slots hold the same account', () => {
+    const other = comparePlayers(synth, {}, { a: 914913299, b: 1217629348 }, synthDirectory({ 914913299: 'Mayonese', 1217629348: 'rocaine' }), {}, 1);
+    expect(compareLabels(other)).toEqual({ a: 'Mayonese', b: 'rocaine' });
+    const same = comparePlayers(synth, {}, { a: 914913299, b: 914913299 }, dir, {}, 1);
+    expect(compareLabels(same)).toEqual({ a: 'Mayonese', b: 'Mayonese' });
+  });
+
+  it('disambiguates picker suggestions by account id, case- and spacing-insensitively', () => {
+    const labels = disambiguateNames([
+      { id: '914913299', name: 'Mayonese' },
+      { id: '1217629348', name: 'mayonese ' },
+      { id: '24362522', name: 'Bischu' },
+    ]);
+    expect(labels.get('914913299')).toBe('Mayonese (914913299)');
+    expect(labels.get('1217629348')).toBe('mayonese (1217629348)');
+    expect(labels.get('24362522')).toBe('Bischu');
   });
 });

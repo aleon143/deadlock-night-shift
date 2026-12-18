@@ -45,6 +45,28 @@ export function normalizeName(text: string): string {
 }
 
 /**
+ * Display labels that tell apart entries sharing a name: when two or more entries have the same
+ * normalized name, each of them is labelled "Name (id)"; any other entry keeps its name. Player
+ * handles are not unique (two accounts are both "Mayonese"), so the comparison and its picker
+ * label colliding players by account id (Codex phase 5 r1).
+ */
+export function disambiguateNames(entries: readonly { id: string; name: string }[]): Map<string, string> {
+  const ids = new Map<string, Set<string>>();
+  for (const e of entries) {
+    const key = normalizeName(e.name);
+    const set = ids.get(key) ?? new Set<string>();
+    set.add(e.id);
+    ids.set(key, set);
+  }
+  const labels = new Map<string, string>();
+  for (const e of entries) {
+    const shared = (ids.get(normalizeName(e.name))?.size ?? 0) > 1;
+    labels.set(e.id, shared ? `${e.name.trim()} (${e.id})` : e.name);
+  }
+  return labels;
+}
+
+/**
  * A search function over the index entries; an empty query finds nothing.
  *
  * MiniSearch's tokenizer drops punctuation, so a handle such as `???` or `-_-` has no tokens

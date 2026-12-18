@@ -74,6 +74,14 @@ const compareDirectory: CompareDirectory = Object.fromEntries(
 const compareHeroNames = Object.fromEntries((exampleHeroesJson as PageHeroes).rows.map((row) => [String(row.hero.hero_id), row.hero.name]));
 const [cmpA, cmpB] = (examplePlayersJson as PagePlayers).rows.map((row) => row.player.account_id);
 const compareIds = { a: cmpA ?? 0, b: cmpB ?? 0 };
+// Two accounts with one handle (the real data has two "Mayonese"): labels carry the account id.
+const twinDirectory: CompareDirectory = Object.fromEntries(
+  Object.entries(compareDirectory).map(([id, entry]) => [id, { ...entry, player: { ...entry.player, name: 'Sample Twin' } }]),
+);
+const twinEntries: SearchIndex['entries'] = [
+  { kind: 'player', id: '914913299', name: 'Sample Twin', aliases: ['914913299'], detail: 'Sample Team A' },
+  { kind: 'player', id: '1217629348', name: 'Sample Twin', aliases: ['1217629348'], detail: null },
+];
 const ranked = { fill: 75, text: '75th percentile', detail: 'rank 2 of 8' };
 const top = { fill: 100, text: '100th percentile', detail: 'rank 1 of 8' };
 const unranked = { fill: null, text: 'Under 10 games', detail: 'not ranked · pool of 8 players' };
@@ -593,6 +601,10 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
           <PlayerPicker client:visible id="g-pick-none" label="Player B" indexUrl={dataUrl('search/index.json')} entries={searchEntries} selected="24362522" initialQuery="zzzz" />
         </div>
         <div class="card pad stack search-demo">
+          <h3 class="sub-h">Player picker · two players with one handle</h3>
+          <PlayerPicker client:visible id="g-pick-twins" label="Player A" indexUrl={dataUrl('search/index.json')} entries={twinEntries} initialQuery="sample twin" />
+        </div>
+        <div class="card pad stack search-demo">
           <h3 class="sub-h">Player picker · loading</h3>
           <PlayerPicker client:visible id="g-pick-loading" label="Player A" indexUrl={dataUrl('search/index.json')} pinned="loading" initialQuery="auskr" />
         </div>
@@ -614,6 +626,10 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
       <div class="card pad stack">
         <h3 class="sub-h">Compare explorer · two players (contract example, pool 1+ games)</h3>
         <CompareExplorer client:visible id="g-cmp" dimensions={exampleMatches.dimensions} directory={compareDirectory} heroNames={compareHeroNames} factsUrl={dataUrl('facts/player_match.json')} indexUrl={dataUrl('search/index.json')} facts={examplePlayerFacts} ids={compareIds} minGames={1} />
+      </div>
+      <div class="card pad stack">
+        <h3 class="sub-h">Compare explorer · two accounts with one handle</h3>
+        <CompareExplorer client:visible id="g-cmp-twins" dimensions={exampleMatches.dimensions} directory={twinDirectory} heroNames={compareHeroNames} factsUrl={dataUrl('facts/player_match.json')} indexUrl={dataUrl('search/index.json')} facts={examplePlayerFacts} ids={compareIds} minGames={1} />
       </div>
       <div class="grid-2">
         <div class="card pad stack">
@@ -681,7 +697,7 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    scroll-margin-top: 80px;
+    scroll-margin-top: 104px;
   }
   .block > h2 {
     display: flex;

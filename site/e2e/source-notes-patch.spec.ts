@@ -22,7 +22,8 @@ test.describe('source notes and per-patch trends', () => {
     }
     await expectNoSeriousViolations(page);
 
-    await table.getByRole('link', { name: `${note.amber_team?.name} vs ${note.sapphire_team?.name}` }).click();
+    await expect(table.getByRole('row').filter({ hasText: `Match ${DISPUTED}` })).toContainText(`${note.amber_team?.name} vs ${note.sapphire_team?.name}`);
+    await table.getByRole('link', { name: `Match ${DISPUTED}`, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/match/${DISPUTED}/$`));
     const shown = page.getByTestId('source-notes');
     await expect(shown.getByRole('note')).toContainText('dlns-stats differs');
