@@ -42,3 +42,31 @@ jobs:
       - run: npm run test:e2e
         env:
           CI: true
+
+  # Performance budgets (docs/performance.md): home, match and player templates, built from the
+  # fixture, mobile emulation. Pull requests only; deliberately not a required check.
+  lighthouse:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run lhci
+        env:
+          CI: true
+      - run: npm run -s lhci:summary >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: site/.lighthouseci/
+          if-no-files-found: ignore
