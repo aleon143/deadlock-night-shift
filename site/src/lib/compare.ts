@@ -1,0 +1,269 @@
+/**
+ * Player comparison model (F15, plan §12 "Compare"): two players side by side over one scope.
+ *
+ * Everything is computed from `facts/player_match.json` rows that `scope.ts` selected, summed by
+ * `metrics.ts`: the record and rates of each player, their hero pools, and their percentile in
+ * every metric among all players of the same scope. Nothing here computes a statistic itself;
+ * it picks fields, formats them and turns unavailable values into their contract reason.
+ */
+import type { AccountId, FactsPlayerMatch, PlayerRef, Rate, Stat, TeamRef } from './contracts.gen';
+import { formatDecimal, formatInt, formatPercent } from './format';
+import {
+  LOW_SAMPLE_GAMES,
+  PERCENTILE_MIN_GAMES,
+  groupRows,
+  percentileRanks,
+  summarizePlayerRows,
+  type Percentile,
+  type PlayerMatchRow,
+  type PlayerSummary,
+} from './metrics';
+import { filterFacts, resolveScope, type ScopeFilter } from './scope';
+import { heroHref, playerHref, reasonText, teamHref } from './entity-tables';
+import type { FilterDef } from './filters';
+import type { ParamSchema } from './url-state';
+import type { Column, RichCell, TableRow } from './table-types';
+
+/** URL params of the two players; the scope params are the players explorer's. */
+export const COMPARE_PLAYER_SCHEMA = {
+  a: { type: 'int', default: 0, min: 1 },
+  b: { type: 'int', default: 0, min: 1 },
+} as const satisfies ParamSchema;
+
+export type CompareSlot = keyof typeof COMPARE_PLAYER_SCHEMA;
+
+/** Name and current team of every player with a counted game (from pages/players.json). */
+export type CompareDirectory = Record<string, { player: PlayerRef; current_team: TeamRef | null }>;
+
+/** A metric of the comparison: where it lives in a `PlayerSummary` and how to show it. */
+export interface CompareMetric {
+  key: keyof Pick<
+    PlayerSummary,
+    | 'win_rate'
+    | 'kda'
+    | 'kills_per_game'
+    | 'deaths_per_game'
+    | 'assists_per_game'
+    | 'souls_per_min'
+    | 'damage_per_min'
+    | 'healing_per_min'
+    | 'last_hits_per_min'
+    | 'denies_per_min'
+  >;
+  label: string;
+  /** Decimals of a stat; rates are shown as percentages. */
+  digits: number;
+  /** Fewer is better (deaths): the percentile ranks the negated value. */
+  lowerIsBetter?: boolean;
+}
+
+export const COMPARE_METRICS: readonly CompareMetric[] = [
+  { key: 'win_rate', label: 'Win rate', digits: 1 },
+  { key: 'kda', label: 'KDA', digits: 2 },
+  { key: 'kills_per_game', label: 'Kills per game', digits: 1 },
+  { key: 'deaths_per_game', label: 'Deaths per game', digits: 1, lowerIsBetter: true },
+  { key: 'assists_per_game', label: 'Assists per game', digits: 1 },
+  { key: 'souls_per_min', label: 'Souls per minute', digits: 0 },
+  { key: 'damage_per_min', label: 'Damage per minute', digits: 0 },
+  { key: 'healing_per_min', label: 'Healing per minute', digits: 0 },
+  { key: 'last_hits_per_min', label: 'Last hits per minute', digits: 1 },
+  { key: 'denies_per_min', label: 'Denies per minute', digits: 1 },
+];
+
+function isRate(value: Rate | Stat): value is Rate {
+  return 'denominator' in value;
+}
+
+/** The number a metric ranks by (null when unavailable) and its sample size. */
+function metricValue(summary: PlayerSummary, metric: CompareMetric): { value: number | null; n: number } {
+  const v = summary[metric.key];
+  return isRate(v) ? { value: v.value, n: v.denominator } : { value: v.value, n: v.n };
+}
+
+const plural = (n: number, word: string) => `${formatInt(n)} ${word}${n === 1 ? '' : 's'}`;
+
+/** A metric cell: the value with its sample size (and interval for a rate), or its reason. */
+export function metricCell(summary: PlayerSummary, metric: CompareMetric): RichCell {
+  const v = summary[metric.key];
+  if (v.value === null) return { text: reasonText(v.unavailable_reason), sort: null };
+  if (isRate(v)) {
+    const ci = v.interval ? `CI ${formatPercent(v.interval.low, 0).replace('%', '')}–${formatPercent(v.interval.high, 0)} · ` : '';
+    return { text: formatPercent(v.value, metric.digits), sort: v.value, sub: `${ci}${plural(v.denominator, 'game')}` };
+  }
+  return { text: formatDecimal(v.value, metric.digits), sort: v.value, sub: plural(v.n, 'game') };
+}
+
+/** "1st", "2nd", "3rd", "11th", "22nd" … */
+export function ordinal(n: number): string {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return `${n}th`;
+  const suffix = ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
+  return `${n}${suffix}`;
+}
+
+/** What a percentile bar shows: the bar fill (0-100) and the text that carries the number. */
+export interface PercentileView {
+  /** Bar fill 0-100; null draws no bar. */
+  fill: number | null;
+  /** "75th percentile" or the reason it is unavailable. */
+  text: string;
+  /** "rank 2 of 8" or the threshold explanation. */
+  detail: string;
+}
+
+export function percentileView(p: Percentile, minGames: number): PercentileView {
+  if (p.value === null) {
+    const text = p.unavailable_reason === 'not_applicable' ? `Under ${minGames} games` : reasonText(p.unavailable_reason);
+    return { fill: null, text, detail: `not ranked · pool of ${plural(p.pool, 'player')}` };
+  }
+  return {
+    fill: p.value,
+    text: `${ordinal(Math.round(p.value))} percentile`,
+    detail: `rank ${p.rank} of ${p.pool}`,
+  };
+}
+
+/** One player of the comparison. */
+export type CompareSide =
+  | { slot: CompareSlot; status: 'empty' }
+  | { slot: CompareSlot; status: 'unknown'; accountId: AccountId }
+  | {
+      slot: CompareSlot;
+      status: 'ready';
+      accountId: AccountId;
+      player: PlayerRef;
+      currentTeam: TeamRef | null;
+      summary: PlayerSummary;
+      percentiles: Record<CompareMetric['key'], PercentileView>;
+      heroes: TableRow[];
+    };
+
+export interface CompareView {
+  a: CompareSide;
+  b: CompareSide;
+  /** Players with a game in the scope: the population percentiles are taken from. */
+  scopePlayers: number;
+  minGames: number;
+}
+
+export const HERO_POOL_COMPARE_COLUMNS: Column[] = [
+  { key: 'hero', label: 'Hero', kind: 'entity', sortable: true },
+  { key: 'games', label: 'Games', kind: 'int', sortable: true },
+  { key: 'win_rate', label: 'Win rate', title: 'Win rate (with 95% Wilson interval)', kind: 'pct', sortable: true },
+  { key: 'kda', label: 'KDA', title: 'Kills plus assists per death', kind: 'dec2', sortable: true },
+  { key: 'spm', label: 'Souls/min', title: 'Souls per minute', kind: 'int', sortable: true },
+];
+
+function heroRows(rows: readonly PlayerMatchRow[], heroNames: Record<string, string>, lowSampleThreshold: number): TableRow[] {
+  const byHero = groupRows(rows, (row) => row.hero_id);
+  return [...byHero].map(([heroId, heroRowsOf]) => {
+    const s = summarizePlayerRows(heroRowsOf, { lowSampleThreshold });
+    const name = heroNames[String(heroId)] ?? `Hero ${heroId}`;
+    return {
+      id: String(heroId),
+      lowSample: s.low_sample,
+      cells: {
+        hero: { text: name, href: heroHref(heroId) },
+        games: s.games,
+        win_rate: metricCell(s, { key: 'win_rate', label: 'Win rate', digits: 0 }),
+        kda: metricCell(s, { key: 'kda', label: 'KDA', digits: 2 }),
+        spm: metricCell(s, { key: 'souls_per_min', label: 'Souls per minute', digits: 0 }),
+      },
+    };
+  });
+}
+
+/**
+ * The comparison of players `a` and `b` (0 = not chosen) in a scope. Percentiles rank each
+ * player among every player with a game in the same scope and at least `minGames` games.
+ * An id with no row in the facts file and no directory entry is `unknown`; a known player
+ * without games in the scope is `ready` with every value unavailable (`no_games`).
+ */
+export function comparePlayers(
+  facts: Pick<FactsPlayerMatch, 'dimensions' | 'rows'>,
+  filter: ScopeFilter,
+  ids: { a: number; b: number },
+  directory: CompareDirectory,
+  heroNames: Record<string, string>,
+  minGames = PERCENTILE_MIN_GAMES,
+  lowSampleThreshold = LOW_SAMPLE_GAMES,
+): CompareView {
+  const known = new Set(facts.rows.map((row) => row.account_id));
+  const scope = resolveScope(filter, facts.dimensions);
+  const byPlayer = groupRows(filterFacts(facts.rows, scope, 'player_hero'), (row) => row.account_id);
+  const summaries = new Map<AccountId, PlayerSummary>();
+  for (const [accountId, rows] of byPlayer) summaries.set(accountId, summarizePlayerRows(rows, { lowSampleThreshold }));
+
+  const ranks = new Map<CompareMetric['key'], Map<AccountId, Percentile>>();
+  for (const metric of COMPARE_METRICS) {
+    const entries = [...summaries].map(([key, summary]) => {
+      const { value } = metricValue(summary, metric);
+      return { key, games: summary.games, value: value === null ? null : metric.lowerIsBetter ? -value : value };
+    });
+    ranks.set(metric.key, percentileRanks(entries, minGames));
+  }
+
+  const side = (slot: CompareSlot): CompareSide => {
+    const accountId = ids[slot];
+    if (!accountId) return { slot, status: 'empty' };
+    const entry = directory[String(accountId)];
+    if (!entry && !known.has(accountId)) return { slot, status: 'unknown', accountId };
+    const rows = byPlayer.get(accountId) ?? [];
+    const summary = summaries.get(accountId) ?? summarizePlayerRows([], { lowSampleThreshold });
+    const percentiles = {} as Record<CompareMetric['key'], PercentileView>;
+    for (const metric of COMPARE_METRICS) {
+      // A player without games in the scope is not in the ranking: same pool, reason no_games.
+      const ranking = ranks.get(metric.key);
+      const pool = ranking?.values().next().value?.pool ?? 0;
+      const p: Percentile = ranking?.get(accountId) ?? { value: null, rank: null, pool, unavailable_reason: 'no_games' };
+      percentiles[metric.key] = percentileView(p, minGames);
+    }
+    return {
+      slot,
+      status: 'ready',
+      accountId,
+      player: entry?.player ?? { account_id: accountId, name: String(accountId), name_source: 'account_id' },
+      currentTeam: entry?.current_team ?? null,
+      summary,
+      percentiles,
+      heroes: heroRows(rows, heroNames, lowSampleThreshold),
+    };
+  };
+
+  return { a: side('a'), b: side('b'), scopePlayers: byPlayer.size, minGames };
+}
+
+/** Columns of the side-by-side table: the metric, then one column per player. */
+export function compareColumns(nameA: string, nameB: string): Column[] {
+  return [
+    { key: 'metric', label: 'Metric', kind: 'text' },
+    { key: 'a', label: nameA, kind: 'text', align: 'end' },
+    { key: 'b', label: nameB, kind: 'text', align: 'end' },
+  ];
+}
+
+/** Rows of the side-by-side table: games, record, then every comparison metric. */
+export function compareRows(a: PlayerSummary, b: PlayerSummary): TableRow[] {
+  const record = (s: PlayerSummary): RichCell => ({ text: `${s.wins}–${s.losses}`, sort: s.wins });
+  return [
+    { id: 'games', cells: { metric: 'Games', a: { text: formatInt(a.games), sort: a.games }, b: { text: formatInt(b.games), sort: b.games } } },
+    { id: 'record', cells: { metric: 'Record (W–L)', a: record(a), b: record(b) } },
+    ...COMPARE_METRICS.map((metric) => ({
+      id: metric.key,
+      cells: { metric: metric.label, a: metricCell(a, metric), b: metricCell(b, metric) },
+    })),
+  ];
+}
+
+/** Links for a ready side (the entity pages). */
+export const comparePlayerHref = playerHref;
+export const compareTeamHref = teamHref;
+
+/** The scope filters of the comparison: the players explorer's, with "min" as the pool size. */
+export function compareFilterDefs(base: readonly FilterDef[]): FilterDef[] {
+  return base.map((f) =>
+    f.key === 'min'
+      ? { ...f, label: 'Percentile pool', options: f.options.map((o) => ({ ...o, label: `${o.value}+ games` })) }
+      : f,
+  );
+}

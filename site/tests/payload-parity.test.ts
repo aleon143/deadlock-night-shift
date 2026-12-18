@@ -9,7 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { FactsHeroMatch, FactsPlayerMatch, FactsTeamMatch, PageHeadToHead, PageHero, PageHeroes, PagePlayers, PageTeam } from '../src/lib/contracts.gen';
-import { groupRows, sideWinRates, summarizeHeroes, summarizePlayerRows, summarizeTeamRows } from '../src/lib/metrics';
+import { groupRows, percentile, sideWinRates, summarizeHeroes, summarizePlayerRows, summarizeTeamRows, type PercentileSubject } from '../src/lib/metrics';
 
 const DATA = fileURLToPath(new URL('./fixtures/data/', import.meta.url));
 const read = <T>(path: string): T => JSON.parse(readFileSync(DATA + path, 'utf-8')) as T;
@@ -130,6 +130,17 @@ describe('payload parity with metrics.ts', () => {
         const scoped = summarizeHeroes(heroFacts, { patch_id: row.patch.value.patch_id }).find((x) => x.hero_id === id);
         expect([row.pick_rate, row.win_rate, row.kda], `${file} ${row.patch.value.patch_id}`).toEqual([scoped?.pick_rate, scoped?.win_rate, scoped?.kda]);
       }
+    }
+  });
+
+  it('percentile: the shared cases give the same numbers as dlns.export.metrics', () => {
+    // tests/export/test_percentile_parity.py checks the Python mirror against the same file.
+    const shared = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/percentile-parity.json', import.meta.url)), 'utf-8')) as {
+      cases: { name: string; min_games: number; population: PercentileSubject[]; expected: (number | null)[] }[];
+    };
+    expect(shared.cases.length).toBeGreaterThanOrEqual(5);
+    for (const c of shared.cases) {
+      expect(c.population.map((member) => percentile(member, c.population, c.min_games)), c.name).toEqual(c.expected);
     }
   });
 });

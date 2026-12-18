@@ -6,6 +6,7 @@ import {
   kda,
   perGame,
   perMinute,
+  percentile,
   percentileRanks,
   pickRate,
   rate,
@@ -384,6 +385,49 @@ describe('hero metrics', () => {
   });
 });
 
+describe('percentile', () => {
+  const low = { games: 12, value: 10 };
+  const tieA = { games: 12, value: 20 };
+  const tieB = { games: 12, value: 20 };
+  const high = { games: 12, value: 30 };
+  const few = { games: 5, value: 99 };
+  const none = { games: 0, value: null };
+  const unrecorded = { games: 12, value: null };
+  const pool = [low, tieA, tieB, high, few, none, unrecorded];
+
+  it('is 100 × rank / pool with the rank counted from the bottom', () => {
+    // Pool (10+ games, with a value): 10, 20, 20, 30.
+    expect(percentile(low, pool)).toBe(25);
+    expect(percentile(high, pool)).toBe(100);
+  });
+  it('gives tied values the lower rank', () => {
+    // 20 and 20 hold ranks 2 and 3; both get 2, so 50, not 62.5 or 75.
+    expect(percentile(tieA, pool)).toBe(50);
+    expect(percentile(tieB, pool)).toBe(50);
+    expect(percentile({ games: 10, value: 7 }, [{ games: 10, value: 7 }, { games: 10, value: 7 }])).toBe(50);
+  });
+  it('is unavailable below the threshold or without a value', () => {
+    expect(percentile(few, pool)).toBeNull();
+    expect(percentile(none, pool)).toBeNull();
+    expect(percentile(unrecorded, pool)).toBeNull();
+  });
+  it('takes the threshold as an argument, inclusive', () => {
+    // Threshold 5: 99 joins the pool (10, 20, 20, 30, 99).
+    expect(percentile(few, pool, 5)).toBe(100);
+    expect(percentile(high, pool, 5)).toBe(80);
+    expect(percentile(low, pool, 13)).toBeNull();
+    expect(percentile({ games: 10, value: 1 }, [{ games: 10, value: 1 }])).toBe(100);
+  });
+  it('defaults to ten games', () => {
+    const subject = { games: 9, value: 5 };
+    expect(percentile(subject, [subject])).toBeNull();
+    expect(percentile(subject, [subject], 9)).toBe(100);
+  });
+  it('rejects a subject missing from its population', () => {
+    expect(() => percentile({ games: 12, value: 15 }, pool)).toThrow(RangeError);
+  });
+});
+
 describe('percentileRanks', () => {
   const entries = [
     { key: 'a', games: 12, value: 10 },
@@ -395,13 +439,13 @@ describe('percentileRanks', () => {
     { key: 'unrecorded', games: 12, value: null },
   ];
 
-  it('ranks among entries with at least 10 games by default, ties sharing a percentile', () => {
+  it('ranks among entries with at least 10 games by default, ties sharing the lower percentile', () => {
     const ranks = percentileRanks(entries);
-    // Pool: 10, 20, 20, 30. Mid-rank: (below + tied / 2) / 4.
-    expect(ranks.get('a')).toEqual({ value: 12.5, rank: 4, pool: 4 });
+    // Pool: 10, 20, 20, 30. Percentile = 100 × (1 + below) / 4; rank counts from the top.
+    expect(ranks.get('a')).toEqual({ value: 25, rank: 4, pool: 4 });
     expect(ranks.get('b')).toEqual({ value: 50, rank: 2, pool: 4 });
     expect(ranks.get('c')).toEqual({ value: 50, rank: 2, pool: 4 });
-    expect(ranks.get('d')).toEqual({ value: 87.5, rank: 1, pool: 4 });
+    expect(ranks.get('d')).toEqual({ value: 100, rank: 1, pool: 4 });
   });
   it('says why an entry is outside the pool', () => {
     const ranks = percentileRanks(entries);
@@ -411,11 +455,11 @@ describe('percentileRanks', () => {
   });
   it('lets the threshold be adjusted', () => {
     const ranks = percentileRanks(entries, 5);
-    expect(ranks.get('few')).toEqual({ value: 90, rank: 1, pool: 5 });
-    expect(ranks.get('d')).toEqual({ value: 70, rank: 2, pool: 5 });
+    expect(ranks.get('few')).toEqual({ value: 100, rank: 1, pool: 5 });
+    expect(ranks.get('d')).toEqual({ value: 80, rank: 2, pool: 5 });
   });
-  it('gives the middle to a pool of one', () => {
-    expect(percentileRanks([{ key: 'solo', games: 10, value: 3 }]).get('solo')).toEqual({ value: 50, rank: 1, pool: 1 });
+  it('gives the top to a pool of one', () => {
+    expect(percentileRanks([{ key: 'solo', games: 10, value: 3 }]).get('solo')).toEqual({ value: 100, rank: 1, pool: 1 });
   });
 });
 

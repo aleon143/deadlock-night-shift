@@ -279,8 +279,8 @@
   {
     "metric_id": "percentile",
     "name": "Percentile",
-    "definition": "Rank among players with at least 10 games in scope.",
-    "formula": "rank / players",
+    "definition": "Rank among players with at least 10 games in scope, counted from the bottom; tied values share the lower rank, so the best value is 100.",
+    "formula": "100 * (1 + players below) / players",
     "unit": "percentile",
     "eligibility": [
       "eligible",

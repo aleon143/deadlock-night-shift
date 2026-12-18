@@ -10,9 +10,11 @@ from typing import Any
 import pytest
 
 from dlns.export.metrics import (
+    PercentileSubject,
     kda,
     per_game,
     per_minute,
+    percentile,
     rate,
     summarize_hero_rows,
     summarize_team_rows,
@@ -167,3 +169,26 @@ def test_hero_pick_rate_has_no_low_sample_flag() -> None:
     # The abandon leaves both terms: 18000 / 30 min.
     assert summary["damage_per_min"] == {"value": 600.0, "n": 1}
     assert summary["healing_per_min"]["unavailable_reason"] == "not_recorded"
+
+
+def test_percentile_ranks_from_the_bottom_with_ties_sharing_the_lower_rank() -> None:
+    pool: list[PercentileSubject] = [
+        {"games": 12, "value": 10},
+        {"games": 12, "value": 20},
+        {"games": 12, "value": 20},
+        {"games": 12, "value": 30},
+        {"games": 5, "value": 99},
+        {"games": 0, "value": None},
+        {"games": 12, "value": None},
+    ]
+    # Pool (10+ games with a value): 10, 20, 20, 30; percentile = 100 x (1 + below) / 4.
+    assert [percentile(m, pool) for m in pool] == [25, 50, 50, 100, None, None, None]
+    # Threshold as an argument, inclusive: 99 joins the pool of five.
+    assert percentile(pool[4], pool, 5) == 100
+    assert percentile(pool[3], pool, 5) == 80
+    assert percentile(pool[0], pool, 13) is None
+    # A pool of one, and the default of ten games.
+    assert percentile({"games": 10, "value": 1.5}, [{"games": 10, "value": 1.5}]) == 100
+    assert percentile({"games": 9, "value": 1.5}, [{"games": 9, "value": 1.5}]) is None
+    with pytest.raises(ValueError, match="population"):
+        percentile({"games": 12, "value": 15}, pool)

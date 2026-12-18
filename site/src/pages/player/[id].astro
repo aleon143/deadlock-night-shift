@@ -52,6 +52,7 @@ const averages = [
         <span class="eyebrow">Current team</span>{' '}
         {p.current_team ? <a href={teamHref(p.current_team.team_id)}>{p.current_team.name}</a> : <b>None</b>}
       </span>
+      <a class="btn" href={href(`compare/?a=${p.player.account_id}`)} aria-label={`Compare ${name} with another player`}>Compare</a>
     </Fragment>
   </PageHeader>
   <div class="container page">
