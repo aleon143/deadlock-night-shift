@@ -94,7 +94,6 @@ class Pipeline:
         self._tracker = None
         self._tracker_match: str | None = None
         self._late_lost: set[str] = set()
-        self._match_start_utc: dict[int, int] = {}  # live capture: per match object
         self._n = 0
         # The match last written and the key it was written under. The object is held, not
         # its id(): a finished match is freed and its id() can be handed to a later one.
@@ -220,7 +219,7 @@ class Pipeline:
                 if e.type == "match_end" and e.status == "confirmed" and m.match_id is not None:
                     self.store.put_outcome(m.match_id, e.side, m.final_game_time_s, "broadcast")
         if m is not None and tick.phase == "in_game" and tick.features is not None and self.model:
-            pred = self._predict(tick.features, m)
+            pred = self._predict(tick.features, m, tick.clock.game_time_s)
             prediction = {
                 "amber": round(pred.p_amber, 4),
                 "sapphire": round(pred.p_sapphire, 4),
@@ -263,16 +262,19 @@ class Pipeline:
             return None
         return m.match_key
 
-    def _predict(self, features: dict, m):
+    def _predict(self, features: dict, m, game_time_s: int | None = None):
         """Contract 6.1: models that take pre-game context get it from what the broadcast
         showed; older models get features only.
 
         Team ratings are computed from results before `match_start_utc`, so a wrong cutoff
         leaks later results, the game's own included (Codex extras r1 #1). The cutoff is the
-        archived start time of the identified match; for a live capture, the wall time when
-        the game was first predicted (no later result can exist yet). Otherwise (a
-        recording not yet identified, or not archived) there is no cutoff and no team is
-        passed, so no rating is used."""
+        archived start time of the identified match. For a live capture (device or `--live`)
+        of a match not archived yet, the kickoff is estimated once as the wall time minus the
+        game clock at the first prediction and stored in the database, so a rebuild reuses it
+        instead of taking a later wall time (Codex extras r2 #1). A rebuild that finds no
+        stored kickoff, and any recording not identified or not archived, gets no cutoff and
+        no team, so no rating is used. The model counts a result only once its game has
+        ended before the cutoff (ml/context.py)."""
         import inspect
 
         if "context" not in inspect.signature(self.model.predict).parameters:
@@ -280,13 +282,25 @@ class Pipeline:
         context = self.engine.context()
         start = _archived_start(m.match_id)
         if start is None and self.live_capture:
-            start = self._match_start_utc.setdefault(id(m), int(time.time()))
+            start = self._live_kickoff(m, game_time_s)
         if start is None:
             context.pop("amber_team", None)
             context.pop("sapphire_team", None)
         else:
             context["match_start_utc"] = start
         return self.model.predict(features, context=context)
+
+    def _live_kickoff(self, m, game_time_s: int | None) -> int | None:
+        ident = m.match_id if m.match_id is not None else m.match_key
+        key = f"kickoff_utc:{self.source_id}:{ident}"
+        row = self.store.conn.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+        if row is not None:
+            return int(row[0])
+        if self._rebuilding or game_time_s is None:
+            return None
+        kickoff = int(time.time()) - int(game_time_s)
+        self.store.conn.execute("INSERT OR IGNORE INTO meta VALUES (?, ?)", (key, str(kickoff)))
+        return kickoff
 
     def _structures(self, obs: HudObservation, tick: Tick) -> None:
         """Feed minimap readings to the structure tracker and record destructions."""

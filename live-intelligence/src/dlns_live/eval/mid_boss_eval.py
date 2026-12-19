@@ -1,6 +1,8 @@
 """Mid Boss claims read off the broadcast against the API's `mid_boss` entries
 (label_source = api): for each API claim, whether the engine recorded a claim for the same
-side and how late; plus claims the API does not have.
+side and how late; plus claims the API does not have. Two delays are reported: `delay_s` from
+the API kill to the claim's own evidence time, and `decided_delay_s` to the game time at which
+the engine decided it, which is what a live viewer waits (Codex extras r2 #11).
 
     uv run python -m dlns_live.eval.mid_boss_eval data/scans/qp0mpcj7qYs --match 109111762
 """
@@ -23,11 +25,21 @@ def evaluate(scan_dir: Path, match_id: int) -> dict:
     m = next((x for x in matches.values() if x.match_id == match_id), None)
     if m is None:
         return {"match_id": match_id, "error": "match not identified in this scan"}
-    seen = [
-        (e.side, e.game_time_s)
+    decided_at: dict[str, int | None] = {}
+    last_t: int | None = None
+    for tk in ticks:
+        if tk.clock.game_time_s is not None and tk.match is m:
+            last_t = tk.clock.game_time_s
+        for e in tk.new_events:
+            if e.type == "mid_boss":
+                decided_at[e.event_id] = last_t
+    events = [
+        e
         for e in m.events
         if e.type == "mid_boss" and e.status != "voided" and e.game_time_s is not None
     ]
+    seen = [(e.side, e.game_time_s) for e in events]
+    decided = [decided_at.get(e.event_id) for e in events]
     api = [
         ({0: "amber", 1: "sapphire"}.get(x.get("team_claimed")), int(x["destroyed_time_s"]))
         for x in load_match(match_id).get("mid_boss") or []
@@ -47,6 +59,9 @@ def evaluate(scan_dir: Path, match_id: int) -> dict:
                 "detected": hit is not None,
                 "side_right": hit is not None and seen[hit][0] == side,
                 "delay_s": seen[hit][1] - at if hit is not None else None,
+                "decided_delay_s": (
+                    decided[hit] - at if hit is not None and decided[hit] is not None else None
+                ),
             }
         )
     return {

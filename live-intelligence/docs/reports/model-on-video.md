@@ -40,9 +40,12 @@ The team total is drawn in whole thousands, rounded down, at every value seen (a
 readings that had all six player boxes read, median absolute error: shown value 602, with
 the offset 227, sum of player boxes 418. Limits of that evidence:
 
-- all 49 readings were above 10k;
-- 5 of the 49 API totals lay outside [shown, shown + 1000), the largest by 2,183; the cause
-  is not known;
+- all 49 readings were at least 10k (seven were exactly 10,000);
+- 5 of the 49 API totals lay outside [shown, shown + 1000). The largest difference from the
+  shown value was 2,183, which is 1,183 beyond the top of that range; the cause is not known
+  (a timing gap between broadcast and API is one candidate, seen once by eye in
+  docs/layouts.md);
+- so the +500 is an empirical estimate of where the total lies, not a certain midpoint;
 - the held-out recording was part of the sample, so the offset is not held out.
 
 It changed the probabilities by well under a point, because the model is driven mostly by

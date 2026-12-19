@@ -75,6 +75,13 @@ class DebouncedFlag:
         """Forget the unconfirmed run: frames before and after a break must not combine."""
         self._run_value, self._run = None, []
 
+    def confirmed_now(self, min_run: int) -> bool:
+        """The current run agrees with the state and is at least `min_run` frames long: the
+        state has just been seen again, not merely carried over."""
+        return (
+            self.state is not None and self._run_value == self.state and len(self._run) >= min_run
+        )
+
     def update(self, value: bool, stamp) -> tuple[bool, object, bool] | None:
         """Returns (new state, stamp of the first frame of the run, was this the first
         state ever) when the state changes, else None."""

@@ -42,13 +42,16 @@ SOULS_FRESH_S = 15  # a team total older than this is not a current observation
 # bound almost only when a box was misread. Outside this band the total is not used.
 SOULS_BELOW_BOXES = 3000  # at most; 1k plus 5% of the box sum when that is less
 SOULS_ABOVE_BOXES = 500
-# The team total is drawn in whole thousands, rounded down: the true value lies in
-# [shown, shown + 1000). The model was trained on exact API totals, so it is given the middle
-# of that range. Measured at the API snapshots of four matches (49 team readings): median
-# error 602 for the shown value, 227 with this offset; the player boxes did worse (D25).
+# The team total is drawn in whole thousands, rounded down, so the API total usually lies in
+# [shown, shown + 1000), but not always (5 of 49 readings outside, up to 1,183 beyond). The
+# model was trained on exact API totals; +500 is an empirical estimate measured at the API
+# snapshots of four matches (49 readings, all at least 10k): median error 602 for the shown
+# value, 227 with this offset; the player boxes did worse (D25).
 SOULS_SHOWN_FLOOR_MID = 500
 DRAFT_MAX_AGE_S = 1200  # a draft shown longer ago than this before a game is not its draft
-PORTRAIT_RECONFIRM_READS = 3  # readings of a portrait after a break before its state counts
+PORTRAIT_RECONFIRM_READS = (
+    3  # agreeing readings of a portrait after a break before its state counts
+)
 KILL_WINDOW_S = 180
 
 
@@ -581,10 +584,13 @@ class Engine:
                     full = False
                     continue
                 self._slot_seen_v[s][i] = v
-                self._slot_reads[s][i] += 1
                 if self._slot_resume_v[s][i] is None:
                     self._slot_resume_v[s][i] = v
                 change = self.dead[s][i].update(p >= DEAD_P, (v, t))
+                if self.dead[s][i].confirmed_now(PORTRAIT_RECONFIRM_READS):
+                    # Seen again in its state on enough agreeing readings since the last
+                    # break (Codex extras r2 #17): alive and dead time may use it.
+                    self._slot_reads[s][i] = PORTRAIT_RECONFIRM_READS
                 if change is None or not change[0]:
                     continue
                 if change[2]:
@@ -720,6 +726,11 @@ class Engine:
         )
 
     def process(self, obs: HudObservation) -> Tick:
+        if (obs.scene or {}).get("label") == "replay":
+            # The replay banner is up (scene reader, banner score >= 0.6): a highlight. It
+            # touches nothing: no draft, no result, no identity vote, no match start, no
+            # clock (D27, Codex extras r2 #4).
+            return self._tick(obs, "replay", ClockDecision("replay", None), [])
         if not obs.in_game and valid_draft(obs.draft):
             # Shown before a game: kept for the next match that starts, used once.
             self._last_draft = (obs.video_time_s, obs.draft)
@@ -741,10 +752,6 @@ class Engine:
             )
         m = self.match
         assert m is not None
-        if not new_match and (obs.scene or {}).get("label") == "replay":
-            # The replay banner is up (scene reader, banner score >= 0.6): a highlight even
-            # when its clock would pass the clock rules. Nothing on it touches the game.
-            return self._tick(obs, "replay", ClockDecision("replay", None), [])
         decision = self.clock.update(obs.video_time_s, obs.clock.value if obs.clock else None)
         if decision.discontinuity == "reset" and not new_match and self._last_live is not None:
             if (
@@ -1050,13 +1057,16 @@ class Engine:
         if m is not None:
             shown = [e for e in m.events if e.type in ("death", "objective")]
             for e in [e for e in shown if e.status != "voided"][-5:]:
+                # A death undone by a Rejuvenator credit is published as a revive, never as
+                # a kill (Codex extras r2 #6); its side is the side that was revived.
+                revive = e.type == "death" and bool((e.evidence or {}).get("rejuvenator_revive"))
                 recent.append(
                     {
                         "event_id": e.event_id,
-                        "type": "kill" if e.type == "death" else e.type,
+                        "type": "revive" if revive else ("kill" if e.type == "death" else e.type),
                         "game_time_s": e.game_time_s,
-                        "side": e.side,
-                        "victim_side": e.affected_side,
+                        "side": e.affected_side if revive else e.side,
+                        "victim_side": None if revive else e.affected_side,
                         "subject": e.subject,
                         "confidence": e.confidence,
                         "status": e.status,

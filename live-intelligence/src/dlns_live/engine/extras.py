@@ -35,6 +35,10 @@ FEED_KNOWN_FROM_S = 300  # the count is stated only if the feed was watched from
 CREDIT_CLAIM_SEP_S = 240  # icons appearing again within this are the same claim
 CREDIT_GAP_S = 30  # credit boxes unread this long: a claim may have been missed
 REVIVE_COUNTDOWN_S = 4  # a countdown this short on a side holding a credit is a revive
+# The revive spends the credit, so its icons may already be gone when the countdown is read
+# (112691800 at 1013: icons at 1012, countdown 3-2-1 with no icons). Icons seen this recently
+# still count as held (Codex extras r2 #5).
+REVIVE_CREDIT_LOOKBACK_S = 8
 # Kill feed (docs/killfeed.md): a Mid Boss kill is a line of kind "mid_boss", detail "killed",
 # in the killing side's colour; the claim is one "rejuv_claimed" line per player of the
 # claiming side. Lines stay 5-9 s, so each frame showing one is a vote.
@@ -44,6 +48,7 @@ FEED_VOTE_S = 15  # claim lines are counted for this long, then the majority dec
 KILL_MIN_FRAMES = 3  # a kill line seen on fewer frames than this is ignored
 CLAIM_MIN_FRAMES = 4  # claim lines on fewer distinct frames than this decide nothing
 KILL_FRAMES_WITHIN_S = 6
+CLOCK_JITTER_S = 2  # the accepted clock may step back this much; coverage still holds
 
 
 class ExtraTracker:
@@ -54,13 +59,16 @@ class ExtraTracker:
         self.pending_kills: list[int] = []  # game times of kills not yet tied to a claim
         self.unresolved = False  # a claim that could not be attributed: count unknown
         self.claim_votes: list[tuple[str | None, int]] = []  # feed claim lines being counted
+        self.claim_votes_done: list[tuple[str | None, int]] = []
         self.kill_sightings: list[int] = []  # frames showing a kill line, not yet a kill
         self.feed_first_t: int | None = None
         self.feed_last_t: int | None = None
         self.feed_complete = True
-        self.credit_first_t: int | None = None
-        self.credit_last_t: int | None = None
-        self.credit_complete = True
+        # Credit-box coverage per faction (Codex extras r2 #7): the count is stated from the
+        # credits only if both sides' boxes were watched.
+        self.credit_first_t: dict[str, int | None] = {f: None for f in FACTIONS}
+        self.credit_last_t: dict[str, int | None] = {f: None for f in FACTIONS}
+        self.credit_complete = {f: True for f in FACTIONS}
         self.draft: dict | None = None
 
     def reset_screens(self) -> None:
@@ -69,6 +77,8 @@ class ExtraTracker:
         self.respawn: dict[str, list[tuple[int, int] | None]] = {s: [None] * 6 for s in SCREENS}
         self.rejuv = {s: DebouncedFlag(3, 3) for s in SCREENS}
         self.rejuv_seen_t: dict[str, int | None] = {s: None for s in SCREENS}
+        self.rejuv_vote_t: dict[str, int | None] = {s: None for s in SCREENS}  # any reading
+        self.credit_on_t: dict[str, int | None] = {s: None for s in SCREENS}  # icons last seen
 
     # --- per frame ---------------------------------------------------------------------------
 
@@ -79,7 +89,7 @@ class ExtraTracker:
         Boss claims first seen on this frame, as (claimant faction, game time)."""
         credits_on: list[str] = []
         if obs.portraits:
-            credits_on = self._portraits(obs.portraits, t)
+            credits_on = self._portraits(obs.portraits, t, faction_of or {})
         if obs.killfeed is not None:  # an empty list is an observation; None is not
             if self.feed_first_t is None:
                 self.feed_first_t = t
@@ -92,7 +102,9 @@ class ExtraTracker:
                 continue
             if e.get("detail") == "killed":
                 kill_seen = True
-            elif e.get("detail") == "rejuv_claimed":
+            elif e.get("detail") == "rejuv_claimed" and (
+                not self.claim_votes or t >= self.claim_votes[-1][1]
+            ):
                 self.claim_votes.append((e.get("killer_faction"), t))
         b = obs.banner  # this broadcast shows none; kept for layouts that do
         if b and b.get("confidence", 0) >= MIN_CONF:
@@ -118,21 +130,30 @@ class ExtraTracker:
                 continue  # the icons of a claim already counted, back after a flicker
             decided.append((faction, t))
         # Feed claim lines: majority once the voting window has passed.
+        if self.claim_votes and t < self.claim_votes[-1][1]:
+            self.claim_votes = []  # the clock stepped back: these votes are not one window
         if self.claim_votes and t - self.claim_votes[0][1] >= FEED_VOTE_S:
-            first_t = self.claim_votes[0][1]
             counts = {f: sum(v == f for v, _ in self.claim_votes) for f in FACTIONS}
             unreadable = sum(v not in FACTIONS for v, _ in self.claim_votes)
             frames = len({vt for _, vt in self.claim_votes})
-            self.claim_votes = []
+            self.claim_votes_done, self.claim_votes = self.claim_votes, []
             top = max(FACTIONS, key=lambda f: counts[f])
             if frames < CLAIM_MIN_FRAMES:
                 pass  # a stray line: no claim, and no doubt either
             elif counts[top] > max(counts[other_f(top)], unreadable):
-                decided.append((top, first_t))
+                # Timed by the winner's own first line, not a stray line of the other side
+                # (Codex extras r2 #11).
+                votes = self.claim_votes_done
+                decided.append((top, min(vt for v, vt in votes if v == top)))
             else:
                 self.unresolved = True
 
         new: list[tuple[str, int]] = []
+        if len({f for f, _ in decided if f in FACTIONS}) > 1:
+            # Both sides' evidence on one frame: ownership unknown, nothing is committed
+            # (Codex extras r2 #10).
+            self.unresolved = True
+            decided = []
         for faction, ct in decided:
             if faction not in FACTIONS:
                 self.unresolved = True  # a claim happened; whose is unknown
@@ -149,10 +170,9 @@ class ExtraTracker:
             self.unresolved = True
         return new
 
-    def _portraits(self, portraits: dict, t: int) -> list[str]:
+    def _portraits(self, portraits: dict, t: int, faction_of: dict[str, str]) -> list[str]:
         """Returns the screens whose credit icons were just confirmed as appearing."""
         appeared = []
-        read_any = False
         for s in SCREENS:
             votes = []
             for i, p in enumerate((portraits.get(s) or [])[:6]):
@@ -166,24 +186,41 @@ class ExtraTracker:
                     votes.append(bool(p["rejuv"]))
             if not votes:
                 continue
-            read_any = True
             seen = self.rejuv_seen_t[s]
             if seen is not None and not 0 <= t - seen < GLOW_GAP_S:
                 # After a gap (or a clock step back) the old state is not evidence.
                 self.rejuv[s].reset()
                 self.rejuv_seen_t[s] = None
+            last_vote = self.rejuv_vote_t[s]
+            if last_vote is not None and not 0 <= t - last_vote < GLOW_GAP_S:
+                # An unfinished run does not continue across a gap or a clock step back
+                # (Codex extras r2 #8).
+                self.rejuv[s].break_run()
+            self.rejuv_vote_t[s] = t
             value = sum(votes) * 2 > len(votes)
+            if value:
+                self.credit_on_t[s] = t
             change = self.rejuv[s].update(value, t)
-            if change is not None and change[0] and not change[2]:
-                appeared.append(s)  # off -> on; not "on at the first reading ever"
+            faction = faction_of.get(s)
+            if change is not None and change[0]:
+                if not change[2]:
+                    appeared.append(s)  # off -> on
+                elif faction is not None and not any(
+                    f == faction and 0 <= t - ct < CREDIT_CLAIM_SEP_S for f, ct in self.claims
+                ):
+                    # On at the first reading after a reset, with no claim on record: a claim
+                    # may have happened unseen, so the credits no longer give a complete count
+                    # for this side (Codex extras r2 #7).
+                    self.credit_complete[faction] = False
             if self.rejuv[s].state is not None and self.rejuv[s].state == value:
                 self.rejuv_seen_t[s] = t  # refreshed only by agreeing readings
-        if read_any:
-            if self.credit_first_t is None:
-                self.credit_first_t = t
-            elif self.credit_last_t is not None and t - self.credit_last_t >= CREDIT_GAP_S:
-                self.credit_complete = False
-            self.credit_last_t = t if self.credit_last_t is None else max(t, self.credit_last_t)
+            if faction is not None:
+                first, last = self.credit_first_t[faction], self.credit_last_t[faction]
+                if first is None:
+                    self.credit_first_t[faction] = t
+                elif last is not None and t - last >= CREDIT_GAP_S:
+                    self.credit_complete[faction] = False
+                self.credit_last_t[faction] = t if last is None else max(t, last)
         return appeared
 
     def coverage_break(self) -> None:
@@ -233,16 +270,19 @@ class ExtraTracker:
             and self.feed_first_t is not None
             and self.feed_first_t <= FEED_KNOWN_FROM_S
             and self.feed_last_t is not None
-            and 0 <= t - self.feed_last_t < FEED_GAP_S
+            and -CLOCK_JITTER_S <= t - self.feed_last_t < FEED_GAP_S
         )
-        credits = (
-            self.credit_complete
-            and self.credit_first_t is not None
-            and self.credit_first_t <= FEED_KNOWN_FROM_S
-            and self.credit_last_t is not None
-            and 0 <= t - self.credit_last_t < CREDIT_GAP_S
+        credits = all(
+            self.credit_complete[f]
+            and (first := self.credit_first_t[f]) is not None
+            and first <= FEED_KNOWN_FROM_S
+            and (last := self.credit_last_t[f]) is not None
+            and -CLOCK_JITTER_S <= t - last < CREDIT_GAP_S
+            for f in FACTIONS
         )
-        return not self.unresolved and not self.pending_kills and (feed or credits)
+        # Claim lines still being counted may become a claim (Codex extras r2 #11).
+        pending = bool(self.claim_votes) or bool(self.pending_kills)
+        return not self.unresolved and not pending and (feed or credits)
 
     def is_revive(self, screen: str, slot: int, t: int) -> bool:
         """A death whose countdown reads at most `REVIVE_COUNTDOWN_S` while the side holds a
@@ -250,11 +290,15 @@ class ExtraTracker:
         these as deaths (27 of 33 short countdowns on held-out alive-labelled portraits,
         docs/portraits.md)."""
         reading = self.respawn[screen][slot]
+        on_t = self.credit_on_t[screen]
+        held = self.rejuv_active(screen, t) == 1.0 or (
+            on_t is not None and 0 <= t - on_t <= REVIVE_CREDIT_LOOKBACK_S
+        )
         return (
             reading is not None
             and 0 <= t - reading[1] <= RESPAWN_FRESH_S
             and reading[0] <= REVIVE_COUNTDOWN_S
-            and self.rejuv_active(screen, t) == 1.0
+            and held
         )
 
     def context(self, screen_of: dict[str, str]) -> dict:
@@ -271,6 +315,12 @@ class ExtraTracker:
             bans = (draft.get("bans") or {}).get(f)
             if bans and all(h is not None for h in bans):
                 ctx[f"{f}_bans"] = list(bans)
+        lineups = [ctx.get(f"{f}_heroes") or [] for f in FACTIONS]
+        if all(lineups) and len({h for lu in lineups for h in lu}) != 12:
+            # A hero on both sides: one of the readings is wrong, neither is given
+            # (Codex extras r2 #12).
+            for f in FACTIONS:
+                ctx.pop(f"{f}_heroes", None)
         return ctx
 
 

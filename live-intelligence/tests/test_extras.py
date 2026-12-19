@@ -307,50 +307,83 @@ class _Eng:
 
 
 class _M:
-    def __init__(self, match_id):
+    def __init__(self, match_id, match_key="src#new"):
         self.match_id = match_id
+        self.match_key = match_key
 
 
-def _pipeline(**kw):
+def _pipeline(store=None, **kw):
     from dlns_live.db.store import Store
     from dlns_live.pipeline import Pipeline
     from dlns_live.vision.layout import DLNS_2026
 
-    p = Pipeline("src", Store(":memory:"), DLNS_2026, None, model=_Spy(), **kw)
+    p = Pipeline("src", store or Store(":memory:"), DLNS_2026, None, model=_Spy(), **kw)
     p.engine = _Eng()
     return p
 
 
-def test_r1_1_a_recording_uses_its_archived_start_time(monkeypatch):
-    from dlns_live import pipeline as pl
+def _archive(tmp_path, monkeypatch, match_id, start_time):
+    """A real-shaped archived payload, read through the real `load_match`."""
+    import gzip
+    import json
 
-    monkeypatch.setattr(pl, "_archived_start", lambda mid: 1_791_422_303 if mid == 7 else None)
+    from dlns_live.tools import labels
+
+    with gzip.open(tmp_path / f"{match_id}.json.gz", "wt") as fh:
+        json.dump({"match_info": {"match_id": match_id, "start_time": start_time}}, fh)
+    monkeypatch.setattr(labels, "dashboard_archive_dir", lambda: tmp_path)
+
+
+def test_r1_1_a_recording_uses_its_archived_start_time(tmp_path, monkeypatch):
+    _archive(tmp_path, monkeypatch, 112691800, 1_791_422_303)
     p = _pipeline()
-    p._predict({}, _M(7))
+    p._predict({}, _M(112691800), 600)
     assert p.model.contexts[-1]["match_start_utc"] == 1_791_422_303
 
 
-def test_r1_1_an_unidentified_recording_gets_no_team_rating(monkeypatch):
-    from dlns_live import pipeline as pl
-
-    monkeypatch.setattr(pl, "_archived_start", lambda mid: None)
+def test_r1_1_the_archived_start_also_parses_from_text(tmp_path, monkeypatch):
+    _archive(tmp_path, monkeypatch, 5, "2026-10-04 18:38:23")
     p = _pipeline()
-    p._predict({}, _M(None))
+    p._predict({}, _M(5), 600)
+    assert p.model.contexts[-1]["match_start_utc"] == 1_791_139_103
+
+
+def test_r1_1_an_unidentified_recording_gets_no_team_rating(tmp_path, monkeypatch):
+    _archive(tmp_path, monkeypatch, 5, 1_791_422_303)
+    p = _pipeline()
+    p._predict({}, _M(None), 600)
     ctx = p.model.contexts[-1]
     assert "match_start_utc" not in ctx and "amber_team" not in ctx
 
 
-def test_r1_1_a_live_capture_keeps_its_first_cutoff(monkeypatch):
+def test_r2_1_a_live_capture_uses_the_kickoff_not_the_wall_time(monkeypatch):
     from dlns_live import pipeline as pl
 
-    monkeypatch.setattr(pl, "_archived_start", lambda mid: None)
+    monkeypatch.setattr(pl.time, "time", lambda: 2_000_000_000)
     p = _pipeline(live_capture=True)
     m = _M(None)
-    p._predict({}, m)
-    first = p.model.contexts[-1]["match_start_utc"]
-    monkeypatch.setattr(pl.time, "time", lambda: first + 600)
-    p._predict({}, m)
-    assert p.model.contexts[-1]["match_start_utc"] == first and "amber_team" in p.model.contexts[-1]
+    p._predict({}, m, 360)  # first prediction six minutes into the game
+    assert p.model.contexts[-1]["match_start_utc"] == 2_000_000_000 - 360
+    monkeypatch.setattr(pl.time, "time", lambda: 2_000_000_900)
+    p._predict({}, m, 1260)
+    assert p.model.contexts[-1]["match_start_utc"] == 2_000_000_000 - 360
+
+
+def test_r2_1_a_rebuild_reuses_the_stored_kickoff_and_never_takes_a_new_one(monkeypatch):
+    from dlns_live import pipeline as pl
+    from dlns_live.db.store import Store
+
+    store = Store(":memory:")
+    monkeypatch.setattr(pl.time, "time", lambda: 2_000_000_000)
+    p = _pipeline(store, live_capture=True)
+    p._predict({}, _M(None), 60)
+    monkeypatch.setattr(pl.time, "time", lambda: 2_100_000_000)  # rebuilt much later
+    q = _pipeline(store, live_capture=True)
+    q._rebuilding = True
+    q._predict({}, _M(None), 60)
+    assert q.model.contexts[-1]["match_start_utc"] == 2_000_000_000 - 60
+    q._predict({}, _M(None, match_key="src#other"), 60)  # a match never predicted live
+    assert "amber_team" not in q.model.contexts[-1]
 
 
 def credits(on_left):
@@ -415,3 +448,157 @@ def test_the_draft_hook_reads_at_most_every_few_seconds(monkeypatch):
     for v in range(12):
         hook(None, None, obs(v, None, in_game=False))
     assert calls == ["matcher"] * 3  # at 0, 5 and 10 s
+
+
+# --- Codex extras round 2 -----------------------------------------------------------------
+
+
+def test_r2_4_a_highlight_of_another_game_cannot_replace_the_live_match():
+    live = game(1000, 0, 40)
+    highlight = game(1040, 500, 25, match_id=112714806)
+    for o in highlight:
+        o.scene = {"label": "replay", "confidence": 0.99}
+    back = game(1065, 65, 20)
+    engine, ticks = run(live + highlight + back)
+    assert engine.match.match_id == 112691800
+    assert 112691800 not in engine.finished_ids
+    assert ticks[-1].phase == "in_game" and ticks[-1].clock.game_time_s == 84
+
+
+def test_r2_4_a_draft_shown_in_a_replay_is_not_kept_for_the_next_game():
+    shown = pre_game(990)
+    shown.scene = {"label": "replay", "confidence": 0.99}
+    engine, _ = run([shown] + game(1000, 0, 20))
+    assert "amber_bans" not in engine.context()
+
+
+def test_r2_5_the_last_credit_spent_on_the_revive_still_makes_it_a_revive():
+    # 112691800 at 1012-1015: icons at 1012, then a 3-2-1 countdown with the icons gone.
+    stream = game(1000, 0, 30) + game(1030, 30, 3, dead={("left", 2)})
+    for i, o in enumerate(stream):
+        on = i < 30
+        o.portraits = {
+            "left": portraits(respawn=None if on else 3 - (i - 30), rejuv=on),
+            "right": portraits(rejuv=False),
+        }
+    engine, ticks = run(stream)
+    deaths = [e for e in engine.match.events if e.type == "death"]
+    assert deaths and all(e.evidence["rejuvenator_revive"] for e in deaths)
+    assert engine.match.kills["sapphire"] == 0
+
+
+def test_r2_6_a_revive_is_published_as_a_revive_not_a_kill():
+    stream = game(1000, 0, 30) + game(1030, 30, 10, dead={("left", 2)})
+    for o in stream:
+        o.portraits = {"left": portraits(respawn=3, rejuv=True), "right": portraits(rejuv=False)}
+    _, ticks = run(stream)
+    shown = ticks[-1].state["recent_events"]
+    assert shown and all(e["type"] == "revive" for e in shown)
+    assert shown[0]["side"] == "amber" and shown[0]["victim_side"] is None
+
+
+def test_r2_7_one_credit_box_watched_is_not_a_complete_count():
+    stream = game(1000, 0, 640)
+    for o in stream:
+        o.portraits = {"left": portraits(rejuv=False), "right": [None] * 6}
+    _, ticks = run(stream)
+    f = ticks[630].features
+    assert f["amber_mid_boss"] is None and f["sapphire_mid_boss"] is None
+
+
+def test_r2_7_credits_on_after_a_gap_with_no_claim_on_record_leave_the_count_unknown():
+    stream = game(1000, 0, 625)
+    for i, o in enumerate(stream):
+        if i < 600:
+            o.portraits = credits(False)
+        elif i >= 616:
+            o.portraits = credits(True)
+    _, ticks = run(stream)
+    f = ticks[-1].features
+    assert f["amber_rejuv_active"] == 1.0
+    assert f["amber_mid_boss"] is None
+
+
+def test_r2_8_a_pending_glow_run_does_not_cross_a_clock_step_back():
+    stream = game(1000, 0, 600)
+    for o in stream:
+        o.portraits = credits(False)
+    tail = [obs(1600, 600), obs(1601, 601), obs(1602, 600)]
+    for o in tail:
+        o.portraits = credits(True)
+    engine, _ = run(stream + tail)
+    assert not [e for e in engine.match.events if e.type == "mid_boss"]
+
+
+def test_r2_8_a_pending_glow_run_does_not_cross_a_gap():
+    stream = game(1000, 0, 600) + [obs(1600, 600), obs(1601, 601), obs(1630, 630)]
+    for o in stream[600:]:
+        o.portraits = credits(True)
+    _, ticks = run(stream)
+    f = ticks[-1].features
+    assert f is None or f["amber_rejuv_active"] is None
+
+
+def test_r2_10_both_sides_claiming_on_one_frame_commits_no_claim():
+    stream = game(1000, 0, 640)
+    for i, o in enumerate(stream):
+        on = i >= 600
+        o.portraits = {"left": portraits(rejuv=on), "right": portraits(rejuv=on)}
+    engine, ticks = run(stream)
+    assert not [e for e in engine.match.events if e.type == "mid_boss"]
+    assert ticks[-1].features["amber_mid_boss"] is None
+
+
+def test_r2_11_a_claim_is_timed_by_its_own_side_and_the_count_waits_for_the_vote():
+    stream = feed_stream(700)
+    stream[600].killfeed = [claim_line("sapphire")]
+    for o in stream[609:617]:
+        o.killfeed = [claim_line("amber")]
+    engine, ticks = run(stream)
+    claim = next(e for e in engine.match.events if e.type == "mid_boss")
+    assert claim.side == "amber" and claim.game_time_s == 609
+    assert ticks[605].features["amber_mid_boss"] is None  # votes still being counted
+
+
+def test_r2_12_the_same_portrait_heroes_on_both_sides_are_not_given():
+    stream = game(1000, 0, 20)
+    for o in stream:
+        o.portraits = {"left": portraits(hero=1), "right": portraits(hero=1)}
+    engine, _ = run(stream)
+    ctx = engine.context()
+    assert "amber_heroes" not in ctx and "sapphire_heroes" not in ctx
+
+
+def test_r2_17_after_a_gap_disagreeing_readings_do_not_restate_alive():
+    stream = game(1000, 0, 30)
+    stream += [
+        obs(1050, 50, dead={("left", 2)}),
+        obs(1051, 51),
+        obs(1052, 52, dead={("left", 2)}),
+    ]
+    _, ticks = run(stream)
+    f = ticks[-1].features
+    assert f is None or (f["amber_alive"] is None and f["amber_dead_s"] is None)
+
+
+def test_r2_19_one_second_clock_jitter_keeps_counted_claims():
+    stream = feed_stream(400)
+    for o in stream[300:306]:
+        o.banner = {"kind": "rejuvenator", "faction": "amber", "confidence": 0.9}
+    jitter = obs(1400, 398)  # one second behind the last accepted frame (399)
+    jitter.killfeed = []
+    _, ticks = run(stream + [jitter])
+    assert ticks[-2].features["amber_mid_boss"] == 1.0
+    f = ticks[-1].features
+    assert f is None or f["amber_mid_boss"] == 1.0
+
+
+def test_r2_19_player_boxes_are_taken_at_the_middle_of_their_display_step():
+    # 12k shows 12000-12999, 4.8k shows 4800-4899, 600 is exact.
+    stream = game(1000, 0, 20, souls=(19000, 12000))
+    boxes = (12000, 4800, 600, 600, 600, 600)
+    for o in stream:
+        o.player_souls["left"] = [FieldObs(v, "", 1.0) for v in boxes]
+    _, ticks = run(stream)
+    f = ticks[-1].features
+    assert f["amber_souls_top_share"] == round(12500 / 19750, 4)

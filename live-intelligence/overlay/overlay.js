@@ -69,6 +69,7 @@
   var SIDE_FALLBACK = { amber: 'Amber', sapphire: 'Sapphire' };
   var EVENT_LABELS = {
     kill: 'kill',
+    revive: 'revived with the rejuvenator',
     guardian: 'took a guardian',
     walker: 'took a walker',
     base_guardian: 'took a base guardian',
@@ -319,7 +320,9 @@
       var side = SIDES.indexOf(e.side) >= 0 ? e.side : null;
       var li = document.createElement('li');
       li.className = 'event';
-      if (isNumber(e.confidence) && e.confidence < 0.6) li.classList.add('event--unsure');
+      if ((isNumber(e.confidence) && e.confidence < 0.6) || e.status === 'uncertain') {
+        li.classList.add('event--unsure');
+      }
       if (seenEvents[id]) li.style.animation = 'none';
       nowSeen[id] = true;
 
