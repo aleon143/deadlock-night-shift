@@ -124,6 +124,32 @@ review-log decision rows for the owner decisions above.
 - Guessed side assignments: a game whose picks don't match our data exactly is left out.
 - Network calls in unit tests or in `build`.
 
+## Calls settled after the builder check (Claude, 2026-12-19)
+
+1. **Team attribution.** A ban's side comes from the hero-set match; its team comes from
+   `games.csv` (`amber_team` / `sapphire_team`, already corrected by the roster rule).
+   `banned_by`, `bans_made`, `bans_against` and team `drafted_games` count only `eligible`
+   games (team and side known), like every other team number in `docs/metrics.md`. The hero
+   ban rate uses all drafted games; under a side filter, `eligible_no_sides` games drop out of
+   numerator and denominator, as pick rate does. The hero page and team page denominators
+   may therefore differ, and each is labelled with its own count. No SLMN team-name check:
+   our sides come from the API payload, and SLMN team ids are not mapped to ours.
+2. **What counts as drafted.** A game is drafted when it has bans for both teams and six
+   picks per side that match our data exactly. Checked in the 2026-12-19 data: no game has
+   picks without bans, and no game has bans for only one team. Accepted ban counts are 1, 2
+   or 3 per team, equal for both teams. Anything else is skipped and reported.
+3. **Denominator export.** The drafted-game count comes from match-level data, not from
+   hero rows: a per-match `drafted` flag in the match facts, and a separate per-ban fact
+   (match, side, hero), because a banned hero has no hero-match row. Each scope's
+   denominator is one number, the same for every hero row. The plan picks the exact files;
+   any facts schema that changes is part of contract 1.4.0.
+4. **Glossary and coverage.** Ban rate's glossary availability flips to available. This is
+   a value change, not a schema change. The Data/Coverage page gains a drafted-games count
+   ("Drafts: N of M games, from SLMN.GG").
+5. **Re-runs and duplicates.** Each run regenerates `drafts.csv` whole and sorted, so a game
+   that stops validating disappears in the reviewed diff and is listed in the report. A
+   `replay_code` that appears twice on SLMN is skipped and reported; none appear today.
+
 ## Left to the builder
 
 File layout of the tool and loader, the exact Draft strip layout within §13, and how the
