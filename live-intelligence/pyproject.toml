@@ -16,6 +16,7 @@ dependencies = [
     "yt-dlp>=2026.1",
     "imageio-ffmpeg>=0.5",
     "matplotlib>=3.9",
+    "ocrmac>=1.0.1",
 ]
 
 [dependency-groups]

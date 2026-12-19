@@ -1,0 +1,86 @@
+"""Scan a video once and cache what the vision layer saw.
+
+Writes `obs.jsonl` (one `HudObservation` per sampled frame) and, optionally, JPEG strips of
+the top bar and the minimap so later experiments (death indicators, minimap objectives, the
+glyph reader) do not have to decode the video again.
+
+    uv run python -m dlns_live.tools.scan data/footage/vod/kSoLtekXbKk.mp4 --fps 1
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import json
+import time
+from pathlib import Path
+
+import cv2
+
+from dlns_live.config import DATA_ROOT
+from dlns_live.video.source import FfmpegSource
+from dlns_live.vision.hud import read_hud
+from dlns_live.vision.layout import PROFILES, crop
+
+TOP_STRIP = (320, 56, 1600, 216)
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("video")
+    ap.add_argument("--fps", type=float, default=1.0)
+    ap.add_argument("--start", type=float, default=0.0)
+    ap.add_argument("--duration", type=float, default=None)
+    ap.add_argument("--layout", default="dlns_2026")
+    ap.add_argument("--static-every", type=int, default=10, help="read match ID every N frames")
+    ap.add_argument("--strips", action="store_true", help="save top-bar and minimap crops")
+    ap.add_argument("--reader", default="vision", choices=["vision", "glyph"])
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args(argv)
+
+    layout = PROFILES[args.layout]
+    if args.reader == "vision":
+        from dlns_live.vision.reader import VisionReader
+
+        reader = VisionReader()
+    else:
+        from dlns_live.vision.glyph import GlyphReader
+
+        reader = GlyphReader.load_default()
+    out = Path(args.out) if args.out else DATA_ROOT / "scans" / Path(args.video).stem
+    out.mkdir(parents=True, exist_ok=True)
+    if args.strips:
+        (out / "top").mkdir(exist_ok=True)
+        (out / "map").mkdir(exist_ok=True)
+
+    source = FfmpegSource(args.video, fps=args.fps, start_s=args.start, duration_s=args.duration)
+    started = time.time()
+    n = in_game = 0
+    with open(out / "obs.jsonl", "a") as fh:
+        for frame in source:
+            static = n % args.static_every == 0
+            obs = read_hud(frame.image, frame.video_time_s, layout, reader, read_static=static)
+            fh.write(json.dumps(dataclasses.asdict(obs)) + "\n")
+            if obs.in_game:
+                in_game += 1
+                if args.strips:
+                    stem = f"{frame.video_time_s:09.2f}"
+                    params = [cv2.IMWRITE_JPEG_QUALITY, 92]
+                    cv2.imwrite(
+                        str(out / "top" / f"{stem}.jpg"), crop(frame.image, TOP_STRIP), params
+                    )
+                    cv2.imwrite(
+                        str(out / "map" / f"{stem}.jpg"), crop(frame.image, layout.minimap), params
+                    )
+            n += 1
+            if n % 300 == 0:
+                rate = n / (time.time() - started)
+                print(
+                    f"{frame.video_time_s:8.0f}s  frames={n} in_game={in_game} {rate:.1f} f/s",
+                    flush=True,
+                )
+    print(f"done frames={n} in_game={in_game} seconds={time.time() - started:.0f}")
+
+
+if __name__ == "__main__":
+    main()
