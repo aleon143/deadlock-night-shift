@@ -242,6 +242,31 @@ def _classify_tail(f: dict[str, float]) -> tuple[Kind, str, float]:
 # ---------------------------------------------------------------------------- hero icons
 
 
+BADGE_RADIUS = (7, 13)
+BADGE_VOTES = 14  # Hough accumulator threshold; 0 of 1589 kill-line frames passed (dev)
+
+
+def _has_badge(crop: np.ndarray, line: _Line) -> bool:
+    """A lane badge (circle, radius ~10 px) at the start of the second panel."""
+    top = line.y0
+    x0 = max(line.panel_end - 5, 0)
+    region = crop[top : top + 40, x0 : x0 + 60]
+    if region.shape[0] < 2 * BADGE_RADIUS[1] or region.shape[1] < 2 * BADGE_RADIUS[1]:
+        return False
+    gray = cv2.GaussianBlur(cv2.cvtColor(region, cv2.COLOR_BGR2GRAY), (3, 3), 0)
+    circles = cv2.HoughCircles(
+        gray,
+        cv2.HOUGH_GRADIENT,
+        dp=1,
+        minDist=20,
+        param1=80,
+        param2=BADGE_VOTES,
+        minRadius=BADGE_RADIUS[0],
+        maxRadius=BADGE_RADIUS[1],
+    )
+    return circles is not None
+
+
 def killer_icon_box(line: _Line, oy: int) -> Box:
     b0 = line.band[0] + oy
     return (0, b0 - 10, ICON, b0 + ICON - 10)
@@ -295,7 +320,6 @@ def icon_descriptor(crop: np.ndarray) -> np.ndarray:
 
 
 OBJECTIVE_CLASSES = {-1: "guardian", -2: "walker", -3: "objective"}
-OBJECTIVE_MIN_P = 0.5  # below this a two-panel line stays a kill
 HERO_MIN_P = 0.35  # hero ids below this probability are not reported
 MIN_CANDIDATE_MASS = 0.05
 
@@ -319,24 +343,37 @@ class HeroMatcher:
         return z / z.sum()
 
     def predict(
-        self, vec: np.ndarray | None, role: int = 0, candidates=None
+        self,
+        vec: np.ndarray | None,
+        role: int = 0,
+        candidates=None,
+        only: Literal["any", "hero", "objective"] = "any",
     ) -> tuple[int | None, float]:
-        """(class, probability). With `candidates` (hero ids that can be on this line, e.g.
-        the six heroes of the line's faction), the answer is restricted to them plus the
-        objective classes, renormalised; None when they hold under `MIN_CANDIDATE_MASS`
-        of the probability (the icon is probably a hero the classifier never saw)."""
+        """(class, probability), renormalised over the allowed classes: heroes only,
+        objective icons only, or any. With `candidates` (hero ids that can be on this line,
+        e.g. the six heroes of the line's faction) heroes are further restricted to them,
+        and None is returned when they hold under `MIN_CANDIDATE_MASS` of the probability
+        (the icon is probably a hero the classifier never saw). `role` is unused (kept for
+        callers that distinguish killer and victim icons)."""
         if vec is None:
             return None, 0.0
         p = self.proba(vec)
-        if candidates is not None:
-            allowed = set(candidates)
-            keep = np.array([int(c) in allowed for c in self.classes])
-            mass = float(p[keep].sum())
-            if mass < MIN_CANDIDATE_MASS:
+        cls = self.classes
+        keep = np.ones(len(cls), bool)
+        if only == "hero":
+            keep &= cls >= 0
+        elif only == "objective":
+            keep &= cls < 0
+        if candidates is not None and only != "objective":
+            keep &= np.isin(cls, list(candidates)) | (cls < 0)
+            if float(p[keep & (cls >= 0)].sum()) < MIN_CANDIDATE_MASS:
                 return None, 0.0
-            p = np.where(keep, p, 0.0) / mass
+        if not keep.any():
+            return None, 0.0
+        p = np.where(keep, p, 0.0)
+        p = p / float(p.sum())
         i = int(np.argmax(p))
-        return int(self.classes[i]), float(p[i])
+        return int(cls[i]), float(p[i])
 
     def save(self, path) -> None:
         np.savez_compressed(
@@ -402,27 +439,25 @@ def read_killfeed(
         kh = kc = vh = vc = None
         kbox = killer_icon_box(ln, y0)
         vbox = victim_icon_box(ln, y0)
-        if matcher is not None:
-            kc_set = heroes.get(ln.faction) if heroes else None
-            kh, kc = matcher.predict(icon_vector(image, kbox), 0, kc_set)
-            if vbox is not None:
-                vvec = icon_vector(image, vbox)
-                oh, oc = matcher.predict(vvec, 1)  # objective or hero: never restricted
-                if oh is not None and oh < 0:
-                    vh, vc = oh, oc
-                else:
-                    vc_set = heroes.get(ln.victim_faction or "") if heroes else None
-                    vh, vc = matcher.predict(vvec, 1, vc_set) if vc_set else (oh, oc)
         if ln.victim_faction is not None:
-            kind: Kind = "kill"
-            detail = "kill"
-            conf = 0.9
-            if vh is not None and vh < 0 and (vc or 0.0) >= OBJECTIVE_MIN_P:
-                kind, detail = "objective", OBJECTIVE_CLASSES.get(vh, "objective")
-                conf = 0.5 + 0.4 * (vc or 0.0)
+            # Objective lines carry a round lane badge (G/B/Y) where a kill line's victim
+            # name starts; no kill line on the development games showed one.
+            if _has_badge(crop, ln):
+                kind: Kind = "objective"
+                detail, conf = "objective", 0.8
+                if matcher is not None and vbox is not None:
+                    oh, oc = matcher.predict(icon_vector(image, vbox), 1, only="objective")
+                    detail = OBJECTIVE_CLASSES.get(oh or 0, "objective")
+            else:
+                kind, detail, conf = "kill", "kill", 0.9
+                if matcher is not None and vbox is not None:
+                    vc_set = heroes.get(ln.victim_faction) if heroes else None
+                    vh, vc = matcher.predict(icon_vector(image, vbox), 1, vc_set, only="hero")
         else:
             kind, detail, conf = _classify_tail(_tail_features(hsv, ln))
-            vh, vc = None, None
+        if matcher is not None:
+            kc_set = heroes.get(ln.faction) if heroes else None
+            kh, kc = matcher.predict(icon_vector(image, kbox), 0, kc_set, only="hero")
         hero_k = kh if (kh is not None and kh >= 0 and (kc or 0.0) >= HERO_MIN_P) else None
         hero_v = vh if (vh is not None and vh >= 0 and (vc or 0.0) >= HERO_MIN_P) else None
         fp = (

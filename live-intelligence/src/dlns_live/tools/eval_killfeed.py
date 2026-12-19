@@ -161,7 +161,12 @@ def api_truth(match_id: int) -> dict:
         }
         for x in m.get("mid_boss") or []
     ]
-    return {"deaths": deaths, "objectives": objectives, "mid_boss": mid, "duration": m["duration_s"]}
+    return {
+        "deaths": deaths,
+        "objectives": objectives,
+        "mid_boss": mid,
+        "duration": m["duration_s"],
+    }
 
 
 TOP_STRIP = (320, 56, 1600, 216)  # `tools.scan --strips` top-bar crops (1 fps, JPEG q92)
@@ -341,14 +346,12 @@ def score(match_id: int, matcher="default", use_heroes: bool = False) -> dict:
         "victim_known_hero": sum(r["victim_hero"][1] in known for r in rows),
         "victim_known_read": sum(r["victim_hero"][1] in known for r in vh),
         "victim_known_correct": sum(
-            r["victim_hero"][1] in known and r["victim_hero"][0] == r["victim_hero"][1]
-            for r in vh
+            r["victim_hero"][1] in known and r["victim_hero"][0] == r["victim_hero"][1] for r in vh
         ),
         "killer_known_hero": sum(r["killer_hero"][1] in known for r in rows),
         "killer_known_read": sum(r["killer_hero"][1] in known for r in kh),
         "killer_known_correct": sum(
-            r["killer_hero"][1] in known and r["killer_hero"][0] == r["killer_hero"][1]
-            for r in kh
+            r["killer_hero"][1] in known and r["killer_hero"][0] == r["killer_hero"][1] for r in kh
         ),
         "delay_median": float(np.median([r["delay"] for r in rows])) if rows else None,
         "unmatched": [
@@ -425,7 +428,8 @@ def icon_samples(match_id: int) -> tuple[list[np.ndarray], list[int], list[int]]
 
     truth = api_truth(match_id)
     events, _ = read_events(match_id, None, keep_entries=True)  # no hero reading
-    kills = [ev for ev in events if ev.kind == "kill"]
+    # Every two-panel line (kill or objective): the API decides which is which here.
+    kills = [ev for ev in events if ev.victim_faction is not None]
     deaths = truth["deaths"]
     pairs = match_kills(kills, deaths)
     vecs: list[np.ndarray] = []
@@ -521,6 +525,39 @@ def train(match_ids: list[int], out: Path) -> dict:
     }
 
 
+def bench(match_id: int, n: int = 600) -> dict:
+    """Per-frame latency of `read_killfeed` + `read_banner` on full 1920x1080 frames."""
+    import time
+
+    from dlns_live.vision.killfeed import read_banner, read_killfeed
+
+    frames = []
+    for i, (_t, img) in enumerate(cached_frames(match_id)):
+        if i % 3 == 0:
+            frames.append(img)
+        if len(frames) >= n:
+            break
+    read_killfeed(frames[0])  # load the classifier
+    ms, cpu, lines = [], [], 0
+    for img in frames:
+        t0, c0 = time.perf_counter(), time.process_time()
+        lines += len(read_killfeed(img))
+        read_banner(img)
+        ms.append((time.perf_counter() - t0) * 1000)
+        cpu.append((time.process_time() - c0) * 1000)
+    a = np.array(ms)
+    c = np.array(cpu)
+    return {
+        "cpu_median_ms": round(float(np.median(c)), 2),
+        "cpu_p95_ms": round(float(np.percentile(c, 95)), 2),
+        "frames": len(a),
+        "lines_per_frame": round(lines / len(a), 2),
+        "median_ms": round(float(np.median(a)), 2),
+        "p95_ms": round(float(np.percentile(a, 95)), 2),
+        "max_ms": round(float(a.max()), 2),
+    }
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -536,8 +573,13 @@ def main(argv: list[str] | None = None) -> None:
         "--heroes", action="store_true", help="restrict icons to the game's heroes (from API)"
     )
     sc.add_argument("--json", default=None)
+    bn = sub.add_parser("bench")
+    bn.add_argument("--match", type=int, required=True)
+    bn.add_argument("--n", type=int, default=600)
     args = ap.parse_args(argv)
-    if args.cmd == "dump":
+    if args.cmd == "bench":
+        print(json.dumps(bench(args.match, args.n)))
+    elif args.cmd == "dump":
         print(dump(args.match))
     elif args.cmd == "train":
         print(json.dumps(train(args.match, Path(args.out))))
