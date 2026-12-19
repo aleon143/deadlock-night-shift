@@ -293,7 +293,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {
@@ -302,7 +302,7 @@
       "game_number": 1,
       "match_id": 40961317,
       "status": "eligible",
-      "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "winning_side": "sapphire"
     }
   ],
@@ -390,7 +390,7 @@
           "last_hits": 208,
           "level": 29,
           "net_worth": 37897,
-          "player": {"account_id": 108672673, "name": "DONT GET BORED", "name_source": "steam"},
+          "player": {"account_id": 108672673, "name": "/", "name_source": "steam"},
           "player_slot": 5,
           "raw_assigned_lane": 1
         },
@@ -413,7 +413,7 @@
         }
       ],
       "side": "amber",
-      "team": {"name": "Cloud9", "team_id": "cloud9"},
+      "team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
       "totals": {"assists": 51, "deaths": 32, "kills": 24, "net_worth": 210247, "objective_damage": 38730},
       "won": false
     },
@@ -523,7 +523,7 @@
         }
       ],
       "side": "sapphire",
-      "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "totals": {"assists": 118, "deaths": 24, "kills": 32, "net_worth": 240382, "objective_damage": 52822},
       "won": true
     }

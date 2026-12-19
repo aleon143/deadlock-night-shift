@@ -33,21 +33,21 @@
     {
       "game_losses": 4,
       "game_wins": 0,
-      "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "opponent": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
       "series_losses": 2,
       "series_wins": 0
     },
     {
       "game_losses": 0,
       "game_wins": 1,
-      "opponent": {"name": "Cloud9", "team_id": "cloud9"},
+      "opponent": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
       "series_losses": 0,
       "series_wins": 1
     },
     {
       "game_losses": 0,
       "game_wins": 1,
-      "opponent": {"name": "PKP", "team_id": "pkp"},
+      "opponent": {"logo": null, "name": "PKP", "team_id": "pkp"},
       "series_losses": 0,
       "series_wins": 1
     }
@@ -324,7 +324,7 @@
       "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -338,7 +338,7 @@
           "game_number": 1,
           "match_id": 40968590,
           "status": "eligible",
-          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
           "winning_side": "amber"
         },
         {
@@ -347,7 +347,7 @@
           "game_number": 2,
           "match_id": 40973442,
           "status": "eligible",
-          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
           "winning_side": "amber"
         }
       ],
@@ -357,9 +357,9 @@
       "series_id": "ns-week-04-na-finals",
       "stage": "finals",
       "status": "completed",
-      "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team_a": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
@@ -372,7 +372,7 @@
           "game_number": 1,
           "match_id": 40961317,
           "status": "eligible",
-          "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
           "winning_side": "sapphire"
         }
       ],
@@ -382,9 +382,9 @@
       "series_id": "ns-week-04-na-challenger",
       "stage": "challenger",
       "status": "completed",
-      "team_a": {"name": "Cloud9", "team_id": "cloud9"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+      "team_a": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -397,7 +397,7 @@
           "game_number": 1,
           "match_id": 39950076,
           "status": "eligible",
-          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
           "winning_side": "amber"
         },
         {
@@ -406,7 +406,7 @@
           "game_number": 2,
           "match_id": 39955841,
           "status": "eligible",
-          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
           "winning_side": "amber"
         }
       ],
@@ -416,9 +416,9 @@
       "series_id": "ns-week-03-na-finals",
       "stage": "finals",
       "status": "completed",
-      "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team_a": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -431,7 +431,7 @@
           "game_number": 1,
           "match_id": 39943414,
           "status": "eligible",
-          "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
           "winning_side": "sapphire"
         }
       ],
@@ -441,9 +441,9 @@
       "series_id": "ns-week-03-na-challenger",
       "stage": "challenger",
       "status": "completed",
-      "team_a": {"name": "PKP", "team_id": "pkp"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+      "team_a": {"logo": null, "name": "PKP", "team_id": "pkp"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
     }
   ],
   "side_split": {
@@ -456,5 +456,5 @@
       "value": 0.3333333333333333
     }
   },
-  "team": {"name": "Lil Troops", "team_id": "lil-troops"}
+  "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
 }

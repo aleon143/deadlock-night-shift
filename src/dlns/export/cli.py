@@ -16,6 +16,7 @@ from dlns.contracts import ContractError
 from dlns.export.hero_art import HERO_ART_DIR, HEROES_PATH, HeroArt
 from dlns.export.pipeline import export
 from dlns.export.refs import STEAM_NAMES_PATH
+from dlns.export.team_logos import TEAM_LOGO_DIR, TeamLogos
 
 DEFAULT_OUT = Path("site/public/data")
 TIMESTAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
@@ -70,6 +71,12 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         default=HEROES_PATH,
         help=f"pinned heroes, read for accent colours when present (default {HEROES_PATH})",
     )
+    parser.add_argument(
+        "--team-logos",
+        type=Path,
+        default=TEAM_LOGO_DIR,
+        help=f"pinned team logos, copied into the output when present (default {TEAM_LOGO_DIR})",
+    )
     return parser.parse_args(argv)
 
 
@@ -87,6 +94,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.generated_at or default_generated_at(),
                 load_steam_names(args.steam_names),
                 hero_art=HeroArt.load(args.hero_art, args.heroes),
+                team_logos=TeamLogos.load(args.team_logos),
             )
         except ContractError as error:
             print(f"error: invalid export, nothing written: {error}", file=sys.stderr)

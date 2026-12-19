@@ -9,7 +9,7 @@
     "last_hits_per_min": {"n": 2, "value": 2.528089887640449},
     "souls_per_min": {"n": 2, "value": 1087.6879861711323}
   },
-  "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+  "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
   "form": [
     {
       "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
@@ -65,10 +65,10 @@
       "kills": 7,
       "match_id": 152343093,
       "net_worth": 37957,
-      "opponent": {"name": "AUSKR", "team_id": "auskr"},
+      "opponent": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
       "side": "sapphire",
       "start_time": "2026-12-11T11:45:38Z",
-      "team": {"name": "Team Focus", "team_id": "team-focus"},
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "won": true
     },
     {
@@ -80,15 +80,15 @@
       "kills": 3,
       "match_id": 152324662,
       "net_worth": 45940,
-      "opponent": {"name": "AUSKR", "team_id": "auskr"},
+      "opponent": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
       "side": "sapphire",
       "start_time": "2026-12-11T10:31:37Z",
-      "team": {"name": "Team Focus", "team_id": "team-focus"},
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "won": true
     }
   ],
   "page": "player",
-  "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"},
+  "player": {"account_id": 685742997, "name": "sunday", "name_source": "steam"},
   "record": {
     "games": 2,
     "losses": 0,
@@ -101,32 +101,32 @@
     },
     "wins": 2
   },
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {
       "games": 2,
-      "player": {"account_id": 257532919, "name": "siofononoder", "name_source": "steam"},
+      "player": {"account_id": 257532919, "name": "951", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 348149028, "name": "入", "name_source": "steam"},
+      "player": {"account_id": 348149028, "name": "Egg Man", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
+      "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+      "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
       "wins": 2
     },
     {
       "games": 2,
-      "player": {"account_id": 1920728237, "name": "KUH954", "name_source": "steam"},
+      "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
       "wins": 2
     }
   ],
@@ -135,7 +135,7 @@
       "first_start": "2026-12-11T10:31:37Z",
       "games": 2,
       "last_start": "2026-12-11T11:45:38Z",
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     }
   ]
 }

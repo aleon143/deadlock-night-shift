@@ -13,7 +13,7 @@
             "rank": 1,
             "series_losses": 0,
             "series_wins": 1,
-            "team": {"name": "Team Focus", "team_id": "team-focus"}
+            "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
           },
           {
             "game_diff": -2,
@@ -22,7 +22,7 @@
             "rank": 2,
             "series_losses": 1,
             "series_wins": 0,
-            "team": {"name": "AUSKR", "team_id": "auskr"}
+            "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
           }
         ]
       }
@@ -213,7 +213,7 @@
           "game_number": 1,
           "match_id": 152324662,
           "status": "eligible",
-          "winner": {"name": "Team Focus", "team_id": "team-focus"},
+          "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
           "winning_side": "sapphire"
         },
         {
@@ -222,7 +222,7 @@
           "game_number": 2,
           "match_id": 152343093,
           "status": "eligible",
-          "winner": {"name": "Team Focus", "team_id": "team-focus"},
+          "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
           "winning_side": "sapphire"
         }
       ],
@@ -232,9 +232,9 @@
       "series_id": "shift06-apac-finals",
       "stage": "finals",
       "status": "completed",
-      "team_a": {"name": "AUSKR", "team_id": "auskr"},
-      "team_b": {"name": "Team Focus", "team_id": "team-focus"},
-      "winner": {"name": "Team Focus", "team_id": "team-focus"}
+      "team_a": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
+      "team_b": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+      "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
@@ -247,7 +247,7 @@
           "game_number": 1,
           "match_id": 40968590,
           "status": "eligible",
-          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
           "winning_side": "amber"
         },
         {
@@ -256,7 +256,7 @@
           "game_number": 2,
           "match_id": 40973442,
           "status": "eligible",
-          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
           "winning_side": "amber"
         }
       ],
@@ -266,9 +266,9 @@
       "series_id": "ns-week-04-na-finals",
       "stage": "finals",
       "status": "completed",
-      "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team_a": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
@@ -281,7 +281,7 @@
           "game_number": 1,
           "match_id": 40961317,
           "status": "eligible",
-          "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
           "winning_side": "sapphire"
         }
       ],
@@ -291,9 +291,9 @@
       "series_id": "ns-week-04-na-challenger",
       "stage": "challenger",
       "status": "completed",
-      "team_a": {"name": "Cloud9", "team_id": "cloud9"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+      "team_a": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
@@ -306,7 +306,7 @@
           "game_number": 1,
           "match_id": 40943703,
           "status": "eligible",
-          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
           "winning_side": "amber"
         },
         {
@@ -315,7 +315,7 @@
           "game_number": 2,
           "match_id": 40948993,
           "status": "eligible",
-          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
           "winning_side": "sapphire"
         },
         {
@@ -324,7 +324,7 @@
           "game_number": 3,
           "match_id": 40953951,
           "status": "eligible",
-          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
           "winning_side": "sapphire"
         }
       ],
@@ -334,9 +334,9 @@
       "series_id": "ns-week-04-eu-finals",
       "stage": "finals",
       "status": "completed",
-      "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-      "team_b": {"name": "Abrahams", "team_id": "abrahams"},
-      "winner": {"name": "Abrahams", "team_id": "abrahams"}
+      "team_a": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "team_b": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
     },
     {
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
@@ -349,7 +349,7 @@
           "game_number": 1,
           "match_id": 40937186,
           "status": "eligible",
-          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
           "winning_side": "amber"
         }
       ],
@@ -359,9 +359,9 @@
       "series_id": "ns-week-04-eu-challenger",
       "stage": "challenger",
       "status": "completed",
-      "team_a": {"name": "Abrahams", "team_id": "abrahams"},
-      "team_b": {"name": "Lotos", "team_id": "lotos"},
-      "winner": {"name": "Abrahams", "team_id": "abrahams"}
+      "team_a": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "team_b": {"logo": null, "name": "Lotos", "team_id": "lotos"},
+      "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
     },
     {
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -374,7 +374,7 @@
           "game_number": 1,
           "match_id": 39950076,
           "status": "eligible",
-          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
           "winning_side": "amber"
         },
         {
@@ -383,7 +383,7 @@
           "game_number": 2,
           "match_id": 39955841,
           "status": "eligible",
-          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
           "winning_side": "amber"
         }
       ],
@@ -393,9 +393,9 @@
       "series_id": "ns-week-03-na-finals",
       "stage": "finals",
       "status": "completed",
-      "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team_a": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -408,7 +408,7 @@
           "game_number": 1,
           "match_id": 39943414,
           "status": "eligible",
-          "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
           "winning_side": "sapphire"
         }
       ],
@@ -418,9 +418,9 @@
       "series_id": "ns-week-03-na-challenger",
       "stage": "challenger",
       "status": "completed",
-      "team_a": {"name": "PKP", "team_id": "pkp"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+      "team_a": {"logo": null, "name": "PKP", "team_id": "pkp"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -433,7 +433,7 @@
           "game_number": 1,
           "match_id": 39923394,
           "status": "eligible",
-          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
           "winning_side": "amber"
         },
         {
@@ -442,7 +442,7 @@
           "game_number": 2,
           "match_id": 39933352,
           "status": "eligible",
-          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
           "winning_side": "amber"
         }
       ],
@@ -452,86 +452,86 @@
       "series_id": "ns-week-03-eu-finals",
       "stage": "finals",
       "status": "completed",
-      "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-      "team_b": {"name": "Abrahams", "team_id": "abrahams"},
-      "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+      "team_a": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "team_b": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
     }
   ],
   "page": "home",
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_performers": [
     {
       "metric_id": "kda",
-      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+      "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
       "stat": {"n": 2, "value": 20.5},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "kda",
-      "player": {"account_id": 348149028, "name": "入", "name_source": "steam"},
+      "player": {"account_id": 348149028, "name": "Egg Man", "name_source": "steam"},
       "stat": {"n": 2, "value": 8.333333333333334},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "kda",
-      "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
+      "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
       "stat": {"n": 2, "value": 8.0},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+      "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
       "stat": {"n": 2, "value": 1401.573033707865},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
+      "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
       "stat": {"n": 2, "value": 1287.3552290406221},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 1920728237, "name": "KUH954", "name_source": "steam"},
+      "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
       "stat": {"n": 2, "value": 1186.6464995678477},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+      "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
       "stat": {"n": 2, "value": 1533.344857389801},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 446919781, "name": "molodoy", "name_source": "steam"},
+      "player": {"account_id": 446919781, "name": "Inspo", "name_source": "steam"},
       "stat": {"n": 2, "value": 911.1235955056179},
-      "team": {"name": "AUSKR", "team_id": "auskr"}
+      "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"},
+      "player": {"account_id": 685742997, "name": "sunday", "name_source": "steam"},
       "stat": {"n": 2, "value": 850.7735522904062},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 1834819806, "name": "ignore", "name_source": "steam"},
+      "player": {"account_id": 1834819806, "name": "birdring", "name_source": "steam"},
       "stat": {"n": 2, "value": 341.29213483146066},
-      "team": {"name": "AUSKR", "team_id": "auskr"}
+      "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
     },
     {
       "metric_id": "healing_per_min",
       "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
       "stat": {"n": 2, "value": 278.1676750216076},
-      "team": {"name": "AUSKR", "team_id": "auskr"}
+      "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"},
+      "player": {"account_id": 685742997, "name": "sunday", "name_source": "steam"},
       "stat": {"n": 2, "value": 262.01382886776145},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     }
   ]
 }

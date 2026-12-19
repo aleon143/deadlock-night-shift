@@ -59,7 +59,7 @@
     "games": {"team_a": 0, "team_b": 1},
     "series": {"team_a": 0, "team_b": 1, "unresolved": 0}
   },
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -73,7 +73,7 @@
           "game_number": 1,
           "match_id": 40961317,
           "status": "eligible",
-          "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
           "winning_side": "sapphire"
         }
       ],
@@ -83,11 +83,11 @@
       "series_id": "ns-week-04-na-challenger",
       "stage": "challenger",
       "status": "completed",
-      "team_a": {"name": "Cloud9", "team_id": "cloud9"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+      "team_a": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
     }
   ],
-  "team_a": {"name": "Cloud9", "team_id": "cloud9"},
-  "team_b": {"name": "Lil Troops", "team_id": "lil-troops"}
+  "team_a": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+  "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
 }

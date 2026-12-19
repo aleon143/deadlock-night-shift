@@ -13,6 +13,7 @@ import duckdb
 
 from dlns.export.common import JsonObject, maybe
 from dlns.export.hero_art import HeroArt
+from dlns.export.team_logos import TeamLogos
 
 #: Where ``tools/refresh_assets.py steam-names`` pins Steam names (format owned by
 #: :mod:`dlns.build.steam_names`, which also reads it).
@@ -27,12 +28,14 @@ class Refs:
         con: duckdb.DuckDBPyConnection,
         steam_names: Mapping[int, str],
         hero_art: HeroArt | None = None,
+        team_logos: TeamLogos | None = None,
     ) -> None:
         self._handles: dict[int, str] = dict(
             con.execute("SELECT account_id, handle FROM player WHERE handle IS NOT NULL").fetchall()
         )
         self._steam_names = dict(steam_names)
         self._hero_art = hero_art or HeroArt()
+        self._team_logos = team_logos or TeamLogos()
         self._heroes: dict[int, str] = dict(
             con.execute("SELECT hero_id, name FROM hero").fetchall()
         )
@@ -67,10 +70,14 @@ class Refs:
         return self._hero_art.banner(hero_id)
 
     def team(self, team_id: str | None) -> JsonObject | None:
-        """Team reference, or ``None`` when the team is unknown."""
+        """Team reference with the path of its pinned logo (``null`` = letter badge)."""
         if team_id is None:
             return None
-        return {"team_id": team_id, "name": self._teams[team_id]}
+        return {
+            "team_id": team_id,
+            "name": self._teams[team_id],
+            "logo": self._team_logos.logo(team_id),
+        }
 
     def team_name(self, team_id: str) -> str:
         """Display name of a known team."""

@@ -3,7 +3,7 @@
  * Public JSON exports (F13): what each file holds, its contract and version, and how to use
  * them. Built from data/index.json (contract `exports-index`) and the schemas in contracts/.
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
@@ -22,6 +22,21 @@ const schemas = new Map(
     .filter((name) => name.endsWith('.schema.json'))
     .map((name) => [name.slice(0, -'.schema.json'.length), JSON.parse(readFileSync(join(contractsDir, name), 'utf-8')) as { title?: string; description?: string; 'x-export-path'?: string }]),
 );
+
+// Team logos: one source page per logo (data/assets/teams/manifest.json, curated in team_logos.csv).
+const logoManifestPath = resolve(process.cwd(), '..', 'data', 'assets', 'teams', 'manifest.json');
+const logoManifest = existsSync(logoManifestPath)
+  ? (JSON.parse(readFileSync(logoManifestPath, 'utf-8')) as Record<string, { page_url: string; credit: string }>)
+  : {};
+const teamNames = new Map(
+  hasData('pages/teams.json')
+    ? (JSON.parse(readFileSync(join(dataDir(), 'pages/teams.json'), 'utf-8')) as { rows: { team: { team_id: string; name: string } }[] }).rows.map((r) => [r.team.team_id, r.team.name] as const)
+    : [],
+);
+const logoCredits = Object.entries(logoManifest)
+  .filter(([id]) => teamNames.has(id))
+  .map(([id, entry]) => ({ id, name: teamNames.get(id) as string, ...entry }))
+  .sort((a, b) => a.name.localeCompare(b.name));
 
 const groups = new Map<string, ExportsIndex['files']>();
 // The rating export is dormant (owner decision 2026-12-19): the site does not advertise it.
@@ -106,6 +121,19 @@ const rows: TableRow[] = [...groups].sort(([a], [b]) => a.localeCompare(b)).map(
         The hero artwork exported beside the data (<code>data/heroes/</code>: portraits, cards and backgrounds) is not covered by the MIT licence. It is official Deadlock artwork ©
         Valve, served by <a href="https://deadlock-api.com" rel="external">deadlock-api</a>.
       </p>
+      <p data-testid="logo-licence">
+        Team logos exported beside the data (<code>data/teams/</code>) are each team's own mark, not covered by the MIT licence. They come from
+        <a href="https://dlns-stats.co.uk" rel="external">dlns-stats</a>, except AUSKR's, which comes from Liquipedia (public domain). Sources:
+      </p>
+      <ul data-testid="logo-sources">
+        {
+          logoCredits.map((logo) => (
+            <li>
+              {logo.name}: <a href={logo.page_url} rel="external">{logo.credit}</a>
+            </li>
+          ))
+        }
+      </ul>
       <p>Deadlock and its assets are trademarks of Valve Corporation; this project is not affiliated with or endorsed by Valve.</p>
     </section>
   </div>

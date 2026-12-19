@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "page": "team",
   "scope": {
@@ -13,7 +13,8 @@
   },
   "team": {
     "team_id": "team-focus",
-    "name": "Team Focus"
+    "name": "Team Focus",
+    "logo": null
   },
   "aliases": [
     {
@@ -165,11 +166,13 @@
       "status": "unresolved",
       "team_a": {
         "team_id": "auskr",
-        "name": "AUSKR"
+        "name": "AUSKR",
+        "logo": null
       },
       "team_b": {
         "team_id": "team-focus",
-        "name": "Team Focus"
+        "name": "Team Focus",
+        "logo": null
       },
       "score": {
         "team_a": 0,
@@ -187,7 +190,8 @@
           "winning_side": "sapphire",
           "winner": {
             "team_id": "team-focus",
-            "name": "Team Focus"
+            "name": "Team Focus",
+            "logo": null
           },
           "duration_s": 2591
         }
@@ -384,7 +388,8 @@
     {
       "opponent": {
         "team_id": "auskr",
-        "name": "AUSKR"
+        "name": "AUSKR",
+        "logo": null
       },
       "series_wins": 0,
       "series_losses": 0,

@@ -4,7 +4,7 @@
   "page": "players",
   "rows": [
     {
-      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "damage_per_min": {"n": 7, "value": 667.797976836241},
       "games": 7,
       "kda": {"n": 7, "value": 7.2105263157894735},
@@ -21,7 +21,7 @@
       "wins": 4
     },
     {
-      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "damage_per_min": {"n": 7, "value": 697.3317695352588},
       "games": 7,
       "kda": {"n": 7, "value": 3.9655172413793105},
@@ -38,7 +38,7 @@
       "wins": 4
     },
     {
-      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "damage_per_min": {"n": 7, "value": 1093.9730244832135},
       "games": 7,
       "kda": {"n": 7, "value": 4.25},
@@ -55,7 +55,7 @@
       "wins": 4
     },
     {
-      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "damage_per_min": {"n": 7, "value": 361.1171382495235},
       "games": 7,
       "kda": {"n": 7, "value": 4.346153846153846},
@@ -72,7 +72,7 @@
       "wins": 4
     },
     {
-      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "damage_per_min": {"n": 7, "value": 848.554464154816},
       "games": 7,
       "kda": {"n": 7, "value": 3.9565217391304346},
@@ -89,7 +89,7 @@
       "wins": 4
     },
     {
-      "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "damage_per_min": {"n": 6, "value": 589.9330032041945},
       "games": 6,
       "kda": {"n": 6, "value": 1.9743589743589745},
@@ -106,7 +106,7 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "damage_per_min": {"n": 6, "value": 731.267113311972},
       "games": 6,
       "kda": {"n": 6, "value": 2.2941176470588234},
@@ -123,7 +123,7 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "damage_per_min": {"n": 6, "value": 880.7107486163704},
       "games": 6,
       "kda": {"n": 6, "value": 2.7916666666666665},
@@ -140,7 +140,7 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "damage_per_min": {"n": 6, "value": 816.3180891348675},
       "games": 6,
       "kda": {"n": 6, "value": 2.5714285714285716},
@@ -157,7 +157,7 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "damage_per_min": {"n": 6, "value": 700.302942033207},
       "games": 6,
       "kda": {"n": 6, "value": 1.951219512195122},
@@ -174,7 +174,7 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "damage_per_min": {"n": 6, "value": 362.74978153218757},
       "games": 6,
       "kda": {"n": 6, "value": 3.0416666666666665},
@@ -191,7 +191,7 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
       "damage_per_min": {"n": 5, "value": 901.8952516812717},
       "games": 5,
       "kda": {"n": 5, "value": 3.75},
@@ -208,7 +208,7 @@
       "wins": 3
     },
     {
-      "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
       "damage_per_min": {"n": 5, "value": 531.9910332178521},
       "games": 5,
       "kda": {"n": 5, "value": 1.9393939393939394},
@@ -225,7 +225,7 @@
       "wins": 3
     },
     {
-      "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
       "damage_per_min": {"n": 5, "value": 832.6146321581415},
       "games": 5,
       "kda": {"n": 5, "value": 3.25},
@@ -242,7 +242,7 @@
       "wins": 3
     },
     {
-      "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
       "damage_per_min": {"n": 5, "value": 701.5549215406562},
       "games": 5,
       "kda": {"n": 5, "value": 2.0555555555555554},
@@ -259,7 +259,7 @@
       "wins": 3
     },
     {
-      "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
       "damage_per_min": {"n": 5, "value": 878.9015691868759},
       "games": 5,
       "kda": {"n": 5, "value": 5.333333333333333},
@@ -276,7 +276,7 @@
       "wins": 3
     },
     {
-      "current_team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
       "damage_per_min": {"n": 5, "value": 585.2965151823926},
       "games": 5,
       "kda": {"n": 5, "value": 2.5714285714285716},
@@ -293,7 +293,7 @@
       "wins": 3
     },
     {
-      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
       "damage_per_min": {"n": 4, "value": 610.5261561789234},
       "games": 4,
       "kda": {"n": 4, "value": 15.666666666666666},
@@ -310,7 +310,7 @@
       "wins": 4
     },
     {
-      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
       "damage_per_min": {"n": 4, "value": 948.3912054586808},
       "games": 4,
       "kda": {"n": 4, "value": 14.666666666666666},
@@ -327,7 +327,7 @@
       "wins": 4
     },
     {
-      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
       "damage_per_min": {"n": 4, "value": 1074.1137225170582},
       "games": 4,
       "kda": {"n": 4, "value": 5.866666666666666},
@@ -344,7 +344,7 @@
       "wins": 4
     },
     {
-      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
       "damage_per_min": {"n": 4, "value": 886.7081122062168},
       "games": 4,
       "kda": {"n": 4, "value": 5.75},
@@ -361,7 +361,7 @@
       "wins": 4
     },
     {
-      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
       "damage_per_min": {"n": 4, "value": 939.7573919636087},
       "games": 4,
       "kda": {"n": 4, "value": 9.777777777777779},
@@ -378,7 +378,7 @@
       "wins": 4
     },
     {
-      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "damage_per_min": {"n": 4, "value": 759.3849594632374},
       "games": 4,
       "kda": {"n": 4, "value": 8.6},
@@ -395,7 +395,7 @@
       "wins": 3
     },
     {
-      "current_team": {"name": "Abrahams", "team_id": "abrahams"},
+      "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "damage_per_min": {"n": 3, "value": 711.8526510480888},
       "games": 3,
       "kda": {"n": 3, "value": 4.916666666666667},
@@ -412,12 +412,12 @@
       "wins": 1
     },
     {
-      "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+      "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "damage_per_min": {"n": 2, "value": 779.5980985306827},
       "games": 2,
       "kda": {"n": 2, "value": 4.7},
       "low_sample": true,
-      "player": {"account_id": 257532919, "name": "siofononoder", "name_source": "steam"},
+      "player": {"account_id": 257532919, "name": "951", "name_source": "steam"},
       "souls_per_min": {"n": 2, "value": 1077.0829732065686},
       "win_rate": {
         "denominator": 2,
@@ -429,7 +429,7 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
       "damage_per_min": {"n": 2, "value": 878.2408926813259},
       "games": 2,
       "kda": {"n": 2, "value": 13.333333333333334},
@@ -446,12 +446,12 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+      "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "damage_per_min": {"n": 2, "value": 604.0708729472774},
       "games": 2,
       "kda": {"n": 2, "value": 8.333333333333334},
       "low_sample": true,
-      "player": {"account_id": 348149028, "name": "入", "name_source": "steam"},
+      "player": {"account_id": 348149028, "name": "Egg Man", "name_source": "steam"},
       "souls_per_min": {"n": 2, "value": 1108.353500432152},
       "win_rate": {
         "denominator": 2,
@@ -463,7 +463,7 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+      "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
       "damage_per_min": {"n": 2, "value": 824.0698985343856},
       "games": 2,
       "kda": {"n": 2, "value": 10.75},
@@ -480,12 +480,12 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+      "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "damage_per_min": {"n": 2, "value": 850.7735522904062},
       "games": 2,
       "kda": {"n": 2, "value": 4.7},
       "low_sample": true,
-      "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"},
+      "player": {"account_id": 685742997, "name": "sunday", "name_source": "steam"},
       "souls_per_min": {"n": 2, "value": 1087.6879861711323},
       "win_rate": {
         "denominator": 2,
@@ -497,12 +497,12 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+      "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "damage_per_min": {"n": 2, "value": 755.5358686257562},
       "games": 2,
       "kda": {"n": 2, "value": 8.0},
       "low_sample": true,
-      "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
+      "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
       "souls_per_min": {"n": 2, "value": 1287.3552290406221},
       "win_rate": {
         "denominator": 2,
@@ -514,12 +514,12 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+      "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "damage_per_min": {"n": 2, "value": 1533.344857389801},
       "games": 2,
       "kda": {"n": 2, "value": 20.5},
       "low_sample": true,
-      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+      "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
       "souls_per_min": {"n": 2, "value": 1401.573033707865},
       "win_rate": {
         "denominator": 2,
@@ -531,12 +531,12 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "Team Focus", "team_id": "team-focus"},
+      "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "damage_per_min": {"n": 2, "value": 753.7078651685392},
       "games": 2,
       "kda": {"n": 2, "value": 4.888888888888889},
       "low_sample": true,
-      "player": {"account_id": 1920728237, "name": "KUH954", "name_source": "steam"},
+      "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
       "souls_per_min": {"n": 2, "value": 1186.6464995678477},
       "win_rate": {
         "denominator": 2,
@@ -548,7 +548,7 @@
       "wins": 2
     },
     {
-      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "current_team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
       "damage_per_min": {"n": 2, "value": 557.9559204840103},
       "games": 2,
       "kda": {"n": 2, "value": 1.6666666666666667},
@@ -565,7 +565,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
       "damage_per_min": {"n": 2, "value": 540.626959247649},
       "games": 2,
       "kda": {"n": 2, "value": 1.0833333333333333},
@@ -582,7 +582,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "current_team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
       "damage_per_min": {"n": 2, "value": 757.4286949006049},
       "games": 2,
       "kda": {"n": 2, "value": 2.727272727272727},
@@ -599,12 +599,12 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "current_team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
       "damage_per_min": {"n": 2, "value": 608.0639585133966},
       "games": 2,
       "kda": {"n": 2, "value": 1.1764705882352942},
       "low_sample": true,
-      "player": {"account_id": 164010109, "name": "xyz", "name_source": "steam"},
+      "player": {"account_id": 164010109, "name": "FaxFox", "name_source": "steam"},
       "souls_per_min": {"n": 2, "value": 864.2307692307692},
       "win_rate": {
         "denominator": 2,
@@ -616,7 +616,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
       "damage_per_min": {"n": 2, "value": 668.5205183585313},
       "games": 2,
       "kda": {"n": 2, "value": 1.9},
@@ -633,7 +633,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
       "damage_per_min": {"n": 2, "value": 490.2664576802508},
       "games": 2,
       "kda": {"n": 2, "value": 1.0769230769230769},
@@ -650,12 +650,12 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "current_team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
       "damage_per_min": {"n": 2, "value": 911.1235955056179},
       "games": 2,
       "kda": {"n": 2, "value": 3.5714285714285716},
       "low_sample": true,
-      "player": {"account_id": 446919781, "name": "molodoy", "name_source": "steam"},
+      "player": {"account_id": 446919781, "name": "Inspo", "name_source": "steam"},
       "souls_per_min": {"n": 2, "value": 982.143474503025},
       "win_rate": {
         "denominator": 2,
@@ -667,7 +667,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
       "damage_per_min": {"n": 2, "value": 791.8025078369907},
       "games": 2,
       "kda": {"n": 2, "value": 4.4},
@@ -684,7 +684,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "current_team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
       "damage_per_min": {"n": 2, "value": 829.2264477095937},
       "games": 2,
       "kda": {"n": 2, "value": 3.375},
@@ -701,7 +701,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
       "damage_per_min": {"n": 2, "value": 360.50156739811916},
       "games": 2,
       "kda": {"n": 2, "value": 1.0625},
@@ -718,7 +718,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
       "damage_per_min": {"n": 2, "value": 680.2507836990596},
       "games": 2,
       "kda": {"n": 2, "value": 0.9},
@@ -735,7 +735,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
       "damage_per_min": {"n": 2, "value": 748.4125269978401},
       "games": 2,
       "kda": {"n": 2, "value": 2.0},
@@ -752,12 +752,12 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "AUSKR", "team_id": "auskr"},
+      "current_team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
       "damage_per_min": {"n": 2, "value": 638.4917891097666},
       "games": 2,
       "kda": {"n": 2, "value": 2.6666666666666665},
       "low_sample": true,
-      "player": {"account_id": 1834819806, "name": "ignore", "name_source": "steam"},
+      "player": {"account_id": 1834819806, "name": "birdring", "name_source": "steam"},
       "souls_per_min": {"n": 2, "value": 1065.3500432152116},
       "win_rate": {
         "denominator": 2,
@@ -769,7 +769,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
       "damage_per_min": {"n": 1, "value": 629.3175355450237},
       "games": 1,
       "kda": {"n": 1, "value": 2.5},
@@ -786,12 +786,12 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
       "damage_per_min": {"n": 1, "value": 945.7819905213271},
       "games": 1,
       "kda": {"n": 1, "value": 2.2},
       "low_sample": true,
-      "player": {"account_id": 108672673, "name": "DONT GET BORED", "name_source": "steam"},
+      "player": {"account_id": 108672673, "name": "/", "name_source": "steam"},
       "souls_per_min": {"n": 1, "value": 1077.6398104265404},
       "win_rate": {
         "denominator": 1,
@@ -803,7 +803,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
       "damage_per_min": {"n": 1, "value": 1085.3744075829384},
       "games": 1,
       "kda": {"n": 1, "value": 2.6},
@@ -820,12 +820,12 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
       "damage_per_min": {"n": 1, "value": 788.2780410742496},
       "games": 1,
       "kda": {"n": 1, "value": 4.0},
       "low_sample": true,
-      "player": {"account_id": 124540485, "name": "gyuo8ilolg", "name_source": "steam"},
+      "player": {"account_id": 124540485, "name": "арзло", "name_source": "steam"},
       "souls_per_min": {"n": 1, "value": 1044.739336492891},
       "win_rate": {
         "denominator": 1,
@@ -837,7 +837,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "PKP", "team_id": "pkp"},
+      "current_team": {"logo": null, "name": "PKP", "team_id": "pkp"},
       "damage_per_min": {"n": 1, "value": 1209.1091593475533},
       "games": 1,
       "kda": {"n": 1, "value": 1.4},
@@ -854,7 +854,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "PKP", "team_id": "pkp"},
+      "current_team": {"logo": null, "name": "PKP", "team_id": "pkp"},
       "damage_per_min": {"n": 1, "value": 531.6813048933501},
       "games": 1,
       "kda": {"n": 1, "value": 0.5},
@@ -871,7 +871,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Cloud9", "team_id": "cloud9"},
+      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
       "damage_per_min": {"n": 1, "value": 1150.7772511848343},
       "games": 1,
       "kda": {"n": 1, "value": 1.8333333333333333},
@@ -888,7 +888,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "Lotos", "team_id": "lotos"},
+      "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
       "damage_per_min": {"n": 1, "value": 1078.786936236392},
       "games": 1,
       "kda": {"n": 1, "value": 4.0},
@@ -905,12 +905,12 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "PKP", "team_id": "pkp"},
+      "current_team": {"logo": null, "name": "PKP", "team_id": "pkp"},
       "damage_per_min": {"n": 1, "value": 856.2233375156839},
       "games": 1,
       "kda": {"n": 1, "value": 3.0},
       "low_sample": true,
-      "player": {"account_id": 1285605078, "name": "YFP Goober", "name_source": "steam"},
+      "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
       "souls_per_min": {"n": 1, "value": 928.1179422835634},
       "win_rate": {
         "denominator": 1,
@@ -922,7 +922,7 @@
       "wins": 0
     },
     {
-      "current_team": {"name": "PKP", "team_id": "pkp"},
+      "current_team": {"logo": null, "name": "PKP", "team_id": "pkp"},
       "damage_per_min": {"n": 1, "value": 290.32622333751567},
       "games": 1,
       "kda": {"n": 1, "value": 1.4},
@@ -939,6 +939,6 @@
       "wins": 0
     }
   ],
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null}
 }

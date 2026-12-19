@@ -292,7 +292,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {
@@ -301,7 +301,7 @@
       "game_number": 1,
       "match_id": 39943414,
       "status": "eligible",
-      "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "winning_side": "sapphire"
     }
   ],
@@ -355,7 +355,7 @@
           "last_hits": 86,
           "level": 22,
           "net_worth": 24657,
-          "player": {"account_id": 1285605078, "name": "YFP Goober", "name_source": "steam"},
+          "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
           "player_slot": 3,
           "raw_assigned_lane": 4
         },
@@ -412,7 +412,7 @@
         }
       ],
       "side": "amber",
-      "team": {"name": "PKP", "team_id": "pkp"},
+      "team": {"logo": null, "name": "PKP", "team_id": "pkp"},
       "totals": {"assists": 29, "deaths": 30, "kills": 14, "net_worth": 151483, "objective_damage": 17034},
       "won": false
     },
@@ -522,7 +522,7 @@
         }
       ],
       "side": "sapphire",
-      "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "totals": {"assists": 91, "deaths": 14, "kills": 30, "net_worth": 187600, "objective_damage": 61960},
       "won": true
     }

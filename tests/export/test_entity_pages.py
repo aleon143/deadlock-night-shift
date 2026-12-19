@@ -26,8 +26,8 @@ from dlns.registry.enums import SeriesStatus
 
 from .conftest import GENERATED_AT, Loader
 
-AUSKR = {"team_id": "auskr", "name": "AUSKR"}
-FOCUS = {"team_id": "team-focus", "name": "Team Focus"}
+AUSKR = {"team_id": "auskr", "name": "AUSKR", "logo": None}
+FOCUS = {"team_id": "team-focus", "name": "Team Focus", "logo": None}
 POCKET = 1810436837  # slot 11, Team Focus, hero 50 (Pocket) in every match
 FOCUS_PLAYERS = [257532919, 348149028, 685742997, 896290672, POCKET, 1920728237]
 

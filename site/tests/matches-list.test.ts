@@ -169,8 +169,8 @@ describe('dates', () => {
 });
 
 describe('seriesScoreText (Codex P1: scores were in registry order, not column order)', () => {
-  const a = { team_id: 'leviathan', name: 'Leviathan' };
-  const b = { team_id: 'buff-enjoyers', name: 'Buff Enjoyers' };
+  const a = { team_id: 'leviathan', name: 'Leviathan', logo: null };
+  const b = { team_id: 'buff-enjoyers', name: 'Buff Enjoyers', logo: null };
   const series = {
     series_id: 's',
     game_number: 1,

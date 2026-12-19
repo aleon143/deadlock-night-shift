@@ -14,8 +14,8 @@ const dimensions: ScopeDimensions = {
   patches: [],
 };
 
-const focus = { team_id: 'team-focus', name: 'Team Focus' };
-const auskr = { team_id: 'auskr', name: 'AUSKR' };
+const focus = { team_id: 'team-focus', name: 'Team Focus', logo: null };
+const auskr = { team_id: 'auskr', name: 'AUSKR', logo: null };
 
 const series: SeriesSummary[] = [
   {

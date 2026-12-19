@@ -32,7 +32,7 @@ import type {
 import { DASH, formatDecimal, formatDuration, formatInt, formatPercent } from './format';
 import type { FilterDef } from './filters';
 import { groupRows, summarizePlayerRows, LOW_SAMPLE_GAMES } from './metrics';
-import { assetHref, href } from './nav';
+import { assetHref, href, teamLogoCell } from './nav';
 import { filterFacts, resolveScope, type ScopeFilter } from './scope';
 import type { Column, RichCell, TableRow } from './table-types';
 
@@ -153,7 +153,7 @@ export function statTile(s: Stat, lowSampleThreshold = LOW_SAMPLE_GAMES): TileVa
 }
 
 const teamCell = (team: TeamRef | null): RichCell | null =>
-  team === null ? null : { text: team.name, href: teamHref(team.team_id) };
+  team === null ? null : { text: team.name, href: teamHref(team.team_id), ...teamLogoCell(team) };
 
 const teamCellOr = (team: TeamRef | null, missing: string): RichCell =>
   teamCell(team) ?? { text: missing, sort: null };
@@ -340,6 +340,7 @@ export function teamTableRows(rows: PageTeams['rows']): TableRow[] {
       team: {
         text: row.team.name,
         href: teamHref(row.team.team_id),
+        ...teamLogoCell(row.team),
         ...(row.aliases.length > 0 ? { sub: `aka ${row.aliases.join(', ')}` } : {}),
       },
       series: { text: `${row.record.series_wins}–${row.record.series_losses}`, sort: row.record.series_wins },
@@ -458,7 +459,7 @@ export function standingsRows(group: StandingsGroup): TableRow[] {
   return group.rows.map((row) => ({
     id: row.team.team_id,
     cells: {
-      team: { text: row.team.name, href: teamHref(row.team.team_id) },
+      team: { text: row.team.name, href: teamHref(row.team.team_id), ...teamLogoCell(row.team) },
       rank: row.rank,
       series: `${row.series_wins}–${row.series_losses}`,
       games: `${row.game_wins}–${row.game_losses}`,
@@ -826,7 +827,7 @@ export function headToHeadRows(rows: PageTeam['head_to_head']): TableRow[] {
   return rows.map((row) => ({
     id: row.opponent.team_id,
     cells: {
-      opponent: { text: row.opponent.name, href: teamHref(row.opponent.team_id) },
+      opponent: { text: row.opponent.name, href: teamHref(row.opponent.team_id), ...teamLogoCell(row.opponent) },
       series: { text: `${row.series_wins}–${row.series_losses}`, sort: row.series_wins - row.series_losses },
       games: { text: `${row.game_wins}–${row.game_losses}`, sort: row.game_wins - row.game_losses },
     },

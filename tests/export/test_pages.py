@@ -15,8 +15,8 @@ from dlns.export import export
 from .conftest import GENERATED_AT, Loader
 
 SERIES = "shift06-finals-auskr-focus"
-AUSKR = {"team_id": "auskr", "name": "AUSKR"}
-FOCUS = {"team_id": "team-focus", "name": "Team Focus"}
+AUSKR = {"team_id": "auskr", "name": "AUSKR", "logo": None}
+FOCUS = {"team_id": "team-focus", "name": "Team Focus", "logo": None}
 
 
 def _player(page: dict[str, Any], slot: int) -> dict[str, Any]:

@@ -9,7 +9,7 @@
     "series": []
   },
   "page": "series",
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": {
     "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -22,7 +22,7 @@
         "game_number": 1,
         "match_id": 39950076,
         "status": "eligible",
-        "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+        "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
         "winning_side": "amber"
       },
       {
@@ -31,7 +31,7 @@
         "game_number": 2,
         "match_id": 39955841,
         "status": "eligible",
-        "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+        "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
         "winning_side": "amber"
       }
     ],
@@ -41,9 +41,9 @@
     "series_id": "ns-week-03-na-finals",
     "stage": "finals",
     "status": "completed",
-    "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
-    "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-    "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+    "team_a": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+    "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+    "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
   },
   "team_a": {
     "recent_form": [],
@@ -116,7 +116,7 @@
       }
     ],
     "roster_source": "series",
-    "team": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+    "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
     "window": {"from": null, "to": "2025-08-28T00:50:01Z"}
   },
   "team_b": {
@@ -124,7 +124,7 @@
       {
         "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
         "first_start_time": "2025-08-27T23:52:59Z",
-        "opponent": {"name": "PKP", "team_id": "pkp"},
+        "opponent": {"logo": null, "name": "PKP", "team_id": "pkp"},
         "result": "won",
         "score": {"opponent": 0, "team": 1},
         "series_id": "ns-week-03-na-challenger",
@@ -272,7 +272,7 @@
       }
     ],
     "roster_source": "series",
-    "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+    "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
     "window": {"from": "2025-08-27T23:52:59Z", "to": "2025-08-28T00:50:01Z"}
   }
 }

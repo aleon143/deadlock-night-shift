@@ -185,6 +185,15 @@ const poolItem = (h: (typeof poolHeroes)[number], games: number) => ({
   portrait: assetHref(h.portrait),
   sub: `(${games})`,
 });
+const logoColumns = [
+  { key: 'team', label: 'Team' },
+  { key: 'games', label: 'Games', kind: 'int' as const },
+];
+const logoRows = [
+  { id: 'abrahams', cells: { team: { text: 'Abrahams', href: href('team/abrahams/'), logo: assetHref('data/teams/abrahams/logo.webp') ?? undefined }, games: 24 } },
+  { id: 'cloud9', cells: { team: { text: 'Cloud9', href: href('team/cloud9/'), logo: assetHref('data/teams/cloud9/logo.webp') ?? undefined }, games: 19 } },
+  { id: 'no-logo', cells: { team: { text: 'No logo', href: href('team/no-logo/') }, games: 7 } },
+];
 const poolColumns = [
   { key: 'player', label: 'Player', kind: 'entity' as const },
   { key: 'games', label: 'Games', kind: 'int' as const },
@@ -232,7 +241,7 @@ const eventRows = eventListRows(
   () => false,
 );
 // Renamed so the gallery's other scoreboards keep unique accessible names.
-const boardWinner = { ...exSapphire, team: { team_id: 'sample-a', name: 'Sample Team A' } };
+const boardWinner = { ...exSapphire, team: { team_id: 'sample-a', name: 'Sample Team A', logo: 'data/teams/cloud9/logo.webp' } };
 // Worst case: side without a team (eligible_no_sides), damage not recorded, a player who left.
 const boardPartial = {
   ...exAmber,
@@ -479,6 +488,13 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
             <EntityChip kind="team" name={teams.auskr.name} teamTag={teams.auskr.tag} href={href(`teams/${teams.auskr.id}/`)} />
             <EntityChip kind="team" name={teams.focus.name} teamTag={teams.focus.tag} href={href(`teams/${teams.focus.id}/`)} />
           </div>
+          <div class="row-wrap" data-testid="team-logo-states">
+            <EntityChip kind="team" name="Abrahams" logo={assetHref('data/teams/abrahams/logo.webp')} href={href('team/abrahams/')} />
+            <EntityChip kind="team" name="Cloud9" logo={assetHref('data/teams/cloud9/logo.webp')} href={href('team/cloud9/')} />
+            <EntityChip kind="team" name="No logo" href={href('team/no-logo/')} />
+            <EntityChip client:visible kind="team" name="Broken logo" logo={href('missing-logo.webp')} href={href('team/broken/')} />
+          </div>
+          <p class="caption">Team logos are each team's own mark (dlns-stats, AUSKR via Liquipedia), shown at 24 px on the raised surface so white and grey marks stay visible; a team without one, and a logo that fails to load, shows its letter badge.</p>
           <p class="caption">Portraits are official deadlock-api assets, pinned in the export; a hero without one, and a portrait that fails to load, shows initials.</p>
         </div>
         <div class="card pad stack">
@@ -539,6 +555,10 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
           rows={rows.slice(0, 3)}
           pageSize={0}
         />
+      </div>
+      <div id="team-logo-table">
+        <h3 class="sub-h">Team cell with a logo (24 px on the raised surface) and without one</h3>
+        <DataTable client:load id="team-logos" caption="Teams · logo cell" columns={logoColumns} rows={logoRows} pageSize={0} />
       </div>
       <div id="pool-table">
         <h3 class="sub-h">Cell with several entries · hero pool with a portrait and initials fallbacks, one hero, empty pool</h3>

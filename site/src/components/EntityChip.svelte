@@ -10,6 +10,8 @@
     /** Team text badge shown after the name, e.g. "FCS". */
     teamTag?: string;
     teamName?: string;
+    /** Team logo URL (kind "team"); null/undefined or a failed load → the text badge. */
+    logo?: string | null;
     side?: Side;
     /** Secondary line, e.g. hero name under a player handle. */
     sub?: string;
@@ -18,7 +20,7 @@
     /** Lifted hero colour for the portrait ring; null/undefined → neutral fallback ring. */
     hue?: string | null;
   }
-  let { name, href, kind = 'player', portrait = null, teamTag, teamName, side, sub, subHref, hue = null }: Props = $props();
+  let { name, href, kind = 'player', portrait = null, teamTag, teamName, logo = null, side, sub, subHref, hue = null }: Props = $props();
 
   let failed = $state(false);
   const initials = $derived(
@@ -35,7 +37,11 @@
 </script>
 
 <span class="chip" class:has-sub={sub}>
-  {#if kind === 'team'}
+  {#if kind === 'team' && logo && !failed}
+    <span class="team-logo" aria-hidden="true">
+      <img src={logo} alt="" width="24" height="24" loading="lazy" onerror={() => (failed = true)} />
+    </span>
+  {:else if kind === 'team'}
     <span class="team-badge" aria-hidden="true">{teamTag ?? initials}</span>
   {:else if showPortrait && sub && subHref}
     <a class="portrait {side ?? ''}" style:--ring={hue ?? undefined} href={subHref} title={`${sub} hero page`}>
@@ -143,6 +149,23 @@
     letter-spacing: var(--tracking-label);
     color: var(--text);
     background: var(--surface-2);
+  }
+  /* Logo on --surface-2 so white and grey marks stay visible on the dark theme; same box height
+     as the text badge, so a row never changes height when a logo is missing. */
+  .team-logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--portrait-size);
+    height: var(--portrait-size);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+  }
+  .team-logo img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
   }
   .text {
     display: flex;

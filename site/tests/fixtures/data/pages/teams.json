@@ -19,7 +19,7 @@
         },
         "wins": 4
       },
-      "team": {"name": "Abrahams", "team_id": "abrahams"}
+      "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
     },
     {
       "aliases": [],
@@ -38,7 +38,7 @@
         },
         "wins": 0
       },
-      "team": {"name": "AUSKR", "team_id": "auskr"}
+      "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
     },
     {
       "aliases": ["Buff Enjoyers"],
@@ -57,7 +57,7 @@
         },
         "wins": 3
       },
-      "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+      "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
     },
     {
       "aliases": ["Cloud9", "Melee Creeps"],
@@ -76,7 +76,7 @@
         },
         "wins": 0
       },
-      "team": {"name": "Cloud9", "team_id": "cloud9"}
+      "team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
     },
     {
       "aliases": ["Hydra Nation"],
@@ -95,7 +95,7 @@
         },
         "wins": 4
       },
-      "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "aliases": ["Lil Troops"],
@@ -114,7 +114,7 @@
         },
         "wins": 2
       },
-      "team": {"name": "Lil Troops", "team_id": "lil-troops"}
+      "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
       "aliases": ["Lotos"],
@@ -133,7 +133,7 @@
         },
         "wins": 0
       },
-      "team": {"name": "Lotos", "team_id": "lotos"}
+      "team": {"logo": null, "name": "Lotos", "team_id": "lotos"}
     },
     {
       "aliases": ["PKP"],
@@ -152,7 +152,7 @@
         },
         "wins": 0
       },
-      "team": {"name": "PKP", "team_id": "pkp"}
+      "team": {"logo": null, "name": "PKP", "team_id": "pkp"}
     },
     {
       "aliases": [],
@@ -171,9 +171,9 @@
         },
         "wins": 2
       },
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     }
   ],
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null}
 }

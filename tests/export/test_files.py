@@ -184,6 +184,8 @@ def test_cli_exports_a_database_file(tmp_path: Path) -> None:
             str(tmp_path / "no-art"),
             "--heroes",
             str(tmp_path / "absent.json"),
+            "--team-logos",
+            str(tmp_path / "no-logos"),
         ]
     )
     assert code == 0

@@ -616,3 +616,107 @@ def test_a_first_pin_keeps_only_what_the_api_serves(tmp_path: Path) -> None:
     message = ra.refresh_heroes(_HeroesApi([_api_hero(3, None)]), target)
     assert [h["id"] for h in json.loads(target.read_text())["heroes"]] == [3]
     assert "kept" not in message
+
+
+# --- team logos -------------------------------------------------------------------------
+
+LOGO_CSV = "team_id,source_url,page_url,credit\n"
+
+
+def _png(width: int, height: int, alpha: int = 255) -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGBA", (width, height), (240, 240, 240, alpha)).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def _logo_registry(tmp_path: Path, rows: dict[str, str]) -> Path:
+    registry = tmp_path / "registry"
+    registry.mkdir(parents=True)
+    lines = [f"{team},{url},https://page.test/{team},Credit {team}" for team, url in rows.items()]
+    (registry / "team_logos.csv").write_text(LOGO_CSV + "\n".join(lines) + "\n", encoding="utf-8")
+    return registry
+
+
+LOGO_A, LOGO_B = "https://logos.test/a.png", "https://logos.test/b.png"
+
+
+def test_team_logos_are_scaled_to_128_with_alpha_and_a_manifest(tmp_path: Path) -> None:
+    big, small = _png(3000, 2066, alpha=0), _png(60, 90)
+    client = _FakeAssets({LOGO_A: big, LOGO_B: small})
+    registry = _logo_registry(tmp_path, {"alpha": LOGO_A, "beta": LOGO_B})
+    target = tmp_path / "teams"
+    summary, failures = ra.refresh_team_logos(client, registry, target, sleep=lambda s: None)
+    assert failures == []
+    assert summary.startswith("team-logos: 2 fetched, 0 unchanged, 0 failed")
+    alpha = Image.open(target / "alpha.webp")
+    assert alpha.format == "WEBP"
+    assert alpha.size == (128, 88)
+    assert alpha.convert("RGBA").getchannel("A").getextrema() == (0, 0)  # transparency kept
+    assert Image.open(target / "beta.webp").size == (60, 90)  # never enlarged
+    manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
+    assert list(manifest) == ["alpha", "beta"]
+    entry = manifest["alpha"]
+    assert entry["source_url"] == LOGO_A
+    assert entry["page_url"] == "https://page.test/alpha"
+    assert entry["credit"] == "Credit alpha"
+    assert (entry["width"], entry["height"]) == (128, 88)
+    data = (target / "alpha.webp").read_bytes()
+    assert entry["sha256"] == hashlib.sha256(data).hexdigest()
+
+
+def test_an_unchanged_team_logo_is_not_fetched_or_rewritten(tmp_path: Path) -> None:
+    registry = _logo_registry(tmp_path, {"alpha": LOGO_A})
+    target = tmp_path / "teams"
+    ra.refresh_team_logos(_FakeAssets({LOGO_A: _png(80, 80)}), registry, target)
+    before = (target / "alpha.webp").stat().st_mtime_ns
+    client = _FakeAssets({})
+    summary, failures = ra.refresh_team_logos(client, registry, target)
+    assert (summary.split(";")[0], failures, client.calls) == (
+        "team-logos: 0 fetched, 1 unchanged, 0 failed",
+        [],
+        [],
+    )
+    assert (target / "alpha.webp").stat().st_mtime_ns == before
+
+
+def test_a_failed_team_logo_download_keeps_the_old_file(tmp_path: Path) -> None:
+    registry = _logo_registry(tmp_path, {"alpha": LOGO_A, "beta": LOGO_B})
+    target = tmp_path / "teams"
+    ra.refresh_team_logos(
+        _FakeAssets({LOGO_A: _png(80, 80), LOGO_B: _png(50, 50)}), registry, target
+    )
+    old = (target / "alpha.webp").read_bytes()
+    moved = _logo_registry(
+        tmp_path / "again", {"alpha": "https://logos.test/a2.png", "beta": LOGO_B}
+    )
+    client = _FakeAssets({"https://logos.test/a2.png": 404, LOGO_B: _png(50, 50)})
+    summary, failures = ra.refresh_team_logos(client, moved, target, sleep=lambda s: None)
+    assert [f.split(":")[0] for f in failures] == ["alpha"]
+    assert "1 failed" in summary
+    assert (target / "alpha.webp").read_bytes() == old
+    assert (
+        json.loads((target / "manifest.json").read_text(encoding="utf-8"))["alpha"]["source_url"]
+        == LOGO_A
+    )
+
+
+def test_a_team_logo_that_is_not_an_image_writes_no_file(tmp_path: Path) -> None:
+    registry = _logo_registry(tmp_path, {"alpha": LOGO_A})
+    target = tmp_path / "teams"
+    _, failures = ra.refresh_team_logos(_FakeAssets({LOGO_A: b"<html>"}), registry, target)
+    assert len(failures) == 1
+    assert not (target / "alpha.webp").exists()
+
+
+def test_main_team_logos_exits_nonzero_on_a_failure(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    registry = _logo_registry(tmp_path, {"alpha": LOGO_A})
+    fake = _FakeAssets({LOGO_A: 500})
+    _fake_client(monkeypatch, fake)
+    argv = ["team-logos", "--registry", str(registry), "--assets", str(tmp_path / "assets")]
+    assert ra.main(argv) == 1
+    assert "team-logos: failed alpha" in capsys.readouterr().err
+    fake.answers[LOGO_A] = _png(80, 80)
+    assert ra.main(argv) == 0
+    assert (tmp_path / "assets/teams/alpha.webp").is_file()

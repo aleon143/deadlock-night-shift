@@ -59,7 +59,7 @@
     "games": {"team_a": 1, "team_b": 0},
     "series": {"team_a": 1, "team_b": 0, "unresolved": 0}
   },
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -73,7 +73,7 @@
           "game_number": 1,
           "match_id": 39943414,
           "status": "eligible",
-          "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
           "winning_side": "sapphire"
         }
       ],
@@ -83,11 +83,11 @@
       "series_id": "ns-week-03-na-challenger",
       "stage": "challenger",
       "status": "completed",
-      "team_a": {"name": "PKP", "team_id": "pkp"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+      "team_a": {"logo": null, "name": "PKP", "team_id": "pkp"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
     }
   ],
-  "team_a": {"name": "Lil Troops", "team_id": "lil-troops"},
-  "team_b": {"name": "PKP", "team_id": "pkp"}
+  "team_a": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+  "team_b": {"logo": null, "name": "PKP", "team_id": "pkp"}
 }

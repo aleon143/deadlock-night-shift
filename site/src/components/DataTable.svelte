@@ -147,6 +147,10 @@
   </span>
 {/snippet}
 
+{#snippet logoBox(c: RichCell)}
+  <span class="logo" aria-hidden="true"><img src={c.logo} alt="" width="24" height="24" loading="lazy" /></span>
+{/snippet}
+
 <div class="dt" class:more={moreColumns} class:lg-rows={hasLarge}>
   {#if !hideCaption || note || hasSecondary}
     <div class="dt-top">
@@ -222,6 +226,8 @@
                     <span class="first">
                       {#if r?.portrait !== undefined}
                         {@render portraitBox(r, col.portraitSize === 'lg')}
+                      {:else if r?.logo}
+                        {@render logoBox(r)}
                       {/if}
                       {#if r?.href}
                         <a class="entity" href={r.href}>{r.text}</a>
@@ -253,6 +259,11 @@
                     {:else if r?.portrait !== undefined}
                       <span class="first">
                         {@render portraitBox(r, col.portraitSize === 'lg')}
+                        {#if r.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r.text}</span>{/if}
+                      </span>
+                    {:else if r?.logo}
+                      <span class="first">
+                        {@render logoBox(r)}
                         {#if r.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r.text}</span>{/if}
                       </span>
                     {:else if r?.href}
@@ -505,6 +516,24 @@
   .lg-rows th,
   .lg-rows td {
     height: calc(var(--portrait-lg) + 8px);
+  }
+  /* Team logo: 24 px on --surface-2 so white and grey marks stay visible on the dark theme. */
+  .logo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .logo img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
   }
   .portrait.lg {
     width: var(--portrait-lg);

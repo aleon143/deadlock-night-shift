@@ -267,7 +267,7 @@ scopes are recomputed in the browser from the facts files.
 ### Versions
 
 Every exported file carries `schema_version` (`defs.schema.json#/$defs/schema_version`), the
-semantic version of the contract set, currently `1.2.0` (`SCHEMA_VERSION` in
+semantic version of the contract set, currently `1.3.0` (`SCHEMA_VERSION` in
 `src/dlns/export/common.py`). The site publishes every schema at its `$id`
 (`/contracts/<name>.schema.json`) and lists the files in `index.json`.
 
@@ -282,7 +282,8 @@ contract change, and note it in the review log.
 
 History: `1.0.0` (phases 1–4); `1.1.0` (phase 5) adds the `source-notes` and `page-ratings`
 contracts and files; `1.2.0` (hero art) adds the required `art` object to `page-hero` and fills
-`hero_ref.portrait`, which was always `null` before (its type is unchanged).
+`hero_ref.portrait`, which was always `null` before (its type is unchanged); `1.3.0` (team logos)
+adds the required `team_ref.logo` (string or `null`) to every document that names a team.
 
 ### Hero art
 
@@ -311,6 +312,24 @@ refers to are copied. `art.accent` is the hero's colour as `#RRGGBB` (deadlock-a
 `colors.style_hex`) or `null`; it does not depend on the images.
 
 The images follow no contract, so `index.json` lists the JSON documents only.
+
+### Team logos
+
+Each team's own mark (22 via [dlns-stats](https://dlns-stats.co.uk), AUSKR via Liquipedia, public
+domain) is pinned in `data/assets/teams/<team_id>.webp` (at most 128 px, transparency kept) with a
+`manifest.json` keyed by team id (`source_url`, `page_url`, `credit`, `sha256`, `width`,
+`height`). The curated source list is `data/nightshift/team_logos.csv`; `tools/refresh_assets.py
+team-logos` downloads it. The export copies the manifest-listed logos that documents refer to into
+`teams/<team_id>/logo.webp` of its output directory and fills one field:
+
+| Field | File |
+|---|---|
+| `team_ref.logo` (every document that names a team) | `data/teams/<team_id>/logo.webp` |
+
+The path convention and `null` rule are those of hero art above: site-relative, written only when
+the file was copied in the same export. `null` means no logo (no rights or no confident match, e.g.
+Requiem and Pulsar Esports are skipped on purpose), and the site shows the team's letter badge.
+Marks are shown on `--surface-2` so white and grey ones stay visible on the dark theme.
 
 ### Examples
 

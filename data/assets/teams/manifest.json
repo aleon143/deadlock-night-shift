@@ -1,0 +1,186 @@
+{
+  "1win-team": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/1winteam.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "43cde43f9c9e9cd01de7967611406dd5b324f590877abcbe75d067e2fa243c07",
+    "width": 128,
+    "height": 64
+  },
+  "abrahams": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/abrahams.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "ebd1e3634e550b3e5be41603346e82ef4540299376ff6b02b51f024519528dbb",
+    "width": 111,
+    "height": 128
+  },
+  "aimerz": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/aimerz.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "840115fb70d431e73b91b23fb779a2a7e6367bd2fc0a9b408bc625d45dfbfbc1",
+    "width": 128,
+    "height": 91
+  },
+  "auskr": {
+    "source_url": "https://liquipedia.net/commons/images/f/fd/AUSKR_lightmode.png",
+    "page_url": "https://liquipedia.net/commons/File:AUSKR_lightmode.png",
+    "credit": "Liquipedia (public domain)",
+    "sha256": "a10e8da5298bad0f8133a669e576b05ece84dcdc78d7f38caf8d0a8fb8e9e5ae",
+    "width": 128,
+    "height": 80
+  },
+  "bird-with-clock": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/birdwithclock.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "839028062c6283da392deb9d4b80962d710f15271b11e32c621e3db86f7972e3",
+    "width": 105,
+    "height": 128
+  },
+  "boston-tea-party": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/bostonteaparty.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "2d6049b7dc5426670a7e04e27947e13af169c887473ad569a6e73a45c4496bff",
+    "width": 123,
+    "height": 128
+  },
+  "buff-enjoyers": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/buffenjoyers.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "5d554b1f5e2aa417af70d367e1d748f680484045691ec0321977832086e6d2cd",
+    "width": 101,
+    "height": 128
+  },
+  "cloud9": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/cloud9.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "9fef693e3b26af54ebb1e7ee1080bf6cf7db1618eaaaab1329ce787cb3d4bd46",
+    "width": 128,
+    "height": 88
+  },
+  "fearless-furies": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/fearlessfuries.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "9dae66894d5527a2964638e8ac66d8a7fb030f4b1aeb289c4e1976cd7c131bef",
+    "width": 128,
+    "height": 120
+  },
+  "floormen": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/floormen.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "0b2130104207975bf29d526ebe5536c0a2a29fe0235fb90d5c6573fd8439041d",
+    "width": 128,
+    "height": 68
+  },
+  "fps-lounge": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/fpslounge.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "e2b7fb23d58385d951e3f014c46dbace475b9013d53a5e13ead016f4488c06da",
+    "width": 128,
+    "height": 119
+  },
+  "kawaii-crew": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/kawaiicrew.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "f1a8189cada33918cbbffe5f2947e53a8863fa5a0de89a3397cf202081b66d00",
+    "width": 128,
+    "height": 128
+  },
+  "leviathan": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/leviathan.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "d6bea427f1577b0fd657e019f194190468eb5e676d0c2e9d1e0cb01cc20369bf",
+    "width": 128,
+    "height": 96
+  },
+  "lowkey-w": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/lowkeyw.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "ea94d309c94b43e2052634693a5c20ee43982d5a0b6517e629f0d8312e4d5ea0",
+    "width": 128,
+    "height": 105
+  },
+  "new-legacy": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/newlegacy.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "b31f040f6c54878c93014ded8be99a723924e2fb7aa1235b4fd4be1380655cdd",
+    "width": 128,
+    "height": 127
+  },
+  "no-mercy": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/nomercy.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "38534dfcec5458dbdc0be9f0053b8012f45bf27da31862b3f9dd6c4844612d9e",
+    "width": 103,
+    "height": 128
+  },
+  "oblivion": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/oblivion.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "924b3a6e2efe7df783ad58a50bcff3a6eb02f8a80f73b7d7c026808b4bb24f9e",
+    "width": 128,
+    "height": 128
+  },
+  "poppers-pupils": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/popperspupils.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "989b777cc6fd99186ada1c6d349fc0536843c803c02eb5b4cb78e1d952e23744",
+    "width": 86,
+    "height": 128
+  },
+  "slice-n-dice": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/slicendice.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "e46e411abf90bae866642a82a4ef561d8b79fe1da5ae3388959b93fa231c0aee",
+    "width": 114,
+    "height": 128
+  },
+  "sneaky-golem": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/sneakygolem.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "6f1fea7c84a023940465c1705619504956f920b81ef43768bdf1e32499049116",
+    "width": 128,
+    "height": 108
+  },
+  "the-uncs": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/theuncs.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "686956d7d2d14b35a5cd962a790d75a91d3592944ff596a158e0a8755555c42a",
+    "width": 128,
+    "height": 116
+  },
+  "virtus-pro": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/virtuspro.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "a3f41015a225ea4740032c8d85ab24a728651d0be88ea8b6678aed40b19e6418",
+    "width": 128,
+    "height": 125
+  },
+  "work-in-progress": {
+    "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/workinprogress.png",
+    "page_url": "https://dlns-stats.co.uk/",
+    "credit": "dlns-stats (the team's own mark)",
+    "sha256": "8ae0f9d902bf6c1ba572d4c38d3fc6ba3730adf98f37617da4053afe08212acb",
+    "width": 128,
+    "height": 128
+  }
+}

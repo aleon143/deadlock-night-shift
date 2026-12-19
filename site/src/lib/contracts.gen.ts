@@ -179,6 +179,8 @@ export type ScopeDimensions = {
 export type TeamRef = {
   team_id: TeamId;
   name: string;
+  /** Site-relative path of the pinned team logo (WebP, at most 128 px), e.g. data/teams/cloud9/logo.webp: no leading slash, joined onto the site's base URL. null = letter badge. */
+  logo: string | null;
 };
 
 export type PlayerRef = {

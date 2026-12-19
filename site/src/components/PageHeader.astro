@@ -15,10 +15,13 @@ interface Props {
   subtitle?: string;
   /** Dimmed hero art behind the right of the header: site-relative background path and the hero's raw accent. */
   art?: { background: string; accent?: string | null } | null;
+  /** Team logo beside the title: site-relative path (`team_ref.logo`); 64 px on --surface-2. */
+  logo?: string | null;
   /** Short header (default). `false` keeps the tall header with the beam, for the home page. */
   compact?: boolean;
 }
-const { title, eyebrow, subtitle, art = null, compact = true } = Astro.props;
+const { title, eyebrow, subtitle, art = null, logo = null, compact = true } = Astro.props;
+const logoSrc = assetHref(logo);
 const background = art ? assetHref(art.background) : null;
 const edge = liftHeroColour(art?.accent ?? null);
 ---
@@ -39,10 +42,17 @@ const edge = liftHeroColour(art?.accent ?? null);
     )
   }
   <div class="container inner">
-    <div class="titles">
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-      <h1>{title}</h1>
-      {subtitle && <p class="subtitle" title={compact ? subtitle : undefined}>{subtitle}</p>}
+    <div class="lead">
+      {logoSrc && (
+        <span class="logo">
+          <img src={logoSrc} alt="" width="64" height="64" decoding="async" />
+        </span>
+      )}
+      <div class="titles">
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h1>{title}</h1>
+        {subtitle && <p class="subtitle" title={compact ? subtitle : undefined}>{subtitle}</p>}
+      </div>
     </div>
     {Astro.slots.has('meta') && <div class="meta"><slot name="meta" /></div>}
   </div>
@@ -76,6 +86,28 @@ const edge = liftHeroColour(art?.accent ?? null);
     justify-content: space-between;
     gap: var(--space-4) var(--space-8);
     padding-bottom: var(--space-6);
+  }
+  .lead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+  .logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding: 4px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+  }
+  .logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
   .titles {
     display: flex;
@@ -165,7 +197,7 @@ const edge = liftHeroColour(art?.accent ?? null);
   }
   @media (min-width: 640px) {
     /* Zero basis: the nowrap subtitle must not size the column and push .meta onto its own row. */
-    .compact .titles {
+    .compact .lead {
       flex: 1 1 0;
     }
     .compact .subtitle {

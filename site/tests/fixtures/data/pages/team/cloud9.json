@@ -10,7 +10,7 @@
     },
     {
       "games": 1,
-      "player": {"account_id": 108672673, "name": "DONT GET BORED", "name_source": "steam"}
+      "player": {"account_id": 108672673, "name": "/", "name_source": "steam"}
     },
     {
       "games": 1,
@@ -34,7 +34,7 @@
     {
       "game_losses": 1,
       "game_wins": 0,
-      "opponent": {"name": "Lil Troops", "team_id": "lil-troops"},
+      "opponent": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "series_losses": 1,
       "series_wins": 0
     }
@@ -152,7 +152,7 @@
       "first_start": "2025-09-04T00:19:57Z",
       "games": 1,
       "last_start": "2025-09-04T00:19:57Z",
-      "player": {"account_id": 108672673, "name": "DONT GET BORED", "name_source": "steam"}
+      "player": {"account_id": 108672673, "name": "/", "name_source": "steam"}
     },
     {
       "first_start": "2025-09-04T00:19:57Z",
@@ -179,7 +179,7 @@
       "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -193,7 +193,7 @@
           "game_number": 1,
           "match_id": 40961317,
           "status": "eligible",
-          "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
           "winning_side": "sapphire"
         }
       ],
@@ -203,9 +203,9 @@
       "series_id": "ns-week-04-na-challenger",
       "stage": "challenger",
       "status": "completed",
-      "team_a": {"name": "Cloud9", "team_id": "cloud9"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+      "team_a": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
     }
   ],
   "side_split": {
@@ -218,5 +218,5 @@
     },
     "sapphire": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null}
   },
-  "team": {"name": "Cloud9", "team_id": "cloud9"}
+  "team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
 }

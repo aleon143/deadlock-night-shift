@@ -23,6 +23,7 @@ is the command line (exit code 0, or 1 with the reason on stderr).
 | Heroes | `data/assets/heroes.json` | `tools/refresh_assets.py heroes` |
 | Patches | `data/nightshift/patches.csv` | `tools/refresh_assets.py patches`, then a person |
 | Steam names (optional, export only) | `data/assets/steam_names.json` | `tools/refresh_assets.py steam-names` |
+| Team logos (optional, export only) | `data/assets/teams/` (list: `data/nightshift/team_logos.csv`) | `tools/refresh_assets.py team-logos` |
 
 ## Steps
 
@@ -186,6 +187,7 @@ uv run python tools/refresh_assets.py patches      # appends to data/nightshift/
 uv run python tools/refresh_assets.py heroes       # rewrites data/assets/heroes.json
 uv run python tools/refresh_assets.py steam-names  # rewrites data/assets/steam_names.json
 uv run python tools/refresh_assets.py hero-images  # downloads data/assets/heroes/<id>/*.webp
+uv run python tools/refresh_assets.py team-logos   # downloads data/assets/teams/<team_id>.webp
 ```
 
 The tool needs the network, sends no key and no personal data, and is never run by CI. Review

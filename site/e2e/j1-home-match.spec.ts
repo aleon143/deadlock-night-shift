@@ -95,7 +95,7 @@ test.describe('reference pages from the shell', () => {
     // Footer credits (plan §12 About).
     const footer = page.getByRole('contentinfo');
     await expect(footer.getByRole('link', { name: 'deadlock-api.com' })).toBeVisible();
-    await expect(footer.getByRole('link', { name: 'dlns-stats' })).toBeVisible();
+    await expect(footer.getByRole('link', { name: 'dlns-stats' }).first()).toBeVisible();
     await expect(footer).toContainText('not affiliated with or endorsed by Valve');
   });
 });

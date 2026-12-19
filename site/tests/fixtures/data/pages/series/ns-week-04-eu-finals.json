@@ -18,7 +18,7 @@
             "game_number": 1,
             "match_id": 39923394,
             "status": "eligible",
-            "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
             "winning_side": "amber"
           },
           {
@@ -27,7 +27,7 @@
             "game_number": 2,
             "match_id": 39933352,
             "status": "eligible",
-            "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
             "winning_side": "amber"
           }
         ],
@@ -37,14 +37,14 @@
         "series_id": "ns-week-03-eu-finals",
         "stage": "finals",
         "status": "completed",
-        "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-        "team_b": {"name": "Abrahams", "team_id": "abrahams"},
-        "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+        "team_a": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "team_b": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+        "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
       }
     ]
   },
   "page": "series",
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": {
     "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
@@ -57,7 +57,7 @@
         "game_number": 1,
         "match_id": 40943703,
         "status": "eligible",
-        "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
         "winning_side": "amber"
       },
       {
@@ -66,7 +66,7 @@
         "game_number": 2,
         "match_id": 40948993,
         "status": "eligible",
-        "winner": {"name": "Abrahams", "team_id": "abrahams"},
+        "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
         "winning_side": "sapphire"
       },
       {
@@ -75,7 +75,7 @@
         "game_number": 3,
         "match_id": 40953951,
         "status": "eligible",
-        "winner": {"name": "Abrahams", "team_id": "abrahams"},
+        "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
         "winning_side": "sapphire"
       }
     ],
@@ -85,16 +85,16 @@
     "series_id": "ns-week-04-eu-finals",
     "stage": "finals",
     "status": "completed",
-    "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-    "team_b": {"name": "Abrahams", "team_id": "abrahams"},
-    "winner": {"name": "Abrahams", "team_id": "abrahams"}
+    "team_a": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+    "team_b": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+    "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
   },
   "team_a": {
     "recent_form": [
       {
         "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
         "first_start_time": "2025-08-27T21:23:53Z",
-        "opponent": {"name": "Abrahams", "team_id": "abrahams"},
+        "opponent": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
         "result": "won",
         "score": {"opponent": 0, "team": 2},
         "series_id": "ns-week-03-eu-finals",
@@ -252,7 +252,7 @@
       }
     ],
     "roster_source": "series",
-    "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+    "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
     "window": {"from": "2025-08-27T21:23:53Z", "to": "2025-09-03T21:21:31Z"}
   },
   "team_b": {
@@ -260,7 +260,7 @@
       {
         "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
         "first_start_time": "2025-09-03T20:21:06Z",
-        "opponent": {"name": "Lotos", "team_id": "lotos"},
+        "opponent": {"logo": null, "name": "Lotos", "team_id": "lotos"},
         "result": "won",
         "score": {"opponent": 0, "team": 1},
         "series_id": "ns-week-04-eu-challenger",
@@ -269,7 +269,7 @@
       {
         "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
         "first_start_time": "2025-08-27T21:23:53Z",
-        "opponent": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "opponent": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
         "result": "lost",
         "score": {"opponent": 2, "team": 0},
         "series_id": "ns-week-03-eu-finals",
@@ -278,7 +278,7 @@
       {
         "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
         "first_start_time": "2025-08-27T20:21:00Z",
-        "opponent": {"name": "Lotos", "team_id": "lotos"},
+        "opponent": {"logo": null, "name": "Lotos", "team_id": "lotos"},
         "result": "won",
         "score": {"opponent": 0, "team": 1},
         "series_id": "ns-week-03-eu-challenger",
@@ -486,7 +486,7 @@
       }
     ],
     "roster_source": "series",
-    "team": {"name": "Abrahams", "team_id": "abrahams"},
+    "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
     "window": {"from": "2025-08-27T20:21:00Z", "to": "2025-09-03T21:21:31Z"}
   }
 }

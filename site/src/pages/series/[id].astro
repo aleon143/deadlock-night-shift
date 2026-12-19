@@ -30,7 +30,7 @@ import {
   teamHref,
 } from '../../lib/entity-tables';
 import { formatInt } from '../../lib/format';
-import { assetHref, href } from '../../lib/nav';
+import { assetHref, href, teamLogoCell } from '../../lib/nav';
 import type { Column, TableRow } from '../../lib/table-types';
 import { needsAllGames, rosterFromFacts, seriesScopeText, type RosterEntry } from '../../lib/series-roster';
 
@@ -78,7 +78,7 @@ const formRows = (side: PageSeries['team_a']): TableRow[] =>
     cells: {
       date: { text: formatDate(f.first_start_time), href: href(`series/${f.series_id}/`), sort: f.first_start_time },
       event: { text: f.event.name, href: eventHref(f.event.event_id), sub: STAGE_LABEL[f.stage] },
-      opponent: { text: f.opponent.name, href: teamHref(f.opponent.team_id) },
+      opponent: { text: f.opponent.name, href: teamHref(f.opponent.team_id), ...teamLogoCell(f.opponent) },
       score: `${f.score.team}–${f.score.opponent}`,
       result: RESULT_TEXT[f.result],
     },

@@ -55,3 +55,12 @@ export function dataUrl(path: string): string {
 export function assetHref(path: string | null | undefined): string | null {
   return path ? href(path) : null;
 }
+
+/**
+ * The `logo` part of a table cell for a team reference (`team_ref.logo`, docs/schema.md "Team
+ * logos"): the logo URL, or nothing when the team has none (the cell then stays text only).
+ */
+export function teamLogoCell(team: { logo?: string | null }): { logo?: string } {
+  const logo = assetHref(team.logo);
+  return logo ? { logo } : {};
+}

@@ -9,7 +9,7 @@ const step = (won: boolean, before: number, after: number, opponentBefore: numbe
   start_time: '2026-12-11T10:31:37Z',
   event: { event_id: 'shift06', name: 'Night Shift #06' },
   series_id: null,
-  opponent: { team_id: 'auskr', name: 'AUSKR' },
+  opponent: { team_id: 'auskr', name: 'AUSKR', logo: null },
   won,
   before,
   after,
@@ -18,7 +18,7 @@ const step = (won: boolean, before: number, after: number, opponentBefore: numbe
 
 const focus: Team = {
   rank: 1,
-  team: { team_id: 'team-focus', name: 'Team Focus' },
+  team: { team_id: 'team-focus', name: 'Team Focus', logo: null },
   rating: 1530.53,
   games: 2,
   wins: 2,

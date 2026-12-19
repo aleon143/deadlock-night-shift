@@ -9,7 +9,7 @@
     "series": []
   },
   "page": "series",
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": {
     "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
@@ -22,7 +22,7 @@
         "game_number": 1,
         "match_id": 40961317,
         "status": "eligible",
-        "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+        "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
         "winning_side": "sapphire"
       }
     ],
@@ -32,9 +32,9 @@
     "series_id": "ns-week-04-na-challenger",
     "stage": "challenger",
     "status": "completed",
-    "team_a": {"name": "Cloud9", "team_id": "cloud9"},
-    "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-    "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+    "team_a": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+    "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+    "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
   },
   "team_a": {
     "recent_form": [],
@@ -56,7 +56,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 108672673, "name": "DONT GET BORED", "name_source": "steam"},
+        "player": {"account_id": 108672673, "name": "/", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -107,7 +107,7 @@
       }
     ],
     "roster_source": "series",
-    "team": {"name": "Cloud9", "team_id": "cloud9"},
+    "team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
     "window": {"from": null, "to": "2025-09-04T00:19:57Z"}
   },
   "team_b": {
@@ -115,7 +115,7 @@
       {
         "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
         "first_start_time": "2025-08-28T00:50:01Z",
-        "opponent": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+        "opponent": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
         "result": "lost",
         "score": {"opponent": 2, "team": 0},
         "series_id": "ns-week-03-na-finals",
@@ -124,7 +124,7 @@
       {
         "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
         "first_start_time": "2025-08-27T23:52:59Z",
-        "opponent": {"name": "PKP", "team_id": "pkp"},
+        "opponent": {"logo": null, "name": "PKP", "team_id": "pkp"},
         "result": "won",
         "score": {"opponent": 0, "team": 1},
         "series_id": "ns-week-03-na-challenger",
@@ -312,7 +312,7 @@
       }
     ],
     "roster_source": "series",
-    "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+    "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
     "window": {"from": "2025-08-27T23:52:59Z", "to": "2025-09-04T00:19:57Z"}
   }
 }

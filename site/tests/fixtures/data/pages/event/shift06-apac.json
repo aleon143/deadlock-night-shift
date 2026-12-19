@@ -296,7 +296,7 @@
   "kind": "shift",
   "page": "event",
   "regions": ["APAC"],
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": "shift06-apac", "label": "Night Shift #06 APAC", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -310,7 +310,7 @@
           "game_number": 1,
           "match_id": 152324662,
           "status": "eligible",
-          "winner": {"name": "Team Focus", "team_id": "team-focus"},
+          "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
           "winning_side": "sapphire"
         },
         {
@@ -319,7 +319,7 @@
           "game_number": 2,
           "match_id": 152343093,
           "status": "eligible",
-          "winner": {"name": "Team Focus", "team_id": "team-focus"},
+          "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
           "winning_side": "sapphire"
         }
       ],
@@ -329,9 +329,9 @@
       "series_id": "shift06-apac-finals",
       "stage": "finals",
       "status": "completed",
-      "team_a": {"name": "AUSKR", "team_id": "auskr"},
-      "team_b": {"name": "Team Focus", "team_id": "team-focus"},
-      "winner": {"name": "Team Focus", "team_id": "team-focus"}
+      "team_a": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
+      "team_b": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+      "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     }
   ],
   "standings": [
@@ -345,7 +345,7 @@
           "rank": 1,
           "series_losses": 0,
           "series_wins": 1,
-          "team": {"name": "Team Focus", "team_id": "team-focus"}
+          "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
         },
         {
           "game_diff": -2,
@@ -354,7 +354,7 @@
           "rank": 2,
           "series_losses": 1,
           "series_wins": 0,
-          "team": {"name": "AUSKR", "team_id": "auskr"}
+          "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
         }
       ]
     }
@@ -363,75 +363,75 @@
   "top_performers": [
     {
       "metric_id": "kda",
-      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+      "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
       "stat": {"n": 2, "value": 20.5},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "kda",
-      "player": {"account_id": 348149028, "name": "入", "name_source": "steam"},
+      "player": {"account_id": 348149028, "name": "Egg Man", "name_source": "steam"},
       "stat": {"n": 2, "value": 8.333333333333334},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "kda",
-      "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
+      "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
       "stat": {"n": 2, "value": 8.0},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+      "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
       "stat": {"n": 2, "value": 1401.573033707865},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
+      "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
       "stat": {"n": 2, "value": 1287.3552290406221},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 1920728237, "name": "KUH954", "name_source": "steam"},
+      "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
       "stat": {"n": 2, "value": 1186.6464995678477},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+      "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
       "stat": {"n": 2, "value": 1533.344857389801},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 446919781, "name": "molodoy", "name_source": "steam"},
+      "player": {"account_id": 446919781, "name": "Inspo", "name_source": "steam"},
       "stat": {"n": 2, "value": 911.1235955056179},
-      "team": {"name": "AUSKR", "team_id": "auskr"}
+      "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"},
+      "player": {"account_id": 685742997, "name": "sunday", "name_source": "steam"},
       "stat": {"n": 2, "value": 850.7735522904062},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 1834819806, "name": "ignore", "name_source": "steam"},
+      "player": {"account_id": 1834819806, "name": "birdring", "name_source": "steam"},
       "stat": {"n": 2, "value": 341.29213483146066},
-      "team": {"name": "AUSKR", "team_id": "auskr"}
+      "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
     },
     {
       "metric_id": "healing_per_min",
       "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
       "stat": {"n": 2, "value": 278.1676750216076},
-      "team": {"name": "AUSKR", "team_id": "auskr"}
+      "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"},
+      "player": {"account_id": 685742997, "name": "sunday", "name_source": "steam"},
       "stat": {"n": 2, "value": 262.01382886776145},
-      "team": {"name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     }
   ],
   "ungrouped_games": []
