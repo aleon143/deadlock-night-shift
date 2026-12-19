@@ -46,6 +46,27 @@ committed registry), commit `data/nightshift/`, and open a pull request with the
 its description. CI lists every registry problem as `file:line: error: message`. Merging starts
 the sync of the new games.
 
+### 1b. Refresh the SLMN.GG drafts
+
+Drafts need the new games in your local archive and registry, so do this after the sync pull
+request (section 2) has merged, not in the discovery pull request:
+
+```sh
+git checkout main && git pull               # updated main (or check out the sync branch)
+tools/archive_release.sh pull               # the archive the sync just published
+uv run python tools/fetch_drafts.py         # rewrites data/nightshift/drafts.csv in full
+git diff data/nightshift/drafts.csv         # review: new drafts, and any game that dropped out
+```
+
+Commit `drafts.csv` on its own branch and open a pull request for the diff. Games not yet
+synced or archived are skipped and named in the report. The tool exits non-zero and leaves
+`drafts.csv` untouched when SLMN.GG returns an incomplete response (missing games or heroes);
+rerun it later. If a match drafted in the current `drafts.csv` (and still counted) has no draft
+in the new run, the tool names it, exits 1 and leaves the file untouched; check why, and pass
+`--allow-drop` only when the loss is expected (a corrected draft, say). The build refuses a draft whose picks differ from the match heroes, and
+registry validation refuses a draft for a forfeit, unavailable or rejected game or with draft
+steps other than 1..N; both name the match, and rerunning the tool settles them.
+
 ### 2. What the sync pull request contains
 
 When a sync changes the registry, the workflow pushes a branch `sync/<run id>` and opens a pull
@@ -264,6 +285,7 @@ tools/archive_release.sh pull                      # raw archive from the GitHub
 uv run python -m dlns.discover                     # propose registry rows (review the diff)
 uv run python -m dlns.ingest sync                  # fetch due matches into data/archive/
 uv run python -m dlns.ingest reenrich              # offline: settle sides
+uv run python tools/fetch_drafts.py                 # SLMN.GG drafts -> data/nightshift/drafts.csv (review the diff)
 uv run python -m dlns.build                        # registry + archive -> data/dlns.duckdb
 uv run python -m dlns.export --db data/dlns.duckdb # -> site/public/data/
 tools/archive_release.sh push                      # after any new fetch

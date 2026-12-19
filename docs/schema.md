@@ -64,6 +64,7 @@ registry code owns the CSV formats, and these tables mirror them.
 | `patch` | `patch_id` | `label`, `effective_utc` (build time, not news date), `build_id`, `notes_url`, `is_gameplay` |
 | `series` | `series_id` | `event_id`; `region` ∈ EU, NA, APAC, SA, GLOBAL (NULL if unknown); `stage` ∈ qualifier, group_stage, challenger, on_stream, playoffs, finals, other; `team_a` ≠ `team_b`; `format` ∈ bo1, bo3, bo5, unknown; `status` ∈ scheduled, in_progress, completed, unresolved; `awarded_winner` (official only, must be one of the two teams) |
 | `game` | `game_key` | `event_id` (required); `series_id` + `game_number` (both NULL for ungrouped games; unique within a series, gaps allowed); `match_id` (unique, nullable); `amber_team_id`, `sapphire_team_id`; `status`; `note`; `source`, `source_ref`, `vod_url`; `reported_winner` (side, as the source states it); `last_fetch_error` (from `fetch_state.csv`) |
+| `draft` | (`match_id`, `hero_id`) | From the optional `drafts.csv` (SLMN.GG, written by `tools/fetch_drafts.py`): one row per ban or pick of a game. `draft_order` is the step (1..N, unique per match) or NULL for every row of a match when SLMN.GG gave no order; `side` amber/sapphire; `kind` ban/pick. Each side has 1-3 bans (equal counts) and six picks, and the picks equal that side's heroes in `player_match` (the build fails otherwise). `match_id` must be a registered game's |
 | `source_note` | (`match_id`, `source`) | From the optional `source_notes.csv`: where an outside source (`source` ∈ dlns-stats) disagrees with the registry about a match, and why ours stands (`note`). `match_id` must be a registered game's |
 | `objective_kind` | `raw_objective_id` | `name` (bulk-endpoint name, unique), `kind`, `raw_objective_lane` ∈ 1, 3, 4 or NULL. An unknown raw id fails to load into `objective` because of the foreign key |
 
@@ -159,7 +160,8 @@ Do not patch rows after insertion.
 
 | View | Grain | Purpose |
 |---|---|---|
-| `v_match_scope` | match | Matches whose game is `eligible` or `eligible_no_sides`, with scope keys. `region` comes from the series; an ungrouped game takes its event's only region, else NULL. `stage` is NULL for ungrouped games. Also the **denominator of pick rate** |
+| `v_match_scope` | match | Matches whose game is `eligible` or `eligible_no_sides`, with scope keys. `region` comes from the series; an ungrouped game takes its event's only region, else NULL. `stage` is NULL for ungrouped games. Also the **denominator of pick rate**. `drafted` is 1 when the match has rows in `draft` (the **denominator of ban rate**), else 0 |
+| `v_hero_ban_facts` | ban × match | One row per ban in a counted match: `match_id`, `hero_id`, `side` (the banning side), scope keys, and `team_id` (`match_side.team_id` of the banning side; NULL for `eligible_no_sides`) |
 | `v_player_match_facts` | player × match | → `facts/player_match.json` |
 | `v_hero_match_facts` | hero × match | → `facts/hero_match.json` |
 | `v_team_match_facts` | team × match (`eligible` only) | → `facts/team_match.json` |
@@ -253,7 +255,7 @@ head-to-head).
 | `page-event` | `pages/event/{event_id}.json` | standings per region, series, ungrouped games, top performers, hero picks |
 | `page-head-to-head` | `pages/h2h/{team_a}--{team_b}.json` | one page per pair of teams that met in an `eligible` game, ids in sorted order: series record (counted results), game record, every series between them, stat comparison over their eligible games against each other |
 | `page-series` | `pages/series/{series_id}.json` | one page per registered series: summary and games, `cutoff` (first game start; `null` only when upcoming; else the event's start boundary), head-to-head before the cutoff (earlier series cut at it), per team recent form (last 5 series before the cutoff), stats window, roster with hero pool and per-minute stats in that window |
-| `page-glossary` | `pages/glossary.json` | per metric: definition, formula, unit, eligible statuses, facts columns, threshold, availability (ban rate: unavailable, `no_data_source`) |
+| `page-glossary` | `pages/glossary.json` | per metric: definition, formula, unit, eligible statuses, facts columns, threshold, availability (ban rate: available, from SLMN.GG drafts) |
 | `page-coverage` | `pages/coverage.json` | counts per status overall and per event, diagnostics, every game not in stats with its reason |
 | `source-notes` | `pages/source_notes.json` | matches where an outside source (dlns-stats) disagrees with the registry (`data/nightshift/source_notes.csv`): source, link to the match there, the note, and the game's event, series, teams per side and start; `in_stats` says whether the match page exists |
 | `page-leaderboards` | `pages/leaderboards.json` | per glossary player metric: top players by average (games threshold) and by total; top single-game records linking to their match; player and hero directories for recomputed scopes |
@@ -267,7 +269,7 @@ scopes are recomputed in the browser from the facts files.
 ### Versions
 
 Every exported file carries `schema_version` (`defs.schema.json#/$defs/schema_version`), the
-semantic version of the contract set, currently `1.3.0` (`SCHEMA_VERSION` in
+semantic version of the contract set, currently `1.4.0` (`SCHEMA_VERSION` in
 `src/dlns/export/common.py`). The site publishes every schema at its `$id`
 (`/contracts/<name>.schema.json`) and lists the files in `index.json`.
 
@@ -283,7 +285,29 @@ contract change, and note it in the review log.
 History: `1.0.0` (phases 1–4); `1.1.0` (phase 5) adds the `source-notes` and `page-ratings`
 contracts and files; `1.2.0` (hero art) adds the required `art` object to `page-hero` and fills
 `hero_ref.portrait`, which was always `null` before (its type is unchanged); `1.3.0` (team logos)
-adds the required `team_ref.logo` (string or `null`) to every document that names a team.
+adds the required `team_ref.logo` (string or `null`) to every document that names a team;
+`1.4.0` (SLMN.GG bans) adds `unavailable_reason` `no_draft` and, all required: `drafted` on
+`facts-hero-match` `scope_matches` and its new `ban_rows` (one row per ban, no team id);
+`drafted_matches` and per-row `bans` and `ban_rate` on `page-heroes`; `bans`, `ban_rate`,
+`drafted_matches` in `page-hero` `record` and the new `banned_by` (top 5 teams); `draft`
+(`null` or `{ordered, entries[{order, side, kind, hero}]}`) on `page-match`; `bans`
+(`drafted_games`, `made`, `against`, top 5 heroes each) on `page-team`; `totals.drafted` on
+`page-coverage`.
+
+### Bans and drafts
+
+Drafts come from the reviewed registry file `drafts.csv` (SLMN.GG, see the `draft` table above).
+A match is *drafted* when it has rows there. Ban rate = bans / drafted matches in scope: one
+denominator per scope, the same for every hero row, and unavailable (`no_draft`) when no match in
+scope is drafted. A ban counts for the side that made it, so under a side filter an
+`eligible_no_sides` game leaves both numerator and denominator. Heroes banned but never picked in
+a scope still get a heroes row (picks 0, win rate unavailable) and a hero page. Team ban numbers
+(`page-team` `bans`, `page-hero` `banned_by`) use `eligible` games only: the banning side's team
+is known there. A hero page's ban count therefore covers every drafted game, while a team page
+counts only the games with team records, and each is labelled with its own number.
+`page-match` `draft.entries` follow the CSV order (order, then side, kind, hero); `ordered` is
+false, and every `order` null, when SLMN.GG gave no pick order, in which case the entries group
+bans and picks per team.
 
 ### Hero art
 

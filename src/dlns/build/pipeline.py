@@ -125,6 +125,56 @@ def _fill(
     for table in MATCH_TABLES:
         insert_rows(con, table, COLUMNS[table], tables[table])
     insert_roster_spells(con)
+    _check_drafts_match_heroes(con)
+    _check_draft_heroes_known(con)
+
+
+def _check_draft_heroes_known(con: duckdb.DuckDBPyConnection) -> None:
+    """Every hero in a draft (ban or pick) must be a pinned hero, or the export cannot name it."""
+    rows = con.execute(
+        """
+        SELECT match_id, hero_id FROM draft
+        WHERE hero_id NOT IN (SELECT hero_id FROM hero)
+        ORDER BY match_id, hero_id
+        """
+    ).fetchall()
+    if rows:
+        listing = "\n".join(f"  match {m}: hero id {h}" for m, h in rows)
+        raise BuildError(f"{len(rows)} draft hero(es) not in the hero table:\n{listing}")
+
+
+def _check_drafts_match_heroes(con: duckdb.DuckDBPyConnection) -> None:
+    """Each counted game's draft picks per side must equal that side's heroes in the match data.
+
+    Drafts of games outside the counted scope are left to registry validation.
+    """
+    rows = con.execute(
+        """
+        WITH sides AS (SELECT * FROM (VALUES ('amber'), ('sapphire')) AS t (side)),
+        drafted AS (
+            SELECT DISTINCT match_id FROM draft
+            WHERE match_id IN (SELECT match_id FROM v_match_scope)
+        )
+        SELECT m.match_id, s.side,
+            COALESCE((SELECT list(hero_id ORDER BY hero_id) FROM draft
+                      WHERE match_id = m.match_id AND side = s.side AND kind = 'pick'), []),
+            COALESCE((SELECT list(hero_id ORDER BY hero_id) FROM player_match
+                      WHERE match_id = m.match_id AND side = s.side), [])
+        FROM drafted AS m CROSS JOIN sides AS s
+        ORDER BY m.match_id, s.side
+        """
+    ).fetchall()
+    problems = [
+        f"match {match_id} {side}: draft picks {picks} but the match heroes are {heroes}"
+        for match_id, side, picks, heroes in rows
+        if picks != heroes
+    ]
+    if problems:
+        listing = "\n".join(f"  {p}" for p in problems)
+        raise BuildError(
+            f"{len(problems)} draft side(s) disagree with the match data; "
+            f"rerun tools/fetch_drafts.py:\n{listing}"
+        )
 
 
 def _report(con: duckdb.DuckDBPyConnection, output: Path) -> BuildReport:

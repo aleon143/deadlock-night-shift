@@ -500,10 +500,71 @@
         ],
         "additionalProperties": false
       }
+    },
+    "draft": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "description": "Bans and picks from SLMN.GG, in registry (drafts.csv) order. ordered is false, and every order null, when the source gave no pick order.",
+          "properties": {
+            "ordered": {
+              "type": "boolean"
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "order": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "side": {
+                    "$ref": "defs.schema.json#/$defs/side"
+                  },
+                  "kind": {
+                    "enum": [
+                      "ban",
+                      "pick"
+                    ]
+                  },
+                  "hero": {
+                    "$ref": "defs.schema.json#/$defs/hero_ref"
+                  }
+                },
+                "required": [
+                  "order",
+                  "side",
+                  "kind",
+                  "hero"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "ordered",
+            "entries"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "null when no draft is recorded for the match."
     }
   },
   "required": [
     "header",
+    "draft",
     "series_strip",
     "sides",
     "souls_lead",

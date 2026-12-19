@@ -256,6 +256,64 @@
         ],
         "additionalProperties": false
       }
+    },
+    "bans": {
+      "type": "object",
+      "description": "Bans in the team's eligible games with a recorded draft. made: by the team's side; against: by the opposing side. Top 5 each: most bans, then hero id.",
+      "properties": {
+        "drafted_games": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "made": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "properties": {
+              "hero": {
+                "$ref": "defs.schema.json#/$defs/hero_ref"
+              },
+              "bans": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "hero",
+              "bans"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "against": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "properties": {
+              "hero": {
+                "$ref": "defs.schema.json#/$defs/hero_ref"
+              },
+              "bans": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "hero",
+              "bans"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "drafted_games",
+        "made",
+        "against"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -266,6 +324,7 @@
     "roster_history",
     "series",
     "hero_pool",
+    "bans",
     "objective_habits",
     "side_split",
     "head_to_head"

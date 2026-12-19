@@ -84,6 +84,17 @@
         },
         "low_sample": {
           "type": "boolean"
+        },
+        "bans": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ban_rate": {
+          "$ref": "defs.schema.json#/$defs/rate"
+        },
+        "drafted_matches": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [
@@ -92,7 +103,10 @@
         "losses",
         "pick_rate",
         "win_rate",
-        "low_sample"
+        "low_sample",
+        "bans",
+        "ban_rate",
+        "drafted_matches"
       ],
       "additionalProperties": false
     },
@@ -305,12 +319,35 @@
         ],
         "additionalProperties": false
       }
+    },
+    "banned_by": {
+      "type": "array",
+      "description": "Teams that banned the hero in eligible games: most bans first, then team id; top 5.",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "$ref": "defs.schema.json#/$defs/team_ref"
+          },
+          "bans": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "team",
+          "bans"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
     "hero",
     "art",
     "record",
+    "banned_by",
     "averages",
     "by_patch",
     "by_event",

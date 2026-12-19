@@ -77,7 +77,7 @@ test.describe('hero page banner', () => {
     await expect(banner).not.toContainText('Pick rate');
     await expect(banner).not.toContainText(`of ${hero.record.pick_rate.denominator} matches`);
     const record = page.locator('section[aria-labelledby="h-record"]');
-    await expect(record.getByRole('heading', { name: 'Pick and win rate' })).toBeVisible();
+    await expect(record.getByRole('heading', { name: 'Pick, ban and win rate' })).toBeVisible();
     await expect(record).toContainText(
       `picked in ${hero.record.picks} of ${hero.record.pick_rate.denominator} matches · ${hero.record.wins}–${hero.record.losses}`,
     );

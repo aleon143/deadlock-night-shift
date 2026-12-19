@@ -116,6 +116,18 @@ CREATE TABLE source_note (
     PRIMARY KEY (match_id, source)
 );
 
+-- Hero bans and picks per game from SLMN.GG (drafts.csv). draft_order is NULL when SLMN.GG gave
+-- no order; it is then NULL for every row of the match. A hero appears once per match.
+CREATE TABLE draft (
+    match_id     BIGINT NOT NULL REFERENCES game (match_id),
+    draft_order  SMALLINT CHECK (draft_order >= 1),
+    side         VARCHAR NOT NULL CHECK (side IN ('amber', 'sapphire')),
+    kind         VARCHAR NOT NULL CHECK (kind IN ('ban', 'pick')),
+    hero_id      INTEGER NOT NULL,
+    UNIQUE (match_id, hero_id),
+    UNIQUE (match_id, draft_order)
+);
+
 CREATE TABLE objective_kind (
     raw_objective_id    SMALLINT PRIMARY KEY CHECK (raw_objective_id BETWEEN 0 AND 63),
     name                VARCHAR NOT NULL UNIQUE,  -- bulk-endpoint name, e.g. 'Tier1Lane1', 'Core'
@@ -295,7 +307,9 @@ SELECT
     m.patch_id,
     m.start_time,
     m.duration_s,
-    m.winning_side
+    m.winning_side,
+    -- 1 when drafts.csv holds this match's draft (the denominator of ban rate).
+    CAST(EXISTS (SELECT 1 FROM draft AS d WHERE d.match_id = m.match_id) AS INTEGER) AS drafted
 FROM match AS m
 JOIN game AS g ON g.match_id = m.match_id
 JOIN event AS e ON e.event_id = g.event_id
@@ -363,6 +377,24 @@ SELECT
     CAST(pm.abandoned_s IS NOT NULL AS INTEGER) AS abandoned
 FROM v_match_scope AS sc
 JOIN player_match AS pm ON pm.match_id = sc.match_id;
+
+-- One row per ban in a counted match. team_id is the banning side's team (match_side), NULL
+-- for eligible_no_sides games.
+CREATE VIEW v_hero_ban_facts AS
+SELECT
+    sc.match_id,
+    d.hero_id,
+    d.side,
+    sc.status,
+    sc.event_id,
+    sc.region,
+    sc.stage,
+    sc.series_id,
+    sc.patch_id,
+    ms.team_id
+FROM v_match_scope AS sc
+JOIN draft AS d ON d.match_id = sc.match_id AND d.kind = 'ban'
+LEFT JOIN match_side AS ms ON ms.match_id = sc.match_id AND ms.side = d.side;
 
 -- Per side per match team totals from the 720 s snapshot (soul lead at 12:00).
 CREATE VIEW v_side_souls_720 AS

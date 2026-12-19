@@ -282,6 +282,7 @@ def test_coverage_counts_and_reasons(
         "forfeit": 1,
         "unavailable": 0,
         "rejected": 1,
+        "drafted": 0,
     }
     events = {e["event"]["event_id"]: e for e in page["events"]}
     assert list(events) == ["shift06", "open1"]  # newest first
@@ -325,10 +326,13 @@ def test_glossary_sources_name_real_facts_columns(load: Loader, contracts: Contr
     entries = load("pages/glossary.json")["entries"]
     for entry in entries:
         for source in entry["facts_source"]:
-            kind, column = source.split(".")
-            assert column == "*" or column in columns[kind], source
+            kind, _, column = source.partition(".")
+            # A bare kind names the whole facts file (ban_rate: its ban rows and scope matches).
+            assert column in ("", "*") or column in columns[kind], source
+            assert kind in columns, source
     ban_rate = next(e for e in entries if e["metric_id"] == "ban_rate")
-    assert (ban_rate["available"], ban_rate["unavailable_reason"]) == (False, "no_data_source")
+    assert (ban_rate["available"], ban_rate["unavailable_reason"]) == (True, None)
+    assert ban_rate["facts_source"] == ["hero_match"]
 
 
 def test_first_guardian_tie_has_no_first(

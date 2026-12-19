@@ -1,0 +1,11 @@
+[
+ {
+  "id": "recEvent",
+  "name": "Shift",
+  "matches": [
+   "recMatch1",
+   "recMatch2",
+   "recMatch3"
+  ]
+ }
+]

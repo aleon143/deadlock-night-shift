@@ -42,6 +42,7 @@ export const HERO_COLUMNS: Column[] = [
   { key: 'hero', label: 'Hero', kind: 'entity', sortable: true, priority: 'primary', portraitSize: 'lg' },
   { key: 'picks', label: 'Picks', title: 'Matches with the hero', kind: 'int', sortable: true, priority: 'primary' },
   rateColumn('pick_rate', 'Pick rate', 'Matches with the hero over matches in scope', { hue: 'row' }),
+  rateColumn('ban_rate', 'Ban rate', 'Games where the hero was banned over games with a recorded draft in scope', { hue: 'row' }),
   rateColumn('win_rate', 'Win rate', 'Wins over picks', { mid: 0.5, hue: 'row' }),
   { key: 'kda', label: 'KDA', title: 'Kills plus assists per death', kind: 'dec2', sortable: true },
   { key: 'spm', label: 'Souls/min', title: 'Souls per minute', kind: 'int', sortable: true, priority: 'secondary' },
@@ -60,6 +61,7 @@ export function heroTableRows(rows: readonly HeroListRow[], colours?: HeroColour
         picks: row.picks,
         matches: row.pick_rate.denominator,
         pick_rate: rateCell(row.pick_rate),
+        ban_rate: rateCell(row.ban_rate),
         win_rate: rateCell(row.win_rate),
         kda: statCell(row.kda, 2),
         spm: statCell(row.souls_per_min, 0),
@@ -80,11 +82,12 @@ export function heroDirectory(rows: readonly HeroListRow[]): HeroDirectory {
 
 /**
  * The heroes list for another scope: `summarizeHeroes` over the facts file (pick rate uses the
- * same scope's `scope_matches`, and a side filter counts picks on that side only). A hero
+ * same scope's `scope_matches`, ban rate its drafted ones, and a side filter counts picks and
+ * bans on that side only). A hero
  * missing from the directory is shown by id.
  */
 export function heroRowsFromFacts(
-  facts: Pick<FactsHeroMatch, 'dimensions' | 'rows' | 'scope_matches'>,
+  facts: Pick<FactsHeroMatch, 'dimensions' | 'rows' | 'scope_matches' | 'ban_rows'>,
   filter: ScopeFilter,
   directory: HeroDirectory,
   lowSampleThreshold = LOW_SAMPLE_GAMES,
@@ -93,7 +96,9 @@ export function heroRowsFromFacts(
     hero: directory[String(s.hero_id)] ?? { hero_id: s.hero_id, name: `Hero ${s.hero_id}`, portrait: null },
     picks: s.picks,
     wins: s.wins,
+    bans: s.bans,
     pick_rate: s.pick_rate,
+    ban_rate: s.ban_rate,
     win_rate: s.win_rate,
     kda: s.kda,
     souls_per_min: s.souls_per_min,

@@ -2,7 +2,8 @@
 
 Team numbers use ``eligible`` games only: the team facts view holds no other status, and hero
 picks are read from player rows of ``eligible`` games. Series records come from the registry's
-series results (:mod:`dlns.export.standings`).
+series results (:mod:`dlns.export.standings`). Team bans likewise: ``eligible`` games only, where
+the banning side's team is known.
 """
 
 from __future__ import annotations
@@ -17,6 +18,9 @@ from dlns.export.context import PageContext
 from dlns.export.metrics import LOW_SAMPLE_GAMES, rate, summarize_team_rows
 from dlns.export.series import SeriesRecord
 from dlns.export.standings import Record, records, series_winner_loser
+
+#: Heroes listed per team ban list.
+BANS_LISTED = 5
 
 
 class TeamPages:
@@ -92,6 +96,7 @@ class TeamPages:
                     ],
                     "series": [record.summary(self.ctx.refs) for record in series],
                     "hero_pool": self._hero_pool(team_id),
+                    "bans": self._bans(team_id),
                     "objective_habits": {
                         key: summary[key]
                         for key in (
@@ -155,6 +160,31 @@ class TeamPages:
             }
             for hero in order
         ]
+
+    def _bans(self, team_id: str) -> JsonObject:
+        """Bans the team made and faced in its eligible drafted games; top 5, most bans first."""
+        drafted = {
+            m["match_id"]
+            for m in self.ctx.facts.scope_matches
+            if m["drafted"] and m["status"] == "eligible"
+        }
+        sides = {(r["match_id"], r["side"]) for r in self.rows[team_id]}
+        made: dict[int, int] = defaultdict(int)
+        against: dict[int, int] = defaultdict(int)
+        games = {match_id for match_id, _ in sides} & drafted
+        for ban in self.ctx.facts.bans_by_team:
+            if ban["status"] != "eligible" or ban["match_id"] not in games:
+                continue
+            if (ban["match_id"], ban["side"]) in sides:
+                made[ban["hero_id"]] += 1
+            else:
+                against[ban["hero_id"]] += 1
+
+        def top(counts: dict[int, int]) -> list[JsonObject]:
+            order = sorted(counts, key=lambda h: (-counts[h], h))[:BANS_LISTED]
+            return [{"hero": self.ctx.refs.hero(hero), "bans": counts[hero]} for hero in order]
+
+        return {"drafted_games": len(games), "made": top(made), "against": top(against)}
 
     def _head_to_head(
         self, team_id: str, rows: Sequence[JsonObject], series: Sequence[SeriesRecord]

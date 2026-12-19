@@ -106,6 +106,12 @@ CREATE VIEW ref_hero_rows AS
 SELECT f.* FROM v_hero_match_facts AS f CROSS JOIN ref_scope AS s
 WHERE {_ROW_FILTER} AND {_SIDE_FILTER};
 
+-- Bans follow the same row and side rules: a ban counts for the side that made it, and a side
+-- filter drops eligible_no_sides games.
+CREATE VIEW ref_ban_rows AS
+SELECT f.* FROM v_hero_ban_facts AS f CROSS JOIN ref_scope AS s
+WHERE {_ROW_FILTER} AND {_SIDE_FILTER};
+
 -- Team rows exist for eligible games only, so the status half of the side rule is implied.
 CREATE VIEW ref_team_rows AS
 SELECT f.* FROM v_team_match_facts AS f CROSS JOIN ref_scope AS s
@@ -211,16 +217,35 @@ ORDER BY account_id
 """
 
 _HEROES = f"""
+WITH picked AS (
+    SELECT
+        hero_id,
+        SUM(picks) AS picks,
+        SUM(wins) AS wins,
+        {_PERFORMANCE}
+    FROM ref_hero_rows
+    GROUP BY hero_id
+),
+banned AS (SELECT hero_id, COUNT(*) AS bans FROM ref_ban_rows GROUP BY hero_id),
+counts AS (
+    SELECT
+        (SELECT COUNT(*) FROM ref_scope_matches) AS matches,
+        (SELECT COUNT(*) FROM ref_scope_matches WHERE drafted = 1) AS drafted
+)
 SELECT
     hero_id,
-    SUM(picks) AS picks,
-    SUM(wins) AS wins,
-    ref_rate(SUM(picks), (SELECT COUNT(*) FROM ref_scope_matches), NULL) AS pick_rate,
-    ref_rate(SUM(wins), SUM(picks), {_LOW}) AS win_rate,
-    {_PERFORMANCE},
-    SUM(picks) < {_LOW} AS low_sample
-FROM ref_hero_rows
-GROUP BY hero_id
+    COALESCE(p.picks, 0) AS picks,
+    COALESCE(p.wins, 0) AS wins,
+    COALESCE(b.bans, 0) AS bans,
+    ref_rate(COALESCE(p.picks, 0), c.matches, NULL) AS pick_rate,
+    ref_rate(COALESCE(b.bans, 0), c.drafted, NULL) AS ban_rate,
+    ref_rate(COALESCE(p.wins, 0), COALESCE(p.picks, 0), {_LOW}) AS win_rate,
+    COALESCE(p.kda, ref_stat(NULL::DOUBLE, NULL::DOUBLE, 0::BIGINT)) AS kda,
+    COALESCE(p.souls_per_min, ref_stat(NULL::DOUBLE, NULL::DOUBLE, 0::BIGINT)) AS souls_per_min,
+    COALESCE(p.damage_per_min, ref_stat(NULL::DOUBLE, NULL::DOUBLE, 0::BIGINT)) AS damage_per_min,
+    COALESCE(p.healing_per_min, ref_stat(NULL::DOUBLE, NULL::DOUBLE, 0::BIGINT)) AS healing_per_min,
+    COALESCE(p.picks, 0) < {_LOW} AS low_sample
+FROM picked AS p FULL JOIN banned AS b USING (hero_id) CROSS JOIN counts AS c
 ORDER BY hero_id
 """
 
@@ -339,8 +364,13 @@ def export_facts(con: duckdb.DuckDBPyConnection) -> dict[str, Any]:
     hero = document("hero_match", "v_hero_match_facts", "match_id, hero_id")
     hero["scope_matches"] = _records(
         con,
-        "SELECT match_id, status, event_id, region, stage, series_id, patch_id, duration_s "
-        "FROM v_match_scope ORDER BY match_id",
+        "SELECT match_id, status, event_id, region, stage, series_id, patch_id, duration_s, "
+        "drafted FROM v_match_scope ORDER BY match_id",
+    )
+    hero["ban_rows"] = _records(
+        con,
+        "SELECT match_id, hero_id, side, status, event_id, region, stage, series_id, patch_id, "
+        "1 AS bans FROM v_hero_ban_facts ORDER BY match_id, hero_id",
     )
     return {
         "player_match": document("player_match", "v_player_match_facts", "match_id, account_id"),

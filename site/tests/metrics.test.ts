@@ -8,6 +8,8 @@ import {
   perMinute,
   percentile,
   percentileRanks,
+  banRate,
+  draftedMatchCount,
   pickRate,
   rate,
   sideWinRates,
@@ -15,6 +17,7 @@ import {
   summarizePlayerRows,
   summarizeTeamRows,
   wilson,
+  type HeroBanRow,
   type HeroMatchRow,
   type PlayerMatchRow,
   type ScopeMatch,
@@ -324,7 +327,7 @@ describe('summarizeTeamRows', () => {
 
 describe('hero metrics', () => {
   const dimensions: ScopeDimensions = { events: [], regions: [], stages: [], patches: [] };
-  const match = (match_id: number, status: ScopeMatch['status']): ScopeMatch => ({ ...KEYS, match_id, status, duration_s: 1800 });
+  const match = (match_id: number, status: ScopeMatch['status']): ScopeMatch => ({ ...KEYS, match_id, status, duration_s: 1800, drafted: 0 });
   const pick = (match_id: number, hero_id: number, side: HeroMatchRow['side'], wins: 0 | 1, status: HeroMatchRow['status'] = 'eligible'): HeroMatchRow => ({
     ...KEYS,
     status,
@@ -343,8 +346,9 @@ describe('hero metrics', () => {
     abandoned: 0,
   });
   /** Hero 25: amber win, sapphire loss, amber win in a no-sides game. Hero 67: sapphire only. */
-  const facts: Pick<FactsHeroMatch, 'dimensions' | 'rows' | 'scope_matches'> = {
+  const facts: Pick<FactsHeroMatch, 'dimensions' | 'rows' | 'scope_matches' | 'ban_rows'> = {
     dimensions,
+    ban_rows: [],
     scope_matches: [match(1, 'eligible'), match(2, 'eligible'), match(3, 'eligible_no_sides')],
     rows: [
       pick(1, 25, 'amber', 1),
@@ -382,6 +386,98 @@ describe('hero metrics', () => {
   it('is unavailable when the scope has no matches', () => {
     expect(summarizeHeroes(facts, { region: 'SA' })).toEqual([]);
     expect(pickRate([], [])).toMatchObject({ value: null, denominator: 0, unavailable_reason: 'no_games' });
+  });
+});
+
+describe('ban rate', () => {
+  const dimensions: ScopeDimensions = { events: [], regions: [], stages: [], patches: [] };
+  const match = (match_id: number, drafted: 0 | 1, status: ScopeMatch['status'] = 'eligible', region: ScopeMatch['region'] = 'APAC'): ScopeMatch => ({
+    ...KEYS,
+    region,
+    match_id,
+    status,
+    duration_s: 1800,
+    drafted,
+  });
+  const ban = (match_id: number, hero_id: number, side: HeroBanRow['side'], status: HeroBanRow['status'] = 'eligible', region: HeroBanRow['region'] = 'APAC'): HeroBanRow => ({
+    ...KEYS,
+    region,
+    status,
+    match_id,
+    hero_id,
+    side,
+    bans: 1,
+  });
+  const pick = (match_id: number, hero_id: number, side: HeroMatchRow['side']): HeroMatchRow => ({
+    ...KEYS,
+    match_id,
+    hero_id,
+    side,
+    picks: 1,
+    wins: 1,
+    kills: 1,
+    deaths: 1,
+    assists: 1,
+    net_worth: 1000,
+    damage: 1000,
+    healing: 0,
+    duration_s: 1800,
+    abandoned: 0,
+  });
+
+  it('is bans over drafted matches, not over all matches in scope', () => {
+    const matches = [...Array.from({ length: 10 }, (_, i) => match(i + 1, 1)), ...[11, 12, 13, 14].map((id) => match(id, 0))];
+    const bans = [ban(1, 7, 'amber'), ban(2, 7, 'sapphire'), ban(3, 7, 'amber')];
+    expect(banRate(bans, matches)).toMatchObject({ numerator: 3, denominator: 10, value: 0.3, low_sample: false });
+  });
+  it('is unavailable (no_draft), not 0, when no match in scope has a draft', () => {
+    const rate = banRate([], [match(1, 0), match(2, 0)]);
+    expect(rate).toMatchObject({ numerator: 0, denominator: 0, value: null, interval: null, unavailable_reason: 'no_draft' });
+  });
+  it('counts drafted matches in draftedMatchCount, honouring the filter', () => {
+    const facts = { dimensions, rows: [], ban_rows: [], scope_matches: [match(1, 1), match(2, 0), match(3, 1, 'eligible_no_sides'), match(4, 1, 'eligible', 'EU')] };
+    expect(draftedMatchCount(facts, {})).toBe(3);
+    expect(draftedMatchCount(facts, { region: 'EU' })).toBe(1);
+    expect(draftedMatchCount(facts, { side: 'amber' })).toBe(2);
+    expect(draftedMatchCount({ ...facts, scope_matches: [match(1, 0)] }, {})).toBe(0);
+  });
+  it('lists a hero that was banned but never picked in scope, with picks 0', () => {
+    const facts = {
+      dimensions,
+      scope_matches: [match(1, 1), match(2, 1, 'eligible', 'EU')],
+      rows: [pick(1, 25, 'amber')],
+      ban_rows: [ban(1, 67, 'sapphire'), ban(2, 25, 'amber', 'eligible', 'EU')],
+    };
+    const all = summarizeHeroes(facts, {});
+    expect(all.map((h) => h.hero_id)).toEqual([25, 67]);
+    expect(all[1]).toMatchObject({ hero_id: 67, picks: 0, wins: 0, bans: 1 });
+    expect(all[1]?.win_rate).toMatchObject({ value: null, unavailable_reason: 'no_games' });
+    expect(all[1]?.ban_rate).toMatchObject({ numerator: 1, denominator: 2, value: 0.5 });
+    // Region EU: hero 25 is banned there but not picked there.
+    const eu = summarizeHeroes(facts, { region: 'EU' });
+    expect(eu).toHaveLength(1);
+    expect(eu[0]).toMatchObject({ hero_id: 25, picks: 0, bans: 1 });
+    expect(eu[0]?.ban_rate).toMatchObject({ numerator: 1, denominator: 1 });
+  });
+  it('gives every hero the same denominator and a no_draft ban rate when nothing is drafted', () => {
+    const facts = { dimensions, scope_matches: [match(1, 0)], rows: [pick(1, 25, 'amber')], ban_rows: [] };
+    const [hero] = summarizeHeroes(facts, {});
+    expect(hero).toMatchObject({ bans: 0 });
+    expect(hero?.ban_rate).toMatchObject({ value: null, denominator: 0, unavailable_reason: 'no_draft' });
+  });
+  it('under a side filter drops a ban in an eligible_no_sides game from both counts', () => {
+    const facts = {
+      dimensions,
+      scope_matches: [match(1, 1), match(2, 1, 'eligible_no_sides')],
+      rows: [pick(1, 25, 'sapphire')],
+      ban_rows: [ban(1, 67, 'sapphire'), ban(1, 68, 'amber'), ban(2, 25, 'sapphire', 'eligible_no_sides')],
+    };
+    const [hero25, hero67] = summarizeHeroes(facts, { side: 'sapphire' });
+    expect(hero25).toMatchObject({ hero_id: 25, bans: 0 });
+    expect(hero25?.ban_rate).toMatchObject({ numerator: 0, denominator: 1, value: 0 });
+    // Only the sapphire ban in the eligible game counts; the amber ban belongs to the other side.
+    expect(hero67).toMatchObject({ hero_id: 67, bans: 1 });
+    expect(hero67?.ban_rate).toMatchObject({ numerator: 1, denominator: 1, value: 1 });
   });
 });
 

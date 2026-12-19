@@ -58,7 +58,11 @@ def search_index(
         aliases = [a["alias"] for a in teams.aliases[team_id]]
         entries.append(_entry("team", team_id, name, aliases, None))
 
-    for hero_id in sorted({row["hero_id"] for row in ctx.facts.player}):
+    # Same set as the hero pages: picked or banned in the scope.
+    hero_ids = {row["hero_id"] for row in ctx.facts.hero} | {
+        row["hero_id"] for row in ctx.facts.ban_rows
+    }
+    for hero_id in sorted(hero_ids):
         entries.append(_entry("hero", hero_id, refs.hero(hero_id)["name"], [], None))
 
     for event in fetch_dicts(

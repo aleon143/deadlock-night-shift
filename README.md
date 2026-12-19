@@ -9,7 +9,8 @@ static site, rebuilt every week, with no server to keep alive on event night.
 
 The tournament record behind it (which game belongs to which week, series and team) comes from
 **[dlns-stats](https://dlns-stats.co.uk)**, the community site that has kept Night Shift
-results since the first week. Match statistics come from **[deadlock-api](https://deadlock-api.com)**.
+results since the first week. Match statistics come from **[deadlock-api](https://deadlock-api.com)**, and hero bans and
+drafts from **[SLMN.GG](https://dlns.slmn.gg)**.
 See [Credits](#credits).
 
 ![Home page: latest series results and current standings](docs/images/home.png)
@@ -62,6 +63,7 @@ How each number is calculated is explained for casters and judges in
 flowchart LR
   DS[dlns-stats<br/>results and week pages] -->|discover: proposed rows| REG
   ORG[Organizers, VODs] -->|rows by hand| REG
+  SLMN[SLMN.GG<br/>bans and drafts] -->|fetch_drafts: drafts.csv| REG
   REG[Registry<br/>data/nightshift/*.csv<br/>reviewed in pull requests] --> ING
   API[(deadlock-api<br/>match metadata)] --> ING[ingest sync<br/>fetch once, keep raw payload]
   ING --> ARC[(Raw archive<br/>match-archive release)]
@@ -216,6 +218,8 @@ hand in reviewed CSV files.
 - **[deadlock-api](https://deadlock-api.com)**: match metadata, hero data, patch history and
   Steam display names, and the official hero art it serves (portraits, hero cards and
   backgrounds, copies pinned in `data/assets/heroes/`).
+- **[SLMN.GG](https://dlns.slmn.gg)**: the hero bans and drafts (which heroes each team banned and
+  picked), kept in `data/nightshift/drafts.csv` and reviewed in pull requests.
 - **Team logos**: each team's own mark, via [dlns-stats](https://dlns-stats.co.uk) (22 teams,
   the logos it hosts, scaled to 128 px) and Liquipedia (AUSKR, public domain). Sources are listed
   in `data/nightshift/team_logos.csv` and on the site's Data page.
@@ -235,7 +239,8 @@ profile links.
 ## Licence
 
 The code and the exported JSON data files are under the [MIT licence](LICENSE); credit
-deadlock-api (match data) and dlns-stats (tournament schedules, series and match ids) when you
+deadlock-api (match data), dlns-stats (tournament schedules, series and match ids) and SLMN.GG
+(hero bans and drafts) when you
 reuse the data. Tournament metadata derived from dlns-stats is used under its MIT licence
 (above). The hero artwork is not covered by the MIT licence: the files pinned in
 `data/assets/heroes/` and exported beside the data in `data/heroes/` (portraits, cards and

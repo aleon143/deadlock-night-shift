@@ -87,6 +87,9 @@ const diagnostics = coverage.events.filter((e) => e.diagnostics.length > 0);
           ))
         }
       </dl>
+      <p class="muted drafts" data-testid="drafts-line">
+        Drafts: {formatInt(coverage.totals.drafted)} of {formatInt(coverage.totals.eligible + coverage.totals.eligible_no_sides)} games, from <a href="https://dlns.slmn.gg" rel="external">SLMN.GG</a>
+      </p>
     </section>
 
     <section aria-labelledby="events-title">

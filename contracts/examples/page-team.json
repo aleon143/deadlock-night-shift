@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "page": "team",
   "scope": {
@@ -320,6 +320,61 @@
       }
     }
   ],
+  "bans": {
+    "drafted_games": 1,
+    "made": [
+      {
+        "hero": {
+          "hero_id": 63,
+          "name": "Mina",
+          "portrait": null
+        },
+        "bans": 1
+      },
+      {
+        "hero": {
+          "hero_id": 79,
+          "name": "Rem",
+          "portrait": null
+        },
+        "bans": 1
+      },
+      {
+        "hero": {
+          "hero_id": 86,
+          "name": "Violet",
+          "portrait": null
+        },
+        "bans": 1
+      }
+    ],
+    "against": [
+      {
+        "hero": {
+          "hero_id": 4,
+          "name": "Lady Geist",
+          "portrait": null
+        },
+        "bans": 1
+      },
+      {
+        "hero": {
+          "hero_id": 6,
+          "name": "Abrams",
+          "portrait": null
+        },
+        "bans": 1
+      },
+      {
+        "hero": {
+          "hero_id": 13,
+          "name": "Haze",
+          "portrait": null
+        },
+        "bans": 1
+      }
+    ]
+  },
   "objective_habits": {
     "first_guardian_rate": {
       "value": 0.0,

@@ -13,7 +13,7 @@ import pytest
 
 from dlns.build import BuildError, MissingArchiveError, main, patch_of_match
 from dlns.db import TABLES
-from dlns.registry.models import Patch
+from dlns.registry.models import Draft, Patch
 
 from .conftest import M1, M2, WEEK1, Workspace, finals_game, load_payload
 
@@ -37,6 +37,71 @@ def table_contents(space: Workspace) -> dict[str, list[tuple[Any, ...]]]:
 def match_patches(space: Workspace) -> dict[int, str | None]:
     with space.connect() as con:
         return dict(con.execute("SELECT match_id, patch_id FROM match").fetchall())
+
+
+def draft_rows(match_id: int, amber: list[int], sapphire: list[int]) -> list[Draft]:
+    rows = [
+        Draft(match_id=match_id, side="amber", kind="ban", hero_id=1),
+        Draft(match_id=match_id, side="sapphire", kind="ban", hero_id=2),
+    ]
+    for side, heroes in (("amber", amber), ("sapphire", sapphire)):
+        rows += [Draft(match_id=match_id, side=side, kind="pick", hero_id=h) for h in heroes]
+    return rows
+
+
+def side_heroes(workspace: Workspace, match_id: int) -> dict[str, list[int]]:
+    workspace.build()
+    with workspace.connect() as con:
+        rows = con.execute(
+            "SELECT side, hero_id FROM player_match WHERE match_id = ? ORDER BY hero_id",
+            [match_id],
+        ).fetchall()
+    return {s: [h for side, h in rows if side == s] for s in ("amber", "sapphire")}
+
+
+def test_draft_picks_must_match_match_heroes(workspace: Workspace) -> None:
+    heroes = side_heroes(workspace, M1)
+    spare = next(h for h in range(1, 400) if h not in {1, 2, *heroes["amber"], *heroes["sapphire"]})
+    amber = [*heroes["amber"][:5], spare]
+    workspace.drafts = draft_rows(M1, amber, heroes["sapphire"])
+    with pytest.raises(BuildError, match=str(M1)):
+        workspace.build()
+
+
+def test_matching_draft_builds(workspace: Workspace) -> None:
+    heroes = side_heroes(workspace, M1)
+    workspace.drafts = draft_rows(M1, heroes["amber"], heroes["sapphire"])
+    workspace.build()
+    with workspace.connect() as con:
+        assert con.execute("SELECT SUM(drafted) FROM v_match_scope").fetchone() == (1,)
+
+
+def test_draft_of_a_game_that_does_not_count_is_a_registry_error(workspace: Workspace) -> None:
+    heroes = side_heroes(workspace, M1)
+    workspace.games.append(finals_game(3, 900000003, status="rejected", note="wrong mode"))
+    workspace.drafts = draft_rows(900000003, heroes["amber"], heroes["sapphire"])
+    with pytest.raises(BuildError, match="does not count") as caught:
+        workspace.build()
+    assert "disagree with the match data" not in str(caught.value)
+
+
+def test_draft_of_a_pending_game_is_not_checked_against_match_heroes(workspace: Workspace) -> None:
+    heroes = side_heroes(workspace, M1)
+    workspace.games[1] = finals_game(2, M2, status="pending_api")
+    (workspace.archive_dir / f"{M2}.json.gz").unlink()
+    workspace.drafts = draft_rows(M2, heroes["amber"], heroes["sapphire"])
+    workspace.build()
+    with workspace.connect() as con:
+        assert con.execute("SELECT SUM(drafted) FROM v_match_scope").fetchone() == (0,)
+
+
+def test_draft_hero_must_be_a_known_hero(workspace: Workspace) -> None:
+    heroes = side_heroes(workspace, M1)
+    rows = draft_rows(M1, heroes["amber"], heroes["sapphire"])
+    rows[0] = Draft(match_id=M1, side="amber", kind="ban", hero_id=987654)
+    workspace.drafts = rows
+    with pytest.raises(BuildError, match=rf"{M1}.*987654"):
+        workspace.build()
 
 
 # --- failures -----------------------------------------------------------------------------
@@ -254,7 +319,7 @@ def test_two_builds_give_identical_tables(workspace: Workspace, tmp_path: Path) 
     first = table_contents(workspace)
     workspace.build()
     assert table_contents(workspace) == first
-    assert all(first[table] for table in TABLES if table not in {"team_alias", "player"})
+    assert all(first[table] for table in TABLES if table not in {"team_alias", "player", "draft"})
 
 
 def test_build_never_opens_a_socket(workspace: Workspace, monkeypatch: pytest.MonkeyPatch) -> None:

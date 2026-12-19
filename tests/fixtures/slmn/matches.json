@@ -1,0 +1,26 @@
+[
+ {
+  "id": "recMatch1",
+  "name": "EU: Shift #06: A vs B",
+  "pick_ban_order": "ban1,ban2,pick1,pick2,pick2,pick1,pick1,pick2,ban2,ban1,pick2,pick1,pick1,pick2,pick2,pick1",
+  "maps": [
+   "recGame1"
+  ]
+ },
+ {
+  "id": "recMatch2",
+  "name": "EU: Shift #06: C vs D",
+  "pick_ban_order": "ban1,ban2,pick1,pick2,pick2,pick1,pick1,pick2,ban2,ban1,pick2,pick1,pick1,pick2,pick2,pick1",
+  "maps": [
+   "recGame2"
+  ]
+ },
+ {
+  "id": "recMatch3",
+  "name": "NA: Shift #01: E vs F",
+  "pick_ban_order": "ban1,ban2,pick1,pick2,pick2,pick1,pick1,pick2,ban2,ban1,pick2,pick1,pick1,pick2,pick2,pick1,ban1,ban2",
+  "maps": [
+   "recGame3"
+  ]
+ }
+]

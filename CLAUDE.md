@@ -50,6 +50,7 @@ tools/archive_release.sh pull                      # raw archive from the GitHub
 uv run python -m dlns.discover                     # propose registry rows (review the diff)
 uv run python -m dlns.ingest sync                  # fetch due matches into data/archive/
 uv run python -m dlns.ingest reenrich              # offline: settle sides
+uv run python tools/fetch_drafts.py                # after the sync PR merges and `pull`: SLMN.GG drafts -> drafts.csv (own PR)
 uv run python -m dlns.build                        # registry + archive -> data/dlns.duckdb
 uv run python -m dlns.export --db data/dlns.duckdb # -> site/public/data/
 tools/archive_release.sh push                      # after any new fetch

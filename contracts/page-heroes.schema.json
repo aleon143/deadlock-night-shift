@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-heroes.schema.json",
   "title": "Heroes list",
-  "description": "One row per hero picked in the default scope; filtered views recompute from facts/hero_match.json with summarizeHeroes.",
+  "description": "One row per hero picked or banned in the default scope; filtered views recompute from facts/hero_match.json with summarizeHeroes.",
   "x-export-path": "pages/heroes.json",
   "$ref": "defs.schema.json#/$defs/payload_base",
   "type": "object",
@@ -51,6 +51,14 @@
           "low_sample": {
             "type": "boolean",
             "description": "True when picks are under the low-sample threshold."
+          },
+          "bans": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ban_rate": {
+            "$ref": "defs.schema.json#/$defs/rate",
+            "description": "Bans / drafted matches in scope; unavailable (no_draft) when no match in scope has a draft. No low-sample threshold."
           }
         },
         "required": [
@@ -62,14 +70,22 @@
           "kda",
           "souls_per_min",
           "damage_per_min",
-          "low_sample"
+          "low_sample",
+          "bans",
+          "ban_rate"
         ],
         "additionalProperties": false
       }
+    },
+    "drafted_matches": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Matches in the scope with a recorded draft: the ban-rate denominator, the same for every row."
     }
   },
   "required": [
     "scope_matches",
+    "drafted_matches",
     "rows"
   ],
   "unevaluatedProperties": false

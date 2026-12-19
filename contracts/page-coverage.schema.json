@@ -48,6 +48,11 @@
         "rejected": {
           "type": "integer",
           "minimum": 0
+        },
+        "drafted": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Counted matches (eligible or eligible_no_sides) with a recorded SLMN.GG draft."
         }
       },
       "required": [
@@ -56,7 +61,8 @@
         "eligible_no_sides",
         "forfeit",
         "unavailable",
-        "rejected"
+        "rejected",
+        "drafted"
       ],
       "additionalProperties": false
     },

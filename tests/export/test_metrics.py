@@ -11,6 +11,7 @@ import pytest
 
 from dlns.export.metrics import (
     PercentileSubject,
+    ban_rate,
     kda,
     per_game,
     per_minute,
@@ -288,3 +289,26 @@ def test_hero_win_rate_is_wins_over_picks() -> None:
     # The denominator is picks, not matches in scope: 9 picks is under the threshold of 10.
     nine = summarize_hero_rows([pick(1)] * 9, scope_matches=20)
     assert (nine["win_rate"]["value"], nine["win_rate"]["low_sample"]) == (1.0, True)
+
+
+def test_ban_rate_is_bans_over_drafted_matches() -> None:
+    rate_ = ban_rate(3, 12)
+    assert (rate_["value"], rate_["numerator"], rate_["denominator"]) == (0.25, 3, 12)
+    assert rate_["low_sample"] is False  # no threshold: the denominator is shared by every row
+    assert rate_["interval"] is not None
+    summary = summarize_hero_rows([], scope_matches=20, bans=3, drafted=12)
+    assert summary["bans"] == 3
+    assert summary["ban_rate"] == rate_
+    assert summarize_hero_rows([], scope_matches=20)["bans"] == 0
+
+
+def test_ban_rate_without_a_draft_is_unavailable() -> None:
+    assert ban_rate(0, 0) == {
+        "value": None,
+        "numerator": 0,
+        "denominator": 0,
+        "interval": None,
+        "low_sample": False,
+        "unavailable_reason": "no_draft",
+    }
+    assert ban_rate(0, 5)["value"] == 0.0  # drafted games and no ban: a real zero

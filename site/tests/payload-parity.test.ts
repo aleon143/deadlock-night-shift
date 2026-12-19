@@ -79,6 +79,7 @@ describe('payload parity with metrics.ts', () => {
     const page = read<PageHeroes>('pages/heroes.json');
     const summaries = summarizeHeroes(heroFacts, {});
     expect(page.rows.length).toBe(summaries.length);
+    expect(page.drafted_matches).toBe(heroFacts.scope_matches.filter((m) => m.drafted === 1).length);
     expect(page.scope_matches).toBe(heroFacts.scope_matches.length);
     const byHero = new Map(summaries.map((s) => [s.hero_id, s]));
     for (const row of page.rows) {
@@ -87,7 +88,9 @@ describe('payload parity with metrics.ts', () => {
       expect({
         picks: row.picks,
         wins: row.wins,
+        bans: row.bans,
         pick_rate: row.pick_rate,
+        ban_rate: row.ban_rate,
         win_rate: row.win_rate,
         kda: row.kda,
         souls_per_min: row.souls_per_min,
@@ -96,7 +99,9 @@ describe('payload parity with metrics.ts', () => {
       }).toEqual({
         picks: s?.picks,
         wins: s?.wins,
+        bans: s?.bans,
         pick_rate: s?.pick_rate,
+        ban_rate: s?.ban_rate,
         win_rate: s?.win_rate,
         kda: s?.kda,
         souls_per_min: s?.souls_per_min,
@@ -116,6 +121,9 @@ describe('payload parity with metrics.ts', () => {
       const s = all.get(id);
       expect(page.record.pick_rate, file).toEqual(s?.pick_rate);
       expect(page.record.win_rate, file).toEqual(s?.win_rate);
+      expect(page.record.bans, file).toBe(s?.bans);
+      expect(page.record.ban_rate, file).toEqual(s?.ban_rate);
+      expect(page.record.drafted_matches, file).toBe(heroFacts.scope_matches.filter((m) => m.drafted === 1).length);
       expect(page.averages, file).toEqual({
         kda: s?.kda,
         souls_per_min: s?.souls_per_min,

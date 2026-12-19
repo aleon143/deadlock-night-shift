@@ -89,7 +89,11 @@ COVERAGE: dict[str, tuple[str, ...]] = {
         f"{FACTS}::test_hero_pick_rate_inputs_follow_side_rule",
     ),
     "hero_win_rate": (f"{METRICS}::test_hero_win_rate_is_wins_over_picks",),
-    "ban_rate": ("tests/contracts/test_contracts.py::test_glossary_marks_ban_rate_unavailable",),
+    "ban_rate": (
+        f"{METRICS}::test_ban_rate_is_bans_over_drafted_matches",
+        f"{METRICS}::test_ban_rate_without_a_draft_is_unavailable",
+        "tests/export/test_bans.py::test_banned_only_heroes_are_listed_without_a_win_rate",
+    ),
     "percentile": (
         f"{METRICS}::test_percentile_ranks_from_the_bottom_with_ties_sharing_the_lower_rank",
         "tests/export/test_percentile_parity.py::test_python_percentile_reproduces_the_shared_cases",

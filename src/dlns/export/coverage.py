@@ -88,9 +88,13 @@ def coverage_page(
         ORDER BY e.start_date DESC, g.event_id, g.game_key
         """,
     )
+    (drafted,) = con.execute("SELECT COALESCE(SUM(drafted), 0) FROM v_match_scope").fetchone() or (
+        0,
+    )
     return payload_base("coverage", generated_at) | {
         "last_sync_utc": None,
-        "totals": _counts(con.execute("SELECT status, COUNT(*) FROM game GROUP BY ALL").fetchall()),
+        "totals": _counts(con.execute("SELECT status, COUNT(*) FROM game GROUP BY ALL").fetchall())
+        | {"drafted": drafted},
         "events": events,
         "games_not_in_stats": [
             {

@@ -15,7 +15,8 @@ import {
   trendPoints,
   trendRows,
 } from '../../lib/hero-tables';
-import { href } from '../../lib/nav';
+import EntityChip from '../../components/EntityChip.svelte';
+import { assetHref, href } from '../../lib/nav';
 
 export function getStaticPaths() {
   return heroIds().map((id) => ({ params: { id: String(id) } }));
@@ -25,6 +26,7 @@ const h = loadHero(Number(Astro.params.id));
 const name = h.hero.name;
 const pickRate = rateTile(h.record.pick_rate);
 const winRate = rateTile(h.record.win_rate);
+const banRate = rateTile(h.record.ban_rate);
 const averages = [
   ['KDA', h.averages.kda, 2, undefined],
   ['Souls', h.averages.souls_per_min, 0, 'per min'],
@@ -42,10 +44,10 @@ const trends = [
   current="heroes"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Heroes', href: href('heroes/') }, { label: name }]}
 >
-  <HeroBanner name={name} art={h.art} subtitle="All counted games, eligible and without sides alike. Ban rate is not available." />
+  <HeroBanner name={name} art={h.art} subtitle="All counted games, eligible and without sides alike." />
   <div class="container page">
     <section aria-labelledby="h-record">
-      <h2 id="h-record">Pick and win rate</h2>
+      <h2 id="h-record">Pick, ban and win rate</h2>
       <p class="muted sample">
         Scope: {h.scope.label} · picked in {h.record.picks} of {h.record.pick_rate.denominator} matches · {h.record.wins}–{h.record.losses}
       </p>
@@ -70,6 +72,17 @@ const trends = [
           unavailableReason={winRate.unavailableReason}
           lowSample={winRate.lowSample}
         />
+        <StatTile
+          label="Ban rate"
+          value={banRate.value}
+          digits={1}
+          unit="%"
+          n={banRate.n}
+          nLabel="drafted games"
+          interval={banRate.interval}
+          unavailableReason={banRate.unavailableReason}
+          lowSample={banRate.lowSample}
+        />
         {
           averages.map(([label, stat, digits, unit]) => {
             const t = statTile(stat);
@@ -78,6 +91,23 @@ const trends = [
         }
       </div>
     </section>
+
+    {
+      h.banned_by.length > 0 && (
+        <section aria-labelledby="h-banned-by">
+          <h2 id="h-banned-by">Banned most by</h2>
+          <p class="muted sample">Teams that banned {name} in games with a recorded draft and known sides. Ban rate counts every drafted game ({h.record.drafted_matches}).</p>
+          <ol class="banned-by">
+            {h.banned_by.map((b) => (
+              <li>
+                <EntityChip kind="team" name={b.team.name} logo={assetHref(b.team.logo)} href={href(`team/${b.team.team_id}/`)} />
+                <span class="num">{b.bans} {b.bans === 1 ? 'ban' : 'bans'}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
 
     {
       trends.map((t) => (
@@ -156,6 +186,21 @@ const trends = [
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: var(--space-3);
+  }
+  .banned-by {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .banned-by li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--row-height);
+    border-bottom: 1px solid var(--border);
   }
   .sample {
     margin: 0;

@@ -125,6 +125,21 @@ def test_reference_agrees_with_hand_computed_values(fixture: dict[str, Any]) -> 
     assert everything["all_teams"]["comeback_rate"]["low"] == pytest.approx(0.0945312, abs=1e-6)
     assert everything["all_teams"]["comeback_rate"]["high"] == pytest.approx(0.9054688, abs=1e-6)
 
+    # Bans: M1, M5 and M7 are drafted. 901 is banned in M1 and M5, so 2 of 3.
+    heroes = {h["hero_id"]: h for h in everything["heroes"]}
+    assert heroes[901]["picks"] == 0
+    assert heroes[901]["ban_rate"]["numerator"] == 2
+    assert heroes[901]["ban_rate"]["denominator"] == 3
+    # Under side=sapphire M7 (no sides) leaves both terms: 2 drafted games, 903 banned once.
+    sapphire = {h["hero_id"]: h for h in _expected(fixture, "side sapphire")["heroes"]}
+    assert sapphire[903]["ban_rate"]["numerator"] == 1
+    assert sapphire[903]["ban_rate"]["denominator"] == 2
+    # A scope with a game but no draft: unavailable, not 0.
+    undrafted = _expected(fixture, "event: only an eligible_no_sides game (no team rows)")
+    assert undrafted["scope_matches"] == 1
+    assert undrafted["heroes"]
+    assert all(h["bans"] == 0 and h["ban_rate"]["value"] is None for h in undrafted["heroes"])
+
     empty = _expected(fixture, "region without games (every denominator is zero)")
     assert empty["scope_matches"] == 0
     assert empty["players"] == empty["teams"] == empty["heroes"] == []

@@ -37,6 +37,7 @@ hyphens: `shift06-apac`, `team-focus`. Once an id is used, never change or reuse
 | `patches.csv` | Game patch | People |
 | `fetch_state.csv` | Game the robot tried to download | The `sync` job only, never by hand |
 | `source_notes.csv` (optional) | Match where an outside source disagrees with us | People |
+| `drafts.csv` (optional) | Hero bans and picks of a game, from SLMN.GG | `tools/fetch_drafts.py` only, reviewed in the PR |
 
 ## `events.csv`
 
@@ -234,6 +235,15 @@ no notes.
 One row per match and source. Wording used so far: "dlns-stats shows these sides reversed;
 the six accounts on each side play for the teams shown here." or "dlns-stats names <team>
 instead of <team>; the six accounts on that side play for <team> in the surrounding weeks."
+
+## `drafts.csv` (optional)
+
+Bans and picks per game from SLMN.GG, rewritten in full by `python tools/fetch_drafts.py`.
+Columns: `match_id,order,side,kind,hero_id`. `side` is amber or sapphire, `kind` is ban or
+pick, `order` is the draft step (1..N) or blank for every row of a match. Rows are sorted by
+`match_id`, `order`, `side`, `kind`, `hero_id`. Per match: 1-3 bans per side (equal), six
+picks per side, each hero once. The build also requires the picks to equal each side's heroes
+in the match data.
 
 ## How games get here: discovery
 

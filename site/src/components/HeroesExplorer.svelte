@@ -10,7 +10,7 @@
   import { playerQuery } from '../lib/entity-tables';
   import { HERO_COLUMNS, heroDirectory, heroFilterDefs, heroRowsFromFacts, heroTableRows, type HeroListRow } from '../lib/hero-tables';
   import { FILTER_EVENT, schemaFromFilters } from '../lib/filters';
-  import { LOW_SAMPLE_GAMES } from '../lib/metrics';
+  import { LOW_SAMPLE_GAMES, draftedMatchCount } from '../lib/metrics';
   import { columnMaxima } from '../lib/table-bars';
   import { parseQuery } from '../lib/url-state';
   import DataTable from './DataTable.svelte';
@@ -24,6 +24,8 @@
     dimensions: ScopeDimensions;
     /** Counted matches of the default scope (pick-rate denominator), for the sample line. */
     scopeMatches: number;
+    /** Drafted matches of the default scope (ban-rate denominator), for the ban-rate note. */
+    draftedMatches: number;
     /** URL of facts/hero_match.json. */
     factsUrl: string;
     /** Gallery only: pin a state instead of reacting to filters. */
@@ -34,7 +36,7 @@
     /** Lifted hero colours by hero id (build-time `heroColours()`); bars and portrait rings. */
     colours?: Record<string, string>;
   }
-  let { rows, dimensions, scopeMatches, factsUrl, pinned, id = 'heroes', filterLabel = 'Hero filters', colours = {} }: Props = $props();
+  let { rows, dimensions, scopeMatches, draftedMatches, factsUrl, pinned, id = 'heroes', filterLabel = 'Hero filters', colours = {} }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const filters = heroFilterDefs(dimensions);
@@ -61,9 +63,12 @@
   const barMax = $derived(columnMaxima(heroTableRows(rows, colourMap), HERO_COLUMNS));
   const matches = $derived(query.isDefaultScope || facts === null ? scopeMatches : (scoped[0]?.pick_rate.denominator ?? 0));
   const note = $derived(
-    `${shown.length} heroes picked in ${matches} matches · win rates under ${LOW_SAMPLE_GAMES} picks are flagged · ` +
+    `${scoped.filter((r) => r.picks > 0).length} heroes picked in ${matches} matches · win rates under ${LOW_SAMPLE_GAMES} picks are flagged · ` +
       `rates with 95% Wilson interval`,
   );
+
+  const drafted = $derived(query.isDefaultScope || facts === null ? draftedMatches : draftedMatchCount(facts, query.filter));
+  const banNote = $derived(`Ban rate: share of games with a recorded draft (${drafted})`);
 
   async function ensureFacts() {
     if (facts !== null || query.isDefaultScope || status === 'loading') return;
@@ -115,6 +120,7 @@
       emptyTitle="No heroes in this scope"
       emptyMessage="No counted match is in this scope. Clear a filter to widen it."
     />
+    <p class="ban-note" id="{id}-ban-note">{banNote}</p>
   {/if}
 </div>
 
@@ -123,5 +129,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+  }
+  .ban-note {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
   }
 </style>

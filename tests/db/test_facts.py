@@ -7,7 +7,7 @@ from typing import Any
 import duckdb
 import pytest
 
-from .conftest import M1, M2, M3, M4
+from .conftest import M1, M1_PLAYERS, M2, M3, M4
 
 
 def _one(con: duckdb.DuckDBPyConnection, sql: str, *params: object) -> dict[str, Any]:
@@ -264,3 +264,58 @@ def test_one_missing_snapshot_time_leaves_the_win_undecided(
     _fill_m1_snapshots(toy_db)
     toy_db.execute("DELETE FROM snapshot WHERE match_id = ? AND t_s = 1500", [M1])
     assert _comeback(toy_db, M1) == (0, 0)
+
+
+def _draft(con: duckdb.DuckDBPyConnection, match_id: int) -> None:
+    """A draft for ``match_id``: two bans each (heroes 1-4), picks equal to M1's heroes."""
+    rows: list[list[object]] = [
+        [match_id, 1, "amber", "ban", 1],
+        [match_id, 2, "sapphire", "ban", 2],
+        [match_id, 3, "amber", "ban", 3],
+        [match_id, 4, "sapphire", "ban", 4],
+    ]
+    for _, _, raw_team, hero, *_ in M1_PLAYERS:
+        rows.append([match_id, None, "amber" if raw_team == 0 else "sapphire", "pick", hero])
+    con.executemany("INSERT INTO draft VALUES (?, ?, ?, ?, ?)", rows)
+
+
+def test_scope_flags_only_the_drafted_match(toy_db: duckdb.DuckDBPyConnection) -> None:
+    _draft(toy_db, M1)
+    rows = toy_db.execute(
+        "SELECT match_id, drafted FROM v_match_scope ORDER BY match_id"
+    ).fetchall()
+    assert rows == [(M1, 1), (M2, 0), (M3, 0)]
+
+
+def test_ban_facts_are_one_row_per_ban_with_the_banning_teams_id(
+    toy_db: duckdb.DuckDBPyConnection,
+) -> None:
+    _draft(toy_db, M1)
+    cursor = toy_db.execute(
+        "SELECT match_id, hero_id, side, status, event_id, region, stage, series_id, patch_id,"
+        " team_id FROM v_hero_ban_facts ORDER BY hero_id"
+    )
+    assert [d[0] for d in cursor.description] == [
+        "match_id", "hero_id", "side", "status", "event_id", "region", "stage", "series_id",
+        "patch_id", "team_id",
+    ]  # fmt: skip
+    rows = cursor.fetchall()
+    assert [(r[1], r[2], r[3], r[9]) for r in rows] == [
+        (1, "amber", "eligible", "auskr"),
+        (2, "sapphire", "eligible", "team-focus"),
+        (3, "amber", "eligible", "auskr"),
+        (4, "sapphire", "eligible", "team-focus"),
+    ]
+
+
+def test_ban_facts_of_a_game_without_sides_have_no_team(
+    toy_db: duckdb.DuckDBPyConnection,
+) -> None:
+    _draft(toy_db, M3)
+    rows = toy_db.execute("SELECT status, team_id FROM v_hero_ban_facts").fetchall()
+    assert rows == [("eligible_no_sides", None)] * 4
+
+
+def test_ban_facts_skip_matches_that_do_not_count(toy_db: duckdb.DuckDBPyConnection) -> None:
+    toy_db.executemany("INSERT INTO draft VALUES (?, NULL, 'amber', 'ban', ?)", [[M4, 1], [M4, 2]])
+    assert toy_db.execute("SELECT COUNT(*) FROM v_hero_ban_facts").fetchone() == (0,)

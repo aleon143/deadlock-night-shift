@@ -3,6 +3,7 @@
 from dlns.registry.issues import Issue, Severity
 from dlns.registry.loader import Registry
 from dlns.registry.validation.context import Context
+from dlns.registry.validation.drafts import check_drafts
 from dlns.registry.validation.fetch import check_fetch_state
 from dlns.registry.validation.game_sets import check_game_uniqueness, series_diagnostics
 from dlns.registry.validation.games import check_game_rows, expected_game_keys
@@ -29,6 +30,7 @@ def validate_registry(registry: Registry) -> list[Issue]:
         *series_diagnostics(ctx),
         *check_fetch_state(ctx),
         *check_source_notes(ctx),
+        *check_drafts(ctx),
     ]
     return sorted(issues, key=lambda i: (i.file, i.line or 0, i.code, i.message))
 

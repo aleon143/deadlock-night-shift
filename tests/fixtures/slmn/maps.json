@@ -1,0 +1,132 @@
+[
+ {
+  "id": "recGame1",
+  "replay_code": "152324662",
+  "match": [
+   "recMatch1"
+  ],
+  "flip_pick_ban_order": false,
+  "team_1_bans": [
+   "recHero090",
+   "recHero091"
+  ],
+  "team_2_bans": [
+   "recHero092",
+   "recHero093"
+  ],
+  "team_1_picks": [
+   "recHero067",
+   "recHero065",
+   "recHero052",
+   "recHero050",
+   "recHero031",
+   "recHero014"
+  ],
+  "team_2_picks": [
+   "recHero085",
+   "recHero072",
+   "recHero025",
+   "recHero019",
+   "recHero016",
+   "recHero010"
+  ],
+  "team_1_ordered_heroes": [
+   "recHero014",
+   "recHero031",
+   "recHero050",
+   "recHero052",
+   "recHero065",
+   "recHero067"
+  ],
+  "team_2_ordered_heroes": [
+   "recHero010",
+   "recHero016",
+   "recHero019",
+   "recHero025",
+   "recHero072",
+   "recHero085"
+  ]
+ },
+ {
+  "id": "recGame2",
+  "replay_code": "152343093",
+  "match": [
+   "recMatch2"
+  ],
+  "flip_pick_ban_order": false,
+  "team_1_bans": [
+   "recHero094",
+   "recHero095"
+  ],
+  "team_2_bans": [
+   "recHero096",
+   "recHero097"
+  ],
+  "team_1_picks": [
+   "recHero080",
+   "recHero067",
+   "recHero065",
+   "recHero031",
+   "recHero019",
+   "recHero017"
+  ],
+  "team_2_picks": [
+   "recHero088",
+   "recHero025",
+   "recHero016",
+   "recHero010",
+   "recHero006",
+   "recHero001"
+  ]
+ },
+ {
+  "id": "recGame3",
+  "replay_code": "38787362",
+  "match": [
+   "recMatch3"
+  ],
+  "flip_pick_ban_order": false,
+  "team_1_bans": [
+   "recHero090",
+   "recHero091",
+   "recHero092"
+  ],
+  "team_2_bans": [
+   "recHero093",
+   "recHero094",
+   "recHero095"
+  ],
+  "team_1_picks": [
+   "recHero058",
+   "recHero035",
+   "recHero031",
+   "recHero027",
+   "recHero006",
+   "recHero002"
+  ],
+  "team_2_picks": [
+   "recHero052",
+   "recHero025",
+   "recHero012",
+   "recHero010",
+   "recHero004",
+   "recHero001"
+  ],
+  "team_1_ordered_heroes": [
+   "recHero002",
+   "recHero006",
+   "recHero027",
+   "recHero031",
+   "recHero035",
+   "recHero058"
+  ],
+  "team_2_ordered_heroes": [
+   "recHero001",
+   "recHero004",
+   "recHero010",
+   "recHero012",
+   "recHero025",
+   "recHero052"
+  ]
+ }
+]

@@ -22,6 +22,7 @@
       "value": 1165.2181
     }
   },
+  "banned_by": [],
   "by_event": [
     {
       "event": {
@@ -198,6 +199,19 @@
     }
   ],
   "record": {
+    "ban_rate": {
+      "denominator": 1,
+      "interval": {
+        "high": 0.7934506856227626,
+        "level": 0.95,
+        "low": 0
+      },
+      "low_sample": false,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "bans": 0,
+    "drafted_matches": 1,
     "losses": 1,
     "low_sample": true,
     "pick_rate": {
@@ -225,7 +239,7 @@
     },
     "wins": 2
   },
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "scope": {
     "event_id": null,
     "label": "All events",

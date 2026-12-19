@@ -46,8 +46,8 @@ def test_every_document_requires_schema_version(contracts: Contracts, name: str)
 
 
 def test_contract_set_version_is_current() -> None:
-    """docs/schema.md "Versions": hero art added the required `page-hero.art`, a minor bump."""
-    assert SCHEMA_VERSION == "1.3.0"
+    """docs/schema.md "Versions": SLMN.GG bans added required ban fields, a minor bump."""
+    assert SCHEMA_VERSION == "1.4.0"
 
 
 @pytest.mark.parametrize("name", DOCUMENT_NAMES)
@@ -86,6 +86,37 @@ def test_example_sums_agree_across_files(contracts: Contracts) -> None:
             assert sum(r[column] for r in rows) == teams[side][column]
         assert page[side]["totals"]["objective_damage"] == teams[side]["objective_damage"]
     assert teams["amber"]["objective_damage"] == 39995  # plan section 4
+
+
+def test_example_draft_and_bans_match_the_registry(contracts: Contracts) -> None:
+    """The examples show the real draft of match 152324662, not an invented one."""
+    from dlns.registry import load_registry
+
+    root = Path(__file__).resolve().parents[2]
+    rows = [
+        r.value
+        for r in load_registry(root / "data" / "nightshift").drafts
+        if r.value.match_id == 152324662
+    ]
+    real = sorted((r.order, r.side.value, r.kind.value, r.hero_id) for r in rows if r.order)
+    page = contracts.example("page-match")
+    assert page["header"]["match_id"] == 152324662
+    shown = [
+        (e["order"], e["side"], e["kind"], e["hero"]["hero_id"]) for e in page["draft"]["entries"]
+    ]
+    assert shown == real
+    real_bans = {(r[3], r[1]) for r in real if r[2] == "ban"}
+    facts = contracts.example("facts-hero-match")["ban_rows"]
+    assert {(b["hero_id"], b["side"]) for b in facts} == real_bans
+    team = contracts.example("page-team")["bans"]
+    assert {(b["hero"]["hero_id"], "sapphire") for b in team["made"]} == {
+        b for b in real_bans if b[1] == "sapphire"
+    }
+    assert {(b["hero"]["hero_id"], "amber") for b in team["against"]} == {
+        b for b in real_bans if b[1] == "amber"
+    }
+    listed = {r["hero"]["hero_id"] for r in contracts.example("page-heroes")["rows"] if r["bans"]}
+    assert listed == {h for h, _ in real_bans}
 
 
 Mutation = Callable[[dict[str, Any]], None]
@@ -180,10 +211,11 @@ def test_player_facts_reject_rejected_status(contracts: Contracts) -> None:
     assert not contracts.validator("facts-player-match").is_valid(doc)
 
 
-def test_glossary_marks_ban_rate_unavailable(contracts: Contracts) -> None:
+def test_glossary_marks_ban_rate_available(contracts: Contracts) -> None:
     entries = {e["metric_id"]: e for e in contracts.example("page-glossary")["entries"]}
-    assert entries["ban_rate"]["available"] is False
-    assert entries["ban_rate"]["unavailable_reason"] == "no_data_source"
+    assert entries["ban_rate"]["available"] is True
+    assert entries["ban_rate"]["unavailable_reason"] is None
+    assert entries["ban_rate"]["formula"] == "bans / drafted matches"
 
 
 def test_timestamps_are_checked_without_optional_format_packages(contracts: Contracts) -> None:

@@ -605,6 +605,20 @@
     {
       "aliases": [],
       "detail": null,
+      "id": "63",
+      "kind": "hero",
+      "name": "Mina"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "64",
+      "kind": "hero",
+      "name": "Drifter"
+    },
+    {
+      "aliases": [],
+      "detail": null,
       "id": "65",
       "kind": "hero",
       "name": "Venator"
@@ -640,6 +654,13 @@
     {
       "aliases": [],
       "detail": null,
+      "id": "79",
+      "kind": "hero",
+      "name": "Rem"
+    },
+    {
+      "aliases": [],
+      "detail": null,
       "id": "80",
       "kind": "hero",
       "name": "Silver"
@@ -650,6 +671,13 @@
       "id": "85",
       "kind": "hero",
       "name": "Solomon"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "86",
+      "kind": "hero",
+      "name": "Violet"
     },
     {
       "aliases": [],
@@ -787,5 +815,5 @@
   ],
   "generated_at": "2026-12-17T00:00:00Z",
   "kind": "search_index",
-  "schema_version": "1.3.0"
+  "schema_version": "1.4.0"
 }

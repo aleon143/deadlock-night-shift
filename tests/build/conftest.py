@@ -21,6 +21,7 @@ from dlns.build import BuildReport, build_database
 from dlns.registry.csvio import write_table
 from dlns.registry.enums import NoteSource
 from dlns.registry.loader import (
+    DRAFTS,
     EVENTS,
     FETCH_STATE,
     GAMES,
@@ -31,7 +32,7 @@ from dlns.registry.loader import (
     TEAM_ALIASES,
     TEAMS,
 )
-from dlns.registry.models import Event, Game, Patch, Series, SourceNote, Team
+from dlns.registry.models import Draft, Event, Game, Patch, Series, SourceNote, Team
 
 ROOT = Path(__file__).resolve().parents[2]
 MATCH_FIXTURES = ROOT / "tests" / "fixtures" / "matches"
@@ -93,6 +94,7 @@ class Workspace:
     games: list[Game] = field(default_factory=default_games)
     patches: list[Patch] = field(default_factory=list)
     heroes_path: Path = PINNED_HEROES
+    drafts: list[Draft] = field(default_factory=list)
 
     @property
     def registry_dir(self) -> Path:
@@ -164,6 +166,7 @@ class Workspace:
         note = SourceNote(match_id=M1, source=NoteSource.DLNS_STATS, note="test note")
         has_m1 = any(g.match_id == M1 for g in self.games)
         write_table(self.registry_dir, SOURCE_NOTES, [note] if has_m1 else [])
+        write_table(self.registry_dir, DRAFTS, self.drafts)
 
     def build(self) -> BuildReport:
         """Write the registry as currently configured and run the build."""

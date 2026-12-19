@@ -24,6 +24,7 @@ TABLES: tuple[str, ...] = (
     "series",
     "game",
     "source_note",
+    "draft",
     "objective_kind",
     "hero",
     "match",

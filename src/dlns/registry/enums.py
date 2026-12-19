@@ -89,3 +89,10 @@ class NoteSource(StrEnum):
     """Outside source a ``source_notes.csv`` row compares the registry with."""
 
     DLNS_STATS = "dlns-stats"
+
+
+class DraftKind(StrEnum):
+    """Whether a ``drafts.csv`` row is a ban or a pick."""
+
+    BAN = "ban"
+    PICK = "pick"

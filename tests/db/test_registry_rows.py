@@ -29,6 +29,7 @@ def test_every_registry_row_loads(empty_db: duckdb.DuckDBPyConnection, name: str
         "series": len(registry.series),
         "game": len(registry.games),
         "source_note": len(registry.source_notes),
+        "draft": len(registry.drafts),
     }
     for table, count in expected.items():
         assert empty_db.execute(f"SELECT COUNT(*) FROM {table}").fetchone() == (count,), table
@@ -57,3 +58,18 @@ def test_source_notes_load_and_need_a_registered_match(
         empty_db.execute("INSERT INTO source_note VALUES (999999999, 'dlns-stats', 'x')")
     with pytest.raises(duckdb.ConstraintException):
         empty_db.execute("INSERT INTO source_note VALUES (40948993, 'dlns-stats', 'again')")
+
+
+def test_drafts_need_a_registered_match_and_unique_heroes(
+    empty_db: duckdb.DuckDBPyConnection,
+) -> None:
+    insert_registry(empty_db, load_registry(REGISTRIES["seed"]))
+    match_id, hero_id = empty_db.execute(
+        "SELECT match_id, hero_id FROM draft WHERE kind = 'ban' LIMIT 1"
+    ).fetchone() or (0, 0)
+    with pytest.raises(duckdb.ConstraintException):
+        empty_db.execute("INSERT INTO draft VALUES (999999999, NULL, 'amber', 'ban', 1)")
+    with pytest.raises(duckdb.ConstraintException):
+        empty_db.execute(
+            "INSERT INTO draft VALUES (?, NULL, 'amber', 'ban', ?)", [match_id, hero_id]
+        )

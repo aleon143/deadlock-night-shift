@@ -18,7 +18,8 @@ import {
   statTile,
   teamHeroPoolRows,
 } from '../../lib/entity-tables';
-import { href } from '../../lib/nav';
+import EntityChip from '../../components/EntityChip.svelte';
+import { assetHref, href } from '../../lib/nav';
 import { PATCH_TREND_COLUMNS, teamPatchRows } from '../../lib/patch-trends';
 import { loadTeamFacts } from '../../lib/data';
 import { rosterCards } from '../../lib/roster-cards';
@@ -57,6 +58,10 @@ const teamFacts = loadTeamFacts();
 const byPatch = teamPatchRows(teamFacts.rows, teamFacts.dimensions, t.team.team_id);
 const heroRefs = new Map(loadHeroes().rows.map((r) => [r.hero.hero_id, { name: r.hero.name, portrait: r.hero.portrait }]));
 const cards = rosterCards(t.current_roster, loadPlayerFacts().rows, t.team.team_id, heroRefs);
+const banLists = [
+  { id: 'made', heading: `Bans by ${name}`, rows: t.bans.made },
+  { id: 'against', heading: `Bans against ${name}`, rows: t.bans.against },
+] as const;
 const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 ---
 
@@ -149,6 +154,37 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
       </div>
     </section>
 
+    <section aria-labelledby="h-bans">
+      <h2 id="h-bans">Bans</h2>
+      {
+        t.bans.drafted_games === 0 ? (
+          <EmptyState title="No draft recorded" message="None of this team's games with known sides has a recorded draft." />
+        ) : (
+          <div class="bans">
+            {banLists.map((l) => (
+              <div class="ban-list">
+                <h3 id={`h-bans-${l.id}`}>{l.heading}</h3>
+                <p class="muted sample">out of {t.bans.drafted_games} drafted {t.bans.drafted_games === 1 ? 'game' : 'games'}</p>
+                {l.rows.length === 0 ? (
+                  <p class="muted sample">No bans.</p>
+                ) : (
+                  <ol aria-labelledby={`h-bans-${l.id}`}>
+                    {l.rows.map((r) => (
+                      <li>
+                        <EntityChip kind="hero" name={r.hero.name} portrait={assetHref(r.hero.portrait)} href={href(`hero/${r.hero.hero_id}/`)} />
+                        <span class="num">{r.bans} {r.bans === 1 ? 'ban' : 'bans'}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            ))}
+          </div>
+        )
+      }
+      <p class="muted sample">Counts games with known sides. Drafts from <a href="https://dlns.slmn.gg" rel="external">SLMN.GG</a>.</p>
+    </section>
+
     <section aria-labelledby="h-h2h">
       <h2 id="h-h2h">Head-to-head</h2>
       <DataTable
@@ -205,6 +241,27 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
     .top .tiles {
       grid-template-columns: 1fr;
     }
+  }
+  .bans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-6);
+  }
+  .ban-list h3 {
+    margin: 0;
+  }
+  .ban-list ol {
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ban-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--row-height);
+    border-bottom: 1px solid var(--border);
   }
   .sample {
     margin: 0;

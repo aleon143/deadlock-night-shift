@@ -22,7 +22,15 @@ FACT_FILES: tuple[tuple[str, str, str, str], ...] = (
     ("facts-hero-match", "hero_match", "v_hero_match_facts", "match_id, hero_id"),
 )
 
-SCOPE_MATCH_COLUMNS = "match_id, status, event_id, region, stage, series_id, patch_id, duration_s"
+SCOPE_MATCH_COLUMNS = (
+    "match_id, status, event_id, region, stage, series_id, patch_id, duration_s, drafted"
+)
+
+#: The contract's ban row: the ban view without ``team_id`` (the banning side's team is for the
+#: team and hero pages, not for the facts file), one ban per row.
+BAN_ROW_COLUMNS = (
+    "match_id, hero_id, side, status, event_id, region, stage, series_id, patch_id, 1 AS bans"
+)
 
 
 def scope_dimensions(con: duckdb.DuckDBPyConnection) -> JsonObject:
@@ -73,6 +81,10 @@ class FactRows:
     team: list[JsonObject]
     hero: list[JsonObject]
     scope_matches: list[JsonObject]
+    #: The ``ban_rows`` of the hero facts file.
+    ban_rows: list[JsonObject]
+    #: Every ban with the banning side's team (``None`` when the game has no team records).
+    bans_by_team: list[JsonObject]
 
     def by_kind(self, kind: str) -> list[JsonObject]:
         """Rows of the facts file with this ``kind``."""
@@ -91,6 +103,13 @@ def load_fact_rows(con: duckdb.DuckDBPyConnection) -> FactRows:
         hero=rows["hero_match"],
         scope_matches=fetch_dicts(
             con, f"SELECT {SCOPE_MATCH_COLUMNS} FROM v_match_scope ORDER BY match_id"
+        ),
+        ban_rows=fetch_dicts(
+            con,
+            f"SELECT {BAN_ROW_COLUMNS} FROM v_hero_ban_facts ORDER BY match_id, hero_id",
+        ),
+        bans_by_team=fetch_dicts(
+            con, "SELECT match_id, hero_id, side, status, team_id FROM v_hero_ban_facts"
         ),
     )
 
@@ -111,5 +130,6 @@ def facts_documents(
         if kind == "hero_match":
             # Pick-rate denominators: every counted match, with or without the hero.
             document["scope_matches"] = facts.scope_matches
+            document["ban_rows"] = facts.ban_rows
         documents.append((contract, document))
     return documents

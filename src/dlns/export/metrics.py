@@ -232,19 +232,36 @@ def summarize_team_rows(
     }
 
 
+def ban_rate(bans: int, drafted: int) -> JsonObject:
+    """``banRate``: bans / drafted matches in scope; unavailable (``no_draft``) without a draft.
+
+    No low-sample threshold: the denominator is one number per scope, shared by every hero.
+    """
+    return rate(bans, drafted, low_sample_threshold=None, empty_reason="no_draft")
+
+
 def summarize_hero_rows(
-    rows: Sequence[Row], scope_matches: int, low_sample_threshold: int = LOW_SAMPLE_GAMES
+    rows: Sequence[Row],
+    scope_matches: int,
+    low_sample_threshold: int = LOW_SAMPLE_GAMES,
+    *,
+    bans: int = 0,
+    drafted: int = 0,
 ) -> JsonObject:
     """``summarizeHeroRows``: every hero metric from hero-match rows of one scope.
 
-    Pick rate = Σ picks / matches in scope, with no low-sample threshold (glossary).
+    Pick rate = Σ picks / matches in scope, with no low-sample threshold (glossary). Ban rate =
+    ``bans`` / ``drafted`` matches in scope (the caller counts both from the ban rows and the
+    scope matches).
     """
     picks = _sum(rows, lambda r: r["picks"])
     wins = _sum(rows, lambda r: r["wins"])
     return {
         "picks": picks,
         "wins": wins,
+        "bans": bans,
         "pick_rate": rate(picks, scope_matches, low_sample_threshold=None),
+        "ban_rate": ban_rate(bans, drafted),
         "win_rate": rate(wins, picks, low_sample_threshold=low_sample_threshold),
         "kda": kda(rows),
         "souls_per_min": per_minute(rows, "net_worth"),
