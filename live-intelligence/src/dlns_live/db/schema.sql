@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS observations (     -- what one frame showed, before a
 
 CREATE TABLE IF NOT EXISTS events (
     event_id      TEXT PRIMARY KEY,           -- deterministic: same footage -> same ID
-    match_key     TEXT NOT NULL REFERENCES matches(match_key),
+    match_key     TEXT NOT NULL REFERENCES matches(match_key) DEFERRABLE INITIALLY DEFERRED,
     run_id        TEXT NOT NULL,
     type          TEXT NOT NULL,              -- death | objective | mid_boss | match_start | ...
     status        TEXT NOT NULL,              -- confirmed | uncertain | voided

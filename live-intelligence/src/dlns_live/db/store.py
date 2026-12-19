@@ -172,6 +172,17 @@ class Store:
             row["side_evidence"] = json.dumps(row["side_evidence"], sort_keys=True)
         self._upsert("matches", row, ("match_key",))
 
+    def rename_match(self, old_key: str, new_key: str) -> None:
+        """A game tracked before its match ID was confirmed gets its real key."""
+        self.conn.execute("DELETE FROM matches WHERE match_key=?", (new_key,))
+        self.conn.execute(
+            "UPDATE OR REPLACE matches SET match_key=? WHERE match_key=?", (new_key, old_key)
+        )
+        for table in ("events", "snapshots", "predictions", "observations"):
+            self.conn.execute(
+                f"UPDATE OR REPLACE {table} SET match_key=? WHERE match_key=?", (new_key, old_key)
+            )
+
     def put_observation(self, row: dict[str, Any]) -> None:
         self._upsert("observations", row, ("source_id", "video_time_ms"))
 

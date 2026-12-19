@@ -70,12 +70,14 @@ class Pipeline:
         self._tracker = None
         self._tracker_match: str | None = None
         self._n = 0
+        self._match_keys: dict[int, str] = {}  # match object -> key it was last stored under
         self._last_trusted_v: float | None = None
         self._last_in_game_v: float | None = None
         self._latency = deque(maxlen=50)
         self._debug_jpeg: bytes | None = None
         self.last_snapshot: dict | None = None
         model_version = getattr(model, "model_version", None) if model else None
+        store.add_source(source_id, "unknown", None)  # no-op when the caller registered it
         store.add_run(
             self.run_id,
             source_id,
@@ -207,6 +209,10 @@ class Pipeline:
             ]
 
     def _persist_match(self, m) -> None:
+        known = self._match_keys.get(id(m))
+        if known is not None and known != m.match_key:
+            self.store.rename_match(known, m.match_key)
+        self._match_keys[id(m)] = m.match_key
         self.store.put_match(
             {
                 "match_key": m.match_key,
