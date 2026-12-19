@@ -23,6 +23,9 @@ Branch `research/li-minimap`, 2026-12-19. Details and all tables: [minimap.md](m
 
 `read()` median 1.4 ms, p99 about 2.5 ms. Patron destruction is not readable (0 of 4).
 
+Held-out at 2 fps (live default), time-based tracker: 26/26 detected, 0 false; first absence
+median +5.2 s, p90 +23.0 s; declared median +21.8 s, p90 +40.8 s, max +71 s.
+
 ## Interface, as built
 
 ```python

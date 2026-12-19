@@ -126,7 +126,19 @@ while standing 1,004; abstained while destroyed 4,530. Structures that never fel
 declared (18 on the held-out games, 14 on the development games). The time-based tracker gives
 the same events at 1 fps as the frame-count tracker it replaced.
 
-@@TWOFPS@@
+### Held-out at 2 fps (the live default): same two matches, 6,890 frames
+
+Crops re-extracted at 2 fps, same reader and tracker, nothing retuned.
+
+| Tier | Destroyed (api) n | Detected | False destructions | First absence | Declared (live) |
+|---|---|---|---|---|---|
+| guardian | 12 | 12 | 0 | +4.8 / +17.9 / +22 s | +21.0 / +32.8 / +34 s |
+| walker | 5 | 5 | 0 | +5.5 / +28.1 / +30 s | +19.0 / +39.0 / +40 s |
+| base_guardian | 5 | 5 | 0 | +11.0 / +20.2 / +25 s | +41.5 / +59.4 / +71 s |
+| shrine | 4 | 4 | 0 | +4.2 / +5.2 / +6 s | +14.2 / +19.8 / +22 s |
+| all but patron | 26 | 26 | 0 | +5.2 / +23.0 / +30 s | +21.8 / +40.8 / +71 s |
+
+The earliest first-absence time was 4 s before the API time (inside the 5 s tolerance).
 
 ### Late join
 
