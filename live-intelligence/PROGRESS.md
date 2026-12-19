@@ -24,9 +24,9 @@ readers and the model work on their own branches; all four are merged here.
 | Team strength (Elo) | in the model, `models/current = v4` (v3 had a result-timing leak, Codex r2 #2/#3) | DLNS validation tier 1 log loss -0.015 [-0.045, +0.018], not proven; test tier 2 -0.022 [-0.054, +0.013], AUC 0.836 -> 0.852 (exploratory) |
 | Side prior | rejected | worse: +0.013, interval excludes 0 |
 | Draft, soul distribution, dead time, Rejuvenator, LightGBM | measured, not used (D28) | each within ±0.002 log loss |
-| Mid Boss | validated | 8 of 8 claims, right side, 8 to 14 s late, 0 extra, across four games (steal at 974 s included); credit icons and kill feed agree |
-| Rejuvenator active | validated | credit icons against manual labels: precision 0.997-1.0, recall 0.975-0.993 at coverage 0.96-0.99. Snapshot check 56 of 56, but only 5 of those are non-trivial and manually labelled (5 of 5) |
-| Revives | validated | a countdown of 4 s or less while the side holds (or just spent) the Rejuvenator is a revive, not a kill: net kill-count error over four games 14 -> 3; 11 of 16 extra detections are revives |
+| Mid Boss | validated | 8 of 8 claims, right side, 0 extra, across four games (steal at 974 s included); evidence 8 to 14 s after the kill, decided 18 to 24 s after (10 s hold, D31); credit icons and kill feed agree |
+| Rejuvenator active | validated | credit icons against manual labels: precision 1.0, recall 0.975-0.993 at coverage 0.96-0.99. Snapshot check 56 of 56, but only 5 of those are non-trivial and manually labelled (5 of 5) |
+| Revives | validated | a countdown of 4 s or less while the side holds (or just spent) the Rejuvenator is a revive, not a kill: net kill-count error over four games 14 -> 4; 10 of 16 extra detections are revives |
 | Respawn countdown, dead time | validated | ±1 s on 0.966 / 0.975 of held-out readings; dead time at 52 of 56 snapshots, largest error 37 s |
 | Hero icons on portraits | implemented, partial | 18 of 44 heroes learnable from the footage; held-out slots 17 of 19 right, 0 wrong (the rest abstain) |
 | Kill feed | validated, held out | kills precision 0.93 / 0.89, recall 0.86 / 0.91, sides all right; victim hero (known heroes, unambiguous pairs) 17 of 28 and 23 of 25 |
@@ -39,7 +39,7 @@ readers and the model work on their own branches; all four are merged here.
 Reports: `docs/reports/readers-on-footage.md`, `model-on-video.md`, `model-eval-ablation.md`;
 reader docs `docs/portraits.md`, `killfeed.md`, `draft.md`, `scene.md`, `layouts.md`.
 Decisions D25 to D29. Codex reviewed the engine use of the readers twice: round 1 (15
-findings) and round 2 (20 findings, 9 of them P0), all fixed with tests; see section 11.
+findings) and round 2 (20 findings, 9 of them P0), fixed with tests except two open items; see section 11.
 
 Still weak: hero identity covers fewer than half the heroes; drafts on older broadcasts;
 the second replay-banner style; latency numbers were taken on a heavily loaded machine (draft
@@ -211,9 +211,11 @@ Four reviews were run (reports in `docs/reviews/`, every finding in
   #14, #15 (all P2).
 - Model, minimap, glyph reader and service: one round (4 P1, 14 P2), all fixed, **fixes
   unreviewed**.
-- Second iteration (engine use of the new readers): round 1 had 6 P0, 5 P1, 4 P2; round 2
-  had 9 P0, 7 P1, 4 P2 (including 9 of round 1 not fully fixed). All fixed with tests. Round 3
-  result: see the review log.
+- Second iteration (engine use of the new readers): three rounds, the maximum. Round 3 said
+  **do not sign off** (13 of 20 round-2 fixes verified, 9 new findings). Everything was then
+  fixed with tests except: r2 #3 (Elo tuned on all CV folds; open) and the delay part of r2 #1
+  (other results ending during a long broadcast delay can enter a live rating). **The round-3
+  fixes are unreviewed.** Both open items are owner questions in docs/review-log.md.
 
 ## 12. Next steps
 

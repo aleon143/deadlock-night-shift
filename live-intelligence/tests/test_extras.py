@@ -361,7 +361,7 @@ def test_r2_1_a_live_capture_uses_the_kickoff_not_the_wall_time(monkeypatch):
 
     monkeypatch.setattr(pl.time, "time", lambda: 2_000_000_000)
     p = _pipeline(live_capture=True)
-    m = _M(None)
+    m = _M(999999999)  # identified, not archived
     p._predict({}, m, 360)  # first prediction six minutes into the game
     assert p.model.contexts[-1]["match_start_utc"] == 2_000_000_000 - 360
     monkeypatch.setattr(pl.time, "time", lambda: 2_000_000_900)
@@ -376,13 +376,13 @@ def test_r2_1_a_rebuild_reuses_the_stored_kickoff_and_never_takes_a_new_one(monk
     store = Store(":memory:")
     monkeypatch.setattr(pl.time, "time", lambda: 2_000_000_000)
     p = _pipeline(store, live_capture=True)
-    p._predict({}, _M(None), 60)
+    p._predict({}, _M(999999999), 60)
     monkeypatch.setattr(pl.time, "time", lambda: 2_100_000_000)  # rebuilt much later
     q = _pipeline(store, live_capture=True)
     q._rebuilding = True
-    q._predict({}, _M(None), 60)
+    q._predict({}, _M(999999999), 60)
     assert q.model.contexts[-1]["match_start_utc"] == 2_000_000_000 - 60
-    q._predict({}, _M(None, match_key="src#other"), 60)  # a match never predicted live
+    q._predict({}, _M(999999998), 60)  # a match never predicted live
     assert "amber_team" not in q.model.contexts[-1]
 
 
@@ -602,3 +602,97 @@ def test_r2_19_player_boxes_are_taken_at_the_middle_of_their_display_step():
     _, ticks = run(stream)
     f = ticks[-1].features
     assert f["amber_souls_top_share"] == round(12500 / 19750, 4)
+
+
+# --- Codex extras round 3 -----------------------------------------------------------------
+
+
+def test_r3_1_clock_jitter_keeps_the_claim_votes_already_seen():
+    stream = feed_stream(608)
+    for o in stream[600:608]:
+        o.killfeed = [claim_line("amber")]
+    back = game(1608, 606, 30)  # accepted one second behind, then empty feed
+    for o in back:
+        o.killfeed = []
+    engine, ticks = run(stream + back)
+    assert [e.side for e in engine.match.events if e.type == "mid_boss"] == ["amber"]
+    assert ticks[-1].features["amber_mid_boss"] == 1.0
+
+
+def test_r3_2_one_unconfirmed_credit_reading_does_not_make_a_death_a_revive():
+    stream = game(1000, 0, 600) + game(1600, 600, 6, dead={("left", 2)})
+    for i, o in enumerate(stream):
+        o.portraits = credits(i == 596)
+    for o, cd in zip(stream[600:], (25, 3, 23, 22, 21, 20), strict=True):
+        o.portraits = {"left": portraits(respawn=cd, rejuv=False), "right": portraits(rejuv=False)}
+    engine, _ = run(stream)
+    assert engine.match.kills["sapphire"] == 1
+
+
+def test_r3_r2_10_staggered_credits_on_both_sides_commit_no_claim():
+    stream = game(1000, 0, 640)
+    for i, o in enumerate(stream):
+        o.portraits = {"left": portraits(rejuv=i >= 600), "right": portraits(rejuv=i >= 603)}
+    engine, ticks = run(stream)
+    assert not [e for e in engine.match.events if e.type == "mid_boss"]
+    assert ticks[-1].features["amber_mid_boss"] is None
+
+
+def test_r3_r2_7_credits_back_with_no_claim_override_the_feed():
+    stream = feed_stream(625)
+    for i, o in enumerate(stream):
+        if i < 600:
+            o.portraits = credits(False)
+        elif i >= 616:
+            o.portraits = credits(True)
+    _, ticks = run(stream)
+    assert ticks[-1].features["amber_mid_boss"] is None
+
+
+def test_r3_3_a_provisional_live_match_gets_no_rating_until_its_id_is_read(monkeypatch):
+    from dlns_live import pipeline as pl
+
+    monkeypatch.setattr(pl.time, "time", lambda: 2_000_000_000)
+    p = _pipeline(live_capture=True)
+    p._predict({}, _M(None, match_key="src#u1"), 60)
+    assert "amber_team" not in p.model.contexts[-1]
+    rows = p.store.conn.execute("SELECT key FROM meta WHERE key LIKE 'kickoff%'").fetchall()
+    assert rows == []
+
+
+def test_r3_3_through_the_real_pipeline_late_identification_and_resume(monkeypatch):
+    """Real engine and store: frames before the ID is read give no rating; after it, one
+    kickoff is stored under the ID; resume() reuses it at a later wall time."""
+    from dlns_live import pipeline as pl
+    from dlns_live.db.store import Store
+    from dlns_live.pipeline import Pipeline
+    from dlns_live.vision.layout import DLNS_2026
+
+    monkeypatch.setattr(pl, "_archived_start", lambda mid: None)
+    monkeypatch.setattr(pl.time, "time", lambda: 2_000_000_000)
+    store = Store(":memory:")
+
+    class _Pred:
+        p_amber, p_sapphire, tier, model_version, used_context, missing = 0.5, 0.5, 1, "spy", (), ()
+
+    class _Model(_Spy):
+        model_version = "spy"
+
+        def predict(self, features, context=None, max_tier=None):
+            super().predict(features, context, max_tier)
+            return _Pred()
+
+    p = Pipeline("src", store, DLNS_2026, None, model=_Model(), live_capture=True)
+    for o in game(1000, 0, 5, match_id=None) + game(1005, 5, 20):
+        p._advance(o, persist_obs=True, publish=False)
+    starts = [c.get("match_start_utc") for c in p.model.contexts if c is not None]
+    assert starts and starts[0] is None and starts[-1] is not None
+    keys = store.conn.execute("SELECT key, value FROM meta WHERE key LIKE 'kickoff%'").fetchall()
+    assert len(keys) == 1 and keys[0][0] == "kickoff_utc:src:112691800"
+    kickoff = int(keys[0][1])
+    monkeypatch.setattr(pl.time, "time", lambda: 2_100_000_000)
+    p.model.contexts.clear()
+    p.resume()
+    assert {
+        c.get("match_start_utc") for c in p.model.contexts if c and c.get("match_start_utc")
+    } == {kickoff}

@@ -425,7 +425,7 @@ def main() -> int:
         dv, dt_ = with_context(shipped, d.val, data), with_context(shipped, d.test, data)
         ctx_mean = float(np.mean([ctx_metrics["dlns_val"][str(t)]["log_loss"] for t in (1, 2, 3)]))
         adopted = ctx_mean < val_mean[selected]
-        out.append("## 3b. Pre-game context (team strength) and the v3 decision\n")
+        out.append(f"## 3b. Pre-game context (team strength) and the {args.name} decision\n")
         tuning = ctx_report["context"]
         out.append(
             f"Context features in the head: `{', '.join(features)}`. Elo per registry team from "

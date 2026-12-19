@@ -206,6 +206,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.fresh:
         store.clear_derived(source_id)
         store.conn.execute("DELETE FROM observations WHERE source_id=?", (source_id,))
+        store.conn.execute(  # live kickoffs belong to the session being discarded
+            "DELETE FROM meta WHERE key LIKE ?", (f"kickoff_utc:{source_id}:%",)
+        )
         store.commit()
 
     model = load_win_model(args.model)

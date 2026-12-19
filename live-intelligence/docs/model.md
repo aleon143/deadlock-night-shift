@@ -88,14 +88,15 @@ DLNS test, read once after the decision (exploratory): tier 2 log loss 0.4953 ->
 paired difference -0.0216 [-0.0539, +0.0126]; AUC 0.836 -> 0.852; ECE 0.041 -> 0.044. Tier 1
 -0.0212 [-0.0537, +0.0128], tier 3 -0.0225 [-0.0527, +0.0094]. These came from a one-off
 evaluation of `models/v4` that mirrors `scripts/ml_report.py` §3b; `reports/model-eval.md`
-still describes v3 and needs `ml_report.py --name v4` to be regenerated.
+has since been regenerated for v4 (`ml_report.py --name v4 --context elo_diff`).
 
 ### v3 (superseded by v4)
 
 `models/v3`, `model_version = v3+14d4c965-d0ed14f3-bfcb9e40`, kept intact. Same design as v4
 but with both leaks above: results available from kickoff and contiguous-fold CV on
 full-history features. Its validation numbers (0.4727 / 0.4725 / 0.4627, mean 0.4693) and its
-test numbers (tier 2 0.4953 -> 0.4740) are in [reports/model-eval.md](reports/model-eval.md);
+test numbers (tier 2 0.4953 -> 0.4740) were in `reports/model-eval.md` at commit `7dbbc89`
+(the report now shows v4);
 they are optimistic mainly through the CV-chosen L2 strength (the outer splits were never
 used for fitting; the Elo history itself changed only marginally, as no overlapping pair had
 registry teams), and the live kickoff leak affected `predict` calls whose cutoff was after the
@@ -241,7 +242,7 @@ uv run python -m dlns_live.ml.dataset highrank --stratum eternus --suffix _f3
 uv run python -m dlns_live.acquire.herostats download     # only for the ranked-prior ablation
 uv run python -m dlns_live.ml.ablation                    # validation ablations
 uv run python -m dlns_live.ml.train --recipe highrank-dlnscal --name v4 --suffix _f3 --context elo_diff
-uv run python scripts/ml_report.py --name v4 --context elo_diff   # report (not yet rerun for v4)
+uv run python scripts/ml_report.py --name v4 --context elo_diff   # report
 uv run python scripts/ml_report.py --name v2 --suffix "" --context ""   # the v2 report
 uv run python -m dlns_live.ml.train --recipe highrank-dlnscal --name v2 --seed 7   # one recipe
 uv run python -m dlns_live.ml.train --recipe dlns --name v0-dlns --seed 7          # DLNS only

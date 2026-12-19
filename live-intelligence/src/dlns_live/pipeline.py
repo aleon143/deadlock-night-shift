@@ -291,8 +291,15 @@ class Pipeline:
         return self.model.predict(features, context=context)
 
     def _live_kickoff(self, m, game_time_s: int | None) -> int | None:
-        ident = m.match_id if m.match_id is not None else m.match_key
-        key = f"kickoff_utc:{self.source_id}:{ident}"
+        """Only for a match identified by its on-screen ID and not in the archive (Codex
+        extras r3 #3, r2 #1). A provisional match gets nothing: its key changes when the ID
+        is read. A match the archive does not hold cannot be in the model's result history,
+        so a delayed capture cannot leak its own result; an archived match always uses its
+        archived start instead. Results of other games that ended during a broadcast delay
+        can still enter the rating (docs/decisions.md D30)."""
+        if m.match_id is None:
+            return None
+        key = f"kickoff_utc:{self.source_id}:{m.match_id}"
         row = self.store.conn.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
         if row is not None:
             return int(row[0])

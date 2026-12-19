@@ -86,7 +86,7 @@ Paired difference in log loss on the DLNS test split (negative = selected is bet
 | `highrank-dlnscal` minus `mixed` | 1 | -0.0029 [-0.0067, +0.0011] |
 | `highrank-dlnscal` minus `mixed` | 3 | -0.0016 [-0.0093, +0.0066] |
 
-## 3b. Pre-game context (team strength) and the v3 decision
+## 3b. Pre-game context (team strength) and the v4 decision
 
 Context features in the head: `elo_diff`. Elo per registry team from league results strictly before each match (K = 64.0, ratings decay towards the mean with a half-life of 90.0 days; both tuned on DLNS training-period games by Elo's own pre-game log loss). The head `a * z + (c_early * (1 - v) + c_late * v) * elo_diff` replaces Platt scaling when the context is known and is fitted on DLNS train (L2 strength by grouped cross-validation inside DLNS train). Without context the prediction is exactly the Platt one. The full ablation study (draft, side prior, §6.2 state features, LightGBM) is in [model-eval-ablation.md](model-eval-ablation.md).
 

@@ -42,7 +42,12 @@ def test_kill_pairing_never_depends_on_the_hero_read():
 
 
 def test_crowded_windows_are_ambiguous_and_lone_kills_are_not():
-    deaths = [death(100, 7), death(101, 9), death(300, 4), death(301, 5, victim="amber")]
+    deaths = [
+        death(100, 7),
+        death(101, 9),
+        death(300, 4),
+        death(301, 5, victim="amber", killer="sapphire"),
+    ]
     events = [ev(101.0), ev(102.0), ev(301.0), ev(302.0, victim="amber", killer="sapphire")]
     pairs = ek.match_kills(events, deaths)
     amb = ek.ambiguous_pairs(events, deaths, pairs)
@@ -90,3 +95,45 @@ def test_expected_frames_follow_the_dump_sampling():
 @pytest.mark.parametrize("oid", [5, 6, 7, 8])
 def test_every_walker_id_labels_walker_icons(oid):
     assert ek.objective_class(oid) == ek.OBJECTIVE_DETAIL_CLASS["walker"]
+
+
+def test_r3_7_a_pair_with_no_compatible_death_is_never_unambiguous():
+    deaths = [death(100, 7), death(101, 9)]
+    events = [ev(102.0, victim="amber", killer="sapphire")]
+    pairs = ek.match_kills(events, deaths)
+    assert pairs and ek.ambiguous_pairs(events, deaths, pairs) == set(range(len(pairs)))
+
+
+def test_r3_8_an_interrupted_dump_leaves_the_old_cache_whole(tmp_path, monkeypatch):
+    import contextlib
+    import json
+
+    import numpy as np
+
+    cache = tmp_path / "112691800"
+    cache.mkdir()
+    (cache / "index.json").write_text(json.dumps({"source_fingerprint": "A", "frames": []}))
+    frame = SimpleNamespace(video_time_s=1.0, image=np.zeros((1080, 1920, 3), np.uint8))
+
+    class _Src:
+        def __init__(self, *a, **k):
+            pass
+
+        def __iter__(self):
+            yield frame
+            raise KeyboardInterrupt  # interrupted after one crop
+
+    import dlns_live.run as run_mod
+    import dlns_live.video.source as source_mod
+
+    al = SimpleNamespace(video_range=(0, 10), game_time=lambda v: 1)
+    monkeypatch.setattr(ek, "alignment", lambda mid: al)
+    monkeypatch.setattr(ek, "cache_dir", lambda mid: cache)
+    monkeypatch.setattr(ek, "writable_path", lambda p: p)
+    monkeypatch.setattr(ek, "vod_path", lambda mid: tmp_path / "v.mp4")
+    monkeypatch.setattr(run_mod, "file_fingerprint", lambda p: "B")
+    monkeypatch.setattr(source_mod, "FfmpegSource", _Src)
+    with contextlib.suppress(KeyboardInterrupt):
+        ek.dump(112691800)
+    assert sorted(x.name for x in cache.iterdir()) == ["index.json"]
+    assert json.loads((cache / "index.json").read_text())["source_fingerprint"] == "A"

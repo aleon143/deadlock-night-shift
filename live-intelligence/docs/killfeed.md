@@ -90,13 +90,15 @@ with the label being scored. Sides = victim and killer side both right.
 |---|---|---|---|---|---|---|---|---|---|
 | 112691800 | dev | 47 | 51 | 46 | 0.90 | 0.98 | 46/46 | 44/46 | 0.0 s |
 | 112714806 | dev | 53 | 55 | 50 | 0.91 | 0.94 | 50/50 | 50/50 | 0.5 s |
-| 109111762 | held out* | 65 | 73 | 64 | 0.88 | 0.98 | 64/64 | 60/64 | 0.5 s |
+| 109111762 | held out* | 65 | 73 | 64 | 0.88 | 0.98 | 63/63 | 59/63 | 0.5 s |
 | 109130915 | held out* | 54 | 62 | 53 | 0.85 | 0.98 | 53/53 | 49/53 | 0.5 s |
 
 \* after the badge rule; frozen numbers before it below. Removing the hero term changed no
 count; only the 109111762 median delay moved (0.0 → 0.5 s). "Sides right" is conditional on
 a cost that prefers agreeing sides, so it says little on its own; the time-only column pairs
-by delay alone and is the fairer side figure.
+by delay alone and is the fairer side figure. Both side columns count only pairs whose API
+death names a killer (109111762 has one without, at 1754: its victim side is right; review
+extras-r3 #5).
 
 Hero attribution (`label_source = api`). Only **unambiguous** pairs are scored: the event
 can stand for exactly one API death of the same sides inside the window and that death for

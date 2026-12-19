@@ -190,3 +190,28 @@ unless stated.
 | 17 | P2 | Three readings after a gap counted even when they disagreed | The slot counts again only after three agreeing readings in its state |
 | 19 | P2 | Cutoff, jitter, comparison and precision tests were weak | Archive-backed and rebuild cutoff tests, one-second jitter test (found and fixed: coverage now tolerates 2 s of clock jitter), `tests/test_model_on_video.py`, player-box midpoint test |
 | 20 | P2 | D25 misstated the sample boundary and the discrepancy | Corrected in decisions, the report and the engine comment |
+
+## Second iteration, round 3, the last allowed ([report](reviews/live-intelligence-extras-r3.md))
+
+Range `381de54..254445a`. Round-2 verdicts: 13 verified, 7 not fixed. 9 new findings. Verdict:
+do not sign off. No fourth round (CLAUDE.md: three rounds, then the owner decides). Fixed
+after the round, with tests `test_r3_*`, and **not reviewed again**:
+
+| # | Sev | Finding | Fix | State |
+|---|---|---|---|---|
+| r2 #1 | P0 | A delayed capture's estimated cutoff still admits later results | Live ratings only once the match ID is read; archived start if archived, else the stored kickoff under the ID (D30) | Partly: results of other games that ended during a long delay can still enter. **Owner question** |
+| r2 #3 | P0 | Elo K and half-life are tuned on all training folds, so CV inputs still depend on held folds | Not fixed. The outer validation and test splits never enter tuning or fitting; the effect is on the L2 choice (already at the grid edge) | **Open, owner question**: tune Elo per fold (another refit, v5) or accept |
+| r2 #7 | P0 | Feed coverage overrode credits found on with no claim on record | That case now makes the count unknown whatever the feed showed | Fixed |
+| r2 #10 | P1 | Staggered credit icons on both sides committed the first side (109111762 at 2 fps) | Icon claims wait 10 s; the other side appearing meanwhile leaves ownership unknown (D31) | Fixed; claims decided 10 s later |
+| r2 #14 | P1 | cv-eval.md still said 9 revives, error 5 | Updated (now 10 of 16, error 4, after r3 #2) | Fixed |
+| r2 #15 | P1 | The 46 zeros called certain from the API | Called inferred (`weak`); 109111762 example cited | Fixed |
+| r2 #19 | P2 | Cutoff tests did not exercise late identification or resume | Test through the real Pipeline and store: no rating before the ID, one kickoff under the ID, `resume()` reuses it | Fixed |
+| 1 | P0 | Clock jitter dropped all pending claim votes and published 0 | Only votes dated after the frame are dropped | Fixed |
+| 2 | P0 | One unconfirmed credit reading turned a real kill into a revive | Only confirmed icons count as held. Costs one real revive in 109111762 (net kill error 3 -> 4) | Fixed. Correcting a revive later when a long countdown follows is not built |
+| 3 | P0 | Kickoff key changed on identification; `--fresh` kept old kickoffs | Keyed by match ID only, provisional matches get none; `--fresh` deletes them | Fixed |
+| 4 | P1 | Portrait evaluator labelled 0 after the last labelled tile | Returns not-labelled; 109130915 manual precision 0.997 -> 1.000 | Fixed |
+| 5 | P1 | Unknown API killer counted as a correct side | Not scored; 109111762 sides 63/63 (+1 unscored), time-only 59/63 | Fixed |
+| 6 | P1 | D28 cited v3 intervals | v4 intervals per tier; combined state features +0.0026 stated | Fixed |
+| 7 | P2 | A side-incompatible pair could be unambiguous | Exactly one compatible candidate each way, and the pair compatible | Fixed (held-out numbers unchanged) |
+| 8 | P2 | An interrupted crop dump could mix recordings | Written to a new folder, each write checked, swapped in whole | Fixed |
+| 9 | P2 | model.md said the report was still v3 | Updated; the report heading now follows the model name | Fixed |

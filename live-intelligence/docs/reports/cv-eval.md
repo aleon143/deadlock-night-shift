@@ -50,12 +50,12 @@ Rejuvenator revive and deaths in the last seconds of a game; the HUD shows both.
   someone looks, count them as 2 misses and 11 unexplained detections.
 
 Extra detections and the kill-count error are different numbers. Over A1, A2, B1 and B2
-(A3 is the same match as A2) there are 3 + 2 + 8 + 3 = 16 extra detections; 9 of them are now
-recorded `uncertain` as Rejuvenator revives and not counted as kills
-(`docs/reports/readers-on-footage.md`). The net team-count error, |engine − API| summed over
-both sides, is smaller because misses offset extras: 1, 1, 3 and 0 now (B1: engine 54 and 14
-against the API's 52 and 13; 8 extras, 3 of them revives, minus 2 misses), 14 in total before
-the revive rule (published figures, not re-run) and 5 now. Re-run with `eval.cv_eval` on 2026-12-19; the table above
+(A3 is the same match as A2) there are 3 + 2 + 8 + 3 = 16 extra detections; 10 of them are
+now recorded `uncertain` as Rejuvenator revives and not counted as kills (3, 1, 3, 3, after
+Codex extras r3; `docs/reports/readers-on-footage.md`). The net team-count error, |engine −
+API| summed over both sides, is smaller because misses offset extras: 0, 1, 3 and 0 now (B1:
+engine 54 and 14 against the API's 52 and 13; 8 extras, 3 of them revives, minus 2 misses), 14
+in total before the revive rule (published figures, not re-run) and 4 now. Re-run with `eval.cv_eval` on 2026-12-19; the table above
 reproduced.
 
 ## Clock, souls, identity

@@ -78,8 +78,8 @@ def manual_rejuv_label(match: dict, match_id: int, screen: str, t: int) -> int:
                 continue
             if first <= t <= last:
                 return 1
-            if before < t < first or (after is not None and last < t < after):
-                return -1
+            if before < t < first or (last < t and (after is None or t < after)):
+                return -1  # between looked-at tiles, or after the last one (review r3 #4)
             return 0
     return -1
 

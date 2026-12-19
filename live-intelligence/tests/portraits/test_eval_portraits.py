@@ -22,3 +22,11 @@ def test_unreadable_boxes_abstain_and_report_coverage():
     assert res["tp"] == 1 and res["fn"] == 0 and res["fp"] == 0
     assert res["n_pos"] == 1 and res["n_neg"] == 1
     assert res["recall"] == 1.0  # the unreadable positive is not a miss
+
+
+def test_r3_4_after_the_last_labelled_tile_with_no_end_nothing_is_labelled():
+    from dlns_live.tools.eval_portraits import manual_rejuv_label
+
+    match = {"mid_boss": [{"destroyed_time_s": 1560}]}
+    assert manual_rejuv_label(match, 109130915, "left", 1692) == 1
+    assert manual_rejuv_label(match, 109130915, "left", 1693) == -1

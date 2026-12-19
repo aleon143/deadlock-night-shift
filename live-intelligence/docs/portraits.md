@@ -188,7 +188,7 @@ abstention: left out of precision and recall, reported as coverage (scored / lab
 | dev 112714806 | 1.000 / 0.993 (285, 32) | 0.964 | 0.993 / 0.993 (272, 2755) | 0.985 | 47 |
 | dev 112691800 | 1.000 / 0.975 (197, 195) | 0.985 | 0.979 / 0.576 (323, 3158) | 0.989 | 38 |
 | **held out 109111762** | **1.000 / 0.976** (297, 90) | 0.970 | 0.972 / 0.879 (321, 3030) | 0.986 | 49 |
-| **held out 109130915** | **0.997 / 0.986** (286, 33) | 0.967 | 0.996 / 0.996 (274, 2910) | 0.988 | 38 |
+| **held out 109130915** | **1.000 / 0.986** (286, 32) | 0.967 | 0.996 / 0.996 (274, 2910) | 0.988 | 38 |
 
 Re-run 2026-12-19 (scans `kSoLtekXbKk`, `kSoLtekXbKk_g2`, `qp0mpcj7qYs`). The earlier table
 counted an unreadable box as "no icons", so unreadable frames were misses; with abstention

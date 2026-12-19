@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -168,7 +169,12 @@ def dump(match_id: int) -> Path:
     al = alignment(match_id)
     v0, v1 = al.video_range
     out = writable_path(cache_dir(match_id))
-    out.mkdir(parents=True, exist_ok=True)
+    # Written into a fresh folder and swapped in whole, so an interrupted run never leaves
+    # crops of two recordings under one fingerprint (review extras-r3 #8).
+    tmp = out.with_name(out.name + ".partial")
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    tmp.mkdir(parents=True)
     x0, y0, x1, y1 = CACHE_BOX
     video = vod_path(match_id)
     fingerprint = file_fingerprint(video)  # ties the crops to this recording (enrich checks)
@@ -179,11 +185,18 @@ def dump(match_id: int) -> Path:
         if g is None:
             continue
         name = f"{fr.video_time_s:08.1f}.png"
-        cv2.imwrite(str(out / name), fr.image[y0:y1, x0:x1])
+        if not cv2.imwrite(str(tmp / name), fr.image[y0:y1, x0:x1]):
+            raise OSError(f"could not write {tmp / name}")
         index.append({"video_time_s": fr.video_time_s, "game_time_s": g, "file": name})
-    (out / "index.json").write_text(
+    (tmp / "index.json").write_text(
         json.dumps({"box": CACHE_BOX, "source_fingerprint": fingerprint, "frames": index})
     )
+    old = out.with_name(out.name + ".old")
+    if out.exists():
+        out.rename(old)
+    tmp.rename(out)
+    if old.exists():
+        shutil.rmtree(old)
     return out
 
 
@@ -344,7 +357,12 @@ def ambiguous_pairs(events, deaths, pairs) -> set[int]:
     are reported apart and never in the headline hero accuracy."""
     deg_i = [sum(_in_window(ev, d) and _same_sides(ev, d) for d in deaths) for ev in events]
     deg_j = [sum(_in_window(ev, d) and _same_sides(ev, d) for ev in events) for d in deaths]
-    return {k for k, (i, j) in enumerate(pairs) if deg_i[i] > 1 or deg_j[j] > 1}
+    # Exactly one compatible candidate each way, and the pair itself compatible (r3 #7).
+    return {
+        k
+        for k, (i, j) in enumerate(pairs)
+        if deg_i[i] != 1 or deg_j[j] != 1 or not _same_sides(events[i], deaths[j])
+    }
 
 
 def hero_stats(rows: list[dict], known: set[int]) -> dict:
@@ -468,8 +486,10 @@ def score(match_id: int, matcher="default", use_heroes: bool = False) -> dict:
                 "t": d["t"],
                 "delay": round(ev.first_seen - d["t"], 1),
                 "victim_side_ok": ev.victim_faction == d["victim_faction"],
-                "killer_side_ok": d["killer_faction"] is None
-                or ev.killer_faction == d["killer_faction"],
+                # None when the API names no killer: not scored (review extras-r3 #5).
+                "killer_side_ok": None
+                if d["killer_faction"] is None
+                else ev.killer_faction == d["killer_faction"],
                 "victim_hero": [ev.victim_hero_id, d["victim_hero"]],
                 "killer_hero": [ev.killer_hero_id, d["killer_hero"]],
             }
@@ -477,7 +497,11 @@ def score(match_id: int, matcher="default", use_heroes: bool = False) -> dict:
     amb = ambiguous_pairs(kills, deaths, pairs)
     for k, r in enumerate(rows):
         r["ambiguous"] = k in amb
-    both_ok = sum(r["victim_side_ok"] and r["killer_side_ok"] for r in rows)
+    known_rows = [r for r in rows if r["killer_side_ok"] is not None]
+    both_ok = sum(r["victim_side_ok"] and r["killer_side_ok"] for r in known_rows)
+    time_known = [
+        (i, j) for i, j in match_kills(kills, deaths, sides=False) if deaths[j]["killer_faction"]
+    ]
     time_pairs = match_kills(kills, deaths, sides=False)
     unmatched = [kills[i] for i in set(range(len(kills))) - {i for i, _ in pairs}]
     out["kills"] = {
@@ -486,10 +510,15 @@ def score(match_id: int, matcher="default", use_heroes: bool = False) -> dict:
         "api_observed": len(observed),
         "detected": len(kills),
         "matched": len(pairs),
+        # Both sides right, over pairs whose API death names a killer; the rest are counted.
         "sides_correct": both_ok,
+        "sides_scored": len(known_rows),
+        "killer_unknown_in_api": len(rows) - len(known_rows),
+        "victim_side_correct": sum(r["victim_side_ok"] for r in rows),
         # Side accuracy when pairing by time alone: the default cost rewards agreeing sides.
         "time_only_matched": len(time_pairs),
-        "time_only_sides_correct": sum(_same_sides(kills[i], deaths[j]) for i, j in time_pairs),
+        "time_only_sides_scored": len(time_known),
+        "time_only_sides_correct": sum(_same_sides(kills[i], deaths[j]) for i, j in time_known),
         "precision": round(len(pairs) / max(len(kills), 1), 4),
         "recall": round(len(pairs) / max(len(deaths), 1), 4),
         "recall_observed": round(len(paired_j & set(observed)) / max(len(observed), 1), 4),
