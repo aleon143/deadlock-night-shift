@@ -6,6 +6,11 @@ import {
   COVERAGE_EVENTS_ANCHOR,
   EVENT_COLUMNS,
   eventListRows,
+  HERO_POOL_COLUMNS,
+  PLAYER_COLUMNS,
+  TEAM_COLUMNS,
+  TEAM_HERO_POOL_COLUMNS,
+  playerHeroPoolRows,
   notCountedCell,
   notCountedText,
   filterFacetRows,
@@ -211,8 +216,8 @@ describe('event page', () => {
     const group: StandingsGroup = {
       region: 'EU',
       rows: [
-        { rank: 1, team: { team_id: 'b', name: 'B' }, series_wins: 2, series_losses: 0, game_wins: 4, game_losses: 1, game_diff: 3 },
-        { rank: 2, team: { team_id: 'a', name: 'A' }, series_wins: 1, series_losses: 1, game_wins: 3, game_losses: 3, game_diff: 0 },
+        { rank: 1, team: { team_id: 'b', name: 'B', logo: null }, series_wins: 2, series_losses: 0, game_wins: 4, game_losses: 1, game_diff: 3 },
+        { rank: 2, team: { team_id: 'a', name: 'A', logo: null }, series_wins: 1, series_losses: 1, game_wins: 3, game_losses: 3, game_diff: 0 },
       ],
     };
     const rows = standingsRows(group);
@@ -227,7 +232,7 @@ describe('event page', () => {
     match_id: 1,
     status: 'eligible',
     winning_side: 'amber',
-    winner: { team_id: 'a', name: 'A' },
+    winner: { team_id: 'a', name: 'A', logo: null },
     duration_s: 1800,
     ...over,
   });
@@ -251,10 +256,10 @@ describe('event page', () => {
       stage: 'finals',
       format: 'bo3',
       status: 'completed',
-      team_a: { team_id: 'a', name: 'A' },
-      team_b: { team_id: 'b', name: 'B' },
+      team_a: { team_id: 'a', name: 'A', logo: null },
+      team_b: { team_id: 'b', name: 'B', logo: null },
       score: { team_a: 2, team_b: 1 },
-      winner: { team_id: 'a', name: 'A' },
+      winner: { team_id: 'a', name: 'A', logo: null },
       result_source: 'awarded',
       first_start_time: '2026-12-11T10:00:00Z',
       games: [game({})],
@@ -297,6 +302,20 @@ describe('player and team pages', () => {
     // A hero without exported art keeps the key, as null: the table shows the initials fallback.
     const [textOnly] = matchHistoryRows([{ ...first, hero: { hero_id: 1, name: 'X', portrait: null } }]);
     expect(rich(textOnly?.cells.hero)).toHaveProperty('portrait', null);
+  });
+
+  it('hero pool rows carry the hero colour and the games column has a row-hued bar', () => {
+    const pool = [
+      { hero: { hero_id: 5, name: 'Five', portrait: null }, games: 4, win_rate: rate(2, 4), kda: { value: 2, n: 4 }, souls_per_min: { value: 500, n: 4 } },
+    ] as unknown as PagePlayer['hero_pool'];
+    const [row] = playerHeroPoolRows(pool, new Map([[5, '#112233']]));
+    expect(row?.hue).toBe('#112233');
+    expect(rich(row?.cells.hero).hue).toBe('#112233');
+    expect(HERO_POOL_COLUMNS.find((c) => c.key === 'games')?.bar).toEqual({ hue: 'row' });
+    expect(TEAM_HERO_POOL_COLUMNS.find((c) => c.key === 'picks')?.bar).toEqual({ hue: 'row' });
+    expect(playerHeroPoolRows(pool)[0]?.hue).toBeUndefined();
+    expect(PLAYER_COLUMNS.find((c) => c.key === 'games')?.bar).toBeDefined();
+    expect(TEAM_COLUMNS.find((c) => c.key === 'games')?.bar).toBeDefined();
   });
 
   it('filters history rows by prefixed facets', () => {

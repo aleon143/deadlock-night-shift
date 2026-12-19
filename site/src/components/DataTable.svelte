@@ -11,12 +11,15 @@
     formatSigned,
     formatSouls,
   } from '../lib/format';
+  import { barWidth, cellNumber, columnMaxima } from '../lib/table-bars';
   import EmptyState from './EmptyState.svelte';
   import LowSampleBadge from './LowSampleBadge.svelte';
 
   interface Props {
     /** Accessible name of the table; visible unless `hideCaption`. */
     caption: string;
+    /** Links the start of the caption (a name) to its page; `caption` must begin with `text`. */
+    captionLead?: { text: string; href: string };
     columns: Column[];
     rows: TableRow[];
     initialSort?: SortState | null;
@@ -35,10 +38,17 @@
      * is a new array: an explorer that swaps in a larger copy of the same list keeps the page.
      */
     resetKey?: string;
+    /**
+     * Bar maxima by column key, from the caller's unfiltered rows, so filtering never changes
+     * the scale (spec: bars measure against the rows before filtering). Columns left out fall
+     * back to the max over `rows`.
+     */
+    barMax?: Record<string, number>;
   }
 
   let {
     caption,
+    captionLead,
     columns,
     rows,
     initialSort = null,
@@ -50,6 +60,7 @@
     note,
     id = 'table',
     resetKey,
+    barMax,
   }: Props = $props();
 
   // Initial values only: later changes come from user interaction.
@@ -77,6 +88,32 @@
       page = 1;
     }
   });
+  // Portrait rows are taller (portrait + ring); tables without portraits keep --row-height.
+  const hasPortraits = $derived(
+    rows.some((row) =>
+      columns.some((c) => {
+        const cell = row.cells[c.key];
+        return cell !== null && typeof cell === 'object' && (cell.portrait !== undefined || (cell.items?.some((i) => i.portrait !== undefined) ?? false));
+      }),
+    ),
+  );
+  // A column with any team logo reserves the 24 px slot in every row, so names line up.
+  const logoColumns = $derived(
+    new Set(
+      columns
+        .filter((c) =>
+          rows.some((row) => {
+            const cell = row.cells[c.key];
+            return cell !== null && typeof cell === 'object' && !!cell.logo;
+          }),
+        )
+        .map((c) => c.key),
+    ),
+  );
+  const hasLarge = $derived(columns.some((c) => c.portraitSize === 'lg'));
+  // Bar maxima come from the full rows (before sorting and paging), so a bar means the same on
+  // every page; a caller with filters passes `barMax` from its unfiltered rows.
+  const maxima = $derived({ ...columnMaxima(rows, columns), ...barMax });
   const hasSecondary = $derived(columns.some((c) => c.priority === 'secondary'));
 
   function onSort(col: Column) {
@@ -136,14 +173,28 @@
   }
 </script>
 
-<div class="dt" class:more={moreColumns}>
+{#snippet portraitBox(c: RichCell, lg = false)}
+  <span class="portrait" class:lg style:--ring={c.hue ?? 'var(--hero-fallback)'} aria-hidden="true">
+    {#if c.portrait}<img src={c.portrait} alt="" width={lg ? 40 : 32} height={lg ? 40 : 32} loading="lazy" />{:else}{c.text.slice(0, 2)}{/if}
+  </span>
+{/snippet}
+
+{#snippet logoBox(c: RichCell)}
+  {#if c.logo}
+    <span class="logo" aria-hidden="true"><img src={c.logo} alt="" width="24" height="24" loading="lazy" /></span>
+  {:else}
+    <span class="logo-slot" aria-hidden="true"></span>
+  {/if}
+{/snippet}
+
+<div class="dt" class:more={moreColumns} class:lg-rows={hasLarge} class:has-portraits={hasPortraits}>
   {#if !hideCaption || note || hasSecondary}
     <div class="dt-top">
       <!-- A hidden caption hides only the title: the note carries thresholds and missing-data
            counts, so it always shows (Codex phase 4 r1). -->
       {#if !hideCaption || note}
         <div>
-          {#if !hideCaption}<h3 class="dt-caption" id="{id}-caption">{caption}</h3>{/if}
+          {#if !hideCaption}<h3 class="dt-caption" id="{id}-caption">{#if captionLead && caption.startsWith(captionLead.text)}<a class="entity" href={captionLead.href}>{captionLead.text}</a>{caption.slice(captionLead.text.length)}{:else}{caption}{/if}</h3>{/if}
           {#if note}<p class="dt-note" id="{id}-note">{note}</p>{/if}
         </div>
       {/if}
@@ -187,7 +238,7 @@
                   {#if col.title && col.title !== col.label}<span class="visually-hidden">({col.title})</span>{/if}
                 </button>
               {:else}
-                <span class="th-label" title={col.title}>{col.label}</span>
+                <span class="th-label" title={col.title}>{#if col.href}<a class="entity" href={col.href}>{col.label}</a>{:else}{col.label}{/if}</span>
               {/if}
             </th>
           {/each}
@@ -202,7 +253,7 @@
           </tr>
         {:else}
           {#each visible as row (row.id)}
-            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}">
+            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}" style:--row-hue={row.hue}>
               {#each columns as col, ci (col.key)}
                 {@const cell = row.cells[col.key]}
                 {@const r = rich(cell)}
@@ -210,14 +261,14 @@
                   <th scope="row" class="sticky-col a-{align(col)}">
                     <span class="first">
                       {#if r?.portrait !== undefined}
-                        <span class="portrait" aria-hidden="true">
-                          {#if r.portrait}<img src={r.portrait} alt="" width="24" height="24" loading="lazy" />{:else}{r.text.slice(0, 2)}{/if}
-                        </span>
+                        {@render portraitBox(r, col.portraitSize === 'lg')}
+                      {:else if logoColumns.has(col.key)}
+                        {@render logoBox(r ?? { text: '' })}
                       {/if}
                       {#if r?.href}
-                        <a class="entity" href={r.href}>{r.text}</a>
+                        <a class="entity" href={r.href} title={r.text}>{r.text}</a>
                       {:else}
-                        <span>{formatCell(cell, col.kind)}</span>
+                        <span title={formatCell(cell, col.kind)}>{formatCell(cell, col.kind)}</span>
                       {/if}
                       {#if r?.sub}<span class="sub">{r.sub}</span>{/if}
                       {#if row.lowSample}<LowSampleBadge compact />{/if}
@@ -234,9 +285,7 @@
                         {#each r.items as item, i (item.href ?? `${i}:${item.text}`)}
                           <li class="first">
                             {#if item.portrait !== undefined}
-                              <span class="portrait" aria-hidden="true">
-                                {#if item.portrait}<img src={item.portrait} alt="" width="24" height="24" loading="lazy" />{:else}{item.text.slice(0, 2)}{/if}
-                              </span>
+                              {@render portraitBox(item)}
                             {/if}
                             {#if item.href}<a class="entity" href={item.href}>{item.text}</a>{:else}<span>{item.text}</span>{/if}
                             {#if item.sub}<span class="sub">{item.sub}</span>{/if}
@@ -245,10 +294,13 @@
                       </ul>
                     {:else if r?.portrait !== undefined}
                       <span class="first">
-                        <span class="portrait" aria-hidden="true">
-                          {#if r.portrait}<img src={r.portrait} alt="" width="24" height="24" loading="lazy" />{:else}{r.text.slice(0, 2)}{/if}
-                        </span>
+                        {@render portraitBox(r, col.portraitSize === 'lg')}
                         {#if r.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r.text}</span>{/if}
+                      </span>
+                    {:else if logoColumns.has(col.key)}
+                      <span class="first">
+                        {@render logoBox(r ?? { text: '' })}
+                        {#if r?.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r?.text ?? formatCell(cell, col.kind)}</span>{/if}
                       </span>
                     {:else if r?.href}
                       <a class="entity" href={r.href}>{r.text}</a>
@@ -256,6 +308,12 @@
                       {formatCell(cell, col.kind)}
                     {/if}
                     {#if r?.sub && !r.items}<span class="sub">{r.sub}</span>{/if}
+                    {#if col.bar}
+                      {@const max = maxima[col.key] ?? 0}
+                      <span class="bar" class:row-hue={col.bar.hue === 'row' && row.hue} aria-hidden="true" style="--w:{barWidth(cellNumber(cell), max)}%">
+                        {#if col.bar.mid !== undefined && max >= col.bar.mid && cellNumber(cell) !== null}<span class="bar-mid" style="--m:{Math.min(100, (col.bar.mid / max) * 100)}%"></span>{/if}
+                      </span>
+                    {/if}
                     {#if cell === null || cell === undefined}<span class="visually-hidden">not available</span>{/if}
                   </td>
                 {/if}
@@ -338,6 +396,9 @@
     background: var(--surface-1);
     box-shadow: var(--lit-edge);
     overscroll-behavior-x: contain;
+    /* Keyboard focus scrolls a cell into view, not out from under the sticky header row
+       (34 px + its 1 px rule); the sticky first column is handled by lib/sticky-focus.ts. */
+    scroll-padding-top: 36px;
   }
   table {
     width: 100%;
@@ -460,6 +521,8 @@
   .first {
     display: inline-flex;
     align-items: center;
+    /* Centre on the row's text, not on its baseline, so portrait cells line up with plain ones. */
+    vertical-align: middle;
     gap: var(--space-2);
   }
   .first .sub {
@@ -482,16 +545,87 @@
     flex: none;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
+    /* Hero-colour ring (2 px, outside the box); the fallback is a neutral border colour. */
+    box-shadow: 0 0 0 2px var(--ring, var(--hero-fallback));
     background: var(--surface-3);
     font-size: 9px;
     font-weight: 600;
     color: var(--text-muted);
     overflow: hidden;
   }
+  /* Room for the 32 px portrait and its 2 px ring (+ 2 px air), only where a portrait is shown. */
+  .has-portraits tbody tr:not(.empty-row) > * {
+    height: max(var(--row-height), calc(var(--portrait-size) + 8px));
+  }
+  .lg-rows tbody tr:not(.empty-row) > * {
+    height: calc(var(--portrait-lg) + 8px);
+  }
+  /* Team logo: 24 px on --surface-2 so white and grey marks stay visible on the dark theme. */
+  .logo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .logo-slot {
+    flex: none;
+    width: 24px;
+    height: 24px;
+  }
+  .logo img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .portrait.lg {
+    width: var(--portrait-lg);
+    height: var(--portrait-lg);
+  }
   .portrait img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* Magnitude bar under the number: supplementary, the value stays as text. */
+  td:has(.bar) {
+    position: relative;
+  }
+  .bar {
+    position: absolute;
+    inset-inline: var(--space-3);
+    bottom: 3px;
+    height: var(--bar-height);
+    border-radius: var(--bar-height);
+    background: var(--border);
+    overflow: visible;
+  }
+  .bar::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--w);
+    border-radius: inherit;
+    background: var(--accent);
+    opacity: var(--bar-opacity);
+  }
+  .bar.row-hue::before {
+    background: var(--row-hue);
+  }
+  .bar-mid {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    left: var(--m);
+    width: 1px;
+    background: var(--text-muted);
   }
 
   /* Sticky first column with a hairline rib. */
@@ -570,6 +704,42 @@
   }
 
   @media (max-width: 640px) {
+    /* Phones: the sticky first column takes at most 45 % of the screen, so the stats stay
+       reachable (Codex visual refresh r1). The name keeps one line and ends in an ellipsis
+       (its link text and title stay whole; a label without a link wraps instead); an alias stacks under it. */
+    /* max-content capped at 45vw: the table cannot squeeze a name that fits below its width. */
+    tbody .sticky-col .first {
+      flex-wrap: wrap;
+      row-gap: 0;
+      width: max-content;
+      max-width: 45vw;
+    }
+    tbody .sticky-col .first > :is(a, span):not(.portrait, .logo, .logo-slot) {
+      min-width: 0;
+      max-width: 100%;
+    }
+    tbody .sticky-col .first > a {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* A label without a link (a patch) has no title to reveal a cut: it wraps instead. */
+    tbody .sticky-col .first > span:not(.portrait, .logo, .logo-slot, .sub) {
+      white-space: normal;
+    }
+    /* Beside a logo or portrait the name gets the rest of the line, so it ends in an ellipsis
+       instead of wrapping under the image. */
+    tbody .sticky-col .first > :is(.logo, .logo-slot) + :is(a, span) {
+      max-width: calc(100% - 24px - var(--space-2));
+    }
+    tbody .sticky-col .first > .portrait + :is(a, span) {
+      max-width: calc(100% - var(--portrait-size) - var(--space-2));
+    }
+    tbody .sticky-col .first > .portrait.lg + :is(a, span) {
+      max-width: calc(100% - var(--portrait-lg) - var(--space-2));
+    }
+    tbody .sticky-col .first > .sub {
+      flex-basis: 100%;
+    }
     .more-toggle {
       display: inline-flex;
     }

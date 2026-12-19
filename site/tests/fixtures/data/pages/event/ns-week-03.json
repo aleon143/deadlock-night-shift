@@ -415,7 +415,7 @@
   "kind": "week",
   "page": "event",
   "regions": ["EU", "NA"],
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": "ns-week-03", "label": "Night Shift #03", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -429,7 +429,7 @@
           "game_number": 1,
           "match_id": 39915107,
           "status": "eligible",
-          "winner": {"name": "Abrahams", "team_id": "abrahams"},
+          "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
           "winning_side": "amber"
         }
       ],
@@ -439,9 +439,9 @@
       "series_id": "ns-week-03-eu-challenger",
       "stage": "challenger",
       "status": "completed",
-      "team_a": {"name": "Abrahams", "team_id": "abrahams"},
-      "team_b": {"name": "Lotos", "team_id": "lotos"},
-      "winner": {"name": "Abrahams", "team_id": "abrahams"}
+      "team_a": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "team_b": {"logo": null, "name": "Lotos", "team_id": "lotos"},
+      "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
     },
     {
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -454,7 +454,7 @@
           "game_number": 1,
           "match_id": 39923394,
           "status": "eligible",
-          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
           "winning_side": "amber"
         },
         {
@@ -463,7 +463,7 @@
           "game_number": 2,
           "match_id": 39933352,
           "status": "eligible",
-          "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
           "winning_side": "amber"
         }
       ],
@@ -473,9 +473,9 @@
       "series_id": "ns-week-03-eu-finals",
       "stage": "finals",
       "status": "completed",
-      "team_a": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-      "team_b": {"name": "Abrahams", "team_id": "abrahams"},
-      "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+      "team_a": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "team_b": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
     },
     {
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -488,7 +488,7 @@
           "game_number": 1,
           "match_id": 39943414,
           "status": "eligible",
-          "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+          "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
           "winning_side": "sapphire"
         }
       ],
@@ -498,9 +498,9 @@
       "series_id": "ns-week-03-na-challenger",
       "stage": "challenger",
       "status": "completed",
-      "team_a": {"name": "PKP", "team_id": "pkp"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+      "team_a": {"logo": null, "name": "PKP", "team_id": "pkp"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -513,7 +513,7 @@
           "game_number": 1,
           "match_id": 39950076,
           "status": "eligible",
-          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
           "winning_side": "amber"
         },
         {
@@ -522,7 +522,7 @@
           "game_number": 2,
           "match_id": 39955841,
           "status": "eligible",
-          "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"},
+          "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
           "winning_side": "amber"
         }
       ],
@@ -532,9 +532,9 @@
       "series_id": "ns-week-03-na-finals",
       "stage": "finals",
       "status": "completed",
-      "team_a": {"name": "Hydra Nation", "team_id": "hydra-nation"},
-      "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team_a": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     }
   ],
   "standings": [
@@ -548,7 +548,7 @@
           "rank": 1,
           "series_losses": 0,
           "series_wins": 1,
-          "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+          "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
         },
         {
           "game_diff": -1,
@@ -557,7 +557,7 @@
           "rank": 2,
           "series_losses": 1,
           "series_wins": 1,
-          "team": {"name": "Abrahams", "team_id": "abrahams"}
+          "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
         },
         {
           "game_diff": -1,
@@ -566,7 +566,7 @@
           "rank": 3,
           "series_losses": 1,
           "series_wins": 0,
-          "team": {"name": "Lotos", "team_id": "lotos"}
+          "team": {"logo": null, "name": "Lotos", "team_id": "lotos"}
         }
       ]
     },
@@ -580,7 +580,7 @@
           "rank": 1,
           "series_losses": 0,
           "series_wins": 1,
-          "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+          "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
         },
         {
           "game_diff": -1,
@@ -589,7 +589,7 @@
           "rank": 2,
           "series_losses": 1,
           "series_wins": 1,
-          "team": {"name": "Lil Troops", "team_id": "lil-troops"}
+          "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
         },
         {
           "game_diff": -1,
@@ -598,7 +598,7 @@
           "rank": 3,
           "series_losses": 1,
           "series_wins": 0,
-          "team": {"name": "PKP", "team_id": "pkp"}
+          "team": {"logo": null, "name": "PKP", "team_id": "pkp"}
         }
       ]
     }
@@ -609,73 +609,73 @@
       "metric_id": "kda",
       "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
       "stat": {"n": 2, "value": 16.0},
-      "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "metric_id": "kda",
       "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
       "stat": {"n": 2, "value": 10.75},
-      "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "metric_id": "kda",
       "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "stat": {"n": 2, "value": 10.0},
-      "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "metric_id": "souls_per_min",
       "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
       "stat": {"n": 2, "value": 1505.9864712514093},
-      "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "metric_id": "souls_per_min",
       "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
       "stat": {"n": 2, "value": 1465.387146304014},
-      "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+      "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
     },
     {
       "metric_id": "souls_per_min",
       "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
       "stat": {"n": 2, "value": 1385.3776775648253},
-      "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "metric_id": "damage_per_min",
       "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "stat": {"n": 2, "value": 1074.4193912063133},
-      "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },
     {
       "metric_id": "damage_per_min",
       "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
       "stat": {"n": 3, "value": 1029.0998766954376},
-      "team": {"name": "Abrahams", "team_id": "abrahams"}
+      "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
     },
     {
       "metric_id": "damage_per_min",
       "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
       "stat": {"n": 2, "value": 988.0324632594867},
-      "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+      "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
     },
     {
       "metric_id": "healing_per_min",
       "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
       "stat": {"n": 3, "value": 434.1676942046856},
-      "team": {"name": "Abrahams", "team_id": "abrahams"}
+      "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
     },
     {
       "metric_id": "healing_per_min",
       "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
       "stat": {"n": 3, "value": 416.33605600933487},
-      "team": {"name": "Lil Troops", "team_id": "lil-troops"}
+      "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
     },
     {
       "metric_id": "healing_per_min",
       "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
       "stat": {"n": 2, "value": 329.3404735062007},
-      "team": {"name": "Hydra Nation", "team_id": "hydra-nation"}
+      "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     }
   ],
   "ungrouped_games": []

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "page": "ratings",
   "scope": {
@@ -21,7 +21,8 @@
       "rank": 1,
       "team": {
         "team_id": "team-focus",
-        "name": "Team Focus"
+        "name": "Team Focus",
+        "logo": null
       },
       "rating": 1516.0,
       "games": 1,
@@ -40,7 +41,8 @@
           "series_id": "shift06-finals-auskr-focus",
           "opponent": {
             "team_id": "auskr",
-            "name": "AUSKR"
+            "name": "AUSKR",
+            "logo": null
           },
           "won": true,
           "before": 1500.0,
@@ -53,7 +55,8 @@
       "rank": 2,
       "team": {
         "team_id": "auskr",
-        "name": "AUSKR"
+        "name": "AUSKR",
+        "logo": null
       },
       "rating": 1484.0,
       "games": 1,
@@ -72,7 +75,8 @@
           "series_id": "shift06-finals-auskr-focus",
           "opponent": {
             "team_id": "team-focus",
-            "name": "Team Focus"
+            "name": "Team Focus",
+            "logo": null
           },
           "won": false,
           "before": 1500.0,

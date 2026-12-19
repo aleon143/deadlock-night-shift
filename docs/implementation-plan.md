@@ -154,7 +154,7 @@ P0 = needed for a submittable product; P1 = full dashboard; P2 = advanced; P3 = 
 | F13 | Public JSON exports (versioned contract) | P1 |
 | F14 | Objective and side analytics (first guardian, mid boss control, soul lead at 12:00, comebacks) | P1 |
 | F15 | Player vs player comparison, percentiles | P2 |
-| F16 | Team ratings (Elo) and rating history | P2 |
+| F16 | Team ratings (Elo) and rating history. Hidden on the site, code and export dormant (owner decision 2026-12-19, see review log) | P2 |
 | F17 | Trends across patches and events (meta evolution) | P2 |
 | F18 | Win-probability chart on match pages (design.md phase 2) | P3 |
 | F19 | Builds, map replay, item analytics, draft (if data appears) | Deferred |
@@ -367,7 +367,7 @@ Additive facts come from `src/dlns/stats/*.sql`; every final formula below lives
 | Hero win rate | Wins ÷ picks, with interval; heroes under 10 picks marked "low sample" |
 | Ban rate | **Not available** (no data); column omitted, explained in glossary |
 | Percentile | Rank among players with ≥ 10 games in scope (threshold user-adjustable on leaderboards) |
-| Elo (P2) | Team rating, start 1500, K = 32 per game, no margin; documented as illustrative, not predictive |
+| Elo (P2) | Team rating, start 1500, K = 32 per game, no margin; documented as illustrative, not predictive. Hidden on the site, dormant (owner decision 2026-12-19, see review log) |
 | Patch of a match | Latest gameplay patch with `effective_utc ≤ start_time` (compared as UTC timestamps, so same-day boundaries resolve; `steam-info` build times carry no zone and are US Pacific, checked against big-day and news timestamps: build 6913 went live 2026-12-12 04:14 UTC, about 18 h after match 152324662 [V], see `docs/build.md`). Effective times come from build history (`steam-info/all`), not news `pub_date`, which can lag by weeks (`06-30-2026 Update` published 2026-07-28 [V]). Matches before the first covered patch get `patch = unknown`. Boundary tests just before and after an update |
 
 Missing values: a stat absent from a match is `NULL`, excluded from both numerator and denominator, and the denominator shown is the number of matches that had it. Abandoned players (`abandon_match_time_s > 0`) are kept in results and excluded from per-minute averages for that match.
@@ -442,6 +442,10 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 | `--positive` / `--negative` | `#5ad19a` / `#ff6b6b` | Gains and losses (always with a sign or arrow) | ≥ 7.1 / ≥ 4.9:1 |
 | `--warning` | `#e9d66b` | Low-sample and partial-data notes (always with text) | ≥ 9.2:1 |
 
+**Hero colour** (owner decision, 2026-12-19). Each hero's colour comes from the official deadlock-api data (`art.accent` in the hero page JSON). It is used only as a fill: portrait rings, table bars and card top edges. It is never text and never stands for the amber/sapphire sides. Dark colours are lifted (HSL lightness, same hue) to at least 3:1 against `--surface-1`. When a hero has no colour, the ring uses `--border-strong` and bars and edges use `--accent`. Related non-colour tokens: `--portrait-size` 32 px (tables), `--portrait-lg` 40 px (Heroes list, home panel), `--hero-fallback` (`--border-strong`), `--bar-height` 3 px, `--bar-opacity` 0.7.
+
+**Visual refresh** (owner decisions, 2026-12-19). Page headers are compact (one row at desktop) and show the page's art dimmed to at most 16 % strength where it has any (hero, event, team); pages without art keep the beam. From 1024 px a header with a hero also shows that hero's card art (head and shoulders, decorative, hidden on narrower screens) at the right, in the zone the text never reaches, its left edge faded into the background. Tables show a thin magnitude bar under chosen numbers, scaled to the maximum of all rows before filtering; bars are `aria-hidden` and the number is always shown. Portraits are 32 px in tables and 40 px on the heroes list and the home panel, with a 2 px ring in the hero colour; rows grow to 40 px only in tables that show portraits (48 px on the heroes list), others keep `--row-height`. A team column that mixes teams with and without a logo reserves the 24 px logo slot in every row. The home page shows a "latest event" panel (leader, final, most picked heroes). Team pages lead with the current roster as player cards scoped to that team. The rating system is hidden from the site (no page, nav item, search entry, column or glossary mention); its code, export and contract stay, dormant.
+
 **Signature details** (CSS only, used sparingly):
 
 - **The beam.** Page headers carry a soft, narrow radial gradient of `--accent` at about 6% opacity falling from the top centre, like the light shaft in the hall. One per page, never behind data.
@@ -455,7 +459,7 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 
 **Unchanged from the base spec:** dark only (no light theme); compact tables (~36 px rows) on a 4 px spacing grid; max content width ~1280 px; a 12-column grid that collapses to 1 column under 640 px; sticky first column on wide tables.
 
-**Components** (built once, reused everywhere): app shell (top navigation and global search); data table (sort, filter, paginate, sticky header, low-sample badge); stat tile (value, unit, sample size, interval); entity chip (24 px official hero portrait + name; team as a text badge); side-coloured scoreboard; URL-bound filter bar; tabs; tooltip; chart frame (title, legend, "show as table" toggle); empty, loading, error and partial-data states.
+**Components** (built once, reused everywhere): app shell (top navigation and global search); data table (sort, filter, paginate, sticky header, low-sample badge); stat tile (value, unit, sample size, interval); entity chip (32 px official hero portrait + name; team as a text badge); entity links (player and team names) keep the text colour with a faint accent underline at rest and turn teal with a full underline on hover and focus; side-coloured scoreboard; URL-bound filter bar; tabs; tooltip; chart frame (title, legend, "show as table" toggle); empty, loading, error and partial-data states.
 
 **Hero imagery.** Small official hero portraits from deadlock-api assets, copied into the build at a pinned version, with a text-only fallback. Hero pages add a banner with the official card art and the name over the hero's dimmed background, with no stats in it (owner, 2026-12-18). The pinned copies live in `data/assets/heroes/` (`tools/refresh_assets.py hero-images`) and reach the site through the export (`docs/schema.md`, "Hero art"). No AI-generated images anywhere.
 
@@ -516,7 +520,7 @@ flowchart LR
 | 2 Data foundation | Dec 17–19 | Discovery adapters, registry import of dlns-stats data with team normalization, validation, ingest + archive, DuckDB build, core stats SQL with tests, coverage report | Phase 1 |
 | 3 Core dashboard | Dec 19–22 | Site shell, home, matches, match, players, player, teams, team, events, glossary, coverage; URL filters; deploy to Pages; scheduled sync. | Phase 2 contracts; fixture JSON; tokens and component gallery from phase 1 |
 | 4 Entity analytics | Dec 23–25 | Heroes, hero, leaderboards, records, search, head-to-head, series preview, JSON exports | Phase 3 |
-| 5 Advanced | Dec 26–27 | Comparisons, percentiles, Elo, trends; (stretch) win-probability chart | Phase 4 |
+| 5 Advanced | Dec 26–27 | Comparisons, percentiles, Elo (later hidden, dormant: owner decision 2026-12-19, see review log), trends; (stretch) win-probability chart | Phase 4 |
 | 6 Production readiness | Dec 28–29 | Full Playwright and axe pass, stats cross-check, performance budget, docs, final Codex review (no demo video: the live link is the submission, owner 2026-12-18) | All |
 | Submit | Dec 30 | Form submission | User |
 
@@ -576,7 +580,7 @@ User tracks in parallel: keep the organizers' UI permission and Jonesy's data pe
 | 2 | Registry passes structural validation with zero errors and holds the verified baseline: ≥ 400 `eligible` weekly-league games (407 available today) plus the Open 1 games as `eligible_no_sides`; every game has a status, and every non-eligible game has a reason; the counts are reached **after enrichment** (ids that fail full-payload validation are `rejected` with a reason and reduce the count; the gate is ≥ 400 eligible weekly games); growth beyond the baseline depends on new ID sources (Q2, Q3); a `build` rerun makes zero API calls, and a second `sync` in the same week makes zero calls; stats tests pass; ten-match cross-check documented with all differences explained |
 | 3 | Site deployed at a public URL; every page uses only §13 tokens and gallery components; token contrast test passes; every P0 page renders for every entity; URL filters survive reload; journeys J1–J4 pass; no axe violations of serious or critical impact; Codex review clean |
 | 4 | Heroes, leaderboards, search, head-to-head, series preview and JSON exports live; J1–J7 pass; search finds any player handle, team name or alias, hero, or match id; Codex review clean |
-| 5 | Comparison works for any two players with shareable URLs; J1–J8 pass; trends render per patch; Elo documented; Codex review clean |
+| 5 | Comparison works for any two players with shareable URLs; J1–J8 pass; trends render per patch; Elo documented (later hidden from the site, dormant: owner decision 2026-12-19, see review log); Codex review clean |
 | 6 | Lighthouse budgets met; every glossary metric has a test; README, operations doc and model/metric docs done; final Codex review clean; live link submitted |
 
 ## Open questions

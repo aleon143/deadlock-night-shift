@@ -306,7 +306,7 @@
     },
     {
       "duration_s": 0,
-      "player": {"account_id": 1920728237, "name": "KUH954", "name_source": "steam"},
+      "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
       "player_slot": 9,
       "t_s": 1173
     },
@@ -317,7 +317,7 @@
       "t_s": 1173
     }
   ],
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {
@@ -326,7 +326,7 @@
       "game_number": 1,
       "match_id": 152324662,
       "status": "eligible",
-      "winner": {"name": "Team Focus", "team_id": "team-focus"},
+      "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "winning_side": "sapphire"
     },
     {
@@ -335,7 +335,7 @@
       "game_number": 2,
       "match_id": 152343093,
       "status": "eligible",
-      "winner": {"name": "Team Focus", "team_id": "team-focus"},
+      "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "winning_side": "sapphire"
     }
   ],
@@ -355,7 +355,7 @@
           "last_hits": 132,
           "level": 29,
           "net_worth": 29690,
-          "player": {"account_id": 446919781, "name": "molodoy", "name_source": "steam"},
+          "player": {"account_id": 446919781, "name": "Inspo", "name_source": "steam"},
           "player_slot": 1,
           "raw_assigned_lane": 4
         },
@@ -406,7 +406,7 @@
           "last_hits": 169,
           "level": 31,
           "net_worth": 35404,
-          "player": {"account_id": 1834819806, "name": "ignore", "name_source": "steam"},
+          "player": {"account_id": 1834819806, "name": "birdring", "name_source": "steam"},
           "player_slot": 4,
           "raw_assigned_lane": 1
         },
@@ -423,7 +423,7 @@
           "last_hits": 128,
           "level": 28,
           "net_worth": 27461,
-          "player": {"account_id": 164010109, "name": "xyz", "name_source": "steam"},
+          "player": {"account_id": 164010109, "name": "FaxFox", "name_source": "steam"},
           "player_slot": 5,
           "raw_assigned_lane": 6
         },
@@ -446,7 +446,7 @@
         }
       ],
       "side": "amber",
-      "team": {"name": "AUSKR", "team_id": "auskr"},
+      "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
       "totals": {"assists": 38, "deaths": 37, "kills": 15, "net_worth": 188122, "objective_damage": 13940},
       "won": false
     },
@@ -465,7 +465,7 @@
           "last_hits": 267,
           "level": 34,
           "net_worth": 44587,
-          "player": {"account_id": 896290672, "name": "67", "name_source": "steam"},
+          "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
           "player_slot": 7,
           "raw_assigned_lane": 1
         },
@@ -482,7 +482,7 @@
           "last_hits": 80,
           "level": 32,
           "net_worth": 37957,
-          "player": {"account_id": 685742997, "name": "💀", "name_source": "steam"},
+          "player": {"account_id": 685742997, "name": "sunday", "name_source": "steam"},
           "player_slot": 8,
           "raw_assigned_lane": 4
         },
@@ -499,7 +499,7 @@
           "last_hits": 191,
           "level": 33,
           "net_worth": 40927,
-          "player": {"account_id": 1920728237, "name": "KUH954", "name_source": "steam"},
+          "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
           "player_slot": 9,
           "raw_assigned_lane": 4
         },
@@ -516,7 +516,7 @@
           "last_hits": 161,
           "level": 33,
           "net_worth": 39038,
-          "player": {"account_id": 257532919, "name": "siofononoder", "name_source": "steam"},
+          "player": {"account_id": 257532919, "name": "951", "name_source": "steam"},
           "player_slot": 10,
           "raw_assigned_lane": 6
         },
@@ -533,7 +533,7 @@
           "last_hits": 160,
           "level": 33,
           "net_worth": 39682,
-          "player": {"account_id": 348149028, "name": "入", "name_source": "steam"},
+          "player": {"account_id": 348149028, "name": "Egg Man", "name_source": "steam"},
           "player_slot": 11,
           "raw_assigned_lane": 1
         },
@@ -550,13 +550,13 @@
           "last_hits": 183,
           "level": 34,
           "net_worth": 43703,
-          "player": {"account_id": 1810436837, "name": "for fun", "name_source": "steam"},
+          "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
           "player_slot": 12,
           "raw_assigned_lane": 6
         }
       ],
       "side": "sapphire",
-      "team": {"name": "Team Focus", "team_id": "team-focus"},
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "totals": {"assists": 102, "deaths": 15, "kills": 37, "net_worth": 245894, "objective_damage": 70520},
       "won": true
     }

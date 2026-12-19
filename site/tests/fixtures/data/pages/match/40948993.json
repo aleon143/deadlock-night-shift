@@ -299,7 +299,7 @@
       "t_s": 24
     }
   ],
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {
@@ -308,7 +308,7 @@
       "game_number": 1,
       "match_id": 40943703,
       "status": "eligible",
-      "winner": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
       "winning_side": "amber"
     },
     {
@@ -317,7 +317,7 @@
       "game_number": 2,
       "match_id": 40948993,
       "status": "eligible",
-      "winner": {"name": "Abrahams", "team_id": "abrahams"},
+      "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "winning_side": "sapphire"
     },
     {
@@ -326,7 +326,7 @@
       "game_number": 3,
       "match_id": 40953951,
       "status": "eligible",
-      "winner": {"name": "Abrahams", "team_id": "abrahams"},
+      "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "winning_side": "sapphire"
     }
   ],
@@ -437,7 +437,7 @@
         }
       ],
       "side": "amber",
-      "team": {"name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
       "totals": {"assists": 43, "deaths": 32, "kills": 20, "net_worth": 161965, "objective_damage": 17271},
       "won": false
     },
@@ -547,7 +547,7 @@
         }
       ],
       "side": "sapphire",
-      "team": {"name": "Abrahams", "team_id": "abrahams"},
+      "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "totals": {"assists": 82, "deaths": 20, "kills": 32, "net_worth": 192134, "objective_damage": 48763},
       "won": true
     }

@@ -30,7 +30,6 @@ const TEMPLATES: [string, string | undefined][] = [
   ['teams', '/teams/'],
   ['heroes', '/heroes/'],
   ['records', '/leaderboards/'],
-  ['ratings', '/ratings/'],
   ['compare (empty)', '/compare/'],
   ['compare (two players)', twoPlayers.length === 2 ? `/compare/?a=${twoPlayers[0]}&b=${twoPlayers[1]}&min=1` : undefined],
   ['search', firstHero ? `/search/?q=${encodeURIComponent(heroName(firstHero))}` : '/search/'],

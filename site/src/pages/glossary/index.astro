@@ -10,6 +10,7 @@ import type { FactStatus, PageGlossary } from '../../lib/contracts.gen';
 import { loadGlossary } from '../../lib/data';
 import { REASON_LABELS } from '../../lib/matches-list';
 import { href } from '../../lib/nav';
+import { isRatingTerm } from '../../lib/glossary-filter';
 
 const glossary = loadGlossary();
 type Unit = PageGlossary['entries'][number]['unit'];
@@ -30,7 +31,7 @@ const STATUS_TEXT: Record<FactStatus, string> = {
   eligible: 'games with known sides',
   eligible_no_sides: 'games with unknown sides',
 };
-const entries = [...glossary.entries].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+const entries = glossary.entries.filter((e) => !isRatingTerm({ term: e.name, id: e.metric_id })).sort((a, b) => a.name.localeCompare(b.name, 'en'));
 ---
 
 <AppShell

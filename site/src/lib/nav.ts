@@ -10,7 +10,6 @@ export type NavKey =
   | 'teams'
   | 'heroes'
   | 'leaderboards'
-  | 'ratings'
   | 'compare'
   | 'glossary'
   | 'coverage'
@@ -31,7 +30,6 @@ export const NAV: readonly NavItem[] = [
   { key: 'teams', label: 'Teams', path: 'teams/' },
   { key: 'heroes', label: 'Heroes', path: 'heroes/' },
   { key: 'leaderboards', label: 'Records', path: 'leaderboards/' },
-  { key: 'ratings', label: 'Ratings', path: 'ratings/' },
   { key: 'compare', label: 'Compare', path: 'compare/' },
   { key: 'glossary', label: 'Glossary', path: 'glossary/' },
   { key: 'coverage', label: 'Coverage', path: 'coverage/' },
@@ -56,4 +54,13 @@ export function dataUrl(path: string): string {
  */
 export function assetHref(path: string | null | undefined): string | null {
   return path ? href(path) : null;
+}
+
+/**
+ * The `logo` part of a table cell for a team reference (`team_ref.logo`, docs/schema.md "Team
+ * logos"): the logo URL, or nothing when the team has none (the cell then stays text only).
+ */
+export function teamLogoCell(team: { logo?: string | null }): { logo?: string } {
+  const logo = assetHref(team.logo);
+  return logo ? { logo } : {};
 }

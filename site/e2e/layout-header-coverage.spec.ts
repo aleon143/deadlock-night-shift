@@ -3,7 +3,7 @@ import type { SourceNotes } from '../src/lib/contracts.gen';
 import { NAV } from '../src/lib/nav';
 import { fixture, waitForIslands } from './journey-utils';
 
-// Codex phase 5 r1: the header must not overflow once Ratings and Compare joined the nav
+// Codex phase 5 r1: the header must not overflow once Compare joined the nav
 // (finding 7), and coverage's sticky first column must leave the source notes readable on a
 // phone (finding 6).
 
@@ -92,14 +92,72 @@ test.describe('fragment navigation clears the header once (Codex phase 5 r2)', (
     { width: 1280, height: 400 },
     { width: 375, height: 500 },
   ]) {
-    test(`/glossary/#elo heading is in view at ${size.width}×${size.height}`, async ({ page }) => {
+    test(`/glossary/#win_rate heading is in view at ${size.width}×${size.height}`, async ({ page }) => {
       await page.setViewportSize(size);
-      await page.goto('/glossary/#elo');
-      const heading = page.locator('#elo-name');
+      await page.goto('/glossary/#win_rate');
+      const heading = page.locator('#win_rate-name');
       await expect(heading).toBeInViewport();
       const box = await heading.boundingBox();
       // Below the sticky header (desktop) but not pushed far down by a doubled offset.
       expect(box?.y ?? 999).toBeLessThan(size.width > 640 ? 180 : 80);
     });
   }
+});
+
+test.describe('compact page header with hero art (visual refresh 4)', () => {
+  test('list pages show dimmed lazy art in a short header; pages without art keep the beam', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    for (const path of ['/heroes/', '/events/', '/players/']) {
+      await page.goto(path);
+      const header = page.locator('main header.page-header');
+      const art = header.locator('img.bg');
+      await expect(art, `${path} has header art`).toHaveCount(1);
+      await expect(art).toHaveAttribute('loading', 'lazy');
+      await expect(art).toHaveAttribute('fetchpriority', 'low');
+      expect((await header.boundingBox())?.height ?? 999, `${path} header height`).toBeLessThanOrEqual(130);
+    }
+    await page.goto('/glossary/');
+    const plain = page.locator('main header.page-header');
+    await expect(plain.locator('img.bg')).toHaveCount(0);
+    await expect(plain.locator('.beam')).toHaveCount(1);
+  });
+
+  test('the home page keeps the tall header', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    const header = page.locator('main header.page-header');
+    await expect(header).not.toHaveClass(/compact/);
+    await expect(header.locator('img.bg')).toHaveCount(0);
+  });
+});
+
+test.describe('compact page header with hero card art (task 10)', () => {
+  test('at 1280 the card shows clear of the text and the header stays short', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/heroes/');
+    const header = page.locator('main header.page-header');
+    const card = header.locator('img.card');
+    await expect(card).toHaveCount(1);
+    await expect(card).toBeVisible();
+    await expect(card).toHaveAttribute('alt', '');
+    await expect(card).toHaveAttribute('aria-hidden', 'true');
+    await expect(card).toHaveAttribute('loading', 'lazy');
+    const cardBox = await card.boundingBox();
+    if (!cardBox) throw new Error('card has no box');
+    for (const sel of ['h1', '.subtitle', '.meta']) {
+      const el = header.locator(sel);
+      if ((await el.count()) === 0) continue;
+      const box = await el.first().boundingBox();
+      if (!box) continue;
+      const apart = box.x + box.width <= cardBox.x + 1 || box.y + box.height <= cardBox.y || box.y >= cardBox.y + cardBox.height;
+      expect(apart, `${sel} clear of the card`).toBe(true);
+    }
+    expect((await header.boundingBox())?.height ?? 999).toBeLessThanOrEqual(130);
+  });
+
+  test('at 375 the card is hidden', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/heroes/');
+    await expect(page.locator('main header.page-header img.card')).toBeHidden();
+  });
 });

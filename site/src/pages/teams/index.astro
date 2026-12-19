@@ -3,7 +3,7 @@ import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
-import { hasData, loadTeams } from '../../lib/data';
+import { hasData, latestEventHeaderArt, loadTeams } from '../../lib/data';
 import { TEAM_COLUMNS, teamTableRows } from '../../lib/entity-tables';
 import { LOW_SAMPLE_GAMES } from '../../lib/metrics';
 import { href } from '../../lib/nav';
@@ -12,9 +12,10 @@ const teams = hasData('pages/teams.json') ? loadTeams() : null;
 ---
 
 <AppShell title="Teams" current="teams" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Teams' }]}>
-  <PageHeader eyebrow="Directory" title="Teams" subtitle="Every team with a counted game. Team records use games where both teams and sides are known." />
+  <PageHeader art={latestEventHeaderArt()} eyebrow="Directory" title="Teams" subtitle="Every team with a counted game. Team records use games where both teams and sides are known.">
+    {teams && <p slot="meta">{teams.rows.length} teams</p>}
+  </PageHeader>
   <div class="container page">
-    <p class="muted ratings-link">Ratings: <a href={href('ratings/')}>team Elo ratings</a> (illustrative, not predictive).</p>
     {
       teams ? (
         <DataTable
@@ -37,10 +38,6 @@ const teams = hasData('pages/teams.json') ? loadTeams() : null;
 </AppShell>
 
 <style>
-  .ratings-link {
-    margin: 0;
-    font-size: var(--text-sm);
-  }
   .page {
     display: flex;
     flex-direction: column;

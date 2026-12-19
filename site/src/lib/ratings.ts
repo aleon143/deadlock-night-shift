@@ -1,4 +1,7 @@
 /**
+ * DORMANT since 2026-12-19 (owner decision): no page uses this module until a better rating
+ * system exists. Kept, with its tests and the `page-ratings` export, for that return.
+ *
  * Team Elo ratings (plan §11, F16): the ratings table, a team's history for the chart, and the
  * Elo step itself. The exporter (`dlns.export.elo`) replays every eligible game; the site only
  * shows `pages/ratings.json`. `eloStep` mirrors the Python update so `payload-parity.test.ts` can

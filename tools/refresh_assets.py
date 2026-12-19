@@ -9,6 +9,7 @@ Usage::
     uv run python tools/refresh_assets.py heroes       # data/assets/heroes.json
     uv run python tools/refresh_assets.py steam-names  # data/assets/steam_names.json
     uv run python tools/refresh_assets.py hero-images  # data/assets/heroes/<id>/*.webp
+    uv run python tools/refresh_assets.py team-logos   # data/assets/teams/<team_id>.webp
 
 ``patches`` only appends rows (reviewed rows win); check ``is_gameplay`` of every new row.
 ``hero-images`` downloads the official art pinned in ``heroes.json`` (Valve's, served by
@@ -17,6 +18,11 @@ skips files whose pinned copy still matches the manifest (``--force`` fetches th
 never deletes a file: a failed download keeps the old copy and the tool exits non-zero. It
 also exits non-zero when the manifest still lists an image the pin no longer calls for (a
 "retired" entry), which a person reconciles by hand (``docs/operations.md``).
+``team-logos`` downloads the image of every row of ``data/nightshift/team_logos.csv`` (curated:
+each team's own mark, via dlns-stats, and AUSKR via Liquipedia), scales it to at most 128 px
+keeping transparency and writes ``data/assets/teams/<team_id>.webp`` and ``manifest.json``. An
+unchanged image is not fetched again (``--force`` does); a failed download keeps the old file
+and the tool exits non-zero.
 ``steam-names`` looks up the accounts of ``players.csv`` and of every archived match of the
 registry. Requests carry a generic User-Agent and no key or personal data.
 """
@@ -24,6 +30,7 @@ registry. Requests carry a generic User-Agent and no key or personal data.
 from __future__ import annotations
 
 import argparse
+import csv
 import gzip
 import hashlib
 import io
@@ -311,6 +318,91 @@ def _manifest_order(key: str) -> tuple[int, str]:
     return int(hero_id), file_name
 
 
+#: Longest side of a team logo; the site shows them at 24 to 64 px.
+TEAM_LOGO_MAX_SIDE = 128
+TEAM_LOGOS_CSV = "team_logos.csv"
+
+
+def _team_logo(source: bytes) -> tuple[bytes, tuple[int, int]]:
+    """Scale a logo to :data:`TEAM_LOGO_MAX_SIDE` (never enlarging) as lossless WebP.
+
+    Lossless keeps flat colours and the alpha channel exact; at this size the files are small.
+    """
+    image = _open_image(source)
+    image = image.convert(
+        "RGBA" if "A" in image.getbands() or "transparency" in image.info else "RGB"
+    )
+    scale = TEAM_LOGO_MAX_SIDE / max(image.size)
+    if scale < 1:
+        size = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
+        image = image.resize(size, Image.Resampling.LANCZOS)
+    buffer = io.BytesIO()
+    image.save(buffer, format="WEBP", lossless=True, method=6)
+    return buffer.getvalue(), image.size
+
+
+def refresh_team_logos(
+    client: httpx.Client,
+    registry_dir: Path,
+    target: Path,
+    *,
+    force: bool = False,
+    sleep: Callable[[float], None] = time.sleep,
+) -> tuple[str, list[str]]:
+    """Pin the logo of every row of ``team_logos.csv`` into ``target/<team_id>.webp``.
+
+    Returns the summary line and the failures (``"<team_id>: <reason>"``). A failure leaves the
+    file and its manifest entry as they were; the other logos are still fetched. The manifest
+    (``{team_id: {source_url, page_url, credit, sha256, width, height}}``) lists the files that
+    exist; nothing is ever deleted.
+    """
+    manifest_path = target / MANIFEST_NAME
+    manifest: dict[str, dict[str, Any]] = (
+        json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+    )
+    with (registry_dir / TEAM_LOGOS_CSV).open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    fetched, kept = 0, 0
+    failures: list[str] = []
+    for row in rows:
+        team_id, url = row["team_id"], row["source_url"]
+        path = target / f"{team_id}.webp"
+        entry = manifest.get(team_id)
+        if not force and _is_current(path, entry, url):
+            kept += 1
+            if entry is not None:  # credit and page may be corrected without a new download
+                entry.update(page_url=row["page_url"], credit=row["credit"])
+            continue
+        if fetched or failures:
+            sleep(PAUSE_S)
+        try:
+            response = client.get(url)
+            response.raise_for_status()
+            data, (width, height) = _team_logo(response.content)
+        except (httpx.HTTPError, httpx.InvalidURL, ImageError) as exc:
+            failures.append(f"{team_id}: {exc}")
+            continue
+        _write_bytes(path, data)
+        manifest[team_id] = {
+            "source_url": url,
+            "page_url": row["page_url"],
+            "credit": row["credit"],
+            "sha256": _sha256(data),
+            "width": width,
+            "height": height,
+        }
+        fetched += 1
+    text = json.dumps(
+        {key: manifest[key] for key in sorted(manifest)}, indent=2, ensure_ascii=False
+    )
+    _write_bytes(manifest_path, (text + "\n").encode("utf-8"))
+    summary = (
+        f"team-logos: {fetched} fetched, {kept} unchanged, {len(failures)} failed; "
+        f"{len(manifest)} logos in {target}"
+    )
+    return summary, failures
+
+
 def _account_ids(registry_dir: Path, archive_dir: Path) -> list[int]:
     """Accounts worth a name: curated players and everyone in an archived registry match."""
     registry = load_registry(registry_dir)
@@ -382,7 +474,9 @@ def refresh_steam_names(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("what", choices=("patches", "heroes", "steam-names", "hero-images"))
+    parser.add_argument(
+        "what", choices=("patches", "heroes", "steam-names", "hero-images", "team-logos")
+    )
     parser.add_argument("--registry", type=Path, default=Path("data/nightshift"))
     parser.add_argument("--archive", type=Path, default=Path("data/archive"))
     parser.add_argument("--assets", type=Path, default=Path("data/assets"))
@@ -394,7 +488,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="hero-images: download again the files whose pinned copy matches the manifest",
+        help="hero-images, team-logos: download again files whose pinned copy is current",
     )
     return parser
 
@@ -428,6 +522,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                         "tests/build/test_pinned_inputs.py fails",
                         file=sys.stderr,
                     )
+                return 1
+        elif args.what == "team-logos":
+            message, logo_failures = refresh_team_logos(
+                client, args.registry, args.assets / "teams", force=args.force
+            )
+            if logo_failures:
+                print(message)
+                for failure in logo_failures:
+                    print(f"team-logos: failed {failure}", file=sys.stderr)
                 return 1
         else:
             try:

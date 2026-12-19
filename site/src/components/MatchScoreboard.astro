@@ -53,7 +53,7 @@ const players = side.players.map((p) => {
       <h3 id={`${captionId}-title`} class="team">
         {
           side.team ? (
-            <EntityChip kind="team" name={side.team.name} href={links ? href(`team/${side.team.team_id}/`) : undefined} />
+            <EntityChip kind="team" name={side.team.name} logo={assetHref(side.team.logo)} href={links ? href(`team/${side.team.team_id}/`) : undefined} />
           ) : (
             <span>{teamName}</span>
           )

@@ -13,6 +13,8 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { liftHeroColour } from './hero-colour';
+import { headerArt, mostPickedHero, type HeaderArt } from './header-art';
 import type {
   AccountId,
   EventId,
@@ -82,6 +84,7 @@ export const loadHeroes = (): PageHeroes => readJson('pages/heroes.json');
 export const loadHero = (id: HeroId): PageHero => readJson(`pages/hero/${id}.json`);
 export const loadCoverage = (): PageCoverage => readJson('pages/coverage.json');
 export const loadGlossary = (): PageGlossary => readJson('pages/glossary.json');
+/** Dormant (ratings hidden 2026-12-19, see review log): no page loads it; kept with lib/ratings.ts. */
 export const loadRatings = (): PageRatings => readJson('pages/ratings.json');
 export const loadSourceNotes = (): SourceNotes => readJson('pages/source_notes.json');
 export const loadPlayerFacts = (): FactsPlayerMatch => readJson('facts/player_match.json');
@@ -92,6 +95,37 @@ export const eventIds = (): EventId[] => idsIn('event');
 export const playerIds = (): AccountId[] => idsIn('player').map(Number);
 export const teamIds = (): TeamId[] => idsIn('team');
 export const heroIds = (): HeroId[] => idsIn('hero').map(Number);
+
+let heroColourMap: Map<number, string> | undefined;
+/** Hero id -> accent lifted to >= 3:1 on --surface-1; heroes without an accent are absent. */
+export function heroColours(): Map<number, string> {
+  if (!heroColourMap) {
+    const map = new Map<number, string>();
+    for (const id of heroIds()) {
+      const colour = liftHeroColour(loadHero(id).art?.accent ?? null);
+      if (colour) map.set(id, colour);
+    }
+    heroColourMap = map;
+  }
+  return heroColourMap;
+}
+
+/** Header art for a hero id (null: no hero, no hero page or no pinned background). */
+export function heroHeaderArt(heroId: number | null): HeaderArt | null {
+  return headerArt(heroId, (id) => (hasData(`pages/hero/${id}.json`) ? loadHero(id) : null));
+}
+
+/** Header art for the most-picked hero of an event page payload. */
+export function eventHeaderArt(event: Pick<PageEvent, 'hero_picks'>): HeaderArt | null {
+  return heroHeaderArt(mostPickedHero(event.hero_picks));
+}
+
+/** Header art for the latest event's most-picked hero (list pages and Records). */
+export function latestEventHeaderArt(): HeaderArt | null {
+  const latest = [...loadMatches().dimensions.events].sort((a, b) => b.order - a.order)[0];
+  if (!latest || !hasData(`pages/event/${latest.event_id}.json`)) return null;
+  return eventHeaderArt(loadEvent(latest.event_id));
+}
 
 /** Whether an optional page file exists (lets a page degrade while its exporter is missing). */
 export function hasData(relative: string): boolean {

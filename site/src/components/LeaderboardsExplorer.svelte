@@ -11,7 +11,7 @@
   import { FILTER_EVENT, schemaFromFilters, type FilterDef } from '../lib/filters';
   import { DASH, formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
   import { LOW_SAMPLE_GAMES } from '../lib/metrics';
-  import { assetHref, href } from '../lib/nav';
+  import { assetHref, href, teamLogoCell } from '../lib/nav';
   import type { Column, RichCell, TableRow } from '../lib/table-types';
   import { parseQuery } from '../lib/url-state';
   import DataTable from './DataTable.svelte';
@@ -125,7 +125,7 @@
     { key: 'player', label: 'Player', kind: 'entity', priority: 'primary' },
     { key: 'team', label: 'Team', kind: 'entity', priority: 'secondary' },
     { key: 'games', label: 'Games', kind: 'int' },
-    { key: 'value', label: ranking?.label ?? board.name, kind: 'int', align: 'end', priority: 'primary' },
+    { key: 'value', label: ranking?.label ?? board.name, kind: 'int', align: 'end', priority: 'primary', bar: {} },
   ]);
   const rankRows = $derived<TableRow[]>(
     (ranking?.entries ?? []).map((entry) => ({
@@ -134,7 +134,7 @@
       cells: {
         rank: entry.rank,
         player: { text: entry.player.name, href: playerHref(entry.player.account_id) },
-        team: entry.current_team ? { text: entry.current_team.name, href: teamHref(entry.current_team.team_id) } : { text: 'No team', sort: null },
+        team: entry.current_team ? { text: entry.current_team.name, href: teamHref(entry.current_team.team_id), ...teamLogoCell(entry.current_team) } : { text: 'No team', sort: null },
         games: entry.games,
         value: valueCell(entry),
       },
@@ -154,7 +154,7 @@
 
   const recordColumns: Column[] = [
     { key: 'rank', label: 'Rank', kind: 'int', priority: 'primary' },
-    { key: 'value', label: 'Value', kind: 'int', align: 'end', priority: 'primary' },
+    { key: 'value', label: 'Value', kind: 'int', align: 'end', priority: 'primary', bar: {} },
     { key: 'player', label: 'Player', kind: 'entity', priority: 'primary' },
     { key: 'hero', label: 'Hero', kind: 'entity', priority: 'secondary' },
     { key: 'match', label: 'Match', kind: 'entity', priority: 'primary' },
@@ -176,6 +176,11 @@
       },
     })),
   );
+  // Bars measure against the unfiltered record, so a filter does not rescale them.
+  const recordBarMax = $derived(
+    Math.max(0, ...(defaultRecords.find((r) => r.record_id === record.record_id)?.entries.map((e) => e.value) ?? [])),
+  );
+  const barMax = $derived({ value: recordBarMax });
   const recordNote = $derived(
     [
       `Top ${payload.records_top_n} single-game values`,
@@ -249,6 +254,7 @@
         note={recordNote}
         columns={recordColumns}
         rows={recordRows}
+        {barMax}
         pageSize={0}
         emptyTitle="No records in this scope"
         emptyMessage="No counted game in this scope recorded this stat."

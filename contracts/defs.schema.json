@@ -712,11 +712,23 @@
         },
         "name": {
           "type": "string"
+        },
+        "logo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Site-relative path of the pinned team logo (WebP, at most 128 px), e.g. data/teams/cloud9/logo.webp: no leading slash, joined onto the site's base URL. null = letter badge."
         }
       },
       "required": [
         "team_id",
-        "name"
+        "name",
+        "logo"
       ],
       "additionalProperties": false
     },

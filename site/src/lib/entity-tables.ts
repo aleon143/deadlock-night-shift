@@ -32,9 +32,18 @@ import type {
 import { DASH, formatDecimal, formatDuration, formatInt, formatPercent } from './format';
 import type { FilterDef } from './filters';
 import { groupRows, summarizePlayerRows, LOW_SAMPLE_GAMES } from './metrics';
-import { assetHref, href } from './nav';
+import { assetHref, href, teamLogoCell } from './nav';
 import { filterFacts, resolveScope, type ScopeFilter } from './scope';
 import type { Column, RichCell, TableRow } from './table-types';
+
+/** Lifted hero colours by hero id (data.ts `heroColours()`); heroes without one are absent. */
+export type HeroColours = ReadonlyMap<number, string>;
+
+/** `hue` fields for a row and its hero cell when the hero has a colour. */
+const hueOf = (colours: HeroColours | undefined, heroId: number): { hue?: string } => {
+  const hue = colours?.get(heroId);
+  return hue ? { hue } : {};
+};
 
 // ── Links and labels ─────────────────────────────────────────────────────────
 
@@ -144,7 +153,7 @@ export function statTile(s: Stat, lowSampleThreshold = LOW_SAMPLE_GAMES): TileVa
 }
 
 const teamCell = (team: TeamRef | null): RichCell | null =>
-  team === null ? null : { text: team.name, href: teamHref(team.team_id) };
+  team === null ? null : { text: team.name, href: teamHref(team.team_id), ...teamLogoCell(team) };
 
 const teamCellOr = (team: TeamRef | null, missing: string): RichCell =>
   teamCell(team) ?? { text: missing, sort: null };
@@ -164,7 +173,7 @@ export type PlayerListRow = PagePlayers['rows'][number];
 export const PLAYER_COLUMNS: Column[] = [
   { key: 'player', label: 'Player', kind: 'entity', sortable: true, priority: 'primary' },
   { key: 'team', label: 'Team', kind: 'entity', sortable: true },
-  { key: 'games', label: 'Games', kind: 'int', sortable: true, priority: 'primary' },
+  { key: 'games', label: 'Games', kind: 'int', sortable: true, priority: 'primary', bar: {} },
   rateColumn('win_rate', 'Win rate', 'Win rate'),
   { key: 'kda', label: 'KDA', title: 'Kills plus assists per death', kind: 'dec2', sortable: true },
   { key: 'spm', label: 'Souls/min', title: 'Souls per minute', kind: 'int', sortable: true },
@@ -317,29 +326,39 @@ export function playerQuery(state: Record<string, string | number>, minGamesDefa
 export const TEAM_COLUMNS: Column[] = [
   { key: 'team', label: 'Team', kind: 'entity', sortable: true },
   { key: 'series', label: 'Series W–L', title: 'Series won and lost', kind: 'text', sortable: true, align: 'end' },
-  { key: 'games', label: 'Games', kind: 'int', sortable: true },
+  { key: 'games', label: 'Games', kind: 'int', sortable: true, bar: {} },
   { key: 'record', label: 'Game W–L', title: 'Games won and lost', kind: 'text', align: 'end' },
   rateColumn('win_rate', 'Win rate', 'Game win rate'),
   { key: 'last', label: 'Last played', kind: 'text', sortable: true, defaultDirection: 'descending', priority: 'secondary' },
 ];
 
+/** Aliases other than the team's own name (the export lists the name itself as an alias). */
+function otherAliases(name: string, aliases: readonly string[]): string[] {
+  const key = (s: string) => s.trim().toLowerCase();
+  return aliases.filter((a) => key(a) !== key(name));
+}
+
 export function teamTableRows(rows: PageTeams['rows']): TableRow[] {
-  return rows.map((row) => ({
-    id: row.team.team_id,
-    lowSample: row.record.win_rate.low_sample,
-    cells: {
-      team: {
-        text: row.team.name,
-        href: teamHref(row.team.team_id),
-        ...(row.aliases.length > 0 ? { sub: `aka ${row.aliases.join(', ')}` } : {}),
+  return rows.map((row) => {
+    const aliases = otherAliases(row.team.name, row.aliases);
+    return {
+      id: row.team.team_id,
+      lowSample: row.record.win_rate.low_sample,
+      cells: {
+        team: {
+          text: row.team.name,
+          href: teamHref(row.team.team_id),
+          ...teamLogoCell(row.team),
+          ...(aliases.length > 0 ? { sub: `aka ${aliases.join(', ')}` } : {}),
+        },
+        series: { text: `${row.record.series_wins}–${row.record.series_losses}`, sort: row.record.series_wins },
+        games: row.record.games,
+        record: `${row.record.wins}–${row.record.losses}`,
+        win_rate: rateCell(row.record.win_rate),
+        last: { text: formatDate(row.last_played), sort: row.last_played ?? null },
       },
-      series: { text: `${row.record.series_wins}–${row.record.series_losses}`, sort: row.record.series_wins },
-      games: row.record.games,
-      record: `${row.record.wins}–${row.record.losses}`,
-      win_rate: rateCell(row.record.win_rate),
-      last: { text: formatDate(row.last_played), sort: row.last_played ?? null },
-    },
-  }));
+    };
+  });
 }
 
 // ── Events list ─────────────────────────────────────────────────────────────
@@ -449,7 +468,7 @@ export function standingsRows(group: StandingsGroup): TableRow[] {
   return group.rows.map((row) => ({
     id: row.team.team_id,
     cells: {
-      team: { text: row.team.name, href: teamHref(row.team.team_id) },
+      team: { text: row.team.name, href: teamHref(row.team.team_id), ...teamLogoCell(row.team) },
       rank: row.rank,
       series: `${row.series_wins}–${row.series_losses}`,
       games: `${row.game_wins}–${row.game_losses}`,
@@ -490,12 +509,12 @@ export const HERO_PICK_COLUMNS: Column[] = [
   rateColumn('win_rate', 'Win rate', 'Hero win rate'),
 ];
 
-export function heroPickRows(rows: readonly HeroPickRow[]): TableRow[] {
+export function heroPickRows(rows: readonly HeroPickRow[], colours?: HeroColours): TableRow[] {
   return rows.map((row) => ({
     id: String(row.hero.hero_id),
     lowSample: row.win_rate.low_sample,
     cells: {
-      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) },
+      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait), ...hueOf(colours, row.hero.hero_id) },
       pick_rate: rateCell(row.pick_rate),
       picks: row.pick_rate.numerator,
       win_rate: rateCell(row.win_rate),
@@ -591,18 +610,19 @@ export function seriesView(series: SeriesSummary): SeriesView {
 
 export const HERO_POOL_COLUMNS: Column[] = [
   { key: 'hero', label: 'Hero', kind: 'entity', sortable: true },
-  { key: 'games', label: 'Games', kind: 'int', sortable: true },
+  { key: 'games', label: 'Games', kind: 'int', sortable: true, bar: { hue: 'row' } },
   rateColumn('win_rate', 'Win rate', 'Win rate'),
   { key: 'kda', label: 'KDA', title: 'Kills plus assists per death', kind: 'dec2', sortable: true },
   { key: 'spm', label: 'Souls/min', title: 'Souls per minute', kind: 'int', sortable: true },
 ];
 
-export function playerHeroPoolRows(pool: PagePlayer['hero_pool']): TableRow[] {
+export function playerHeroPoolRows(pool: PagePlayer['hero_pool'], colours?: HeroColours): TableRow[] {
   return pool.map((row) => ({
     id: String(row.hero.hero_id),
     lowSample: row.win_rate.low_sample,
+    ...hueOf(colours, row.hero.hero_id),
     cells: {
-      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) },
+      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait), ...hueOf(colours, row.hero.hero_id) },
       games: row.games,
       win_rate: rateCell(row.win_rate),
       kda: statCell(row.kda, 2),
@@ -729,18 +749,6 @@ export function filterFacetRows<Row extends FacetRow>(
 
 // ── Team page ───────────────────────────────────────────────────────────────
 
-export const ROSTER_COLUMNS: Column[] = [
-  { key: 'player', label: 'Player', kind: 'entity', sortable: true },
-  { key: 'games', label: 'Games', title: 'Games for this team', kind: 'int', sortable: true },
-];
-
-export function rosterRows(rows: PageTeam['current_roster']): TableRow[] {
-  return rows.map((row) => ({
-    id: String(row.player.account_id),
-    cells: { player: { text: row.player.name, href: playerHref(row.player.account_id) }, games: row.games },
-  }));
-}
-
 export const ROSTER_HISTORY_COLUMNS: Column[] = [
   { key: 'player', label: 'Player', kind: 'entity', sortable: true },
   { key: 'first', label: 'First game', kind: 'text', sortable: true },
@@ -805,15 +813,16 @@ export function rosterTimeline(rows: PageTeam['roster_history']): TimelineBar[] 
 
 export const TEAM_HERO_POOL_COLUMNS: Column[] = [
   { key: 'hero', label: 'Hero', kind: 'entity', sortable: true },
-  { key: 'picks', label: 'Picks', kind: 'int', sortable: true },
+  { key: 'picks', label: 'Picks', kind: 'int', sortable: true, bar: { hue: 'row' } },
   rateColumn('win_rate', 'Win rate', 'Win rate'),
 ];
 
-export function teamHeroPoolRows(pool: PageTeam['hero_pool']): TableRow[] {
+export function teamHeroPoolRows(pool: PageTeam['hero_pool'], colours?: HeroColours): TableRow[] {
   return pool.map((row) => ({
     id: String(row.hero.hero_id),
     lowSample: row.win_rate.low_sample,
-    cells: { hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) }, picks: row.picks, win_rate: rateCell(row.win_rate) },
+    ...hueOf(colours, row.hero.hero_id),
+    cells: { hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait), ...hueOf(colours, row.hero.hero_id) }, picks: row.picks, win_rate: rateCell(row.win_rate) },
   }));
 }
 
@@ -827,7 +836,7 @@ export function headToHeadRows(rows: PageTeam['head_to_head']): TableRow[] {
   return rows.map((row) => ({
     id: row.opponent.team_id,
     cells: {
-      opponent: { text: row.opponent.name, href: teamHref(row.opponent.team_id) },
+      opponent: { text: row.opponent.name, href: teamHref(row.opponent.team_id), ...teamLogoCell(row.opponent) },
       series: { text: `${row.series_wins}–${row.series_losses}`, sort: row.series_wins - row.series_losses },
       games: { text: `${row.game_wins}–${row.game_losses}`, sort: row.game_wins - row.game_losses },
     },

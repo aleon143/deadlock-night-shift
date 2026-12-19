@@ -101,7 +101,7 @@ def test_records(load: Loader) -> None:
 def test_directories(load: Loader) -> None:
     page = load("pages/leaderboards.json")
     assert len(page["players"]) == 12
-    assert page["players"][0]["current_team"] == {"team_id": "auskr", "name": "AUSKR"}
+    assert page["players"][0]["current_team"] == {"team_id": "auskr", "name": "AUSKR", "logo": None}
     assert [h["hero_id"] for h in page["heroes"]][:2] == [10, 14]
 
 
@@ -145,7 +145,7 @@ def test_exports_index_lists_every_written_file(out_dir: Path, load: Loader) -> 
     assert by_path["search/index.json"]["schema_url"] == (
         "https://aleon143.github.io/deadlock-night-shift/contracts/search-index.schema.json"
     )
-    assert {f["schema_version"] for f in index["files"]} == {"1.2.0"}
+    assert {f["schema_version"] for f in index["files"]} == {"1.3.0"}
 
 
 class _StubContext:

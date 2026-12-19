@@ -3,10 +3,39 @@
  * The match → player → team leg is in Task 3's j1 spec.
  */
 import { expect, test } from '@playwright/test';
-import type { PageCoverage, PageGlossary, PageMatch } from '../src/lib/contracts.gen';
+import type { PageCoverage, PageEvent, PageGlossary, PageHome, PageMatch } from '../src/lib/contracts.gen';
+import { isRatingTerm } from '../src/lib/glossary-filter';
 import { expectNoSeriousA11yViolations, fixture, fixtureIds } from './journey-utils';
 
 test.describe('J1 home → match', () => {
+  test('the latest event panel links the event, names each region leader and the top heroes', async ({ page }) => {
+    const home = fixture<PageHome>('pages/home.json');
+    const eventId = home.current_event?.event.event_id;
+    test.skip(eventId === undefined, 'no current event in the fixture');
+    const event = fixture<PageEvent>(`pages/event/${eventId}.json`);
+    await page.goto('/');
+    const panel = page.getByTestId('latest-event');
+    const heading = panel.getByRole('heading', { level: 2 });
+    await expect(heading).toHaveText(event.event.name);
+    await expect(heading.getByRole('link')).toHaveAttribute('href', new RegExp(`/event/${eventId}/$`));
+    for (const group of event.standings) {
+      // Every team sharing rank 1 is named (joint leaders).
+      const top = group.rows.filter((r) => r.rank === 1);
+      for (const leader of top.length > 0 ? top : group.rows.slice(0, 1)) {
+        await expect(panel.getByText(leader.team.name, { exact: true }).first()).toBeVisible();
+      }
+    }
+    const top = [...event.hero_picks]
+      .sort((a, b) => b.pick_rate.numerator - a.pick_rate.numerator || a.hero.hero_id - b.hero.hero_id)
+      .slice(0, 3);
+    for (const h of top) await expect(panel.getByText(h.hero.name, { exact: true })).toBeVisible();
+    // Inline pieces keep their spaces: "Leader Team 1–0", never "Leader Team1–0".
+    const text = ((await panel.textContent()) ?? '').replace(/\s+/g, ' ');
+    expect(text).toMatch(/Leader .+? \d+–\d+/);
+    expect(text).not.toMatch(/[A-Za-z]\d+–\d+|\d–\d+against/);
+    await expectNoSeriousA11yViolations(page);
+  });
+
   test('a match linked from home opens its scoreboard', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'Night Shift Stats' })).toBeVisible();
@@ -55,7 +84,9 @@ test.describe('reference pages from the shell', () => {
     await page.goto('/');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Glossary' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Glossary' })).toBeVisible();
-    await expect(page.locator('article.entry')).toHaveCount(glossary.entries.length);
+    await expect(page.locator('article.entry')).toHaveCount(
+      glossary.entries.filter((e) => !isRatingTerm({ term: e.name, id: e.metric_id })).length,
+    );
     const unavailable = glossary.entries.find((e) => !e.available);
     if (unavailable) await expect(page.locator(`#${unavailable.metric_id}`)).toContainText('Unavailable');
     await expectNoSeriousA11yViolations(page);
@@ -70,7 +101,7 @@ test.describe('reference pages from the shell', () => {
     // Footer credits (plan §12 About).
     const footer = page.getByRole('contentinfo');
     await expect(footer.getByRole('link', { name: 'deadlock-api.com' })).toBeVisible();
-    await expect(footer.getByRole('link', { name: 'dlns-stats' })).toBeVisible();
+    await expect(footer.getByRole('link', { name: 'dlns-stats' }).first()).toBeVisible();
     await expect(footer).toContainText('not affiliated with or endorsed by Valve');
   });
 });

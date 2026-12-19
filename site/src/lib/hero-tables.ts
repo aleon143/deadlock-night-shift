@@ -8,6 +8,7 @@
 import type { FactsHeroMatch, HeroRef, PageHero, PageHeroes, ScopeDimensions } from './contracts.gen';
 import {
   eventHref,
+  type HeroColours,
   formatDate,
   heroHref,
   matchHref,
@@ -24,12 +25,13 @@ import { assetHref } from './nav';
 import type { ScopeFilter } from './scope';
 import type { Column, TableRow } from './table-types';
 
-const rateColumn = (key: string, label: string, title: string): Column => ({
+const rateColumn = (key: string, label: string, title: string, bar?: Column['bar']): Column => ({
   key,
   label,
   title: `${title} (with 95% Wilson interval)`,
   kind: 'pct',
   sortable: true,
+  ...(bar ? { bar } : {}),
 });
 
 // ── Heroes list ─────────────────────────────────────────────────────────────
@@ -37,30 +39,34 @@ const rateColumn = (key: string, label: string, title: string): Column => ({
 export type HeroListRow = PageHeroes['rows'][number];
 
 export const HERO_COLUMNS: Column[] = [
-  { key: 'hero', label: 'Hero', kind: 'entity', sortable: true, priority: 'primary' },
+  { key: 'hero', label: 'Hero', kind: 'entity', sortable: true, priority: 'primary', portraitSize: 'lg' },
   { key: 'picks', label: 'Picks', title: 'Matches with the hero', kind: 'int', sortable: true, priority: 'primary' },
-  rateColumn('pick_rate', 'Pick rate', 'Matches with the hero over matches in scope'),
-  rateColumn('win_rate', 'Win rate', 'Wins over picks'),
+  rateColumn('pick_rate', 'Pick rate', 'Matches with the hero over matches in scope', { hue: 'row' }),
+  rateColumn('win_rate', 'Win rate', 'Wins over picks', { mid: 0.5, hue: 'row' }),
   { key: 'kda', label: 'KDA', title: 'Kills plus assists per death', kind: 'dec2', sortable: true },
   { key: 'spm', label: 'Souls/min', title: 'Souls per minute', kind: 'int', sortable: true, priority: 'secondary' },
   { key: 'dpm', label: 'Dmg/min', title: 'Damage per minute', kind: 'int', sortable: true, priority: 'secondary' },
 ];
 
-export function heroTableRows(rows: readonly HeroListRow[]): TableRow[] {
-  return rows.map((row) => ({
-    id: String(row.hero.hero_id),
-    lowSample: row.low_sample,
-    cells: {
-      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) },
-      picks: row.picks,
-      matches: row.pick_rate.denominator,
-      pick_rate: rateCell(row.pick_rate),
-      win_rate: rateCell(row.win_rate),
-      kda: statCell(row.kda, 2),
-      spm: statCell(row.souls_per_min, 0),
-      dpm: statCell(row.damage_per_min, 0),
-    },
-  }));
+export function heroTableRows(rows: readonly HeroListRow[], colours?: HeroColours): TableRow[] {
+  return rows.map((row) => {
+    const hue = colours?.get(row.hero.hero_id);
+    return {
+      id: String(row.hero.hero_id),
+      lowSample: row.low_sample,
+      ...(hue ? { hue } : {}),
+      cells: {
+        hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait), ...(hue ? { hue } : {}) },
+        picks: row.picks,
+        matches: row.pick_rate.denominator,
+        pick_rate: rateCell(row.pick_rate),
+        win_rate: rateCell(row.win_rate),
+        kda: statCell(row.kda, 2),
+        spm: statCell(row.souls_per_min, 0),
+        dpm: statCell(row.damage_per_min, 0),
+      },
+    };
+  });
 }
 
 /** Hero names and portraits by id, from the default payload. */

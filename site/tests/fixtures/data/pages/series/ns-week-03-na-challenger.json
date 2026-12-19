@@ -9,7 +9,7 @@
     "series": []
   },
   "page": "series",
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": {
     "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -22,7 +22,7 @@
         "game_number": 1,
         "match_id": 39943414,
         "status": "eligible",
-        "winner": {"name": "Lil Troops", "team_id": "lil-troops"},
+        "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
         "winning_side": "sapphire"
       }
     ],
@@ -32,9 +32,9 @@
     "series_id": "ns-week-03-na-challenger",
     "stage": "challenger",
     "status": "completed",
-    "team_a": {"name": "PKP", "team_id": "pkp"},
-    "team_b": {"name": "Lil Troops", "team_id": "lil-troops"},
-    "winner": {"name": "Lil Troops", "team_id": "lil-troops"}
+    "team_a": {"logo": null, "name": "PKP", "team_id": "pkp"},
+    "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+    "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
   },
   "team_a": {
     "recent_form": [],
@@ -78,7 +78,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 1285605078, "name": "YFP Goober", "name_source": "steam"},
+        "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -107,7 +107,7 @@
       }
     ],
     "roster_source": "series",
-    "team": {"name": "PKP", "team_id": "pkp"},
+    "team": {"logo": null, "name": "PKP", "team_id": "pkp"},
     "window": {"from": null, "to": "2025-08-27T23:52:59Z"}
   },
   "team_b": {
@@ -181,7 +181,7 @@
       }
     ],
     "roster_source": "series",
-    "team": {"name": "Lil Troops", "team_id": "lil-troops"},
+    "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
     "window": {"from": null, "to": "2025-08-27T23:52:59Z"}
   }
 }

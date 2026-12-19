@@ -137,15 +137,20 @@ a:hover {
   text-decoration-color: var(--accent);
 }
 
-/* Entity links inside data read as text until hovered. */
+/* Entity links inside data keep the text colour but carry the faint accent underline at rest;
+   hover and focus turn them teal with a stronger underline (owner decision 2026-12-19). */
 a.entity {
   color: var(--text);
-  text-decoration-color: transparent;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    text-decoration-color var(--duration-fast) var(--ease-out);
 }
 
-a.entity:hover {
+a.entity:hover,
+a.entity:focus-visible {
   color: var(--accent);
-  text-decoration-color: rgb(110 231 224 / 0.5);
+  text-decoration-color: var(--accent);
 }
 
 code,

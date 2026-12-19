@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "page": "teams",
   "scope": {
@@ -15,7 +15,8 @@
     {
       "team": {
         "team_id": "team-focus",
-        "name": "Team Focus"
+        "name": "Team Focus",
+        "logo": null
       },
       "aliases": [
         "Team Focus"
@@ -43,7 +44,8 @@
     {
       "team": {
         "team_id": "auskr",
-        "name": "AUSKR"
+        "name": "AUSKR",
+        "logo": null
       },
       "aliases": [
         "AUSKR"

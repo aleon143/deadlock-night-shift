@@ -175,6 +175,7 @@ These inputs are pinned in the repository and refreshed by hand, never by CI:
 uv run python tools/refresh_assets.py steam-names  # data/assets/steam_names.json
 uv run python tools/refresh_assets.py heroes       # data/assets/heroes.json
 uv run python tools/refresh_assets.py hero-images  # data/assets/heroes/<id>/*.webp
+uv run python tools/refresh_assets.py team-logos   # data/assets/teams/<team_id>.webp
 uv run python tools/refresh_assets.py patches      # appends to data/nightshift/patches.csv
 ```
 
@@ -186,6 +187,13 @@ uv run python tools/refresh_assets.py patches      # appends to data/nightshift/
   kept. Check the diff contains nothing but `"<account_id>": "<name>"` pairs; real names, countries
   and avatars must never be committed. A curated handle in `players.csv` always wins over the
   Steam name: use it for a player who asks to be shown differently.
+- **Team logos** (a new team, or a team that rebrands): add or change its row in
+  `data/nightshift/team_logos.csv` (`team_id,source_url,page_url,credit`; only logos with a
+  clear source and the right to show them, never a guess), run `team-logos`, look at the image
+  (white or grey marks are fine: the site backs them with a raised surface), and commit the row,
+  the `.webp` and `manifest.json`. An unchanged logo is not fetched again (`--force` does); a
+  failed download keeps the old file and exits non-zero. Then rerun `tools/make_site_fixture.py`
+  if a fixture team changed.
 - **Heroes and hero art** (after a game update adds or renames a hero): run `heroes`, then
   `hero-images`, which downloads only what is new or changed. Look at the new images before
   committing, and rerun `tools/make_site_fixture.py` if a hero of the fixture changed.

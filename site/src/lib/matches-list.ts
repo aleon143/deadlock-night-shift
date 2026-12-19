@@ -25,7 +25,7 @@ import type {
   UnavailableReason,
 } from './contracts.gen';
 import type { FilterDef, FilterOption } from './filters';
-import { href } from './nav';
+import { href, teamLogoCell } from './nav';
 import { resolveScope, rowInScope, type ScopeFilter, type ScopeKeys } from './scope';
 import type { Column, TableRow } from './table-types';
 
@@ -262,7 +262,7 @@ export const MATCH_COLUMNS: Column[] = [
 
 function sideTeamCell(team: TeamRef | null, side: Side) {
   if (team === null) return { text: REASON_LABELS.no_sides, side };
-  return { text: team.name, href: href(`team/${team.team_id}/`), side };
+  return { text: team.name, href: href(`team/${team.team_id}/`), side, ...teamLogoCell(team) };
 }
 
 /** One table row per match, newest first when sorted by date. */

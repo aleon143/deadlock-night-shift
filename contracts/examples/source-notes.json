@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "generated_at": "2026-12-18T06:00:00Z",
   "kind": "source_notes",
   "notes": [
@@ -17,11 +17,13 @@
       "game_number": 2,
       "amber_team": {
         "team_id": "buff-enjoyers",
-        "name": "Buff Enjoyers"
+        "name": "Buff Enjoyers",
+        "logo": null
       },
       "sapphire_team": {
         "team_id": "abrahams",
-        "name": "Abrahams"
+        "name": "Abrahams",
+        "logo": null
       },
       "start_time": "2025-09-03T22:14:13Z",
       "in_stats": true

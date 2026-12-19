@@ -1,0 +1,215 @@
+---
+import type { LatestEventPanel } from '../lib/latest-event';
+import { formatDay } from '../lib/matches-list';
+import { assetHref, href } from '../lib/nav';
+/**
+ * Home panel for the latest event: per region the standings leaders (joint leaders when rank 1 is
+ * shared) and, when decided, the final (an awarded final is labelled and shows no score);
+ * the event's top heroes as ringed portraits. One stretched link (the heading) opens the event.
+ * Winners carry the word "won" and a heavier weight, never colour alone. Hero colours (already
+ * lifted) only draw rings and a 1 px edge; the header art is dimmed like PageHeader's.
+ */
+interface Props {
+  panel: LatestEventPanel;
+  art: { background: string; accent: string | null } | null;
+  colours: Map<number, string>;
+  /** Heading id; the gallery renders several panels and needs unique ids. */
+  headingId?: string;
+}
+const { panel, art, colours, headingId = 'latest-event-title' } = Astro.props;
+const dates = [panel.event.start, panel.event.end].filter((d): d is string => d !== null).map(formatDay);
+const dateText = dates.length === 2 && dates[0] !== dates[1] ? `${dates[0]} to ${dates[1]}` : (dates[0] ?? null);
+---
+
+<section class:list={['panel', { 'has-art': art !== null }]} aria-labelledby={headingId} data-testid="latest-event">
+  {art && <img class="bg" src={assetHref(art.background)} alt="" width="1280" height="722" loading="lazy" decoding="async" fetchpriority="low" />}
+  <div class="body">
+    <p class="eyebrow">Latest event{dateText && <span class="muted"> · {dateText}</span>}</p>
+    <h2 id={headingId}><a href={href(`event/${panel.event.id}/`)}>{panel.event.name}</a></h2>
+    {
+      panel.regions.length > 0 && (
+        <ul class="regions">
+          {panel.regions.map((r) => (
+            <li class="region">
+              {r.region && <p class="eyebrow">{r.region}</p>}
+              <p class="leader">
+                <span class="muted">{r.leaders.length > 1 ? 'Leaders' : 'Leader'}</span>{' '}
+                {r.leaders.map((l, i) => (
+                  <>
+                    <strong>{l.name}</strong> <span class="num muted">{l.series_wins}–{l.series_losses}</span>
+                    {i < r.leaders.length - 1 && ', '}
+                  </>
+                ))}
+              </p>
+              {r.final && (
+                <p class="final">
+                  <span class="muted">Final</span> <strong>{r.final.winner}</strong>{' '}
+                  {r.final.awarded ? (
+                    <span class="muted">(awarded)</span>
+                  ) : r.final.score ? (
+                    <>
+                      won <span class="num">{r.final.score[0]}–{r.final.score[1]}</span>
+                    </>
+                  ) : (
+                    'won'
+                  )}{' '}
+                  <span class="muted">against {r.final.loser}</span>
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      panel.heroes.length > 0 && (
+        <ul class="heroes" aria-label="Most picked heroes">
+          {panel.heroes.map((h) => (
+            <li class="hero" style={colours.has(h.hero_id) ? `--ring: ${colours.get(h.hero_id)}` : undefined}>
+              {h.portrait ? <img class="portrait" src={assetHref(h.portrait)} alt="" width="40" height="40" loading="lazy" /> : <span class="portrait" aria-hidden="true" />}
+              <span class="hero-text">
+                <strong>{h.name}</strong>
+                <span class="num muted">{h.picks} {h.picks === 1 ? 'pick' : 'picks'}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .panel {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    box-shadow: var(--lit-edge);
+  }
+  .panel:hover {
+    border-color: var(--border-strong);
+  }
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: right center;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  /* Text zone at 16 % art, as in HeroBanner and PageHeader: below 1024 px the scrim covers the
+     whole panel (text can reach either edge); wider, the right 36 % is kept free of text. */
+  .has-art {
+    --text-zone: 100%;
+  }
+  .has-art::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--bg) 68%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 68%, transparent) var(--text-zone),
+      transparent calc(var(--text-zone) + 16%)
+    );
+  }
+  @media (min-width: 1024px) {
+    .has-art {
+      --text-zone: 64%;
+    }
+    .has-art .body {
+      max-width: 64%;
+    }
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .body p,
+  h2 {
+    margin: 0;
+  }
+  h2 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  /* The whole panel is the link target. */
+  h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  h2 a:focus-visible {
+    outline: none;
+  }
+  /* Forced colours drop the box-shadow ring: restore base.css's outline (this rule would win). */
+  @media (forced-colors: active) {
+    h2 a:focus-visible {
+      outline: 2px solid CanvasText;
+    }
+  }
+  h2 a:focus-visible::after {
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-md);
+  }
+  .regions,
+  .heroes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .region {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+  }
+  .leader strong,
+  .final strong {
+    font-weight: 700;
+  }
+  .heroes {
+    gap: var(--space-3);
+  }
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-top: 1px solid var(--ring, var(--accent));
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    font-size: var(--text-sm);
+  }
+  .portrait {
+    display: block;
+    flex: none;
+    width: var(--portrait-lg);
+    height: var(--portrait-lg);
+    margin: 2px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-3, var(--surface-2));
+    object-fit: cover;
+    box-shadow: 0 0 0 2px var(--ring, var(--hero-fallback));
+  }
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+  }
+</style>

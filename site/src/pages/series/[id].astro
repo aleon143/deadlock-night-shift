@@ -14,7 +14,8 @@ import DataTable from '../../components/DataTable.svelte';
 import EmptyState from '../../components/EmptyState.svelte';
 import SeriesList from '../../components/SeriesList.astro';
 import type { PageSeries } from '../../lib/contracts.gen';
-import { dataDir, hasData, loadHeroes, loadPlayerFacts } from '../../lib/data';
+import { dataDir, hasData, heroHeaderArt, loadHeroes, loadPlayerFacts } from '../../lib/data';
+import { mostPickedHero } from '../../lib/header-art';
 import {
   STAGE_LABEL,
   eventHref,
@@ -29,7 +30,7 @@ import {
   teamHref,
 } from '../../lib/entity-tables';
 import { formatInt } from '../../lib/format';
-import { assetHref, href } from '../../lib/nav';
+import { assetHref, href, teamLogoCell } from '../../lib/nav';
 import type { Column, TableRow } from '../../lib/table-types';
 import { needsAllGames, rosterFromFacts, seriesScopeText, type RosterEntry } from '../../lib/series-roster';
 
@@ -51,6 +52,17 @@ const { eyebrow, going, played, emptyGames } = seriesFraming(s.games.length, pag
 const pair = s.team_a.team_id <= s.team_b.team_id ? `${s.team_a.team_id}--${s.team_b.team_id}` : `${s.team_b.team_id}--${s.team_a.team_id}`;
 const h2hHref = hasData(`pages/h2h/${pair}.json`) ? href(`h2h/${pair}/`) : null;
 const h2h = page.head_to_head.record;
+// The most-played hero over both rosters' windows; none when no roster has a hero pool.
+const poolTotals = new Map<number, { hero: { hero_id: number }; picks: number }>();
+for (const side of [page.team_a, page.team_b]) {
+  for (const player of side.roster) {
+    for (const entry of player.hero_pool) {
+      const known = poolTotals.get(entry.hero.hero_id);
+      poolTotals.set(entry.hero.hero_id, { hero: entry.hero, picks: (known?.picks ?? 0) + entry.games });
+    }
+  }
+}
+const art = heroHeaderArt(mostPickedHero([...poolTotals.values()]));
 
 const RESULT_TEXT = { won: 'Won', lost: 'Lost', unresolved: 'No result' } as const;
 const FORM_COLUMNS: Column[] = [
@@ -66,7 +78,7 @@ const formRows = (side: PageSeries['team_a']): TableRow[] =>
     cells: {
       date: { text: formatDate(f.first_start_time), href: href(`series/${f.series_id}/`), sort: f.first_start_time },
       event: { text: f.event.name, href: eventHref(f.event.event_id), sub: STAGE_LABEL[f.stage] },
-      opponent: { text: f.opponent.name, href: teamHref(f.opponent.team_id) },
+      opponent: { text: f.opponent.name, href: teamHref(f.opponent.team_id), ...teamLogoCell(f.opponent) },
       score: `${f.score.team}–${f.score.opponent}`,
       result: RESULT_TEXT[f.result],
     },
@@ -148,7 +160,7 @@ const scopeText = seriesScopeText(
     { label: view.title },
   ]}
 >
-  <PageHeader eyebrow={eyebrow} title={view.title} subtitle={view.meta}>
+  <PageHeader art={art} eyebrow={eyebrow} title={view.title} subtitle={view.meta}>
     <Fragment slot="meta">
       <span class="score-line">
         <a href={view.teamA.href}>{view.teamA.name}</a>

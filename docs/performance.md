@@ -76,11 +76,11 @@ Loading each page at 412 px and scrolling to the bottom (Playwright, gzip level 
 
 | Page | Initial JS (KB gz) | After scrolling (KB gz) | Loaded late |
 |---|---:|---:|---|
-| `/`, `/event/…`, `/series/…`, `/ratings/` | 27–32 | 32 | tables |
+| `/`, `/event/…`, `/series/…` | 27–32 | 32 | tables |
 | `/players/`, `/matches/`, `/leaderboards/`, `/compare/`, `/heroes/` | 40–46 | same | nothing |
 | `/match/…` | 27 | 126 | soul-lead chart and Plot |
 | `/player/…` | 27 | 131 | form chart and Plot |
-| `/team/…` | 27 | 129 | rating chart and Plot |
+| `/team/…` | 27 | 33 | tables (no chart since the visual refresh) |
 | `/hero/…` | 27 | 125 | form chart and Plot |
 
 ## Where the bytes go
@@ -91,7 +91,7 @@ Loading each page at 412 px and scrolling to the bottom (Playwright, gzip level 
   their rows as island props. With full data that made the matches HTML 956 KB raw (60 KB
   gzipped) and its simulated LCP about 2.7 s; matches and players now embed only their first
   100 rows (335 KB raw, 35 KB gzipped for matches) and fetch the rest.
-- Charts (`SoulLeadChart`, `FormChart`, `RatingChart`) are `client:visible` and import Plot
+- Charts (`SoulLeadChart`, `FormChart`) are `client:visible` and import Plot
   lazily through `src/lib/plot.ts`. The Plot chunk is about 90 KB gzipped even with named
   imports, because `Plot.plot()` pulls in scales, legends and projections.
 

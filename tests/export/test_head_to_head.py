@@ -29,8 +29,8 @@ from dlns.registry.enums import SeriesStatus
 
 from .conftest import GENERATED_AT, Loader
 
-AUSKR = {"team_id": "auskr", "name": "AUSKR"}
-FOCUS = {"team_id": "team-focus", "name": "Team Focus"}
+AUSKR = {"team_id": "auskr", "name": "AUSKR", "logo": None}
+FOCUS = {"team_id": "team-focus", "name": "Team Focus", "logo": None}
 SERIES = "shift06-finals-auskr-focus"
 M1_START = "2026-12-11T10:31:37Z"
 POCKET = 1810436837  # Team Focus, hero 50 (Pocket) in every match

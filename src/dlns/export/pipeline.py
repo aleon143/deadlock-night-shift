@@ -32,6 +32,7 @@ from dlns.export.refs import Refs
 from dlns.export.search import search_index
 from dlns.export.series import load_series
 from dlns.export.source_notes import source_notes_page
+from dlns.export.team_logos import LOGO_SUBDIR, TeamLogos
 from dlns.export.teams import TeamPages
 from dlns.export.writer import remove_stale, render, write_atomic
 
@@ -54,15 +55,16 @@ def build_documents(
     generated_at: str,
     steam_names: Mapping[int, str],
     hero_art: HeroArt | None = None,
+    team_logos: TeamLogos | None = None,
 ) -> Iterator[Document]:
     """Every document: the three facts files and every page payload.
 
     Pages with rates (home, event, players, player, heroes, hero, teams, team) carry them for
     the default scope only, computed by :mod:`dlns.export.metrics` from the same facts rows the
     facts files hold; the site recomputes other scopes from those files with ``metrics.ts``.
-    ``hero_art`` remembers the images the documents refer to (none without it).
+    ``hero_art`` and ``team_logos`` remember the images the documents refer to (none without them).
     """
-    refs = Refs(con, steam_names, hero_art)
+    refs = Refs(con, steam_names, hero_art, team_logos)
     series = load_series(con)
     facts = load_fact_rows(con)
     dimensions = scope_dimensions(con)
@@ -104,13 +106,15 @@ def export(
     steam_names: Mapping[int, str] | None = None,
     contracts: Contracts | None = None,
     hero_art: HeroArt | None = None,
+    team_logos: TeamLogos | None = None,
 ) -> list[Path]:
     """Export every document into ``out_dir`` and return the written paths, sorted.
 
     With ``hero_art``, the documents refer to the pinned hero images and the export copies
     those images (only the ones this export refers to, even when ``hero_art`` was used for
-    another export before) into ``out_dir/heroes/``. They are binary files
-    without a contract, so ``index.json`` does not list them.
+    another export before) into ``out_dir/heroes/``; ``team_logos`` does the same for the team
+    logos in ``out_dir/teams/``. They are binary files without a contract, so ``index.json``
+    does not list them.
 
     Raises:
         dlns.contracts.ContractError: a document breaks its contract; nothing is written.
@@ -119,9 +123,10 @@ def export(
     # A fresh tracker per export: only the images this export's documents refer to are copied,
     # whatever the caller's instance was used for before (Codex hero-art r1, finding 1).
     hero_art = hero_art.fresh() if hero_art is not None else HeroArt()
+    team_logos = team_logos.fresh() if team_logos is not None else TeamLogos()
     rendered: dict[Path, bytes] = {}
     catalogue: list[tuple[str, str, str]] = []
-    for document in build_documents(con, generated_at, steam_names or {}, hero_art):
+    for document in build_documents(con, generated_at, steam_names or {}, hero_art, team_logos):
         relative = contracts.export_path(document.contract, document.ids)
         contracts.validate(document.contract, document.body, target=relative)
         rendered[out_dir / relative] = render(document.body)
@@ -133,8 +138,10 @@ def export(
     # Read before the first write, so an unreadable image also leaves the output untouched.
     for relative, source in hero_art.files().items():
         rendered[out_dir / relative] = source.read_bytes()
+    for relative, source in team_logos.files().items():
+        rendered[out_dir / relative] = source.read_bytes()
     for path, data in rendered.items():
         write_atomic(path, data)
     remove_stale(out_dir, OWNED_DIRS, set(rendered))
-    remove_stale(out_dir, (ART_SUBDIR,), set(rendered), pattern="*")
+    remove_stale(out_dir, (ART_SUBDIR, LOGO_SUBDIR), set(rendered), pattern="*")
     return sorted(rendered)

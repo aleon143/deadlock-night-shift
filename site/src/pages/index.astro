@@ -1,6 +1,6 @@
 ---
 /**
- * Home (plan §12): latest series results → current event standings → top performers (last event)
+ * Home (plan §12): latest event panel → latest series results → current event standings → top performers (last event)
  * → hero pick leaders → coverage line, from `pages/home.json`.
  *
  * Until the home exporter has run, the page falls back to the latest matches from
@@ -12,13 +12,15 @@ import RuneRing from '../components/RuneRing.svelte';
 import DataTable from '../components/DataTable.svelte';
 import EmptyState from '../components/EmptyState.svelte';
 import LowSampleBadge from '../components/LowSampleBadge.svelte';
+import LatestEventPanelView from '../components/LatestEventPanel.astro';
 import SideBadge from '../components/SideBadge.svelte';
 import type { PageHome, Rate, SeriesSummary } from '../lib/contracts.gen';
-import { hasData, loadCoverage, loadGlossary, loadHome, loadMatches } from '../lib/data';
+import { eventHeaderArt, hasData, heroColours, loadCoverage, loadEvent, loadGlossary, loadHome, loadMatches } from '../lib/data';
+import { latestEventPanel } from '../lib/latest-event';
 import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
 import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/matches-list';
 import { LOW_SAMPLE_GAMES, isLowSample } from '../lib/metrics';
-import { assetHref, href } from '../lib/nav';
+import { assetHref, href, teamLogoCell } from '../lib/nav';
 import type { Cell, Column, TableRow } from '../lib/table-types';
 
 const home: PageHome | null = hasData('pages/home.json') ? loadHome() : null;
@@ -47,7 +49,7 @@ const standingsRows = (rows: NonNullable<PageHome['current_event']>['standings']
     id: r.team.team_id,
     cells: {
       rank: r.rank,
-      team: { text: r.team.name, href: href(`team/${r.team.team_id}/`) },
+      team: { text: r.team.name, href: href(`team/${r.team.team_id}/`), ...teamLogoCell(r.team) },
       series: { text: `${r.series_wins}–${r.series_losses}`, sort: r.series_wins },
       games: { text: `${r.game_wins}–${r.game_losses}`, sort: r.game_wins },
       diff: r.game_diff,
@@ -80,6 +82,11 @@ const heroRows: TableRow[] = (home?.hero_pick_leaders ?? []).map((h) => ({
   },
 }));
 
+const currentEventId = home?.current_event?.event.event_id ?? null;
+const latestEvent = currentEventId !== null && hasData(`pages/event/${currentEventId}.json`) ? loadEvent(currentEventId) : null;
+const eventPanel = latestEvent ? latestEventPanel(latestEvent) : null;
+const eventArt = latestEvent ? eventHeaderArt(latestEvent) : null;
+
 // Fallback (no home.json yet): latest matches and coverage counts from their own payloads.
 const coverage = home === null && hasData('pages/coverage.json') ? loadCoverage() : null;
 const latestMatches =
@@ -101,11 +108,13 @@ const counters: [string, number | null][] = home
 ---
 
 <AppShell title="Home" current="home">
-  <PageHeader eyebrow="Deadlock Night Shift" title="Night Shift Stats" subtitle="Match, player, team and hero statistics for the Night Shift community tournaments." />
+  <PageHeader compact={false} eyebrow="Deadlock Night Shift" title="Night Shift Stats" subtitle="Match, player, team and hero statistics for the Night Shift community tournaments." />
   <div class="container home">
     {
       home ? (
         <>
+          {eventPanel && <LatestEventPanelView panel={eventPanel} art={eventArt} colours={heroColours()} />}
+
           <section aria-labelledby="latest-title">
             <div class="section-head">
               <h2 id="latest-title">Latest results</h2>

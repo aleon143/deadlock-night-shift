@@ -23,7 +23,7 @@ REVERSED = (
 def test_toy_export_has_no_notes(load: Loader) -> None:
     page = load("pages/source_notes.json")
     assert page == {
-        "schema_version": "1.2.0",
+        "schema_version": "1.3.0",
         "generated_at": GENERATED_AT,
         "kind": "source_notes",
         "notes": [],
@@ -51,12 +51,12 @@ def test_notes_carry_their_game_newest_first(
         "event": {"event_id": "shift06", "name": "Night Shift #06"},
         "series_id": "shift06-finals-auskr-focus",
         "game_number": 1,
-        "amber_team": {"team_id": "auskr", "name": "AUSKR"},
-        "sapphire_team": {"team_id": "team-focus", "name": "Team Focus"},
+        "amber_team": {"team_id": "auskr", "name": "AUSKR", "logo": None},
+        "sapphire_team": {"team_id": "team-focus", "name": "Team Focus", "logo": None},
         "start_time": "2026-12-11T10:31:37Z",
         "in_stats": True,
     }
-    assert by_id[M2]["amber_team"] == {"team_id": "team-focus", "name": "Team Focus"}
+    assert by_id[M2]["amber_team"] == {"team_id": "team-focus", "name": "Team Focus", "logo": None}
     assert by_id[M4]["start_time"] == "2025-10-01T19:00:00Z"
     assert by_id[M4]["in_stats"] is False
     assert by_id[M4]["series_id"] is None

@@ -4,7 +4,7 @@
 
 A statistics dashboard for the **Deadlock Night Shift** community tournaments: every counted
 game since week 1, with match scoreboards, player and team records, hero pick and win rates,
-event standings, series previews for casters, team ratings and player comparisons. It is a
+event standings, series previews for casters and player comparisons. It is a
 static site, rebuilt every week, with no server to keep alive on event night.
 
 The tournament record behind it (which game belongs to which week, series and team) comes from
@@ -31,8 +31,6 @@ See [Credits](#credits).
   pools.
 - **Heroes**: pick and win rates with 95% Wilson intervals, trend by patch, top players.
 - **Records**: leaderboards with minimum-game thresholds, and single-game records.
-- **Ratings**: team Elo over every game with known sides, with a history chart per team
-  (illustrative, not predictive).
 - **Compare**: two players side by side over a shared scope, with percentiles among players
   with enough games.
 - **Search** across players (handle, Steam name or account id), teams (any former name),
@@ -51,8 +49,8 @@ See [Credits](#credits).
 | Match | Player | Compare |
 |---|---|---|
 | ![Match page scoreboard](docs/images/match.png) | ![Player page record and averages](docs/images/player.png) | ![Two players compared](docs/images/compare.png) |
-| **Ratings** | **Event, on a phone** | |
-| ![Team Elo ratings](docs/images/ratings.png) | ![Event standings on a phone](docs/images/event-phone.png) | |
+| **Event, on a phone** | | |
+| ![Event standings on a phone](docs/images/event-phone.png) | | |
 
 How each number is calculated is explained for casters and judges in
 [docs/metrics.md](docs/metrics.md); page weight and speed budgets are in
@@ -145,7 +143,7 @@ sweep of every page template (axe, keyboard only, no sideways scrolling, no pers
 | Path | What |
 |---|---|
 | `data/nightshift/` | The registry (CSV), reviewed in pull requests |
-| `data/assets/` | Pinned heroes and Steam display names |
+| `data/assets/` | Pinned heroes, hero art, team logos and Steam display names |
 | `src/dlns/` | Python pipeline: `discover`, `ingest`, `build`, `export` |
 | `contracts/` | JSON Schema for every exported file |
 | `site/` | Astro + Svelte site; `e2e/` Playwright journeys, `tests/` Vitest |
@@ -218,6 +216,9 @@ hand in reviewed CSV files.
 - **[deadlock-api](https://deadlock-api.com)**: match metadata, hero data, patch history and
   Steam display names, and the official hero art it serves (portraits, hero cards and
   backgrounds, copies pinned in `data/assets/heroes/`).
+- **Team logos**: each team's own mark, via [dlns-stats](https://dlns-stats.co.uk) (22 teams,
+  the logos it hosts, scaled to 128 px) and Liquipedia (AUSKR, public domain). Sources are listed
+  in `data/nightshift/team_logos.csv` and on the site's Data page.
 - **Valve**: the hero art is official Deadlock artwork, © Valve Corporation, shown unaltered
   apart from scaling and re-compressing the backgrounds. No AI-generated imagery is used.
 - **The Night Shift organizers, casters and players**, who run the tournaments this site counts.

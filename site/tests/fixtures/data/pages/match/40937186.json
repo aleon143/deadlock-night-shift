@@ -311,7 +311,7 @@
       "t_s": 344
     }
   ],
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {
@@ -320,7 +320,7 @@
       "game_number": 1,
       "match_id": 40937186,
       "status": "eligible",
-      "winner": {"name": "Abrahams", "team_id": "abrahams"},
+      "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "winning_side": "amber"
     }
   ],
@@ -431,7 +431,7 @@
         }
       ],
       "side": "amber",
-      "team": {"name": "Abrahams", "team_id": "abrahams"},
+      "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "totals": {"assists": 76, "deaths": 17, "kills": 28, "net_worth": 203428, "objective_damage": 54426},
       "won": true
     },
@@ -484,7 +484,7 @@
           "last_hits": 197,
           "level": 26,
           "net_worth": 33066,
-          "player": {"account_id": 124540485, "name": "gyuo8ilolg", "name_source": "steam"},
+          "player": {"account_id": 124540485, "name": "арзло", "name_source": "steam"},
           "player_slot": 9,
           "raw_assigned_lane": 6
         },
@@ -541,7 +541,7 @@
         }
       ],
       "side": "sapphire",
-      "team": {"name": "Lotos", "team_id": "lotos"},
+      "team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
       "totals": {"assists": 40, "deaths": 28, "kills": 17, "net_worth": 186520, "objective_damage": 11841},
       "won": false
     }

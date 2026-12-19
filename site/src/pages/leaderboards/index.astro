@@ -6,7 +6,7 @@ import PageHeader from '../../components/PageHeader.astro';
 import LeaderboardsExplorer from '../../components/LeaderboardsExplorer.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import type { PageLeaderboards } from '../../lib/contracts.gen';
-import { dataDir, hasData, loadMatches } from '../../lib/data';
+import { dataDir, hasData, latestEventHeaderArt, loadMatches } from '../../lib/data';
 import { dataUrl, href } from '../../lib/nav';
 
 const path = 'pages/leaderboards.json';
@@ -16,6 +16,7 @@ const { dimensions } = loadMatches();
 
 <AppShell title="Leaderboards and records" current="leaderboards" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Records' }]}>
   <PageHeader
+    art={latestEventHeaderArt()}
     eyebrow="Leaderboards"
     title="Leaderboards and records"
     subtitle="Top players per metric, by average (with a minimum games threshold) or by total, and the best single-game values. Every filter is shareable in the URL."
