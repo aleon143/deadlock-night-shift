@@ -114,7 +114,7 @@ test.describe('compact page header with hero art (visual refresh 4)', () => {
       await expect(art, `${path} has header art`).toHaveCount(1);
       await expect(art).toHaveAttribute('loading', 'lazy');
       await expect(art).toHaveAttribute('fetchpriority', 'low');
-      expect((await header.boundingBox())?.height ?? 999, `${path} header height`).toBeLessThan(190);
+      expect((await header.boundingBox())?.height ?? 999, `${path} header height`).toBeLessThanOrEqual(130);
     }
     await page.goto('/glossary/');
     const plain = page.locator('main header.page-header');

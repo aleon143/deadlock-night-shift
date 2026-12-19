@@ -110,7 +110,8 @@ const galleryColours = new Map<number, string>([[1, liftHeroColour('#23549D') ??
 const galleryHeroes: LatestEventPanel['heroes'] = [
   { hero_id: 1, name: 'Hero one', portrait: galleryPortrait, picks: 14 },
   { hero_id: 2, name: 'Hero two', portrait: galleryPortrait, picks: 11 },
-  { hero_id: 3, name: 'No accent', portrait: null, picks: 9 },
+  { hero_id: 3, name: 'No accent', portrait: galleryPortrait, picks: 9 },
+  { hero_id: 4, name: 'No portrait', portrait: null, picks: 7 },
 ];
 const galleryLeader = (name: string) => ({ team_id: name, name, series_wins: 4, series_losses: 1 });
 const eventPanels: { id: string; title: string; panel: LatestEventPanel; art: boolean }[] = [

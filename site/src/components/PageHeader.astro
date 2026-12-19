@@ -164,6 +164,10 @@ const edge = liftHeroColour(art?.accent ?? null);
     opacity: 0.7;
   }
   @media (min-width: 640px) {
+    /* Zero basis: the nowrap subtitle must not size the column and push .meta onto its own row. */
+    .compact .titles {
+      flex: 1 1 0;
+    }
     .compact .subtitle {
       overflow: hidden;
       white-space: nowrap;
