@@ -20,7 +20,13 @@ from pathlib import Path
 
 from dlns_live.config import MODELS_ROOT, writable_path
 from dlns_live.eval.cv_eval import run_engine
-from dlns_live.ml.features import ALL_FEATURE_KEYS, snapshot_rows
+from dlns_live.ml.features import (
+    ALL_FEATURE_KEYS,
+    extra_state_at,
+    normalize_match,
+    snapshot_indices,
+    snapshot_rows,
+)
 from dlns_live.ml.inference import load_model
 from dlns_live.tools.labels import load_match
 
@@ -34,6 +40,11 @@ COMPARED = (
     "guardians_lost",
     "walkers_lost",
     "base_lost",
+    "mid_boss",
+    "souls_top_share",
+    "souls_spread",
+    "dead_s",
+    "rejuv_active",
 )
 
 
@@ -53,7 +64,10 @@ def compare(scan_dir: Path, match_id: int, model) -> dict:
         and t.phase == "in_game"
         and t.features is not None  # usable frames only (Codex extras r1 #12)
     }
-    rows = snapshot_rows(load_match(match_id))
+    payload = load_match(match_id)
+    rows = snapshot_rows(payload)
+    norm = normalize_match(payload)
+    extra = {int(norm.snapshot_times[i]): extra_state_at(norm, i) for i in snapshot_indices(norm)}
     out_rows = []
     for row in rows:
         ts = int(row["game_time_s"])
@@ -70,7 +84,9 @@ def compare(scan_dir: Path, match_id: int, model) -> dict:
             "tier_video": None,
             "video": None,
             "api": {
-                f"{s}_{k}": row.get(f"{s}_{k}") for s in ("amber", "sapphire") for k in COMPARED
+                f"{s}_{k}": (row | extra.get(ts, {})).get(f"{s}_{k}")
+                for s in ("amber", "sapphire")
+                for k in COMPARED
             },
         }
         if tick is not None:
