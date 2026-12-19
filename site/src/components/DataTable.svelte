@@ -396,6 +396,9 @@
     background: var(--surface-1);
     box-shadow: var(--lit-edge);
     overscroll-behavior-x: contain;
+    /* Keyboard focus scrolls a cell into view, not out from under the sticky header row
+       (34 px + its 1 px rule); the sticky first column is handled by lib/sticky-focus.ts. */
+    scroll-padding-top: 36px;
   }
   table {
     width: 100%;

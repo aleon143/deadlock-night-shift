@@ -4,7 +4,7 @@
  * scale under a filter, and the home panel's text stays on its scrim and keeps a focus ring.
  */
 import { expect, test } from '@playwright/test';
-import { fixtureIds, waitForIslands } from './journey-utils';
+import { fixture, fixtureIds, waitForIslands } from './journey-utils';
 
 test.describe('teams list on phones (r1 finding 1)', () => {
   for (const width of [375, 430]) {
@@ -70,11 +70,38 @@ test('heroes list at 375 px: the sticky column is not squeezed below a hero name
   expect(cut).toEqual([]);
 });
 
+/**
+ * The matches whose header is hardest on the title column: ranked by the text competing for the
+ * header's width (both team names, the event name, stage, region and the series/game keys). With
+ * a full export (about 550 matches) checking every page times out, so the worst few are checked,
+ * plus the match from Codex r1 (docs/reviews/visual-refresh-r1.md) when the data has it.
+ */
+interface MatchHeaderShape {
+  header: { event?: { name?: string } | null; stage?: string | null; region?: string | null; series_id?: string | null; game_key?: string | null };
+  sides: { team?: { name?: string } | null }[];
+}
+const R1_MATCH = '40943703';
+function widestHeaderMatches(count: number): string[] {
+  const score = (id: string) => {
+    const m = fixture<MatchHeaderShape>(`pages/match/${id}.json`);
+    const h = m.header;
+    const parts = [...m.sides.map((s) => s.team?.name), h.event?.name, h.stage, h.region, h.series_id, h.game_key];
+    return parts.reduce((n, p) => n + (p?.length ?? 0), 0);
+  };
+  const ids = fixtureIds('match');
+  const worst = ids
+    .map((id) => ({ id, score: score(id) }))
+    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+    .slice(0, count)
+    .map((r) => r.id);
+  return ids.includes(R1_MATCH) && !worst.includes(R1_MATCH) ? [...worst, R1_MATCH] : worst;
+}
+
 test.describe('match header title (r1 finding 2)', () => {
   for (const width of [1024, 1280, 1440]) {
-    test(`at ${width} px every match title keeps a readable width`, async ({ page }) => {
+    test(`at ${width} px the widest match headers keep a readable title`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      const ids = fixtureIds('match');
+      const ids = widestHeaderMatches(5);
       expect(ids.length).toBeGreaterThan(0);
       for (const id of ids) {
         await page.goto(`/match/${id}/`);
@@ -93,6 +120,23 @@ test.describe('match header title (r1 finding 2)', () => {
       }
     });
   }
+});
+
+test('a scrolling table keeps focused cells clear of its sticky header row (QA-full)', async ({ page }) => {
+  // The browser's focus scroll honours scroll-padding, so the scroller must reserve the height of
+  // the sticky header row; otherwise a Tab stop in a tall table lands under it (series rosters).
+  // The painted result is covered by the full-data QA sweep ("series: keyboard only" at 375 px).
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/players/?min=1');
+  await waitForIslands(page);
+  const scroller = page.getByRole('region', { name: /Players, scrollable/ });
+  await expect(scroller.locator('tbody tr').first()).toBeVisible();
+  const sizes = await scroller.evaluate((el) => ({
+    padding: parseFloat(getComputedStyle(el).scrollPaddingTop) || 0,
+    head: el.querySelector('thead')?.getBoundingClientRect().height ?? 0,
+  }));
+  expect(sizes.head).toBeGreaterThan(0);
+  expect(sizes.padding, 'scroll-padding-top covers the header row').toBeGreaterThanOrEqual(sizes.head);
 });
 
 test.describe('heroes bars keep their scale under a filter (r1 finding 5)', () => {
