@@ -35,7 +35,7 @@ def strip_layout(layout: LayoutProfile) -> LayoutProfile:
     )
 
 
-MIN_SLOT_EVIDENCE = 12  # player-soul readings per team: two full snapshots
+MIN_SLOT_SNAPSHOTS = 2  # snapshot times at which all six boxes and all six API values exist
 
 
 def match_frames(rows: list[dict], match_id: int, registry=None) -> list[tuple[dict, int, str]]:
@@ -99,8 +99,9 @@ def slot_map(
     API's snapshot times. Returns ({screen: [player_slot x6] or None}, total absolute error).
 
     A screen's mapping is None (unresolved) when the faction on that screen is unknown, when
-    fewer than `MIN_SLOT_EVIDENCE` readings back it, or when a second ordering fits equally
-    well. Player-level labels must not be made from an unresolved mapping."""
+    fewer than `MIN_SLOT_SNAPSHOTS` snapshot times have all six boxes read and all six API
+    values present (incomplete snapshots are not used at all), or when a second ordering
+    fits equally well. Player-level labels must not be made from an unresolved mapping."""
     result: dict[str, list[int] | None] = {"left": None, "right": None}
     total = 0
     if amber_screen not in ("left", "right"):
@@ -110,27 +111,27 @@ def slot_map(
         players = [p for p in match["players"] if p["team"] == team]
         best: tuple[int, tuple[int, ...]] | None = None
         second: int | None = None
-        evidence = sum(
-            1
-            for t, hud in hud_souls_by_time.items()
-            for i in range(6)
-            if hud[screen][i] is not None
-            and any(s["time_stamp_s"] == t for s in players[0]["stats"])
-        )
-        if len(players) != 6 or evidence < MIN_SLOT_EVIDENCE:
+        if len(players) != 6:
+            continue
+        # Only snapshot times where every box was read and every player has an API value.
+        usable: dict[int, tuple[list[int], list[int]]] = {}
+        for t, hud in hud_souls_by_time.items():
+            shown = list(hud[screen])
+            api = [
+                next((s["net_worth"] for s in p["stats"] if s["time_stamp_s"] == t), None)
+                for p in players
+            ]
+            if len(shown) == 6 and None not in shown and None not in api:
+                usable[t] = (shown, api)
+        if len(usable) < MIN_SLOT_SNAPSHOTS:
             continue
         for perm in itertools.permutations(range(6)):
             cost = 0
-            for t, hud in hud_souls_by_time.items():
+            for shown, api in usable.values():
                 for i, pi in enumerate(perm):
-                    api = next(
-                        (s["net_worth"] for s in players[pi]["stats"] if s["time_stamp_s"] == t),
-                        None,
-                    )
-                    shown = hud[screen][i]
-                    if api is not None and shown is not None:
-                        floor = api // 1000 * 1000 if api >= 10000 else api // 100 * 100
-                        cost += abs(shown - floor)
+                    a = api[pi]
+                    floor = a // 1000 * 1000 if a >= 10000 else a // 100 * 100
+                    cost += abs(shown[i] - floor)
             if best is None or cost < best[0]:
                 second = best[0] if best is not None else None
                 best = (cost, perm)

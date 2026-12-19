@@ -14,6 +14,7 @@ import json
 import queue
 import threading
 import time
+import uuid
 from collections import deque
 from datetime import UTC, datetime
 from typing import Any
@@ -68,7 +69,9 @@ class Pipeline:
         self.fps = fps
         self.static_every = static_every
         self.commit_every = commit_every
-        self.run_id = run_id or f"run-{datetime.now(UTC).strftime('%Y%m%dT%H%M%S')}"
+        self.run_id = run_id or (
+            f"run-{datetime.now(UTC).strftime('%Y%m%dT%H%M%S')}-{uuid.uuid4().hex[:8]}"
+        )
         self.engine = Engine(source_id, store, store.corrections(source_id))
         self._tracker = None
         self._tracker_match: str | None = None
@@ -76,6 +79,7 @@ class Pipeline:
         # The match last written and the key it was written under. The object is held, not
         # its id(): a finished match is freed and its id() can be handed to a later one.
         self._stored: tuple[object, str] | None = None
+        self._rebuilding = False
         self._last_trusted_v: float | None = None
         self._last_in_game_v: float | None = None
         self._latency = deque(maxlen=50)
@@ -96,17 +100,27 @@ class Pipeline:
     # --- recovery -------------------------------------------------------------------------
 
     def resume(self) -> float | None:
-        """Rebuild engine state from stored observations. Returns the last video time seen."""
+        """Rebuild engine state and every derived row from the stored observations, in one
+        transaction: if it fails, the database is as it was. Returns the last video time."""
+        self.store.commit()
         rows = self.store.conn.execute(
             "SELECT payload FROM observations WHERE source_id=? ORDER BY video_time_ms",
             (self.source_id,),
         ).fetchall()
         last = None
-        for r in rows:
-            obs = observation_from_dict(json.loads(r["payload"]))
-            self._advance(obs, persist_obs=False, publish=False)
-            self._n += 1  # keeps the static-field schedule the same as an uninterrupted run
-            last = obs.video_time_s
+        self._rebuilding = True
+        try:
+            self.store.clear_derived(self.source_id)
+            for r in rows:
+                obs = observation_from_dict(json.loads(r["payload"]))
+                self._advance(obs, persist_obs=False, publish=False)
+                self._n += 1  # keeps the static-field schedule of an uninterrupted run
+                last = obs.video_time_s
+        except BaseException:
+            self.store.conn.rollback()
+            raise
+        finally:
+            self._rebuilding = False
         self.store.commit()
         return last
 
@@ -153,7 +167,7 @@ class Pipeline:
             self.store.update_observation_meta(
                 self.source_id,
                 round(obs.video_time_s * 1000),
-                m.match_key if m and obs.in_game else None,
+                self._frame_key(obs, tick),
                 tick.clock.status,
                 tick.clock.game_time_s,
             )
@@ -164,21 +178,12 @@ class Pipeline:
                     "video_time_ms": round(obs.video_time_s * 1000),
                     "run_id": self.run_id,
                     "processed_at": now_iso(),
-                    "match_key": m.match_key if m and obs.in_game else None,
+                    "match_key": self._frame_key(obs, tick),
                     "in_game": int(obs.in_game),
                     "clock_status": tick.clock.status,
                     "game_time_s": tick.clock.game_time_s,
                     "payload": json.dumps(dataclasses.asdict(obs)),
                 }
-            )
-        if tick.new_match and m is not None and m.first_video_time_s < obs.video_time_s:
-            # The frames since this game's ID first appeared were stored under the game
-            # before it.
-            self.store.rekey_observations(
-                self.source_id,
-                round(m.first_video_time_s * 1000),
-                round(obs.video_time_s * 1000),
-                m.match_key,
             )
         snapshot = dict(tick.state)
         prediction = None
@@ -217,12 +222,20 @@ class Pipeline:
                 snapshot,
                 tick.features,
             )
-        if self._n % self.commit_every == 0:
+        if self._n % self.commit_every == 0 and not self._rebuilding:
             self.store.commit()
         self.last_snapshot = snapshot
         if publish and self.bus is not None:
             self.bus.publish(snapshot)
         return snapshot
+
+    def _frame_key(self, obs: HudObservation, tick: Tick) -> str | None:
+        """The match a stored frame belongs to: none for a replay, and none while the engine
+        holds frames back because the ID on screen may be another game's."""
+        m = tick.match
+        if m is None or not obs.in_game or tick.phase == "replay" or self.engine.held:
+            return None
+        return m.match_key
 
     def _structures(self, obs: HudObservation, tick: Tick) -> None:
         """Feed minimap readings to the structure tracker and record destructions."""
@@ -380,9 +393,6 @@ def _latest_only(source):
         except Exception as exc:  # handed to the consumer: a lost device is not a clean end
             failure.append(exc)
         finally:
-            close = getattr(source, "close", None)
-            if stop.is_set() and close is not None:
-                close()
             while not stop.is_set():
                 try:
                     q.put(done, timeout=0.2)
@@ -390,7 +400,8 @@ def _latest_only(source):
                 except queue.Full:
                     continue
 
-    threading.Thread(target=pump, daemon=True).start()
+    worker = threading.Thread(target=pump, daemon=True)
+    worker.start()
     try:
         while True:
             item = q.get()
@@ -400,4 +411,10 @@ def _latest_only(source):
                 return
             yield item
     finally:
-        stop.set()  # the consumer left early: let the producer stop and release the source
+        # The consumer is done (or left early). A producer blocked in a read does not see
+        # the flag, so the source itself is told to stop, which ends that read.
+        stop.set()
+        cancel = getattr(source, "cancel", None) or getattr(source, "close", None)
+        if cancel is not None and worker.is_alive():
+            cancel()
+        worker.join(timeout=3.0)

@@ -11,6 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from dlns_live.config import writable_path
 from dlns_live.tools import scanio
 from dlns_live.tools.labels import strip_layout
 from dlns_live.vision.layout import PROFILES
@@ -20,6 +21,8 @@ from dlns_live.vision.portrait import DeadClassifier, portrait_features
 def enrich(scan_dir: Path, layout_name: str = "dlns_2026") -> int:
     model = DeadClassifier.load_default()
     layout = strip_layout(PROFILES[layout_name])
+    scan_dir = writable_path(scan_dir)
+    made_from = scanio.stamp(scan_dir)
     rows = scanio.read_rows(scan_dir / scanio.OBS)
     n = 0
     for o in rows:
@@ -33,8 +36,10 @@ def enrich(scan_dir: Path, layout_name: str = "dlns_2026") -> int:
         probs = [round(float(p), 4) for p in model.predict_many(feats)]
         o["player_dead_p"] = {"left": probs[:6], "right": probs[6:]}
         n += 1
+    if scanio.stamp(scan_dir) != made_from:
+        raise SystemExit(f"{scan_dir / scanio.OBS} changed while it was being enriched; run again")
     scanio.write_rows(scan_dir / scanio.ENRICHED, rows)
-    scanio.mark_enriched(scan_dir)  # ties this copy to the obs.jsonl it was made from
+    scanio.mark_enriched(scan_dir, made_from)  # ties this copy to the file it was made from
     return n
 
 

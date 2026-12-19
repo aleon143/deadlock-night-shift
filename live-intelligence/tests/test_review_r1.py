@@ -35,18 +35,23 @@ def test_r1_1_many_consecutive_games_each_keep_their_own_rows(tmp_path):
     games = 30
     for g in range(games):
         for i in range(8):
-            step(pipeline, g * 60 + i, i, match=f"MATCH: {100000000 + g}")
+            step(pipeline, g * 60 + i, i, match=f"MATCH: {100000000 + g * 7919}")
     store.commit()
     rows = store.conn.execute("SELECT match_key, match_id FROM matches").fetchall()
-    assert sorted(r["match_id"] for r in rows) == [100000000 + g for g in range(games)]
+    assert sorted(r["match_id"] for r in rows) == [100000000 + g * 7919 for g in range(games)]
     starts = store.conn.execute(
         "SELECT match_key, count(*) AS n FROM events WHERE type='match_start' GROUP BY 1"
     ).fetchall()
     assert len(starts) == games and all(r["n"] == 1 for r in starts)
-    per_match = store.conn.execute(
-        "SELECT match_key, count(*) AS n FROM observations GROUP BY 1"
+    # No frame of one game is stored under another. Frames seen while a new ID was still
+    # unconfirmed belong to no match.
+    rows = store.conn.execute(
+        "SELECT match_key, video_time_ms FROM observations WHERE match_key IS NOT NULL"
     ).fetchall()
-    assert len(per_match) == games and all(r["n"] == 8 for r in per_match)
+    for r in rows:
+        game_index = r["video_time_ms"] // 60000
+        assert r["match_key"] == f"src#{100000000 + game_index * 7919}"
+    assert len({r["match_key"] for r in rows}) == games
 
 
 def test_r1_2_files_are_identified_by_content_not_name(tmp_path):
@@ -322,7 +327,7 @@ def test_r1_19_scan_rows_merge_by_timestamp_and_stale_enrichment_is_refused(tmp_
 
     scanio.write_rows(tmp_path / scanio.OBS, a)
     scanio.write_rows(tmp_path / scanio.ENRICHED, a)
-    scanio.mark_enriched(tmp_path)
+    scanio.mark_enriched(tmp_path, scanio.stamp(tmp_path))
     assert scanio.observations(tmp_path) == a
     scanio.write_rows(tmp_path / scanio.OBS, merged)
     with pytest.raises(RuntimeError, match="enrich"):

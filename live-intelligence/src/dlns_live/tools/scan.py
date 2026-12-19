@@ -18,6 +18,7 @@ from pathlib import Path
 import cv2
 
 from dlns_live.config import DATA_ROOT, writable_path
+from dlns_live.run import file_fingerprint
 from dlns_live.tools import scanio
 from dlns_live.video.source import FfmpegSource
 from dlns_live.vision.hud import read_hud
@@ -57,22 +58,38 @@ def main(argv: list[str] | None = None) -> None:
         reader = GlyphReader.load_default()
     out = writable_path(args.out if args.out else DATA_ROOT / "scans" / Path(args.video).stem)
     out.mkdir(parents=True, exist_ok=True)
+    video = Path(args.video)
+    fingerprint = file_fingerprint(video) if video.is_file() else None
+    legacy = not (out / scanio.SOURCE_META).exists() and (out / scanio.OBS).exists()
+    if fingerprint and not (legacy and args.replace):
+        # One folder, one recording, with or without --replace. A folder from before this
+        # check existed can only be started over; its marker is written after success.
+        scanio.bind_source(out, fingerprint)
     if args.strips:
-        (out / "top").mkdir(exist_ok=True)
-        (out / "map").mkdir(exist_ok=True)
+        for name in ("top", "map"):
+            writable_path(out / name).mkdir(exist_ok=True)  # a symlink leading out is refused
 
     source = FfmpegSource(args.video, fps=args.fps, start_s=args.start, duration_s=args.duration)
     # Rows go to a part file while the scan runs and are merged into obs.jsonl at the end
     # (also when interrupted), one row per timestamp: running a scan twice adds nothing.
-    part = out / "obs.part.jsonl"
+    part = writable_path(out / "obs.part.jsonl")
+    target = out / scanio.OBS
     try:
         _scan(source, args, layout, reader, out, part)
-    finally:
-        if part.exists():
-            target = out / scanio.OBS
-            old = scanio.read_rows(target) if target.exists() and not args.replace else []
+    except BaseException:
+        # Interrupted or failed. Merging keeps every earlier row, so partial work is added
+        # to the cache; a replacement is not published: the earlier scan stays as it was
+        # and the partial rows stay in obs.part.jsonl for inspection.
+        if part.exists() and not args.replace:
+            old = scanio.read_rows(target) if target.exists() else []
             scanio.write_rows(target, scanio.merge_rows(old, scanio.read_rows(part)))
             part.unlink()
+        raise
+    old = scanio.read_rows(target) if target.exists() and not args.replace else []
+    scanio.write_rows(target, scanio.merge_rows(old, scanio.read_rows(part)))
+    part.unlink()
+    if fingerprint and legacy:
+        writable_path(out / scanio.SOURCE_META).write_text(json.dumps({"fingerprint": fingerprint}))
 
 
 def _scan(source, args, layout, reader, out: Path, part: Path) -> None:

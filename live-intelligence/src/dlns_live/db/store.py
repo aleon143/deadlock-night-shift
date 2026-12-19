@@ -175,11 +175,28 @@ class Store:
         self._upsert("matches", row, ("match_key",))
 
     def rename_match(self, old_key: str, new_key: str, match_id: int | None = None) -> None:
-        """A game tracked before its match ID was confirmed gets its real key."""
-        self.conn.execute("DELETE FROM matches WHERE match_key=?", (new_key,))
-        self.conn.execute(
-            "UPDATE OR REPLACE matches SET match_key=? WHERE match_key=?", (new_key, old_key)
-        )
+        """A game tracked before its match ID was confirmed gets its real key.
+
+        If a match with that key is already stored, the rename is allowed only when the
+        provisional segment begins inside the stored match's span of video: the same frames
+        processed a second time. Its rows then replace their earlier copies. Any other
+        collision is two different stretches of video claiming one match, and is refused."""
+        old = self.conn.execute(
+            "SELECT first_video_time_s FROM matches WHERE match_key=?", (old_key,)
+        ).fetchone()
+        taken = self.conn.execute(
+            "SELECT first_video_time_s, last_video_time_s FROM matches WHERE match_key=?",
+            (new_key,),
+        ).fetchone()
+        if taken is not None:
+            same = old is not None and taken[0] <= old[0] <= (taken[1] or taken[0])
+            if not same:
+                raise ValueError(f"cannot rename {old_key} to {new_key}: that match exists")
+            self.conn.execute("DELETE FROM matches WHERE match_key=?", (old_key,))
+        else:
+            self.conn.execute(
+                "UPDATE matches SET match_key=? WHERE match_key=?", (new_key, old_key)
+            )
         for table in ("events", "snapshots", "predictions", "observations"):
             self.conn.execute(
                 f"UPDATE OR REPLACE {table} SET match_key=? WHERE match_key=?", (new_key, old_key)
@@ -189,14 +206,6 @@ class Store:
             "UPDATE snapshots SET state=json_set(state, '$.match_key', ?, '$.match_id', ?) "
             "WHERE match_key=?",
             (new_key, match_id, new_key),
-        )
-
-    def rekey_observations(self, source_id: str, from_ms: int, to_ms: int, match_key: str) -> None:
-        """Assign the in-game frames of [from_ms, to_ms) to `match_key`."""
-        self.conn.execute(
-            "UPDATE observations SET match_key=? WHERE source_id=? AND in_game=1 "
-            "AND video_time_ms>=? AND video_time_ms<?",
-            (match_key, source_id, from_ms, to_ms),
         )
 
     def update_observation_meta(

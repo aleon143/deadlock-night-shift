@@ -9,9 +9,11 @@ kept distinct from the game clock and from wall time everywhere else in the proj
 
 from __future__ import annotations
 
+import re
 import subprocess
-import tempfile
+import threading
 import time
+from collections import deque
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -65,6 +67,7 @@ class FfmpegSource:
         self.realtime = realtime
         self.hwaccel = hwaccel
         self._proc: subprocess.Popen[bytes] | None = None
+        self._cancelled = False
 
     def _command(self, hwaccel: bool) -> list[str]:
         cmd = [ffmpeg_exe(), "-loglevel", "error", "-nostdin"]
@@ -88,46 +91,66 @@ class FfmpegSource:
     def __iter__(self) -> Iterator[Frame]:
         size = self.width * self.height * 3
         attempts = [True, False] if self.hwaccel else [False]
+        self._cancelled = False
         for attempt, hw in enumerate(attempts):
-            # stderr goes to a file, not a pipe: nothing reads it while frames flow.
-            with tempfile.TemporaryFile() as errors:
-                self._proc = subprocess.Popen(
-                    self._command(hw), stdout=subprocess.PIPE, stderr=errors, bufsize=size
-                )
-                assert self._proc.stdout is not None
-                index = 0
-                code = None
-                try:
-                    while True:
-                        buf = self._proc.stdout.read(size)
-                        if len(buf) < size:
-                            break
-                        image = np.frombuffer(buf, dtype=np.uint8).reshape(
-                            self.height, self.width, 3
-                        )
-                        yield Frame(index, self.start_s + index / self.fps, image)
-                        index += 1
-                    code = self._proc.wait()  # reached only when the stream ended by itself
-                finally:
-                    self.close()
-                errors.seek(0)
-                detail = errors.read()[-2000:].decode(errors="replace").strip()
+            proc = subprocess.Popen(
+                self._command(hw), stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=size
+            )
+            self._proc = proc
+            # Only the last lines of what ffmpeg says are kept, however much it says.
+            tail: deque[bytes] = deque(maxlen=12)
+            drain = threading.Thread(target=_drain, args=(proc.stderr, tail), daemon=True)
+            drain.start()
+            assert proc.stdout is not None
+            index = 0
+            code = None
+            try:
+                while True:
+                    buf = proc.stdout.read(size)
+                    if len(buf) < size:
+                        break
+                    image = np.frombuffer(buf, dtype=np.uint8).reshape(self.height, self.width, 3)
+                    yield Frame(index, self.start_s + index / self.fps, image)
+                    index += 1
+                code = proc.wait()  # reached only when the stream ended by itself
+            finally:
+                self.close()
+                drain.join(timeout=1.0)
+            if self._cancelled:
+                return  # stopped on purpose: not a failure
             last = attempt == len(attempts) - 1
             if index == 0 and not last:
                 continue  # hardware decoding gave nothing: try software
             if code not in (0, None):
+                detail = redact(b"".join(tail).decode(errors="replace").strip()[-1500:])
                 raise SourceError(
-                    f"ffmpeg ended with code {code} after {index} frames from {self.url!r}"
-                    + (f": {detail}" if detail else "")
+                    f"ffmpeg ended with code {code} after {index} frames from "
+                    f"{redact(self.url)}" + (f": {detail}" if detail else "")
                 )
             return
 
+    def cancel(self) -> None:
+        """Stop from another thread: ends a read that is blocked waiting for the stream."""
+        self._cancelled = True
+        self.close()
+
     def close(self) -> None:
-        if self._proc is not None:
-            if self._proc.poll() is None:
-                self._proc.kill()
-            self._proc.wait()
-            self._proc = None
+        proc, self._proc = self._proc, None
+        if proc is not None:
+            if proc.poll() is None:
+                proc.kill()
+            proc.wait()
+
+
+def _drain(stream, tail: deque) -> None:
+    for line in iter(stream.readline, b""):
+        tail.append(line[:500])
+    stream.close()
+
+
+def redact(text: str) -> str:
+    """Remove what a URL may carry as a secret: user info, query string and fragment."""
+    return re.sub(r"(\w+://)(?:[^/\s@]+@)?([^/\s?#]+)([^\s?#]*)(?:[?#]\S*)?", r"\1\2\3", text)
 
 
 class DeviceSource:
@@ -146,16 +169,22 @@ class DeviceSource:
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
         if not cap.isOpened():
-            raise RuntimeError(f"capture device {self.device} could not be opened")
+            raise SourceError(f"capture device {self.device} could not be opened")
+        self._cancelled = False
         start = time.monotonic()
         period = 1.0 / self.fps
         next_due = start
         index = 0
         try:
-            while True:
+            while not self._cancelled:
                 ok, image = cap.read()
                 if not ok:
-                    break
+                    if self._cancelled:
+                        break
+                    # A device has no end: a read that fails is a failure, not a finish.
+                    raise SourceError(
+                        f"capture device {self.device} stopped delivering frames after {index}"
+                    )
                 now = time.monotonic()
                 if now < next_due:
                     continue  # drain the device buffer so frames stay fresh
@@ -166,6 +195,9 @@ class DeviceSource:
                 index += 1
         finally:
             cap.release()
+
+    def cancel(self) -> None:
+        self._cancelled = True
 
 
 def open_source(spec: str, **kwargs) -> FfmpegSource | DeviceSource:

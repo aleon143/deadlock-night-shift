@@ -36,13 +36,16 @@ class ValueFilter:
         dt = max(t - self.time, 0.0)
         return -self.max_drop <= v - self.value <= self.max_jump + self.rate_per_s * dt
 
-    def update(self, v: float | None, t: float) -> bool:
-        """Offer a reading taken at game time `t`. Returns True if it was accepted."""
+    def update(self, v: float | None, t: float, *, allow_repeat: bool = True) -> bool:
+        """Offer a reading taken at game time `t`. Returns True if it was accepted. With
+        `allow_repeat=False` only a plausible step from the last accepted value counts."""
         if v is None:
             return False
         if self.value is not None and self._plausible(v, t):
             self.value, self.time, self._pending = v, t, []
             return True
+        if not allow_repeat:
+            return False
         if self._pending and abs(v - self._pending[-1]) > self.agree_tol:
             self._pending = []
         self._pending.append(v)

@@ -29,6 +29,29 @@ def run_engine(scan_dir: Path, registry=None, corrections=None):
     return engine, ticks
 
 
+def _portraits_read(row: dict | None) -> bool:
+    probs = (row or {}).get("player_dead_p") or {}
+    return all(len(probs.get(s) or []) == 6 and None not in probs[s] for s in ("left", "right"))
+
+
+def _pairs(detected, api_deaths, slots) -> dict:
+    """API death index -> the detected event paired with it (same rule as `match_deaths`)."""
+    used: dict = {}
+    for e in detected:
+        _, screen, idx = e.subject.split(":")
+        player_slot = slots[screen][int(idx)]
+        best = None
+        for j, (t, ps, _team) in enumerate(api_deaths):
+            if j in used or ps != player_slot:
+                continue
+            d = e.game_time_s - t
+            if abs(d) <= MATCH_TOL_S and (best is None or abs(d) < abs(best[1])):
+                best = (j, d)
+        if best is not None:
+            used[best[0]] = e
+    return used
+
+
 def match_deaths(detected, api_deaths, slots):
     """Pair detected deaths with API deaths of the same player within `MATCH_TOL_S`.
 
@@ -159,6 +182,7 @@ def evaluate(scan_dir: Path, match_id: int, registry=None) -> dict:
     ]
     detected = [e for e in m.events if e.type == "death" and e.status != "voided"]
     used, errors, false_pos, misattributed = match_deaths(detected, api_deaths, slots)
+    paired = _pairs(detected, api_deaths, slots)
     missed = [
         {"game_time_s": t, "player_slot": ps}
         for j, (t, ps, _) in enumerate(api_deaths)
@@ -168,10 +192,22 @@ def evaluate(scan_dir: Path, match_id: int, registry=None) -> dict:
     tp = len(errors) - len(misattributed)
     # Recall over the part of the game this scan saw, next to recall over the whole match.
     seen_t = np.array(sorted(by_t))
+    # A death was observable only if its portrait transition was watched: all portraits
+    # read on a trusted frame shortly before the death and again shortly after it.
+    rows_by_v = {round(r["video_time_s"], 2): r for r in scanio.observations(scan_dir)}
+    covered = {
+        tk.clock.game_time_s
+        for tk in live
+        if _portraits_read(rows_by_v.get(round(tk.video_time_s, 2)))
+    }
     observed = [
-        j for j, (t, _, _) in enumerate(api_deaths) if np.abs(seen_t - t).min() <= MATCH_TOL_S
+        j
+        for j, (t, _, _) in enumerate(api_deaths)
+        if any(t - k in covered for k in (1, 2, 3)) and any(t + k in covered for k in (0, 1, 2, 3))
     ]
-    tp_observed = len(used & set(observed)) - len(misattributed)
+    wrong = {(w["game_time_s"], w["subject"]) for w in misattributed}
+    correct_api = {j for j, e in paired.items() if (e.game_time_s, e.subject) not in wrong}
+    tp_observed = len(correct_api & set(observed))
     out["coverage"] = {
         "game_seconds_seen": len(by_t),
         "match_duration_s": match["duration_s"],
@@ -188,7 +224,7 @@ def evaluate(scan_dir: Path, match_id: int, registry=None) -> dict:
         "misattributed": misattributed,
         "precision": round(tp / max(len(detected), 1), 4),
         "recall": round(tp / max(len(api_deaths), 1), 4),
-        "recall_observed": round(tp_observed / max(len(observed), 1), 4),
+        "recall_observed": round(tp_observed / len(observed), 4) if observed else None,
         "f1": round(2 * tp / max(len(detected) + len(api_deaths), 1), 4),
         "timing_err_s": {
             "median": float(np.median(errors)) if errors else None,

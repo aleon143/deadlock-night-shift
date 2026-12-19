@@ -17,7 +17,6 @@ is filled in: an unknown stays `None`.
 from __future__ import annotations
 
 import hashlib
-from collections import Counter, deque
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -35,7 +34,28 @@ UNREGISTERED_MIN_VOTES = 5
 UNREGISTERED_MIN_SHARE = 0.8
 HUD_GAP_RESETS_ID_VOTES_S = 20.0  # after a break the next game may be a different match
 SOULS_FRESH_S = 15  # a team total older than this is not a current observation
+# A team total is believed only next to the six player boxes of its frame. Measured on three
+# scanned games (8,313 frames with all boxes read): the total sits up to 2k below the sum of
+# the boxes in a quarter of the frames (the reason is not established) and above their upper
+# bound almost only when a box was misread. Outside this band the total is not used.
+SOULS_BELOW_BOXES = 3000
+SOULS_ABOVE_BOXES = 1000
 KILL_WINDOW_S = 180
+
+
+def _misread_of(read: int, current: int) -> bool:
+    """Whether `read` is probably `current` read badly. On three scanned games 16% of the
+    reads of the on-screen match ID were wrong (76 of 482): digits dropped (112691800 as
+    12691800) or one or two digits swapped for another (112714806 as 112714906). IDs of
+    different games in a series differ in far more places, so anything within two edits of
+    the current ID is taken as the current ID."""
+    a, b = str(read), str(current)
+    row = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        prev, row[0] = row[0], i
+        for j, cb in enumerate(b, 1):
+            prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (ca != cb))
+    return row[-1] <= 2
 
 
 def other(faction: str) -> str:
@@ -72,7 +92,6 @@ class MatchState:
     match_key: str
     source_id: str
     first_video_time_s: float
-    segment_id: str = ""  # immutable: source and first frame; event IDs hang off this
     match_id: int | None = None
     registry_known: bool | None = None
     series_id: str | None = None
@@ -127,8 +146,15 @@ class Engine:
         self.finished_ids: set[int] = set()
         self._unidentified = 0
         self._id_votes = Voter(12)
-        self._id_recent: deque[int] = deque(maxlen=2)  # the last two match IDs read
-        self._id_seen: deque[tuple[int, float]] = deque(maxlen=12)  # (ID, video time) read
+        # Why frames are being kept away from the current game, if they are: "replay" (the
+        # screen showed the ID of a finished game) or "pending" (it showed another ID that
+        # is not confirmed yet). Sticky: a frame without a readable ID does not lift it.
+        self._hold: str | None = None
+        self._hold_ok = 0
+        self._last_read: int | None = None
+        self._last_read_v: float | None = None
+        self._candidate: tuple[int, int] | None = None  # (another ID, times read running)
+        self._after_break = False
         self._last_hud_v: float | None = None
         self._postgame_votes = Voter(4)
         self._faction_votes = {s: Voter(30) for s in SCREENS}
@@ -154,14 +180,17 @@ class Engine:
         self.dead = {s: [DebouncedFlag(2, 3) for _ in range(6)] for s in SCREENS}
         self._souls_hist: dict[str, dict[int, float]] = {f: {} for f in FACTIONS}
         self._souls_checked = {f: False for f in FACTIONS}
+        # Per portrait: when it was last read, and the first reading after a break.
+        self._slot_seen_v: dict[str, list[float | None]] = {s: [None] * 6 for s in SCREENS}
+        self._slot_resume_v: dict[str, list[float | None]] = {s: [None] * 6 for s in SCREENS}
 
     def _reset_trackers(self) -> None:
         self._reset_screen_trackers()
         self._last_live: tuple[int, float] | None = None  # (game time, video time)
-        self._last_portraits_v: float | None = None
-        self._gap_end_v: float | None = None  # first frame after an unobserved stretch
+        self._full_cover_v: float | None = None  # last frame with clock and all portraits
+        self._now_v: float | None = None
+        self._reconfirm = 0  # consistent frames still needed after a contradicting one
         self._window_gap_t: int | None = None  # game time when kill coverage last resumed
-        self._ordinals: Counter = Counter()
         self._conf = {"clock": 0.0, "souls": 0.0, "match_id": 0.0}
 
     def _start_match(
@@ -184,21 +213,17 @@ class Engine:
             key,
             self.source_id,
             video_time_s,
-            segment_id=f"{self.source_id}@{round(video_time_s * 1000)}",
             match_id=match_id,
         )
 
     # --- identification -------------------------------------------------------------------
 
     @property
-    def quarantined(self) -> bool:
-        """The screen shows the ID of a game already finished in this source: a highlight or
-        rerun of it. Nothing on such a frame may touch the current game."""
-        return (
-            len(self._id_recent) == 2
-            and self._id_recent[0] == self._id_recent[1]
-            and self._id_recent[0] in self.finished_ids
-        )
+    def held(self) -> str | None:
+        """ "replay" while the screen shows a finished game (a highlight or a rerun),
+        "pending" while it shows an ID that may be another game; None when frames may update
+        the current game."""
+        return self._hold
 
     @property
     def identity_settled(self) -> bool:
@@ -208,10 +233,11 @@ class Engine:
         return (
             self.match is not None
             and self.match.match_id is not None
+            and self._hold is None
             and lead is not None
             and lead[0] == self.match.match_id
             and lead[1] >= MATCH_ID_MIN_VOTES
-            and (not self._id_recent or self._id_recent[-1] == self.match.match_id)
+            and self._last_read in (None, self.match.match_id)
         )
 
     def wants_identity(self, video_time_s: float) -> bool:
@@ -251,17 +277,47 @@ class Engine:
             and obs.video_time_s - self._last_hud_v > HUD_GAP_RESETS_ID_VOTES_S
         ):
             self._id_votes.reset()  # votes from before the break say nothing about this game
-            self._id_recent.clear()
-            self._id_seen.clear()
+            self._hold, self._hold_ok, self._last_read = None, 0, None
+            self._candidate = None
+            self._after_break = True
         self._last_hud_v = obs.video_time_s
-        if obs.match_id is not None and obs.match_id.value is not None:
-            self._id_votes.add(obs.match_id.value)
-            self._id_recent.append(obs.match_id.value)
-            self._id_seen.append((obs.match_id.value, obs.video_time_s))
+        read = obs.match_id.value if obs.match_id is not None else None
+        if read is None:
+            return
+        self._last_read, self._last_read_v = read, obs.video_time_s
+        if read in self.finished_ids:
+            # One read is enough to stop: a wrong stop costs a frame or two, a highlight
+            # taken for live play costs invented events. Not a vote for the current game.
+            self._hold, self._hold_ok = "replay", 0
+            return
+        self._id_votes.add(read)
+        current = self.match.match_id if self.match is not None else None
+        if current is None:
+            return
+        if read == current:
+            self._after_break = False
+            if self._hold is not None:
+                self._hold_ok += 1
+                if self._hold_ok >= 2:
+                    self._hold, self._hold_ok = None, 0
+            self._candidate = None
+        elif _misread_of(read, current):
+            pass  # says nothing either way
+        else:
+            seen = self._candidate[1] + 1 if self._candidate and self._candidate[0] == read else 1
+            self._candidate = (read, seen)
+            self._hold_ok = 0
+            # Mid-game one such read is noise and the same one twice running is a claim;
+            # on the first frames after a break, which may open another game, one is enough.
+            if seen >= (1 if self._after_break else 2) and self._hold is None:
+                self._hold = "pending"
 
     def _identify(self, obs: HudObservation) -> bool:
-        """Update match identity from this frame. Returns True if a new match started."""
+        """Update match identity from this frame. Returns True if a new match started. The
+        ID of a game already finished in this source is never given to another segment."""
         confirmed = self._confirmed_match_id(obs.video_time_s)
+        if confirmed is not None and confirmed[0] in self.finished_ids:
+            confirmed = None
         started = False
         if confirmed is not None:
             match_id, known, share = confirmed
@@ -275,21 +331,19 @@ class Engine:
                 self.match.match_key = f"{self.source_id}#{match_id}"
                 for e in self.match.events:
                     e.match_key = self.match.match_key
-            elif self.match.match_id != match_id and match_id not in self.finished_ids:
-                # The game began when its ID was first read, some frames before the votes
-                # sufficed. Nothing was applied to the old game meanwhile only if its clock
-                # did not continue; the frames in between belong to the new one.
-                first = min(
-                    (v for value, v in self._id_seen if value == match_id),
-                    default=obs.video_time_s,
-                )
-                self._start_match(first, match_id)
+                self._hold, self._hold_ok = None, 0
+            elif self.match.match_id != match_id:
+                # The frames since this ID first appeared were held back, so they belong
+                # to neither game; the new one starts here.
+                self._start_match(obs.video_time_s, match_id)
                 started = True
             if self.match.match_id == match_id:
                 self.match.registry_known = known
         elif self.match is None:
             self._start_match(obs.video_time_s, None)
             started = True
+        if started:
+            self._hold, self._hold_ok = None, 0
         return started
 
     def _screen_of(self, faction: str) -> str | None:
@@ -301,15 +355,26 @@ class Engine:
         return "right" if m.amber_screen == "left" else "left"
 
     def _update_sides(self, obs: HudObservation) -> bool:
-        """Vote on factions and names. Returns False when this frame's bar colours contradict
-        the established mapping: the caller then applies nothing faction-dependent from it."""
+        """Vote on factions and names. Returns False when this frame may not be used for
+        anything that depends on which side is which: its bar colours contradict the
+        mapping, or a contradiction was seen and two consistent frames have not followed."""
         m = self.match
         assert m is not None
+        shown = {s: obs.bar_faction.get(s) for s in SCREENS}
         for s in SCREENS:
-            self._faction_votes[s].add(obs.bar_faction.get(s))
-            t = obs.team_name.get(s)
-            if t is not None and t.confidence >= 0.5 and len(normalize_name(t.text)) >= 2:
-                self._name_votes[s].add(t.text.strip())
+            self._faction_votes[s].add(shown[s])
+        expected_left = None
+        if m.amber_screen is not None:
+            expected_left = "amber" if m.amber_screen == "left" else "sapphire"
+        agrees = shown["left"] in FACTIONS and shown["right"] == other(shown["left"])
+        if agrees and expected_left is not None and shown["left"] != expected_left:
+            agrees = False
+        if agrees:
+            # Names are evidence for a screen side only on a frame whose colours fit.
+            for s in SCREENS:
+                t = obs.team_name.get(s)
+                if t is not None and t.confidence >= 0.5 and len(normalize_name(t.text)) >= 2:
+                    self._name_votes[s].add(t.text.strip())
         lead = self._faction_votes["left"].leader()
         if lead is None:
             return False
@@ -326,6 +391,8 @@ class Engine:
             # faction now, and deaths may have been credited to the wrong side.
             self._reset_screen_trackers()
             m.kills_complete = False
+            self._window_gap_t = None  # set again when the portraits are next read
+            self._reconfirm = 2
             for v in self._name_votes.values():
                 v.reset()
         m.amber_screen = amber_screen
@@ -378,7 +445,12 @@ class Engine:
                 if m.names[f] is None and m.team_ids[f]:
                     m.names[f] = self.registry.team_name(m.team_ids[f])
         m.side_evidence = evidence
-        return obs.bar_faction.get("left") == left_faction
+        if shown["left"] != left_faction or shown["right"] != other(left_faction):
+            self._reconfirm = 2
+            return False
+        if self._reconfirm > 0:
+            self._reconfirm -= 1
+        return self._reconfirm == 0
 
     # --- events ---------------------------------------------------------------------------
 
@@ -396,10 +468,10 @@ class Engine:
     ) -> Event:
         m = self.match
         assert m is not None
-        self._ordinals[(type_, subject)] += 1
-        # The ID hangs off the segment (source and first frame), not the match key: the key
-        # changes when the match ID is confirmed late or corrected, the segment does not.
-        raw = f"{m.segment_id}|{type_}|{subject}|{self._ordinals[(type_, subject)]}"
+        # The ID is the source, what happened, to what, and the video time it was first
+        # seen at. None of these moves when a match ID is confirmed late or a correction
+        # shifts where a game starts, so a correction that names an event keeps applying.
+        raw = f"{self.source_id}|{type_}|{subject}|{round(video_time_s * 1000)}"
         event_id = hashlib.sha1(raw.encode()).hexdigest()[:16]
         if event_id in self.voided:
             status = "voided"
@@ -421,48 +493,58 @@ class Engine:
         m.events.append(e)
         return e
 
-    def _coverage_break(self, m: MatchState, video_time_s: float, game_time_s: int) -> None:
-        """A stretch went unobserved: a whole death may be missing from the count."""
+    def _coverage_break(self, m: MatchState, game_time_s: int) -> None:
+        """Something may have gone unseen: the kill count is short by an unknown number, and
+        a portrait found dead at its next reading died at an unknown time."""
         m.kills_complete = False
-        self._gap_end_v = video_time_s
         self._window_gap_t = game_time_s
-        for flags in self.dead.values():
-            for flag in flags:
-                flag.break_run()
+        for s in SCREENS:
+            for i in range(6):
+                self.dead[s][i].break_run()
+                self._slot_resume_v[s][i] = None
 
     def _update_deaths(self, obs: HudObservation, game_time_s: int) -> list[Event]:
+        """Runs on every trusted frame, with or without portrait readings: a portrait that
+        goes unread for `GAP_BREAKS_KILLS_S` breaks coverage by itself."""
         m = self.match
         assert m is not None and m.amber_screen is not None
         out: list[Event] = []
+        v, t = obs.video_time_s, game_time_s
         probs_by_screen = obs.player_dead_p or {}
-        if not all(probs_by_screen.get(s) for s in SCREENS):
-            return out  # portraits were not read on this frame: coverage is not extended
-        last = self._last_portraits_v
-        if last is None:
-            if game_time_s > GAP_BREAKS_KILLS_S:
-                m.unobserved_s += game_time_s
-                self._coverage_break(m, obs.video_time_s, game_time_s)
-        elif obs.video_time_s - last >= GAP_BREAKS_KILLS_S:
-            m.unobserved_s += obs.video_time_s - last
-            self._coverage_break(m, obs.video_time_s, game_time_s)
-        self._last_portraits_v = obs.video_time_s
+        full = True
         for s in SCREENS:
             faction = "amber" if s == m.amber_screen else "sapphire"
-            for i, p in enumerate(probs_by_screen[s]):
+            row = probs_by_screen.get(s) or []
+            for i in range(6):
+                p = row[i] if i < len(row) else None
+                seen = self._slot_seen_v[s][i]
+                never = seen is None and t > GAP_BREAKS_KILLS_S
+                lapsed = seen is not None and v - seen >= GAP_BREAKS_KILLS_S
+                if never or lapsed:
+                    # Unread for too long (or the game was joined late): a death here may
+                    # have been missed. While it lasts the 180 s window keeps restarting.
+                    m.kills_complete = False
+                    self._window_gap_t = t
+                    self.dead[s][i].break_run()
+                    self._slot_resume_v[s][i] = None
                 if p is None:
+                    full = False
                     continue
-                change = self.dead[s][i].update(p >= DEAD_P, (obs.video_time_s, game_time_s))
+                self._slot_seen_v[s][i] = v
+                if self._slot_resume_v[s][i] is None:
+                    self._slot_resume_v[s][i] = v
+                change = self.dead[s][i].update(p >= DEAD_P, (v, t))
                 if change is None or not change[0]:
                     continue
                 if change[2]:
                     # Dead on the first frames ever seen of this slot: that death was never
                     # observed, so the count is short by at least one.
                     m.kills_complete = False
-                    self._window_gap_t = game_time_s
+                    self._window_gap_t = t
                     continue
                 first_v, first_t = change[1]
-                # Already dead on the first frame after a break: the death happened unseen.
-                unseen = self._gap_end_v is not None and first_v <= self._gap_end_v
+                # Dead at this portrait's first reading after a break: it died unseen.
+                unseen = first_v <= self._slot_resume_v[s][i]
                 e = self._emit(
                     "death",
                     f"slot:{s}:{i}",
@@ -476,7 +558,7 @@ class Engine:
                         "slot": i,
                         "p_dead": round(float(p), 3),
                         "first_dead_frame_s": first_v,
-                        "confirmed_frame_s": obs.video_time_s,
+                        "confirmed_frame_s": v,
                         "time_is_upper_bound": unseen,
                     },
                     status="uncertain" if unseen else "confirmed",
@@ -484,6 +566,13 @@ class Engine:
                 if e.status != "voided":
                     m.kills[other(faction)] += 1
                 out.append(e)
+        if full:
+            last = self._full_cover_v
+            if last is None:
+                m.unobserved_s += t if t > GAP_BREAKS_KILLS_S else 0
+            elif v - last >= GAP_BREAKS_KILLS_S:
+                m.unobserved_s += v - last
+            self._full_cover_v = v
         return out
 
     def apply_structure_events(
@@ -580,22 +669,39 @@ class Engine:
             phase = "post_game" if obs.postgame else "unknown"
             return self._tick(obs, phase, ClockDecision("no_reading", None), events)
 
+        self._now_v = obs.video_time_s
         self._read_identity(obs)
-        if self.quarantined:
-            # A highlight of a finished game: clock, sides, souls and deaths stay untouched.
-            return self._tick(obs, "replay", ClockDecision("replay", None), [])
-
         new_match = self._identify(obs)
+        if self._hold is not None and not new_match:
+            # A highlight or rerun of a finished game, or an ID that may be another game:
+            # clock, sides, souls and deaths of the current game stay untouched.
+            replay = self._hold == "replay"
+            status = "replay" if replay else "pending"
+            return self._tick(
+                obs, "replay" if replay else "in_game", ClockDecision(status, None), []
+            )
         m = self.match
         assert m is not None
         decision = self.clock.update(obs.video_time_s, obs.clock.value if obs.clock else None)
         if decision.discontinuity == "reset" and not new_match and self._last_live is not None:
-            # The clock restarted and stayed restarted with no new match ID on screen: a
-            # new game we cannot name yet. Its clock track is the one just accepted.
+            if (
+                m.match_id is not None
+                and self._last_read == m.match_id
+                and self._last_read_v is not None
+                and self._last_read_v > self._last_live[1]
+            ):
+                # The clock started over while the screen kept showing this game's own ID:
+                # the same game is being aired again. It is finished; what follows is a
+                # replay until another ID appears.
+                self.finished_ids.add(m.match_id)
+                self._id_votes.reset()
+                self._hold, self._hold_ok = "replay", 0
+                return self._tick(obs, "replay", ClockDecision("replay", None), [])
+            # No ID on screen says otherwise: a new game we cannot name yet. Its clock
+            # track is the one just accepted.
             self._start_match(obs.video_time_s, None, keep_clock=True)
             self._id_votes.reset()
-            self._id_recent.clear()
-            self._id_seen.clear()
+            self._last_read = None
             new_match = True
             m = self.match
         m.last_video_time_s = obs.video_time_s
@@ -625,10 +731,9 @@ class Engine:
         if self._last_live is not None:
             gap_s = max(obs.video_time_s - self._last_live[1], 0.0)
             if gap_s >= GAP_BREAKS_KILLS_S:
-                m.unobserved_s += gap_s
-                self._coverage_break(m, obs.video_time_s, t)
+                self._coverage_break(m, t)
         if decision.discontinuity == "forward_jump":
-            self._coverage_break(m, obs.video_time_s, t)
+            self._coverage_break(m, t)
             events.append(
                 self._emit(
                     "clock_discontinuity",
@@ -650,9 +755,14 @@ class Engine:
                 self._update_souls(obs, s, faction, t)
             events += self._update_deaths(obs, t)
             self._conf["souls"] = self._souls_confidence(t)
+            features = self.features(t)
+        else:
+            # Which side is which is in doubt on this frame: nothing is offered to the model.
+            features = None
+            self._conf["souls"] = 0.0
 
         phase = "paused" if decision.status == "paused" else "in_game"
-        return self._tick(obs, phase, decision, events, t, self.features(t), new_match)
+        return self._tick(obs, phase, decision, events, t, features, new_match)
 
     def _update_souls(self, obs: HudObservation, screen: str, faction: str, t: int) -> None:
         players = obs.player_souls.get(screen, [])
@@ -661,14 +771,16 @@ class Engine:
         ts = obs.team_souls.get(screen)
         if ts is None or ts.value is None:
             return
-        # The total must agree with the six player boxes of the same frame when all were
-        # read. Boxes are floored to 0.1k or 1k and the total to 1k, so the total lies in
-        # (sum - 1k, sum + 6k). A total outside that is a misread however often it repeats.
         values = [ps.value for ps in players]
         checked = len(values) == 6 and all(v is not None for v in values)
-        if checked and not (sum(values) - 1500 <= ts.value <= sum(values) + 6500):
-            return
-        if self.souls[faction].update(ts.value, t):
+        if checked:
+            low = sum(values)
+            high = sum(v + (100 if v < 10000 else 1000) for v in values)
+            if not (low - SOULS_BELOW_BOXES <= ts.value <= high + SOULS_ABOVE_BOXES):
+                return
+        # Without all six boxes there is nothing to check the total against: it is taken
+        # only as an ordinary step from the last trusted value, never on repetition alone.
+        if self.souls[faction].update(ts.value, t, allow_repeat=checked):
             self._souls_hist[faction][t] = float(ts.value)
             self._souls_checked[faction] = checked
 
@@ -697,6 +809,10 @@ class Engine:
         screen = self._screen_of(faction)
         if screen is None:
             return None
+        now = self._now_v
+        for seen in self._slot_seen_v[screen]:
+            if seen is None or (now is not None and now - seen >= GAP_BREAKS_KILLS_S):
+                return None  # a portrait not read lately: the count would be a guess
         states = [d.state for d in self.dead[screen]]
         if any(s is None for s in states):
             return None

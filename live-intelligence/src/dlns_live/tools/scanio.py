@@ -6,7 +6,10 @@ import json
 import os
 from pathlib import Path
 
+from dlns_live.config import writable_path
+
 OBS, ENRICHED, ENRICHED_META = "obs.jsonl", "obs_enriched.jsonl", "obs_enriched.meta.json"
+SOURCE_META = "source.json"
 
 
 def _stamp(path: Path) -> dict:
@@ -19,8 +22,11 @@ def read_rows(path: Path) -> list[dict]:
 
 
 def write_rows(path: Path, rows: list[dict]) -> None:
-    """Replace the file in one step: a reader never sees half of it."""
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    """Replace the file in one step: a reader never sees half of it. Both the file and its
+    temporary neighbour must resolve inside the project (a symlink placed at either name
+    is followed first, then refused if it leads out)."""
+    path = writable_path(path)
+    tmp = writable_path(path.with_suffix(path.suffix + ".tmp"))
     with open(tmp, "w") as fh:
         for row in rows:
             fh.write(json.dumps(row) + "\n")
@@ -34,8 +40,34 @@ def merge_rows(old: list[dict], new: list[dict]) -> list[dict]:
     return [by_time[k] for k in sorted(by_time)]
 
 
-def mark_enriched(scan_dir: Path) -> None:
-    (scan_dir / ENRICHED_META).write_text(json.dumps(_stamp(scan_dir / OBS)))
+def stamp(scan_dir: Path) -> dict:
+    """Identifies the current `obs.jsonl`; taken before enrichment reads it."""
+    return _stamp(scan_dir / OBS)
+
+
+def mark_enriched(scan_dir: Path, made_from: dict) -> None:
+    """Record which `obs.jsonl` the enriched copy was computed from (`made_from` is the
+    stamp taken before reading it, not the file's state now)."""
+    writable_path(scan_dir / ENRICHED_META).write_text(json.dumps(made_from))
+
+
+def bind_source(scan_dir: Path, fingerprint: str) -> None:
+    """Tie a scan folder to one recording. A folder that holds another recording's rows is
+    refused: merging by timestamp across recordings would mix footage."""
+    meta = writable_path(scan_dir / SOURCE_META)
+    if meta.exists():
+        known = json.loads(meta.read_text()).get("fingerprint")
+        if known != fingerprint:
+            raise SystemExit(
+                f"{scan_dir} holds a scan of another recording ({known}); use another --out"
+            )
+        return
+    if (scan_dir / OBS).exists():
+        raise SystemExit(
+            f"{scan_dir} holds a scan whose recording is not recorded; use --replace to "
+            "start it over or another --out"
+        )
+    meta.write_text(json.dumps({"fingerprint": fingerprint}))
 
 
 def enrichment_is_current(scan_dir: Path) -> bool:

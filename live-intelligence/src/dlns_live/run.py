@@ -22,6 +22,7 @@ import hashlib
 import json
 import sys
 import time
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -34,28 +35,38 @@ from dlns_live.vision.portrait import DeadClassifier
 
 
 def file_fingerprint(path: Path) -> str:
-    """Identifies a recording by its content: size plus the first and last mebibyte. Two
-    files that share a name do not share this; a moved or renamed copy keeps it."""
+    """Identifies a recording by its content: its size and 64 KiB read at each of 64 evenly
+    spaced positions (the whole file when it is small). A renamed or moved copy keeps it.
+    It is a sample, not a hash of every byte: two recordings of equal size that differ only
+    between the sampled positions would share it."""
     size = path.stat().st_size
-    h = hashlib.sha1(str(size).encode())
+    chunk, points = 1 << 16, 64
+    h = hashlib.sha256(str(size).encode())
     with path.open("rb") as fh:
-        h.update(fh.read(1 << 20))
-        if size > 1 << 20:
-            fh.seek(max(size - (1 << 20), 0))
-            h.update(fh.read(1 << 20))
-    return h.hexdigest()[:10]
+        if size <= chunk * points:
+            h.update(fh.read())
+        else:
+            for k in range(points):
+                fh.seek((size - chunk) * k // (points - 1))
+                h.update(fh.read(chunk))
+    return h.hexdigest()[:16]
+
+
+def new_session_id() -> str:
+    """Unique per call: the time for reading, random bits so two in a second differ."""
+    return f"{datetime.now(UTC).strftime('%Y%m%dT%H%M%S')}-{uuid.uuid4().hex[:8]}"
 
 
 def source_id_for(spec: str, session: str | None = None) -> tuple[str, str]:
-    """An ID for a source, and its kind. A file is identified by its content, so a second
-    run resumes it. A device or stream has no stable timeline (each capture starts near
-    zero), so every session gets its own ID; pass `--source-id` to continue an earlier one."""
-    session = session or datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
+    """An ID for a source, and its kind. A file is identified by its content alone, so a
+    second run resumes it whatever it is called. A device or stream has no stable timeline
+    (each capture starts near zero), so every session gets its own ID."""
+    session = session or new_session_id()
     if spec.startswith("device:"):
         return f"{spec}@{session}", "device"
     path = Path(spec)
     if path.is_file():
-        return f"file:{path.stem}-{file_fingerprint(path)}", "file"
+        return f"file:{file_fingerprint(path)}", "file"
     digest = hashlib.sha1(spec.split("?")[0].encode()).hexdigest()[:12]
     return f"url:{digest}@{session}", "live"
 
@@ -169,7 +180,18 @@ def main(argv: list[str] | None = None) -> None:
     registry = dashboard_registry_dir()
     if registry.is_dir():
         store.load_registry(registry)
-    store.add_source(source_id, kind, args.source if kind != "live" else None)
+    stored = store.conn.execute(
+        "SELECT count(*) FROM observations WHERE source_id=?", (source_id,)
+    ).fetchone()[0]
+    if kind != "file" and stored and not args.fresh:
+        # A capture's clock starts at zero each time: writing a second session under the
+        # same ID would overwrite the first one's frames.
+        raise SystemExit(
+            f"source {source_id} already has {stored} stored frames from an earlier capture. "
+            "Drop --source-id to record this session under its own ID, or add --fresh to "
+            "discard the earlier one."
+        )
+    store.add_source(source_id, kind, args.source if kind == "file" else None)
     if args.fresh:
         store.clear_derived(source_id)
         store.conn.execute("DELETE FROM observations WHERE source_id=?", (source_id,))
@@ -208,8 +230,7 @@ def main(argv: list[str] | None = None) -> None:
 
     start = args.start
     if not args.fresh and kind == "file":
-        store.clear_derived(source_id)  # rebuilt from the stored observations just below
-        last = pipeline.resume()
+        last = pipeline.resume()  # derived rows are rebuilt from the stored observations
         if last is not None and last + 1.0 / args.fps > start:
             start = last + 1.0 / args.fps
             print(f"resuming {source_id} after {last:.1f}s of stored observations", flush=True)
