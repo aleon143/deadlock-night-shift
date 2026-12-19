@@ -13,6 +13,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { liftHeroColour } from './hero-colour';
 import type {
   AccountId,
   EventId,
@@ -92,6 +93,20 @@ export const eventIds = (): EventId[] => idsIn('event');
 export const playerIds = (): AccountId[] => idsIn('player').map(Number);
 export const teamIds = (): TeamId[] => idsIn('team');
 export const heroIds = (): HeroId[] => idsIn('hero').map(Number);
+
+let heroColourMap: Map<number, string> | undefined;
+/** Hero id -> accent lifted to >= 3:1 on --surface-1; heroes without an accent are absent. */
+export function heroColours(): Map<number, string> {
+  if (!heroColourMap) {
+    const map = new Map<number, string>();
+    for (const id of heroIds()) {
+      const colour = liftHeroColour(loadHero(id).art?.accent ?? null);
+      if (colour) map.set(id, colour);
+    }
+    heroColourMap = map;
+  }
+  return heroColourMap;
+}
 
 /** Whether an optional page file exists (lets a page degrade while its exporter is missing). */
 export function hasData(relative: string): boolean {

@@ -442,6 +442,8 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 | `--positive` / `--negative` | `#5ad19a` / `#ff6b6b` | Gains and losses (always with a sign or arrow) | ≥ 7.1 / ≥ 4.9:1 |
 | `--warning` | `#e9d66b` | Low-sample and partial-data notes (always with text) | ≥ 9.2:1 |
 
+**Hero colour** (owner decision, 2026-12-19). Each hero's colour comes from the official deadlock-api data (`art.accent` in the hero page JSON). It is used only as a fill: portrait rings, table bars and card top edges. It is never text and never stands for the amber/sapphire sides. Dark colours are lifted (HSL lightness, same hue) to at least 3:1 against `--surface-1`. When a hero has no colour, the ring uses `--border-strong` and bars and edges use `--accent`. Related non-colour tokens: `--portrait-size` 32 px (tables), `--portrait-lg` 40 px (Heroes list, home panel), `--hero-fallback` (`--border-strong`), `--bar-height` 3 px, `--bar-opacity` 0.7.
+
 **Signature details** (CSS only, used sparingly):
 
 - **The beam.** Page headers carry a soft, narrow radial gradient of `--accent` at about 6% opacity falling from the top centre, like the light shaft in the hall. One per page, never behind data.
@@ -455,7 +457,7 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 
 **Unchanged from the base spec:** dark only (no light theme); compact tables (~36 px rows) on a 4 px spacing grid; max content width ~1280 px; a 12-column grid that collapses to 1 column under 640 px; sticky first column on wide tables.
 
-**Components** (built once, reused everywhere): app shell (top navigation and global search); data table (sort, filter, paginate, sticky header, low-sample badge); stat tile (value, unit, sample size, interval); entity chip (24 px official hero portrait + name; team as a text badge); side-coloured scoreboard; URL-bound filter bar; tabs; tooltip; chart frame (title, legend, "show as table" toggle); empty, loading, error and partial-data states.
+**Components** (built once, reused everywhere): app shell (top navigation and global search); data table (sort, filter, paginate, sticky header, low-sample badge); stat tile (value, unit, sample size, interval); entity chip (32 px official hero portrait + name; team as a text badge); side-coloured scoreboard; URL-bound filter bar; tabs; tooltip; chart frame (title, legend, "show as table" toggle); empty, loading, error and partial-data states.
 
 **Hero imagery.** Small official hero portraits from deadlock-api assets, copied into the build at a pinned version, with a text-only fallback. Hero pages add a banner with the official card art and the name over the hero's dimmed background, with no stats in it (owner, 2026-12-18). The pinned copies live in `data/assets/heroes/` (`tools/refresh_assets.py hero-images`) and reach the site through the export (`docs/schema.md`, "Hero art"). No AI-generated images anywhere.
 
