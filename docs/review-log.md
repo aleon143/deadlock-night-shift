@@ -110,6 +110,7 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | VR-9 | Visual refresh r2 | P2 | Records value bars rescaled after a filter (APAC: 11 kills drew 100 % instead of 68.75 %) | Fix | The Records table passes the unfiltered record's maximum as `barMax.value`; e2e at `?region=APAC` | |
 | VR-10 | Visual refresh r2 | P2 | The phone ellipsis also cut plain first-column labels (patches) that have no title or link | Fix | Only linked names end in an ellipsis (and carry a `title`); a label without a link wraps; phone e2e on the AUSKR By patch table | |
 | VR-11 | Visual refresh r2 | P2 | The phone layout test rejected the intentional ellipsis of a real long name (`WORK IN PROGRESS`) on a full export | Fix | The test asserts no truncation only for names whose natural width fits the space beside the logo | |
+| VR-12 | Visual refresh r3 | P2 | The Records bar test hardcoded the fixture's 68.75% width, wrong on a full export (APAC max 11, global max 32) | Fix | The expected width is the APAC leader's kills ÷ the unfiltered maximum, both read from the dataset under test | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

@@ -5,7 +5,8 @@
  */
 import { expect, test } from '@playwright/test';
 import { waitForIslands } from './entity-helpers';
-import { fixtureIds } from './journey-utils';
+import type { FactsPlayerMatch, PageLeaderboards } from '../src/lib/contracts.gen';
+import { fixture, fixtureIds } from './journey-utils';
 
 const PLAYER_HREF = /\/player\/\d+\/$/;
 
@@ -71,6 +72,14 @@ test('leaderboards: record bars keep the unfiltered scale under a region filter 
     .first()
     .locator('.bar')
     .evaluate((el) => (el as HTMLElement).style.getPropertyValue('--w'));
-  // Fixture: the unfiltered maximum is 16 kills, APAC's best game is 11.
-  expect(parseFloat(widths)).toBeCloseTo(68.75, 1);
+  // The unfiltered maximum is the default Most kills board's leader; the APAC leader is the
+  // best kills among the facts rows of the APAC games. Both follow the dataset under test.
+  const board = fixture<PageLeaderboards>('pages/leaderboards.json').records.find((r) => r.record_id === 'kills');
+  const globalMax = board?.entries[0]?.value ?? 0;
+  const apac = fixture<FactsPlayerMatch>('facts/player_match.json').rows.filter(
+    (r) => r.region === 'APAC' && (r.status === 'eligible' || r.status === 'eligible_no_sides') && r.kills !== null,
+  );
+  const apacMax = Math.max(...apac.map((r) => r.kills as number));
+  expect(globalMax).toBeGreaterThanOrEqual(apacMax);
+  expect(parseFloat(widths)).toBeCloseTo((apacMax / globalMax) * 100, 1);
 });
