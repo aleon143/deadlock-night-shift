@@ -3,7 +3,11 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { FactsPlayerMatch, GameSummary, PageCoverage, PagePlayers, SeriesSummary, StandingsGroup } from '../src/lib/contracts.gen';
 import {
+  COVERAGE_EVENTS_ANCHOR,
+  EVENT_COLUMNS,
   eventListRows,
+  notCountedCell,
+  notCountedText,
   filterFacetRows,
   formPoints,
   gameLinks,
@@ -155,11 +159,48 @@ describe('events list', () => {
     expect(rows.map((r) => r.id)).toEqual(['shift06-apac', 'ns-week-04', 'ns-week-03']);
     const week3 = rows.find((r) => r.id === 'ns-week-03');
     expect(week3?.cells.counted).toBe(6);
-    expect(week3?.cells.pending).toBe(1);
-    expect(week3?.cells.excluded).toBe(2);
+    expect(rich(week3?.cells.not_counted).text).toBe('2 without sides · 1 pending · 2 not in stats');
+    expect(rich(week3?.cells.not_counted).sort).toBe(5);
     expect(rich(week3?.cells.event).href).toBe('/event/ns-week-03/');
     expect(rich(rows[0]?.cells.event).href).toBeUndefined();
     expect(rows[0]?.cells.counted).toBeNull();
+    expect(rows[0]?.cells.not_counted).toBeNull();
+  });
+
+  describe('"Not counted" cell', () => {
+    const zero = { pending_api: 0, eligible: 0, eligible_no_sides: 0, forfeit: 0, unavailable: 0, rejected: 0 };
+    it('is a dash without a link when every game is fully counted', () => {
+      expect(notCountedText({ ...zero, eligible: 12 })).toBe('—');
+      expect(notCountedCell({ ...zero, eligible: 12 })).toEqual({ text: '—', sort: 0 });
+    });
+    it('names a single non-zero part', () => {
+      expect(notCountedText({ ...zero, eligible_no_sides: 48 })).toBe('48 without sides');
+      expect(notCountedText({ ...zero, pending_api: 3 })).toBe('3 pending');
+      expect(notCountedText({ ...zero, forfeit: 1, unavailable: 2, rejected: 3 })).toBe('6 not in stats');
+    });
+    it('lists several parts in a fixed order and leaves out the zero ones', () => {
+      expect(notCountedText({ ...zero, pending_api: 1, forfeit: 2 })).toBe('1 pending · 2 not in stats');
+      expect(notCountedText({ ...zero, eligible_no_sides: 4, rejected: 1 })).toBe('4 without sides · 1 not in stats');
+      expect(notCountedText({ ...zero, eligible_no_sides: 2, pending_api: 1, unavailable: 2 })).toBe('2 without sides · 1 pending · 2 not in stats');
+    });
+    it('reads correctly for one game and for many', () => {
+      expect(notCountedText({ ...zero, eligible_no_sides: 1 })).toBe('1 without sides');
+      expect(notCountedText({ ...zero, pending_api: 1 })).toBe('1 pending');
+      expect(notCountedText({ ...zero, rejected: 1 })).toBe('1 not in stats');
+      expect(notCountedText({ ...zero, eligible_no_sides: 1200 })).toBe('1,200 without sides');
+    });
+    it('sorts by the total, links to the coverage page and is absent without coverage', () => {
+      const cell = notCountedCell({ ...zero, eligible: 5, eligible_no_sides: 2, pending_api: 1, forfeit: 1, unavailable: 1, rejected: 1 });
+      expect(cell?.sort).toBe(6);
+      expect(cell?.href).toBe(`/${COVERAGE_EVENTS_ANCHOR}`);
+      expect(notCountedCell(undefined)).toBeNull();
+    });
+    it('replaces the three count columns and explains each part in its title', () => {
+      expect(EVENT_COLUMNS.map((c) => c.key)).toEqual(['event', 'date', 'regions', 'counted', 'not_counted']);
+      const column = EVENT_COLUMNS.find((c) => c.key === 'not_counted');
+      expect(column?.sortable).toBe(true);
+      expect(column?.title).toMatch(/sides unknown.*match API.*forfeit, unavailable or rejected/i);
+    });
   });
 });
 

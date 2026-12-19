@@ -123,6 +123,37 @@ test.describe('component gallery', () => {
     await expect(first).toContainText('Wren');
   });
 
+  test('events table merges the not-counted games into one sortable, linked column', async ({ page }) => {
+    await page.goto(GALLERY);
+    await waitForIslands(page);
+    const table = page.getByRole('table', { name: 'Events · sample data' });
+    // On a phone the column is secondary: behind "More columns".
+    const more = page.locator('#events-table').getByRole('button', { name: 'More columns' });
+    if (await more.isVisible()) await more.click();
+    const cells = table.locator('tbody tr td:last-child');
+    // Newest first: none, one part, one part (plural count), two parts, all three, not available.
+    await expect(cells).toHaveText([
+      '—',
+      '1 pending',
+      '48 without sides',
+      '1 pending · 2 not in stats',
+      '1 without sides · 2 pending · 1 not in stats',
+      /^—\s*not available$/,
+    ]);
+    // Only a cell with something to explain links to the coverage page's per-event table.
+    await expect(table.locator('tbody td:last-child a')).toHaveCount(4);
+    await expect(table.getByRole('link', { name: '48 without sides' })).toHaveAttribute('href', /\/coverage\/#events-title$/);
+
+    // Numeric sort by the total (48, 4, 3, 1, 0), not by the text; "not available" stays last.
+    const header = table.getByRole('columnheader', { name: /^Not counted/ });
+    await header.getByRole('button').click();
+    await expect(header).toHaveAttribute('aria-sort', 'descending');
+    await expect(table.locator('tbody tr th')).toContainText(['#04', '#02', '#03', '#05', '#06', '#01']);
+    await header.getByRole('button').click();
+    await expect(header).toHaveAttribute('aria-sort', 'ascending');
+    await expect(table.locator('tbody tr th')).toContainText(['#06', '#05', '#03', '#02', '#04', '#01']);
+  });
+
   test('keyboard reaches the first sort header from the top of the page', async ({ page }) => {
     await page.goto(GALLERY);
     await waitForIslands(page);

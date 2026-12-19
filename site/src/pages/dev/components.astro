@@ -27,7 +27,7 @@ import FormChart from '../../components/FormChart.svelte';
 import SeriesList from '../../components/SeriesList.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
 import { gallerySeries, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
-import { MATCH_HISTORY_COLUMNS, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
+import { EVENT_COLUMNS, MATCH_HISTORY_COLUMNS, eventListRows, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
 import { dataUrl } from '../../lib/nav';
 import { SAMPLE_NOTICE, heroes, match, playerSummaries, teams } from '../../fixtures/sample';
 import { playerColumns, playerRows } from '../../fixtures/tables';
@@ -37,7 +37,7 @@ import { href } from '../../lib/nav';
 import type { FilterDef } from '../../lib/filters';
 import MatchScoreboard from '../../components/MatchScoreboard.astro';
 import MatchesExplorer from '../../components/MatchesExplorer.svelte';
-import type { PageHero, PageHeroes, PageMatch, PageMatches } from '../../lib/contracts.gen';
+import type { PageCoverage, PageHero, PageHeroes, PageMatch, PageMatches, ScopeDimensions } from '../../lib/contracts.gen';
 import { matchFilterDefs } from '../../lib/matches-list';
 import exampleMatchJson from '../../../../contracts/examples/page-match.json';
 import exampleMatchesJson from '../../../../contracts/examples/page-matches.json';
@@ -93,6 +93,37 @@ const exampleHeroes = exampleHeroesJson as PageHeroes;
 const exampleHero = exampleHeroJson as PageHero;
 const [exAmber, exSapphire] = exampleMatch.sides;
 if (!exAmber || !exSapphire) throw new Error('contract example: match sides missing');
+// Events list, every "Not counted" state: nothing, one part (singular and plural), several parts,
+// all three, and an event the coverage page does not list (not available).
+const zero = { eligible: 0, eligible_no_sides: 0, pending_api: 0, forfeit: 0, unavailable: 0, rejected: 0 };
+const eventStates: [string, PageCoverage['events'][number]['counts'] | null][] = [
+  ['Sample Shift #06', { ...zero, eligible: 12 }],
+  ['Sample Shift #05', { ...zero, eligible: 9, pending_api: 1 }],
+  ['Sample Shift #04', { ...zero, eligible_no_sides: 48 }],
+  ['Sample Shift #03', { ...zero, eligible: 10, pending_api: 1, forfeit: 1, rejected: 1 }],
+  ['Sample Shift #02', { ...zero, eligible: 7, eligible_no_sides: 1, pending_api: 2, unavailable: 1 }],
+  ['Sample Shift #01', null],
+];
+const eventDimensions: ScopeDimensions = {
+  events: eventStates.map(([name], i) => ({
+    event_id: `sample-event-${eventStates.length - i}`,
+    name,
+    kind: 'week',
+    regions: i % 2 === 0 ? ['NA', 'EU'] : [],
+    start_date: `2026-0${eventStates.length - i}-01`,
+    order: eventStates.length - i,
+  })),
+  regions: [],
+  stages: [],
+  patches: [],
+};
+const eventRows = eventListRows(
+  eventDimensions,
+  eventStates.flatMap(([name, counts], i) =>
+    counts ? [{ event: { event_id: `sample-event-${eventStates.length - i}`, name }, counts, diagnostics: [] }] : [],
+  ),
+  () => false,
+);
 // Renamed so the gallery's other scoreboards keep unique accessible names.
 const boardWinner = { ...exSapphire, team: { team_id: 'sample-a', name: 'Sample Team A' } };
 // Worst case: side without a team (eligible_no_sides), damage not recorded, a player who left.
@@ -400,6 +431,10 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
           rows={rows.slice(0, 3)}
           pageSize={0}
         />
+      </div>
+      <div id="events-table">
+        <h3 class="sub-h">Events list · "Not counted" merges three counts: none, one part, several, not available</h3>
+        <DataTable client:load id="events-sample" caption="Events · sample data" columns={EVENT_COLUMNS} rows={eventRows} pageSize={0} />
       </div>
     </section>
 
