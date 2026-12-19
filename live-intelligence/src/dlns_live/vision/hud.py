@@ -46,6 +46,12 @@ class HudObservation:
     team_name: dict[str, FieldObs] = field(default_factory=dict)
     structures: list[dict] | None = None  # minimap reader output, when it ran
     postgame: dict | None = None  # scoreboard header, read on frames without the live HUD
+    # Contract 6.3, stored as plain JSON-ready data (dataclasses converted with asdict).
+    portraits: dict[str, list[dict]] | None = None  # hero, respawn countdown, rejuvenator
+    killfeed: list[dict] | None = None  # feed entries visible on this frame
+    banner: dict | None = None  # centre-screen announcement
+    draft: dict | None = None  # pick/ban screen
+    scene: dict | None = None  # {"label": ..., "confidence": ...}
 
 
 def bar_faction(image: np.ndarray, layout: LayoutProfile) -> dict[str, str | None]:
@@ -138,5 +144,7 @@ def observation_from_dict(d: dict) -> HudObservation:
     obs.team_name = {s: fo(v) for s, v in (d.get("team_name") or {}).items()}
     obs.structures = d.get("structures")
     obs.postgame = d.get("postgame")
+    for name in ("portraits", "killfeed", "banner", "draft", "scene"):
+        setattr(obs, name, d.get(name))
     assert known  # keep `fields` imported for schema drift checks in tests
     return obs
