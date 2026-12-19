@@ -25,6 +25,7 @@ import {
   rateCell,
   rateTile,
   rosterTimeline,
+  seriesOutcome,
   seriesView,
   standingsRows,
   statCell,
@@ -243,9 +244,34 @@ describe('event page', () => {
       game({ game_number: 2, match_id: null, status: 'forfeit', winner: null, winning_side: null, duration_s: null }),
       game({ game_number: null, match_id: 7, status: 'eligible_no_sides', winner: null, winning_side: 'sapphire' }),
     ]);
-    expect(links[0]).toEqual({ label: 'Game 1', href: '/match/1/', detail: 'A won · 30:00', side: 'amber' });
+    expect(links[0]).toEqual({ label: 'Game 1', href: '/match/1/', detail: 'A won · 30:00', side: 'amber', winner: 'A won', rest: '30:00' });
     expect(links[1]).toMatchObject({ label: 'Game 2', href: null, detail: 'Forfeit' });
     expect(links[2]).toMatchObject({ label: 'Game 3', href: '/match/7/', detail: 'Sapphire won · 30:00' });
+    expect(links[1]).toMatchObject({ winner: null, rest: 'Forfeit' });
+    expect(links[2]).toMatchObject({ winner: 'Sapphire won', rest: '30:00' });
+    expect(gameLinks([game({ winner: { team_id: 'l', name: 'Leviathan', logo: null }, duration_s: 1787 })])[0]).toMatchObject({
+      winner: 'Leviathan won',
+      rest: '29:47',
+    });
+    expect(gameLinks([game({ status: 'eligible_no_sides', winner: null, winning_side: 'amber' })])[0]).toMatchObject({ winner: 'Amber won' });
+  });
+
+  describe('seriesOutcome', () => {
+    const base = {
+      team_a: { team_id: 'a', name: 'A', logo: null },
+      team_b: { team_id: 'b', name: 'B', logo: null },
+    };
+    const winB = { team_id: 'b', name: 'B', logo: null };
+    it('marks winner and loser', () => {
+      expect(seriesOutcome({ ...base, winner: winB, result_source: 'inferred' })).toEqual({ a: 'lost', b: 'won', awarded: false });
+    });
+    it('flags awarded results, including 0-0', () => {
+      expect(seriesOutcome({ ...base, winner: winB, result_source: 'awarded' })).toEqual({ a: 'lost', b: 'won', awarded: true });
+    });
+    it('gives no outcome without a counted result', () => {
+      expect(seriesOutcome({ ...base, winner: winB, result_source: 'none' })).toEqual({ a: 'none', b: 'none', awarded: false });
+      expect(seriesOutcome({ ...base, winner: null, result_source: 'none' })).toEqual({ a: 'none', b: 'none', awarded: false });
+    });
   });
 
   it('summarises a series with its result source', () => {
@@ -269,6 +295,15 @@ describe('event page', () => {
     expect(view.result).toBe('A won (awarded)');
     expect(view.teamA.won).toBe(true);
     expect(view.teamB.won).toBe(false);
+    expect(view.teamA.outcome).toBe('won');
+    expect(view.teamB.outcome).toBe('lost');
+    expect(view.awarded).toBe(true);
+    const awarded00 = seriesView({ ...series, score: { team_a: 0, team_b: 0 } });
+    expect(awarded00.teamA.outcome).toBe('won');
+    expect(awarded00.awarded).toBe(true);
+    const noResult = seriesView({ ...series, result_source: 'none' });
+    expect(noResult.teamA).toMatchObject({ outcome: 'none', won: false });
+    expect(noResult.awarded).toBe(false);
     expect(view.meta).toBe('Event · Finals · No region · BO3 · 11 Dec 2026');
     expect(seriesView({ ...series, winner: null, result_source: 'none', status: 'in_progress' }).result).toBe('In progress');
   });
