@@ -3,12 +3,17 @@
     uv run python -m dlns_live.ml.dataset dlns
     uv run python -m dlns_live.ml.train --recipe dlns --name v0-dlns --seed 7
 
-Recipes (fit set / tuning set / calibration set / selection set):
+Recipes (fit set / tuning set / calibration set). "DLNS fit" and "DLNS cal" are the first
+70 % and last 30 % of the DLNS training split, by series in time order:
 
-* ``dlns``              DLNS train / DLNS val / DLNS val / DLNS val
-* ``highrank``          high-rank train / high-rank val / high-rank val / high-rank val
-* ``highrank-dlnscal``  high-rank train / high-rank val / DLNS train (Platt only) / DLNS val
-* ``mixed``             high-rank train + weighted DLNS train / DLNS val / DLNS val / DLNS val
+* ``dlns``              DLNS fit / DLNS cal / DLNS cal
+* ``highrank``          high-rank train / high-rank val / high-rank val
+* ``highrank-dlnscal``  high-rank train / high-rank val / all of DLNS train (Platt only)
+* ``mixed``             high-rank train + weighted DLNS fit / DLNS cal / DLNS cal
+
+The model family per tier is chosen on DLNS validation (high-rank validation for
+``highrank``). No recipe fits, tunes or calibrates on DLNS validation, so it can also be used
+to choose between recipes; no recipe touches a test split.
 
 All splits are chronological and by group (DLNS series, ranked match). Test splits are never
 used for fitting, tuning, calibration or selection.
@@ -44,6 +49,7 @@ from dlns_live.ml.splits import Split, assert_no_leakage, chrono_split
 RECIPES = ("dlns", "highrank", "highrank-dlnscal", "mixed")
 DLNS_FRACTIONS = (0.6, 0.2)
 HIGHRANK_FRACTIONS = (0.7, 0.15)
+DLNS_FIT_SHARE = 0.7
 SIDE_PRIOR_P = 0.01
 LGBM_MARGIN = 0.002  # log loss LightGBM must gain on the selection split to be chosen
 MIXED_DLNS_SHARE = 0.5  # share of the total training weight given to DLNS rows
@@ -93,10 +99,21 @@ def load_data(stratum: str | None = "eternus") -> Data:
     return data
 
 
+def dlns_fit_cal(train: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Cut the DLNS training split, in time order by series, into a fit part (first 70 %) and
+    a tuning/calibration part (last 30 %), so that the DLNS validation split stays untouched
+    by every recipe and can be used to choose between recipes."""
+    first = train.groupby("group")["start_time"].min().sort_values(kind="stable")
+    fit_groups = first.index[: int(len(first) * DLNS_FIT_SHARE)]
+    is_fit = train["group"].isin(fit_groups)
+    return train[is_fit], train[~is_fit]
+
+
 def _sets(recipe: str, data: Data) -> dict[str, pd.DataFrame]:
     d = data.dlns_split
+    d_fit, d_cal = dlns_fit_cal(d.train)
     if recipe == "dlns":
-        return {"fit": d.train, "tune": d.val, "cal": d.val, "select": d.val}
+        return {"fit": d_fit, "tune": d_cal, "cal": d_cal, "select": d.val}
     h = data.highrank_split
     if h is None:
         raise ValueError(f"recipe {recipe!r} needs the high-rank dataset")
@@ -106,11 +123,11 @@ def _sets(recipe: str, data: Data) -> dict[str, pd.DataFrame]:
         return {"fit": h.train, "tune": h.val, "cal": d.train, "select": d.val}
     if recipe == "mixed":
         share = MIXED_DLNS_SHARE
-        weight = share / (1 - share) * len(h.train) / len(d.train)
+        weight = share / (1 - share) * len(h.train) / len(d_fit)
         fit = pd.concat(
-            [h.train.assign(weight=1.0), d.train.assign(weight=weight)], ignore_index=True
+            [h.train.assign(weight=1.0), d_fit.assign(weight=weight)], ignore_index=True
         )
-        return {"fit": fit, "tune": d.val, "cal": d.val, "select": d.val}
+        return {"fit": fit, "tune": d_cal, "cal": d_cal, "select": d.val}
     raise ValueError(f"unknown recipe {recipe!r}")
 
 
