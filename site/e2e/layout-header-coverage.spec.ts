@@ -3,7 +3,7 @@ import type { SourceNotes } from '../src/lib/contracts.gen';
 import { NAV } from '../src/lib/nav';
 import { fixture, waitForIslands } from './journey-utils';
 
-// Codex phase 5 r1: the header must not overflow once Ratings and Compare joined the nav
+// Codex phase 5 r1: the header must not overflow once Compare joined the nav
 // (finding 7), and coverage's sticky first column must leave the source notes readable on a
 // phone (finding 6).
 
@@ -92,10 +92,10 @@ test.describe('fragment navigation clears the header once (Codex phase 5 r2)', (
     { width: 1280, height: 400 },
     { width: 375, height: 500 },
   ]) {
-    test(`/glossary/#elo heading is in view at ${size.width}×${size.height}`, async ({ page }) => {
+    test(`/glossary/#win_rate heading is in view at ${size.width}×${size.height}`, async ({ page }) => {
       await page.setViewportSize(size);
-      await page.goto('/glossary/#elo');
-      const heading = page.locator('#elo-name');
+      await page.goto('/glossary/#win_rate');
+      const heading = page.locator('#win_rate-name');
       await expect(heading).toBeInViewport();
       const box = await heading.boundingBox();
       // Below the sticky header (desktop) but not pushed far down by a doubled offset.

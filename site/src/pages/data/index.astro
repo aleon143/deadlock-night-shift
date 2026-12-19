@@ -24,7 +24,8 @@ const schemas = new Map(
 );
 
 const groups = new Map<string, ExportsIndex['files']>();
-for (const file of index?.files ?? []) groups.set(file.contract, [...(groups.get(file.contract) ?? []), file]);
+// The rating export is dormant (owner decision 2026-12-19): the site does not advertise it.
+for (const file of (index?.files ?? []).filter((f) => f.contract !== 'page-ratings')) groups.set(file.contract, [...(groups.get(file.contract) ?? []), file]);
 // The catalogue lists the other files; it is a file of the export too.
 const catalogue = index ? [{ path: 'index.json', contract: 'exports-index', schema_version: index.schema_version, schema_url: '' }] : [];
 for (const file of catalogue) groups.set(file.contract, [file]);

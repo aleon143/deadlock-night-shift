@@ -4,6 +4,7 @@
  */
 import { expect, test } from '@playwright/test';
 import type { PageCoverage, PageGlossary, PageMatch } from '../src/lib/contracts.gen';
+import { isRatingTerm } from '../src/lib/glossary-filter';
 import { expectNoSeriousA11yViolations, fixture, fixtureIds } from './journey-utils';
 
 test.describe('J1 home → match', () => {
@@ -55,7 +56,9 @@ test.describe('reference pages from the shell', () => {
     await page.goto('/');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Glossary' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Glossary' })).toBeVisible();
-    await expect(page.locator('article.entry')).toHaveCount(glossary.entries.length);
+    await expect(page.locator('article.entry')).toHaveCount(
+      glossary.entries.filter((e) => !isRatingTerm({ term: e.name, id: e.metric_id })).length,
+    );
     const unavailable = glossary.entries.find((e) => !e.available);
     if (unavailable) await expect(page.locator(`#${unavailable.metric_id}`)).toContainText('Unavailable');
     await expectNoSeriousA11yViolations(page);
