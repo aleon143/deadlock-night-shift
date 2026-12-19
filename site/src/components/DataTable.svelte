@@ -701,9 +701,11 @@
     /* Phones: the sticky first column takes at most 45 % of the screen, so the stats stay
        reachable (Codex visual refresh r1). The name keeps one line and ends in an ellipsis
        (its link text and title stay whole); an alias stacks under it. */
+    /* max-content capped at 45vw: the table cannot squeeze a name that fits below its width. */
     tbody .sticky-col .first {
       flex-wrap: wrap;
       row-gap: 0;
+      width: max-content;
       max-width: 45vw;
     }
     tbody .sticky-col .first > :is(a, span):not(.portrait, .logo, .logo-slot) {

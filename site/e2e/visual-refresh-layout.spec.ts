@@ -33,6 +33,12 @@ test.describe('teams list on phones (r1 finding 1)', () => {
       // At most 45vw of content plus the cell's inline padding (2 × --space-3).
       expect(stickyBox?.width ?? 999, 'sticky column width').toBeLessThanOrEqual(width * 0.45 + 24 + 1);
 
+      // Names that fit in 45vw are never cut: the table must not squeeze the column below them.
+      const cut = await table.locator('tbody tr:not(:first-child) th.sticky-col a.entity').evaluateAll((links) =>
+        links.filter((a) => a.scrollWidth > a.clientWidth + 1).map((a) => a.textContent),
+      );
+      expect(cut).toEqual([]);
+
       const games = table.getByRole('columnheader', { name: /Games/ }).first();
       await games.evaluate((el) => el.scrollIntoView({ inline: 'end', block: 'nearest' }));
       const gamesBox = await games.boundingBox();
@@ -43,6 +49,18 @@ test.describe('teams list on phones (r1 finding 1)', () => {
       expect(gamesBox.x + gamesBox.width).toBeLessThanOrEqual(width);
     });
   }
+});
+
+test('heroes list at 375 px: the sticky column is not squeezed below a hero name', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/heroes/');
+  await waitForIslands(page);
+  const table = page.getByRole('table', { name: 'Heroes' });
+  await expect(table.locator('tbody tr').first()).toBeVisible();
+  const cut = await table.locator('tbody th.sticky-col a.entity').evaluateAll((links) =>
+    links.filter((a) => a.scrollWidth > a.clientWidth + 1).map((a) => a.textContent),
+  );
+  expect(cut).toEqual([]);
 });
 
 test.describe('match header title (r1 finding 2)', () => {
