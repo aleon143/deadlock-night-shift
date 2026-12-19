@@ -4,6 +4,7 @@
  * scale under a filter, and the home panel's text stays on its scrim and keeps a focus ring.
  */
 import { expect, test } from '@playwright/test';
+import { REASON_LABELS, STAGE_LABELS } from '../src/lib/matches-list';
 import { fixture, fixtureIds, waitForIslands } from './journey-utils';
 
 test.describe('teams list on phones (r1 finding 1)', () => {
@@ -71,29 +72,42 @@ test('heroes list at 375 px: the sticky column is not squeezed below a hero name
 });
 
 /**
- * The matches whose header is hardest on the title column: ranked by the text competing for the
- * header's width (both team names, the event name, stage, region and the series/game keys). With
- * a full export (about 550 matches) checking every page times out, so the worst few are checked,
- * plus the match from Codex r1 (docs/reviews/visual-refresh-r1.md) when the data has it.
+ * The matches whose header is hardest on the title column, ranked from the strings the header
+ * displays (src/pages/match/[id].astro): the title (team names as rendered), and every meta part
+ * (stage, region, patch label). Internal keys (series_id, game_key) are not shown, so they do not
+ * count. With a full export (about 550 matches) checking every page times out, so the top 3 by
+ * title length and the top 3 by meta length are checked (de-duplicated, at most `count`), plus the
+ * match from Codex r1 (docs/reviews/visual-refresh-r1.md) when the data has it.
  */
 interface MatchHeaderShape {
-  header: { event?: { name?: string } | null; stage?: string | null; region?: string | null; series_id?: string | null; game_key?: string | null };
-  sides: { team?: { name?: string } | null }[];
+  header: {
+    match_id: number | string;
+    event?: { name?: string } | null;
+    stage?: keyof typeof STAGE_LABELS | null;
+    region?: string | null;
+    patch: { value: { label: string } | null; unavailable_reason?: keyof typeof REASON_LABELS };
+  };
+  sides: { side: string; team?: { name?: string } | null }[];
 }
 const R1_MATCH = '40943703';
 function widestHeaderMatches(count: number): string[] {
-  const score = (id: string) => {
+  const shape = (id: string) => {
     const m = fixture<MatchHeaderShape>(`pages/match/${id}.json`);
     const h = m.header;
-    const parts = [...m.sides.map((s) => s.team?.name), h.event?.name, h.stage, h.region, h.series_id, h.game_key];
-    return parts.reduce((n, p) => n + (p?.length ?? 0), 0);
+    const name = (side: string) => m.sides.find((s) => s.side === side)?.team?.name;
+    const title = name('amber') && name('sapphire') ? `${name('amber')} vs ${name('sapphire')}` : `Match ${h.match_id}`;
+    const patch = h.patch.value !== null ? h.patch.value.label : REASON_LABELS[h.patch.unavailable_reason ?? 'not_recorded'];
+    const meta = [h.stage === null || h.stage === undefined ? 'Ungrouped' : STAGE_LABELS[h.stage], h.region, patch];
+    return { id, title: title.length, meta: meta.reduce((n, p) => n + (p?.length ?? 0), 0) };
   };
   const ids = fixtureIds('match');
-  const worst = ids
-    .map((id) => ({ id, score: score(id) }))
-    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-    .slice(0, count)
-    .map((r) => r.id);
+  const rows = ids.map(shape);
+  // Ties (many matches share a patch label) fall to the other dimension, then to the id.
+  const top = (key: 'title' | 'meta') => {
+    const other = key === 'title' ? 'meta' : 'title';
+    return [...rows].sort((a, b) => b[key] - a[key] || b[other] - a[other] || a.id.localeCompare(b.id)).slice(0, 3).map((r) => r.id);
+  };
+  const worst = [...new Set([...top('title'), ...top('meta')])].slice(0, count);
   return ids.includes(R1_MATCH) && !worst.includes(R1_MATCH) ? [...worst, R1_MATCH] : worst;
 }
 
