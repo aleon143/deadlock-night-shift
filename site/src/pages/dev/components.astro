@@ -27,6 +27,7 @@ import FormChart from '../../components/FormChart.svelte';
 import SeriesList from '../../components/SeriesList.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
 import { gallerySeries, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
+import { liftHeroColour } from '../../lib/hero-colour';
 import { EVENT_COLUMNS, MATCH_HISTORY_COLUMNS, eventListRows, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
 import { dataUrl } from '../../lib/nav';
 import { SAMPLE_NOTICE, heroes, match, playerSummaries, teams } from '../../fixtures/sample';
@@ -101,6 +102,24 @@ const bannerStates: { id: string; title: string; art: PageHero['art'] }[] = [
   { id: 'no-accent', title: 'no hero colour (theme accent)', art: { ...exampleHero.art, accent: null } },
   { id: 'text-only', title: 'no art at all', art: { card: null, background: null, accent: null } },
 ];
+// Bars and portrait rings: hero colours are lifted (never raw) so a dark accent stays visible.
+const barHues = ['#23549D', '#C9482F', null, '#7A9E3B'].map((c) => liftHeroColour(c) ?? undefined);
+const barColumns = [
+  { key: 'hero', label: 'Hero', kind: 'entity' as const },
+  { key: 'games', label: 'Games', kind: 'int' as const, bar: {} },
+  { key: 'wr', label: 'Win rate', kind: 'pct' as const, bar: { mid: 0.5, hue: 'row' as const } },
+  { key: 'zero', label: 'All zero', kind: 'int' as const, bar: {} },
+];
+const barRows = [
+  { name: 'Seven', games: 42, wr: 0.61 },
+  { name: 'Mo & Krill', games: 30, wr: 0.48 },
+  { name: 'Grey Talon (no hero colour)', games: 12, wr: 0.5 },
+  { name: 'Haze', games: 0, wr: null },
+].map((r, i) => ({
+  id: `bar-${i}`,
+  hue: barHues[i],
+  cells: { hero: { text: r.name, portrait: null, hue: barHues[i] }, games: r.games, wr: r.wr, zero: 0 },
+}));
 // DataTable cell with several entries (a series roster's hero pool): portrait, linked name, count.
 // The contract examples carry one hero with a portrait; the others show the initials fallback.
 const poolHeroes = [exampleHero.hero, ...exampleHeroes.rows.map((r) => r.hero).filter((h) => h.hero_id !== exampleHero.hero.hero_id)].slice(0, 3);
@@ -468,6 +487,19 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
       <div id="pool-table">
         <h3 class="sub-h">Cell with several entries · hero pool with a portrait and initials fallbacks, one hero, empty pool</h3>
         <DataTable client:load id="pool" caption="Roster · hero pool cell" columns={poolColumns} rows={poolRows} pageSize={0} />
+      </div>
+      <div id="bars-table">
+        <h3 class="sub-h">Bars · magnitude, win rate with a 50 % tick, hero-coloured rows, all-zero column</h3>
+        <DataTable client:load id="bars" caption="Bars · sample data" columns={barColumns} rows={barRows} pageSize={0} />
+      </div>
+      <div id="rings">
+        <h3 class="sub-h">Portrait ring · hero colour, fallback (no colour), initials</h3>
+        <div class="row-wrap">
+          <EntityChip kind="hero" name={exampleHero.hero.name} portrait={assetHref(exampleHero.hero.portrait)} hue={liftHeroColour(exampleHero.art.accent)} href={href(`hero/${exampleHero.hero.hero_id}/`)} />
+          <EntityChip kind="hero" name={exampleHero.hero.name} portrait={assetHref(exampleHero.hero.portrait)} href={href(`hero/${exampleHero.hero.hero_id}/`)} />
+          <EntityChip kind="hero" name="Haze" hue={liftHeroColour('#23549D')} />
+          <EntityChip kind="hero" name="Haze" />
+        </div>
       </div>
       <div id="events-table">
         <h3 class="sub-h">Events list · "Not counted" merges three counts: none, one part, several, not available</h3>

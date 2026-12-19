@@ -15,8 +15,10 @@
     sub?: string;
     /** Link for the secondary line's entity (the hero under a player handle), on the portrait. */
     subHref?: string;
+    /** Lifted hero colour for the portrait ring; null/undefined → neutral fallback ring. */
+    hue?: string | null;
   }
-  let { name, href, kind = 'player', portrait = null, teamTag, teamName, side, sub, subHref }: Props = $props();
+  let { name, href, kind = 'player', portrait = null, teamTag, teamName, side, sub, subHref, hue = null }: Props = $props();
 
   let failed = $state(false);
   const initials = $derived(
@@ -36,18 +38,18 @@
   {#if kind === 'team'}
     <span class="team-badge" aria-hidden="true">{teamTag ?? initials}</span>
   {:else if showPortrait && sub && subHref}
-    <a class="portrait {side ?? ''}" href={subHref} title={`${sub} hero page`}>
+    <a class="portrait {side ?? ''}" style:--ring={hue ?? undefined} href={subHref} title={`${sub} hero page`}>
       {#if portrait && !failed}
-        <img src={portrait} alt="" width="24" height="24" loading="lazy" onerror={() => (failed = true)} />
+        <img src={portrait} alt="" width="32" height="32" loading="lazy" onerror={() => (failed = true)} />
       {:else}
         <span class="initials" aria-hidden="true">{subInitials}</span>
       {/if}
       <span class="visually-hidden">{sub}</span>
     </a>
   {:else if showPortrait}
-    <span class="portrait {side ?? ''}" aria-hidden="true">
+    <span class="portrait {side ?? ''}" style:--ring={hue ?? undefined} aria-hidden="true">
       {#if portrait && !failed}
-        <img src={portrait} alt="" width="24" height="24" loading="lazy" onerror={() => (failed = true)} />
+        <img src={portrait} alt="" width="32" height="32" loading="lazy" onerror={() => (failed = true)} />
       {:else}
         <span class="initials">{initials}</span>
       {/if}
@@ -85,6 +87,9 @@
     border-radius: var(--radius-sm);
     background: linear-gradient(160deg, var(--surface-3), var(--surface-2));
     border: 1px solid var(--border);
+    /* 2 px ring outside the box in the hero colour (neutral when unknown). */
+    --ring-shadow: 0 0 0 2px var(--ring, var(--hero-fallback));
+    box-shadow: var(--ring-shadow);
     overflow: hidden;
   }
   a.portrait {
@@ -94,21 +99,21 @@
     border-color: var(--border-strong);
   }
   .portrait.amber {
-    box-shadow: inset 0 -2px 0 var(--amber);
+    box-shadow: inset 0 -2px 0 var(--amber), var(--ring-shadow);
   }
   .portrait.sapphire {
-    box-shadow: inset 0 -2px 0 var(--sapphire);
+    box-shadow: inset 0 -2px 0 var(--sapphire), var(--ring-shadow);
   }
   /* The side stripe above outranks the global :focus-visible ring, so linked portraits restate
      the ring and keep the stripe (Codex phase 4 r1). */
   a.portrait:focus-visible {
-    box-shadow: var(--focus-ring);
+    box-shadow: var(--focus-ring), var(--ring-shadow);
   }
   a.portrait.amber:focus-visible {
-    box-shadow: inset 0 -2px 0 var(--amber), var(--focus-ring);
+    box-shadow: inset 0 -2px 0 var(--amber), var(--focus-ring), var(--ring-shadow);
   }
   a.portrait.sapphire:focus-visible {
-    box-shadow: inset 0 -2px 0 var(--sapphire), var(--focus-ring);
+    box-shadow: inset 0 -2px 0 var(--sapphire), var(--focus-ring), var(--ring-shadow);
   }
   .portrait img {
     width: 100%;

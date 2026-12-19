@@ -11,6 +11,7 @@
     formatSigned,
     formatSouls,
   } from '../lib/format';
+  import { barWidth, cellNumber, columnMax } from '../lib/table-bars';
   import EmptyState from './EmptyState.svelte';
   import LowSampleBadge from './LowSampleBadge.svelte';
 
@@ -77,6 +78,9 @@
       page = 1;
     }
   });
+  // Bar maxima come from the full rows (before sorting and paging), so a bar means the same on
+  // every page.
+  const maxima = $derived(Object.fromEntries(columns.filter((c) => c.bar).map((c) => [c.key, columnMax(rows, c.key)])));
   const hasSecondary = $derived(columns.some((c) => c.priority === 'secondary'));
 
   function onSort(col: Column) {
@@ -135,6 +139,12 @@
     page = Math.max(1, Math.min(pages, p));
   }
 </script>
+
+{#snippet portraitBox(c: RichCell)}
+  <span class="portrait" style:--ring={c.hue ?? 'var(--hero-fallback)'} aria-hidden="true">
+    {#if c.portrait}<img src={c.portrait} alt="" width="32" height="32" loading="lazy" />{:else}{c.text.slice(0, 2)}{/if}
+  </span>
+{/snippet}
 
 <div class="dt" class:more={moreColumns}>
   {#if !hideCaption || note || hasSecondary}
@@ -202,7 +212,7 @@
           </tr>
         {:else}
           {#each visible as row (row.id)}
-            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}">
+            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}" style:--row-hue={row.hue}>
               {#each columns as col, ci (col.key)}
                 {@const cell = row.cells[col.key]}
                 {@const r = rich(cell)}
@@ -210,9 +220,7 @@
                   <th scope="row" class="sticky-col a-{align(col)}">
                     <span class="first">
                       {#if r?.portrait !== undefined}
-                        <span class="portrait" aria-hidden="true">
-                          {#if r.portrait}<img src={r.portrait} alt="" width="24" height="24" loading="lazy" />{:else}{r.text.slice(0, 2)}{/if}
-                        </span>
+                        {@render portraitBox(r)}
                       {/if}
                       {#if r?.href}
                         <a class="entity" href={r.href}>{r.text}</a>
@@ -234,9 +242,7 @@
                         {#each r.items as item, i (item.href ?? `${i}:${item.text}`)}
                           <li class="first">
                             {#if item.portrait !== undefined}
-                              <span class="portrait" aria-hidden="true">
-                                {#if item.portrait}<img src={item.portrait} alt="" width="24" height="24" loading="lazy" />{:else}{item.text.slice(0, 2)}{/if}
-                              </span>
+                              {@render portraitBox(item)}
                             {/if}
                             {#if item.href}<a class="entity" href={item.href}>{item.text}</a>{:else}<span>{item.text}</span>{/if}
                             {#if item.sub}<span class="sub">{item.sub}</span>{/if}
@@ -245,9 +251,7 @@
                       </ul>
                     {:else if r?.portrait !== undefined}
                       <span class="first">
-                        <span class="portrait" aria-hidden="true">
-                          {#if r.portrait}<img src={r.portrait} alt="" width="24" height="24" loading="lazy" />{:else}{r.text.slice(0, 2)}{/if}
-                        </span>
+                        {@render portraitBox(r)}
                         {#if r.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r.text}</span>{/if}
                       </span>
                     {:else if r?.href}
@@ -256,6 +260,12 @@
                       {formatCell(cell, col.kind)}
                     {/if}
                     {#if r?.sub && !r.items}<span class="sub">{r.sub}</span>{/if}
+                    {#if col.bar}
+                      {@const max = maxima[col.key] ?? 0}
+                      <span class="bar" class:row-hue={col.bar.hue === 'row' && row.hue} aria-hidden="true" style="--w:{barWidth(cellNumber(cell), max)}%">
+                        {#if col.bar.mid !== undefined && max > 0}<span class="bar-mid" style="--m:{Math.min(100, (col.bar.mid / max) * 100)}%"></span>{/if}
+                      </span>
+                    {/if}
                     {#if cell === null || cell === undefined}<span class="visually-hidden">not available</span>{/if}
                   </td>
                 {/if}
@@ -345,7 +355,8 @@
   }
   th,
   td {
-    height: var(--row-height);
+    /* Room for the 32 px portrait and its 2 px ring (+ 2 px air) in every row, so rows never jump. */
+    height: max(var(--row-height), calc(var(--portrait-size) + 8px));
     padding: 0 var(--space-3);
     white-space: nowrap;
     border-bottom: 1px solid var(--border);
@@ -482,6 +493,8 @@
     flex: none;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
+    /* Hero-colour ring (2 px, outside the box); the fallback is a neutral border colour. */
+    box-shadow: 0 0 0 2px var(--ring, var(--hero-fallback));
     background: var(--surface-3);
     font-size: 9px;
     font-weight: 600;
@@ -492,6 +505,41 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* Magnitude bar under the number: supplementary, the value stays as text. */
+  td:has(.bar) {
+    position: relative;
+  }
+  .bar {
+    position: absolute;
+    inset-inline: var(--space-3);
+    bottom: 3px;
+    height: var(--bar-height);
+    border-radius: var(--bar-height);
+    background: var(--border);
+    overflow: visible;
+  }
+  .bar::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--w);
+    border-radius: inherit;
+    background: var(--accent);
+    opacity: var(--bar-opacity);
+  }
+  .bar.row-hue::before {
+    background: var(--row-hue);
+  }
+  .bar-mid {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    left: var(--m);
+    width: 1px;
+    background: var(--text-muted);
   }
 
   /* Sticky first column with a hairline rib. */

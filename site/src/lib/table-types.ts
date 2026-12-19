@@ -26,6 +26,8 @@ export interface RichCell {
   /** Portrait for hero chips; text fallback is always rendered. */
   portrait?: string | null;
   side?: Side;
+  /** Ring colour for this cell's portrait: a lifted hero colour; the fallback ring when absent. */
+  hue?: string;
   /**
    * Several compact entries in one cell, e.g. a roster's hero pool: each is shown as portrait,
    * linked name and `sub` (the count). `text` stays the plain-text form (sorting, fallback).
@@ -47,6 +49,12 @@ export interface Column {
   defaultDirection?: 'ascending' | 'descending';
   /** Hidden on phones until "More columns" is toggled. */
   priority?: 'primary' | 'secondary';
+  /**
+   * Magnitude bar under the number (supplementary, aria-hidden), scaled to the column maximum
+   * over all rows. `mid` draws a tick at that value (e.g. 0.5 for a win rate); `hue: 'row'`
+   * colours the bar with the row's hero colour.
+   */
+  bar?: { mid?: number; hue?: 'accent' | 'row' };
 }
 
 export interface TableRow {
@@ -54,5 +62,6 @@ export interface TableRow {
   cells: Record<string, Cell>;
   /** Flagged in text ("Low sample") as well as styling. */
   lowSample?: boolean;
-  side?: Side;
+  side?: Side;  /** Lifted hero colour of the row, used by bars with `hue: 'row'`. */
+  hue?: string;
 }

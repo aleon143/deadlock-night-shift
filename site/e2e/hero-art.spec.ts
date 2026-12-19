@@ -1,7 +1,7 @@
 /**
  * Hero art (owner decision 2026-12-18; plan §13 "Hero imagery", docs/schema.md "Hero art"):
  * the hero page banner, its fallbacks when a part of the art is missing (gallery states), and
- * the 24 px portraits wherever a table or scoreboard names a hero.
+ * the 32 px portraits wherever a table or scoreboard names a hero.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { PageHero, PageHeroes, PageMatch, PageSeries } from '../src/lib/contracts.gen';
@@ -255,7 +255,7 @@ test.describe('hero portraits', () => {
     if (!first) throw new Error('unreachable');
     const img = table.locator('tbody tr', { has: page.getByRole('link', { name: first.hero.name, exact: true }) }).locator('img');
     expect(pathOf(await img.evaluate((el: HTMLImageElement) => el.src))).toBe(`/${first.hero.portrait}`);
-    expect(await img.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(24);
+    expect(await img.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(32);
     await expectLoaded(table.locator('tbody th img'));
   });
 
