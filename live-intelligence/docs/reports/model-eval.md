@@ -1,6 +1,6 @@
 # Model evaluation
 
-Generated 2026-12-19T11:11:48+00:00 by `uv run python scripts/ml_report.py --name v2` (seed 7). Every number below was computed by that command; intervals are 95 % percentile bootstraps that resample whole matches (1000 resamples). DLNS match data originates from the dlns-stats community project.
+Generated 2026-12-19T17:29:06+00:00 by `uv run python scripts/ml_report.py --name v3 --context 'elo_diff'` (seed 7). Every number below was computed by that command; intervals are 95 % percentile bootstraps that resample whole matches (1000 resamples). DLNS match data originates from the dlns-stats community project.
 
 ## 1. Data and splits
 
@@ -86,6 +86,52 @@ Paired difference in log loss on the DLNS test split (negative = selected is bet
 | `highrank-dlnscal` minus `mixed` | 1 | -0.0029 [-0.0067, +0.0011] |
 | `highrank-dlnscal` minus `mixed` | 3 | -0.0016 [-0.0093, +0.0066] |
 
+## 3b. Pre-game context (team strength) and the v3 decision
+
+Context features in the head: `elo_diff`. Elo per registry team from league results strictly before each match (K = 64.0, ratings decay towards the mean with a half-life of 90.0 days; both tuned on DLNS training-period games by Elo's own pre-game log loss). The head `a * z + (c_early * (1 - v) + c_late * v) * elo_diff` replaces Platt scaling when the context is known and is fitted on DLNS train (L2 strength by grouped cross-validation inside DLNS train). Without context the prediction is exactly the Platt one. The full ablation study (draft, side prior, §6.2 state features, LightGBM) is in [model-eval-ablation.md](model-eval-ablation.md).
+
+DLNS **validation** (the decision split), paired by match:
+
+| tier | v2 recipe | with context | difference [95 %] | AUC difference [95 %] |
+|---|---|---|---|---|
+| 1 | 0.4877 | 0.4727 | -0.0150 [-0.0407, +0.0123] | +0.0117 [-0.0116, +0.0362] |
+| 2 | 0.4878 | 0.4725 | -0.0153 [-0.0410, +0.0117] | +0.0119 [-0.0114, +0.0357] |
+| 3 | 0.4790 | 0.4627 | -0.0163 [-0.0408, +0.0088] | +0.0134 [-0.0075, +0.0359] |
+
+Mean validation log loss over tiers 1-3: v2 recipe 0.4848, with context 0.4693. Rule fixed before the test split was read: the new model becomes `models/current` only if this mean is lower. Decision: **adopted**. Every interval above includes zero: the gain is a point estimate on 105 matches, not an established improvement.
+
+DLNS test, read once after the decision above (exploratory, see section 3):
+
+| model | matches | rows | log loss | Brier | ECE | ROC-AUC | accuracy |
+|---|---|---|---|---|---|---|---|
+| v2 recipe, tier 1 | 102 | 817 | 0.4932 [0.4433, 0.5505] | 0.1652 [0.1450, 0.1880] | 0.0417 [0.0381, 0.1033] | 0.8379 [0.7893, 0.8817] | 0.7564 [0.7035, 0.8041] |
+| with context, tier 1 | 102 | 817 | 0.4722 [0.4119, 0.5417] | 0.1557 [0.1322, 0.1824] | 0.0517 [0.0439, 0.1092] | 0.8547 [0.8039, 0.9007] | 0.7748 [0.7199, 0.8259] |
+| v2 recipe, tier 2 | 102 | 817 | 0.4953 [0.4437, 0.5526] | 0.1659 [0.1455, 0.1887] | 0.0406 [0.0338, 0.0999] | 0.8360 [0.7881, 0.8796] | 0.7564 [0.7062, 0.8040] |
+| with context, tier 2 | 102 | 817 | 0.4740 [0.4131, 0.5438] | 0.1564 [0.1329, 0.1834] | 0.0465 [0.0431, 0.1065] | 0.8530 [0.8024, 0.8994] | 0.7723 [0.7183, 0.8248] |
+| v2 recipe, tier 3 | 102 | 817 | 0.4936 [0.4394, 0.5560] | 0.1645 [0.1437, 0.1880] | 0.0347 [0.0297, 0.0962] | 0.8385 [0.7911, 0.8815] | 0.7576 [0.7084, 0.8036] |
+| with context, tier 3 | 102 | 817 | 0.4718 [0.4099, 0.5452] | 0.1550 [0.1318, 0.1818] | 0.0427 [0.0379, 0.1014] | 0.8554 [0.8053, 0.9000] | 0.7736 [0.7205, 0.8229] |
+
+| tier | test log loss difference [95 %] | test AUC difference [95 %] |
+|---|---|---|
+| 1 | -0.0210 [-0.0486, +0.0073] | +0.0168 [-0.0080, +0.0403] |
+| 2 | -0.0213 [-0.0484, +0.0070] | +0.0170 [-0.0071, +0.0400] |
+| 3 | -0.0218 [-0.0471, +0.0051] | +0.0168 [-0.0044, +0.0372] |
+
+First 15 minutes, tier 2 (the live tier), without / with context:
+
+| split | minute | rows | log loss | log loss ctx | AUC | AUC ctx | ECE | ECE ctx |
+|---|---|---|---|---|---|---|---|---|
+| val | 3 | 105 | 0.6867 | 0.6596 | 0.568 | 0.641 | 0.082 | 0.077 |
+| val | 6 | 105 | 0.6331 | 0.6157 | 0.673 | 0.713 | 0.061 | 0.076 |
+| val | 9 | 105 | 0.5750 | 0.5453 | 0.766 | 0.806 | 0.166 | 0.139 |
+| val | 12 | 105 | 0.5473 | 0.5254 | 0.802 | 0.815 | 0.093 | 0.093 |
+| val | 15 | 105 | 0.5378 | 0.5199 | 0.815 | 0.820 | 0.101 | 0.109 |
+| test | 3 | 102 | 0.6654 | 0.6152 | 0.622 | 0.726 | 0.071 | 0.093 |
+| test | 6 | 102 | 0.6325 | 0.5942 | 0.714 | 0.768 | 0.112 | 0.110 |
+| test | 9 | 102 | 0.5781 | 0.5491 | 0.761 | 0.783 | 0.114 | 0.079 |
+| test | 12 | 102 | 0.5198 | 0.4981 | 0.823 | 0.836 | 0.113 | 0.118 |
+| test | 15 | 101 | 0.5031 | 0.4862 | 0.838 | 0.848 | 0.130 | 0.070 |
+
 ## 4. Ranked-to-professional generalization
 
 | evaluation | matches | rows | log loss | Brier | ECE | ROC-AUC | accuracy |
@@ -162,7 +208,7 @@ The eligibility criterion is the lobby average (see `docs/data.md`); it admits A
 | trained on lobby-average Eternus, DLNS-recalibrated, tier 3, on DLNS test | 102 | 817 | 0.4936 [0.4394, 0.5560] | 0.1645 [0.1437, 0.1880] | 0.0347 [0.0297, 0.0962] | 0.8385 [0.7911, 0.8815] | 0.7576 [0.7084, 0.8036] |
 | trained on all-12 Eternus only, DLNS-recalibrated, tier 3, on DLNS test | 102 | 817 | 0.4926 [0.4396, 0.5539] | 0.1643 [0.1436, 0.1878] | 0.0375 [0.0306, 0.0979] | 0.8386 [0.7919, 0.8807] | 0.7576 [0.7089, 0.8030] |
 
-## 6. Selected model `highrank-dlnscal` in depth
+## 6. Shipped model (`highrank-dlnscal` + context) in depth
 
 Side advantage in its fit data: amber won 0.560 of 341 matches (two-sided p = 0.026); not significant at 0.01, so no side prior is used and the model is exactly antisymmetric: swapping the sides turns p into 1 - p.
 
@@ -177,9 +223,9 @@ Side advantage in its fit data: amber won 0.560 of 341 matches (two-sided p = 0.
 
 | split | tier | ECE raw | ECE calibrated | log loss raw | log loss calibrated | Platt slope | Platt intercept |
 |---|---|---|---|---|---|---|---|
-| DLNS test | 1 | 0.0610 | 0.0417 | 0.5034 | 0.4932 | 1.291 | 0.000 |
-| DLNS test | 2 | 0.0614 | 0.0406 | 0.5054 | 0.4953 | 1.324 | 0.000 |
-| DLNS test | 3 | 0.0594 | 0.0347 | 0.5025 | 0.4936 | 1.431 | 0.000 |
+| DLNS test | 1 | 0.0610 | 0.0517 | 0.5034 | 0.4722 | 1.291 | 0.000 |
+| DLNS test | 2 | 0.0614 | 0.0465 | 0.5054 | 0.4740 | 1.324 | 0.000 |
+| DLNS test | 3 | 0.0594 | 0.0427 | 0.5025 | 0.4718 | 1.431 | 0.000 |
 | Eternus test | 1 | 0.0211 | 0.0538 | 0.5839 | 0.5951 | 1.291 | 0.000 |
 | Eternus test | 2 | 0.0210 | 0.0564 | 0.5818 | 0.5947 | 1.324 | 0.000 |
 | Eternus test | 3 | 0.0235 | 0.0651 | 0.5758 | 0.5956 | 1.431 | 0.000 |
@@ -190,16 +236,16 @@ Reliability table, DLNS test (102 matches), tier 3:
 
 | bin | rows | mean predicted | observed |
 |---|---|---|---|
-| 0.0-0.1 | 100 | 0.034 | 0.060 |
-| 0.1-0.2 | 76 | 0.154 | 0.211 |
-| 0.2-0.3 | 73 | 0.251 | 0.274 |
-| 0.3-0.4 | 86 | 0.354 | 0.337 |
-| 0.4-0.5 | 91 | 0.447 | 0.396 |
-| 0.5-0.6 | 114 | 0.545 | 0.553 |
-| 0.6-0.7 | 75 | 0.645 | 0.693 |
-| 0.7-0.8 | 64 | 0.752 | 0.844 |
-| 0.8-0.9 | 46 | 0.849 | 0.913 |
-| 0.9-1.0 | 92 | 0.964 | 0.967 |
+| 0.0-0.1 | 111 | 0.038 | 0.090 |
+| 0.1-0.2 | 85 | 0.153 | 0.118 |
+| 0.2-0.3 | 82 | 0.255 | 0.341 |
+| 0.3-0.4 | 78 | 0.353 | 0.333 |
+| 0.4-0.5 | 83 | 0.451 | 0.398 |
+| 0.5-0.6 | 75 | 0.552 | 0.547 |
+| 0.6-0.7 | 75 | 0.646 | 0.667 |
+| 0.7-0.8 | 64 | 0.752 | 0.797 |
+| 0.8-0.9 | 66 | 0.853 | 0.970 |
+| 0.9-1.0 | 98 | 0.963 | 0.959 |
 
 Reliability table, Eternus test (2929 matches), tier 3:
 
@@ -222,18 +268,18 @@ DLNS test (one row per match still running at that minute):
 
 | minute | rows | t1 log loss | t1 AUC | t2 log loss | t2 AUC | t3 log loss | t3 AUC | t3 ECE |
 |---|---|---|---|---|---|---|---|---|
-| 3 | 102 | 0.6651 | 0.625 | 0.6654 | 0.622 | 0.6652 | 0.622 | 0.077 |
-| 6 | 102 | 0.6312 | 0.717 | 0.6325 | 0.714 | 0.6334 | 0.714 | 0.141 |
-| 9 | 102 | 0.5798 | 0.757 | 0.5781 | 0.761 | 0.5773 | 0.761 | 0.113 |
-| 12 | 102 | 0.5144 | 0.827 | 0.5198 | 0.823 | 0.5216 | 0.815 | 0.112 |
-| 15 | 101 | 0.5003 | 0.842 | 0.5031 | 0.838 | 0.5019 | 0.836 | 0.106 |
-| 20 | 101 | 0.3766 | 0.915 | 0.3854 | 0.908 | 0.3865 | 0.909 | 0.077 |
-| 25 | 92 | 0.3493 | 0.924 | 0.3491 | 0.923 | 0.3576 | 0.920 | 0.102 |
-| 30 | 63 | 0.3413 | 0.939 | 0.3557 | 0.932 | 0.3713 | 0.932 | 0.081 |
-| 35 | 36 | 0.2130 | 0.991 | 0.2144 | 0.985 | 0.1439 | 0.997 | 0.101 |
-| 40 | 12 | 0.4692 | 0.857 | 0.4296 | 0.886 | 0.3889 | 0.943 | 0.113 |
-| 45 | 3 | 1.0862 | n/a | 0.9817 | n/a | 0.9018 | n/a | 0.584 |
-| 50 | 1 | 0.3428 | n/a | 0.2237 | n/a | 0.1274 | n/a | 0.120 |
+| 3 | 102 | 0.6149 | 0.727 | 0.6152 | 0.726 | 0.6151 | 0.726 | 0.092 |
+| 6 | 102 | 0.5930 | 0.769 | 0.5942 | 0.768 | 0.5957 | 0.767 | 0.110 |
+| 9 | 102 | 0.5506 | 0.780 | 0.5491 | 0.783 | 0.5490 | 0.785 | 0.078 |
+| 12 | 102 | 0.4934 | 0.839 | 0.4981 | 0.836 | 0.4995 | 0.837 | 0.106 |
+| 15 | 101 | 0.4840 | 0.849 | 0.4862 | 0.848 | 0.4840 | 0.850 | 0.076 |
+| 20 | 101 | 0.3728 | 0.917 | 0.3814 | 0.913 | 0.3820 | 0.912 | 0.032 |
+| 25 | 92 | 0.3512 | 0.924 | 0.3511 | 0.924 | 0.3570 | 0.924 | 0.107 |
+| 30 | 63 | 0.3201 | 0.946 | 0.3317 | 0.937 | 0.3493 | 0.936 | 0.125 |
+| 35 | 36 | 0.2177 | 0.988 | 0.2205 | 0.988 | 0.1424 | 0.997 | 0.112 |
+| 40 | 12 | 0.4798 | 0.857 | 0.4418 | 0.914 | 0.3988 | 0.914 | 0.115 |
+| 45 | 3 | 1.0481 | n/a | 0.9445 | n/a | 0.8859 | n/a | 0.572 |
+| 50 | 1 | 0.3217 | n/a | 0.2123 | n/a | 0.1259 | n/a | 0.118 |
 
 ![Log loss by minute, DLNS test](by-minute-dlns.png)
 
@@ -268,13 +314,13 @@ DLNS test, tier 3:
 
 | gameplay patch | matches | rows | log loss | Brier | ECE | AUC | accuracy |
 |---|---|---|---|---|---|---|---|
-| 2026-09-16-6694 | 8 | 63 | 0.5254 | 0.1688 | 0.1192 | 0.830 | 0.730 |
-| 2026-09-29-6712 | 28 | 220 | 0.4544 | 0.1529 | 0.0456 | 0.859 | 0.768 |
-| 2026-10-16-6790 | 6 | 53 | 0.4053 | 0.1326 | 0.0995 | 0.906 | 0.830 |
-| 2026-10-20-6801 | 13 | 103 | 0.5537 | 0.1892 | 0.1776 | 0.827 | 0.709 |
-| 2026-10-30-6826 | 6 | 52 | 0.5403 | 0.1900 | 0.1113 | 0.763 | 0.654 |
-| 2026-11-04-6851 | 26 | 207 | 0.5134 | 0.1684 | 0.1045 | 0.841 | 0.778 |
-| 2026-11-30-6890 | 15 | 119 | 0.4814 | 0.1583 | 0.0920 | 0.848 | 0.773 |
+| 2026-09-16-6694 | 8 | 63 | 0.4320 | 0.1340 | 0.0955 | 0.892 | 0.841 |
+| 2026-09-29-6712 | 28 | 220 | 0.4216 | 0.1396 | 0.0536 | 0.885 | 0.782 |
+| 2026-10-16-6790 | 6 | 53 | 0.4279 | 0.1418 | 0.1172 | 0.893 | 0.792 |
+| 2026-10-20-6801 | 13 | 103 | 0.5028 | 0.1680 | 0.1574 | 0.852 | 0.738 |
+| 2026-10-30-6826 | 6 | 52 | 0.5121 | 0.1775 | 0.2049 | 0.812 | 0.750 |
+| 2026-11-04-6851 | 26 | 207 | 0.4919 | 0.1580 | 0.0912 | 0.855 | 0.778 |
+| 2026-11-30-6890 | 15 | 119 | 0.5257 | 0.1741 | 0.0904 | 0.803 | 0.748 |
 
 DLNS, all games (ranked-only model, out of sample), tier 3:
 
@@ -317,20 +363,20 @@ DLNS test (102 matches, 817 rows):
 
 | input | log loss | Brier | ECE | ROC-AUC | accuracy |
 |---|---|---|---|---|---|
-| clean, tier 3 | 0.4936 | 0.1645 | 0.0347 | 0.8385 | 0.7576 |
-| clean, tier 2 | 0.4953 | 0.1659 | 0.0406 | 0.8360 | 0.7564 |
-| clean, tier 1 | 0.4932 | 0.1652 | 0.0417 | 0.8379 | 0.7564 |
+| clean, tier 3 | 0.4718 | 0.1550 | 0.0427 | 0.8554 | 0.7736 |
+| clean, tier 2 | 0.4740 | 0.1564 | 0.0465 | 0.8530 | 0.7723 |
+| clean, tier 1 | 0.4722 | 0.1557 | 0.0517 | 0.8547 | 0.7748 |
 | clean, tier 0 | 0.6931 | 0.2500 | 0.0018 | 0.5000 | 0.5018 |
-| souls_round_1k, tier 3 | 0.4940 | 0.1648 | 0.0306 | 0.8367 | 0.7479 |
-| souls_round_1k, tier 2 | 0.4957 | 0.1661 | 0.0275 | 0.8339 | 0.7442 |
-| souls_round_1k, tier 1 | 0.4936 | 0.1654 | 0.0335 | 0.8370 | 0.7491 |
-| souls_pm5, tier 3 | 0.5140 | 0.1711 | 0.0386 | 0.8255 | 0.7417 |
-| souls_pm5, tier 2 | 0.5221 | 0.1751 | 0.0424 | 0.8168 | 0.7332 |
-| souls_pm5, tier 1 | 0.5224 | 0.1755 | 0.0426 | 0.8160 | 0.7234 |
-| kills_pm1, tier 3 | 0.4939 | 0.1646 | 0.0398 | 0.8383 | 0.7601 |
-| kills_pm1, tier 2 | 0.4955 | 0.1660 | 0.0437 | 0.8358 | 0.7576 |
-| alive_unknown_6, tier 3 | 0.4909 | 0.1637 | 0.0428 | 0.8406 | 0.7564 |
-| alive_unknown_6, tier 2 | 0.4940 | 0.1653 | 0.0413 | 0.8376 | 0.7576 |
+| souls_round_1k, tier 3 | 0.4725 | 0.1554 | 0.0358 | 0.8542 | 0.7711 |
+| souls_round_1k, tier 2 | 0.4746 | 0.1567 | 0.0382 | 0.8522 | 0.7662 |
+| souls_round_1k, tier 1 | 0.4728 | 0.1560 | 0.0457 | 0.8537 | 0.7687 |
+| souls_pm5, tier 3 | 0.4903 | 0.1608 | 0.0544 | 0.8439 | 0.7589 |
+| souls_pm5, tier 2 | 0.4978 | 0.1641 | 0.0572 | 0.8375 | 0.7528 |
+| souls_pm5, tier 1 | 0.4981 | 0.1644 | 0.0446 | 0.8366 | 0.7503 |
+| kills_pm1, tier 3 | 0.4721 | 0.1551 | 0.0461 | 0.8552 | 0.7760 |
+| kills_pm1, tier 2 | 0.4742 | 0.1565 | 0.0452 | 0.8528 | 0.7711 |
+| alive_unknown_6, tier 3 | 0.4693 | 0.1542 | 0.0503 | 0.8570 | 0.7809 |
+| alive_unknown_6, tier 2 | 0.4728 | 0.1557 | 0.0530 | 0.8544 | 0.7736 |
 
 Eternus test (2929 matches, 22455 rows):
 
@@ -353,11 +399,12 @@ Eternus test (2929 matches, 22455 rows):
 
 ## 7. Inference latency
 
-`model.predict(features)` on one feature mapping, arm64 CPU, Python 3.12.7, single thread, model loaded from disk (`v2`); the saved model reproduces the in-memory predictions to 1e-9.
+`model.predict(features[, context])` on one feature mapping, arm64 CPU, Python 3.12.7, single thread, model loaded from disk (`v3`); the saved model reproduces the in-memory predictions to 1e-9.
 
 | tier used | calls | median ms | p99 ms | max ms |
 |---|---|---|---|---|
-| 0 | 1500 | 0.005 | 0.008 | 0.025 |
-| 1 | 1500 | 0.019 | 0.031 | 0.074 |
-| 2 | 1500 | 0.033 | 0.040 | 0.100 |
-| 3 | 1500 | 0.047 | 0.067 | 0.131 |
+| 0 | 1500 | 0.005 | 0.010 | 0.452 |
+| 1 | 1500 | 0.024 | 0.149 | 1.924 |
+| 2 | 1500 | 0.043 | 0.494 | 2.018 |
+| 3 | 1500 | 0.061 | 0.286 | 1.692 |
+| 3 + context | 500 | 0.076 | 0.377 | 2.135 |
