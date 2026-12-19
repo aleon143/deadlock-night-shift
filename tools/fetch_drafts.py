@@ -37,7 +37,8 @@ from dlns.drafts import (
     write_drafts_csv,
 )
 from dlns.registry.enums import GameStatus
-from dlns.registry.loader import load_registry
+from dlns.registry.issues import Severity
+from dlns.registry.loader import GAMES, load_registry
 
 # tools/ is not a package: run as a script it is on sys.path, under pytest the test adds it.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -65,6 +66,14 @@ def main(
     out: Path = args.out or args.registry / "drafts.csv"
 
     registry = load_registry(args.registry)
+    broken = [
+        i for i in registry.load_issues if i.severity is Severity.ERROR and i.file == GAMES.filename
+    ]
+    if broken:
+        for issue in broken:
+            print(f"  {issue}", file=sys.stderr)
+        print(f"error: {GAMES.filename} has load errors; {out} left unchanged", file=sys.stderr)
+        return 1
     counted = {
         row.value.match_id
         for row in registry.games

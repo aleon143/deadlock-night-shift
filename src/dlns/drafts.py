@@ -118,10 +118,14 @@ def fetch_records(client: httpx.Client, theme_id: str = THEME_ID) -> SlmnRecords
     themes = _fetch(client, [theme_id])
     if not themes:
         raise SlmnFetchError(f"SLMN theme {theme_id} not found")
-    events = _fetch(client, (i for t in themes.values() for i in _links(t, "event")))
+    events = _fetch(
+        client, (i for t in themes.values() for i in _links(t, "event")), complete="event"
+    )
     if not events:
         raise SlmnFetchError("SLMN theme returned no events")
-    matches = _fetch(client, (i for e in events.values() for i in _links(e, "matches")))
+    matches = _fetch(
+        client, (i for e in events.values() for i in _links(e, "matches")), complete="match"
+    )
     if not matches:
         raise SlmnFetchError("SLMN events returned no matches")
     games = _fetch(

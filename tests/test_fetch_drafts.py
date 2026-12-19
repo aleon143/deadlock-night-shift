@@ -262,3 +262,30 @@ def test_incomplete_responses_fail_and_keep_the_csv(
     assert code == 1
     assert (registry / "drafts.csv").read_text() == "keep\n"
     assert "left unchanged" in capsys.readouterr().err
+
+
+def _run_with_games_csv(tmp_path: Path, edit: Any, capsys: pytest.CaptureFixture[str]) -> int:
+    registry, archive = _registry(tmp_path), _archive(tmp_path)
+    games = registry / "games.csv"
+    games.write_text(edit(games.read_text()))
+    (registry / "drafts.csv").write_text("keep\n")
+    handler = FakeSlmn(_all_records())
+    code = fd.main(
+        ["--registry", str(registry), "--archive", str(archive), "--theme", "recTheme"],
+        client_factory=lambda: _client(handler),
+    )
+    assert handler.requests == []
+    assert (registry / "drafts.csv").read_text() == "keep\n"
+    assert "games.csv" in capsys.readouterr().err
+    return code
+
+
+def test_malformed_games_header_aborts(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert _run_with_games_csv(tmp_path, lambda t: t.replace("match_id", "match", 1), capsys) == 1
+
+
+def test_bad_games_row_aborts(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    code = _run_with_games_csv(
+        tmp_path, lambda t: t.replace(",eligible_no_sides,", ",bogus,"), capsys
+    )
+    assert code == 1
