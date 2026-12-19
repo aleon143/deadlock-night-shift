@@ -20,7 +20,26 @@ from dlns_live.vision.layout import PROFILES
 from dlns_live.vision.portrait import DeadClassifier, portrait_features
 
 
-def enrich(scan_dir: Path, layout_name: str = "dlns_2026", portraits: bool = False) -> int:
+def _feed_crops() -> dict[float, tuple[Path, tuple[int, int, int, int]]]:
+    """Kill-feed crops cached by `tools.eval_killfeed dump`, by video time."""
+    import json
+
+    from dlns_live.config import DATA_ROOT
+
+    out = {}
+    for index in sorted((DATA_ROOT / "killfeed").glob("*/index.json")):
+        idx = json.loads(index.read_text())
+        for fr in idx["frames"]:
+            out[round(float(fr["video_time_s"]), 1)] = (
+                index.parent / fr["file"],
+                tuple(idx["box"]),
+            )
+    return out
+
+
+def enrich(
+    scan_dir: Path, layout_name: str = "dlns_2026", portraits: bool = False, killfeed: bool = False
+) -> int:
     model = DeadClassifier.load_default()
     layout = strip_layout(PROFILES[layout_name])
     portrait_reader = None
@@ -45,6 +64,11 @@ def enrich(scan_dir: Path, layout_name: str = "dlns_2026", portraits: bool = Fal
     scan_dir = writable_path(scan_dir)
     made_from = scanio.stamp(scan_dir)
     rows = scanio.read_rows(scan_dir / scanio.OBS)
+    feed = _feed_crops() if killfeed else {}
+    if killfeed:
+        import dataclasses as _dc
+
+        from dlns_live.vision.killfeed import read_killfeed
     n = 0
     for o in rows:
         path = scan_dir / "top" / f"{o['video_time_s']:09.2f}.jpg"
@@ -58,6 +82,12 @@ def enrich(scan_dir: Path, layout_name: str = "dlns_2026", portraits: bool = Fal
         o["player_dead_p"] = {"left": probs[:6], "right": probs[6:]}
         if portrait_reader is not None:
             o["portraits"] = portrait_reader(image)
+        hit = feed.get(round(float(o["video_time_s"]), 1))
+        if hit is not None:
+            # Frames without a cached crop keep killfeed = None: not observed.
+            (fx0, fy0, fx1, fy1), frame = hit[1], np.zeros((1080, 1920, 3), np.uint8)
+            frame[fy0:fy1, fx0:fx1] = cv2.imread(str(hit[0]))
+            o["killfeed"] = [_dc.asdict(e) for e in read_killfeed(frame)]
         n += 1
     if scanio.stamp(scan_dir) != made_from:
         raise SystemExit(f"{scan_dir / scanio.OBS} changed while it was being enriched; run again")
@@ -67,4 +97,7 @@ def enrich(scan_dir: Path, layout_name: str = "dlns_2026", portraits: bool = Fal
 
 
 if __name__ == "__main__":
-    print(enrich(Path(sys.argv[1]), portraits="--portraits" in sys.argv[2:]))
+    flags = sys.argv[2:]
+    print(
+        enrich(Path(sys.argv[1]), portraits="--portraits" in flags, killfeed="--killfeed" in flags)
+    )

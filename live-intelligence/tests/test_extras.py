@@ -55,7 +55,7 @@ def test_mid_boss_from_feed_and_banner_counted_once_per_claim():
     stream = game(1000, 0, 400)
     for o in stream:
         o.killfeed = []
-    line = {"kind": "mid_boss", "killer_faction": "sapphire", "confidence": 0.95}
+    line = kill_line("sapphire")
     for o in stream[200:206]:
         o.killfeed = [line]
     stream[210].banner = {"kind": "rejuvenator", "faction": "sapphire", "confidence": 0.9}
@@ -132,6 +132,19 @@ def test_r1_3_a_draft_read_during_the_game_is_ignored():
     assert "amber_heroes" not in engine.context()
 
 
+def kill_line(faction):
+    return {"kind": "mid_boss", "detail": "killed", "killer_faction": faction, "confidence": 0.85}
+
+
+def claim_line(faction):
+    return {
+        "kind": "mid_boss",
+        "detail": "rejuv_claimed",
+        "killer_faction": faction,
+        "confidence": 0.85,
+    }
+
+
 def feed_stream(n=400):
     stream = game(1000, 0, n)
     for o in stream:
@@ -142,8 +155,10 @@ def feed_stream(n=400):
 def test_r1_2_a_stolen_rejuvenator_is_credited_to_the_claimant():
     # Match 112691800: killed by sapphire at 974, claimed by amber.
     stream = feed_stream(1100)
-    stream[974].killfeed = [{"kind": "mid_boss", "killer_faction": "sapphire", "confidence": 0.95}]
-    stream[984].banner = {"kind": "rejuvenator", "faction": "amber", "confidence": 0.9}
+    for i in range(974, 980):
+        stream[i].killfeed = [kill_line("sapphire")]
+    for i in range(984, 992):
+        stream[i].killfeed = [claim_line("amber"), claim_line("amber")]
     engine, ticks = run(stream)
     assert [e.side for e in engine.match.events if e.type == "mid_boss"] == ["amber"]
     assert ticks[-1].features["amber_mid_boss"] == 1.0
@@ -153,9 +168,27 @@ def test_r1_2_a_stolen_rejuvenator_is_credited_to_the_claimant():
 
 def test_r1_2_a_kill_with_no_claimant_evidence_leaves_the_count_unknown():
     stream = feed_stream()
-    stream[200].killfeed = [{"kind": "mid_boss", "killer_faction": "sapphire", "confidence": 0.95}]
+    for i in range(200, 206):
+        stream[i].killfeed = [kill_line("sapphire")]
     _, ticks = run(stream)
     assert ticks[-1].features["sapphire_mid_boss"] is None
+
+
+def test_a_kill_line_on_one_frame_only_is_ignored():
+    stream = feed_stream()
+    stream[200].killfeed = [kill_line("sapphire")]
+    _, ticks = run(stream)
+    assert ticks[-1].features["sapphire_mid_boss"] == 0.0
+
+
+def test_feed_claim_lines_are_decided_by_majority():
+    stream = feed_stream()
+    for i in range(200, 208):
+        stream[i].killfeed = [claim_line("amber"), claim_line("amber")]
+    stream[203].killfeed = [claim_line("sapphire")]
+    engine, ticks = run(stream)
+    assert [e.side for e in engine.match.events if e.type == "mid_boss"] == ["amber"]
+    assert ticks[-1].features["amber_mid_boss"] == 1.0
 
 
 def test_r1_2_two_claimants_for_one_rejuvenator_leave_the_count_unknown():

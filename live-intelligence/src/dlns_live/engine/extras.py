@@ -35,8 +35,12 @@ FEED_KNOWN_FROM_S = 300  # the count is stated only if the feed was watched from
 CREDIT_CLAIM_SEP_S = 240  # icons appearing again within this are the same claim
 CREDIT_GAP_S = 30  # credit boxes unread this long: a claim may have been missed
 REVIVE_COUNTDOWN_S = 4  # a countdown this short on a side holding a credit is a revive
-CLAIM_KINDS = ("rejuvenator",)  # banner / feed kinds that name the claiming faction
-KILL_KINDS = ("mid_boss",)  # kinds that report the kill (killer, not claimant)
+# Kill feed (docs/killfeed.md): a Mid Boss kill is a line of kind "mid_boss", detail "killed",
+# in the killing side's colour; the claim is one "rejuv_claimed" line per player of the
+# claiming side. Lines stay 5-9 s, so each frame showing one is a vote.
+FEED_VOTE_S = 15  # claim lines are counted for this long, then the majority decides
+KILL_MIN_FRAMES = 2  # a kill line seen on fewer frames than this is ignored
+KILL_FRAMES_WITHIN_S = 6
 
 
 class ExtraTracker:
@@ -46,6 +50,8 @@ class ExtraTracker:
         self.claims: list[tuple[str, int]] = []  # (claimant faction, game time)
         self.pending_kills: list[int] = []  # game times of kills not yet tied to a claim
         self.unresolved = False  # a claim that could not be attributed: count unknown
+        self.claim_votes: list[tuple[str | None, int]] = []  # feed claim lines being counted
+        self.kill_sightings: list[int] = []  # frames showing a kill line, not yet a kill
         self.feed_first_t: int | None = None
         self.feed_last_t: int | None = None
         self.feed_complete = True
@@ -77,41 +83,62 @@ class ExtraTracker:
             elif self.feed_last_t is not None and t - self.feed_last_t >= FEED_GAP_S:
                 self.feed_complete = False
             self.feed_last_t = t if self.feed_last_t is None else max(t, self.feed_last_t)
-        # Claim and kill evidence from the feed and from banners alike.
-        evidence = [
-            (e.get("kind"), e.get("claimant_faction") or e.get("killer_faction"))
-            for e in obs.killfeed or []
-            if e.get("confidence", 0) >= MIN_CONF
-        ]
-        b = obs.banner
+        kill_seen = False
+        for e in obs.killfeed or []:
+            if e.get("kind") != "mid_boss" or e.get("confidence", 0) < MIN_CONF:
+                continue
+            if e.get("detail") == "killed":
+                kill_seen = True
+            elif e.get("detail") == "rejuv_claimed":
+                self.claim_votes.append((e.get("killer_faction"), t))
+        b = obs.banner  # this broadcast shows none; kept for layouts that do
         if b and b.get("confidence", 0) >= MIN_CONF:
-            evidence.append((b.get("kind"), b.get("faction")))
+            if b.get("kind") == "mid_boss":
+                kill_seen = True
+            elif b.get("kind") == "rejuvenator":
+                self.claim_votes.append((b.get("faction"), t))
+        if kill_seen:
+            self.kill_sightings = [
+                k for k in self.kill_sightings if 0 <= t - k <= KILL_FRAMES_WITHIN_S
+            ]
+            self.kill_sightings.append(t)
+            recent_claim = any(0 <= t - ct < SAME_CLAIM_S for _, ct in self.claims)
+            near_kill = any(abs(t - k) < SAME_CLAIM_S for k in self.pending_kills)
+            if len(self.kill_sightings) >= KILL_MIN_FRAMES and not recent_claim and not near_kill:
+                self.pending_kills.append(self.kill_sightings[0])
+
+        decided: list[tuple[str | None, int]] = []
+        # Credit icons appearing: direct and immediate.
         for screen in credits_on:
             faction = (faction_of or {}).get(screen)
             if any(f == faction and 0 <= t - ct < CREDIT_CLAIM_SEP_S for f, ct in self.claims):
                 continue  # the icons of a claim already counted, back after a flicker
-            evidence.append(("rejuvenator", faction))
+            decided.append((faction, t))
+        # Feed claim lines: majority once the voting window has passed.
+        if self.claim_votes and t - self.claim_votes[0][1] >= FEED_VOTE_S:
+            first_t = self.claim_votes[0][1]
+            counts = {f: sum(v == f for v, _ in self.claim_votes) for f in FACTIONS}
+            unreadable = sum(v not in FACTIONS for v, _ in self.claim_votes)
+            self.claim_votes = []
+            top = max(FACTIONS, key=lambda f: counts[f])
+            if counts[top] > max(counts[other_f(top)], unreadable):
+                decided.append((top, first_t))
+            else:
+                self.unresolved = True
+
         new: list[tuple[str, int]] = []
-        for kind, faction in evidence:
-            if kind in KILL_KINDS:
-                if not any(abs(t - k) < SAME_CLAIM_S for k in self.pending_kills) and not any(
-                    0 <= t - ct < SAME_CLAIM_S for _, ct in self.claims
-                ):
-                    self.pending_kills.append(t)
-            elif kind in CLAIM_KINDS:
-                if faction not in FACTIONS:
-                    self.unresolved = True  # a claim happened; whose is unknown
-                    continue
-                near = [f for f, ct in self.claims if abs(t - ct) < SAME_CLAIM_S]
-                if near:
-                    if any(f != faction for f in near):
-                        self.unresolved = True  # two claimants for one Rejuvenator
-                    continue
-                self.claims.append((faction, t))
-                self.pending_kills = [
-                    k for k in self.pending_kills if not 0 <= t - k < SAME_CLAIM_S
-                ]
-                new.append((faction, t))
+        for faction, ct in decided:
+            if faction not in FACTIONS:
+                self.unresolved = True  # a claim happened; whose is unknown
+                continue
+            near = [f for f, c in self.claims if abs(ct - c) < SAME_CLAIM_S]
+            if near:
+                if any(f != faction for f in near):
+                    self.unresolved = True  # two claimants for one Rejuvenator
+                continue
+            self.claims.append((faction, ct))
+            self.pending_kills = [k for k in self.pending_kills if not 0 <= ct - k < SAME_CLAIM_S]
+            new.append((faction, ct))
         if any(t - k >= PENDING_KILL_S for k in self.pending_kills):
             self.unresolved = True
         return new
@@ -239,6 +266,10 @@ class ExtraTracker:
             if bans and all(h is not None for h in bans):
                 ctx[f"{f}_bans"] = list(bans)
         return ctx
+
+
+def other_f(faction: str) -> str:
+    return "sapphire" if faction == "amber" else "amber"
 
 
 def valid_draft(draft: dict | None) -> bool:
