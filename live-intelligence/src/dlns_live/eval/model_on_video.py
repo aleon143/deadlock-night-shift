@@ -24,7 +24,7 @@ from dlns_live.ml.features import ALL_FEATURE_KEYS, snapshot_rows
 from dlns_live.ml.inference import load_model
 from dlns_live.tools.labels import load_match
 
-NEAREST_S = 2  # the engine's frame may sit up to this far from the snapshot time
+NEAREST_S = 2  # the engine's frame may sit up to this far before the snapshot time
 COMPARED = (
     "souls",
     "kills",
@@ -51,20 +51,16 @@ def compare(scan_dir: Path, match_id: int, model) -> dict:
         and t.match.match_id == match_id
         and t.clock.game_time_s is not None
         and t.phase == "in_game"
+        and t.features is not None  # usable frames only (Codex extras r1 #12)
     }
     rows = snapshot_rows(load_match(match_id))
     out_rows = []
     for row in rows:
         ts = int(row["game_time_s"])
-        tick = next(
-            (
-                live[ts + d]
-                for d in sorted(range(-NEAREST_S, NEAREST_S + 1), key=abs)
-                if ts + d in live
-            ),
-            None,
-        )
-        api_pred = model.predict({k: v for k, v in row.items() if k in ALL_FEATURE_KEYS})
+        # Never a frame after the snapshot: a death in between would reach the video early.
+        tick = next((live[ts - d] for d in range(NEAREST_S + 1) if ts - d in live), None)
+        api_features = {k: v for k, v in row.items() if k in ALL_FEATURE_KEYS}
+        api_pred = model.predict(api_features)
         entry: dict = {
             "game_time_s": ts,
             "label": row["label"],
@@ -77,10 +73,17 @@ def compare(scan_dir: Path, match_id: int, model) -> dict:
                 f"{s}_{k}": row.get(f"{s}_{k}") for s in ("amber", "sapphire") for k in COMPARED
             },
         }
-        if tick is not None and tick.features is not None:
+        if tick is not None:
             vid = model.predict(tick.features)
+            # The same API values through the tier the video side could use: separates
+            # measurement error from the fallback to a lower tier (Codex extras r1 #13).
+            same = model.predict(api_features, max_tier=vid.tier)
             entry |= {
+                "frame_game_time_s": tick.clock.game_time_s,
+                "frame_video_time_s": tick.video_time_s,
+                "offset_s": tick.clock.game_time_s - ts,
                 "p_video": round(vid.p_amber, 4),
+                "p_api_same_tier": round(same.p_amber, 4),
                 "tier_video": vid.tier,
                 "video": {
                     f"{s}_{k}": tick.features.get(f"{s}_{k}")
@@ -92,6 +95,7 @@ def compare(scan_dir: Path, match_id: int, model) -> dict:
 
     both = [r for r in out_rows if r["p_video"] is not None]
     diffs = [abs(r["p_video"] - r["p_api"]) for r in both]
+    same = [abs(r["p_video"] - r["p_api_same_tier"]) for r in both]
     summary = {
         "match_id": match_id,
         "label_source": "api",
@@ -103,6 +107,11 @@ def compare(scan_dir: Path, match_id: int, model) -> dict:
             "max": round(max(diffs), 4) if diffs else None,
             "over_0.10": sum(d > 0.10 for d in diffs),
         },
+        "abs_diff_p_same_tier": {
+            "median": round(statistics.median(same), 4) if same else None,
+            "max": round(max(same), 4) if same else None,
+        },
+        "frame_offsets_s": sorted({r["offset_s"] for r in both}),
         "tier_video_counts": {
             str(k): sum(r["tier_video"] == k for r in both)
             for k in sorted({r["tier_video"] for r in both})

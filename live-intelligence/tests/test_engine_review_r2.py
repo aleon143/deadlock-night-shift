@@ -350,8 +350,8 @@ def test_soul_distribution_from_the_player_boxes():
     _, ticks = run(stream)
     f = ticks[-1].features
     side = "amber"  # left is amber in `game`
-    assert f[f"{side}_souls_top_share"] == round(5000 / 10000, 4)
-    vals = [1000] * 5 + [5000]
+    vals = [950] * 5 + [5000]  # exact under 1000; "4.9k" boxes are taken at +50
+    assert f[f"{side}_souls_top_share"] == round(5000 / sum(vals), 4)
     mean = sum(vals) / 6
     assert f[f"{side}_souls_spread"] == round((sum((v - mean) ** 2 for v in vals) / 6) ** 0.5, 1)
 

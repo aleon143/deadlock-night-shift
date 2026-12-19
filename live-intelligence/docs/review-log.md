@@ -136,3 +136,27 @@ reviewed.**
 | 16 | P2 | The report overstated what the evaluation shows | Test-set results are called exploratory, comparator sizes stated |
 | 17 | P2 | Missing event lists became observed zeros in training | They raise; explicit empty lists stay valid |
 | 18 | P2 | Evaluation rows lacked `label_source` | Added in the ML, glyph and minimap evaluators; mixed sources are refused |
+
+## Second iteration: engine use of the new readers ([report](reviews/live-intelligence-extras-r1.md))
+
+Round 1 on commits `87a65e2..306fcd1`: 6 P0, 5 P1, 4 P2. All confirmed (Codex reproduced
+each with scripts; I re-checked them against the code), all fixed with regression tests in
+`tests/test_extras.py` named `test_r1_<finding>_…`. Not yet re-reviewed.
+
+| # | Sev | Finding | Fix |
+|---|---|---|---|
+| 1 | P0 | Recorded games could get a rating cutoff of today, leaking later results, their own included | The cutoff is the archived start of the identified match; for a live capture (device, or `--live`) the wall time at its first prediction, kept for that match; otherwise no team is passed at all |
+| 2 | P0 | A Mid Boss kill line was taken as the Rejuvenator claim; a steal (112691800: killed by sapphire, claimed by amber) went to the wrong side | Kill lines are pending events; only claimant evidence counts; the count is unknown while a kill is unresolved or two claimants conflict |
+| 3 | P0 | A draft was reused for every later game; unsure and in-game drafts accepted | A draft must be confident, six distinct picks a side; read off-game only; used by the next match only, within 20 minutes |
+| 4 | P0 | Banners alone counted as feed coverage; an unreadable claimant left the count at 0 | Coverage only from feed readings; unreadable claimant makes the count unknown |
+| 5 | P0 | A side flip erased the feed-gap history | Only per-screen readings are reset on a flip |
+| 6 | P0 | A clock step back exposed later claims and glow state | Claims counted only at or before t; ages must be non-negative |
+| 7 | P1 | One misread player box (600 as 9000) produced an impossible soul distribution | The six must agree with a fresh team total, else None |
+| 8 | P1 | An old glow state came back after a gap | State reset after a gap; refreshed only by agreeing readings |
+| 9 | P1 | A voided Mid Boss event was still counted | Counted from non-voided events |
+| 10 | P1 | Disputed team identities reached the model | Teams passed only when attribution is not in conflict and the two differ |
+| 11 | P1 | Right after a gap, dead time read 0 from pre-gap state | Each portrait needs three readings after a break before alive or dead time are stated |
+| 12 | P2 | The video comparison could use a frame after the snapshot | Only frames at or before it; chosen frame exported (all 28 were at offset 0) |
+| 13 | P2 | The comparison mixed reading error with tier fallback | Same-tier baseline added and reported |
+| 14 | P2 | D25 overstated its evidence; player boxes under 1000 were offset | Evidence limits stated; boxes use their real display precision |
+| 15 | P2 | The start-time test never tested a recorded game | Tests with a mocked archive, an unidentified recording and a live capture |

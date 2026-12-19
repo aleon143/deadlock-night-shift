@@ -38,19 +38,17 @@ def _event_row(e, run_id: str) -> dict[str, Any]:
     return row
 
 
-def _match_start(match_id: int | None) -> int:
-    """When the game started, for ratings computed from earlier results only. A recorded
-    game is replayed long after it was played: its own start time comes from the archived
-    payload (read only). A live game, or one not in the archive, uses the wall clock."""
-    if match_id is not None:
-        try:
-            from dlns_live.ml.features import _start_epoch
-            from dlns_live.tools.labels import load_match
+def _archived_start(match_id: int | None) -> int | None:
+    """The start time of an archived match (read only), or None."""
+    if match_id is None:
+        return None
+    try:
+        from dlns_live.ml.features import _start_epoch
+        from dlns_live.tools.labels import load_match
 
-            return _start_epoch(load_match(match_id)["start_time"])
-        except Exception:  # not archived, or no start time: it is being played now
-            pass
-    return int(time.time())
+        return _start_epoch(load_match(match_id)["start_time"])
+    except Exception:  # not archived or no usable start time
+        return None
 
 
 class Pipeline:
@@ -70,7 +68,10 @@ class Pipeline:
         static_every: int = 10,
         fps: float = 2.0,
         commit_every: int = 20,
+        live_capture: bool = False,
     ) -> None:
+        # True only for a capture of a game being played now (device, declared live stream).
+        self.live_capture = live_capture
         self.source_id = source_id
         self.store = store
         self.layout = layout
@@ -91,7 +92,7 @@ class Pipeline:
         self._tracker = None
         self._tracker_match: str | None = None
         self._late_lost: set[str] = set()
-        self._match_start_utc: dict[str, int] = {}
+        self._match_start_utc: dict[int, int] = {}  # live capture: per match object
         self._n = 0
         # The match last written and the key it was written under. The object is held, not
         # its id(): a finished match is freed and its id() can be handed to a later one.
@@ -260,15 +261,27 @@ class Pipeline:
 
     def _predict(self, features: dict, m):
         """Contract 6.1: models that take pre-game context get it from what the broadcast
-        showed, plus the start time; older models get features only."""
+        showed; older models get features only.
+
+        Team ratings are computed from results before `match_start_utc`, so a wrong cutoff
+        leaks later results, the game's own included (Codex extras r1 #1). The cutoff is the
+        archived start time of the identified match; for a live capture, the wall time when
+        the game was first predicted (no later result can exist yet). Otherwise (a
+        recording not yet identified, or not archived) there is no cutoff and no team is
+        passed, so no rating is used."""
         import inspect
 
         if "context" not in inspect.signature(self.model.predict).parameters:
             return self.model.predict(features)
         context = self.engine.context()
-        if self._match_start_utc.get(m.match_key) is None:
-            self._match_start_utc[m.match_key] = _match_start(m.match_id)
-        context["match_start_utc"] = self._match_start_utc[m.match_key]
+        start = _archived_start(m.match_id)
+        if start is None and self.live_capture:
+            start = self._match_start_utc.setdefault(id(m), int(time.time()))
+        if start is None:
+            context.pop("amber_team", None)
+            context.pop("sapphire_team", None)
+        else:
+            context["match_start_utc"] = start
         return self.model.predict(features, context=context)
 
     def _structures(self, obs: HudObservation, tick: Tick) -> None:

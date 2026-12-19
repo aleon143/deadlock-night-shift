@@ -144,6 +144,12 @@ def main(argv: list[str] | None = None) -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("--source", required=True, help="video file, URL, or device:<index>")
+    ap.add_argument(
+        "--live",
+        action="store_true",
+        help="the URL is a game being played now (not a recording): enables pre-game "
+        "team ratings before the match ID is read",
+    )
     ap.add_argument("--source-id", default=None)
     ap.add_argument("--fps", type=float, default=2.0)
     ap.add_argument("--start", type=float, default=0.0)
@@ -216,6 +222,7 @@ def main(argv: list[str] | None = None) -> None:
         postgame=load_postgame(),
         model=model,
         fps=args.fps,
+        live_capture=kind == "device" or args.live,
     )
     if args.serve:
         from dlns_live.serve import StateBus, start_server_thread

@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from dlns_live.engine.clock import ClockDecision, ClockTracker
-from dlns_live.engine.extras import ExtraTracker
+from dlns_live.engine.extras import ExtraTracker, valid_draft
 from dlns_live.engine.filters import DebouncedFlag, ValueFilter, Voter
 from dlns_live.vision.hud import SCREENS, HudObservation
 from dlns_live.vision.parse import normalize_name
@@ -47,6 +47,8 @@ SOULS_ABOVE_BOXES = 500
 # of that range. Measured at the API snapshots of four matches (49 team readings): median
 # error 602 for the shown value, 227 with this offset; the player boxes did worse (D25).
 SOULS_SHOWN_FLOOR_MID = 500
+DRAFT_MAX_AGE_S = 1200  # a draft shown longer ago than this before a game is not its draft
+PORTRAIT_RECONFIRM_READS = 3  # readings of a portrait after a break before its state counts
 KILL_WINDOW_S = 180
 
 
@@ -71,6 +73,11 @@ def _misread_of(read: int, current: int) -> bool:
     if distance(1) <= 2:
         return True
     return len(a) >= 6 and 0 < len(b) - len(a) <= 3 and distance(0) <= 1
+
+
+def _box_step(v: float) -> int:
+    """Display step of a player soul box: exact under 1000, "4.8k" to 10k, "12k" above."""
+    return 0 if v < 1000 else 100 if v < 10000 else 1000
 
 
 def other(faction: str) -> str:
@@ -199,11 +206,21 @@ class Engine:
         # Per portrait: when it was last read, and the first reading after a break.
         self._slot_seen_v: dict[str, list[float | None]] = {s: [None] * 6 for s in SCREENS}
         self._slot_resume_v: dict[str, list[float | None]] = {s: [None] * 6 for s in SCREENS}
+        # Readings of each portrait since its last break (Codex extras r1 #11).
+        self._slot_reads: dict[str, list[int]] = {s: [0] * 6 for s in SCREENS}
 
     def _reset_trackers(self) -> None:
         self._reset_screen_trackers()
         self.extras = ExtraTracker()
-        self.extras.draft = getattr(self, "_last_draft", None)
+        # A draft shown before this game, used once (Codex extras r1 #3).
+        pending = getattr(self, "_last_draft", None)
+        self._last_draft = None
+        if (
+            pending is not None
+            and self._now_v is not None
+            and self._now_v - pending[0] <= DRAFT_MAX_AGE_S
+        ):
+            self.extras.draft = pending[1]
         self._last_live: tuple[int, float] | None = None  # (game time, video time)
         self._full_cover_v: float | None = None  # last frame with clock and all portraits
         self._now_v: float | None = None
@@ -415,9 +432,7 @@ class Engine:
             # The majority flipped: what was tracked per screen side belongs to the other
             # faction now, and deaths may have been credited to the wrong side.
             self._reset_screen_trackers()
-            draft, claims = self.extras.draft, self.extras.mid_boss_claims
-            self.extras.reset()  # hero, respawn and glow readings were per screen side
-            self.extras.draft, self.extras.mid_boss_claims = draft, claims
+            self.extras.reset_screens()  # hero, respawn and glow readings were per screen
             m.kills_complete = False
             self._window_gap_t = None  # set again when the portraits are next read
             self._reconfirm = 2
@@ -535,6 +550,7 @@ class Engine:
                 self.dead[s][i].break_run()
                 self._slot_resume_v[s][i] = None
                 self._slot_seen_v[s][i] = None  # its state is unknown until read again
+                self._slot_reads[s][i] = 0
 
     def _update_deaths(self, obs: HudObservation, game_time_s: int) -> list[Event]:
         """Runs on every trusted frame, with or without portrait readings: a portrait that
@@ -560,10 +576,12 @@ class Engine:
                     self._window_gap_t = t
                     self.dead[s][i].break_run()
                     self._slot_resume_v[s][i] = None
+                    self._slot_reads[s][i] = 0
                 if p is None:
                     full = False
                     continue
                 self._slot_seen_v[s][i] = v
+                self._slot_reads[s][i] += 1
                 if self._slot_resume_v[s][i] is None:
                     self._slot_resume_v[s][i] = v
                 change = self.dead[s][i].update(p >= DEAD_P, (v, t))
@@ -698,8 +716,9 @@ class Engine:
         )
 
     def process(self, obs: HudObservation) -> Tick:
-        if obs.draft and obs.draft.get("picks"):
-            self._last_draft = obs.draft  # shown before the game; given to the next match
+        if not obs.in_game and valid_draft(obs.draft):
+            # Shown before a game: kept for the next match that starts, used once.
+            self._last_draft = (obs.video_time_s, obs.draft)
         if not obs.in_game:
             events = self._postgame(obs) if obs.postgame else []
             phase = "post_game" if obs.postgame else "unknown"
@@ -794,9 +813,8 @@ class Engine:
                 faction = "amber" if s == m.amber_screen else "sapphire"
                 self._update_souls(obs, s, faction, t)
             events += self._update_deaths(obs, t)
-            screen_of = {f: self._screen_of(f) for f in FACTIONS}
-            for faction, ct in self.extras.update(obs, t, screen_of):  # type: ignore[arg-type]
-                n = len(self.extras.mid_boss_claims)
+            for faction, ct in self.extras.update(obs, t):
+                n = len(self.extras.claims)
                 events.append(
                     self._emit(
                         "mid_boss",
@@ -806,7 +824,7 @@ class Engine:
                         faction,
                         other(faction),
                         0.8,
-                        {"source": "kill feed or banner"},
+                        {"source": "Rejuvenator claim (banner or feed)"},
                     )
                 )
             self._conf["souls"] = self._souls_confidence(t)
@@ -872,6 +890,8 @@ class Engine:
         states = [d.state for d in self.dead[screen]]
         if any(s is None for s in states):
             return None
+        if any(n < PORTRAIT_RECONFIRM_READS for n in self._slot_reads[screen]):
+            return None  # just back from a break: the old state is not confirmed yet
         return 6 - sum(bool(s) for s in states)
 
     def context(self) -> dict:
@@ -880,21 +900,37 @@ class Engine:
         if m is None:
             return {}
         screen_of = {f: s for f in FACTIONS if (s := self._screen_of(f)) is not None}
-        return self.extras.context(screen_of, m.team_ids)
+        ctx = self.extras.context(screen_of)
+        teams = [m.team_ids.get(f) for f in FACTIONS]
+        # Team identity only when it is not disputed (Codex extras r1 #10).
+        if m.side_status != "conflict" and all(teams) and teams[0] != teams[1]:
+            ctx["amber_team"], ctx["sapphire_team"] = teams
+        return ctx
 
     def _soul_distribution(self, faction: str, t: int) -> tuple[float | None, float | None]:
         """Contract 6.2: the richest player's share of the team's souls and the standard
         deviation of the six, from the player boxes. Only when all six were accepted within
-        `SOULS_FRESH_S`. Boxes are rounded down (to 100 under 10k, to 1000 above), so each
-        is taken at the middle of its range, as for the team total (D25)."""
+        `SOULS_FRESH_S` and agree with the team total. Boxes are exact under 1000, rounded
+        down to 100 up to 10k ("4.8k") and to 1000 above ("12k"); each is taken at the
+        middle of its range."""
         screen = self._screen_of(faction)
         if screen is None:
             return None, None
-        values = []
+        raw = []
         for box in self.player_souls[screen]:
             if box.value is None or box.time is None or not 0 <= t - box.time <= SOULS_FRESH_S:
                 return None, None
-            values.append(box.value + (50 if box.value < 10000 else 500))
+            raw.append(box.value)
+        # The six must agree with a fresh trusted team total, as in `_update_souls`: one
+        # misread box (600 read as 9000, Codex extras r1 #7) would distort both values.
+        team = self.souls[faction]
+        if not self._souls_fresh(faction, t) or team.value is None:
+            return None, None
+        low, high = sum(raw), sum(v + _box_step(v) for v in raw)
+        below = min(SOULS_BELOW_BOXES, 1000 + 0.05 * low)
+        if not low - below <= team.value <= high + SOULS_ABOVE_BOXES:
+            return None, None
+        values = [v + _box_step(v) / 2 for v in raw]
         total = sum(values)
         mean = total / 6
         spread = (sum((v - mean) ** 2 for v in values) / 6) ** 0.5
@@ -956,7 +992,20 @@ class Engine:
             f[f"{faction}_base_lost"] = (
                 float(lost.get("base_guardian", 0) + lost.get("shrine", 0)) if obj else None
             )
-            f[f"{faction}_mid_boss"] = self.extras.mid_boss(faction, t)
+            f[f"{faction}_mid_boss"] = (
+                float(
+                    sum(
+                        e.type == "mid_boss"
+                        and e.status != "voided"
+                        and e.side == faction
+                        and e.game_time_s is not None
+                        and e.game_time_s <= t
+                        for e in m.events
+                    )
+                )
+                if self.extras.mid_boss_known(t)
+                else None
+            )
             screen = self._screen_of(faction)
             dead = [d.state for d in self.dead[screen]] if screen else [None] * 6
             f[f"{faction}_dead_s"] = (

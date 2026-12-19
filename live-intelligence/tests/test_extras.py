@@ -1,12 +1,13 @@
 """Engine use of the second-iteration readers (contract 6.3), label_source = synthetic."""
 
-from helpers import REGISTRY, game
+from helpers import REGISTRY, game, obs
 
 from dlns_live.engine.engine import Engine
+from dlns_live.vision.hud import FieldObs
 
 
-def run(stream):
-    engine = Engine("test", REGISTRY)
+def run(stream, corrections=None):
+    engine = Engine("test", REGISTRY, corrections)
     return engine, [engine.process(o) for o in stream]
 
 
@@ -81,28 +82,232 @@ def test_mid_boss_count_unknown_after_a_feed_gap():
     assert ticks[-1].features["amber_mid_boss"] is None
 
 
-def test_context_heroes_from_portraits_and_draft_shown_before_the_game():
-    from helpers import obs
+DRAFT = {
+    "picks": {"amber": [1, 2, 3, 4, 5, 6], "sapphire": [7, 8, 9, 10, 11, 12]},
+    "bans": {"amber": [20, 21], "sapphire": [22, 23]},
+    "confidence": 0.9,
+}
 
-    pre = obs(990, None, in_game=False)
-    pre.draft = {
-        "picks": {"amber": [1, 2, 3, 4, 5, 6], "sapphire": [7, 8, 9, 10, 11, None]},
-        "bans": {"amber": [20, 21], "sapphire": [22, 23]},
-        "confidence": 0.9,
-    }
+
+def pre_game(v, draft=DRAFT):
+    o = obs(v, None, in_game=False)
+    o.draft = draft
+    return o
+
+
+def test_context_draft_shown_before_the_game_comes_first():
     stream = game(1000, 0, 20)
     for o in stream:
         o.portraits = {"left": portraits(hero=30), "right": portraits(hero=40)}
-    engine, _ = run([pre] + stream)
+    engine, _ = run([pre_game(990)] + stream)
     ctx = engine.context()
-    assert ctx["amber_heroes"] == [1, 2, 3, 4, 5, 6]  # draft screen first
-    assert ctx["sapphire_heroes"] == [40, 41, 42, 43, 44, 45]  # draft incomplete: portraits
-    assert ctx["amber_bans"] == [20, 21]
-    assert "amber_team" in ctx
+    assert ctx["amber_heroes"] == [1, 2, 3, 4, 5, 6] and ctx["amber_bans"] == [20, 21]
+    assert ctx["amber_team"] and ctx["sapphire_team"] and ctx["amber_team"] != ctx["sapphire_team"]
 
 
-def test_a_recorded_game_uses_its_own_start_time_for_context():
-    from dlns_live import pipeline
+def test_r1_3_an_incomplete_or_unsure_draft_is_not_used_and_portraits_stand_in():
+    bad = {**DRAFT, "picks": {"amber": [1, 2, 3, 4, 5, 6], "sapphire": [7, 8, 9, 10, 11, None]}}
+    unsure = {**DRAFT, "confidence": 0.01}
+    for draft in (bad, unsure):
+        stream = game(1000, 0, 20)
+        for o in stream:
+            o.portraits = {"left": portraits(hero=30), "right": portraits(hero=40)}
+        engine, _ = run([pre_game(990, draft)] + stream)
+        assert engine.context()["amber_heroes"] == [30, 31, 32, 33, 34, 35]
+        assert "amber_bans" not in engine.context()
 
-    assert pipeline._match_start(None) > 1_700_000_000
-    assert pipeline._match_start(999_999_999_999) > 1_700_000_000  # not archived: now
+
+def test_r1_3_a_draft_is_used_for_one_game_only():
+    first = game(1000, 0, 30)
+    second = game(1100, 0, 30, match_id=112714806, left="sapphire")
+    engine, _ = run([pre_game(990)] + first + second)
+    assert engine.match.match_id == 112714806
+    assert "amber_heroes" not in engine.context()
+
+
+def test_r1_3_a_draft_read_during_the_game_is_ignored():
+    stream = game(1000, 0, 20)
+    stream[5].draft = DRAFT
+    engine, _ = run(stream)
+    assert "amber_heroes" not in engine.context()
+
+
+def feed_stream(n=400):
+    stream = game(1000, 0, n)
+    for o in stream:
+        o.killfeed = []
+    return stream
+
+
+def test_r1_2_a_stolen_rejuvenator_is_credited_to_the_claimant():
+    # Match 112691800: killed by sapphire at 974, claimed by amber.
+    stream = feed_stream(1100)
+    stream[974].killfeed = [{"kind": "mid_boss", "killer_faction": "sapphire", "confidence": 0.95}]
+    stream[984].banner = {"kind": "rejuvenator", "faction": "amber", "confidence": 0.9}
+    engine, ticks = run(stream)
+    assert [e.side for e in engine.match.events if e.type == "mid_boss"] == ["amber"]
+    assert ticks[-1].features["amber_mid_boss"] == 1.0
+    assert ticks[-1].features["sapphire_mid_boss"] == 0.0
+    assert ticks[980].features["amber_mid_boss"] is None  # killed, claimant not yet known
+
+
+def test_r1_2_a_kill_with_no_claimant_evidence_leaves_the_count_unknown():
+    stream = feed_stream()
+    stream[200].killfeed = [{"kind": "mid_boss", "killer_faction": "sapphire", "confidence": 0.95}]
+    _, ticks = run(stream)
+    assert ticks[-1].features["sapphire_mid_boss"] is None
+
+
+def test_r1_2_two_claimants_for_one_rejuvenator_leave_the_count_unknown():
+    stream = feed_stream()
+    stream[200].banner = {"kind": "rejuvenator", "faction": "amber", "confidence": 0.9}
+    stream[205].banner = {"kind": "rejuvenator", "faction": "sapphire", "confidence": 0.9}
+    _, ticks = run(stream)
+    assert ticks[-1].features["amber_mid_boss"] is None
+
+
+def test_r1_4_banners_alone_are_not_feed_coverage():
+    stream = game(1000, 0, 100)
+    stream[50].banner = {"kind": "walker", "faction": "amber", "confidence": 0.9}
+    _, ticks = run(stream)
+    assert ticks[-1].features["amber_mid_boss"] is None
+
+
+def test_r1_4_a_claim_with_unreadable_faction_leaves_the_count_unknown():
+    stream = feed_stream()
+    stream[200].banner = {"kind": "rejuvenator", "faction": None, "confidence": 0.9}
+    _, ticks = run(stream)
+    assert ticks[-1].features["amber_mid_boss"] is None
+
+
+def test_r1_5_a_side_flip_keeps_an_earlier_feed_gap():
+    stream = game(1000, 0, 280)
+    for o in stream[:180] + stream[240:]:
+        o.killfeed = []
+    flipped = game(1280, 280, 60, left="sapphire")
+    for o in flipped:
+        o.killfeed = []
+    _, ticks = run(stream + flipped)
+    assert ticks[-1].features is None or ticks[-1].features["amber_mid_boss"] is None
+
+
+def test_r1_6_a_claim_is_not_known_at_an_earlier_game_time():
+    stream = feed_stream(400)
+    stream[300].banner = {"kind": "rejuvenator", "faction": "amber", "confidence": 0.9}
+    back = obs(1400, 299)
+    back.killfeed = []
+    _, ticks = run(stream + [back])
+    assert ticks[-2].features["amber_mid_boss"] == 1.0
+    assert ticks[-1].features is None or ticks[-1].features["amber_mid_boss"] in (0.0, None)
+
+
+def test_r1_9_a_voided_claim_is_not_counted():
+    stream = feed_stream()
+    stream[200].banner = {"kind": "rejuvenator", "faction": "sapphire", "confidence": 0.9}
+    engine, _ = run(stream)
+    event = next(e for e in engine.match.events if e.type == "mid_boss")
+    void = [{"kind": "void_event", "payload": {"event_id": event.event_id}}]
+    _, ticks = run(feed_stream_with_claim(), corrections=void)
+    assert ticks[-1].features["sapphire_mid_boss"] == 0.0
+
+
+def feed_stream_with_claim():
+    stream = feed_stream()
+    stream[200].banner = {"kind": "rejuvenator", "faction": "sapphire", "confidence": 0.9}
+    return stream
+
+
+def test_r1_7_one_misread_box_gives_no_soul_distribution():
+    stream = game(1000, 0, 20, souls=(3600, 12000))
+    for o in stream:
+        o.player_souls["left"] = [FieldObs(v, "", 1.0) for v in (600, 600, 600, 600, 600, 9000)]
+    _, ticks = run(stream)
+    assert ticks[-1].features["amber_souls_top_share"] is None
+
+
+def test_r1_8_after_a_glow_gap_the_old_state_does_not_return():
+    stream = game(1000, 0, 70)
+    for o in stream[:10]:
+        o.portraits = {"left": portraits(rejuv=True), "right": portraits(rejuv=False)}
+    for o in stream[44:]:
+        o.portraits = {"left": portraits(rejuv=False), "right": portraits(rejuv=False)}
+    _, ticks = run(stream)
+    seq = [t.features["amber_rejuv_active"] for t in ticks[44:50]]
+    assert 1.0 not in seq and seq[-1] == 0.0
+
+
+def test_r1_10_disputed_teams_are_not_given_to_the_model():
+    stream = game(1000, 0, 30, names=("MELEE CREEPS", "NEW LEGACY"))
+    engine, _ = run(stream)
+    assert engine.match.side_status == "conflict"
+    ctx = engine.context()
+    assert "amber_team" not in ctx and "sapphire_team" not in ctx
+
+
+def test_r1_11_after_a_gap_dead_time_and_alive_wait_for_fresh_portrait_readings():
+    stream = game(1000, 0, 30) + game(1050, 50, 10, dead={("left", 2)})
+    _, ticks = run(stream)
+    after = [t.features for t in ticks[30:32]]
+    assert all(f is None or (f["amber_alive"] is None and f["amber_dead_s"] is None) for f in after)
+    assert ticks[32].features["amber_alive"] == 5.0  # third reading: confirmed
+
+
+class _Spy:
+    def __init__(self):
+        self.contexts = []
+
+    def predict(self, features, context=None, max_tier=None):
+        self.contexts.append(context)
+        return None
+
+
+class _Eng:
+    def context(self):
+        return {"amber_team": "a", "sapphire_team": "b"}
+
+
+class _M:
+    def __init__(self, match_id):
+        self.match_id = match_id
+
+
+def _pipeline(**kw):
+    from dlns_live.db.store import Store
+    from dlns_live.pipeline import Pipeline
+    from dlns_live.vision.layout import DLNS_2026
+
+    p = Pipeline("src", Store(":memory:"), DLNS_2026, None, model=_Spy(), **kw)
+    p.engine = _Eng()
+    return p
+
+
+def test_r1_1_a_recording_uses_its_archived_start_time(monkeypatch):
+    from dlns_live import pipeline as pl
+
+    monkeypatch.setattr(pl, "_archived_start", lambda mid: 1_791_422_303 if mid == 7 else None)
+    p = _pipeline()
+    p._predict({}, _M(7))
+    assert p.model.contexts[-1]["match_start_utc"] == 1_791_422_303
+
+
+def test_r1_1_an_unidentified_recording_gets_no_team_rating(monkeypatch):
+    from dlns_live import pipeline as pl
+
+    monkeypatch.setattr(pl, "_archived_start", lambda mid: None)
+    p = _pipeline()
+    p._predict({}, _M(None))
+    ctx = p.model.contexts[-1]
+    assert "match_start_utc" not in ctx and "amber_team" not in ctx
+
+
+def test_r1_1_a_live_capture_keeps_its_first_cutoff(monkeypatch):
+    from dlns_live import pipeline as pl
+
+    monkeypatch.setattr(pl, "_archived_start", lambda mid: None)
+    p = _pipeline(live_capture=True)
+    m = _M(None)
+    p._predict({}, m)
+    first = p.model.contexts[-1]["match_start_utc"]
+    monkeypatch.setattr(pl.time, "time", lambda: first + 600)
+    p._predict({}, m)
+    assert p.model.contexts[-1]["match_start_utc"] == first and "amber_team" in p.model.contexts[-1]
