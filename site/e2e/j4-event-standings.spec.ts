@@ -56,6 +56,8 @@ test.describe('J4 event standings → series → match', () => {
       await expect(table.getByRole('columnheader', { name: old, exact: true })).toHaveCount(0);
     }
     const header = table.getByRole('columnheader', { name: /^Not counted/ });
+    // Visible on touch screens too (the header title is a tooltip): games without sides are inside Counted games.
+    await expect(page.locator('#not-counted-note')).toContainText('Games without sides are already in Counted games');
     // The header explains the three parts to screen readers and in its tooltip.
     await expect(header).toContainText(/sides unknown.*match API.*forfeit, unavailable or rejected/i);
     await expect(header.getByRole('button')).toHaveAttribute('title', /Without sides.*Pending.*Not in stats/);

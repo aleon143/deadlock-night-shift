@@ -94,6 +94,24 @@ def test_merge_keeps_reviewed_rows() -> None:
     assert [p.effective_utc for p in merged] == sorted(p.effective_utc for p in merged)
 
 
+def test_no_committed_series_has_a_game_past_its_format() -> None:
+    # Regression (events-regions r1): the week 61 EU final became a bo3 (dlns-stats
+    # brackets.json) while a spurious game 4 placeholder from the week page kept it unresolved.
+    registry = load_registry(SEED_REGISTRY)
+    over = [i for i in validate_registry(registry) if i.code == "game-number-over-format"]
+    assert over == []
+    final = next(
+        r.value
+        for r in registry.series
+        if r.value.series_id == "ns-week-61-buff-enjoyers-leviathan"
+    )
+    assert final.status == "completed"
+    numbers = sorted(
+        r.value.game_number for r in registry.games if r.value.series_id == final.series_id
+    )
+    assert numbers == [1, 2, 3]
+
+
 def test_committed_patches_are_valid_ordered_and_cover_the_league() -> None:
     registry = load_registry(SEED_REGISTRY)
     assert errors_only(validate_registry(registry)) == []

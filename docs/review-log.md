@@ -85,6 +85,8 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | P6-11 | Phase 6 r2 | P1 | A failed full-list request left sorting and paging over the first 100 rows under an "all rows" label | Fix | Until the full list arrives: sorting off, label "Newest 100 of N" / "Top 100 by games of N", an error above the table if it fails; component tests with 120 rows | |
 | P6-12 | Phase 6 r2 | P2 | Swapping in the full list sent the table back to page 1 | Fix | DataTable `resetKey`: only a filter change resets the page; component tests (fail without the fix) | |
 | P6-13 | Phase 6 r3 | P3 | J2 compared match ids as sets (order unchecked); the players failure test accepted an empty-state row | Fix | Ordered id comparison; synthetic 120-player failure test asserts player links. Round 3: no P2+ findings | |
+| ER-1 | Events regions r1 | P1 | Week 61 EU final (bo3 per brackets.json, 2–1 Buff Enjoyers) stayed `unresolved` with a spurious game 4 placeholder, so it was missing from standings | Fix | Series `completed`; placeholder row removed (brackets.json lists three games); seed-registry test fails on the old rows | |
+| ER-2 | Events regions r1 | P2 | "Not counted" lists games without sides, which are already in Counted games; only a tooltip said so | Fix | Visible note above the table; J4 asserts it | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
