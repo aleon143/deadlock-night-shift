@@ -21,25 +21,25 @@ readers and the model work on their own branches; all four are merged here.
 
 | Item | State | Measured result |
 |---|---|---|
-| Team strength (Elo) | in the model, `models/current = v3` | DLNS validation tier 1 log loss -0.015 [-0.041, +0.012], not proven; test 0.4932 -> 0.4722, minute-3 AUC 0.622 -> 0.726 (exploratory) |
+| Team strength (Elo) | in the model, `models/current = v4` (v3 had a result-timing leak, Codex r2 #2/#3) | DLNS validation tier 1 log loss -0.015 [-0.045, +0.018], not proven; test tier 2 -0.022 [-0.054, +0.013], AUC 0.836 -> 0.852 (exploratory) |
 | Side prior | rejected | worse: +0.013, interval excludes 0 |
 | Draft, soul distribution, dead time, Rejuvenator, LightGBM | measured, not used (D28) | each within ±0.002 log loss |
 | Mid Boss | validated | 8 of 8 claims, right side, 8 to 14 s late, 0 extra, across four games (steal at 974 s included); credit icons and kill feed agree |
-| Rejuvenator active | validated | credit icons: precision about 1.0, recall about 0.95; equal to the API at 56 of 56 snapshots |
-| Revives | validated | a countdown of 4 s or less while the side holds the Rejuvenator is a revive, not a kill: kill-count error over four games 14 -> 5 |
+| Rejuvenator active | validated | credit icons against manual labels: precision 0.997-1.0, recall 0.975-0.993 at coverage 0.96-0.99. Snapshot check 56 of 56, but only 5 of those are non-trivial and manually labelled (5 of 5) |
+| Revives | validated | a countdown of 4 s or less while the side holds (or just spent) the Rejuvenator is a revive, not a kill: net kill-count error over four games 14 -> 3; 11 of 16 extra detections are revives |
 | Respawn countdown, dead time | validated | ±1 s on 0.966 / 0.975 of held-out readings; dead time at 52 of 56 snapshots, largest error 37 s |
 | Hero icons on portraits | implemented, partial | 18 of 44 heroes learnable from the footage; held-out slots 17 of 19 right, 0 wrong (the rest abstain) |
-| Kill feed | validated, held out | kills precision 0.93 / 0.89, recall 0.86 / 0.91, sides all right; victim hero 72 of 91 |
+| Kill feed | validated, held out | kills precision 0.93 / 0.89, recall 0.86 / 0.91, sides all right; victim hero (known heroes, unambiguous pairs) 17 of 28 and 23 of 25 |
 | Draft screen | validated, held out (clean run 27 of 32 heroes) | the fix for mirrored panels was made after seeing held-out errors: 32 of 32 then, not a clean test. Fails on 2025 hero art and on week-20 bans |
 | Scene | validated, held out | 0.948 on 287 frames labelled by eye; misses a second replay-banner style. Used only through the banner rule (D27), which changed nothing on the scanned games |
 | Older layouts | validated, partial | two older HUDs (Aug 2025, Jan 2026), detected on about half the frames, never as the wrong layout; clock accepted on 0.98 to 0.99 of live frames (partial scans) |
-| Model on video inputs | validated | 28 snapshots: median difference from API-fed probability 0.005 to 0.023, largest 0.073 |
+| Model on video inputs | validated | 28 snapshots, v4: median difference from API-fed probability 0.005 to 0.023, largest 0.073 |
 | Soul total offset (D25) | in the engine | median soul error 602 -> 227 |
 
 Reports: `docs/reports/readers-on-footage.md`, `model-on-video.md`, `model-eval-ablation.md`;
 reader docs `docs/portraits.md`, `killfeed.md`, `draft.md`, `scene.md`, `layouts.md`.
-Decisions D25 to D29. Codex reviewed the engine use of the readers (15 findings, all fixed);
-round 2 of that review is in `docs/reviews/live-intelligence-extras-r2.md`, see section 11.
+Decisions D25 to D29. Codex reviewed the engine use of the readers twice: round 1 (15
+findings) and round 2 (20 findings, 9 of them P0), all fixed with tests; see section 11.
 
 Still weak: hero identity covers fewer than half the heroes; drafts on older broadcasts;
 the second replay-banner style; latency numbers were taken on a heavily loaded machine (draft
@@ -211,8 +211,9 @@ Four reviews were run (reports in `docs/reviews/`, every finding in
   #14, #15 (all P2).
 - Model, minimap, glyph reader and service: one round (4 P1, 14 P2), all fixed, **fixes
   unreviewed**.
-- Second iteration (engine use of the new readers): round 1 had 6 P0, 5 P1, 4 P2, all fixed
-  with tests. Round 2 result: see the review log.
+- Second iteration (engine use of the new readers): round 1 had 6 P0, 5 P1, 4 P2; round 2
+  had 9 P0, 7 P1, 4 P2 (including 9 of round 1 not fully fixed). All fixed with tests. Round 3
+  result: see the review log.
 
 ## 12. Next steps
 

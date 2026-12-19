@@ -171,6 +171,14 @@ unless stated.
 | # | Sev | Finding | Fix |
 |---|---|---|---|
 | 1 | P0 | Live cutoff = wall time at first prediction, keyed by object id; rebuilds took a new wall time | Kickoff estimated once as wall time minus game clock, stored in `meta` by source and match; a rebuild reuses it or passes no team. Archived start still first, now tested through the real `load_match`. The model side (results count only once their game ended) is in the ML fix of #2 |
+| 2 | P0 | Results were available from kickoff, so overlapping games leaked unfinished results (153 pairs; draft prior) | A result counts once its game ended (start + duration), in the context table and the bundle history; model v4 (`docs/model.md`). Ablation regenerated: no conclusion changed; draft weight 0.218 -> 0.077 |
+| 3 | P0 | Context-head CV fitted on features that included held-fold outcomes | Forward-chaining time folds, each fold's features rebuilt from results that ended before it; test flips a held outcome and checks the fold's fitting inputs. Chosen L2 moved to the grid edge (noted) |
+| 9 | P0 | Feed hero accuracy was scored on pairs chosen by hero agreement | Pairing by time and sides only; crowded windows reported apart. Held-out known victim heroes now 17/28 and 23/25 on unambiguous pairs (was 32/46 and 40/45) |
+| 13 | P1 | Objective lines double-matched and a walker matched a core; objective 8 labelled as non-walker | One-to-one typed matching; shared ID table. Now 8/10, 9/11, 8/8, 8/9, owner side all right. The packaged feed classifier still carries the old label (retrained copies saved; not installed, backlog) |
+| 14 | P1 | "9 of 18 extras" was wrong; extra detections confused with count error | 16 extras; the two measures separated (now 11 of 16 revives, net error 3, see the report) |
+| 15 | P1 | Rejuvenator agreement was with a duration proxy, called API truth | Labelled `weak` proxy; abstentions with coverage; of the 56 snapshot values, 46 are certain zeros (api), 5 manual (5/5), 5 proxy only |
+| 16 | P1 | Scene training printed one accuracy over manual and weak rows | Reported per source: manual 0.9977 (3,521), weak 1.0 (33) |
+| 18 | P2 | Feed crops checked against the video on disk, not the cached crops | Fingerprint stored with the crops; the four existing caches verified (frame lists and 12 re-decoded crops each) and given sidecars |
 | 4 | P0 | Replay-banner frames could start a match, finish the live one, or supply a draft | A replay-labelled frame returns before draft, result, identity and clock |
 | 5 | P0 | The last credit spent on a revive cleared the flag first, so the revive became a kill (112691800 at 1015) | Icons seen within 8 s still count as held. On footage, kill-count error over four games 5 -> 4 |
 | 6 | P0 | Revives were published to the overlay as kills | Published as `revive` on the revived side; the overlay marks `uncertain` events |

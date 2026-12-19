@@ -59,6 +59,13 @@ detected minus counted kills equals these 9 in every game). An earlier version o
 said "9 of 18"; 18 was wrong. Most of the remaining 7 are deaths in the last 20 s of a game
 (also absent from the API's list) and one or two misreads; not checked one by one by eye.
 
+**Update after Codex extras r2 #5** (the last credit spent on the revive; re-run
+2026-12-19): engine kills 15 / 32, 38 / 16, 53 / 14, 45 / 9; revives 3, 1, 4, 3, so 11 of the
+16 extra detections are now recorded as revives. Against the API column above the net count
+error is 0 + 1 + 2 + 0 = **3**. Counted from the players' own `kills` in the payload instead,
+109111762 has 52 / 12 and the total is 4; the two API counts differ by one sapphire kill in
+that game (cause not checked). Deaths matched are unchanged.
+
 ## New features at the API snapshots
 
 28 snapshots (3 to 25 minutes) in the four games, both sides: 56 values per feature. The
