@@ -18,7 +18,7 @@ export interface TeamRef {
 export interface HeroRef {
   id: number;
   name: string;
-  /** Official deadlock-api portrait URL, pinned at build time; null → text fallback. */
+  /** Site-relative path of the pinned official portrait (resolve with assetHref); null → text fallback. */
   portrait: string | null;
 }
 

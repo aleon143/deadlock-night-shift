@@ -217,5 +217,5 @@
     {"abandoned": 0, "account_id": 1834819806, "assists": 8, "damage": 23149, "deaths": 4, "denies": 1, "duration_s": 2037, "event_id": "shift06-apac", "games": 1, "healing": 10612, "hero_id": 31, "kills": 3, "last_hits": 169, "match_id": 152343093, "net_worth": 35404, "patch_id": "2026-11-30-6890", "region": "APAC", "series_id": "shift06-apac-finals", "side": "amber", "stage": "finals", "status": "eligible", "team_id": "auskr", "wins": 0},
     {"abandoned": 0, "account_id": 1920728237, "assists": 19, "damage": 24063, "deaths": 3, "denies": 12, "duration_s": 2037, "event_id": "shift06-apac", "games": 1, "healing": 10597, "hero_id": 6, "kills": 4, "last_hits": 191, "match_id": 152343093, "net_worth": 40927, "patch_id": "2026-11-30-6890", "region": "APAC", "series_id": "shift06-apac-finals", "side": "sapphire", "stage": "finals", "status": "eligible", "team_id": "team-focus", "wins": 1}
   ],
-  "schema_version": "1.1.0"
+  "schema_version": "1.2.0"
 }

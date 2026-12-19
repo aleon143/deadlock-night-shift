@@ -40,7 +40,7 @@
   "hero_pool": [
     {
       "games": 2,
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "kda": {"n": 2, "value": 5.5},
       "souls_per_min": {"n": 2, "value": 1147.7781424351822},
       "win_rate": {
@@ -54,7 +54,7 @@
     },
     {
       "games": 2,
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kda": {"n": 2, "value": 6.0},
       "souls_per_min": {"n": 2, "value": 1207.9819616685456},
       "win_rate": {
@@ -73,7 +73,7 @@
       "deaths": 6,
       "duration_s": 1715,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "kills": 6,
       "match_id": 40973442,
       "net_worth": 32079,
@@ -88,7 +88,7 @@
       "deaths": 2,
       "duration_s": 1332,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "kills": 6,
       "match_id": 40968590,
       "net_worth": 26209,
@@ -103,7 +103,7 @@
       "deaths": 6,
       "duration_s": 1954,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kills": 5,
       "match_id": 39955841,
       "net_worth": 39107,
@@ -118,7 +118,7 @@
       "deaths": 2,
       "duration_s": 1594,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kills": 7,
       "match_id": 39950076,
       "net_worth": 32325,
@@ -143,7 +143,7 @@
     },
     "wins": 4
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

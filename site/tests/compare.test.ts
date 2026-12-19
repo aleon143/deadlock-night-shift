@@ -19,7 +19,9 @@ import {
 } from '../src/lib/compare';
 import type { FactsPlayerMatch, PagePlayers } from '../src/lib/contracts.gen';
 import { playerFilterDefs } from '../src/lib/entity-tables';
+import type { RichCell } from '../src/lib/table-types';
 import { groupRows, percentile, summarizePlayerRows } from '../src/lib/metrics';
+import { href } from '../src/lib/nav';
 import { filterFacts, resolveScope } from '../src/lib/scope';
 import { parseQuery } from '../src/lib/url-state';
 import { disambiguateNames } from '../src/lib/search-index';
@@ -289,5 +291,54 @@ describe('Codex phase 5 r2', () => {
     const [row] = heroRows(rows, {}, 10);
     expect(row?.lowSample).toBe(false);
     expect((row?.cells.spm as { sub?: string }).sub).toContain('low sample');
+  });
+});
+
+describe('hero portraits (contract 1.2.0, docs/schema.md "Hero art")', () => {
+  const heroCell = (row: { cells: Record<string, unknown> } | undefined) => row?.cells.hero as RichCell;
+
+  it('heroRows resolves the exported path under the site base; null without art or outside the map', () => {
+    const [x, y, z] = facts.rows;
+    if (!x || !y || !z) throw new Error('fixture needs three rows');
+    const rows = [
+      { ...x, hero_id: 15 },
+      { ...y, hero_id: 16 },
+      { ...z, hero_id: 17 },
+    ];
+    const portraits = { '15': 'data/heroes/15/portrait.webp', '16': null };
+    const byId = new Map(heroRows(rows, { '15': 'Bebop' }, 10, portraits).map((row) => [row.id, heroCell(row)]));
+    expect(byId.get('15')).toEqual({ text: 'Bebop', href: '/hero/15/', portrait: href('data/heroes/15/portrait.webp') });
+    expect(byId.get('15')?.portrait).toMatch(/^\/.*data\/heroes\/15\/portrait\.webp$/);
+    expect(byId.get('16')).toHaveProperty('portrait', null); // exported without art
+    expect(byId.get('17')).toHaveProperty('portrait', null); // not in the map
+  });
+
+  it('heroRows without the map still sets portrait, as null (initials fallback)', () => {
+    const rows = facts.rows.slice(0, 5);
+    const cells = heroRows(rows, {}, 10).map(heroCell);
+    expect(cells.length).toBeGreaterThan(0);
+    for (const cell of cells) expect(cell).toHaveProperty('portrait', null);
+  });
+
+  it('comparePlayers threads the map to the hero pools of both players', () => {
+    const portraits: Record<string, string | null> = Object.fromEntries(
+      [...new Set(facts.rows.filter((row) => row.account_id === A).map((row) => row.hero_id))].map((id) => [
+        String(id),
+        `data/heroes/${id}/portrait.webp`,
+      ]),
+    );
+    const view = comparePlayers(facts, {}, { a: A, b: B }, directory, {}, 1, 10, portraits);
+    if (view.a.status !== 'ready' || view.b.status !== 'ready') throw new Error('expected two ready sides');
+    expect(view.a.heroes.length).toBeGreaterThan(0);
+    for (const row of view.a.heroes) expect(heroCell(row).portrait).toBe(href(`data/heroes/${row.id}/portrait.webp`));
+    for (const row of view.b.heroes) {
+      expect(heroCell(row).portrait).toBe(row.id in portraits ? href(`data/heroes/${row.id}/portrait.webp`) : null);
+    }
+    // The argument is optional: existing callers get null portraits and unchanged statistics.
+    const plain = comparePlayers(facts, {}, { a: A, b: B }, directory, {}, 1);
+    if (plain.a.status !== 'ready') throw new Error('expected a ready side');
+    for (const row of plain.a.heroes) expect(heroCell(row)).toHaveProperty('portrait', null);
+    expect(plain.a.summary).toEqual(view.a.summary);
+    expect(plain.a.heroes.map((row) => row.cells.games)).toEqual(view.a.heroes.map((row) => row.cells.games));
   });
 });

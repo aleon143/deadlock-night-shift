@@ -28,7 +28,7 @@
   "hero_pool": [
     {
       "games": 1,
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "kda": {"n": 1, "value": 5.666666666666667},
       "souls_per_min": {"n": 1, "value": 1083.4214618973563},
       "win_rate": {
@@ -42,7 +42,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
       "kda": {"n": 1, "value": 3.5},
       "souls_per_min": {"n": 1, "value": 817.1913580246913},
       "win_rate": {
@@ -56,7 +56,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "kda": {"n": 1, "value": 7.0},
       "souls_per_min": {"n": 1, "value": 959.0592734225621},
       "win_rate": {
@@ -75,7 +75,7 @@
       "deaths": 6,
       "duration_s": 1944,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
       "kills": 7,
       "match_id": 39933352,
       "net_worth": 26477,
@@ -90,7 +90,7 @@
       "deaths": 3,
       "duration_s": 2615,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "kills": 5,
       "match_id": 39923394,
       "net_worth": 41799,
@@ -105,7 +105,7 @@
       "deaths": 3,
       "duration_s": 1929,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "kills": 5,
       "match_id": 39915107,
       "net_worth": 34832,
@@ -130,7 +130,7 @@
     },
     "wins": 1
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

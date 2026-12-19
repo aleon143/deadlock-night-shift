@@ -78,7 +78,8 @@ def test_page_placeholder_is_unavailable_undated_and_leaves_its_series_unresolve
     # The page dates the placeholder 01 Dec 2026, days after the week: an entry date.
     assert placeholder.played_on is None
     assert placeholder.series is not None
-    assert placeholder.series.status is SeriesStatus.UNRESOLVED
+    assert placeholder.series.placeholder_games == (3,)
+    assert placeholder.series.status_for(SeriesFormat.UNKNOWN) is SeriesStatus.UNRESOLVED
 
 
 def test_series_is_in_progress_until_its_last_game_is_a_week_old() -> None:

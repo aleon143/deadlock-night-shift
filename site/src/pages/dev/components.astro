@@ -27,17 +27,18 @@ import FormChart from '../../components/FormChart.svelte';
 import SeriesList from '../../components/SeriesList.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
 import { gallerySeries, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
-import { MATCH_HISTORY_COLUMNS, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
+import { EVENT_COLUMNS, MATCH_HISTORY_COLUMNS, eventListRows, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
 import { dataUrl } from '../../lib/nav';
 import { SAMPLE_NOTICE, heroes, match, playerSummaries, teams } from '../../fixtures/sample';
 import { playerColumns, playerRows } from '../../fixtures/tables';
 import { formatDuration } from '../../lib/format';
 import { wilson } from '../../lib/metrics';
-import { href } from '../../lib/nav';
+import { assetHref, href } from '../../lib/nav';
 import type { FilterDef } from '../../lib/filters';
 import MatchScoreboard from '../../components/MatchScoreboard.astro';
+import HeroBanner from '../../components/HeroBanner.astro';
 import MatchesExplorer from '../../components/MatchesExplorer.svelte';
-import type { PageHero, PageHeroes, PageMatch, PageMatches } from '../../lib/contracts.gen';
+import type { PageCoverage, PageHero, PageHeroes, PageMatch, PageMatches, ScopeDimensions } from '../../lib/contracts.gen';
 import { matchFilterDefs } from '../../lib/matches-list';
 import exampleMatchJson from '../../../../contracts/examples/page-match.json';
 import exampleMatchesJson from '../../../../contracts/examples/page-matches.json';
@@ -72,6 +73,7 @@ const compareDirectory: CompareDirectory = Object.fromEntries(
   (examplePlayersJson as PagePlayers).rows.map((row) => [String(row.player.account_id), { player: row.player, current_team: row.current_team }]),
 );
 const compareHeroNames = Object.fromEntries((exampleHeroesJson as PageHeroes).rows.map((row) => [String(row.hero.hero_id), row.hero.name]));
+const compareHeroPortraits = Object.fromEntries((exampleHeroesJson as PageHeroes).rows.map((row) => [String(row.hero.hero_id), row.hero.portrait]));
 const [cmpA, cmpB] = (examplePlayersJson as PagePlayers).rows.map((row) => row.player.account_id);
 const compareIds = { a: cmpA ?? 0, b: cmpB ?? 0 };
 // Two accounts with one handle (the real data has two "Mayonese"): labels carry the account id.
@@ -91,8 +93,69 @@ const exampleMatch = exampleMatchJson as PageMatch;
 const exampleMatches = exampleMatchesJson as PageMatches;
 const exampleHeroes = exampleHeroesJson as PageHeroes;
 const exampleHero = exampleHeroJson as PageHero;
+// Hero banner states: each part of `art` can be missing on its own.
+const bannerStates: { id: string; title: string; art: PageHero['art'] }[] = [
+  { id: 'full', title: 'card, background and hero colour', art: exampleHero.art },
+  { id: 'no-background', title: 'no background (plain dark surface)', art: { ...exampleHero.art, background: null } },
+  { id: 'no-card', title: 'no card (text takes its column)', art: { ...exampleHero.art, card: null } },
+  { id: 'no-accent', title: 'no hero colour (theme accent)', art: { ...exampleHero.art, accent: null } },
+  { id: 'text-only', title: 'no art at all', art: { card: null, background: null, accent: null } },
+];
+// DataTable cell with several entries (a series roster's hero pool): portrait, linked name, count.
+// The contract examples carry one hero with a portrait; the others show the initials fallback.
+const poolHeroes = [exampleHero.hero, ...exampleHeroes.rows.map((r) => r.hero).filter((h) => h.hero_id !== exampleHero.hero.hero_id)].slice(0, 3);
+const poolItem = (h: (typeof poolHeroes)[number], games: number) => ({
+  text: h.name,
+  href: href(`hero/${h.hero_id}/`),
+  portrait: assetHref(h.portrait),
+  sub: `(${games})`,
+});
+const poolColumns = [
+  { key: 'player', label: 'Player', kind: 'entity' as const },
+  { key: 'games', label: 'Games', kind: 'int' as const },
+  { key: 'heroes', label: 'Hero pool', title: 'Heroes played (games)', kind: 'text' as const },
+];
+const poolRows = [
+  {
+    id: 'pool-mixed',
+    cells: { player: { text: 'Sample One' }, games: 6, heroes: { text: 'pool', items: poolHeroes.map((h, i) => poolItem(h, 3 - i)) } },
+  },
+  { id: 'pool-one', cells: { player: { text: 'Sample Two' }, games: 2, heroes: { text: 'pool', items: poolHeroes.slice(0, 1).map((h) => poolItem(h, 2)) } } },
+  { id: 'pool-empty', cells: { player: { text: 'Sample Three' }, games: 0, heroes: { text: 'No games in window', sort: null } } },
+];
 const [exAmber, exSapphire] = exampleMatch.sides;
 if (!exAmber || !exSapphire) throw new Error('contract example: match sides missing');
+// Events list, every "Not counted" state: nothing, one part (singular and plural), several parts,
+// all three, and an event the coverage page does not list (not available).
+const zero = { eligible: 0, eligible_no_sides: 0, pending_api: 0, forfeit: 0, unavailable: 0, rejected: 0 };
+const eventStates: [string, PageCoverage['events'][number]['counts'] | null][] = [
+  ['Sample Shift #06', { ...zero, eligible: 12 }],
+  ['Sample Shift #05', { ...zero, eligible: 9, pending_api: 1 }],
+  ['Sample Shift #04', { ...zero, eligible_no_sides: 48 }],
+  ['Sample Shift #03', { ...zero, eligible: 10, pending_api: 1, forfeit: 1, rejected: 1 }],
+  ['Sample Shift #02', { ...zero, eligible: 7, eligible_no_sides: 1, pending_api: 2, unavailable: 1 }],
+  ['Sample Shift #01', null],
+];
+const eventDimensions: ScopeDimensions = {
+  events: eventStates.map(([name], i) => ({
+    event_id: `sample-event-${eventStates.length - i}`,
+    name,
+    kind: 'week',
+    regions: i % 2 === 0 ? ['NA', 'EU'] : [],
+    start_date: `2026-0${eventStates.length - i}-01`,
+    order: eventStates.length - i,
+  })),
+  regions: [],
+  stages: [],
+  patches: [],
+};
+const eventRows = eventListRows(
+  eventDimensions,
+  eventStates.flatMap(([name, counts], i) =>
+    counts ? [{ event: { event_id: `sample-event-${eventStates.length - i}`, name }, counts, diagnostics: [] }] : [],
+  ),
+  () => false,
+);
 // Renamed so the gallery's other scoreboards keep unique accessible names.
 const boardWinner = { ...exSapphire, team: { team_id: 'sample-a', name: 'Sample Team A' } };
 // Worst case: side without a team (eligible_no_sides), damage not recorded, a player who left.
@@ -328,6 +391,7 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
           <div class="row-wrap">
             <EntityChip kind="hero" name={heroes.seven.name} href={href(`heroes/${heroes.seven.id}/`)} />
             <EntityChip kind="hero" name={heroes.moKrill.name} href={href(`heroes/${heroes.moKrill.id}/`)} side="amber" />
+            <EntityChip kind="hero" name={exampleHero.hero.name} portrait={assetHref(exampleHero.hero.portrait)} href={href(`hero/${exampleHero.hero.hero_id}/`)} />
             <EntityChip client:visible kind="hero" name="Grey Talon" portrait={href("missing-portrait.png")} side="sapphire" />
           </div>
           <div class="row-wrap">
@@ -340,7 +404,7 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
             <EntityChip kind="team" name={teams.auskr.name} teamTag={teams.auskr.tag} href={href(`teams/${teams.auskr.id}/`)} />
             <EntityChip kind="team" name={teams.focus.name} teamTag={teams.focus.tag} href={href(`teams/${teams.focus.id}/`)} />
           </div>
-          <p class="caption">Portraits are official deadlock-api assets (added later); until then, and on load failure, initials stand in.</p>
+          <p class="caption">Portraits are official deadlock-api assets, pinned in the export; a hero without one, and a portrait that fails to load, shows initials.</p>
         </div>
         <div class="card pad stack">
           <h3 class="sub-h">Side badges</h3>
@@ -400,6 +464,14 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
           rows={rows.slice(0, 3)}
           pageSize={0}
         />
+      </div>
+      <div id="pool-table">
+        <h3 class="sub-h">Cell with several entries · hero pool with a portrait and initials fallbacks, one hero, empty pool</h3>
+        <DataTable client:load id="pool" caption="Roster · hero pool cell" columns={poolColumns} rows={poolRows} pageSize={0} />
+      </div>
+      <div id="events-table">
+        <h3 class="sub-h">Events list · "Not counted" merges three counts: none, one part, several, not available</h3>
+        <DataTable client:load id="events-sample" caption="Events · sample data" columns={EVENT_COLUMNS} rows={eventRows} pageSize={0} />
       </div>
     </section>
 
@@ -625,28 +697,28 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
       </div>
       <div class="card pad stack">
         <h3 class="sub-h">Compare explorer · two players (contract example, pool 1+ games)</h3>
-        <CompareExplorer client:visible id="g-cmp" dimensions={exampleMatches.dimensions} directory={compareDirectory} heroNames={compareHeroNames} factsUrl={dataUrl('facts/player_match.json')} indexUrl={dataUrl('search/index.json')} facts={examplePlayerFacts} ids={compareIds} minGames={1} />
+        <CompareExplorer client:visible id="g-cmp" dimensions={exampleMatches.dimensions} directory={compareDirectory} heroNames={compareHeroNames} heroPortraits={compareHeroPortraits} factsUrl={dataUrl('facts/player_match.json')} indexUrl={dataUrl('search/index.json')} facts={examplePlayerFacts} ids={compareIds} minGames={1} />
       </div>
       <div class="card pad stack">
         <h3 class="sub-h">Compare explorer · two accounts with one handle</h3>
-        <CompareExplorer client:visible id="g-cmp-twins" dimensions={exampleMatches.dimensions} directory={twinDirectory} heroNames={compareHeroNames} factsUrl={dataUrl('facts/player_match.json')} indexUrl={dataUrl('search/index.json')} facts={examplePlayerFacts} ids={compareIds} minGames={1} />
+        <CompareExplorer client:visible id="g-cmp-twins" dimensions={exampleMatches.dimensions} directory={twinDirectory} heroNames={compareHeroNames} heroPortraits={compareHeroPortraits} factsUrl={dataUrl('facts/player_match.json')} indexUrl={dataUrl('search/index.json')} facts={examplePlayerFacts} ids={compareIds} minGames={1} />
       </div>
       <div class="grid-2">
         <div class="card pad stack">
           <h3 class="sub-h">Compare explorer · no players chosen</h3>
-          <CompareExplorer client:visible id="g-cmp-empty" dimensions={exampleMatches.dimensions} directory={compareDirectory} heroNames={compareHeroNames} factsUrl={dataUrl('facts/player_match.json')} indexUrl={dataUrl('search/index.json')} facts={examplePlayerFacts} ids={{ a: 0, b: 0 }} />
+          <CompareExplorer client:visible id="g-cmp-empty" dimensions={exampleMatches.dimensions} directory={compareDirectory} heroNames={compareHeroNames} heroPortraits={compareHeroPortraits} factsUrl={dataUrl('facts/player_match.json')} indexUrl={dataUrl('search/index.json')} facts={examplePlayerFacts} ids={{ a: 0, b: 0 }} />
         </div>
         <div class="card pad stack">
           <h3 class="sub-h">Compare explorer · unknown account id</h3>
-          <CompareExplorer client:visible id="g-cmp-unknown" dimensions={exampleMatches.dimensions} directory={compareDirectory} heroNames={compareHeroNames} factsUrl={dataUrl('facts/player_match.json')} indexUrl={dataUrl('search/index.json')} facts={examplePlayerFacts} ids={{ a: compareIds.a, b: 999 }} />
+          <CompareExplorer client:visible id="g-cmp-unknown" dimensions={exampleMatches.dimensions} directory={compareDirectory} heroNames={compareHeroNames} heroPortraits={compareHeroPortraits} factsUrl={dataUrl('facts/player_match.json')} indexUrl={dataUrl('search/index.json')} facts={examplePlayerFacts} ids={{ a: compareIds.a, b: 999 }} />
         </div>
         <div class="card pad stack">
           <h3 class="sub-h">Compare explorer · loading</h3>
-          <CompareExplorer client:visible id="g-cmp-loading" dimensions={exampleMatches.dimensions} directory={compareDirectory} heroNames={compareHeroNames} factsUrl={dataUrl('facts/player_match.json')} indexUrl={dataUrl('search/index.json')} ids={compareIds} pinned="loading" />
+          <CompareExplorer client:visible id="g-cmp-loading" dimensions={exampleMatches.dimensions} directory={compareDirectory} heroNames={compareHeroNames} heroPortraits={compareHeroPortraits} factsUrl={dataUrl('facts/player_match.json')} indexUrl={dataUrl('search/index.json')} ids={compareIds} pinned="loading" />
         </div>
         <div class="card pad stack">
           <h3 class="sub-h">Compare explorer · error</h3>
-          <CompareExplorer client:visible id="g-cmp-error" dimensions={exampleMatches.dimensions} directory={compareDirectory} heroNames={compareHeroNames} factsUrl={dataUrl('facts/missing.json')} indexUrl={dataUrl('search/index.json')} ids={compareIds} pinned="error" />
+          <CompareExplorer client:visible id="g-cmp-error" dimensions={exampleMatches.dimensions} directory={compareDirectory} heroNames={compareHeroNames} heroPortraits={compareHeroPortraits} factsUrl={dataUrl('facts/missing.json')} indexUrl={dataUrl('search/index.json')} ids={compareIds} pinned="error" />
         </div>
       </div>
     </section>
@@ -654,6 +726,16 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
     <section id="pages" class="block" aria-labelledby="h-pages">
       <h2 id="h-pages">Page components</h2>
       <div class="stack">
+        {
+          bannerStates.map((b) => (
+            <>
+              <h3 class="sub-h">Hero banner · {b.title}</h3>
+              <div class="banner-frame" data-banner={b.id}>
+                <HeroBanner name={exampleHero.hero.name} art={b.art} heading="p" subtitle="All counted games, eligible and without sides alike." />
+              </div>
+            </>
+          ))
+        }
         <h3 class="sub-h">MatchScoreboard · winner (contract example)</h3>
         <MatchScoreboard side={boardWinner} durationS={exampleMatch.header.duration_s} links={false} id="gal-sb-winner" />
         <h3 class="sub-h">MatchScoreboard · team unknown, damage not recorded, player left early</h3>
@@ -666,6 +748,15 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
 </AppShell>
 
 <style>
+  /* The banner is full-bleed on its page; here it sits in a frame. */
+  .banner-frame {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .banner-frame :global(.hero-banner) {
+    margin-bottom: 0;
+  }
   .gallery {
     display: flex;
     flex-direction: column;

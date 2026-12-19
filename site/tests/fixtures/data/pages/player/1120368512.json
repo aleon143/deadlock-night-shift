@@ -40,7 +40,7 @@
   "hero_pool": [
     {
       "games": 2,
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kda": {"n": 2, "value": 0.9},
       "souls_per_min": {"n": 2, "value": 922.5862068965517},
       "win_rate": {
@@ -59,7 +59,7 @@
       "deaths": 4,
       "duration_s": 1899,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kills": 2,
       "match_id": 40937186,
       "net_worth": 29132,
@@ -74,7 +74,7 @@
       "deaths": 6,
       "duration_s": 1929,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kills": 0,
       "match_id": 39915107,
       "net_worth": 29729,
@@ -99,7 +99,7 @@
     },
     "wins": 0
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

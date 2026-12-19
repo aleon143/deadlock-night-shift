@@ -41,6 +41,8 @@
     directory: CompareDirectory;
     /** Hero names by hero id. */
     heroNames: Record<string, string>;
+    /** Exported portrait paths by hero id (`hero.portrait`); a hero without one shows initials. */
+    heroPortraits?: Record<string, string | null>;
     /** URL of facts/player_match.json. */
     factsUrl: string;
     /** URL of search/index.json (player picker). */
@@ -53,7 +55,7 @@
     minGames?: number;
     pinned?: 'loading' | 'error';
   }
-  let { dimensions, directory, heroNames, factsUrl, indexUrl, id = 'compare', facts: givenFacts, ids: givenIds, minGames: givenMin, pinned }: Props = $props();
+  let { dimensions, directory, heroNames, heroPortraits = {}, factsUrl, indexUrl, id = 'compare', facts: givenFacts, ids: givenIds, minGames: givenMin, pinned }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const gallery = givenIds !== undefined;
@@ -72,7 +74,7 @@
   let failure = $state('');
 
   const view = $derived(
-    facts === null ? null : comparePlayers(facts, query.filter, ids, directory, heroNames, query.minGames, LOW_SAMPLE_GAMES),
+    facts === null ? null : comparePlayers(facts, query.filter, ids, directory, heroNames, query.minGames, LOW_SAMPLE_GAMES, heroPortraits),
   );
   /** The slot's player as a list of zero or one, so markup can bind it without a cast. */
   const readySide = (v: CompareView | null, slot: CompareSlot) => {

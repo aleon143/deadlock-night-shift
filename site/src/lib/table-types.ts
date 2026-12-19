@@ -26,6 +26,11 @@ export interface RichCell {
   /** Portrait for hero chips; text fallback is always rendered. */
   portrait?: string | null;
   side?: Side;
+  /**
+   * Several compact entries in one cell, e.g. a roster's hero pool: each is shown as portrait,
+   * linked name and `sub` (the count). `text` stays the plain-text form (sorting, fallback).
+   */
+  items?: RichCell[];
 }
 
 export type Cell = string | number | null | RichCell;

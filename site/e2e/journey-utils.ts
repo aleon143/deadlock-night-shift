@@ -38,3 +38,26 @@ export async function expectNoSeriousA11yViolations(page: Page) {
     .map((v) => ({ id: v.id, help: v.help, targets: v.nodes.map((n) => n.target.join(' ')) }));
   expect(serious, `axe violations on ${page.url()}`).toEqual([]);
 }
+
+/**
+ * Every <img> on the page has loaded: none is broken. Lazy images (portraits) and ones in
+ * hidden panels would never start on their own, so they are switched to eager first.
+ */
+export async function expectAllImagesLoaded(page: Page) {
+  const broken = await page.evaluate(async () => {
+    const images = [...document.images];
+    await Promise.all(
+      images.map((img) => {
+        img.loading = 'eager';
+        if (img.complete) return null;
+        return new Promise((done) => {
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+        });
+      }),
+    );
+    // An image that failed and was replaced by its text fallback (EntityChip) is no longer in the page.
+    return images.filter((img) => img.isConnected && !(img.complete && img.naturalWidth > 0)).map((img) => img.currentSrc || img.src);
+  });
+  expect(broken, `broken images on ${page.url()}`).toEqual([]);
+}

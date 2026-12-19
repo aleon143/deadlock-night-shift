@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-hero.schema.json",
   "title": "Hero profile",
-  "description": "Pick rate, win rate, averages, trend by patch and by event, top players and recent matches of one hero over every counted game.",
+  "description": "Pick rate, win rate, averages, trend by patch and by event, top players and recent matches of one hero over every counted game, with the official art of its banner.",
   "x-export-path": "pages/hero/{hero_id}.json",
   "$ref": "defs.schema.json#/$defs/payload_base",
   "type": "object",
@@ -12,6 +12,54 @@
     },
     "hero": {
       "$ref": "defs.schema.json#/$defs/hero_ref"
+    },
+    "art": {
+      "type": "object",
+      "description": "Official hero art for the page banner (Valve's, served by deadlock-api, pinned copies served by the site). Paths are site-relative like hero_ref.portrait: no leading slash, joined onto the site's base URL. Any of the three may be missing.",
+      "properties": {
+        "card": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^data/heroes/[0-9]+/card\\.webp$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Site-relative path of the hero card image, e.g. data/heroes/15/card.webp; null = none pinned."
+        },
+        "background": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^data/heroes/[0-9]+/background\\.webp$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Site-relative path of the hero's background image (scaled to 1280 px), e.g. data/heroes/15/background.webp; null = none pinned."
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The hero's colour as #RRGGBB (deadlock-api colors.style_hex); null = none known."
+        }
+      },
+      "required": [
+        "card",
+        "background",
+        "accent"
+      ],
+      "additionalProperties": false
     },
     "record": {
       "type": "object",
@@ -261,6 +309,7 @@
   },
   "required": [
     "hero",
+    "art",
     "record",
     "averages",
     "by_patch",

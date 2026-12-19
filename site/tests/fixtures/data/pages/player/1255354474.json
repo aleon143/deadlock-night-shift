@@ -28,7 +28,7 @@
   "hero_pool": [
     {
       "games": 1,
-      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
       "kda": {"n": 1, "value": 4.0},
       "souls_per_min": {"n": 1, "value": 1239.253499222395},
       "win_rate": {
@@ -47,7 +47,7 @@
       "deaths": 2,
       "duration_s": 1929,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
       "kills": 3,
       "match_id": 39915107,
       "net_worth": 39842,
@@ -72,7 +72,7 @@
     },
     "wins": 0
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

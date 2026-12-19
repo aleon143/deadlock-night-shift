@@ -1,4 +1,5 @@
 {
+  "art": {"accent": "#BD3599", "background": "data/heroes/65/background.webp", "card": "data/heroes/65/card.webp"},
   "averages": {
     "damage_per_min": {"n": 2, "value": 671.6940363007778},
     "healing_per_min": {"n": 2, "value": 72.0181503889369},
@@ -52,7 +53,7 @@
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
-  "hero": {"hero_id": 65, "name": "Venator", "portrait": null},
+  "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
   "page": "hero",
   "recent_matches": [
     {
@@ -102,7 +103,7 @@
     },
     "wins": 1
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [],
   "top_players_min_games": 3

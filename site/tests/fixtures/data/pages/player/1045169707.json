@@ -40,7 +40,7 @@
   "hero_pool": [
     {
       "games": 1,
-      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "kda": {"n": 1, "value": 0.6666666666666666},
       "souls_per_min": {"n": 1, "value": 851.4463452566097},
       "win_rate": {
@@ -54,7 +54,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
       "kda": {"n": 1, "value": 1.5714285714285714},
       "souls_per_min": {"n": 1, "value": 921.1374407582939},
       "win_rate": {
@@ -73,7 +73,7 @@
       "deaths": 7,
       "duration_s": 1899,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
       "kills": 1,
       "match_id": 40937186,
       "net_worth": 29154,
@@ -88,7 +88,7 @@
       "deaths": 9,
       "duration_s": 1929,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "kills": 2,
       "match_id": 39915107,
       "net_worth": 27374,
@@ -113,7 +113,7 @@
     },
     "wins": 0
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

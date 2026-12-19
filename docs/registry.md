@@ -73,6 +73,24 @@ How the site decides who won a series:
    team with 2 wins in at most 3 games played a `bo3`, a single game is a `bo1`, and the
    result's reason says "format … inferred from the games". Anything else stays unresolved.
 
+**Regions of weeks 60–68 (owner decision, 2026-12-18).** dlns-stats' `matches.json` ends at
+week 59, so these weeks came from its week pages, which show no region, stage or format.
+Their regions were filled in by hand:
+
+- Weeks 60 and 61 (9 series): region, stage and format from dlns-stats' `brackets.json`
+  (pinned commit), matched by match id. The source states them.
+- The other 33 series: the region is **inferred** from the teams. Each team's labelled
+  series are all in one region (EU: Leviathan, Buff Enjoyers, Kastalia, Abrahams; NA: Cloud9,
+  Pulsar Esports, New Legacy, Vanguard, Requiem), and no team has a labelled series in both.
+  Teams with no labelled series take the region of their opponents: Lost Whisper (EU), and
+  Team Serious, Yfp, Aimerz+ and Ntmr (NA), each of which played only teams of that region.
+  DeadlockTV's team pages also list Yfp and Aimerz+ as North American. These series keep
+  stage `other` and format `unknown`.
+
+Night Shift Open 1 mixed EU and NA teams: the event lists `EU;NA` and its series have no
+region. Discovery fills blanks only, so a later run keeps these values. If dlns-stats later states a
+different region, discovery reports it as a conflict to review.
+
 ## `games.csv`
 
 | Column | Required | Example | Meaning |
@@ -246,6 +264,8 @@ Every game found is compared with the registry:
 - **New** games, series, events, teams and aliases are added. New games start as
   `pending_api`; games the source marks with a placeholder id become `forfeit` or
   `unavailable` rows without a `match_id`.
+  A placeholder numbered past its series' known format (game 4 of a `bo3`) is held for
+  review instead, since it can only be a stray row.
 - **Blank cells are filled**: sides, region, a link, a format that was `unknown`. A game
   first seen without a series is attached to its series on the same row (same `game_key`).
   A series that was `in_progress` moves to `completed` once its last game is a week old.

@@ -11,8 +11,16 @@ A formula changes in both files or in neither.
 
 ```
 python -m dlns.export --db build/dlns.duckdb [--out site/public/data] \
-    [--generated-at 2026-12-16T06:00:00Z] [--steam-names data/assets/steam_names.json]
+    [--generated-at 2026-12-16T06:00:00Z] [--steam-names data/assets/steam_names.json] \
+    [--hero-art data/assets/heroes] [--heroes data/assets/heroes.json]
 ```
+
+`--hero-art` is the directory of pinned hero images and `--heroes` the pinned hero file (read for
+the accent colours). Both are optional inputs: without the directory every `portrait`, `art.card`
+and `art.background` is `null`, without the file every `art.accent` is. The export copies the
+images its documents refer to (and no others) into `<out>/heroes/<hero_id>/`, replaces changed
+ones and removes stale ones; they are not listed in `index.json`. Paths and their convention are
+in `docs/schema.md`, "Hero art".
 
 The database is opened read-only. The exit code is 0 on success, 1 when a document breaks its
 contract (nothing is written) and 2 when the database file is missing.

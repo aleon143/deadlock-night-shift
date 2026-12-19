@@ -133,7 +133,7 @@ CREATE TABLE hero (
     hero_id          INTEGER PRIMARY KEY,
     name             VARCHAR NOT NULL,
     class_name       VARCHAR NOT NULL,
-    image_small_url  VARCHAR  -- path of the pinned portrait copy in the build, NULL if none
+    image_small_url  VARCHAR  -- unused, always NULL: the export sets portrait paths (hero_art.py)
 );
 
 CREATE TABLE match (

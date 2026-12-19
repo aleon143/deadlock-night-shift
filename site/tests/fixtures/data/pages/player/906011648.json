@@ -40,7 +40,7 @@
   "hero_pool": [
     {
       "games": 2,
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kda": {"n": 2, "value": 4.4},
       "souls_per_min": {"n": 2, "value": 1039.2633228840125},
       "win_rate": {
@@ -59,7 +59,7 @@
       "deaths": 5,
       "duration_s": 1899,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kills": 6,
       "match_id": 40937186,
       "net_worth": 32079,
@@ -74,7 +74,7 @@
       "deaths": 0,
       "duration_s": 1929,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kills": 4,
       "match_id": 39915107,
       "net_worth": 34226,
@@ -99,7 +99,7 @@
     },
     "wins": 0
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

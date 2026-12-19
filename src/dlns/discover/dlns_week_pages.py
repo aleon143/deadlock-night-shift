@@ -152,7 +152,14 @@ def candidates_from_week_page(page: WeekPage, today: date) -> PageResult:
         series_by_pair[pair] = SeriesRef(
             team_a=first_teams[0],
             team_b=first_teams[1],
-            status=_series_status([row for row, _ in members], today),
+            status=_series_status([row for row, _ in members if row.raw_id > 0], today),
+            placeholder_games=tuple(
+                sorted(
+                    number
+                    for row, teams, number in readable
+                    if _pair_key(teams) == pair and row.raw_id <= 0
+                )
+            ),
         )
 
     candidates = []
@@ -248,8 +255,7 @@ class WeekPageClient:
 
 
 def _series_status(rows: list[WeekRow], today: date) -> SeriesStatus:
-    if any(row.raw_id <= 0 for row in rows):
-        return SeriesStatus.UNRESOLVED
+    """From the real games only; placeholders are weighed later (``SeriesRef.status_for``)."""
     dates = [row.played_on for row in rows if row.played_on is not None]
     if not dates or today - max(dates) < SETTLED_AFTER:
         return SeriesStatus.IN_PROGRESS

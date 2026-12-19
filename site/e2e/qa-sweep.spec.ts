@@ -1,14 +1,15 @@
 /**
  * Final QA sweep (phase 6, Task 3): every page template, at the viewport of the project that runs
  * it (playwright.qa.config.ts runs it at 375, 768 and 1280 px), on the data the server was built
- * from. Each template: axe (no serious or critical issue), no horizontal page overflow, keyboard
- * only (skip link first, then visible focus on every stop) and no personal data from Steam.
+ * from. Each template: axe (no serious or critical issue), no horizontal page overflow, no broken
+ * image, keyboard only (skip link first, then visible focus on every stop) and no personal data
+ * from Steam.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import type { PageHome } from '../src/lib/contracts.gen';
-import { FIXTURE_DIR, expectNoSeriousA11yViolations, fixture, fixtureIds } from './journey-utils';
+import { FIXTURE_DIR, expectAllImagesLoaded, expectNoSeriousA11yViolations, fixture, fixtureIds } from './journey-utils';
 import { waitForIslands } from './entity-helpers';
 
 /** Fields the Steam profile endpoint returns besides the persona name (docs/build.md): never stored. */
@@ -58,13 +59,14 @@ async function open(page: Page, path: string) {
 
 test.describe('QA sweep: every template', () => {
   for (const [name, path] of TEMPLATES) {
-    test(`${name}: axe, no overflow, no personal data`, async ({ page }) => {
+    test(`${name}: axe, no overflow, no broken image, no personal data`, async ({ page }) => {
       if (path === undefined) return test.skip(true, `no ${name} page in this data`);
       await open(page, path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const sizes = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, view: window.innerWidth }));
       expect(sizes.doc, `${path} scrolls sideways`).toBeLessThanOrEqual(sizes.view);
       expect(await page.content()).not.toMatch(PERSONAL);
+      await expectAllImagesLoaded(page);
       await expectNoSeriousA11yViolations(page);
     });
 

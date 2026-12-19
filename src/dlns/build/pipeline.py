@@ -106,8 +106,9 @@ def _fill(
         con,
         "hero",
         COLUMNS["hero"],
-        # image_small_url is the path of a portrait copy shipped with the site; none exists
-        # until use of the art is cleared (the upstream URL stays in the pinned file).
+        # image_small_url stays NULL: the export, not the build, decides which pinned image
+        # a document refers to (dlns.export.hero_art), so the database does not depend on
+        # which images are on disk.
         [(hero.id, hero.name, hero.class_name, None) for hero in heroes],
     )
     patches = [row.value for row in registry.patches]

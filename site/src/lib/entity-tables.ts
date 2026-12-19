@@ -32,7 +32,7 @@ import type {
 import { DASH, formatDecimal, formatDuration, formatInt, formatPercent } from './format';
 import type { FilterDef } from './filters';
 import { groupRows, summarizePlayerRows, LOW_SAMPLE_GAMES } from './metrics';
-import { href } from './nav';
+import { assetHref, href } from './nav';
 import { filterFacts, resolveScope, type ScopeFilter } from './scope';
 import type { Column, RichCell, TableRow } from './table-types';
 
@@ -344,14 +344,63 @@ export function teamTableRows(rows: PageTeams['rows']): TableRow[] {
 
 // ── Events list ─────────────────────────────────────────────────────────────
 
+/** Header tooltip and screen-reader text of the "Not counted" column: what each part means. */
+export const NOT_COUNTED_TITLE =
+  'Games not fully counted. Without sides: counted for players and heroes only, sides unknown. Pending: waiting for the match API. Not in stats: forfeit, unavailable or rejected.';
+
+/** Where a "Not counted" cell links: the per-event table of the coverage page. */
+export const COVERAGE_EVENTS_ANCHOR = 'coverage/#events-title';
+
+type CoverageCounts = PageCoverage['events'][number]['counts'];
+
+/** The three kinds of game an event's "Counted games" does not fully cover, in display order. */
+export function notCountedParts(counts: CoverageCounts): { withoutSides: number; pending: number; notInStats: number; total: number } {
+  const withoutSides = counts.eligible_no_sides;
+  const pending = counts.pending_api;
+  const notInStats = counts.forfeit + counts.unavailable + counts.rejected;
+  return { withoutSides, pending, notInStats, total: withoutSides + pending + notInStats };
+}
+
+/**
+ * Text of a "Not counted" cell: only the non-zero parts, e.g. "1 pending · 2 not in stats";
+ * a dash when every game of the event is fully counted. The labels take no plural form.
+ */
+export function notCountedText(counts: CoverageCounts): string {
+  const { withoutSides, pending, notInStats } = notCountedParts(counts);
+  const parts = [
+    withoutSides > 0 ? `${formatInt(withoutSides)} without sides` : null,
+    pending > 0 ? `${formatInt(pending)} pending` : null,
+    notInStats > 0 ? `${formatInt(notInStats)} not in stats` : null,
+  ].filter((part) => part !== null);
+  return parts.length > 0 ? parts.join(' · ') : DASH;
+}
+
+/** The cell itself: sorted by the total, linked to the coverage page when there is something to explain. */
+export function notCountedCell(counts: CoverageCounts | undefined): RichCell | null {
+  if (!counts) return null;
+  const { total } = notCountedParts(counts);
+  return {
+    text: notCountedText(counts),
+    sort: total,
+    ...(total > 0 ? { href: href(COVERAGE_EVENTS_ANCHOR) } : {}),
+  };
+}
+
 export const EVENT_COLUMNS: Column[] = [
   { key: 'event', label: 'Event', kind: 'entity', sortable: true },
   { key: 'date', label: 'Start', kind: 'text', sortable: true, defaultDirection: 'descending' },
   { key: 'regions', label: 'Regions', kind: 'text' },
   { key: 'counted', label: 'Counted games', title: 'Games in stats (eligible and eligible without sides)', kind: 'int', sortable: true },
-  { key: 'no_sides', label: 'No sides', title: 'Games counted for players and heroes only (sides unknown)', kind: 'int', sortable: true, priority: 'secondary' },
-  { key: 'pending', label: 'Pending', title: 'Games waiting for the match API', kind: 'int', sortable: true },
-  { key: 'excluded', label: 'Not in stats', title: 'Forfeit, unavailable or rejected games', kind: 'int', sortable: true, priority: 'secondary' },
+  {
+    key: 'not_counted',
+    label: 'Not counted',
+    title: NOT_COUNTED_TITLE,
+    kind: 'text',
+    align: 'end',
+    sortable: true,
+    defaultDirection: 'descending',
+    priority: 'secondary',
+  },
 ];
 
 /**
@@ -379,9 +428,7 @@ export function eventListRows(
           date: { text: formatDate(event.start_date), sort: event.start_date ?? null },
           regions: event.regions.join(', ') || DASH,
           counted: c ? c.eligible + c.eligible_no_sides : null,
-          no_sides: c ? c.eligible_no_sides : null,
-          pending: c ? c.pending_api : null,
-          excluded: c ? c.forfeit + c.unavailable + c.rejected : null,
+          not_counted: notCountedCell(c),
         },
       };
     });
@@ -448,7 +495,7 @@ export function heroPickRows(rows: readonly HeroPickRow[]): TableRow[] {
     id: String(row.hero.hero_id),
     lowSample: row.win_rate.low_sample,
     cells: {
-      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: row.hero.portrait },
+      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) },
       pick_rate: rateCell(row.pick_rate),
       picks: row.pick_rate.numerator,
       win_rate: rateCell(row.win_rate),
@@ -555,7 +602,7 @@ export function playerHeroPoolRows(pool: PagePlayer['hero_pool']): TableRow[] {
     id: String(row.hero.hero_id),
     lowSample: row.win_rate.low_sample,
     cells: {
-      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: row.hero.portrait },
+      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) },
       games: row.games,
       win_rate: rateCell(row.win_rate),
       kda: statCell(row.kda, 2),
@@ -632,7 +679,7 @@ export function matchHistoryRows(rows: PagePlayer['match_history']): FacetRow[] 
     cells: {
       date: { text: formatDate(row.start_time), href: matchHref(row.match_id), sort: row.start_time },
       event: { text: row.event.name, href: eventHref(row.event.event_id) },
-      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id) },
+      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) },
       result: row.won ? 'Win' : 'Loss',
       opponent: teamCellOr(row.opponent, 'Unknown'),
       k: row.kills,
@@ -766,7 +813,7 @@ export function teamHeroPoolRows(pool: PageTeam['hero_pool']): TableRow[] {
   return pool.map((row) => ({
     id: String(row.hero.hero_id),
     lowSample: row.win_rate.low_sample,
-    cells: { hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: row.hero.portrait }, picks: row.picks, win_rate: rateCell(row.win_rate) },
+    cells: { hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) }, picks: row.picks, win_rate: rateCell(row.win_rate) },
   }));
 }
 

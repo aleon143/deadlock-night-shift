@@ -35,7 +35,7 @@
     ]
   },
   "page": "series",
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": {
     "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
@@ -91,17 +91,17 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+            "hero": {"hero_id": 16, "name": "Calico", "portrait": "data/heroes/16/portrait.webp"},
             "wins": 1
           },
           {
             "games": 1,
-            "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+            "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
             "wins": 0
           },
           {
             "games": 1,
-            "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+            "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
             "wins": 0
           }
         ],
@@ -124,17 +124,17 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+            "hero": {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
             "wins": 1
           },
           {
             "games": 1,
-            "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+            "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
             "wins": 0
           },
           {
             "games": 1,
-            "hero": {"hero_id": 69, "name": "The Doorman", "portrait": null},
+            "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
             "wins": 0
           }
         ],
@@ -157,17 +157,17 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+            "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
             "wins": 1
           },
           {
             "games": 1,
-            "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+            "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
             "wins": 0
           },
           {
             "games": 1,
-            "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+            "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
             "wins": 0
           }
         ],
@@ -190,17 +190,17 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+            "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
             "wins": 1
           },
           {
             "games": 1,
-            "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+            "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
             "wins": 0
           },
           {
             "games": 1,
-            "hero": {"hero_id": 60, "name": "Sinclair", "portrait": null},
+            "hero": {"hero_id": 60, "name": "Sinclair", "portrait": "data/heroes/60/portrait.webp"},
             "wins": 0
           }
         ],
@@ -223,17 +223,17 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+            "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
             "wins": 1
           },
           {
             "games": 1,
-            "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+            "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
             "wins": 0
           },
           {
             "games": 1,
-            "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+            "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
             "wins": 0
           }
         ],
@@ -285,7 +285,7 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+            "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
             "wins": 0
           }
         ],
@@ -308,7 +308,7 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+            "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
             "wins": 0
           }
         ],
@@ -331,7 +331,7 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+            "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
             "wins": 0
           }
         ],
@@ -354,7 +354,7 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+            "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
             "wins": 0
           }
         ],
@@ -377,7 +377,7 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+            "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
             "wins": 0
           }
         ],

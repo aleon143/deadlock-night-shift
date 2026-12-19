@@ -9,7 +9,7 @@
     "series": []
   },
   "page": "series",
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": {
     "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
@@ -139,7 +139,7 @@
         "hero_pool": [
           {
             "games": 3,
-            "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+            "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
             "wins": 1
           }
         ],
@@ -162,17 +162,17 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+            "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
             "wins": 1
           },
           {
             "games": 1,
-            "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+            "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
             "wins": 0
           },
           {
             "games": 1,
-            "hero": {"hero_id": 27, "name": "Yamato", "portrait": null},
+            "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
             "wins": 0
           }
         ],
@@ -195,17 +195,17 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+            "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
             "wins": 1
           },
           {
             "games": 1,
-            "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+            "hero": {"hero_id": 7, "name": "Wraith", "portrait": "data/heroes/7/portrait.webp"},
             "wins": 0
           },
           {
             "games": 1,
-            "hero": {"hero_id": 20, "name": "Ivy", "portrait": null},
+            "hero": {"hero_id": 20, "name": "Ivy", "portrait": "data/heroes/20/portrait.webp"},
             "wins": 0
           }
         ],
@@ -228,12 +228,12 @@
         "hero_pool": [
           {
             "games": 2,
-            "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+            "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
             "wins": 0
           },
           {
             "games": 1,
-            "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+            "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
             "wins": 1
           }
         ],
@@ -256,12 +256,12 @@
         "hero_pool": [
           {
             "games": 2,
-            "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+            "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
             "wins": 1
           },
           {
             "games": 1,
-            "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+            "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
             "wins": 0
           }
         ],
@@ -284,17 +284,17 @@
         "hero_pool": [
           {
             "games": 1,
-            "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+            "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
             "wins": 1
           },
           {
             "games": 1,
-            "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+            "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
             "wins": 0
           },
           {
             "games": 1,
-            "hero": {"hero_id": 60, "name": "Sinclair", "portrait": null},
+            "hero": {"hero_id": 60, "name": "Sinclair", "portrait": "data/heroes/60/portrait.webp"},
             "wins": 0
           }
         ],

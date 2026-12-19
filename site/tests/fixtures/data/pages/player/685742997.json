@@ -28,7 +28,7 @@
   "hero_pool": [
     {
       "games": 1,
-      "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+      "hero": {"hero_id": 16, "name": "Calico", "portrait": "data/heroes/16/portrait.webp"},
       "kda": {"n": 1, "value": 6.25},
       "souls_per_min": {"n": 1, "value": 1118.0265095729012},
       "win_rate": {
@@ -42,7 +42,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kda": {"n": 1, "value": 3.6666666666666665},
       "souls_per_min": {"n": 1, "value": 1063.836356619066},
       "win_rate": {
@@ -61,7 +61,7 @@
       "deaths": 4,
       "duration_s": 2037,
       "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-      "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+      "hero": {"hero_id": 16, "name": "Calico", "portrait": "data/heroes/16/portrait.webp"},
       "kills": 7,
       "match_id": 152343093,
       "net_worth": 37957,
@@ -76,7 +76,7 @@
       "deaths": 6,
       "duration_s": 2591,
       "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kills": 3,
       "match_id": 152324662,
       "net_worth": 45940,
@@ -101,7 +101,7 @@
     },
     "wins": 2
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

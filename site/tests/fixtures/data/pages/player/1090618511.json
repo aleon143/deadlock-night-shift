@@ -40,7 +40,7 @@
   "hero_pool": [
     {
       "games": 3,
-      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
       "kda": {"n": 3, "value": 1.3529411764705883},
       "souls_per_min": {"n": 3, "value": 774.1176470588235},
       "win_rate": {
@@ -54,7 +54,7 @@
     },
     {
       "games": 2,
-      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
       "kda": {"n": 2, "value": 8.2},
       "souls_per_min": {"n": 2, "value": 1070.086393088553},
       "win_rate": {
@@ -68,7 +68,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 60, "name": "Sinclair", "portrait": null},
+      "hero": {"hero_id": 60, "name": "Sinclair", "portrait": "data/heroes/60/portrait.webp"},
       "kda": {"n": 1, "value": 4.5},
       "souls_per_min": {"n": 1, "value": 766.7041965199589},
       "win_rate": {
@@ -87,7 +87,7 @@
       "deaths": 6,
       "duration_s": 1715,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
       "kills": 0,
       "match_id": 40973442,
       "net_worth": 24766,
@@ -102,7 +102,7 @@
       "deaths": 5,
       "duration_s": 1332,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
       "kills": 2,
       "match_id": 40968590,
       "net_worth": 15408,
@@ -117,7 +117,7 @@
       "deaths": 3,
       "duration_s": 2110,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
       "kills": 2,
       "match_id": 40961317,
       "net_worth": 37337,
@@ -132,7 +132,7 @@
       "deaths": 2,
       "duration_s": 1954,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 60, "name": "Sinclair", "portrait": null},
+      "hero": {"hero_id": 60, "name": "Sinclair", "portrait": "data/heroes/60/portrait.webp"},
       "kills": 3,
       "match_id": 39955841,
       "net_worth": 24969,
@@ -147,7 +147,7 @@
       "deaths": 6,
       "duration_s": 1594,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
       "kills": 3,
       "match_id": 39950076,
       "net_worth": 19704,
@@ -162,7 +162,7 @@
       "deaths": 2,
       "duration_s": 1594,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
       "kills": 2,
       "match_id": 39943414,
       "net_worth": 28723,
@@ -187,7 +187,7 @@
     },
     "wins": 2
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

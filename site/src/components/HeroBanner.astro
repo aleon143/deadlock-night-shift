@@ -1,0 +1,195 @@
+---
+/**
+ * Hero page banner (owner decision 2026-12-18, plan §13 "Hero imagery"): the hero's official
+ * card art beside the name, over the hero's dimmed official background.
+ *
+ * Every part of `art` is optional on its own. No card: the text takes the card's column. No
+ * background: the plain dark surface. No accent: the theme accent. The hero colour is only a
+ * thin decorative rule (under the card and along the bottom edge), never text or meaning.
+ *
+ * Contrast: the background shows at 50% in the art window (wide screens, right of the text
+ * column) and at 16% wherever text can sit. The brightest pixel of any pinned background then
+ * stays dark enough for `--text-muted` at 4.5:1 (measured: frontend report, e2e/hero-art.spec.ts).
+ */
+import type { PageHero } from '../lib/contracts.gen';
+import { assetHref } from '../lib/nav';
+
+interface Props {
+  name: string;
+  art: PageHero['art'];
+  eyebrow?: string;
+  subtitle?: string;
+  /** The page title is an h1; the gallery shows several banners, so it uses "p". */
+  heading?: 'h1' | 'p';
+}
+const { name, art, eyebrow = 'Hero', subtitle, heading: Heading = 'h1' } = Astro.props;
+
+const card = assetHref(art.card);
+const background = assetHref(art.background);
+---
+
+<header
+  class:list={['hero-banner', { 'has-card': card !== null, 'has-bg': background !== null }]}
+  style={art.accent ? `--hero-accent: ${art.accent}` : undefined}
+  data-card={card ? 'yes' : 'no'}
+  data-background={background ? 'yes' : 'no'}
+  data-accent={art.accent ? 'hero' : 'theme'}
+>
+  {background && <img class="bg" src={background} alt="" width="1280" height="722" decoding="async" />}
+  {background && <div class="scrim" aria-hidden="true" />}
+  <div class="container inner">
+    {
+      card && (
+        <div class="card-art">
+          <img src={card} alt="" width="280" height="380" fetchpriority="high" decoding="async" />
+        </div>
+      )
+    }
+    <div class="titles">
+      <p class="eyebrow">{eyebrow}</p>
+      <Heading class="name display">{name}</Heading>
+    </div>
+    <div class="details">
+      {subtitle && <p class="subtitle">{subtitle}</p>}
+    </div>
+  </div>
+  <div class="edge" aria-hidden="true"></div>
+</header>
+
+<style>
+  .hero-banner {
+    --hero-accent: var(--accent);
+    /* The background shows at --art-opacity in the art window. Behind text the scrim (--bg at
+       --scrim) leaves 0.5 × (1 − 0.68) = 16% of it. */
+    --art-opacity: 0.5;
+    --scrim: 68%;
+    /* The text column ends here; the art window is to its right (wide screens only). */
+    --text-zone: 100%;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-bottom: var(--space-8);
+    background: linear-gradient(180deg, var(--surface-1), var(--bg));
+    border-bottom: 1px solid var(--border);
+  }
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: right center;
+    opacity: var(--art-opacity);
+    pointer-events: none;
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--bg) var(--scrim), transparent) 0%,
+      color-mix(in srgb, var(--bg) var(--scrim), transparent) var(--text-zone),
+      transparent calc(var(--text-zone) + 16%)
+    );
+  }
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas: 'titles' 'details';
+    column-gap: var(--space-6);
+    row-gap: var(--space-3);
+    padding-top: var(--space-8);
+  }
+  .has-card .inner {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'card titles' 'card details';
+  }
+  .card-art {
+    grid-area: card;
+    align-self: end;
+    width: 168px;
+    height: 228px;
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+    box-shadow:
+      var(--lit-edge),
+      inset 0 -2px 0 var(--hero-accent);
+    overflow: hidden;
+  }
+  .card-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  .titles {
+    grid-area: titles;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .details {
+    grid-area: details;
+    min-width: 0;
+    padding-bottom: var(--space-6);
+  }
+  .name {
+    font-size: var(--text-2xl);
+  }
+  .subtitle {
+    max-width: 60ch;
+    color: var(--text-muted);
+    font-size: var(--text-md);
+  }
+  /* The hero colour as a hairline along the bottom edge, strongest near the card. */
+  .edge {
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--hero-accent) 18%, transparent 70%);
+    opacity: 0.7;
+  }
+
+  /* Wide screens: the right 36% of the banner stays free of text, for the art. The padding is
+     that 36% less the margin the centred container already leaves beside it. */
+  @media (min-width: 1024px) {
+    .has-bg {
+      --text-zone: 64%;
+    }
+    .has-bg .inner {
+      padding-right: max(var(--space-6), calc(36vw - max(0px, (100vw - var(--content-max)) / 2)));
+    }
+  }
+  @media (max-width: 640px) {
+    .inner {
+      column-gap: var(--space-4);
+      row-gap: var(--space-4);
+      padding-top: var(--space-6);
+    }
+    /* Card beside the title; subtitle takes the full width underneath. */
+    .has-card .inner {
+      grid-template-areas: 'card titles' 'details details';
+    }
+    .card-art {
+      width: 96px;
+      height: 130px;
+      border-bottom: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .name {
+      font-size: var(--text-xl);
+    }
+    .subtitle {
+      font-size: var(--text-sm);
+    }
+  }
+</style>

@@ -171,14 +171,19 @@ def _nested(
     matches = _list(entry, "matches", ref)
     found = [note for match in matches if (note := notes.get(_raw_id(match, ref))) is not None]
     games = [_game_facts(match, f"{ref}/matches/{i}", notes) for i, match in enumerate(matches)]
-    unexplained = any(game.status is GameStatus.UNAVAILABLE and game.review for game in games)
+    # Unflagged placeholders leave the result open, unless numbered past the series' format
+    # (a stray row): ``SeriesRef.status_for`` decides once the format is known (events-regions r4).
+    unexplained = tuple(
+        game.number for game in games if game.status is GameStatus.UNAVAILABLE and game.review
+    )
     series = SeriesRef(
         team_a=team_a,
         team_b=team_b,
         region=parse_region(entry.get("region")) or _unanimous(note.region for note in found),
         stage=parse_stage(entry.get("title")) or _unanimous(note.stage for note in found),
         format=_unanimous(note.format for note in found) or SeriesFormat.UNKNOWN,
-        status=SeriesStatus.UNRESOLVED if unexplained else SeriesStatus.COMPLETED,
+        status=SeriesStatus.COMPLETED,
+        placeholder_games=unexplained,
         vod=clean_url(entry.get("match_vod")),
     )
     for game in games:

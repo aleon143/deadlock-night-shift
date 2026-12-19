@@ -28,7 +28,7 @@
   "hero_pool": [
     {
       "games": 2,
-      "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
       "kda": {"n": 2, "value": 3.375},
       "souls_per_min": {"n": 2, "value": 1186.2445980985306},
       "win_rate": {
@@ -47,7 +47,7 @@
       "deaths": 4,
       "duration_s": 2037,
       "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-      "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
       "kills": 5,
       "match_id": 152343093,
       "net_worth": 36853,
@@ -62,7 +62,7 @@
       "deaths": 4,
       "duration_s": 2591,
       "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-      "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
       "kills": 11,
       "match_id": 152324662,
       "net_worth": 54646,
@@ -87,7 +87,7 @@
     },
     "wins": 0
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

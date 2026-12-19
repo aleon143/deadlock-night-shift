@@ -1,4 +1,5 @@
 {
+  "art": {"accent": "#D4AD0E", "background": "data/heroes/72/background.webp", "card": "data/heroes/72/card.webp"},
   "averages": {
     "damage_per_min": {"n": 10, "value": 687.0139360091863},
     "healing_per_min": {"n": 10, "value": 239.75259669085025},
@@ -114,7 +115,7 @@
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
-  "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+  "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
   "page": "hero",
   "recent_matches": [
     {
@@ -268,7 +269,7 @@
     },
     "wins": 8
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [
     {
