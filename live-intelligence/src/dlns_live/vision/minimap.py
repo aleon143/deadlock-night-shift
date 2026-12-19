@@ -18,14 +18,15 @@ diamond is quiet (`busy <= busy_max`: plain map background), and None otherwise:
 (a hero portrait, a ping, an ability effect) covers the spot, so this frame says nothing.
 When the minimap itself is not on screen every structure is None.
 
-`StructureTracker` turns the per-frame observations into destruction events by k-of-n
-debouncing; it has no dependencies and is meant to be called by the engine.
+`StructureTracker` turns the per-frame observations into destruction events by debouncing
+over elapsed time; it has no dependencies and is meant to be called by the engine.
 """
 
 from __future__ import annotations
 
 import json
 from collections import deque
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -153,7 +154,8 @@ class MinimapReader:
 class DestructionEvent:
     key: str
     time_s: float  # time of the first frame of the sustained absence (best estimate)
-    declared_s: float  # time of the frame at which the tracker became sure
+    declared_s: float  # time of the frame at which the tracker became sure (live latency)
+    before_join: bool = False  # True: already gone when observation began; time_s is a bound
 
     def __iter__(self):
         """Unpacks as `(key, time_s)`, the pair the engine consumes."""
@@ -161,70 +163,116 @@ class DestructionEvent:
         yield self.time_s
 
 
+_LOSS_FEATURE = {
+    "guardian": "guardians_lost",
+    "walker": "walkers_lost",
+    "base_guardian": "base_lost",
+    "shrine": "base_lost",
+}
+_SIDES = ("amber", "sapphire")
+
+
 class StructureTracker:
-    """k-of-n debouncing of `StructureObs` into one-way destruction events.
+    """Debounces `StructureObs` into one-way destruction events, by elapsed time.
 
-    A structure must first be seen present on `arm_frames` frames (so a minimap that comes up
-    without icons, as before the game starts, destroys nothing). It is then declared destroyed
-    when `absent_needed` of its last `window` informative observations (present True/False;
-    None is ignored) are absent. Destroyed structures never come back. Defaults are the values
-    measured at 1 fps (`minimap_model.json`); `fps` scales the frame counts for other rates.
+    Evidence is measured in seconds, not frames, so the result does not depend on the sampling
+    rate or on dropped frames: every frame is worth the time since the previous `update`
+    call, capped at `max_dt_s` (a frame after a gap proves nothing about the gap). `time_s`
+    may be game clock or video time but must be the same clock on every call.
 
-    `time_s` may be any monotonic time (game clock or video time); the tracker only copies it.
+    - A structure is *armed* after `arm_s` seconds of present readings with no absent reading
+      in between, so a minimap that comes up without icons (before the game starts) destroys
+      nothing and a trooper wave on a destroyed spot is not taken for the icon.
+    - An armed structure is declared destroyed when `absent_s` of the last `window_s` seconds
+      of informative readings (present True/False; None is ignored and stops no clock) were
+      absent. Destroyed structures never come back.
+    - Late join: a structure that has never been seen present and has read absent for
+      `late_absent_s` seconds without a single present reading is taken as lost before the
+      tracker started (`lost_before_join`). No event is emitted for it unless
+      `emit_late_join=True`, and it is withdrawn if the icon later shows up.
+
+    Until every structure behind a count is armed, destroyed or lost-before-join, that count
+    is unknown: `lost_counts()` gives None for it and `counts_known()` is False.
+
+    Defaults are in `minimap_model.json`. `fps` is only a hint for the weight of the very
+    first frame. `arm_frames`, `window` and `absent_needed` are the old names of the three
+    durations (they were frame counts at 1 fps, that is, seconds).
     """
 
     def __init__(
         self,
         *,
         fps: float | None = None,
-        arm_frames: int | None = None,
-        window: int | None = None,
-        absent_needed: int | None = None,
+        arm_s: float | None = None,
+        window_s: float | None = None,
+        absent_s: float | None = None,
+        late_absent_s: float | None = None,
+        max_dt_s: float | None = None,
+        emit_late_join: bool = False,
+        arm_frames: float | None = None,
+        window: float | None = None,
+        absent_needed: float | None = None,
+        keys: Iterable[str] | None = None,
     ) -> None:
-        defaults = json.loads(MODEL_PATH.read_text())["tracker"]
-        scale = (fps or defaults["fps"]) / defaults["fps"]
-        self.arm_frames = arm_frames or max(1, round(defaults["arm_frames"] * scale))
-        self.window = window or max(1, round(defaults["window"] * scale))
-        self.absent_needed = absent_needed or max(1, round(defaults["absent_needed"] * scale))
-        if self.absent_needed > self.window:
-            raise ValueError("absent_needed cannot exceed window")
-        self._seen: dict[str, int] = {}
-        self._recent: dict[str, deque[tuple[float, bool]]] = {}
+        model = json.loads(MODEL_PATH.read_text())
+        d = model["tracker"]
+        self.arm_s = float(arm_s or arm_frames or d["arm_s"])
+        self.window_s = float(window_s or window or d["window_s"])
+        self.absent_s = float(absent_s or absent_needed or d["absent_s"])
+        self.late_absent_s = float(late_absent_s or d["late_absent_s"])
+        self.max_dt_s = float(max_dt_s or d["max_dt_s"])
+        if self.absent_s > self.window_s:
+            raise ValueError("absent_s cannot exceed window_s")
+        self.emit_late_join = emit_late_join
+        self.keys = list(keys) if keys is not None else [x["key"] for x in model["structures"]]
+        self._first_dt = min(self.max_dt_s, 1.0 / fps if fps else 1.0)
+        self._last_time: float | None = None
+        self._present_s: dict[str, float] = {}  # seconds of present readings
+        self._unseen_absent: dict[str, tuple[float, float]] = {}  # key -> (first time, seconds)
+        self._recent: dict[str, deque[tuple[float, bool, float]]] = {}
         self.destroyed: dict[str, DestructionEvent] = {}
+        self.lost_before_join: dict[str, DestructionEvent] = {}
 
-    def params(self) -> dict[str, int]:
+    def params(self) -> dict[str, float]:
         return {
-            "arm_frames": self.arm_frames,
-            "window": self.window,
-            "absent_needed": self.absent_needed,
+            "arm_s": self.arm_s,
+            "window_s": self.window_s,
+            "absent_s": self.absent_s,
+            "late_absent_s": self.late_absent_s,
+            "max_dt_s": self.max_dt_s,
         }
+
+    def _armed(self, key: str) -> bool:
+        return self._present_s.get(key, 0.0) >= self.arm_s - 1e-6
 
     def is_standing(self, key: str) -> bool | None:
-        """True/False once known; None while the structure has never been seen."""
-        if key in self.destroyed:
+        """True/False once known; None while the structure's state is unknown."""
+        if key in self.destroyed or key in self.lost_before_join:
             return False
-        return True if self._seen.get(key, 0) >= self.arm_frames else None
+        return True if self._armed(key) else None
 
-    def lost_counts(self) -> dict[str, int]:
-        """Destroyed structures per side as the contract's state features (docs/contracts.md §2):
+    def lost_counts(self) -> dict[str, int | None]:
+        """Lost structures per side as the contract's state features (docs/contracts.md §2):
         `<side>_guardians_lost`, `<side>_walkers_lost`, `<side>_base_lost` (base guardians +
-        shrines). Counts what has been declared so far; never decreases."""
-        out = {
-            f"{side}_{name}": 0
-            for side in ("amber", "sapphire")
-            for name in ("guardians_lost", "walkers_lost", "base_lost")
-        }
-        names = {
-            "guardian": "guardians_lost",
-            "walker": "walkers_lost",
-            "base_guardian": "base_lost",
-            "shrine": "base_lost",
-        }
-        for key in self.destroyed:
+        shrines). A count is None until the state of every structure behind it is known;
+        structures lost before the tracker joined are included."""
+        lost = {f"{side}_{name}": 0 for side in _SIDES for name in set(_LOSS_FEATURE.values())}
+        unknown = set()
+        for key in self.keys:
             side, tier = key.split(":")[:2]
-            if tier in names:
-                out[f"{side}_{names[tier]}"] += 1
-        return out
+            if tier not in _LOSS_FEATURE:
+                continue
+            feature = f"{side}_{_LOSS_FEATURE[tier]}"
+            standing = self.is_standing(key)
+            if standing is None:
+                unknown.add(feature)
+            elif not standing:
+                lost[feature] += 1
+        return {k: (None if k in unknown else v) for k, v in sorted(lost.items())}
+
+    def counts_known(self) -> bool:
+        """True once every loss count is a number (see `lost_counts`)."""
+        return all(v is not None for v in self.lost_counts().values())
 
     def update(self, time_s, observations=None) -> list[DestructionEvent]:
         """Feed one frame. Accepts `update(time_s, observations)` or, as the pipeline calls it,
@@ -232,23 +280,47 @@ class StructureTracker:
         least `key` and `present`. Each returned event unpacks as `(key, time_s)`."""
         if not isinstance(time_s, int | float):
             time_s, observations = observations, time_s
+        if self._last_time is None or time_s <= self._last_time:
+            dt = self._first_dt if self._last_time is None else 0.0
+        else:
+            dt = min(time_s - self._last_time, self.max_dt_s)
+        self._last_time = time_s if self._last_time is None else max(time_s, self._last_time)
         events = []
         for item in observations:
             obs = (
                 StructureObs(item["key"], item["present"], 0.0) if isinstance(item, dict) else item
             )
-            if obs.present is None or obs.key in self.destroyed:
+            key = obs.key
+            if obs.present is None or key in self.destroyed:
                 continue
-            seen = self._seen.get(obs.key, 0)
             if obs.present:
-                self._seen[obs.key] = seen + 1
-            elif seen < self.arm_frames:
-                continue  # not armed: absence before the icon was ever seen means nothing
-            recent = self._recent.setdefault(obs.key, deque(maxlen=self.window))
-            recent.append((time_s, obs.present))
-            absent = [t for t, present in recent if not present]
-            if len(absent) >= self.absent_needed:
-                event = DestructionEvent(obs.key, absent[0], time_s)
-                self.destroyed[obs.key] = event
+                self._present_s[key] = self._present_s.get(key, 0.0) + dt
+                self._unseen_absent.pop(key, None)
+                if self._armed(key):
+                    self.lost_before_join.pop(key, None)  # the icon is there after all
+            elif not self._armed(key):
+                # Absence before the icon was armed: only the late-join rule may use it, and
+                # the present readings so far were not the icon (trooper waves and portraits
+                # make a destroyed spot read present now and then), so arming starts over.
+                self._present_s[key] = 0.0
+                if key not in self.lost_before_join:
+                    first, total = self._unseen_absent.get(key, (time_s, 0.0))
+                    total += dt
+                    self._unseen_absent[key] = (first, total)
+                    if total >= self.late_absent_s - 1e-6:
+                        event = DestructionEvent(key, first, time_s, before_join=True)
+                        self.lost_before_join[key] = event
+                        if self.emit_late_join:
+                            events.append(event)
+                continue
+            recent = self._recent.setdefault(key, deque())
+            recent.append((time_s, obs.present, dt))
+            total = sum(w for _, _, w in recent)
+            while total - recent[0][2] >= self.window_s - 1e-6:
+                total -= recent.popleft()[2]
+            absent = [(t, w) for t, present, w in recent if not present]
+            if sum(w for _, w in absent) >= self.absent_s - 1e-6:
+                event = DestructionEvent(key, absent[0][0], time_s)
+                self.destroyed[key] = event
                 events.append(event)
         return events

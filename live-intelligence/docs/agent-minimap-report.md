@@ -10,7 +10,7 @@ Branch `research/li-minimap`, 2026-12-19. Details and all tables: [minimap.md](m
   tracker defaults.
 - `src/dlns_live/tools/eval_minimap.py`: `extract` (video to minimap crops plus sparse clock
   OCR) and `eval` (reader and tracker against API objectives).
-- `tests/minimap/`: 17 tests, six real crops (240 KB): all standing, guardians destroyed,
+- `tests/minimap/`: 31 tests, six real crops and one reading sequence (240 KB): all standing, guardians destroyed,
   occluded, low health, lane line over a destroyed spot, minimap not drawn.
 - `docs/minimap.md`: mapping, method, results, limits, Mid Boss / Rejuvenator / Urn note.
 
@@ -29,21 +29,42 @@ Branch `research/li-minimap`, 2026-12-19. Details and all tables: [minimap.md](m
 reader = MinimapReader.load_default()
 reader.is_minimap_visible(crop) -> bool
 reader.read(crop) -> list[StructureObs]   # key, present (True/False/None), score, busy, dim
-tracker = StructureTracker()              # StructureTracker(fps=4.0) scales the frame counts
+tracker = StructureTracker()              # time-based; fps= is accepted but only a hint
 tracker.update(observations, time_s)      # or update(time_s, observations)
-tracker.lost_counts()                     # contract features: <side>_guardians_lost, ...
-tracker.is_standing(key)
+    # -> list[DestructionEvent(key, time_s, declared_s, before_join)], unpacks as (key, time_s)
+tracker.lost_counts()    # {"amber_guardians_lost": int | None, ...}: None = not known yet
+tracker.counts_known()   # True once all six counts are numbers
+tracker.is_standing(key) # True / False / None
+tracker.lost_before_join # {key: DestructionEvent(before_join=True)}; not emitted by update()
+                         # unless StructureTracker(emit_late_join=True)
 ```
 
-Differences from what the lead described:
+Notes for the pipeline:
 
-- `update` returns `DestructionEvent` objects (`key`, `time_s`, `declared_s`). Each unpacks as
-  `(key, time_s)`, so `for key, t in tracker.update(...)` works; `declared_s` is the frame at
-  which the tracker became sure (about 10 s later at 1 fps).
-- Observations may be `StructureObs` or dicts with `key` and `present`.
-- `read` also returns `<side>:patron` (always present in practice). Keys use `left`, `center`,
-  `right` for lanes and `0`, `1` for shrines (0 = `TitanShieldGenerator1`, the right-hand icon).
-- The tracker copies whatever time it is given (game clock or video time).
+- `time_s` must be one clock on every call (video time is fine). Evidence is elapsed time
+  between calls, capped at 1.5 s per frame, so dropped frames and any fps are handled.
+- `time_s` of an event is when the absence began; `declared_s` is when it was emitted. Live
+  latency is `declared_s` (held-out median +21 s, p90 +40 s, max +56 s after the API time).
+- Late join: do not treat objectives as observed on the first visible minimap. Use
+  `tracker.lost_counts()` (None per count until known) or gate on `tracker.counts_known()`.
+  Structures already gone at join show up in `lost_counts()` and `lost_before_join` after
+  30 s; they produce no event by default because their time is unknown.
+- `read` also returns `<side>:patron`. Keys use `left`, `center`, `right` and shrine `0`, `1`.
+
+## Review findings (model-serve r1, cv-engine r3)
+
+- **r1 #3 (P1), confirmed and fixed.** Reproduced: at 6 fps the old tracker declared
+  `sapphire:guardian:center` at video 1412.83 (API 534 s). The tracker now counts seconds.
+  Regression on those real readings at 1, 2 and 6 fps
+  (`tests/minimap/fixtures/qp0_guardian_occlusion_6fps.json`).
+- **r1 #8 (P2), confirmed and fixed.** Counts are None until known; late-join rule validated
+  at 28 join points (0 wrong counts; arming time tuned on all four games, see minimap.md).
+- **r1 #9 (P2), confirmed and fixed.** `eval_minimap.py` and `minimap.md` report first-absence
+  and declared timing; Codex's declared numbers (21 / 40 / 56 s) reproduce exactly.
+- **r1 #18 (P2), fixed** for the minimap tool: `label_source: "api"` on every structure row,
+  per-tier block and late-join row.
+- **cv-engine r3 #5, fixed.** `extract --out` and `eval --json` go through
+  `config.writable_path` before anything is created; CLI test for both.
 
 ## Decisions taken alone
 
@@ -51,8 +72,8 @@ Differences from what the lead described:
   so the held-out set is the second VOD only.
 - The "third game" of `kSoLtekXbKk` (video 7120..8880 s) is match 112714806 shown again; it is
   reported separately and not counted as held-out.
-- Tracker default is 10 of 12 frames. The data would have allowed 3 of 3; the margin is for
-  low-health icons, which these games did not exercise.
+- Tracker default is 10 s absent out of 12 s. The data would have allowed less; the margin is
+  for low-health icons, which these games did not exercise.
 - Files written outside the repository tree, all under the lead's `data/minimap/`: crops and
   clock samples for both VODs, `eval_*.json`, `evidence/*.png`, `vis_kSoL/`.
 
