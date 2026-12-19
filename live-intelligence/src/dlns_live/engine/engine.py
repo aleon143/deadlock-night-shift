@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from dlns_live.engine.clock import ClockDecision, ClockTracker
+from dlns_live.engine.extras import ExtraTracker
 from dlns_live.engine.filters import DebouncedFlag, ValueFilter, Voter
 from dlns_live.vision.hud import SCREENS, HudObservation
 from dlns_live.vision.parse import normalize_name
@@ -201,6 +202,8 @@ class Engine:
 
     def _reset_trackers(self) -> None:
         self._reset_screen_trackers()
+        self.extras = ExtraTracker()
+        self.extras.draft = getattr(self, "_last_draft", None)
         self._last_live: tuple[int, float] | None = None  # (game time, video time)
         self._full_cover_v: float | None = None  # last frame with clock and all portraits
         self._now_v: float | None = None
@@ -412,6 +415,9 @@ class Engine:
             # The majority flipped: what was tracked per screen side belongs to the other
             # faction now, and deaths may have been credited to the wrong side.
             self._reset_screen_trackers()
+            draft, claims = self.extras.draft, self.extras.mid_boss_claims
+            self.extras.reset()  # hero, respawn and glow readings were per screen side
+            self.extras.draft, self.extras.mid_boss_claims = draft, claims
             m.kills_complete = False
             self._window_gap_t = None  # set again when the portraits are next read
             self._reconfirm = 2
@@ -523,6 +529,7 @@ class Engine:
         a portrait found dead at its next reading died at an unknown time."""
         m.kills_complete = False
         self._window_gap_t = game_time_s
+        self.extras.coverage_break()
         for s in SCREENS:
             for i in range(6):
                 self.dead[s][i].break_run()
@@ -691,6 +698,8 @@ class Engine:
         )
 
     def process(self, obs: HudObservation) -> Tick:
+        if obs.draft and obs.draft.get("picks"):
+            self._last_draft = obs.draft  # shown before the game; given to the next match
         if not obs.in_game:
             events = self._postgame(obs) if obs.postgame else []
             phase = "post_game" if obs.postgame else "unknown"
@@ -785,6 +794,21 @@ class Engine:
                 faction = "amber" if s == m.amber_screen else "sapphire"
                 self._update_souls(obs, s, faction, t)
             events += self._update_deaths(obs, t)
+            screen_of = {f: self._screen_of(f) for f in FACTIONS}
+            for faction, ct in self.extras.update(obs, t, screen_of):  # type: ignore[arg-type]
+                n = len(self.extras.mid_boss_claims)
+                events.append(
+                    self._emit(
+                        "mid_boss",
+                        f"mid_boss:{n}",
+                        obs.video_time_s,
+                        ct,
+                        faction,
+                        other(faction),
+                        0.8,
+                        {"source": "kill feed or banner"},
+                    )
+                )
             self._conf["souls"] = self._souls_confidence(t)
             features = self.features(t)
         else:
@@ -849,6 +873,14 @@ class Engine:
         if any(s is None for s in states):
             return None
         return 6 - sum(bool(s) for s in states)
+
+    def context(self) -> dict:
+        """Contract 6.1 pre-game context for the current match, from the broadcast."""
+        m = self.match
+        if m is None:
+            return {}
+        screen_of = {f: s for f in FACTIONS if (s := self._screen_of(f)) is not None}
+        return self.extras.context(screen_of, m.team_ids)
 
     def _soul_distribution(self, faction: str, t: int) -> tuple[float | None, float | None]:
         """Contract 6.2: the richest player's share of the team's souls and the standard
@@ -924,7 +956,13 @@ class Engine:
             f[f"{faction}_base_lost"] = (
                 float(lost.get("base_guardian", 0) + lost.get("shrine", 0)) if obj else None
             )
-            f[f"{faction}_mid_boss"] = None  # not read from the broadcast yet
+            f[f"{faction}_mid_boss"] = self.extras.mid_boss(faction, t)
+            screen = self._screen_of(faction)
+            dead = [d.state for d in self.dead[screen]] if screen else [None] * 6
+            f[f"{faction}_dead_s"] = (
+                self.extras.dead_s(screen, dead, t) if screen and covered else None
+            )
+            f[f"{faction}_rejuv_active"] = self.extras.rejuv_active(screen, t) if screen else None
         return f
 
     def _state(self, obs: HudObservation, phase: str, t: int | None) -> dict:

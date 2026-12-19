@@ -38,6 +38,21 @@ def _event_row(e, run_id: str) -> dict[str, Any]:
     return row
 
 
+def _match_start(match_id: int | None) -> int:
+    """When the game started, for ratings computed from earlier results only. A recorded
+    game is replayed long after it was played: its own start time comes from the archived
+    payload (read only). A live game, or one not in the archive, uses the wall clock."""
+    if match_id is not None:
+        try:
+            from dlns_live.ml.features import _start_epoch
+            from dlns_live.tools.labels import load_match
+
+            return _start_epoch(load_match(match_id)["start_time"])
+        except Exception:  # not archived, or no start time: it is being played now
+            pass
+    return int(time.time())
+
+
 class Pipeline:
     def __init__(
         self,
@@ -76,6 +91,7 @@ class Pipeline:
         self._tracker = None
         self._tracker_match: str | None = None
         self._late_lost: set[str] = set()
+        self._match_start_utc: dict[str, int] = {}
         self._n = 0
         # The match last written and the key it was written under. The object is held, not
         # its id(): a finished match is freed and its id() can be handed to a later one.
@@ -199,7 +215,7 @@ class Pipeline:
                 if e.type == "match_end" and e.status == "confirmed" and m.match_id is not None:
                     self.store.put_outcome(m.match_id, e.side, m.final_game_time_s, "broadcast")
         if m is not None and tick.phase == "in_game" and tick.features is not None and self.model:
-            pred = self.model.predict(tick.features)
+            pred = self._predict(tick.features, m)
             prediction = {
                 "amber": round(pred.p_amber, 4),
                 "sapphire": round(pred.p_sapphire, 4),
@@ -241,6 +257,19 @@ class Pipeline:
         if m is None or not obs.in_game or tick.phase == "replay" or self.engine.held:
             return None
         return m.match_key
+
+    def _predict(self, features: dict, m):
+        """Contract 6.1: models that take pre-game context get it from what the broadcast
+        showed, plus the start time; older models get features only."""
+        import inspect
+
+        if "context" not in inspect.signature(self.model.predict).parameters:
+            return self.model.predict(features)
+        context = self.engine.context()
+        if self._match_start_utc.get(m.match_key) is None:
+            self._match_start_utc[m.match_key] = _match_start(m.match_id)
+        context["match_start_utc"] = self._match_start_utc[m.match_key]
+        return self.model.predict(features, context=context)
 
     def _structures(self, obs: HudObservation, tick: Tick) -> None:
         """Feed minimap readings to the structure tracker and record destructions."""
