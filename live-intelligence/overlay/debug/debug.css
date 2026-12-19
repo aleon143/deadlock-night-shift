@@ -104,11 +104,21 @@ h2 {
   color: var(--negative);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 16px;
   align-items: start;
+}
+
+.col {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
 }
 
 @media (max-width: 1000px) {

@@ -1,0 +1,203 @@
+# OBS integration
+
+How to show the live win probability in OBS and how to feed the analyzer from OBS.
+
+**Verification status.** OBS Studio is not installed on the machine this was built on. Each step
+is marked:
+
+- **[verified here]** run on the development machine (headless Chromium 1920x1080, real HTTP
+  server, automated tests);
+- **[unverified]** written from OBS and obs-websocket documentation, never run against a real
+  OBS. Treat these as a first draft to correct on the broadcast machine.
+
+Nothing here changes an existing OBS configuration except adding one Browser Source, which you do
+by hand. The obs-websocket client in this project can only read (see option b).
+
+## 1. Start the service
+
+```sh
+cd live-intelligence
+uv sync
+
+# Demo with synthetic data, no broadcast and no computer vision:
+uv run python -m dlns_live.serve.replay --file overlay/sample/state_sample.jsonl --speed 4 --loop
+```
+
+**[verified here]** The service listens on `http://127.0.0.1:8765` (localhost only):
+
+| URL | What |
+|---|---|
+| `/overlay/` | the Browser Source page (transparent, 1920x1080) |
+| `/overlay/?demo=1` | the same page animating built-in synthetic data, no server data needed |
+| `/debug/` | developer view: annotated frame, full state, confidence, events, history |
+| `/state`, `/history`, `/health` | JSON |
+| `/events` | Server-Sent Events: `state` on every snapshot, `heartbeat` every second |
+
+With the real analyzer the pipeline starts the same server itself (see
+`docs/agent-serve-report.md`, "API for the pipeline").
+
+## 2. Add the overlay as a Browser Source
+
+1. **[unverified]** In the scene that shows the game: *Sources* → **+** → **Browser** → create new,
+   name it e.g. `Win probability`.
+2. **[unverified]** Set:
+   - **URL**: `http://127.0.0.1:8765/overlay/`
+   - **Width** `1920`, **Height** `1080` (the page is laid out for exactly this size; if the
+     canvas is another size, keep 1920x1080 here and scale the source in the preview with
+     *Transform → Fit to screen*);
+   - **Use custom frame rate**: off (30 fps is plenty; the page animates with CSS transitions);
+   - **Custom CSS**: leave the OBS default
+     (`body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hidden; }`).
+     The page already sets a transparent background itself, so an empty box also works;
+   - **Shutdown source when not visible**: on (frees the connection when the scene is not used);
+   - **Refresh browser when scene becomes active**: on (a fresh connection and history every
+     time you cut to the game scene).
+3. **[unverified]** Put the source above the game capture in the source list and lock it.
+4. **[verified here, in Chromium]** Transparency: everything except the card is fully transparent
+   (`omitBackground` screenshot has alpha 0 outside the card). OBS's browser is Chromium-based
+   (CEF), so the same is expected there, but it was not observed in OBS.
+
+### Placement and options (URL query)
+
+**[verified here]** in Chromium over a real 1920x1080 Night Shift frame: the default position does
+not cover the top bar, the minimap, the player HUD or the ability bar.
+
+| Parameter | Values | Default | Effect |
+|---|---|---|---|
+| `pos` | `mr` `ml` `tr` `tl` `br` `bl` `bc` `tc` `lower` | `mr` | anchor of the 400 px card. `mr`: right edge, under the top bar, above the minimap. `lower`: bottom strip between the ability bar and the minimap; use with `compact=1&scale=0.85` |
+| `scale` | `0.4` … `3` | `1` | size of the card, scaled from its anchor |
+| `x`, `y` | px | `24` | distance from the anchored edges (`y` applies to top/bottom anchors) |
+| `theme` | `dark` `light` `contrast` | `dark` | panel colours; `contrast` is opaque black for very busy footage |
+| `compact` | `1` | off | names, percentages and bar only |
+| `events` | `0` | on | hide the event list |
+| `graph` | `0` | on | hide the history sparkline |
+| `autohide` | `1` | off | fade the card out while there is no game (`idle`) |
+| `server` | base URL | same origin | where to fetch state from, if the page is not served by the service |
+| `demo` | `1`, or a fixed state: `live` `stale` `idle` `unreliable` `disconnected` `replay` | off | built-in synthetic data, for layout checks |
+| `swap` | `1` | off | demo only: put amber on the right, to check that sides follow the data |
+| `bg` | `dark` `bright` | none | layout checks only: paints a background. Never use in a broadcast |
+
+Example for a lower strip: `http://127.0.0.1:8765/overlay/?pos=lower&compact=1&scale=0.85`.
+
+To check a layout without any server, **[verified here]** open
+`live-intelligence/overlay/index.html?demo=1` as a local file (in OBS: tick *Local file*; then
+append the query in the URL form `file:///.../overlay/index.html?demo=1`, **[unverified]**).
+
+### What the overlay shows
+
+- Team names in their side colour: amber (gold) and sapphire (blue). Which team is drawn on the
+  left comes from `sides.*.screen` in each snapshot, never from team identity, so it follows the
+  side swap between games.
+- Win probability for both teams (whole percentages that always add to 100, tabular figures, a
+  digit only changes when the value has moved by 0.8 points) and a bar.
+- A sparkline of the left team's probability over game time for the current match; breaks in the
+  line are periods without a live probability.
+- Game clock, the five most recent detected events (a `?` marks a detection under 0.6
+  confidence), a status dot, a three-bar confidence indicator (worst field confidence: ≥ 0.9
+  three bars, ≥ 0.7 two, otherwise one) and the model tier.
+
+### What it shows when the signal is not trustworthy
+
+The overlay never keeps an old probability on screen as if it were current. Percentages, bar and
+clock are removed, colours go grey, and a message says why:
+
+| Situation | Decided by | Message |
+|---|---|---|
+| no snapshot for more than 5 s (`stale_after_s`) | service watchdog | **Signal lost** |
+| analyzer reports `stale` | snapshot `health.status` | **Signal lost** |
+| analyzer reports `unreliable`, or sends no health | snapshot / service | **Reading unreliable** |
+| no game on screen (`idle`), by phase | snapshot | **Waiting for match**, **Draft**, **Game over** |
+| broadcast replay or pause while live | snapshot `phase` | **Replay**, **Paused** |
+| page cannot reach the service, or 4 s without a heartbeat | overlay | **Disconnected** (retries every 0.5 → 5 s) |
+
+**[verified here]** in Chromium against the running service: live → stale (watchdog) → live, and
+kill the service → Disconnected → restart → live again without reloading the page. The server
+also blanks `win_probability` in what it serves whenever the status is not `live`.
+
+## 3. Feeding the analyzer
+
+The analyzer needs clean game frames (the HUD regions it reads). Three ways to get them on macOS:
+
+### a. OBS Virtual Camera, read with OpenCV (AVFoundation)
+
+1. **[unverified]** OBS → *Start Virtual Camera*. In the virtual camera settings choose the
+   output type **Source** (or a scene without the overlay) so the analyzer does not see the
+   overlay; with *Program* it sees everything that goes to air.
+2. **[unverified]** Read it as a camera: `cv2.VideoCapture(index, cv2.CAP_AVFOUNDATION)`; the
+   index of "OBS Virtual Camera" depends on the other cameras attached (try 0, 1, 2 and check the
+   frame size). macOS asks for Camera permission for the terminal that runs Python.
+
+| | |
+|---|---|
+| Pros | Full frame rate; lowest latency; no polling load on OBS; plain OpenCV |
+| Cons | Device index is not stable; Camera permission prompt; one consumer at a time in practice; resolution and colour are whatever the virtual camera outputs (may be scaled from the canvas); occupies the virtual camera if the production already uses it |
+| Expected latency | about 1–3 frames (roughly 30–100 ms at 30–60 fps). Estimate, **not measured** |
+
+### b. obs-websocket `GetSourceScreenshot` polling
+
+1. **[unverified]** OBS → *Tools → WebSocket Server Settings* → enable, port `4455`, keep
+   authentication on and copy the password (*Show Connect Info*).
+2. Poll a named source (the game capture, so the overlay is never in the picture):
+
+   ```python
+   from dlns_live.capture.obsws import ObsFrameGrabber
+
+   with ObsFrameGrabber("ws://127.0.0.1:4455", password="...") as obs:
+       print(obs.version()["obsWebSocketVersion"], obs.current_scene())
+       jpeg = obs.grab("Deadlock Capture", width=1920)  # encoded JPEG bytes
+   ```
+
+   **[verified here against a fake server only]**: the Hello/Identify/Identified handshake, the
+   SHA-256 challenge authentication (checked against an independent `openssl` computation of the
+   documented formula), `GetVersion`, `GetCurrentProgramScene`, `GetSourceScreenshot` and its
+   base64 decoding, error codes and reconnecting. **Untested against a real OBS.** In particular
+   the image format name (`jpg`) should be checked against `obs.version()["supportedImageFormats"]`.
+
+   The client is read-only by construction: it refuses to send any request other than those
+   three, subscribes to no events, and therefore cannot switch scenes or change settings.
+
+| | |
+|---|---|
+| Pros | Picks one source by name (no overlay feedback, no device index); no Camera permission; works alongside the virtual camera; password protected; can run from another machine on the LAN |
+| Cons | Every frame is rendered, compressed and base64-encoded inside OBS on request (the protocol rates it complexity 4/5): a few frames per second is realistic, and fast polling costs OBS render time; JPEG artefacts on small HUD digits (raise `quality`, or use `image_format="png"` at a higher cost) |
+| Expected latency | about 50–200 ms per grab at 1920 px, 2–10 fps sustainable. Estimate, **not measured** |
+
+### c. Analyse the stream / VOD URL or a recording file directly
+
+The analyzer opens the public stream or VOD (through `yt-dlp` and `ffmpeg`) or a local recording;
+OBS is not involved in the input at all. This input is implemented by the capture pipeline
+(outside this document's scope; see the project's capture documentation for what was run). The
+overlay side of it was **[verified here]** with the replay tool.
+
+| | |
+|---|---|
+| Pros | No OBS configuration; works on any machine; identical to how training and evaluation footage is read; exactly reproducible on a file |
+| Cons | A public live stream arrives late, and it already contains everything composited by the production (including this overlay if it is on air); needs network; stream quality switches change the picture |
+| Expected latency | VOD or file: none that matters (offline). Live stream: the platform's delay, typically 3–20 s behind the program. An overlay driven this way is late by that much relative to the picture it is drawn over, so this option suits testing and second-screen use, not the program feed. Estimate, **not measured** |
+
+### Recommendation
+
+On the production machine use **b** first (safest: read-only, source-level, no device juggling)
+and move to **a** if more than a few frames per second are needed. Use **c** for development,
+evaluation and demos. After the input, the analyzer adds its own processing time; the service
+adds little: measured publish → SSE client median 0.4 ms, p95 2 ms on the development machine
+(loopback, Python client); the overlay then eases the bar over 0.7 s by design.
+
+## 4. Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| Browser Source is blank | The card may be faded out (`autohide=1` while idle) or the service is not running. Open `http://127.0.0.1:8765/overlay/?demo=1&bg=dark` in a normal browser: if the card shows there, the page is fine. |
+| Card says **Disconnected** | The page cannot reach `/events`. Is the service running on port 8765? Check `http://127.0.0.1:8765/health`. The page retries by itself; no refresh needed. |
+| Card says **Signal lost** | The service is up but has had no snapshot for 5 s, or the analyzer reports `stale`: the analyzer stopped or lost its input. `/debug/` shows the reason and the age of the last snapshot. |
+| Card says **Waiting for match** during a game | The analyzer does not recognise the game HUD (`phase`/`health.status` in `/debug/`). Check that its input is the clean game picture at 16:9. |
+| Card says **Reading unreliable** | A consistency check failed in the analyzer (reason in `/debug/`). The probability is withheld on purpose until readings agree again. |
+| Old layout after an update | OBS caches pages. The service sends `Cache-Control: no-store`; if it still happens, use *Refresh cache of current page* in the source properties. **[unverified]** |
+| Card covers something | Change `pos`, `x`, `y`, `scale` in the URL, or use `compact=1`. |
+| Black box instead of transparency | Custom CSS was changed to an opaque background, or `bg=` was left in the URL. |
+| Teams on the wrong side | The overlay only follows `sides.*.screen` from the analyzer; check that field in `/debug/` (table *Sides*). |
+| `ObsAuthError` | Wrong or missing obs-websocket password (close code 4009). |
+| `ObsRequestError … code 600` | No source with that name: use the exact source name from the OBS *Sources* list. |
+| `ObsError: cannot connect` | WebSocket server not enabled in OBS, or another port than 4455. |
+| Port 8765 in use | Start with another port (`--port`, or `port=` in `start_server_thread`) and use it in the Browser Source URL. |
+| Need it on another machine | The service binds to `127.0.0.1` on purpose. Passing `host="0.0.0.0"` exposes read-only state to the local network; there is no authentication, so only do it on a trusted network. |
