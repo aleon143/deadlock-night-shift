@@ -37,7 +37,7 @@ The draft is a lower third under the caster cameras.
    - When tiles never colour (older weeks), the lead maps panels to factions by team-name
      OCR. The evaluation calls that mapping the `oracle`.
 
-## Results (truth: `drafts.csv`, the registry draft file sourced from SLMN.GG; written as `label_source: "registry (drafts.csv)"`, which is none of the four values in contracts §5, so the lead should decide which one it maps to)
+## Results (truth: `drafts.csv`, the registry draft file sourced from SLMN.GG; `label_source: registry`, the fifth value added to contracts §5 for it, decision D26; result files written before that say "registry (drafts.csv)")
 
 Per-hero accuracy is measured at the last frame before the game.
 

@@ -20,17 +20,21 @@ honest reason, not a plan.
 
 1. **Try everything inside OBS** (blocker B1). Browser source, virtual camera as input,
    obs-websocket scene awareness. Nothing here has run inside OBS.
-2. **Held-out footage from more broadcasts.** Two VODs were used. Layout changes across
-   seasons are unmeasured; older broadcasts need their own `LayoutProfile`.
-3. **Mid boss and Rejuvenator.** The model has the feature (`<side>_mid_boss`), the broadcast
-   shows it (cyan glow on portraits, kill-feed line), nothing reads it yet. It also explains
-   every "extra" death the detector reports against the API.
-4. **Kill feed.** Gives the killer, not just the victim, and would let deaths be confirmed by
-   two independent regions. Not started: text is small and overlaps the casters' camera.
-5. **Rerun mode** (decision D20). A game aired again in the same source is treated as a
+2. **Held-out footage from more broadcasts.** Two older layouts are now profiled
+   (docs/layouts.md) on partial scans; full games on them, and their deaths, are not scored
+   (player slots could not be mapped for week 20).
+3. **Done in the second iteration: Mid Boss, Rejuvenator, kill feed, respawn countdown**
+   (PROGRESS section 0). Left: use the feed's "revived" lines as a second revive signal; pass
+   the context heroes to `read_killfeed(heroes=...)`; hero icons for the 26 heroes the footage
+   did not cover.
+4. **Draft reader on other broadcasts.** 2025 hero art and week-20 bans fail; panels without
+   faction colour need team-name OCR to map them to teams. Draft does not help the model yet
+   (D28), so this matters only for display.
+5. **Second replay-banner style** (scene reader misses it, about 0.41 against 0.6). Needs
+   labelled frames from a recording that is not the held-out one.
+6. **Rerun mode** (decision D20). A game aired again in the same source is treated as a
    replay; a flag could process it as a game instead.
-6. **Respawn countdown OCR.** The red number on a dead portrait gives the respawn time, which
-   would feed an `alive` forecast rather than only the current count.
+6a. **Clean latency numbers.** Every reader's timing was taken on a loaded machine.
 
 ## Later
 
@@ -41,8 +45,8 @@ honest reason, not a plan.
    storing them should be the owner's.
 8. A second calibration pass on DLNS-only games once more of them have API snapshots.
 9. Live capture from the stream URL end to end (blocker B2: terms not read; only VODs used).
-10. Scene awareness from obs-websocket to pause reading during desk segments instead of
-    relying on the HUD gate alone.
+10. Scene awareness from obs-websocket. The frame-based scene reader exists (D27); the OBS
+    side does not.
 11. Windows and Linux: Apple Vision OCR is macOS only. The glyph reader is the portable path;
     the post-game scoreboard reader has no portable equivalent yet.
 12. Correction tooling: corrections are rows in the database (`set_match_id`, `set_sides`,

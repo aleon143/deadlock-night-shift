@@ -247,7 +247,7 @@ def evaluate(
         "match_id": match_id,
         "pool": pool,
         "exemplars": exemplars,
-        "label_source": "registry (drafts.csv)",
+        "label_source": "registry"  # drafts.csv, contracts §5, D26,
         "frames": len(rows),
         "frames_panel_shown": len(shown),
         "frames_with_cards": len(with_cards),

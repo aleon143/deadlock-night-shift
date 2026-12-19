@@ -4,11 +4,46 @@ Branch `research/live-intelligence`, worktree `.claude/worktrees/live-intelligen
 directory `live-intelligence/`, draft PR 20. Nothing outside that directory is modified. Never
 merged, never deployed; integration is the owner's decision.
 
-Last updated 2026-12-19, end of the autonomous run.
+Last updated 2026-12-19, after the second iteration (section 0). Sections 1 to 14 describe
+the first, overnight run; where the second iteration changed a statement, section 0 says so.
 
 Words used below: **implemented** = code exists and has unit tests on synthetic input;
 **validated** = measured on real league footage against the Deadlock API; **simulated** =
 exercised only with fakes; **planned** = not built.
+
+## 0. Second iteration (2026-12-19): new model inputs and readers
+
+Asked after the first model review: add team strength, draft, side prior, soul distribution,
+dead time, Rejuvenator and a non-linear model to the model; read the kill feed, Mid Boss,
+Rejuvenator, respawn countdowns, hero icons, the draft screen and the scene, and support older
+broadcasts. Player skill was left out (personal data; owner decision). Four agents built the
+readers and the model work on their own branches; all four are merged here.
+
+| Item | State | Measured result |
+|---|---|---|
+| Team strength (Elo) | in the model, `models/current = v3` | DLNS validation tier 1 log loss -0.015 [-0.041, +0.012], not proven; test 0.4932 -> 0.4722, minute-3 AUC 0.622 -> 0.726 (exploratory) |
+| Side prior | rejected | worse: +0.013, interval excludes 0 |
+| Draft, soul distribution, dead time, Rejuvenator, LightGBM | measured, not used (D28) | each within ±0.002 log loss |
+| Mid Boss | validated | 8 of 8 claims, right side, 8 to 14 s late, 0 extra, across four games (steal at 974 s included); credit icons and kill feed agree |
+| Rejuvenator active | validated | credit icons: precision about 1.0, recall about 0.95; equal to the API at 56 of 56 snapshots |
+| Revives | validated | a countdown of 4 s or less while the side holds the Rejuvenator is a revive, not a kill: kill-count error over four games 14 -> 5 |
+| Respawn countdown, dead time | validated | ±1 s on 0.966 / 0.975 of held-out readings; dead time at 52 of 56 snapshots, largest error 37 s |
+| Hero icons on portraits | implemented, partial | 18 of 44 heroes learnable from the footage; held-out slots 17 of 19 right, 0 wrong (the rest abstain) |
+| Kill feed | validated, held out | kills precision 0.93 / 0.89, recall 0.86 / 0.91, sides all right; victim hero 72 of 91 |
+| Draft screen | validated, held out (clean run 27 of 32 heroes) | the fix for mirrored panels was made after seeing held-out errors: 32 of 32 then, not a clean test. Fails on 2025 hero art and on week-20 bans |
+| Scene | validated, held out | 0.948 on 287 frames labelled by eye; misses a second replay-banner style. Used only through the banner rule (D27), which changed nothing on the scanned games |
+| Older layouts | validated, partial | two older HUDs (Aug 2025, Jan 2026), detected on about half the frames, never as the wrong layout; clock accepted on 0.98 to 0.99 of live frames (partial scans) |
+| Model on video inputs | validated | 28 snapshots: median difference from API-fed probability 0.005 to 0.023, largest 0.073 |
+| Soul total offset (D25) | in the engine | median soul error 602 -> 227 |
+
+Reports: `docs/reports/readers-on-footage.md`, `model-on-video.md`, `model-eval-ablation.md`;
+reader docs `docs/portraits.md`, `killfeed.md`, `draft.md`, `scene.md`, `layouts.md`.
+Decisions D25 to D29. Codex reviewed the engine use of the readers (15 findings, all fixed);
+round 2 of that review is in `docs/reviews/live-intelligence-extras-r2.md`, see section 11.
+
+Still weak: hero identity covers fewer than half the heroes; drafts on older broadcasts;
+the second replay-banner style; latency numbers were taken on a heavily loaded machine (draft
+read 2 to 3 s per frame, run once per 5 s and only off game).
 
 ## 1. What was built
 
@@ -27,8 +62,8 @@ Video in, win probability out, in one runnable project:
 | Win-probability model, training, evaluation | `ml/` | validated on a DLNS hold-out, with API inputs |
 | Service, overlay, debug view, OBS client | `serve/`, `overlay/` | overlay rendered in headless Chromium; OBS itself simulated |
 
-Mid Boss, Rejuvenator, kill feed (who killed whom) and player identity are **planned**, not
-built.
+Mid Boss, Rejuvenator, kill feed, respawn countdowns, hero icons, draft and scene were added
+in the second iteration (section 0). Player identity is still not read.
 
 ## 2. What works end to end
 
@@ -157,11 +192,11 @@ touched.
 
 - Nothing ran against a live stream or a capture device; only recorded files.
 - Nothing ran inside OBS.
-- One broadcast layout, 1080p, two recordings, four distinct matches.
-- Mid Boss, Rejuvenator, kill feed and player identity are not read.
+- 1080p only. The current layout on two recordings, four distinct matches; two older layouts
+  on partial scans of two more (section 0).
+- Player identity is not read.
 - Team soul totals match the API (floored to 1k) on 58 of 70 snapshot comparisons; largest
   error 2,183.
-- The model's quality on video-derived inputs is unmeasured.
 - Objective timing is 20 to 40 s late by design of the debounce.
 - A game aired a second time gets no live state (decision D20).
 - Windows and Linux have no reader for match ID, team names or the scoreboard.
@@ -176,6 +211,8 @@ Four reviews were run (reports in `docs/reviews/`, every finding in
   #14, #15 (all P2).
 - Model, minimap, glyph reader and service: one round (4 P1, 14 P2), all fixed, **fixes
   unreviewed**.
+- Second iteration (engine use of the new readers): round 1 had 6 P0, 5 P1, 4 P2, all fixed
+  with tests. Round 2 result: see the review log.
 
 ## 12. Next steps
 
@@ -187,7 +224,7 @@ Rejuvenator.
 
 - Branch `research/live-intelligence` (pushed), draft PR 20, not set to merge.
 - Worktree `.claude/worktrees/live-intelligence/`; agent worktrees `li-ml`, `li-serve`,
-  `li-glyph`, `li-minimap` (branches `research/li-*`, local only, all merged into the
+  `li-glyph`, `li-minimap`, `li-features`, `li-portraits`, `li-killfeed`, `li-draft` (branches `research/li-*`, local only, all merged into the
   research branch; safe to remove).
 - Decisions `docs/decisions.md`, blockers `docs/blockers.md`, architecture
   `docs/architecture.md`, bibliography `docs/research/`.

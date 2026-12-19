@@ -92,7 +92,9 @@ JSON object, one per engine tick:
 
 Every label or evaluation row carries `label_source`: `api` (from the match payload, aligned by
 on-screen match ID and clock), `manual` (typed by a person), `synthetic` (rendered fixtures),
-`weak` (inferred by the pipeline itself). They are never mixed in one reported metric.
+`weak` (inferred by the pipeline itself), `registry` (the league's own records in
+`data/nightshift/`, such as `drafts.csv` from SLMN.GG; read only, added 2026-12-19, D26). They
+are never mixed in one reported metric.
 
 ## 6. Extensions (2026-12-19, second iteration)
 
@@ -113,7 +115,12 @@ Passed to the model beside the §2 features as `context`, a mapping that may be 
 A team rating is computed inside the model bundle from league results strictly before
 `match_start_utc`; it is never an input supplied by the caller.
 
-`model.predict(features, context=None)`; `Prediction` gains `used_context: list[str]`.
+`model.predict(features, context=None, max_tier=None)`; `Prediction` gains
+`used_context: tuple[str, ...]`. The shipped model (v3) reads only `amber_team`,
+`sapphire_team` and `match_start_utc`; heroes and bans were measured and gave no gain
+(`docs/reports/model-eval-ablation.md`), so they are passed but unused. The pipeline passes
+teams only when the start time is known (archived start of the identified match, or the wall
+time of a live capture) and the sides are not in conflict.
 
 ### 6.2 New state features (same rules as §2: None = not observed, never 0)
 
@@ -124,7 +131,10 @@ A team rating is computed inside the model bundle from league results strictly b
 | `<side>_dead_s` | s | sum over dead players of respawn seconds remaining at `t` (`death_details`) | respawn countdown on portraits (§6.3) |
 | `<side>_rejuv_active` | 0/1 | Rejuvenator buff active at `t`, from `mid_boss` claims and the buff duration | glow on portraits / kill feed (§6.3) |
 
-Their tiering is decided by the model work and recorded in `docs/model.md`.
+None of them is used by a shipped tier: each was measured on DLNS validation and gave no
+gain (`docs/reports/model-eval-ablation.md`). The engine still computes them, and the video
+comparison checks them against the API (`docs/reports/model-on-video.md`). The Rejuvenator
+is read from the credit icons under the soul totals, not from a portrait glow.
 
 ### 6.3 New observation fields (vision -> engine)
 
@@ -145,11 +155,18 @@ Banner(kind: "mid_boss" | "rejuvenator" | "walker" | "patron" | "other", faction
 
 # vision/draft.py
 read_draft(image, layout) -> DraftState | None    # None when the draft screen is not shown
-DraftState(picks={"amber": [hero_id|None]*6, "sapphire": [...]}, bans={...}, confidence)
+DraftState(picks={"amber": [hero_id|None]*6, "sapphire": [...]}, bans={...}, confidence,
+           screen_picks, screen_bans, faction_of_screen, slot_scores)
+# picks/bans are {} when the panel shows no faction colour; the engine then ignores the draft.
 
 # vision/scene.py
 classify_scene(image) -> (label, confidence)
 # label: in_game | replay | desk | draft | post_game | other
+# in-game footage is "replay" only when the replay banner scores >= 0.6; the engine keeps such
+# a frame off the live game (D27). Reruns without the banner are left to the clock rules.
+
+# vision/layout.py
+detect_layout(image) -> (name | None, score)   # dlns_2026, dlns_2026_01, dlns_2025_08
 ```
 
 `HudObservation` gains `portraits`, `killfeed`, `banner`, `draft`, `scene` (all default None);
