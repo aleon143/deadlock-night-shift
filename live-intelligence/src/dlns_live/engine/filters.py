@@ -54,28 +54,35 @@ class ValueFilter:
 
 
 class DebouncedFlag:
-    """A boolean that changes only after `confirm` consecutive frames agree."""
+    """A boolean that turns on after `confirm` consecutive frames and off after
+    `confirm_off`. Each reading carries a stamp (any value, e.g. video and game time); a
+    change reports the stamp of the first frame of the run that caused it."""
 
     def __init__(self, confirm: int = 2, confirm_off: int | None = None) -> None:
         self.confirm = confirm
         self.confirm_off = confirm_off if confirm_off is not None else confirm
         self.state: bool | None = None
         self._run_value: bool | None = None
-        self._run: list[float] = []  # video times of the current run of equal readings
+        self._run: list = []  # stamps of the current run of equal readings
 
     def reset(self) -> None:
         self.state, self._run_value, self._run = None, None, []
 
-    def update(self, value: bool, video_time_s: float) -> tuple[bool, float] | None:
-        """Returns (new_state, video time the run began) when the state changes."""
+    def break_run(self) -> None:
+        """Forget the unconfirmed run: frames before and after a break must not combine."""
+        self._run_value, self._run = None, []
+
+    def update(self, value: bool, stamp) -> tuple[bool, object, bool] | None:
+        """Returns (new state, stamp of the first frame of the run, was this the first
+        state ever) when the state changes, else None."""
         if value != self._run_value:
             self._run_value, self._run = value, []
-        self._run.append(video_time_s)
+        self._run.append(stamp)
         need = self.confirm if value or self.state is None else self.confirm_off
         if value != self.state and len(self._run) >= need:
             first = self.state is None
             self.state = value
-            return None if first else (value, self._run[0])
+            return value, self._run[0], first
         return None
 
 

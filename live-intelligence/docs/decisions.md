@@ -21,6 +21,11 @@ the dashboard. Sources in brackets are keys in [research/bibliography.md](resear
 | D14 | Model family, tiers, calibration | See [model.md](model.md) | |
 | D15 | Overlay served by a local aiohttp service over Server-Sent Events; the service, not the pipeline, decides staleness | A browser source needs only a URL; the watchdog must work when the pipeline itself hangs [OBSBrowser] | An OBS plugin; WebSocket |
 | D16 | More than three agents at once (five at peak) | The owner lifted the limit during the run; the extra two (glyph reader, minimap) had no dependency on the others | |
+| D17 | Event IDs hang off the segment (source and first frame of the game), not the match key (amends D13) | The key changes when the match ID is confirmed late or corrected; an ID derived from it changed too, so a voided event came back (Codex r1 #10) | |
+| D18 | A file source is identified by its content (size plus first and last mebibyte); a device or stream gets a new ID per session unless `--source-id` is given | Two files named alike shared stored observations, and two captures from the same device overwrote each other (Codex r1 #2) | File stem; device index |
+| D19 | No probability while the game is paused or when no clock has been trusted for 5 s (`stale`) | Contract section 4 as written; the overlay keeps showing the state and says why the number is gone | Publishing the last value through a pause |
+| D20 | A game shown again in the same source with the ID of a game already finished is treated as a replay from start to end | The NA finals VOD airs game 2 a second time (video 7,116 s onward, same on-screen match ID). Without this, highlights of a finished game changed the current game's state (Codex r1 #4). Cost: a full rerun gets no live state; processed as its own source it evaluates normally | Starting a second match with the same ID |
+| D21 | Every output path given on a command line must resolve inside the project, its data or model folders, or the temp folder | The isolation rule of this initiative, enforced in code (Codex r1 #20) | |
 
 ## Open questions for the owner
 

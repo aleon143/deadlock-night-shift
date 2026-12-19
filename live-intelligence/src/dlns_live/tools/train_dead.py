@@ -1,14 +1,18 @@
 """Fit the dead-portrait classifier on scanned games, labelled from API death intervals.
 
     uv run python -m dlns_live.tools.train_dead \\
-        --game data/scans/kSoLtekXbKk:112691800:928:left [--test <game>]
+        --game data/scans/kSoLtekXbKk:112691800 [--test <scan dir>:<match id>]
 
-Each game is `<scan dir>:<match id>:<video time of clock 0:00>:<screen side of amber>`.
-The offset is used only to find the API snapshot frames for the slot mapping; labels use the
-clock read on each frame. Left out of both fitting and scoring, because their label is not
-known: frames within 2 s of a death or respawn (HUD and API differ by about a second), and
-red-marked portraits of a team holding a Rejuvenator credit (a credit revives in 3 s and such
-deaths are missing from the API's `death_details`, though the HUD shows them).
+Each game is `<scan dir>:<match id>` (older four-part specs are accepted; the extra parts are
+ignored). The frames used are the ones the engine assigns to that match with a trusted game
+clock, so a scan that holds several games, pauses or replays labels each frame against the
+right game and time. A game whose HUD-slot-to-player mapping cannot be established is
+refused. The same match may not appear in both `--game` and `--test`.
+
+Left out of both fitting and scoring, because their label is not known: frames within 2 s of
+a death or respawn (HUD and API differ by about a second), and red-marked portraits of a team
+holding a Rejuvenator credit (a credit revives in 3 s and such deaths are missing from the
+API's `death_details`, though the HUD shows them).
 """
 
 from __future__ import annotations
@@ -21,37 +25,40 @@ import cv2
 import lightgbm as lgb
 import numpy as np
 
-from dlns_live.tools.labels import death_intervals, load_match, slot_map, strip_layout
+from dlns_live.config import writable_path
+from dlns_live.tools import scanio
+from dlns_live.tools.labels import (
+    death_intervals,
+    load_match,
+    match_frames,
+    slot_map,
+    souls_at_snapshots,
+    strip_layout,
+)
 from dlns_live.vision.layout import PROFILES
 from dlns_live.vision.portrait import FEATURES, MODEL_FILE, DeadClassifier, portrait_features
 
 
 def game_samples(spec: str, layout_name: str = "dlns_2026"):
-    scan, match_id, offset, amber_screen = spec.split(":")
-    scan_dir, offset_s = Path(scan), float(offset)
+    scan, match_id = spec.split(":")[:2]
+    scan_dir = Path(scan)
     match = load_match(int(match_id))
-    lines = (scan_dir / "obs.jsonl").read_text().splitlines()
-    obs = [json.loads(line) for line in lines]
-    by_t = {round(o["video_time_s"] - offset_s): o for o in obs if o["in_game"]}
-    snaps = {
-        t: {s: [x["value"] for x in by_t[t]["player_souls"][s]] for s in ("left", "right")}
-        for t in (180, 360, 540, 720, 900)
-        if t in by_t
-    }
-    slots, cost = slot_map(match, snaps, amber_screen)
+    frames = match_frames(scanio.observations(scan_dir, enriched=False), int(match_id))
+    if not frames:
+        raise SystemExit(f"{spec}: no frame of match {match_id} with a trusted clock")
+    screens = {screen for _, _, screen in frames}
+    if len(screens) != 1:
+        raise SystemExit(f"{spec}: amber changes screen side within the match")
+    amber_screen = screens.pop()
+    slots, cost = slot_map(match, souls_at_snapshots(frames), amber_screen)
+    if None in slots.values():
+        raise SystemExit(f"{spec}: HUD slots could not be mapped to players; no labels made")
     deaths = death_intervals(match)
     layout = strip_layout(PROFILES[layout_name])
     feats, labels, meta = [], [], []
-    # Label by the clock read on the frame itself: a pause shifts video time against game
-    # time, so a fixed offset is only right until the first pause.
-    clock = {
-        round(o["video_time_s"], 2): o["clock"]["value"]
-        for o in obs
-        if o["in_game"] and o.get("clock")
-    }
-    for path in sorted((scan_dir / "top").glob("*.jpg")):
-        t = clock.get(round(float(path.stem), 2))
-        if t is None or t < 5 or t > match["duration_s"] - 5:
+    for row, t, _ in frames:
+        path = scan_dir / "top" / f"{row['video_time_s']:09.2f}.jpg"
+        if t < 5 or t > match["duration_s"] - 5 or not path.exists():
             continue
         image = cv2.imread(str(path))
         for screen in ("left", "right"):
@@ -77,10 +84,12 @@ def game_samples(spec: str, layout_name: str = "dlns_2026"):
                     continue
                 feats.append(f)
                 labels.append(state == "dead")
-                meta.append((float(path.stem), screen, i))
+                meta.append((row["video_time_s"], screen, i))
     info = {
         "scan": scan,
         "match_id": int(match_id),
+        "amber_screen": amber_screen,
+        "frames": len(frames),
         "slot_map": slots,
         "slot_cost": cost,
         "n": len(labels),
@@ -125,6 +134,14 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--report", default=None, help="write training and held-out scores as JSON")
     args = ap.parse_args(argv)
 
+    def match_of(spec: str) -> int:
+        return int(spec.split(":")[1])
+
+    both = {match_of(g) for g in args.game} & {match_of(g) for g in args.test}
+    if both:
+        raise SystemExit(f"match {sorted(both)} is in both --game and --test: not held out")
+    out_path = writable_path(args.out)
+    report_path = writable_path(args.report) if args.report else None
     parts = [game_samples(g) for g in args.game]
     feats = np.vstack([p[0] for p in parts])
     labels = np.concatenate([p[1] for p in parts])
@@ -132,6 +149,8 @@ def main(argv: list[str] | None = None) -> None:
     report = {
         "label_source": "api",
         "trained_on": [p[3] for p in parts],
+        "split": "by match: no match is in both sets; frames chosen by the engine's match "
+        "segment and trusted clock",
         "train": score(model, feats, labels),
         "held_out": [],
     }
@@ -141,10 +160,10 @@ def main(argv: list[str] | None = None) -> None:
         result = score(model, f, y)
         print("test", info["match_id"], "slot_cost", info["slot_cost"], result)
         report["held_out"].append({**info, **result})
-    Path(args.out).write_text(model.booster.model_to_string())
-    print("wrote", args.out)
-    if args.report:
-        Path(args.report).write_text(json.dumps(report, indent=1))
+    out_path.write_text(model.booster.model_to_string())
+    print("wrote", out_path)
+    if report_path:
+        report_path.write_text(json.dumps(report, indent=1))
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ from dlns_live.video.source import Frame
 from dlns_live.vision.hud import HudObservation, observation_from_dict, read_hud
 from dlns_live.vision.layout import LayoutProfile, crop
 
-UNRELIABLE_AFTER_S = 6.0  # HUD up but no trusted clock for this long
+STALE_AFTER_S = 5.0  # contract section 4: no trusted frame for longer than this is stale
 IDLE_AFTER_S = 5.0
 
 
@@ -73,7 +73,9 @@ class Pipeline:
         self._tracker = None
         self._tracker_match: str | None = None
         self._n = 0
-        self._match_keys: dict[int, str] = {}  # match object -> key it was last stored under
+        # The match last written and the key it was written under. The object is held, not
+        # its id(): a finished match is freed and its id() can be handed to a later one.
+        self._stored: tuple[object, str] | None = None
         self._last_trusted_v: float | None = None
         self._last_in_game_v: float | None = None
         self._latency = deque(maxlen=50)
@@ -103,6 +105,7 @@ class Pipeline:
         for r in rows:
             obs = observation_from_dict(json.loads(r["payload"]))
             self._advance(obs, persist_obs=False, publish=False)
+            self._n += 1  # keeps the static-field schedule the same as an uninterrupted run
             last = obs.video_time_s
         self.store.commit()
         return last
@@ -111,7 +114,7 @@ class Pipeline:
 
     def process_frame(self, frame: Frame) -> dict:
         started = time.perf_counter()
-        static = self._n % self.static_every == 0 or not self.engine.identity_settled
+        static = self._n % self.static_every == 0 or self.engine.wants_identity(frame.video_time_s)
         obs = read_hud(
             frame.image,
             frame.video_time_s,
@@ -145,7 +148,16 @@ class Pipeline:
         tick = self.engine.process(obs)
         self._structures(obs, tick)
         m = tick.match
-        if persist_obs:
+        if not persist_obs:
+            # A rebuild: the raw reading stays, what was concluded about it is rewritten.
+            self.store.update_observation_meta(
+                self.source_id,
+                round(obs.video_time_s * 1000),
+                m.match_key if m and obs.in_game else None,
+                tick.clock.status,
+                tick.clock.game_time_s,
+            )
+        else:
             self.store.put_observation(
                 {
                     "source_id": self.source_id,
@@ -159,6 +171,15 @@ class Pipeline:
                     "payload": json.dumps(dataclasses.asdict(obs)),
                 }
             )
+        if tick.new_match and m is not None and m.first_video_time_s < obs.video_time_s:
+            # The frames since this game's ID first appeared were stored under the game
+            # before it.
+            self.store.rekey_observations(
+                self.source_id,
+                round(m.first_video_time_s * 1000),
+                round(obs.video_time_s * 1000),
+                m.match_key,
+            )
         snapshot = dict(tick.state)
         prediction = None
         if m is not None and (obs.in_game or tick.new_events):
@@ -167,23 +188,22 @@ class Pipeline:
                 self.store.put_event(_event_row(e, self.run_id))
                 if e.type == "match_end" and e.status == "confirmed" and m.match_id is not None:
                     self.store.put_outcome(m.match_id, e.side, m.final_game_time_s, "broadcast")
-        if m is not None and obs.in_game:
-            if tick.features is not None and self.model is not None:
-                pred = self.model.predict(tick.features)
-                prediction = {
-                    "amber": round(pred.p_amber, 4),
-                    "sapphire": round(pred.p_sapphire, 4),
-                    "tier": pred.tier,
-                    "model_version": pred.model_version,
-                    "missing": list(pred.missing),
-                }
-                self.store.put_prediction(
-                    m.match_key,
-                    round(obs.video_time_s * 1000),
-                    pred.model_version,
-                    pred.tier,
-                    pred.p_amber,
-                )
+        if m is not None and tick.phase == "in_game" and tick.features is not None and self.model:
+            pred = self.model.predict(tick.features)
+            prediction = {
+                "amber": round(pred.p_amber, 4),
+                "sapphire": round(pred.p_sapphire, 4),
+                "tier": pred.tier,
+                "model_version": pred.model_version,
+                "missing": list(pred.missing),
+            }
+            self.store.put_prediction(
+                m.match_key,
+                round(obs.video_time_s * 1000),
+                pred.model_version,
+                pred.tier,
+                pred.p_amber,
+            )
         health = self._health(obs, tick, started)
         snapshot["wall_time"] = now_iso()
         snapshot["health"] = health
@@ -223,10 +243,9 @@ class Pipeline:
             ]
 
     def _persist_match(self, m) -> None:
-        known = self._match_keys.get(id(m))
-        if known is not None and known != m.match_key:
-            self.store.rename_match(known, m.match_key)
-        self._match_keys[id(m)] = m.match_key
+        if self._stored is not None and self._stored[0] is m and self._stored[1] != m.match_key:
+            self.store.rename_match(self._stored[1], m.match_key, m.match_id)
+        self._stored = (m, m.match_key)
         self.store.put_match(
             {
                 "match_key": m.match_key,
@@ -258,20 +277,23 @@ class Pipeline:
         elif tick.phase == "replay":
             status, reason = "idle", "replay on screen"
         elif tick.clock.game_time_s is None:
-            waited = v - self._last_trusted_v if self._last_trusted_v is not None else 0.0
-            if self._last_trusted_v is None or waited > UNRELIABLE_AFTER_S:
+            if self._last_trusted_v is None:
                 status, reason = "unreliable", f"game clock not confirmed ({tick.clock.status})"
+            elif v - self._last_trusted_v > STALE_AFTER_S:
+                status, reason = "stale", f"no trusted game clock ({tick.clock.status})"
             else:
                 status, reason = "live", "clock reading pending"
         elif tick.match is not None and tick.match.side_status == "conflict":
             status, reason = "unreliable", "team names and registry disagree on sides"
+        # Seconds of video since the last frame whose clock was trusted.
+        stale_s = v - self._last_trusted_v if self._last_trusted_v is not None else 0.0
         if started is not None:
             self._latency.append((time.perf_counter() - started) * 1000)
         lat = float(np.median(self._latency)) if self._latency else None
         return {
             "status": status,
             "reason": reason,
-            "stale_s": 0.0,
+            "stale_s": round(stale_s, 1),
             "fps": self.fps,
             "latency_ms": round(lat, 1) if lat is not None else None,
         }
@@ -340,22 +362,42 @@ def _latest_only(source):
     """Yield frames from `source`, dropping any that arrive while the consumer is busy."""
     q: queue.Queue = queue.Queue(maxsize=1)
     done = object()
+    stop = threading.Event()
+    failure: list[BaseException] = []
 
     def pump() -> None:
         try:
             for frame in source:
+                if stop.is_set():
+                    break
                 try:
                     q.put_nowait(frame)
                 except queue.Full:
                     with contextlib.suppress(queue.Empty):
                         q.get_nowait()  # drop the stale frame, keep the newest
-                    q.put_nowait(frame)
+                    with contextlib.suppress(queue.Full):
+                        q.put_nowait(frame)
+        except Exception as exc:  # handed to the consumer: a lost device is not a clean end
+            failure.append(exc)
         finally:
-            q.put(done)
+            close = getattr(source, "close", None)
+            if stop.is_set() and close is not None:
+                close()
+            while not stop.is_set():
+                try:
+                    q.put(done, timeout=0.2)
+                    break
+                except queue.Full:
+                    continue
 
     threading.Thread(target=pump, daemon=True).start()
-    while True:
-        item = q.get()
-        if item is done:
-            return
-        yield item
+    try:
+        while True:
+            item = q.get()
+            if item is done:
+                if failure:
+                    raise failure[0]
+                return
+            yield item
+    finally:
+        stop.set()  # the consumer left early: let the producer stop and release the source

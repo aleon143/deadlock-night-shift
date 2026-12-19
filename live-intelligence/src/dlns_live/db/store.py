@@ -11,6 +11,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
+from dlns_live.config import writable_path
 from dlns_live.vision.parse import normalize_name
 
 SCHEMA_VERSION = "1"
@@ -24,6 +25,7 @@ class Store:
     def __init__(self, path: str | Path) -> None:
         self.path = str(path)
         if self.path != ":memory:":
+            self.path = str(writable_path(self.path))
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(self.path)
         self.conn.row_factory = sqlite3.Row
@@ -172,7 +174,7 @@ class Store:
             row["side_evidence"] = json.dumps(row["side_evidence"], sort_keys=True)
         self._upsert("matches", row, ("match_key",))
 
-    def rename_match(self, old_key: str, new_key: str) -> None:
+    def rename_match(self, old_key: str, new_key: str, match_id: int | None = None) -> None:
         """A game tracked before its match ID was confirmed gets its real key."""
         self.conn.execute("DELETE FROM matches WHERE match_key=?", (new_key,))
         self.conn.execute(
@@ -182,6 +184,36 @@ class Store:
             self.conn.execute(
                 f"UPDATE OR REPLACE {table} SET match_key=? WHERE match_key=?", (new_key, old_key)
             )
+        # The state JSON stored with each snapshot names its match too.
+        self.conn.execute(
+            "UPDATE snapshots SET state=json_set(state, '$.match_key', ?, '$.match_id', ?) "
+            "WHERE match_key=?",
+            (new_key, match_id, new_key),
+        )
+
+    def rekey_observations(self, source_id: str, from_ms: int, to_ms: int, match_key: str) -> None:
+        """Assign the in-game frames of [from_ms, to_ms) to `match_key`."""
+        self.conn.execute(
+            "UPDATE observations SET match_key=? WHERE source_id=? AND in_game=1 "
+            "AND video_time_ms>=? AND video_time_ms<?",
+            (match_key, source_id, from_ms, to_ms),
+        )
+
+    def update_observation_meta(
+        self,
+        source_id: str,
+        video_time_ms: int,
+        match_key: str | None,
+        clock_status: str | None,
+        game_time_s: int | None,
+    ) -> None:
+        """Rewrite what the engine concluded about a stored frame (a rebuild after a
+        correction changes it); the raw payload stays as read."""
+        self.conn.execute(
+            "UPDATE observations SET match_key=?, clock_status=?, game_time_s=? "
+            "WHERE source_id=? AND video_time_ms=?",
+            (match_key, clock_status, game_time_s, source_id, video_time_ms),
+        )
 
     def put_observation(self, row: dict[str, Any]) -> None:
         self._upsert("observations", row, ("source_id", "video_time_ms"))

@@ -10,12 +10,17 @@ kept distinct from the game clock and from wall time everywhere else in the proj
 from __future__ import annotations
 
 import subprocess
+import tempfile
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+
+
+class SourceError(RuntimeError):
+    """The decoder or the capture device failed: the frames did not simply run out."""
 
 
 @dataclass(frozen=True)
@@ -84,23 +89,38 @@ class FfmpegSource:
         size = self.width * self.height * 3
         attempts = [True, False] if self.hwaccel else [False]
         for attempt, hw in enumerate(attempts):
-            self._proc = subprocess.Popen(
-                self._command(hw), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=size
-            )
-            assert self._proc.stdout is not None
-            index = 0
-            try:
-                while True:
-                    buf = self._proc.stdout.read(size)
-                    if len(buf) < size:
-                        break
-                    image = np.frombuffer(buf, dtype=np.uint8).reshape(self.height, self.width, 3)
-                    yield Frame(index, self.start_s + index / self.fps, image)
-                    index += 1
-            finally:
-                self.close()
-            if index > 0 or attempt == len(attempts) - 1:
-                return
+            # stderr goes to a file, not a pipe: nothing reads it while frames flow.
+            with tempfile.TemporaryFile() as errors:
+                self._proc = subprocess.Popen(
+                    self._command(hw), stdout=subprocess.PIPE, stderr=errors, bufsize=size
+                )
+                assert self._proc.stdout is not None
+                index = 0
+                code = None
+                try:
+                    while True:
+                        buf = self._proc.stdout.read(size)
+                        if len(buf) < size:
+                            break
+                        image = np.frombuffer(buf, dtype=np.uint8).reshape(
+                            self.height, self.width, 3
+                        )
+                        yield Frame(index, self.start_s + index / self.fps, image)
+                        index += 1
+                    code = self._proc.wait()  # reached only when the stream ended by itself
+                finally:
+                    self.close()
+                errors.seek(0)
+                detail = errors.read()[-2000:].decode(errors="replace").strip()
+            last = attempt == len(attempts) - 1
+            if index == 0 and not last:
+                continue  # hardware decoding gave nothing: try software
+            if code not in (0, None):
+                raise SourceError(
+                    f"ffmpeg ended with code {code} after {index} frames from {self.url!r}"
+                    + (f": {detail}" if detail else "")
+                )
+            return
 
     def close(self) -> None:
         if self._proc is not None:

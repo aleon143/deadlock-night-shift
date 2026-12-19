@@ -22,6 +22,7 @@ import hashlib
 import json
 import sys
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 from dlns_live.config import DATA_ROOT, MODELS_ROOT, dashboard_registry_dir
@@ -32,14 +33,31 @@ from dlns_live.vision.layout import PROFILES
 from dlns_live.vision.portrait import DeadClassifier
 
 
-def source_id_for(spec: str) -> tuple[str, str]:
-    """A stable ID for a source, and its kind."""
+def file_fingerprint(path: Path) -> str:
+    """Identifies a recording by its content: size plus the first and last mebibyte. Two
+    files that share a name do not share this; a moved or renamed copy keeps it."""
+    size = path.stat().st_size
+    h = hashlib.sha1(str(size).encode())
+    with path.open("rb") as fh:
+        h.update(fh.read(1 << 20))
+        if size > 1 << 20:
+            fh.seek(max(size - (1 << 20), 0))
+            h.update(fh.read(1 << 20))
+    return h.hexdigest()[:10]
+
+
+def source_id_for(spec: str, session: str | None = None) -> tuple[str, str]:
+    """An ID for a source, and its kind. A file is identified by its content, so a second
+    run resumes it. A device or stream has no stable timeline (each capture starts near
+    zero), so every session gets its own ID; pass `--source-id` to continue an earlier one."""
+    session = session or datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
     if spec.startswith("device:"):
-        return spec, "device"
+        return f"{spec}@{session}", "device"
     path = Path(spec)
-    if path.exists():
-        return f"file:{path.stem}", "file"
-    return "url:" + hashlib.sha1(spec.split("?")[0].encode()).hexdigest()[:12], "live"
+    if path.is_file():
+        return f"file:{path.stem}-{file_fingerprint(path)}", "file"
+    digest = hashlib.sha1(spec.split("?")[0].encode()).hexdigest()[:12]
+    return f"url:{digest}@{session}", "live"
 
 
 def build_reader(name: str):
@@ -47,7 +65,13 @@ def build_reader(name: str):
         from dlns_live.vision.reader import VisionReader
 
         return VisionReader()
-    from dlns_live.vision.glyph import GlyphReader, HybridReader
+    try:
+        from dlns_live.vision.glyph import GlyphReader, HybridReader
+    except ImportError as exc:
+        raise SystemExit(
+            f"--reader {name} needs dlns_live.vision.glyph, which this checkout does not "
+            "have. Use --reader vision (macOS)."
+        ) from exc
 
     glyph = GlyphReader.load_default()
     if name == "glyph":

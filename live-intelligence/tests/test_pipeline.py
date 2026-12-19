@@ -119,7 +119,7 @@ def test_no_hud_is_idle_and_shows_no_probability(tmp_path):
     assert counts(store)["snapshots"] == 0
 
 
-def test_unconfirmed_clock_is_unreliable_and_hides_the_probability(tmp_path):
+def test_lost_clock_goes_stale_and_hides_the_probability(tmp_path):
     store = Store(tmp_path / "live.sqlite")
     pipeline = make(store)
     feed(pipeline, 5)
@@ -128,7 +128,7 @@ def test_unconfirmed_clock_is_unreliable_and_hides_the_probability(tmp_path):
     pipeline.reader = reader
     snaps = [pipeline.process_frame(Frame(10 + i, 105.0 + i, synthetic_frame())) for i in range(10)]
     assert snaps[2]["health"]["status"] == "live"  # a short dropout is tolerated
-    assert snaps[-1]["health"]["status"] == "unreliable"
+    assert snaps[-1]["health"]["status"] == "stale"  # more than 5 s without a trusted clock
     assert snaps[-1]["win_probability"] is None
 
 

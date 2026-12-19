@@ -17,7 +17,7 @@ is filled in: an unknown stays `None`.
 from __future__ import annotations
 
 import hashlib
-from collections import Counter
+from collections import Counter, deque
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -34,6 +34,8 @@ MATCH_ID_MIN_SHARE = 0.6
 UNREGISTERED_MIN_VOTES = 5
 UNREGISTERED_MIN_SHARE = 0.8
 HUD_GAP_RESETS_ID_VOTES_S = 20.0  # after a break the next game may be a different match
+SOULS_FRESH_S = 15  # a team total older than this is not a current observation
+KILL_WINDOW_S = 180
 
 
 def other(faction: str) -> str:
@@ -70,6 +72,7 @@ class MatchState:
     match_key: str
     source_id: str
     first_video_time_s: float
+    segment_id: str = ""  # immutable: source and first frame; event IDs hang off this
     match_id: int | None = None
     registry_known: bool | None = None
     series_id: str | None = None
@@ -124,8 +127,9 @@ class Engine:
         self.finished_ids: set[int] = set()
         self._unidentified = 0
         self._id_votes = Voter(12)
+        self._id_recent: deque[int] = deque(maxlen=2)  # the last two match IDs read
+        self._id_seen: deque[tuple[int, float]] = deque(maxlen=12)  # (ID, video time) read
         self._last_hud_v: float | None = None
-        self._gap_end_v: float | None = None  # first frame after a long unobserved stretch
         self._postgame_votes = Voter(4)
         self._faction_votes = {s: Voter(30) for s in SCREENS}
         self._name_votes = {s: Voter(30) for s in SCREENS}
@@ -133,7 +137,8 @@ class Engine:
 
     # --- per-match trackers ---------------------------------------------------------------
 
-    def _reset_trackers(self) -> None:
+    def _reset_screen_trackers(self) -> None:
+        """Everything keyed by screen side or faction of the current mapping."""
         self.souls = {
             f: ValueFilter(max_drop=2000, max_jump=5000, rate_per_s=500) for f in FACTIONS
         }
@@ -147,16 +152,26 @@ class Engine:
         # Two frames to believe a death, three to believe a respawn: a flash over a grey
         # portrait must not end a death and start a second one.
         self.dead = {s: [DebouncedFlag(2, 3) for _ in range(6)] for s in SCREENS}
-        self._souls_hist: dict[str, list[tuple[int, float]]] = {f: [] for f in FACTIONS}
+        self._souls_hist: dict[str, dict[int, float]] = {f: {} for f in FACTIONS}
+        self._souls_checked = {f: False for f in FACTIONS}
+
+    def _reset_trackers(self) -> None:
+        self._reset_screen_trackers()
         self._last_live: tuple[int, float] | None = None  # (game time, video time)
+        self._last_portraits_v: float | None = None
+        self._gap_end_v: float | None = None  # first frame after an unobserved stretch
+        self._window_gap_t: int | None = None  # game time when kill coverage last resumed
         self._ordinals: Counter = Counter()
         self._conf = {"clock": 0.0, "souls": 0.0, "match_id": 0.0}
 
-    def _start_match(self, video_time_s: float, match_id: int | None) -> None:
+    def _start_match(
+        self, video_time_s: float, match_id: int | None, *, keep_clock: bool = False
+    ) -> None:
         if self.match is not None and self.match.match_id is not None:
             self.finished_ids.add(self.match.match_id)
         self._reset_trackers()
-        self.clock.reset()
+        if not keep_clock:
+            self.clock.reset()
         self._postgame_votes.reset()
         for v in (*self._faction_votes.values(), *self._name_votes.values()):
             v.reset()
@@ -165,14 +180,30 @@ class Engine:
             key = f"{self.source_id}#u{self._unidentified}"
         else:
             key = f"{self.source_id}#{match_id}"
-        self.match = MatchState(key, self.source_id, video_time_s, match_id=match_id)
+        self.match = MatchState(
+            key,
+            self.source_id,
+            video_time_s,
+            segment_id=f"{self.source_id}@{round(video_time_s * 1000)}",
+            match_id=match_id,
+        )
 
     # --- identification -------------------------------------------------------------------
 
     @property
+    def quarantined(self) -> bool:
+        """The screen shows the ID of a game already finished in this source: a highlight or
+        rerun of it. Nothing on such a frame may touch the current game."""
+        return (
+            len(self._id_recent) == 2
+            and self._id_recent[0] == self._id_recent[1]
+            and self._id_recent[0] in self.finished_ids
+        )
+
+    @property
     def identity_settled(self) -> bool:
-        """The current game's match ID is confirmed and still what the screen shows. While
-        this is False the pipeline reads the match ID on every frame."""
+        """The current game's match ID is confirmed and is what the screen showed last.
+        While this is False the pipeline reads the match ID on every frame."""
         lead = self._id_votes.leader()
         return (
             self.match is not None
@@ -180,7 +211,17 @@ class Engine:
             and lead is not None
             and lead[0] == self.match.match_id
             and lead[1] >= MATCH_ID_MIN_VOTES
+            and (not self._id_recent or self._id_recent[-1] == self.match.match_id)
         )
+
+    def wants_identity(self, video_time_s: float) -> bool:
+        """Whether the match ID should be read on the frame at `video_time_s`: always until
+        the identity is settled, and on the first frame after a break, which may open
+        another game."""
+        gap = self._last_hud_v is None or (
+            video_time_s - self._last_hud_v > HUD_GAP_RESETS_ID_VOTES_S
+        )
+        return gap or not self.identity_settled
 
     def _corrected_match_id(self, video_time_s: float) -> int | None:
         for c in self.corrections:
@@ -204,16 +245,22 @@ class Engine:
             return int(value), False, share
         return None
 
-    def _identify(self, obs: HudObservation) -> bool:
-        """Update match identity from this frame. Returns True if a new match started."""
+    def _read_identity(self, obs: HudObservation) -> None:
         if (
             self._last_hud_v is not None
             and obs.video_time_s - self._last_hud_v > HUD_GAP_RESETS_ID_VOTES_S
         ):
             self._id_votes.reset()  # votes from before the break say nothing about this game
+            self._id_recent.clear()
+            self._id_seen.clear()
         self._last_hud_v = obs.video_time_s
-        if obs.match_id is not None:
+        if obs.match_id is not None and obs.match_id.value is not None:
             self._id_votes.add(obs.match_id.value)
+            self._id_recent.append(obs.match_id.value)
+            self._id_seen.append((obs.match_id.value, obs.video_time_s))
+
+    def _identify(self, obs: HudObservation) -> bool:
+        """Update match identity from this frame. Returns True if a new match started."""
         confirmed = self._confirmed_match_id(obs.video_time_s)
         started = False
         if confirmed is not None:
@@ -229,9 +276,15 @@ class Engine:
                 for e in self.match.events:
                     e.match_key = self.match.match_key
             elif self.match.match_id != match_id and match_id not in self.finished_ids:
-                self._start_match(obs.video_time_s, match_id)
+                # The game began when its ID was first read, some frames before the votes
+                # sufficed. Nothing was applied to the old game meanwhile only if its clock
+                # did not continue; the frames in between belong to the new one.
+                first = min(
+                    (v for value, v in self._id_seen if value == match_id),
+                    default=obs.video_time_s,
+                )
+                self._start_match(first, match_id)
                 started = True
-            # An ID of a game already finished in this source is a replay of it: ignored.
             if self.match.match_id == match_id:
                 self.match.registry_known = known
         elif self.match is None:
@@ -239,7 +292,17 @@ class Engine:
             started = True
         return started
 
-    def _update_sides(self, obs: HudObservation) -> None:
+    def _screen_of(self, faction: str) -> str | None:
+        m = self.match
+        if m is None or m.amber_screen is None:
+            return None
+        if faction == "amber":
+            return m.amber_screen
+        return "right" if m.amber_screen == "left" else "left"
+
+    def _update_sides(self, obs: HudObservation) -> bool:
+        """Vote on factions and names. Returns False when this frame's bar colours contradict
+        the established mapping: the caller then applies nothing faction-dependent from it."""
         m = self.match
         assert m is not None
         for s in SCREENS:
@@ -249,23 +312,26 @@ class Engine:
                 self._name_votes[s].add(t.text.strip())
         lead = self._faction_votes["left"].leader()
         if lead is None:
-            return
+            return False
         left_faction, n, share = lead
         if n < 3:
-            return
+            return False
         evidence: dict[str, Any] = {
             "bar_colour": {"left": left_faction, "votes": n, "share": round(share, 3)}
         }
         conflict = share < 0.9
         amber_screen = "left" if left_faction == "amber" else "right"
+        if m.amber_screen is not None and m.amber_screen != amber_screen:
+            # The majority flipped: what was tracked per screen side belongs to the other
+            # faction now, and deaths may have been credited to the wrong side.
+            self._reset_screen_trackers()
+            m.kills_complete = False
+            for v in self._name_votes.values():
+                v.reset()
         m.amber_screen = amber_screen
-        screen_of = {
-            "amber": amber_screen,
-            "sapphire": "right" if amber_screen == "left" else "left",
-        }
         screen_teams: dict[str, str | None] = {}
         for f in FACTIONS:
-            name_lead = self._name_votes[screen_of[f]].leader()
+            name_lead = self._name_votes[self._screen_of(f)].leader()
             m.names[f] = str(name_lead[0]) if name_lead else None
             screen_teams[f] = (
                 self.registry.team_for_name(m.names[f]) if self.registry and m.names[f] else None
@@ -312,6 +378,7 @@ class Engine:
                 if m.names[f] is None and m.team_ids[f]:
                     m.names[f] = self.registry.team_name(m.team_ids[f])
         m.side_evidence = evidence
+        return obs.bar_faction.get("left") == left_faction
 
     # --- events ---------------------------------------------------------------------------
 
@@ -330,7 +397,9 @@ class Engine:
         m = self.match
         assert m is not None
         self._ordinals[(type_, subject)] += 1
-        raw = f"{m.match_key}|{type_}|{subject}|{self._ordinals[(type_, subject)]}"
+        # The ID hangs off the segment (source and first frame), not the match key: the key
+        # changes when the match ID is confirmed late or corrected, the segment does not.
+        raw = f"{m.segment_id}|{type_}|{subject}|{self._ordinals[(type_, subject)]}"
         event_id = hashlib.sha1(raw.encode()).hexdigest()[:16]
         if event_id in self.voided:
             status = "voided"
@@ -352,30 +421,53 @@ class Engine:
         m.events.append(e)
         return e
 
-    def _update_deaths(self, obs: HudObservation, game_time_s: int, gap_s: float) -> list[Event]:
+    def _coverage_break(self, m: MatchState, video_time_s: float, game_time_s: int) -> None:
+        """A stretch went unobserved: a whole death may be missing from the count."""
+        m.kills_complete = False
+        self._gap_end_v = video_time_s
+        self._window_gap_t = game_time_s
+        for flags in self.dead.values():
+            for flag in flags:
+                flag.break_run()
+
+    def _update_deaths(self, obs: HudObservation, game_time_s: int) -> list[Event]:
         m = self.match
         assert m is not None and m.amber_screen is not None
         out: list[Event] = []
+        probs_by_screen = obs.player_dead_p or {}
+        if not all(probs_by_screen.get(s) for s in SCREENS):
+            return out  # portraits were not read on this frame: coverage is not extended
+        last = self._last_portraits_v
+        if last is None:
+            if game_time_s > GAP_BREAKS_KILLS_S:
+                m.unobserved_s += game_time_s
+                self._coverage_break(m, obs.video_time_s, game_time_s)
+        elif obs.video_time_s - last >= GAP_BREAKS_KILLS_S:
+            m.unobserved_s += obs.video_time_s - last
+            self._coverage_break(m, obs.video_time_s, game_time_s)
+        self._last_portraits_v = obs.video_time_s
         for s in SCREENS:
             faction = "amber" if s == m.amber_screen else "sapphire"
-            probs = obs.player_dead_p.get(s)
-            if not probs:
-                continue
-            for i, p in enumerate(probs):
+            for i, p in enumerate(probs_by_screen[s]):
                 if p is None:
                     continue
-                change = self.dead[s][i].update(p >= DEAD_P, obs.video_time_s)
+                change = self.dead[s][i].update(p >= DEAD_P, (obs.video_time_s, game_time_s))
                 if change is None or not change[0]:
                     continue
-                first_seen = change[1]
+                if change[2]:
+                    # Dead on the first frames ever seen of this slot: that death was never
+                    # observed, so the count is short by at least one.
+                    m.kills_complete = False
+                    self._window_gap_t = game_time_s
+                    continue
+                first_v, first_t = change[1]
                 # Already dead on the first frame after a break: the death happened unseen.
-                unseen = self._gap_end_v is not None and first_seen <= self._gap_end_v
-                t = max(game_time_s - round(obs.video_time_s - first_seen), 0)
+                unseen = self._gap_end_v is not None and first_v <= self._gap_end_v
                 e = self._emit(
                     "death",
                     f"slot:{s}:{i}",
-                    first_seen,
-                    t,
+                    first_v,
+                    first_t,
                     other(faction),
                     faction,
                     confidence=round(float(p), 3),
@@ -383,7 +475,7 @@ class Engine:
                         "screen": s,
                         "slot": i,
                         "p_dead": round(float(p), 3),
-                        "first_dead_frame_s": first_seen,
+                        "first_dead_frame_s": first_v,
                         "confirmed_frame_s": obs.video_time_s,
                         "time_is_upper_bound": unseen,
                     },
@@ -395,9 +487,7 @@ class Engine:
         return out
 
     def apply_structure_events(
-        self,
-        destroyed: list[tuple[str, float]],
-        game_time_s: int | None,
+        self, destroyed: list[tuple[str, float]], game_time_s: int | None
     ) -> list[Event]:
         """Record structures the minimap tracker declared destroyed: (key, video time), where
         key is `<owner faction>:<kind>:<lane or index>`."""
@@ -407,11 +497,15 @@ class Engine:
             return out
         for key, video_time_s in destroyed:
             owner, kind = key.split(":")[0], key.split(":")[1]
-            t = game_time_s
-            if t is not None and self._last_live is not None:
-                t = max(t - round(self._last_live[1] - video_time_s), 0)
             e = self._emit(
-                "objective", key, video_time_s, t, other(owner), owner, 0.9, {"minimap_key": key}
+                "objective",
+                key,
+                video_time_s,
+                game_time_s,
+                other(owner),
+                owner,
+                0.9,
+                {"minimap_key": key, "game_time_is": "when the absence was confirmed"},
             )
             if e.status != "voided":
                 m.structures_lost[owner][kind] = m.structures_lost[owner].get(kind, 0) + 1
@@ -468,19 +562,28 @@ class Engine:
 
     # --- main entry -----------------------------------------------------------------------
 
+    def _tick(self, obs, phase, decision, events, t=None, features=None, new_match=False):
+        return Tick(
+            obs.video_time_s,
+            phase,
+            decision,
+            self.match,
+            events,
+            self._state(obs, phase, t),
+            features,
+            new_match,
+        )
+
     def process(self, obs: HudObservation) -> Tick:
         if not obs.in_game:
             events = self._postgame(obs) if obs.postgame else []
             phase = "post_game" if obs.postgame else "unknown"
-            return Tick(
-                obs.video_time_s,
-                phase,
-                ClockDecision("no_reading", None),
-                self.match,
-                events,
-                self._state(obs, phase, None),
-                None,
-            )
+            return self._tick(obs, phase, ClockDecision("no_reading", None), events)
+
+        self._read_identity(obs)
+        if self.quarantined:
+            # A highlight of a finished game: clock, sides, souls and deaths stay untouched.
+            return self._tick(obs, "replay", ClockDecision("replay", None), [])
 
         new_match = self._identify(obs)
         m = self.match
@@ -489,14 +592,14 @@ class Engine:
         if decision.discontinuity == "reset" and not new_match and self._last_live is not None:
             # The clock restarted and stayed restarted with no new match ID on screen: a
             # new game we cannot name yet. Its clock track is the one just accepted.
-            keep = self.clock
-            self._start_match(obs.video_time_s, None)
-            self.clock = keep
+            self._start_match(obs.video_time_s, None, keep_clock=True)
             self._id_votes.reset()
+            self._id_recent.clear()
+            self._id_seen.clear()
             new_match = True
             m = self.match
         m.last_video_time_s = obs.video_time_s
-        self._update_sides(obs)
+        sides_ok = self._update_sides(obs)
         if obs.clock is not None:
             self._conf["clock"] = obs.clock.confidence if decision.game_time_s is not None else 0.0
 
@@ -516,31 +619,16 @@ class Engine:
             )
         if decision.game_time_s is None:
             phase = "replay" if decision.status == "replay" else "in_game"
-            return Tick(
-                obs.video_time_s,
-                phase,
-                decision,
-                m,
-                events,
-                self._state(obs, phase, None),
-                None,
-                new_match,
-            )
+            return self._tick(obs, phase, decision, events, new_match=new_match)
 
         t = decision.game_time_s
-        gap_s = 0.0
         if self._last_live is not None:
             gap_s = max(obs.video_time_s - self._last_live[1], 0.0)
             if gap_s >= GAP_BREAKS_KILLS_S:
-                m.kills_complete = False
                 m.unobserved_s += gap_s
-                self._gap_end_v = obs.video_time_s
-        elif t > GAP_BREAKS_KILLS_S:
-            # We joined the game late: deaths before now were never seen.
-            m.kills_complete = False
-            m.unobserved_s += t
+                self._coverage_break(m, obs.video_time_s, t)
         if decision.discontinuity == "forward_jump":
-            m.kills_complete = False
+            self._coverage_break(m, obs.video_time_s, t)
             events.append(
                 self._emit(
                     "clock_discontinuity",
@@ -556,87 +644,87 @@ class Engine:
             )
         self._last_live = (t, obs.video_time_s)
 
-        if m.amber_screen is not None:
+        if sides_ok and m.amber_screen is not None:
             for s in SCREENS:
                 faction = "amber" if s == m.amber_screen else "sapphire"
-                ts = obs.team_souls.get(s)
-                if ts is not None and self.souls[faction].update(ts.value, t):
-                    self._souls_hist[faction].append((t, float(ts.value)))
-                for i, ps in enumerate(obs.player_souls.get(s, [])):
-                    self.player_souls[s][i].update(ps.value, t)
-            events += self._update_deaths(obs, t, gap_s)
+                self._update_souls(obs, s, faction, t)
+            events += self._update_deaths(obs, t)
             self._conf["souls"] = self._souls_confidence(t)
 
         phase = "paused" if decision.status == "paused" else "in_game"
-        features = self.features(t)
-        return Tick(
-            obs.video_time_s,
-            phase,
-            decision,
-            m,
-            events,
-            self._state(obs, phase, t),
-            features,
-            new_match,
-        )
+        return self._tick(obs, phase, decision, events, t, self.features(t), new_match)
+
+    def _update_souls(self, obs: HudObservation, screen: str, faction: str, t: int) -> None:
+        players = obs.player_souls.get(screen, [])
+        for i, ps in enumerate(players):
+            self.player_souls[screen][i].update(ps.value, t)
+        ts = obs.team_souls.get(screen)
+        if ts is None or ts.value is None:
+            return
+        # The total must agree with the six player boxes of the same frame when all were
+        # read. Boxes are floored to 0.1k or 1k and the total to 1k, so the total lies in
+        # (sum - 1k, sum + 6k). A total outside that is a misread however often it repeats.
+        values = [ps.value for ps in players]
+        checked = len(values) == 6 and all(v is not None for v in values)
+        if checked and not (sum(values) - 1500 <= ts.value <= sum(values) + 6500):
+            return
+        if self.souls[faction].update(ts.value, t):
+            self._souls_hist[faction][t] = float(ts.value)
+            self._souls_checked[faction] = checked
 
     # --- derived values -------------------------------------------------------------------
 
+    def _souls_fresh(self, faction: str, t: int) -> bool:
+        team = self.souls[faction]
+        return (
+            team.value is not None
+            and team.time is not None
+            and 0 <= t - team.time <= (SOULS_FRESH_S)
+        )
+
     def _souls_confidence(self, t: int) -> float:
-        """Agreement between the team totals shown and the sum of the player boxes."""
-        m = self.match
-        assert m is not None and m.amber_screen is not None
+        """1.0 when both totals are fresh and agreed with their player boxes, 0.7 when a
+        total could not be cross-checked, 0 when a total is stale or missing."""
         scores = []
-        for s in SCREENS:
-            faction = "amber" if s == m.amber_screen else "sapphire"
-            team = self.souls[faction]
-            if team.value is None or team.time is None or t - team.time > 10:
+        for faction in FACTIONS:
+            if not self._souls_fresh(faction, t):
                 scores.append(0.0)
-                continue
-            players = [f.value for f in self.player_souls[s]]
-            if any(p is None for p in players):
-                scores.append(0.7)  # total read, cross-check unavailable
-                continue
-            # Totals are floored to 1k and player boxes to 0.1k or 1k: allow that slack.
-            diff = abs(sum(players) + 3000 - (team.value + 3500))
-            scores.append(max(0.0, 1.0 - max(diff - 3500, 0) / 6000))
-        return round(min(scores), 3)
+            else:
+                scores.append(1.0 if self._souls_checked[faction] else 0.7)
+        return min(scores)
 
     def _alive(self, faction: str) -> int | None:
-        m = self.match
-        assert m is not None
-        if m.amber_screen is None:
+        screen = self._screen_of(faction)
+        if screen is None:
             return None
-        screen = (
-            m.amber_screen
-            if faction == "amber"
-            else ("right" if m.amber_screen == "left" else "left")
-        )
         states = [d.state for d in self.dead[screen]]
         if any(s is None for s in states):
             return None
         return 6 - sum(bool(s) for s in states)
 
     def _souls_180(self, faction: str, t: int) -> float | None:
+        """Souls gained over the last 180 s of game time, scaled to exactly 180 s."""
         hist = self._souls_hist[faction]
-        if not hist or hist[-1][0] < t - 10:
+        if not hist or not self._souls_fresh(faction, t):
             return None
-        past = [v for (ht, v) in hist if t - 190 <= ht <= t - 170]
-        if not past:
+        now_t = max(hist)
+        base_t = min(hist, key=lambda ht: abs(ht - (now_t - 180)))
+        if abs(base_t - (now_t - 180)) > 15:
             return None
-        return hist[-1][1] - past[len(past) // 2]
+        return (hist[now_t] - hist[base_t]) * 180.0 / (now_t - base_t)
 
     def features(self, t: int) -> dict[str, float | None]:
         """Model input as of game time `t` (contract section 2). Unknown stays None."""
         m = self.match
         assert m is not None
         f: dict[str, float | None] = {"game_time_s": float(t)}
+        window_ok = m.kills_complete or (
+            self._window_gap_t is not None and t - self._window_gap_t >= KILL_WINDOW_S
+        )
         for faction in FACTIONS:
-            team = self.souls[faction]
-            fresh = team.value is not None and team.time is not None and t - team.time <= 15
-            f[f"{faction}_souls"] = float(team.value) if fresh else None
-            kills_ok = m.kills_complete
-            f[f"{faction}_kills"] = float(m.kills[faction]) if kills_ok else None
+            fresh = self._souls_fresh(faction, t)
+            f[f"{faction}_souls"] = float(self.souls[faction].value) if fresh else None
+            f[f"{faction}_kills"] = float(m.kills[faction]) if m.kills_complete else None
             recent = sum(
                 1
                 for e in m.events
@@ -644,9 +732,9 @@ class Engine:
                 and e.status != "voided"
                 and e.side == faction
                 and e.game_time_s is not None
-                and t - 180 < e.game_time_s <= t
+                and t - KILL_WINDOW_S < e.game_time_s <= t
             )
-            f[f"{faction}_kills_180s"] = float(recent) if kills_ok else None
+            f[f"{faction}_kills_180s"] = float(recent) if window_ok else None
             alive = self._alive(faction)
             f[f"{faction}_alive"] = float(alive) if alive is not None else None
             f[f"{faction}_souls_180s"] = self._souls_180(faction, t)
@@ -669,18 +757,12 @@ class Engine:
             if m is None:
                 sides[faction] = None
                 continue
-            screen = None
-            if m.amber_screen is not None:
-                screen = (
-                    m.amber_screen
-                    if faction == "amber"
-                    else ("right" if m.amber_screen == "left" else "left")
-                )
+            fresh = t is not None and self._souls_fresh(faction, t)
             sides[faction] = {
                 "team_name": m.names[faction],
                 "team_id": m.team_ids[faction],
-                "screen": screen,
-                "souls": self.souls[faction].value,
+                "screen": self._screen_of(faction),
+                "souls": self.souls[faction].value if fresh or t is None else None,
                 "kills": m.kills[faction],
                 "kills_complete": m.kills_complete,
                 "alive": self._alive(faction),
@@ -690,9 +772,8 @@ class Engine:
             }
         recent = []
         if m is not None:
-            for e in [
-                e for e in m.events if e.type in ("death", "objective") and e.status != "voided"
-            ][-5:]:
+            shown = [e for e in m.events if e.type in ("death", "objective")]
+            for e in [e for e in shown if e.status != "voided"][-5:]:
                 recent.append(
                     {
                         "event_id": e.event_id,

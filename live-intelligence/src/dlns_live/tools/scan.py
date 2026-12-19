@@ -17,7 +17,8 @@ from pathlib import Path
 
 import cv2
 
-from dlns_live.config import DATA_ROOT
+from dlns_live.config import DATA_ROOT, writable_path
+from dlns_live.tools import scanio
 from dlns_live.video.source import FfmpegSource
 from dlns_live.vision.hud import read_hud
 from dlns_live.vision.layout import PROFILES, crop
@@ -36,6 +37,11 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--strips", action="store_true", help="save top-bar and minimap crops")
     ap.add_argument("--reader", default="vision", choices=["vision", "glyph"])
     ap.add_argument("--out", default=None)
+    ap.add_argument(
+        "--replace",
+        action="store_true",
+        help="discard the observations already in the output instead of merging by timestamp",
+    )
     args = ap.parse_args(argv)
 
     layout = PROFILES[args.layout]
@@ -44,19 +50,35 @@ def main(argv: list[str] | None = None) -> None:
 
         reader = VisionReader()
     else:
-        from dlns_live.vision.glyph import GlyphReader
-
+        try:
+            from dlns_live.vision.glyph import GlyphReader
+        except ImportError as exc:
+            raise SystemExit("--reader glyph needs dlns_live.vision.glyph; use vision") from exc
         reader = GlyphReader.load_default()
-    out = Path(args.out) if args.out else DATA_ROOT / "scans" / Path(args.video).stem
+    out = writable_path(args.out if args.out else DATA_ROOT / "scans" / Path(args.video).stem)
     out.mkdir(parents=True, exist_ok=True)
     if args.strips:
         (out / "top").mkdir(exist_ok=True)
         (out / "map").mkdir(exist_ok=True)
 
     source = FfmpegSource(args.video, fps=args.fps, start_s=args.start, duration_s=args.duration)
+    # Rows go to a part file while the scan runs and are merged into obs.jsonl at the end
+    # (also when interrupted), one row per timestamp: running a scan twice adds nothing.
+    part = out / "obs.part.jsonl"
+    try:
+        _scan(source, args, layout, reader, out, part)
+    finally:
+        if part.exists():
+            target = out / scanio.OBS
+            old = scanio.read_rows(target) if target.exists() and not args.replace else []
+            scanio.write_rows(target, scanio.merge_rows(old, scanio.read_rows(part)))
+            part.unlink()
+
+
+def _scan(source, args, layout, reader, out: Path, part: Path) -> None:
     started = time.time()
     n = in_game = 0
-    with open(out / "obs.jsonl", "a") as fh:
+    with open(part, "w") as fh:
         for frame in source:
             static = n % args.static_every == 0
             obs = read_hud(frame.image, frame.video_time_s, layout, reader, read_static=static)

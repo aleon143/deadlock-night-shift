@@ -37,7 +37,8 @@ class ClockTracker:
         self._cand_first_v = 0.0
         self._cand_n = 0
         self._replay = False
-        self._return_n = 0  # consecutive frames that fit the live track during a replay
+        self._ret: tuple[int, float] | None = None  # possible return to live during a replay
+        self._return_n = 0  # consecutive readings on that return track
 
     @property
     def in_replay(self) -> bool:
@@ -65,7 +66,8 @@ class ClockTracker:
         else:
             self._frozen_since = None
         self._main = (c, v)
-        self._cand, self._cand_n, self._replay, self._return_n = None, 0, False, 0
+        self._cand, self._cand_n, self._replay = None, 0, False
+        self._ret, self._return_n = None, 0
         paused = self._frozen_since is not None and v - self._frozen_since >= PAUSE_AFTER_S
         return ClockDecision("paused" if paused else "live", c, disc, jump)
 
@@ -78,17 +80,22 @@ class ClockTracker:
         if self._main is not None:
             if self._replay:
                 # Leave a replay when the reading lands exactly where the live clock must be
-                # by now, or when two readings in a row break from the replay track and fit
-                # the live one (a cut inside a highlight reel can do that once).
+                # by now, or when two readings in a row fit the live track after breaking
+                # from the replay track (the game may have been paused meanwhile; one such
+                # reading can be a cut inside a highlight reel). The return track is kept
+                # apart from the replay track so the second reading can confirm the first.
                 if self._runs_on(self._main, c, v):
                     return self._accept(c, v)
-                if not on_cand and self._continues(self._main, c, v):
+                if self._ret is not None and self._continues(self._ret, c, v):
                     self._return_n += 1
+                    self._ret = (c, v)
                     if self._return_n >= 2:
                         return self._accept(c, v)
-                    self._cand, self._cand_n = (c, v), 1
                     return ClockDecision("replay", None)
-                self._return_n = 0
+                if not on_cand and self._continues(self._main, c, v):
+                    self._ret, self._return_n = (c, v), 1
+                    return ClockDecision("replay", None)
+                self._ret, self._return_n = None, 0
             elif self._continues(self._main, c, v):
                 return self._accept(c, v)
 
