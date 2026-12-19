@@ -30,7 +30,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from dlns_live.config import dashboard_archive_dir
+from dlns_live.config import dashboard_archive_dir, writable_path
 from dlns_live.vision.minimap import MinimapReader, StructureTracker
 
 # team_objective_id -> key suffix (tier + lane as drawn on the minimap). Ids from the dashboard
@@ -51,6 +51,7 @@ OBJECTIVE_KEYS = {
     15: "base_guardian:right",
 }
 SIDES = ("amber", "sapphire")  # index = API team
+LABEL_SOURCE = "api"  # contract §5: every evaluation row says where its label came from
 
 
 def load_truth(match_id: int) -> tuple[dict[str, int], int]:
@@ -76,9 +77,9 @@ def extract(args: argparse.Namespace) -> None:
     from dlns_live.vision.parse import parse_clock, parse_match_id
     from dlns_live.vision.reader import VisionReader
 
+    out = writable_path(args.out)  # refuses anything outside the project and its data
     layout = PROFILES[args.layout]
     reader = VisionReader()
-    out = Path(args.out)
     (out / "map").mkdir(parents=True, exist_ok=True)
     (out / "neg").mkdir(exist_ok=True)
     (out / "top").mkdir(exist_ok=True)
@@ -168,6 +169,38 @@ def game_time_fn(samples: list[tuple[float, int]], reach_s: float = 30.0):
     return game_time
 
 
+def late_join_row(tracker: StructureTracker, truth: dict[str, int], join_t: float, t: float):
+    """Loss counts of a tracker that joined at `join_t`, against the API counts at `t`."""
+    names = {"guardian": "guardians", "walker": "walkers", "base_guardian": "base"}
+    names["shrine"] = "base"
+    api = dict.fromkeys(tracker.lost_counts(), 0)
+    for key, destroyed in truth.items():
+        side, tier = key.split(":")[:2]
+        if tier in names and destroyed and destroyed <= t:
+            api[f"{side}_{names[tier]}_lost"] += 1
+    got = tracker.lost_counts()
+    # A structure that falls while the late tracker is still settling is ordinary detection
+    # latency, not a late-join error: such counts are reported as pending, not wrong.
+    pending = set()
+    for key, destroyed in truth.items():
+        side, tier = key.split(":")[:2]
+        if tier in names and join_t - 5 <= destroyed <= t:
+            pending.add(f"{side}_{names[tier]}_lost")
+    wrong = [k for k, v in got.items() if v is not None and v != api[k] and k not in pending]
+    return {
+        "label_source": LABEL_SOURCE,
+        "join_s": join_t,
+        "checked_s": t,
+        "counts": got,
+        "api_counts": api,
+        "known": sum(v is not None for v in got.values()),
+        "correct": sum(v is not None and v == api[k] for k, v in got.items()),
+        "pending": sum(v is not None and v != api[k] and k in pending for k, v in got.items()),
+        "wrong": len(wrong),
+        "wrong_keys": wrong,
+    }
+
+
 def evaluate(args: argparse.Namespace) -> dict:
     truth, duration = load_truth(args.match)
     samples = clock_samples(Path(args.clock))
@@ -179,8 +212,10 @@ def evaluate(args: argparse.Namespace) -> dict:
     game_time = game_time_fn(samples)
     reader = MinimapReader.load_default()
     tracker = StructureTracker()
+    # Late-join check: extra trackers that start watching at the given game times.
+    joiners = {float(t): [StructureTracker(), None] for t in (args.join_at or [])}
 
-    events: dict[str, float] = {}
+    events: dict[str, tuple[float, float]] = {}
     confusion = {}  # tier -> counts
     latency = []
     frames = visible = 0
@@ -197,7 +232,13 @@ def evaluate(args: argparse.Namespace) -> dict:
         latency.append(time.perf_counter() - t0)
         visible += reader.is_minimap_visible(image)
         for ev in tracker.update(t, obs):
-            events[ev.key] = ev.time_s
+            events[ev.key] = (ev.time_s, ev.declared_s)
+        for join_t, slot in joiners.items():
+            if t < join_t or slot[1] is not None:
+                continue
+            slot[0].update(t, obs)
+            if t >= join_t + args.join_settle:
+                slot[1] = late_join_row(slot[0], truth, join_t, t)
         for o in obs:
             if o.key not in truth:
                 continue
@@ -221,23 +262,46 @@ def evaluate(args: argparse.Namespace) -> dict:
     rows = []
     for key, destroyed in sorted(truth.items()):
         tier = key.split(":")[1]
-        s = per_tier.setdefault(tier, {"destroyed": 0, "detected": 0, "false": 0, "errors": []})
-        detected = events.get(key)
+        s = per_tier.setdefault(
+            tier,
+            {
+                "label_source": LABEL_SOURCE,
+                "destroyed": 0,
+                "detected": 0,
+                "false": 0,
+                "errors": [],
+                "declared_errors": [],
+            },
+        )
+        detected, declared = events.get(key, (None, None))
         # A destruction in the last seconds cannot be seen: the minimap leaves with the game.
         if destroyed:
             s["destroyed"] += 1
             if detected is not None and detected >= destroyed - args.early:
                 s["detected"] += 1
                 s["errors"].append(detected - destroyed)
+                s["declared_errors"].append(declared - destroyed)
             elif detected is not None:
                 s["false"] += 1  # declared well before the API time
         elif detected is not None:
             s["false"] += 1
-        rows.append({"key": key, "api_destroyed_s": destroyed, "detected_s": detected})
+        rows.append(
+            {
+                "key": key,
+                "label_source": LABEL_SOURCE,
+                "api_destroyed_s": destroyed,
+                "detected_s": detected,  # first frame of the absence (retrospective)
+                "declared_s": declared,  # when the tracker emitted the event (live)
+            }
+        )
     for tier, s in per_tier.items():
         e = sorted(s["errors"])
         s["median_error_s"] = statistics.median(e) if e else None
         s["p90_error_s"] = float(np.percentile(e, 90)) if e else None
+        d = sorted(s["declared_errors"])
+        s["median_declared_error_s"] = statistics.median(d) if d else None
+        s["p90_declared_error_s"] = float(np.percentile(d, 90)) if d else None
+        s["max_declared_error_s"] = d[-1] if d else None
         c = confusion.get(tier, {})
         decided = c.get("tp", 0) + c.get("fn", 0) + c.get("fp", 0) + c.get("tn", 0)
         total = decided + c.get("p_none", 0) + c.get("a_none", 0)
@@ -249,7 +313,9 @@ def evaluate(args: argparse.Namespace) -> dict:
     lat = sorted(latency)
     result = {
         "match_id": args.match,
-        "truth": "api",
+        "truth": LABEL_SOURCE,
+        "label_source": LABEL_SOURCE,
+        "late_join": [slot[1] for slot in joiners.values() if slot[1] is not None],
         "frames": frames,
         "visible_frames": visible,
         "latency_ms": {
@@ -273,16 +339,26 @@ def print_report(result: dict) -> None:
     for tier, s in result["per_tier"].items():
         acc = s["frame_accuracy_decided"]
         print(
-            f"  {tier:14s} destroyed n={s['destroyed']} detected={s['detected']} "
-            f"false={s['false']} err median={s['median_error_s']} p90={s['p90_error_s']} "
+            f"  {tier:14s} [{s['label_source']}] destroyed n={s['destroyed']} "
+            f"detected={s['detected']} false={s['false']} "
+            f"first-absence err median={s['median_error_s']} p90={s['p90_error_s']} | "
+            f"declared err median={s['median_declared_error_s']} "
+            f"p90={s['p90_declared_error_s']} max={s['max_declared_error_s']} | "
             f"frame acc={'-' if acc is None else f'{acc:.4f}'} "
             f"abstain={s['frame_abstain_rate']:.3f} {s['frames']}"
         )
     for row in result["structures"]:
         if row["api_destroyed_s"] or row["detected_s"] is not None:
             print(
-                f"    {row['key']:30s} api={row['api_destroyed_s']:5d} detected={row['detected_s']}"
+                f"    {row['key']:30s} api={row['api_destroyed_s']:5d} "
+                f"first_absence={row['detected_s']} declared={row['declared_s']}"
             )
+    for row in result["late_join"]:
+        print(
+            f"  late join at {row['join_s']:.0f} s, checked at {row['checked_s']:.0f} s: "
+            f"known {row['known']}/6 correct {row['correct']} pending {row['pending']} "
+            f"wrong {row['wrong']} {row['wrong_keys']}"
+        )
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -308,15 +384,18 @@ def main(argv: list[str] | None = None) -> None:
     )
     ev.add_argument("--early", type=float, default=5.0, help="tolerated early detection, s")
     ev.add_argument("--json", default=None)
+    ev.add_argument("--join-at", type=float, nargs="*", help="game times of late-join checks")
+    ev.add_argument("--join-settle", type=float, default=60.0, help="s watched before checking")
     args = ap.parse_args(argv)
     if args.cmd == "extract":
         extract(args)
         return
+    json_path = writable_path(args.json) if args.json else None  # refuse before any work
     result = evaluate(args)
     print_report(result)
-    if args.json:
-        Path(args.json).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.json).write_text(json.dumps(result, indent=1))
+    if json_path is not None:
+        json_path.parent.mkdir(parents=True, exist_ok=True)
+        json_path.write_text(json.dumps(result, indent=1))
 
 
 if __name__ == "__main__":

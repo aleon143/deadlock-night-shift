@@ -68,48 +68,81 @@ destroyed spots had a median `busy` of 0.23 (n = 17,823).
 `is_minimap_visible` checks the two base half-rings (one at least half blue/gold, the other at
 least a quarter); when it fails, every structure is `None`.
 
-`StructureTracker` arms a structure after 3 frames seen present, then declares it destroyed
-when 10 of its last 12 informative observations (`None` ignored) are absent. The event time is
-the first absent frame of that window. Destroyed structures never return. Counts are for 1 fps
-and scale with `StructureTracker(fps=...)`.
+`StructureTracker` measures evidence in **seconds, not frames**: each frame is worth the time
+since the previous `update` call, capped at 1.5 s, so the result does not depend on the
+sampling rate or on dropped frames (review r1 finding 3: with frame counts tuned at 1 fps, a
+1.7 s effect over a standing guardian was an irreversible false destruction at 6 fps). A
+structure is armed after 8 s of present readings with no absent reading in between, then
+declared destroyed when 10 s of the last 12 s of informative readings (`None` ignored) were
+absent. Destroyed structures never return. An event carries two times: `time_s`, the first
+absent frame of that window (a retrospective estimate of when it fell), and `declared_s`, the
+frame at which the event was emitted. **Live latency is the declaration time.**
+
+Late join: a tracker that starts mid-game cannot know what fell earlier. Its loss counts are
+`None` until every structure behind a count is armed, declared destroyed, or has read absent
+for 30 s without one present reading ("lost before join", listed in
+`tracker.lost_before_join`, no event emitted unless `emit_late_join=True`).
 
 ## Results
 
 Crops at 1 fps of every in-game frame; game clock from OCR samples (`obs.jsonl` or
 `clock.jsonl`). "Detected" means declared no earlier than 5 s before the API time; anything
 earlier, or a declaration for a structure the API says never fell, is a false destruction.
-Timing error is detected minus API `destroyed_time_s`. Per-frame accuracy leaves out frames
+Two timing errors are given, both minus API `destroyed_time_s`: "first absence" (the event's
+`time_s`, known only in hindsight) and "declared" (`declared_s`, when a live consumer learns of
+it). Every row of the tool's JSON output carries `label_source: "api"`. Per-frame accuracy leaves out frames
 within 3 s of a destruction; "abstained" is the share of structure-frames read as `None`.
 
 Thresholds were tuned on the two development games. The held-out games were scored once, after
 the thresholds were frozen.
 
-### Development: `kSoLtekXbKk`, matches 112691800 and 112714806 (3,435 frames)
+Timing cells are median / p90 / max.
 
-| Tier | Destroyed (api) n | Detected | False destructions | Timing error median | p90 | max | Frame accuracy (decided) | n decided | Abstained |
-|---|---|---|---|---|---|---|---|---|---|
-| guardian | 12 | 12 | 0 | +12.5 s | +18.8 s | +22 s | 0.9835 | 16,161 | 21.3% |
-| walker | 9 | 9 | 0 | +5.0 s | +9.6 s | +12 s | 0.9993 | 18,644 | 9.3% |
-| base_guardian | 5 | 5 | 0 | +4.0 s | +21.0 s | +31 s | 0.9995 | 20,167 | 2.0% |
-| shrine | 4 | 4 | 0 | +5.0 s | +5.0 s | +5 s | 0.9999 | 13,452 | 1.9% |
-| all but patron | 30 | 30 | 0 | +5.0 s | +17.2 s | +31 s | 0.9957 | 68,424 | 9.2% |
-| patron | 2 | 0 | 0 | - | - | - | 1.0000 | 6,842 | 0.3% |
+### Development: `kSoLtekXbKk`, matches 112691800 and 112714806 (3,435 frames, 1 fps)
 
-### Held-out: `qp0mpcj7qYs` (different broadcast), matches 109111762 and 109130915 (3,447 frames)
+| Tier | Destroyed (api) n | Detected | False destructions | First absence | Declared (live) | Frame accuracy (decided) | n decided | Abstained |
+|---|---|---|---|---|---|---|---|---|
+| guardian | 12 | 12 | 0 | +12.5 / +18.8 / +22 s | +27.5 / +36.8 / +40 s | 0.9835 | 16,161 | 21.3% |
+| walker | 9 | 9 | 0 | +5.0 / +9.6 / +12 s | +19.0 / +26.4 / +28 s | 0.9993 | 18,644 | 9.3% |
+| base_guardian | 5 | 5 | 0 | +4.0 / +21.0 / +31 s | +18.0 / +36.0 / +40 s | 0.9995 | 20,167 | 2.0% |
+| shrine | 4 | 4 | 0 | +5.0 / +5.0 / +5 s | +14.0 / +16.8 / +18 s | 0.9999 | 13,452 | 1.9% |
+| all but patron | 30 | 30 | 0 | +5.0 / +17.2 / +31 s | +20.5 / +35.2 / +40 s | 0.9957 | 68,424 | 9.2% |
+| patron | 2 | 0 | 0 | - | - | 1.0000 | 6,842 | 0.3% |
 
-| Tier | Destroyed (api) n | Detected | False destructions | Timing error median | p90 | max | Frame accuracy (decided) | n decided | Abstained |
-|---|---|---|---|---|---|---|---|---|---|
-| guardian | 12 | 12 | 0 | +7.5 s | +18.9 s | +21 s | 0.9905 | 17,024 | 17.4% |
-| walker | 5 | 5 | 0 | +5.5 s | +28.0 s | +30 s | 0.9999 | 19,848 | 3.9% |
-| base_guardian | 5 | 5 | 0 | +11.0 s | +18.4 s | +22 s | 0.9988 | 19,824 | 4.0% |
-| shrine | 4 | 4 | 0 | +4.5 s | +5.0 s | +5 s | 1.0000 | 13,423 | 2.4% |
-| all but patron | 26 | 26 | 0 | +5.8 s | +21.5 s | +30 s | 0.9973 | 70,119 | 7.3% |
-| patron | 2 | 0 | 0 | - | - | - | 0.9999 | 6,825 | 0.9% |
+### Held-out: `qp0mpcj7qYs` (different broadcast), matches 109111762 and 109130915 (3,447 frames, 1 fps)
+
+| Tier | Destroyed (api) n | Detected | False destructions | First absence | Declared (live) | Frame accuracy (decided) | n decided | Abstained |
+|---|---|---|---|---|---|---|---|---|
+| guardian | 12 | 12 | 0 | +7.5 / +18.9 / +21 s | +20.0 / +31.9 / +33 s | 0.9905 | 17,024 | 17.4% |
+| walker | 5 | 5 | 0 | +5.5 / +28.0 / +30 s | +18.0 / +38.6 / +39 s | 0.9999 | 19,848 | 3.9% |
+| base_guardian | 5 | 5 | 0 | +11.0 / +18.4 / +22 s | +41.0 / +50.8 / +56 s | 0.9988 | 19,824 | 4.0% |
+| shrine | 4 | 4 | 0 | +4.5 / +5.0 / +5 s | +14.0 / +18.9 / +21 s | 1.0000 | 13,423 | 2.4% |
+| all but patron | 26 | 26 | 0 | +5.8 / +21.5 / +30 s | +21.0 / +40.0 / +56 s | 0.9973 | 70,119 | 7.3% |
+| patron | 2 | 0 | 0 | - | - | 0.9999 | 6,825 | 0.9% |
 
 Held-out per-frame confusion (all but patron): standing and read present 56,451; standing and
 read absent 5; destroyed and read present 181; destroyed and read absent 13,482; abstained
 while standing 1,004; abstained while destroyed 4,530. Structures that never fell: none was
-declared (18 on the held-out games, 14 on the development games).
+declared (18 on the held-out games, 14 on the development games). The time-based tracker gives
+the same events at 1 fps as the frame-count tracker it replaced.
+
+@@TWOFPS@@
+
+### Late join
+
+Extra trackers were started at game times 300, 500, ..., 1500 s (7 per game) and their six
+loss counts compared with the API counts 60 s later (`--join-at`). A count that differs only
+because a structure fell during those 60 s is "pending" (ordinary detection latency).
+
+| Set | Join points | Counts known after 60 s | Correct | Pending | Wrong |
+|---|---|---|---|---|---|
+| Development (2 games) | 14 | 70 of 84 | 67 | 3 | 0 |
+| Held-out (2 games) | 14 | 71 of 84 | 70 | 1 | 0 |
+
+The counts still unknown after 60 s are guardian counts where a spot was covered or busy the
+whole time. The arming time (8 s without an absent reading) was chosen on all four games:
+with 3 s, trooper waves on a destroyed guardian's spot armed it as standing and 5 of 168
+counts were wrong (3 development, 2 held-out). So the late-join numbers are not held-out.
 
 ### Not independent: second showing of match 112714806
 
@@ -121,9 +154,11 @@ evidence and is not counted as held-out.
 
 ### Reading the numbers
 
-- No false destruction in four games. The longest run of "absent" frames on a standing
-  structure was 2 (the tracker needs 10 of 12), so the tracker window had no effect on these
-  games; 10 of 12 is kept as margin, not because the data demanded it.
+- No false destruction in four games. The longest run of "absent" readings on a standing
+  structure was about 2 s (the tracker needs 10 s of 12 s); the margin also covers low-health
+  icons, which these games did not exercise.
+- Live latency is the "declared" column: a median of about 21 s and up to 56 s after the API
+  time. Roughly 10 s of that is the tracker's own evidence requirement.
 - Timing is late, never meaningfully early (earliest: -3 s). About +5 s is systematic: the
   icon outlasts the API time by 4 to 5 s. The rest is occlusion: heroes stand on a structure
   when it dies, so guardians take a median of 8 to 13 s.
@@ -161,7 +196,7 @@ Result files: `data/minimap/eval_*.json` in the lead's worktree (git-ignored).
   resized fixture.
 - Amber's shrine order rests on one game (112691800); amber lost no shrine in the other three.
 - The clock mapping during a pause is approximate (nothing is destroyed during one).
-- Evaluated at 1 fps only.
+- Evaluated at 1 and 2 fps on full games; 6 fps only on the 24 s regression sequence.
 
 ## Mid Boss, Rejuvenator and Soul Urn (investigated, not implemented)
 

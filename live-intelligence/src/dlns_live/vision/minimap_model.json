@@ -17,7 +17,7 @@
     },
     "arc_min": 0.5
   },
-  "tracker": {"fps": 1.0, "arm_frames": 3, "window": 12, "absent_needed": 10},
+  "tracker": {"arm_s": 8.0, "window_s": 12.0, "absent_s": 10.0, "late_absent_s": 30.0, "max_dt_s": 1.5},
   "structures": [
     {"key": "sapphire:patron", "cx": 223.0, "cy": 59.0, "r": 9.0},
     {"key": "sapphire:shrine:1", "cx": 197.0, "cy": 79.0, "r": 6.5},
