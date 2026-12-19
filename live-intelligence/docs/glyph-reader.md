@@ -81,7 +81,7 @@ is `7.0k` read as `70k`, a reader error (see limits). The 3 disagreements on g1_
 (`27k` vs `21k`) were inspected: the screen shows `21k`, the teacher is wrong.
 
 On the training game g2 at 0.9: clock 312/312, team souls 694/694, player souls 3839/3855
-(truth: teacher). 12 of those 16 disagreements are the `7.Nk` -> `7Nk` reader error below;
+(truth: teacher). 13 of those 16 disagreements are the `7.Nk` -> `7Nk` reader error below;
 3 are teacher errors (`3.1k` read as `3.0k`, inspected).
 
 ### Second broadcast (vod2, 373 frames, truth: teacher, unfiltered)
@@ -176,7 +176,7 @@ Apple Vision was not re-timed here (the 230 ms figure is the lead's).
 
 ## Known limits
 
-- **`7.Nk` on sapphire read as `7Nk`** (ten times the value) with confidence above 0.9: 12
+- **`7.Nk` on sapphire read as `7Nk`** (ten times the value) with confidence above 0.9: 13
   cases in g2 (n=3855 labelled reads), 1 in g3 (n=2581). The top bar of the `7` overhangs
   the point. At 0.99 it is 0 in g3 and 5 in g2. The engine should treat a tenfold jump in a
   player's souls as suspect. Not fixed.

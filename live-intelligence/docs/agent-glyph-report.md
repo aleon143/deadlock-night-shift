@@ -36,7 +36,7 @@ No dependency added. Nothing outside the owned paths was changed.
 
 - Second VOD: only 373 frames (first 6420 s), compared with the unfiltered teacher; its
   disagreements (125 of 4012 player reads) were not inspected by eye.
-- Known reader error: `7.Nk` read as `7Nk` on sapphire boxes (13 confident cases found).
+- Known reader error: `7.Nk` read as `7Nk` on sapphire boxes (14 confident cases found).
 - API souls truth is uninformative (teacher and reader both differ from the snapshots).
 - 720p robustness is a crop round trip, not a real 720p stream.
 - Not run end to end through `read_hud` / `tools/scan.py --reader glyph` on decoded frames;
