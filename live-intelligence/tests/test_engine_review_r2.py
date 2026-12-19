@@ -324,3 +324,14 @@ def test_misread_rule_covers_dropped_digits_seen_on_footage():
     assert not _misread_of(109130915, 109111762) and not _misread_of(9130915, 109111762)
     assert not _misread_of(112691800, 112714806) and not _misread_of(12691800, 112714806)
     assert not _misread_of(11762, 109111762)
+
+
+def test_r3_8_names_read_before_the_mapping_exists_are_not_counted():
+    first = game(1000, 0, 1, left="sapphire")
+    rest = game(1001, 1, 30)
+    for o in rest:
+        o.team_name = {}
+    engine, _ = run(first + rest)
+    assert engine.match.amber_screen == "left"
+    assert all(v.leader() is None for v in engine._name_votes.values())
+    assert engine.match.side_status != "conflict"

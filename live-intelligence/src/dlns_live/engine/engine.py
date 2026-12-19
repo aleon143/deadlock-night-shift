@@ -385,8 +385,9 @@ class Engine:
         agrees = shown["left"] in FACTIONS and shown["right"] == other(shown["left"])
         if agrees and expected_left is not None and shown["left"] != expected_left:
             agrees = False
-        if agrees:
-            # Names are evidence for a screen side only on a frame whose colours fit.
+        if agrees and expected_left is not None:
+            # Names are evidence for a screen side only on a frame whose colours fit a
+            # mapping that already exists: a name read before that cannot be tied to one.
             for s in SCREENS:
                 t = obs.team_name.get(s)
                 if t is not None and t.confidence >= 0.5 and len(normalize_name(t.text)) >= 2:
