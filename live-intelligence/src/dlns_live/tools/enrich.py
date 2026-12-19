@@ -20,14 +20,26 @@ from dlns_live.vision.layout import PROFILES
 from dlns_live.vision.portrait import DeadClassifier, portrait_features
 
 
-def _feed_crops() -> dict[float, tuple[Path, tuple[int, int, int, int]]]:
-    """Kill-feed crops cached by `tools.eval_killfeed dump`, by video time."""
+def _feed_crops(scan_dir: Path) -> dict[float, tuple[Path, tuple[int, int, int, int]]]:
+    """Kill-feed crops cached by `tools.eval_killfeed dump`, by video time, for the games of
+    the recording this scan was made from only: video times of different recordings
+    overlap, so crops are matched by the recording's content fingerprint, never by time
+    alone."""
     import json
 
     from dlns_live.config import DATA_ROOT
+    from dlns_live.run import file_fingerprint
+    from dlns_live.tools.eval_killfeed import GAMES
 
-    out = {}
-    for index in sorted((DATA_ROOT / "killfeed").glob("*/index.json")):
+    bound = json.loads((scan_dir / "source.json").read_text()).get("fingerprint")
+    out: dict[float, tuple[Path, tuple[int, int, int, int]]] = {}
+    for match_id, (_, video, _) in GAMES.items():
+        path = DATA_ROOT / "footage" / "vod" / f"{video}.mp4"
+        index = DATA_ROOT / "killfeed" / str(match_id) / "index.json"
+        if not bound or not path.exists() or not index.exists():
+            continue
+        if file_fingerprint(path) != bound:
+            continue
         idx = json.loads(index.read_text())
         for fr in idx["frames"]:
             out[round(float(fr["video_time_s"]), 1)] = (
@@ -64,7 +76,7 @@ def enrich(
     scan_dir = writable_path(scan_dir)
     made_from = scanio.stamp(scan_dir)
     rows = scanio.read_rows(scan_dir / scanio.OBS)
-    feed = _feed_crops() if killfeed else {}
+    feed = _feed_crops(scan_dir) if killfeed else {}
     if killfeed:
         import dataclasses as _dc
 

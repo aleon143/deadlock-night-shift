@@ -12,7 +12,12 @@ Reproduce: `uv run python -m dlns_live.eval.mid_boss_eval <scan> --match <id>`,
 
 ## Mid Boss: who claimed the Rejuvenator
 
-The claim is read from the credit icons that appear under the claiming side's team total.
+The claim is read from two sources: the credit icons that appear under the claiming side's
+team total, and the kill feed's claim lines (one per player of the claiming side; majority
+over 15 s, at least 4 frames). Kill lines (at least 3 frames) make the count unknown until a
+claim is seen. The feed was replayed from crops the feed agent cached at 2 fps, bound to
+each scan's recording by content fingerprint. The table holds with the icons alone and with
+both sources.
 
 | Match | API claims | Found | Right side | Delay after the API kill time | False claims |
 |---|---|---|---|---|---|
@@ -20,6 +25,11 @@ The claim is read from the credit icons that appear under the claiming side's te
 | 112714806 (both airings) | 2 | 2 | 2 | 8 s, 9 s | 0 |
 | 109111762 (held out) | 2 | 2 | 2 | 11 s, 9 s | 0 |
 | 109130915 (held out) | 2 | 2 | 2 | 10 s, 9 s | 0 |
+
+A first replay of the feed paired crops with scans by video time alone and so mixed the two
+recordings (video times overlap); it produced 10 false claims and one miss. That was a bug
+in the replay tool, fixed by binding crops to the recording. Single-frame misread claim
+lines also exist (three in 112691800); the frame minimums keep them out.
 
 The first claim in 112691800 is a steal (killed by sapphire, claimed by amber); it is
 credited to amber. The model's training data credits a claim 10 s after the kill, so the

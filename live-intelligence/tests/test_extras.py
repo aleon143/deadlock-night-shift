@@ -58,7 +58,8 @@ def test_mid_boss_from_feed_and_banner_counted_once_per_claim():
     line = kill_line("sapphire")
     for o in stream[200:206]:
         o.killfeed = [line]
-    stream[210].banner = {"kind": "rejuvenator", "faction": "sapphire", "confidence": 0.9}
+    for o in stream[210 : 210 + 6]:
+        o.banner = {"kind": "rejuvenator", "faction": "sapphire", "confidence": 0.9}
     engine, ticks = run(stream)
     assert [e.side for e in engine.match.events if e.type == "mid_boss"] == ["sapphire"]
     f = ticks[-1].features
@@ -193,8 +194,10 @@ def test_feed_claim_lines_are_decided_by_majority():
 
 def test_r1_2_two_claimants_for_one_rejuvenator_leave_the_count_unknown():
     stream = feed_stream()
-    stream[200].banner = {"kind": "rejuvenator", "faction": "amber", "confidence": 0.9}
-    stream[205].banner = {"kind": "rejuvenator", "faction": "sapphire", "confidence": 0.9}
+    for o in stream[200:206]:
+        o.banner = {"kind": "rejuvenator", "faction": "amber", "confidence": 0.9}
+    for o in stream[206:212]:
+        o.banner = {"kind": "rejuvenator", "faction": "sapphire", "confidence": 0.9}
     _, ticks = run(stream)
     assert ticks[-1].features["amber_mid_boss"] is None
 
@@ -208,7 +211,8 @@ def test_r1_4_banners_alone_are_not_feed_coverage():
 
 def test_r1_4_a_claim_with_unreadable_faction_leaves_the_count_unknown():
     stream = feed_stream()
-    stream[200].banner = {"kind": "rejuvenator", "faction": None, "confidence": 0.9}
+    for o in stream[200 : 200 + 6]:
+        o.banner = {"kind": "rejuvenator", "faction": None, "confidence": 0.9}
     _, ticks = run(stream)
     assert ticks[-1].features["amber_mid_boss"] is None
 
@@ -226,7 +230,8 @@ def test_r1_5_a_side_flip_keeps_an_earlier_feed_gap():
 
 def test_r1_6_a_claim_is_not_known_at_an_earlier_game_time():
     stream = feed_stream(400)
-    stream[300].banner = {"kind": "rejuvenator", "faction": "amber", "confidence": 0.9}
+    for o in stream[300 : 300 + 6]:
+        o.banner = {"kind": "rejuvenator", "faction": "amber", "confidence": 0.9}
     back = obs(1400, 299)
     back.killfeed = []
     _, ticks = run(stream + [back])
@@ -236,7 +241,8 @@ def test_r1_6_a_claim_is_not_known_at_an_earlier_game_time():
 
 def test_r1_9_a_voided_claim_is_not_counted():
     stream = feed_stream()
-    stream[200].banner = {"kind": "rejuvenator", "faction": "sapphire", "confidence": 0.9}
+    for o in stream[200 : 200 + 6]:
+        o.banner = {"kind": "rejuvenator", "faction": "sapphire", "confidence": 0.9}
     engine, _ = run(stream)
     event = next(e for e in engine.match.events if e.type == "mid_boss")
     void = [{"kind": "void_event", "payload": {"event_id": event.event_id}}]
@@ -246,7 +252,8 @@ def test_r1_9_a_voided_claim_is_not_counted():
 
 def feed_stream_with_claim():
     stream = feed_stream()
-    stream[200].banner = {"kind": "rejuvenator", "faction": "sapphire", "confidence": 0.9}
+    for o in stream[200 : 200 + 6]:
+        o.banner = {"kind": "rejuvenator", "faction": "sapphire", "confidence": 0.9}
     return stream
 
 

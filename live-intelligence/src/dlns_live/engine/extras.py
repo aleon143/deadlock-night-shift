@@ -39,7 +39,10 @@ REVIVE_COUNTDOWN_S = 4  # a countdown this short on a side holding a credit is a
 # in the killing side's colour; the claim is one "rejuv_claimed" line per player of the
 # claiming side. Lines stay 5-9 s, so each frame showing one is a vote.
 FEED_VOTE_S = 15  # claim lines are counted for this long, then the majority decides
-KILL_MIN_FRAMES = 2  # a kill line seen on fewer frames than this is ignored
+# On the four games, a real kill line shows on 7-8 consecutive frames at 1 fps and real claim
+# lines on 8 or more (several lines a frame); misread lines show on a single frame.
+KILL_MIN_FRAMES = 3  # a kill line seen on fewer frames than this is ignored
+CLAIM_MIN_FRAMES = 4  # claim lines on fewer distinct frames than this decide nothing
 KILL_FRAMES_WITHIN_S = 6
 
 
@@ -119,9 +122,12 @@ class ExtraTracker:
             first_t = self.claim_votes[0][1]
             counts = {f: sum(v == f for v, _ in self.claim_votes) for f in FACTIONS}
             unreadable = sum(v not in FACTIONS for v, _ in self.claim_votes)
+            frames = len({vt for _, vt in self.claim_votes})
             self.claim_votes = []
             top = max(FACTIONS, key=lambda f: counts[f])
-            if counts[top] > max(counts[other_f(top)], unreadable):
+            if frames < CLAIM_MIN_FRAMES:
+                pass  # a stray line: no claim, and no doubt either
+            elif counts[top] > max(counts[other_f(top)], unreadable):
                 decided.append((top, first_t))
             else:
                 self.unresolved = True
