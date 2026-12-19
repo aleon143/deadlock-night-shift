@@ -1,5 +1,48 @@
 {
   "aliases": [],
+  "bans": {
+    "against": [
+      {
+        "bans": 2,
+        "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"}
+      },
+      {
+        "bans": 2,
+        "hero": {"hero_id": 13, "name": "Haze", "portrait": "data/heroes/13/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"}
+      }
+    ],
+    "drafted_games": 2,
+    "made": [
+      {
+        "bans": 2,
+        "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 86, "name": "Violet", "portrait": "data/heroes/86/portrait.webp"}
+      }
+    ]
+  },
   "current_roster": [
     {
       "games": 2,
@@ -254,7 +297,7 @@
       "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

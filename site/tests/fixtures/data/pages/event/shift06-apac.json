@@ -296,7 +296,7 @@
   "kind": "shift",
   "page": "event",
   "regions": ["APAC"],
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "scope": {"event_id": "shift06-apac", "label": "Night Shift #06 APAC", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

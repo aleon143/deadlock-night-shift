@@ -175,7 +175,15 @@ one hero that often).
 
 ### Ban rate — `ban_rate`
 
-Not available: tournament lobbies do not record bans, so the site does not show the column.
+Bans ÷ drafted matches in scope, with a Wilson interval and no low-sample flag. Bans come from
+SLMN.GG drafts (`data/nightshift/drafts.csv`); a match is drafted when both teams have 1-3 bans
+and each side's six picks equal the heroes in our match data. The denominator is the drafted
+matches in scope, one number for the whole table, so the column reads "share of games with a
+recorded draft (N)". With no drafted match in scope the rate is unavailable (`no_draft`), never
+0. A ban counts for the side that made it: under a side filter, `eligible_no_sides` games leave
+both numerator and denominator. A hero banned in scope but never picked still has a row (picks
+0, win rate unavailable). Team ban lists and "banned by" count `eligible` games only, since they
+need the banning side's team, so a hero page's count and a team page's count can differ.
 
 ### Percentile — `percentile`
 

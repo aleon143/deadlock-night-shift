@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/facts-hero-match.schema.json",
   "title": "Hero-match facts",
-  "description": "One row per hero per eligible or eligible_no_sides match, plus scope_matches, the list of matches that form pick-rate denominators. Rows hold only additive columns (counts and sums) plus scope keys; ratios are computed by site/src/lib/metrics.ts. A null measure means 'not recorded for this row' and is excluded from both numerator and denominator.",
+  "description": "One row per hero per eligible or eligible_no_sides match, plus scope_matches (the matches that form pick-rate denominators, each flagged drafted for ban rate) and ban_rows (one row per ban). Rows hold only additive columns (counts and sums) plus scope keys; ratios are computed by site/src/lib/metrics.ts. A null measure means 'not recorded for this row' and is excluded from both numerator and denominator.",
   "x-export-path": "facts/hero_match.json",
   "type": "object",
   "properties": {
@@ -226,6 +226,14 @@
           "duration_s": {
             "type": "integer",
             "minimum": 1
+          },
+          "drafted": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "1 when a draft (both teams' bans and picks) is recorded for the match: the denominator of ban rate."
           }
         },
         "required": [
@@ -236,7 +244,91 @@
           "stage",
           "series_id",
           "patch_id",
-          "duration_s"
+          "duration_s",
+          "drafted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ban_rows": {
+      "type": "array",
+      "description": "One row per ban in a counted match; ban rate = bans / drafted matches in scope. A ban counts for the side that made it.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "match_id": {
+            "$ref": "defs.schema.json#/$defs/match_id"
+          },
+          "hero_id": {
+            "$ref": "defs.schema.json#/$defs/hero_id"
+          },
+          "side": {
+            "$ref": "defs.schema.json#/$defs/side"
+          },
+          "status": {
+            "$ref": "defs.schema.json#/$defs/fact_status"
+          },
+          "event_id": {
+            "$ref": "defs.schema.json#/$defs/event_id"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/region"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for ungrouped games of multi-region events."
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/stage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for ungrouped games."
+          },
+          "series_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/series_id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patch_id": {
+            "anyOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/patch_id"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = unknown patch."
+          },
+          "bans": {
+            "const": 1
+          }
+        },
+        "required": [
+          "match_id",
+          "hero_id",
+          "side",
+          "status",
+          "event_id",
+          "region",
+          "stage",
+          "series_id",
+          "patch_id",
+          "bans"
         ],
         "additionalProperties": false
       }
@@ -248,7 +340,8 @@
     "kind",
     "dimensions",
     "rows",
-    "scope_matches"
+    "scope_matches",
+    "ban_rows"
   ],
   "additionalProperties": false
 }

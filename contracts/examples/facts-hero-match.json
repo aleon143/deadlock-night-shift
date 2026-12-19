@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "kind": "hero_match",
   "dimensions": {
@@ -286,7 +286,58 @@
       "stage": "finals",
       "series_id": "shift06-finals-auskr-focus",
       "patch_id": null,
-      "duration_s": 2591
+      "duration_s": 2591,
+      "drafted": 1
+    }
+  ],
+  "ban_rows": [
+    {
+      "match_id": 152324662,
+      "hero_id": 1,
+      "side": "amber",
+      "status": "eligible",
+      "event_id": "shift06",
+      "region": "APAC",
+      "stage": "finals",
+      "series_id": "shift06-finals-auskr-focus",
+      "patch_id": null,
+      "bans": 1
+    },
+    {
+      "match_id": 152324662,
+      "hero_id": 2,
+      "side": "amber",
+      "status": "eligible",
+      "event_id": "shift06",
+      "region": "APAC",
+      "stage": "finals",
+      "series_id": "shift06-finals-auskr-focus",
+      "patch_id": null,
+      "bans": 1
+    },
+    {
+      "match_id": 152324662,
+      "hero_id": 3,
+      "side": "sapphire",
+      "status": "eligible",
+      "event_id": "shift06",
+      "region": "APAC",
+      "stage": "finals",
+      "series_id": "shift06-finals-auskr-focus",
+      "patch_id": null,
+      "bans": 1
+    },
+    {
+      "match_id": 152324662,
+      "hero_id": 4,
+      "side": "sapphire",
+      "status": "eligible",
+      "event_id": "shift06",
+      "region": "APAC",
+      "stage": "finals",
+      "series_id": "shift06-finals-auskr-focus",
+      "patch_id": null,
+      "bans": 1
     }
   ]
 }

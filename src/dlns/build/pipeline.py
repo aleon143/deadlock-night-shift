@@ -126,6 +126,21 @@ def _fill(
         insert_rows(con, table, COLUMNS[table], tables[table])
     insert_roster_spells(con)
     _check_drafts_match_heroes(con)
+    _check_draft_heroes_known(con)
+
+
+def _check_draft_heroes_known(con: duckdb.DuckDBPyConnection) -> None:
+    """Every hero in a draft (ban or pick) must be a pinned hero, or the export cannot name it."""
+    rows = con.execute(
+        """
+        SELECT match_id, hero_id FROM draft
+        WHERE hero_id NOT IN (SELECT hero_id FROM hero)
+        ORDER BY match_id, hero_id
+        """
+    ).fetchall()
+    if rows:
+        listing = "\n".join(f"  match {m}: hero id {h}" for m, h in rows)
+        raise BuildError(f"{len(rows)} draft hero(es) not in the hero table:\n{listing}")
 
 
 def _check_drafts_match_heroes(con: duckdb.DuckDBPyConnection) -> None:

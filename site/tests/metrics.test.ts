@@ -324,7 +324,7 @@ describe('summarizeTeamRows', () => {
 
 describe('hero metrics', () => {
   const dimensions: ScopeDimensions = { events: [], regions: [], stages: [], patches: [] };
-  const match = (match_id: number, status: ScopeMatch['status']): ScopeMatch => ({ ...KEYS, match_id, status, duration_s: 1800 });
+  const match = (match_id: number, status: ScopeMatch['status']): ScopeMatch => ({ ...KEYS, match_id, status, duration_s: 1800, drafted: 0 });
   const pick = (match_id: number, hero_id: number, side: HeroMatchRow['side'], wins: 0 | 1, status: HeroMatchRow['status'] = 'eligible'): HeroMatchRow => ({
     ...KEYS,
     status,

@@ -60,7 +60,7 @@ export type Stage = 'qualifier' | 'group_stage' | 'challenger' | 'on_stream' | '
 export type EventKind = 'week' | 'shift' | 'open' | 'other';
 
 /** Why a value is missing. Unavailable is never encoded as 0. */
-export type UnavailableReason = 'not_recorded' | 'no_snapshot' | 'lane_unclear' | 'patch_unknown' | 'no_sides' | 'not_destroyed' | 'not_damaged' | 'no_games' | 'no_data_source' | 'withheld_unvalidated' | 'pending_api' | 'not_applicable';
+export type UnavailableReason = 'not_recorded' | 'no_snapshot' | 'lane_unclear' | 'patch_unknown' | 'no_sides' | 'not_destroyed' | 'not_damaged' | 'no_games' | 'no_draft' | 'no_data_source' | 'withheld_unvalidated' | 'pending_api' | 'not_applicable';
 
 /** A number that may be unavailable. */
 export type MaybeNumber = {
@@ -294,7 +294,7 @@ export type ExportsIndex = {
   })[];
 };
 
-/** One row per hero per eligible or eligible_no_sides match, plus scope_matches, the list of matches that form pick-rate denominators. Rows hold only additive columns (counts and sums) plus scope keys; ratios are computed by site/src/lib/metrics.ts. A null measure means 'not recorded for this row' and is excluded from both numerator and denominator. */
+/** One row per hero per eligible or eligible_no_sides match, plus scope_matches (the matches that form pick-rate denominators, each flagged drafted for ban rate) and ban_rows (one row per ban). Rows hold only additive columns (counts and sums) plus scope keys; ratios are computed by site/src/lib/metrics.ts. A null measure means 'not recorded for this row' and is excluded from both numerator and denominator. */
 export type FactsHeroMatch = {
   schema_version: SchemaVersion;
   generated_at: GeneratedAt;
@@ -336,6 +336,24 @@ export type FactsHeroMatch = {
     /** null = unknown patch. */
     patch_id: PatchId | null;
     duration_s: number;
+    /** 1 when a draft (both teams' bans and picks) is recorded for the match: the denominator of ban rate. */
+    drafted: 0 | 1;
+  })[];
+  /** One row per ban in a counted match; ban rate = bans / drafted matches in scope. A ban counts for the side that made it. */
+  ban_rows: ({
+    match_id: MatchId;
+    hero_id: HeroId;
+    side: Side;
+    status: FactStatus;
+    event_id: EventId;
+    /** null for ungrouped games of multi-region events. */
+    region: Region | null;
+    /** null for ungrouped games. */
+    stage: Stage | null;
+    series_id: SeriesId | null;
+    /** null = unknown patch. */
+    patch_id: PatchId | null;
+    bans: 1;
   })[];
 };
 
@@ -443,6 +461,8 @@ export type PageCoverage = PayloadBase & {
     forfeit: number;
     unavailable: number;
     rejected: number;
+    /** Counted matches (eligible or eligible_no_sides) with a recorded SLMN.GG draft. */
+    drafted: number;
   };
   events: ({
     event: EventRef;
@@ -575,6 +595,9 @@ export type PageHero = PayloadBase & {
     pick_rate: Rate;
     win_rate: Rate;
     low_sample: boolean;
+    bans: number;
+    ban_rate: Rate;
+    drafted_matches: number;
   };
   averages: {
     kda: Stat;
@@ -626,9 +649,14 @@ export type PageHero = PayloadBase & {
     net_worth: number;
     duration_s: number;
   })[];
+  /** Teams that banned the hero in eligible games: most bans first, then team id; top 5. */
+  banned_by: ({
+    team: TeamRef;
+    bans: number;
+  })[];
 };
 
-/** One row per hero picked in the default scope; filtered views recompute from facts/hero_match.json with summarizeHeroes. */
+/** One row per hero picked or banned in the default scope; filtered views recompute from facts/hero_match.json with summarizeHeroes. */
 export type PageHeroes = PayloadBase & {
   page: 'heroes';
   /** Counted matches in the scope: the pick-rate denominator. */
@@ -646,7 +674,12 @@ export type PageHeroes = PayloadBase & {
     damage_per_min: Stat;
     /** True when picks are under the low-sample threshold. */
     low_sample: boolean;
+    bans: number;
+    /** Bans / drafted matches in scope; unavailable (no_draft) when no match in scope has a draft. No low-sample threshold. */
+    ban_rate: Rate;
   })[];
+  /** Matches in the scope with a recorded draft: the ban-rate denominator, the same for every row. */
+  drafted_matches: number;
 };
 
 /** Latest results, current event standings, top performers, hero pick leaders, coverage. */
@@ -833,6 +866,16 @@ export type PageMatch = PayloadBase & {
     player: PlayerRef | null;
     player_slot: number | null;
   })[];
+  /** null when no draft is recorded for the match. */
+  draft: null | {
+    ordered: boolean;
+    entries: ({
+      order: number | null;
+      side: Side;
+      kind: 'ban' | 'pick';
+      hero: HeroRef;
+    })[];
+  };
 };
 
 /** Every counted match; the site sorts, filters and paginates client-side. */
@@ -1162,6 +1205,18 @@ export type PageTeam = PayloadBase & {
     game_wins: number;
     game_losses: number;
   })[];
+  /** Bans in the team's eligible games with a recorded draft. made: by the team's side; against: by the opposing side. Top 5 each: most bans, then hero id. */
+  bans: {
+    drafted_games: number;
+    made: ({
+      hero: HeroRef;
+      bans: number;
+    })[];
+    against: ({
+      hero: HeroRef;
+      bans: number;
+    })[];
+  };
 };
 
 /** One row per team (eligible games only). */

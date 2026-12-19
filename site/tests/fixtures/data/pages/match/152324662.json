@@ -1,4 +1,117 @@
 {
+  "draft": {
+    "entries": [
+      {
+        "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+        "kind": "ban",
+        "order": 1,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"},
+        "kind": "ban",
+        "order": 2,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+        "kind": "ban",
+        "order": 3,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 86, "name": "Violet", "portrait": "data/heroes/86/portrait.webp"},
+        "kind": "ban",
+        "order": 4,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
+        "kind": "pick",
+        "order": 5,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 67, "name": "Paige", "portrait": "data/heroes/67/portrait.webp"},
+        "kind": "pick",
+        "order": 6,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+        "kind": "pick",
+        "order": 7,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+        "kind": "pick",
+        "order": 8,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
+        "kind": "pick",
+        "order": 9,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
+        "kind": "pick",
+        "order": 10,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"},
+        "kind": "ban",
+        "order": 11,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 13, "name": "Haze", "portrait": "data/heroes/13/portrait.webp"},
+        "kind": "ban",
+        "order": 12,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+        "kind": "pick",
+        "order": 13,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 85, "name": "Solomon", "portrait": "data/heroes/85/portrait.webp"},
+        "kind": "pick",
+        "order": 14,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
+        "kind": "pick",
+        "order": 15,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+        "kind": "pick",
+        "order": 16,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 16, "name": "Calico", "portrait": "data/heroes/16/portrait.webp"},
+        "kind": "pick",
+        "order": 17,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
+        "kind": "pick",
+        "order": 18,
+        "side": "sapphire"
+      }
+    ],
+    "ordered": true
+  },
   "first_guardian": {
     "value": {
       "lane": {"value": "left"},
@@ -319,7 +432,7 @@
       "t_s": 739
     }
   ],
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

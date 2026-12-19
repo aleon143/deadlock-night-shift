@@ -1,0 +1,48 @@
+{
+  "art": {"accent": "#653CBC", "background": "data/heroes/86/background.webp", "card": "data/heroes/86/card.webp"},
+  "averages": {
+    "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+    "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
+    "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+    "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null}
+  },
+  "banned_by": [
+    {
+      "bans": 1,
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+    }
+  ],
+  "by_event": [],
+  "by_patch": [],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero": {"hero_id": 86, "name": "Violet", "portrait": "data/heroes/86/portrait.webp"},
+  "page": "hero",
+  "recent_matches": [],
+  "record": {
+    "ban_rate": {
+      "denominator": 15,
+      "interval": {"high": 0.29816529873780023, "level": 0.95, "low": 0.011866895493268559},
+      "low_sample": false,
+      "numerator": 1,
+      "value": 0.06666666666666667
+    },
+    "bans": 1,
+    "drafted_matches": 15,
+    "losses": 0,
+    "low_sample": true,
+    "pick_rate": {
+      "denominator": 15,
+      "interval": {"high": 0.20388330103584862, "level": 0.95, "low": 0},
+      "low_sample": false,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "picks": 0,
+    "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+    "wins": 0
+  },
+  "schema_version": "1.4.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "top_players": [],
+  "top_players_min_games": 3
+}

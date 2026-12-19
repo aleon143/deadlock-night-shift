@@ -2,7 +2,7 @@
   "description": "Differential fixture (plan section 7). Written by tests/differential; refresh with DLNS_UPDATE_FIXTURES=1 uv run pytest tests/differential. Do not edit by hand.",
   "facts": {
     "player_match": {
-      "schema_version": "1.3.0",
+      "schema_version": "1.4.0",
       "generated_at": "2026-12-19T06:00:00Z",
       "kind": "player_match",
       "dimensions": {
@@ -93,7 +93,7 @@
       ]
     },
     "team_match": {
-      "schema_version": "1.3.0",
+      "schema_version": "1.4.0",
       "generated_at": "2026-12-19T06:00:00Z",
       "kind": "team_match",
       "dimensions": {
@@ -120,7 +120,7 @@
       ]
     },
     "hero_match": {
-      "schema_version": "1.3.0",
+      "schema_version": "1.4.0",
       "generated_at": "2026-12-19T06:00:00Z",
       "kind": "hero_match",
       "dimensions": {
@@ -210,13 +210,14 @@
         {"match_id": 900000012, "hero_id": 85, "side": "amber", "status": "eligible_no_sides", "event_id": "shift07", "region": null, "stage": null, "series_id": null, "patch_id": "2026-12-15", "picks": 1, "wins": 1, "kills": 1, "deaths": 1, "assists": 1, "net_worth": 10500, "damage": 8300, "healing": 100, "duration_s": 1200, "abandoned": 0}
       ],
       "scope_matches": [
-        {"match_id": 152324662, "status": "eligible", "event_id": "shift06", "region": "APAC", "stage": "finals", "series_id": "shift06-finals-auskr-focus", "patch_id": null, "duration_s": 2591},
-        {"match_id": 900000001, "status": "eligible", "event_id": "shift06", "region": "APAC", "stage": "finals", "series_id": "shift06-finals-auskr-focus", "patch_id": null, "duration_s": 1800},
-        {"match_id": 900000002, "status": "eligible_no_sides", "event_id": "open1", "region": null, "stage": null, "series_id": null, "patch_id": null, "duration_s": 1500},
-        {"match_id": 900000010, "status": "eligible", "event_id": "shift07", "region": "EU", "stage": "group_stage", "series_id": "shift07-groups-auskr-nocturne", "patch_id": "2026-12-15", "duration_s": 600},
-        {"match_id": 900000011, "status": "eligible", "event_id": "shift07", "region": "NA", "stage": "playoffs", "series_id": "shift07-playoffs-nocturne-focus", "patch_id": "2026-12-15", "duration_s": 1000},
-        {"match_id": 900000012, "status": "eligible_no_sides", "event_id": "shift07", "region": null, "stage": null, "series_id": null, "patch_id": "2026-12-15", "duration_s": 1200}
-      ]
+        {"match_id": 152324662, "status": "eligible", "event_id": "shift06", "region": "APAC", "stage": "finals", "series_id": "shift06-finals-auskr-focus", "patch_id": null, "duration_s": 2591, "drafted": 0},
+        {"match_id": 900000001, "status": "eligible", "event_id": "shift06", "region": "APAC", "stage": "finals", "series_id": "shift06-finals-auskr-focus", "patch_id": null, "duration_s": 1800, "drafted": 0},
+        {"match_id": 900000002, "status": "eligible_no_sides", "event_id": "open1", "region": null, "stage": null, "series_id": null, "patch_id": null, "duration_s": 1500, "drafted": 0},
+        {"match_id": 900000010, "status": "eligible", "event_id": "shift07", "region": "EU", "stage": "group_stage", "series_id": "shift07-groups-auskr-nocturne", "patch_id": "2026-12-15", "duration_s": 600, "drafted": 0},
+        {"match_id": 900000011, "status": "eligible", "event_id": "shift07", "region": "NA", "stage": "playoffs", "series_id": "shift07-playoffs-nocturne-focus", "patch_id": "2026-12-15", "duration_s": 1000, "drafted": 0},
+        {"match_id": 900000012, "status": "eligible_no_sides", "event_id": "shift07", "region": null, "stage": null, "series_id": null, "patch_id": "2026-12-15", "duration_s": 1200, "drafted": 0}
+      ],
+      "ban_rows": []
     }
   },
   "scopes": [

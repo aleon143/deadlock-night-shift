@@ -46,8 +46,8 @@ def test_every_document_requires_schema_version(contracts: Contracts, name: str)
 
 
 def test_contract_set_version_is_current() -> None:
-    """docs/schema.md "Versions": hero art added the required `page-hero.art`, a minor bump."""
-    assert SCHEMA_VERSION == "1.3.0"
+    """docs/schema.md "Versions": SLMN.GG bans added required ban fields, a minor bump."""
+    assert SCHEMA_VERSION == "1.4.0"
 
 
 @pytest.mark.parametrize("name", DOCUMENT_NAMES)
@@ -180,10 +180,11 @@ def test_player_facts_reject_rejected_status(contracts: Contracts) -> None:
     assert not contracts.validator("facts-player-match").is_valid(doc)
 
 
-def test_glossary_marks_ban_rate_unavailable(contracts: Contracts) -> None:
+def test_glossary_marks_ban_rate_available(contracts: Contracts) -> None:
     entries = {e["metric_id"]: e for e in contracts.example("page-glossary")["entries"]}
-    assert entries["ban_rate"]["available"] is False
-    assert entries["ban_rate"]["unavailable_reason"] == "no_data_source"
+    assert entries["ban_rate"]["available"] is True
+    assert entries["ban_rate"]["unavailable_reason"] is None
+    assert entries["ban_rate"]["formula"] == "bans / drafted matches"
 
 
 def test_timestamps_are_checked_without_optional_format_packages(contracts: Contracts) -> None:

@@ -104,6 +104,16 @@ ORDER BY p.match_id, p.pause_index
 """
 
 
+# The registry's draft order (drafts.csv): order, then side, kind, hero. Unnumbered drafts sort
+# by side, kind and hero, which groups bans and picks per team.
+DRAFT_SQL = """
+SELECT match_id, draft_order AS "order", side, kind, hero_id
+FROM draft
+WHERE match_id IN (SELECT match_id FROM v_match_scope)
+ORDER BY match_id, draft_order NULLS LAST, side, kind, hero_id
+"""
+
+
 def _grouped(rows: list[JsonObject]) -> dict[int, list[JsonObject]]:
     """Rows per ``match_id``, keeping query order and dropping the key from each row."""
     groups: dict[int, list[JsonObject]] = defaultdict(list)
@@ -139,6 +149,7 @@ class MatchPages:
         }
         self._mid_boss = _grouped(fetch_dicts(con, MID_BOSS_SQL))
         self._pauses = _grouped(fetch_dicts(con, PAUSES_SQL))
+        self._drafts = _grouped(fetch_dicts(con, DRAFT_SQL))
 
     def pages(self, generated_at: str) -> Iterator[tuple[int, JsonObject]]:
         """``(match_id, page)`` for every counted match, in match id order."""
@@ -146,6 +157,7 @@ class MatchPages:
             match_id = header["match_id"]
             page = payload_base("match", generated_at) | {
                 "header": self._header(header),
+                "draft": self._draft(match_id),
                 "series_strip": self._strip(header["series_id"]),
                 "sides": [self._side(header, side) for side in SIDES],
                 "souls_lead": {"points": [_souls_point(p) for p in self._souls[match_id]]},
@@ -171,6 +183,24 @@ class MatchPages:
             "status": row["status"],
             "winning_side": row["winning_side"],
             "vod_url": row["vod_url"],
+        }
+
+    def _draft(self, match_id: int) -> JsonObject | None:
+        """Bans and picks in registry order; ``ordered`` only when every entry is numbered."""
+        rows = self._drafts.get(match_id)
+        if not rows:
+            return None
+        return {
+            "ordered": all(row["order"] is not None for row in rows),
+            "entries": [
+                {
+                    "order": row["order"],
+                    "side": row["side"],
+                    "kind": row["kind"],
+                    "hero": self._refs.hero(row["hero_id"]),
+                }
+                for row in rows
+            ],
         }
 
     def _strip(self, series_id: str | None) -> list[JsonObject]:

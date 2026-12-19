@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "page": "match",
   "scope": {
@@ -31,6 +31,171 @@
     "status": "eligible",
     "winning_side": "sapphire",
     "vod_url": null
+  },
+  "draft": {
+    "ordered": true,
+    "entries": [
+      {
+        "order": 1,
+        "side": "amber",
+        "kind": "ban",
+        "hero": {
+          "hero_id": 1,
+          "name": "Infernus",
+          "portrait": null
+        }
+      },
+      {
+        "order": 2,
+        "side": "sapphire",
+        "kind": "ban",
+        "hero": {
+          "hero_id": 3,
+          "name": "Vindicta",
+          "portrait": null
+        }
+      },
+      {
+        "order": 3,
+        "side": "amber",
+        "kind": "ban",
+        "hero": {
+          "hero_id": 2,
+          "name": "Seven",
+          "portrait": null
+        }
+      },
+      {
+        "order": 4,
+        "side": "sapphire",
+        "kind": "ban",
+        "hero": {
+          "hero_id": 4,
+          "name": "Lady Geist",
+          "portrait": null
+        }
+      },
+      {
+        "order": 5,
+        "side": "amber",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 85,
+          "name": "Solomon",
+          "portrait": null
+        }
+      },
+      {
+        "order": 6,
+        "side": "amber",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 72,
+          "name": "Billy",
+          "portrait": null
+        }
+      },
+      {
+        "order": 7,
+        "side": "amber",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 19,
+          "name": "Shiv",
+          "portrait": null
+        }
+      },
+      {
+        "order": 8,
+        "side": "amber",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 10,
+          "name": "Paradox",
+          "portrait": null
+        }
+      },
+      {
+        "order": 9,
+        "side": "amber",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 16,
+          "name": "Calico",
+          "portrait": null
+        }
+      },
+      {
+        "order": 10,
+        "side": "amber",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 25,
+          "name": "Warden",
+          "portrait": null
+        }
+      },
+      {
+        "order": 11,
+        "side": "sapphire",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 52,
+          "name": "Mirage",
+          "portrait": null
+        }
+      },
+      {
+        "order": 12,
+        "side": "sapphire",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 31,
+          "name": "Lash",
+          "portrait": null
+        }
+      },
+      {
+        "order": 13,
+        "side": "sapphire",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 65,
+          "name": "Venator",
+          "portrait": null
+        }
+      },
+      {
+        "order": 14,
+        "side": "sapphire",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 14,
+          "name": "Holliday",
+          "portrait": null
+        }
+      },
+      {
+        "order": 15,
+        "side": "sapphire",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 50,
+          "name": "Pocket",
+          "portrait": null
+        }
+      },
+      {
+        "order": 16,
+        "side": "sapphire",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 67,
+          "name": "Paige",
+          "portrait": null
+        }
+      }
+    ]
   },
   "series_strip": [
     {

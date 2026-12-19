@@ -36,7 +36,8 @@ const rateColumn = (key: string, label: string, title: string, bar?: Column['bar
 
 // ── Heroes list ─────────────────────────────────────────────────────────────
 
-export type HeroListRow = PageHeroes['rows'][number];
+// Ban columns are left out until `summarizeHeroes` computes them (bans task).
+export type HeroListRow = Omit<PageHeroes['rows'][number], 'bans' | 'ban_rate'>;
 
 export const HERO_COLUMNS: Column[] = [
   { key: 'hero', label: 'Hero', kind: 'entity', sortable: true, priority: 'primary', portraitSize: 'lg' },

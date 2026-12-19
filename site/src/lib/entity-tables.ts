@@ -63,6 +63,7 @@ export const REASON_TEXT: Record<UnavailableReason, string> = {
   not_destroyed: 'None destroyed',
   not_damaged: 'Not damaged',
   no_games: 'No games',
+  no_draft: 'No draft recorded',
   no_data_source: 'No data source',
   withheld_unvalidated: 'Withheld',
   pending_api: 'Pending API',

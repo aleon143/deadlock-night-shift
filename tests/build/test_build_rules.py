@@ -76,6 +76,15 @@ def test_matching_draft_builds(workspace: Workspace) -> None:
         assert con.execute("SELECT SUM(drafted) FROM v_match_scope").fetchone() == (1,)
 
 
+def test_draft_hero_must_be_a_known_hero(workspace: Workspace) -> None:
+    heroes = side_heroes(workspace, M1)
+    rows = draft_rows(M1, heroes["amber"], heroes["sapphire"])
+    rows[0] = Draft(match_id=M1, side="amber", kind="ban", hero_id=987654)
+    workspace.drafts = rows
+    with pytest.raises(BuildError, match=rf"{M1}.*987654"):
+        workspace.build()
+
+
 # --- failures -----------------------------------------------------------------------------
 
 

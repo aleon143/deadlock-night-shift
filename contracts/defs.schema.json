@@ -168,6 +168,7 @@
         "not_destroyed",
         "not_damaged",
         "no_games",
+        "no_draft",
         "no_data_source",
         "withheld_unvalidated",
         "pending_api",

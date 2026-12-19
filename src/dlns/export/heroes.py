@@ -1,6 +1,9 @@
 """``pages/heroes.json`` and ``pages/hero/{hero_id}.json``.
 
 Heroes count every counted game, ``eligible`` and ``eligible_no_sides`` alike (plan section 11).
+A hero banned but never picked in the scope still gets a row and a page (picks 0, win rate
+unavailable). Ban rate is bans over the drafted matches of the scope; "banned by" names teams,
+so it counts ``eligible`` games only (the banning side's team is known there).
 Pick rate is matches with the hero over counted matches of the same scope (the list: every
 counted match; a trend row: the matches of that patch or event). No page carries a side filter,
 so the side rule of pick rate (PLAN-13) is the site's job (``summarizeHeroes``).
@@ -20,6 +23,9 @@ from dlns.export.metrics import summarize_hero_rows, summarize_player_rows
 #: games keep one lucky game from topping the list.
 TOP_PLAYER_MIN_GAMES = 3
 
+#: Teams listed under "banned by" on a hero page.
+BANNED_BY_LIMIT = 5
+
 #: Recent matches listed on a hero page.
 RECENT_MATCHES = 20
 
@@ -32,18 +38,48 @@ def _by[K](rows: Sequence[JsonObject], key: Callable[[JsonObject], K]) -> dict[K
     return grouped
 
 
+def _drafted(ctx: PageContext) -> int:
+    """Matches in the scope with a recorded draft: the ban-rate denominator."""
+    return sum(m["drafted"] for m in ctx.facts.scope_matches)
+
+
+def _ban_counts(ctx: PageContext) -> dict[int, int]:
+    """Bans per hero over the scope."""
+    counts: dict[int, int] = defaultdict(int)
+    for row in ctx.facts.ban_rows:
+        counts[row["hero_id"]] += row["bans"]
+    return counts
+
+
+def _banned_by(ctx: PageContext, hero_id: int) -> list[JsonObject]:
+    """Teams that banned the hero in eligible games: most bans, then team id; top 5."""
+    counts: dict[str, int] = defaultdict(int)
+    for row in ctx.facts.bans_by_team:
+        if row["hero_id"] == hero_id and row["status"] == "eligible" and row["team_id"]:
+            counts[row["team_id"]] += 1
+    order = sorted(counts, key=lambda t: (-counts[t], t))[:BANNED_BY_LIMIT]
+    return [{"team": ctx.refs.team(team), "bans": counts[team]} for team in order]
+
+
 def heroes_page(ctx: PageContext, generated_at: str) -> JsonObject:
-    """One row per hero picked: most picks first, then most wins, then hero id."""
+    """One row per hero picked or banned: most picks first, then most wins, then hero id."""
     scope_matches = len(ctx.facts.scope_matches)
+    drafted = _drafted(ctx)
+    bans = _ban_counts(ctx)
+    picked = _by(ctx.facts.hero, lambda r: r["hero_id"])
     rows = []
-    for hero, hero_rows in _by(ctx.facts.hero, lambda r: r["hero_id"]).items():
-        s = summarize_hero_rows(hero_rows, scope_matches)
+    for hero in picked.keys() | bans.keys():
+        s = summarize_hero_rows(
+            picked.get(hero, []), scope_matches, bans=bans.get(hero, 0), drafted=drafted
+        )
         rows.append(
             {
                 "hero": ctx.refs.hero(hero),
                 "picks": s["picks"],
                 "wins": s["wins"],
+                "bans": s["bans"],
                 "pick_rate": s["pick_rate"],
+                "ban_rate": s["ban_rate"],
                 "win_rate": s["win_rate"],
                 "kda": s["kda"],
                 "souls_per_min": s["souls_per_min"],
@@ -52,17 +88,23 @@ def heroes_page(ctx: PageContext, generated_at: str) -> JsonObject:
             }
         )
     rows.sort(key=lambda r: (-r["picks"], -r["wins"], r["hero"]["hero_id"]))
-    return payload_base("heroes", generated_at) | {"scope_matches": scope_matches, "rows": rows}
+    return payload_base("heroes", generated_at) | {
+        "scope_matches": scope_matches,
+        "drafted_matches": drafted,
+        "rows": rows,
+    }
 
 
 def hero_pages(ctx: PageContext, generated_at: str) -> Iterator[tuple[int, JsonObject]]:
-    """One profile per hero with a counted pick."""
+    """One profile per hero with a counted pick or ban."""
     scope = ctx.facts.scope_matches
+    drafted = _drafted(ctx)
+    bans = _ban_counts(ctx)
     by_hero = _by(ctx.facts.hero, lambda r: r["hero_id"])
     players_by_hero = _by(ctx.facts.player, lambda r: r["hero_id"])
-    for hero_id in sorted(by_hero):
-        rows = by_hero[hero_id]
-        s = summarize_hero_rows(rows, len(scope))
+    for hero_id in sorted(by_hero.keys() | bans.keys()):
+        rows = by_hero.get(hero_id, [])
+        s = summarize_hero_rows(rows, len(scope), bans=bans.get(hero_id, 0), drafted=drafted)
         yield (
             hero_id,
             payload_base("hero", generated_at)
@@ -73,10 +115,14 @@ def hero_pages(ctx: PageContext, generated_at: str) -> Iterator[tuple[int, JsonO
                     "picks": s["picks"],
                     "wins": s["wins"],
                     "losses": s["picks"] - s["wins"],
+                    "bans": s["bans"],
                     "pick_rate": s["pick_rate"],
+                    "ban_rate": s["ban_rate"],
+                    "drafted_matches": drafted,
                     "win_rate": s["win_rate"],
                     "low_sample": s["low_sample"],
                 },
+                "banned_by": _banned_by(ctx, hero_id),
                 "averages": {
                     key: s[key]
                     for key in ("kda", "souls_per_min", "damage_per_min", "healing_per_min")

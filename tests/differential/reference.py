@@ -339,8 +339,13 @@ def export_facts(con: duckdb.DuckDBPyConnection) -> dict[str, Any]:
     hero = document("hero_match", "v_hero_match_facts", "match_id, hero_id")
     hero["scope_matches"] = _records(
         con,
-        "SELECT match_id, status, event_id, region, stage, series_id, patch_id, duration_s "
-        "FROM v_match_scope ORDER BY match_id",
+        "SELECT match_id, status, event_id, region, stage, series_id, patch_id, duration_s, "
+        "drafted FROM v_match_scope ORDER BY match_id",
+    )
+    hero["ban_rows"] = _records(
+        con,
+        "SELECT match_id, hero_id, side, status, event_id, region, stage, series_id, patch_id, "
+        "1 AS bans FROM v_hero_ban_facts ORDER BY match_id, hero_id",
     )
     return {
         "player_match": document("player_match", "v_player_match_facts", "match_id, account_id"),

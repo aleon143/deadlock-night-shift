@@ -64,7 +64,7 @@ Retain = match it; Improve = do it better; Expand = new; Defer = not in the hack
 | Builds, ability order | Yes | **Defer** | Large surface, little broadcast value per hour spent |
 | Map replay (position trails) | Yes | **Defer** | 700 KB per match of paths; high effort |
 | Laning tab | Yes | **Defer** (lane soul diff at 12:00 kept as a stat) | |
-| Bans, draft | Some games, hand-entered | **N/A** for now | API bans need a demo; tournament matches have none [V]. Revisit if organizers supply drafts |
+| Bans, draft | Some games, hand-entered | **Retain** (from SLMN.GG drafts, decided 2026-12-19) | The API has no bans for tournament lobbies [V]; SLMN.GG drafts are fetched into a reviewed `drafts.csv` and used where picks match our match data |
 | VOD links | Yes | **Retain** where the registry has them | `match_vod` present for 99 of 428 entries [V] |
 | Week page | Results + placeholders | **Improve** → Event page | Standings, series, top performers |
 | Standings | Missing | **Expand** | Per event and region |
@@ -130,7 +130,7 @@ Spec: https://api.deadlock-api.com/openapi.json (UI at https://api.deadlock-api.
 | **Player names** | **No** [V] | Curated handles + Steam fallback |
 | **Team names, event, series, stage** | **No** [V] | Curated registry |
 | **Patch / build** | **No** [V] | Derived from date |
-| **Bans, pick order** | **No** for our matches [V] | Needs a demo; `replay_salt` is null |
+| **Bans, pick order** | **No** from the API for our matches [V]; **yes** from SLMN.GG drafts (454 games) | Needs a demo in the API; `replay_salt` is null. SLMN.GG supplies bans and, for some games, pick order |
 | **Rank** | **No** (private lobby) [V] | |
 
 ## 5. Proposed feature set, prioritized
@@ -365,7 +365,7 @@ Additive facts come from `src/dlns/stats/*.sql`; every final formula below lives
 | Side win rate | Amber (Team0) vs Sapphire (Team1) wins, with interval |
 | Pick rate (hero) | No side filter: eligible matches with the hero on either side ÷ eligible matches in scope. Side filter (amber or sapphire): eligible matches with the hero **on that side** ÷ eligible matches in scope; `eligible_no_sides` games are excluded from both numerator and denominator when a side filter is set. Both cases are in the differential tests (fixture: match 152324662, hero 25 is amber-only and hero 67 is sapphire-only) |
 | Hero win rate | Wins ÷ picks, with interval; heroes under 10 picks marked "low sample" |
-| Ban rate | **Not available** (no data); column omitted, explained in glossary |
+| Ban rate | Bans ÷ drafted matches in scope (SLMN.GG drafts, contract 1.4.0); unavailable (`no_draft`) when no match in scope is drafted; a ban counts for the side that made it. See `docs/metrics.md` |
 | Percentile | Rank among players with ≥ 10 games in scope (threshold user-adjustable on leaderboards) |
 | Elo (P2) | Team rating, start 1500, K = 32 per game, no margin; documented as illustrative, not predictive. Hidden on the site, dormant (owner decision 2026-12-19, see review log) |
 | Patch of a match | Latest gameplay patch with `effective_utc ≤ start_time` (compared as UTC timestamps, so same-day boundaries resolve; `steam-info` build times carry no zone and are US Pacific, checked against big-day and news timestamps: build 6913 went live 2026-12-12 04:14 UTC, about 18 h after match 152324662 [V], see `docs/build.md`). Effective times come from build history (`steam-info/all`), not news `pub_date`, which can lag by weeks (`06-30-2026 Update` published 2026-07-28 [V]). Matches before the first covered patch get `patch = unknown`. Boundary tests just before and after an update |
