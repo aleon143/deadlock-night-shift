@@ -49,6 +49,21 @@ class SeriesRef:
     format: SeriesFormat = SeriesFormat.UNKNOWN
     status: SeriesStatus = SeriesStatus.COMPLETED
     vod: str | None = None
+    # Game numbers the source lists only as placeholders (no match id). ``status`` leaves them
+    # out; :meth:`status_for` weighs them once the series' format is known.
+    placeholder_games: tuple[int, ...] = ()
+
+    def status_for(self, series_format: SeriesFormat) -> SeriesStatus:
+        """The status once placeholders are weighed against the series' format.
+
+        A placeholder within the format (or any, for an unknown format) is a game without data,
+        so the result can't be settled. One numbered past the format is a stray row and changes
+        nothing (events-regions r3).
+        """
+        limit = series_format.max_games
+        if any(limit is None or number <= limit for number in self.placeholder_games):
+            return SeriesStatus.UNRESOLVED
+        return self.status
 
 
 @dataclass(frozen=True, slots=True)

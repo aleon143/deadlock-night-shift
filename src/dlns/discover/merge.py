@@ -30,6 +30,13 @@ from dlns.registry.models import Event, Game, Series, Team, TeamAlias
 _OPEN_STATUSES = frozenset({SeriesStatus.SCHEDULED, SeriesStatus.IN_PROGRESS})
 
 
+def _known_format(series: Series | None, ref: SeriesRef) -> SeriesFormat:
+    """The registry's format when it states one, else what the source states (maybe unknown)."""
+    if series is not None and series.format is not SeriesFormat.UNKNOWN:
+        return series.format
+    return ref.format
+
+
 @dataclass
 class RegistryDraft:
     """The tables discovery may write, as plain lists in file order."""
@@ -226,19 +233,23 @@ class _Merger:
             if slot is not None:
                 self._slot_taken(candidate, self.draft.games[slot])
                 return
-            limit = found.format.max_games
-            number = candidate.game_number
-            if (
-                candidate.match_id is None
-                and limit is not None
-                and number is not None
-                and number > limit
-            ):
-                # A placeholder past the series' stated format (a stray row on a week page)
-                # would only add a phantom game; a person decides (events-regions r2).
-                reason = f"placeholder for game {number} of a {found.format} series"
-                self.report.held.append(Held(candidate.source_ref, found.series_id, reason))
-                return
+        series_format = _known_format(found, ref)
+        limit = series_format.max_games
+        number = candidate.game_number
+        if (
+            candidate.match_id is None
+            and limit is not None
+            and number is not None
+            and number > limit
+        ):
+            # A placeholder past the series' known format (a stray row on a week page) would
+            # only add a phantom game; a person decides (events-regions r2, r3: before the
+            # series is created or changed, so the order of candidates does not matter).
+            subject = found.series_id if found is not None else f"{ref.team_a} vs {ref.team_b}"
+            reason = f"placeholder for game {number} of a {series_format} series"
+            self.report.held.append(Held(candidate.source_ref, subject, reason))
+            return
+        if found is not None:
             self._reconcile_series(found, ref, candidate)
         series = found or self._add_series(candidate, ref, teams)
         self._add_game(candidate, series_id=series.series_id, teams=teams)
@@ -357,7 +368,7 @@ class _Merger:
             team_a=teams.a.team_id,
             team_b=teams.b.team_id,
             format=ref.format,
-            status=ref.status,
+            status=ref.status_for(ref.format),
             vod=ref.vod,
         )
         self._series_index[series.series_id] = len(self.draft.series)
@@ -432,12 +443,13 @@ class _Merger:
                 )
         if ref.vod is not None and series.vod is None:
             updates["vod"] = ref.vod
+        status = ref.status_for(_known_format(series, ref))
         if (
             series.status in _OPEN_STATUSES
-            and ref.status is not series.status
-            and ref.status is not SeriesStatus.SCHEDULED
+            and status is not series.status
+            and status is not SeriesStatus.SCHEDULED
         ):
-            updates["status"] = ref.status
+            updates["status"] = status
         for column, value in updates.items():
             self._change(
                 "series", series.series_id, column, getattr(series, column), value, candidate

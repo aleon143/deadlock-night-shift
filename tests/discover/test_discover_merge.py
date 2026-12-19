@@ -266,6 +266,51 @@ def test_placeholder_past_a_known_format_is_held_not_added() -> None:
     assert len(draft.games) == 3
 
 
+def test_placeholder_past_the_format_is_held_whatever_the_candidate_order() -> None:
+    # events-regions r3: the format may arrive with the candidates (a new series).
+    for order in ((4, 1, 2), (2, 1, 4), (1, 4, 2)):
+        draft = dated_draft()
+        candidates = {
+            n: weekly(None, 4, side=None, series=NA_FINALS, status=GameStatus.UNAVAILABLE)
+            if n == 4
+            else weekly(n, n, series=NA_FINALS)
+            for n in order
+        }
+        report = merge(draft, [candidates[n] for n in order])
+        assert sorted(g.game_number for g in draft.games) == [1, 2], order
+        (held,) = report.held
+        assert "game 4 of a bo3" in held.reason
+
+
+def test_a_held_placeholder_does_not_leave_its_series_unresolved() -> None:
+    # events-regions r3: a week page puts game 4 (placeholder) beside three real games.
+    draft = dated_draft()
+    open_bo3 = SeriesRef(
+        "Hydra Nation",
+        "PKP",
+        region=Region.NA,
+        stage=Stage.FINALS,
+        format=SeriesFormat.BO3,
+        status=SeriesStatus.IN_PROGRESS,
+    )
+    merge(draft, [weekly(m, m, series=open_bo3) for m in (1, 2, 3)])
+    assert series(draft, "ns-week-01-na-finals").status is SeriesStatus.IN_PROGRESS
+
+    page = SeriesRef("Hydra Nation", "PKP", status=SeriesStatus.COMPLETED, placeholder_games=(4,))
+    stray = weekly(None, 4, side=None, series=page, status=GameStatus.UNAVAILABLE)
+    real = [weekly(m, m, series=page) for m in (1, 2, 3)]
+    report = merge(draft, [*real, stray])
+    assert len(report.held) == 1
+    assert series(draft, "ns-week-01-na-finals").status is SeriesStatus.COMPLETED
+
+    # A placeholder within the format still leaves the result open.
+    other = dated_draft()
+    merge(other, [weekly(m, m, series=open_bo3) for m in (1, 2)])
+    gap = SeriesRef("Hydra Nation", "PKP", status=SeriesStatus.COMPLETED, placeholder_games=(3,))
+    merge(other, [weekly(1, 1, series=gap), weekly(2, 2, series=gap)])
+    assert series(other, "ns-week-01-na-finals").status is SeriesStatus.UNRESOLVED
+
+
 def test_placeholder_within_the_format_or_an_unknown_format_is_still_added() -> None:
     draft = dated_draft()
     merge(draft, [weekly(m, n, series=NA_FINALS) for m, n in ((1, 1), (2, 2))])
