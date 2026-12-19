@@ -71,3 +71,41 @@ Found while fixing, not in the report:
 
 After the round-2 fixes all five scans were evaluated against the API; the numbers, and what
 was and was not checked by eye, are in [reports/cv-eval.md](reports/cv-eval.md).
+
+## CV and engine, round 3 ([report](reviews/live-intelligence-cv-engine-r3.md))
+
+Last round allowed (three per disagreement). 0 P0, 7 P1, 12 P2; of the round-2 fixes Codex
+verified 5 and found 14 partial. Its recommendation was not to sign off. Fifteen findings are
+fixed below, **none of these fixes has been reviewed**, and four are open for the owner.
+Tests: `test_r3_<finding>_…` in `tests/test_engine_review_r2.py` and
+`tests/test_review_r2.py`, and `tests/test_footage_replay.py` on the real scans.
+
+| # | Sev | Finding | Verdict | State |
+|---|---|---|---|---|
+| 1 | P1 | A HUD gap released the rerun hold; predictions were published during the second airing | Confirmed | Fixed. A gap never lifts a replay hold. Tests `r3_1`, footage replay (NA) |
+| 2 | P1 | A repeated misread ID started a phantom match with confirmed deaths | Confirmed | Fixed. Misreads are ignored (D22). Tests `r3_2` (two), footage replay (EU) |
+| 3 | P1 | Unreadable IDs let the next game's first frames reach the previous one | Confirmed | Fixed. Any other ID holds from its first read; after a break frames wait for an ID (D24). Tests `r3_3` (three). The 15 s valve reopens the gap where no ID is readable at all |
+| 4 | P1 | Structure events restored features on a frame with contradicting sides | Confirmed | Fixed. Test `r3_4` |
+| 5 | P1 | `train_glyph` and `eval_minimap` could write outside the project | Confirmed | Fixed by the owning agents (see model and serve section) |
+| 6 | P1 | A URL scan or a legacy folder could mix two recordings | Confirmed | Fixed. Files are always bound; a URL into a folder with rows is refused. Tests `r3_6` |
+| 7 | P1 | Voiding a match end left the stored winner | Confirmed | Fixed. Test `r3_7` |
+| 8 | P2 | Contradicting team names read before the mapping was confirmed can survive | Confirmed | **Open** |
+| 9 | P2 | The soul band accepted impossible small totals | Confirmed | Fixed (D23). Test `r3_9` |
+| 10 | P2 | Zero kills before portraits were read; alive count carried over a cut | Confirmed | Fixed. Tests `r3_10` (two) |
+| 11 | P2 | A side flip in the first seconds disabled recent kills for good | Confirmed | Fixed. Test `r3_11` |
+| 12 | P2 | Renaming within the same span can duplicate starts when footage is reprocessed in part | Confirmed | **Open** |
+| 13 | P2 | A retry after a failed resume reused half-built state | Confirmed | Fixed. Test `r3_13` |
+| 14 | P2 | Void corrections stored before the event-ID change no longer apply | Confirmed | **Open**. No such database exists outside this machine's demo files |
+| 15 | P2 | Cancelling cannot interrupt a capture device blocked in a read | Confirmed | **Open** |
+| 16 | P2 | Truncating ffmpeg output before redacting could expose part of a URL | Confirmed | Fixed. Test `r3_16` |
+| 17 | P2 | A replacement scan with zero frames erased the previous one | Confirmed | Fixed. Test `r3_17` |
+| 18 | P2 | Observed recall counted portraits the engine had rejected | Confirmed | Fixed in `eval/cv_eval.py` |
+| 19 | P2 | The report overstated identity and side verification; ID error denominator wrong | Confirmed | Fixed in reports/cv-eval.md: 74 of 496, sides checked by hand against the registry and said so |
+
+Found while fixing, not in the report:
+
+| Finding | Fix |
+|---|---|
+| Frames whose clock was behind the live track still moved the match's last-seen time and fed the team-name vote | They return before touching the match. Footage replay (NA) |
+| The stricter hold lost three real deaths (two in A3, one in B1) because IDs read with three digits missing held frames | D22 widened to dropped digits. Test `misread_rule_covers_dropped_digits_seen_on_footage`; all five games back to the round-2 counts |
+

@@ -6,7 +6,8 @@ file is synthetic. Synthetic tests exist (the unit tests) and say nothing about 
 
 Reproduce: `uv run python -m dlns_live.tools.scan <video> --fps 1 --strips`, then
 `tools.enrich <scan>` and `eval.cv_eval <scan> --match <id>`. Scans are sampled at 1 frame per
-second with the Apple Vision reader. State after commit "Codex r2 fixes".
+second with the Apple Vision reader. All five rows were re-run after the round-3 fixes (commit
+"Codex round 3"); the death counts did not change.
 
 ## What was scored
 
@@ -65,18 +66,38 @@ against 52 and 13).
   the tracker is meant to refuse. Where the API gives a time, a detected death is within a
   second of it at the median.
 - Souls are compared at the API's snapshot times only (every 3 minutes), so n is small.
-- Match ID: read wrongly on 76 of 482 reads in A1 to A3 (digits dropped or swapped). The vote
-  never settled on a wrong ID.
-- Sides: faction from bar colour, team from the name drawn next to it. "right" means equal to
-  the API's team 0 = amber and to the registry row.
+- Match ID: in A1 to A3 the ID strip was looked at 550 times and gave a number 496 times.
+  74 of those were wrong (digits dropped or swapped) and 2 were the true ID of an earlier
+  game shown in a highlight. No wrong ID became a match in these five runs. On the whole B
+  recording an earlier version did start a match from the misread `10913095` (Codex r3 #2);
+  the misread rule (D22) was then widened using reads from all five scans, B included, so B
+  is not held out for that rule.
+- Match ID "right" means the ID the engine settled on is the one the scan was cut for. The
+  API payload of that ID then matches the deaths below; nothing else verifies it.
+- Sides: faction from bar colour, team from the name drawn next to it. The evaluation
+  command runs without the registry (its output says `side_status: unverified`). "right"
+  rests on two things: the paired players, souls and deaths agree with the API's team 0 =
+  amber (pairing is done inside the faction the engine chose, so this is a consistency
+  check, not an independent one), and the names read (NEW LEGACY and MELEE CREEPS; LEVIATHAN
+  and BUFF ENJOYERS) were compared by hand with the registry rows of the four matches on
+  2026-12-19, through the alias Melee Creeps = cloud9. All four agree.
+- Frames with a trusted clock also exclude frames where the clock was not read at all.
 
-## One video with a rerun
+## Whole recordings through one engine
 
-A1, A2 and A3 fed through one engine in video order (the real VOD order): two matches, one
-`match_start` each, 50 and 54 deaths, and the second airing of game 2 (1,917 frames) marked
-as replay with no state change. Before the round-2 fix this case overwrote game 2's rows.
-Nine frames at the start of the second airing were still taken as live (a frozen clock equal
-to the last live value); they produced no events.
+These are the cases where a per-game scan is too kind: highlights, breaks and reruns between
+games. Both run as tests (`tests/test_footage_replay.py`, skipped without the scans).
+
+- NA finals, A1 + A2 + A3 in video order: two matches, one `match_start` each. Nothing from
+  the second airing of game 2 is applied: no events, no features, the stored match ends
+  before it. Round 2 still let 9 frames through as live and round 3 found predictions
+  published after HUD gaps inside the rerun (Codex r3 #1); both are fixed and asserted.
+- EU finals, the full 2 h 47 min scan: exactly the two matches 109111762 and 109130915, one
+  start each, and nothing applied after the second game's last live frame (the recording
+  ends with a long highlight block). Before the round-3 fixes a misread ID started a third
+  match with 4 confirmed deaths.
+
+The round-3 fixes were not reviewed by Codex: round 3 was the last round allowed.
 
 ## Post-game scoreboard
 
