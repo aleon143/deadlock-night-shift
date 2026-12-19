@@ -8,12 +8,18 @@ Truth is kept apart by provenance (docs/contracts.md §5), one metric per source
 
 - hero, respawn: `api` (player hero per HUD slot via `slot_map`; seconds left from
   `death_details` at the frame's game clock);
-- Rejuvenator, `api`: a side "holds credits" from 10 s after a Mid Boss kill it claimed
-  until 175 s after it, and holds none when it claimed no kill in the last 200 s. Credits
-  spent on revives end the icons early, so recall against this window is a lower bound;
+- Rejuvenator, `weak` (claim-time proxy, NOT credit state): a side is taken to hold
+  credits from 10 s after a Mid Boss kill it claimed (API `mid_boss`) until 175 s after it,
+  and none when it claimed no kill in the last 200 s. The API gives claimants and kill
+  times, not whether credits remain unspent: credits spent on revives end the icons early
+  (112691800: icons gone 28 s after the first claim), so agreement with this window is
+  agreement with a fixed-duration proxy, never with actual remaining credits;
 - Rejuvenator, `manual`: icon presence read by eye on a montage of the icon box every 3 s
   around each Mid Boss kill (`MANUAL_REJUV`); frames between the last tile with icons and
-  the first without are not scored.
+  the first without are not scored. This is the only truth for icon presence.
+
+An unreadable icon box (count None) is an abstention: it is left out of precision and
+recall and reported as coverage (scored frames / labelled frames).
 """
 
 from __future__ import annotations
@@ -51,8 +57,8 @@ MANUAL_REJUV: dict[int, list[tuple[str, int, int, int, int | None]]] = {
     109130915: [("left", 1105, 1108, 1285, 1288), ("left", 1566, 1569, 1692, None)],
 }
 MANUAL_WINDOW = (-3, 200)  # seconds around each kill covered by the montages
-API_ON = (10, 175)
-API_QUIET_S = 200
+PROXY_ON = (10, 175)  # claim-time proxy window (label_source weak), not credit state
+PROXY_QUIET_S = 200
 VOTE_MIN_SHARE = 0.5
 
 
@@ -78,23 +84,32 @@ def manual_rejuv_label(match: dict, match_id: int, screen: str, t: int) -> int:
     return -1
 
 
-def api_rejuv_label(match: dict, team: int, t: int) -> int:
-    """1 credits held, 0 none, -1 not labelled (edges of a claim window of this team)."""
+def proxy_rejuv_label(match: dict, team: int, t: int) -> int:
+    """Claim-time proxy (`label_source = weak`): 1 inside the fixed window after a claim of
+    this team, 0 with no claim in the last `PROXY_QUIET_S`, -1 not labelled (window edges).
+    Inferred from API claim times; says nothing about credits spent early."""
     claims = [b["destroyed_time_s"] for b in match["mid_boss"] if b["team_claimed"] == team]
-    if any(k + API_ON[0] <= t <= k + API_ON[1] for k in claims):
+    if any(k + PROXY_ON[0] <= t <= k + PROXY_ON[1] for k in claims):
         return 1
-    if any(0 <= t - k <= API_QUIET_S for k in claims):
+    if any(0 <= t - k <= PROXY_QUIET_S for k in claims):
         return -1
     return 0
 
 
-def _prf(pred: list[bool], label: list[int]) -> dict:
-    p = np.array(pred, bool)
-    y = np.array(label, int)
+def _prf(pred: list[bool | None], label: list[int], label_source: str) -> dict:
+    """Precision / recall of icon presence; `None` predictions are abstentions (unreadable
+    box), excluded from the rates and reported through `coverage`."""
+    read = [(p, y) for p, y in zip(pred, label, strict=True) if p is not None]
+    p = np.array([a for a, _ in read], bool)
+    y = np.array([b for _, b in read], int)
     tp = int((p & (y == 1)).sum())
     fp = int((p & (y == 0)).sum())
     fn = int((~p & (y == 1)).sum())
     return {
+        "label_source": label_source,
+        "labelled": len(label),
+        "abstained": len(label) - len(read),
+        "coverage": _rate(len(read), len(label)),
         "n_pos": int((y == 1).sum()),
         "n_neg": int((y == 0).sum()),
         "tp": tp,
@@ -134,7 +149,7 @@ def evaluate_game(game: Game, model: PortraitModel, known: set[int] | None = Non
         "match_id": game.match_id,
         "spec": game.spec,
         "frames": len(game.frames),
-        "label_source": {"hero": "api", "respawn": "api", "rejuv_api": "api",
+        "label_source": {"hero": "api", "respawn": "api", "rejuv_proxy": "weak",
                          "rejuv_manual": "manual"},
     }  # fmt: skip
 
@@ -207,18 +222,21 @@ def evaluate_game(game: Game, model: PortraitModel, known: set[int] | None = Non
     }
 
     # Rejuvenator.
-    api_pred, api_lab, man_pred, man_lab = [], [], [], []
+    proxy_pred: list[bool | None] = []
+    man_pred: list[bool | None] = []
+    proxy_lab: list[int] = []
+    man_lab: list[int] = []
     unreadable = 0
     for s in SCREENS:
         team = 0 if s == game.amber_screen else 1
         for t, count, _ in rejuv[s]:
             if count is None:
                 unreadable += 1
-            present = bool(count)
-            a = api_rejuv_label(game.match, team, t)
+            present = None if count is None else bool(count)  # None = abstain
+            a = proxy_rejuv_label(game.match, team, t)
             if a >= 0:
-                api_pred.append(present)
-                api_lab.append(a)
+                proxy_pred.append(present)
+                proxy_lab.append(a)
             m = manual_rejuv_label(game.match, game.match_id, s, t)
             if m >= 0:
                 man_pred.append(present)
@@ -237,8 +255,10 @@ def evaluate_game(game: Game, model: PortraitModel, known: set[int] | None = Non
                 )  # fmt: skip
     out["rejuv"] = {
         "frames_unreadable": unreadable,
-        "api": _prf(api_pred, api_lab),
-        "manual": _prf(man_pred, man_lab) if man_lab else None,
+        # Agreement with the claim-time proxy (weak): NOT agreement with credit state.
+        "proxy": _prf(proxy_pred, proxy_lab, "weak"),
+        # Icon presence read by eye: the only measurement of the icons themselves.
+        "manual": _prf(man_pred, man_lab, "manual") if man_lab else None,
         "detected_spans": spans,
         "api_mid_boss": game.match["mid_boss"],
     }

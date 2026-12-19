@@ -80,22 +80,99 @@ def alignment(match_id: int) -> Alignment:
     return Alignment(v2g)
 
 
+SOURCE_SIDECAR = "source.json"  # fingerprint added after the fact to an index without one
+
+
+def vod_path(match_id: int) -> Path:
+    return DATA_ROOT / "footage" / "vod" / f"{GAMES[match_id][1]}.mp4"
+
+
+def index_fingerprint(index_dir: Path) -> str | None:
+    """Fingerprint of the recording a cached crop index was cut from: recorded by `dump` in
+    `index.json`, or for indexes cached before that, by `verify-source` in a sidecar file
+    after checking the crops against the recording. None: unknown."""
+    idx = json.loads((index_dir / "index.json").read_text())
+    if idx.get("source_fingerprint"):
+        return str(idx["source_fingerprint"])
+    side = index_dir / SOURCE_SIDECAR
+    if side.exists():
+        return json.loads(side.read_text()).get("fingerprint")
+    return None
+
+
+def expected_frames(al: Alignment) -> list[tuple[float, float]]:
+    """(video time, game time) of every crop `dump` writes for this alignment."""
+    v0, v1 = al.video_range
+    out = []
+    for k in range(int(round((v1 - v0 + 1) * DUMP_FPS))):
+        vt = v0 + k / DUMP_FPS
+        g = al.game_time(vt)
+        if g is not None:
+            out.append((vt, g))
+    return out
+
+
+def verify_source(match_id: int, samples: int = 12, write: bool = False) -> dict:
+    """Check that the cached crops of a game were cut from the recording its scan was made
+    from: (1) the recording now at the expected path has the scan's fingerprint, (2) the
+    index's frame list equals the one `dump` makes from the scan's clock alignment, and
+    (3) `samples` crops spread over the game are re-decoded from the recording and compared
+    pixel by pixel. With `write` and every check passing, the fingerprint goes into a
+    sidecar (`SOURCE_SIDECAR`) next to the index; the index itself is never rewritten."""
+    from dlns_live.run import file_fingerprint
+    from dlns_live.video.source import FfmpegSource
+
+    scan = DATA_ROOT / "scans" / GAMES[match_id][0]
+    d = cache_dir(match_id)
+    idx = json.loads((d / "index.json").read_text())
+    scan_fp = json.loads((scan / "source.json").read_text()).get("fingerprint")
+    video_fp = file_fingerprint(vod_path(match_id))
+    want = expected_frames(alignment(match_id))
+    have = [(float(f["video_time_s"]), float(f["game_time_s"])) for f in idx["frames"]]
+    x0, y0, x1, y1 = idx["box"]
+    diffs = []
+    for fr in idx["frames"][:: max(1, len(idx["frames"]) // samples)][:samples]:
+        src = FfmpegSource(
+            vod_path(match_id), fps=DUMP_FPS, start_s=fr["video_time_s"], duration_s=0.5
+        )
+        frame = next(iter(src))
+        src.close()
+        cached = cv2.imread(str(d / fr["file"])).astype(np.int16)
+        fresh = frame.image[y0:y1, x0:x1].astype(np.int16)
+        diffs.append(round(float(np.abs(fresh - cached).mean()), 4))
+    res = {
+        "match_id": match_id,
+        "scan_fingerprint": scan_fp,
+        "video_fingerprint": video_fp,
+        "index_frames": len(have),
+        "expected_frames": len(want),
+        "frame_list_equal": have == want,
+        "pixel_mean_abs_diff": diffs,
+    }
+    res["verified"] = bool(
+        scan_fp and scan_fp == video_fp and res["frame_list_equal"] and max(diffs) < 0.5
+    )
+    if write and res["verified"]:
+        side = writable_path(d / SOURCE_SIDECAR)
+        if side.exists():
+            raise SystemExit(f"{side} exists: not overwritten")
+        side.write_text(json.dumps({"fingerprint": scan_fp, "verified_by": res}, indent=1))
+    return res
+
+
 def dump(match_id: int) -> Path:
+    from dlns_live.run import file_fingerprint
     from dlns_live.video.source import FfmpegSource
     from dlns_live.vision.killfeed import CACHE_BOX
 
-    _, vod, _ = GAMES[match_id]
     al = alignment(match_id)
     v0, v1 = al.video_range
     out = writable_path(cache_dir(match_id))
     out.mkdir(parents=True, exist_ok=True)
     x0, y0, x1, y1 = CACHE_BOX
-    src = FfmpegSource(
-        DATA_ROOT / "footage" / "vod" / f"{vod}.mp4",
-        fps=DUMP_FPS,
-        start_s=v0,
-        duration_s=v1 - v0 + 1,
-    )
+    video = vod_path(match_id)
+    fingerprint = file_fingerprint(video)  # ties the crops to this recording (enrich checks)
+    src = FfmpegSource(video, fps=DUMP_FPS, start_s=v0, duration_s=v1 - v0 + 1)
     index = []
     for fr in src:
         g = al.game_time(fr.video_time_s)
@@ -104,7 +181,9 @@ def dump(match_id: int) -> Path:
         name = f"{fr.video_time_s:08.1f}.png"
         cv2.imwrite(str(out / name), fr.image[y0:y1, x0:x1])
         index.append({"video_time_s": fr.video_time_s, "game_time_s": g, "file": name})
-    (out / "index.json").write_text(json.dumps({"box": CACHE_BOX, "frames": index}))
+    (out / "index.json").write_text(
+        json.dumps({"box": CACHE_BOX, "source_fingerprint": fingerprint, "frames": index})
+    )
     return out
 
 
@@ -115,12 +194,15 @@ MID_CLAIM_WINDOW = (-3.0, 60.0)
 
 
 def objective_class(team_objective_id: int) -> int:
-    """Icon class of an API objective: -1 guardian, -2 walker, -3 anything else."""
-    if 1 <= team_objective_id <= 4:
-        return -1
-    if 5 <= team_objective_id <= 7:
-        return -2
-    return -3
+    """Icon class of an API objective: -1 guardian, -2 walker, -3 anything else. Shares the
+    training extractor's id table (`ml.features`), so objective 8 is a Walker in both."""
+    from dlns_live.ml.features import _OBJECTIVE_KIND_BY_ID
+
+    kind = _OBJECTIVE_KIND_BY_ID.get(team_objective_id)
+    return {"guardian": -1, "walker": -2}.get(kind, -3)  # type: ignore[arg-type]
+
+
+OBJECTIVE_DETAIL_CLASS = {"guardian": -1, "walker": -2}  # feed line detail -> API icon class
 
 
 def api_truth(match_id: int) -> dict:
@@ -216,22 +298,89 @@ def _observed(times: np.ndarray, t: float, window: tuple[float, float]) -> bool:
     return int(((times >= t + window[0]) & (times <= t + window[1])).sum()) >= 2
 
 
-def match_kills(events, deaths) -> list[tuple[int, int]]:
-    """Greedy pairing of detected kill events with API deaths inside `KILL_WINDOW`; cost
-    prefers the same victim side and hero, then the smallest delay."""
+def _in_window(ev, d) -> bool:
+    return KILL_WINDOW[0] <= ev.first_seen - d["t"] <= KILL_WINDOW[1]
+
+
+def _same_sides(ev, d) -> bool:
+    return ev.victim_faction == d["victim_faction"] and (
+        d["killer_faction"] is None or ev.killer_faction == d["killer_faction"]
+    )
+
+
+def match_kills(events, deaths, sides: bool = True) -> list[tuple[int, int]]:
+    """Greedy one-to-one pairing of detected kill events with API deaths inside `KILL_WINDOW`:
+    cost prefers the same victim and killer side, then the delay closest to 1 s. Heroes are
+    never part of the cost: hero accuracy is scored on these pairs, so the correspondence must
+    not depend on the identity being scored (review extras-r2 #9). `sides=False` pairs by time
+    alone, a sensitivity check for the side accuracy (which the default cost rewards)."""
     cands = []
     for i, ev in enumerate(events):
         for j, d in enumerate(deaths):
-            dt = ev.first_seen - d["t"]
-            if not KILL_WINDOW[0] <= dt <= KILL_WINDOW[1]:
+            if not _in_window(ev, d):
                 continue
-            cost = abs(dt - 1.0)
-            cost += 10 * (ev.victim_faction != d["victim_faction"])
-            cost += 10 * (ev.killer_faction != (d["killer_faction"] or ev.killer_faction))
-            vh = ev.victim_hero_id
-            if vh is not None:
-                cost += 3 * (vh != d["victim_hero"])
+            cost = abs(ev.first_seen - d["t"] - 1.0)
+            if sides:
+                cost += 10 * (ev.victim_faction != d["victim_faction"])
+                cost += 10 * (ev.killer_faction != (d["killer_faction"] or ev.killer_faction))
             cands.append((cost, i, j))
+    cands.sort()
+    used_i: set[int] = set()
+    used_j: set[int] = set()
+    pairs = []
+    for _, i, j in cands:
+        if i in used_i or j in used_j:
+            continue
+        used_i.add(i)
+        used_j.add(j)
+        pairs.append((i, j))
+    return pairs
+
+
+def ambiguous_pairs(events, deaths, pairs) -> set[int]:
+    """Indices into `pairs` of crowded pairings: the event could stand for another API death
+    of the same sides inside `KILL_WINDOW`, or the death for another detected event of the
+    same sides. Time and sides alone do not fix who died there, so hero reads on these pairs
+    are reported apart and never in the headline hero accuracy."""
+    deg_i = [sum(_in_window(ev, d) and _same_sides(ev, d) for d in deaths) for ev in events]
+    deg_j = [sum(_in_window(ev, d) and _same_sides(ev, d) for ev in events) for d in deaths]
+    return {k for k, (i, j) in enumerate(pairs) if deg_i[i] > 1 or deg_j[j] > 1}
+
+
+def hero_stats(rows: list[dict], known: set[int]) -> dict:
+    """Victim and killer hero reads on paired kills; `known_*` = deaths whose API hero is one
+    the classifier was trained on."""
+    vh = [r for r in rows if r["victim_hero"][0] is not None]
+    kh = [r for r in rows if r["killer_hero"][0] is not None and r["killer_hero"][1] is not None]
+    return {
+        "pairs": len(rows),
+        "victim_hero_read": len(vh),
+        "victim_hero_correct": sum(r["victim_hero"][0] == r["victim_hero"][1] for r in vh),
+        "killer_hero_read": len(kh),
+        "killer_hero_correct": sum(r["killer_hero"][0] == r["killer_hero"][1] for r in kh),
+        "victim_known_hero": sum(r["victim_hero"][1] in known for r in rows),
+        "victim_known_read": sum(r["victim_hero"][1] in known for r in vh),
+        "victim_known_correct": sum(
+            r["victim_hero"][1] in known and r["victim_hero"][0] == r["victim_hero"][1] for r in vh
+        ),
+        "killer_known_hero": sum(r["killer_hero"][1] in known for r in rows),
+        "killer_known_read": sum(r["killer_hero"][1] in known for r in kh),
+        "killer_known_correct": sum(
+            r["killer_hero"][1] in known and r["killer_hero"][0] == r["killer_hero"][1] for r in kh
+        ),
+    }
+
+
+def match_objectives(lines, objectives) -> list[tuple[int, int]]:
+    """Greedy one-to-one pairing of detected guardian/walker lines with API destructions of a
+    compatible structure type (`OBJECTIVE_DETAIL_CLASS` vs `objective_class`) within -2..+6 s,
+    smallest delay first. Owner side is not part of the cost: it is what gets scored."""
+    cands = []
+    for i, ev in enumerate(lines):
+        for j, o in enumerate(objectives):
+            dt = ev.first_seen - o["t"]
+            if -2 <= dt <= 6 and OBJECTIVE_DETAIL_CLASS.get(ev.detail) == o["cls"]:
+                cands.append((abs(dt), i, j))
     cands.sort()
     used_i: set[int] = set()
     used_j: set[int] = set()
@@ -325,34 +474,31 @@ def score(match_id: int, matcher="default", use_heroes: bool = False) -> dict:
                 "killer_hero": [ev.killer_hero_id, d["killer_hero"]],
             }
         )
+    amb = ambiguous_pairs(kills, deaths, pairs)
+    for k, r in enumerate(rows):
+        r["ambiguous"] = k in amb
     both_ok = sum(r["victim_side_ok"] and r["killer_side_ok"] for r in rows)
-    vh = [r for r in rows if r["victim_hero"][0] is not None]
-    kh = [r for r in rows if r["killer_hero"][0] is not None and r["killer_hero"][1] is not None]
+    time_pairs = match_kills(kills, deaths, sides=False)
     unmatched = [kills[i] for i in set(range(len(kills))) - {i for i, _ in pairs}]
     out["kills"] = {
+        "pairing": "time_and_sides",  # never heroes (review extras-r2 #9)
         "api_deaths": len(deaths),
         "api_observed": len(observed),
         "detected": len(kills),
         "matched": len(pairs),
         "sides_correct": both_ok,
+        # Side accuracy when pairing by time alone: the default cost rewards agreeing sides.
+        "time_only_matched": len(time_pairs),
+        "time_only_sides_correct": sum(_same_sides(kills[i], deaths[j]) for i, j in time_pairs),
         "precision": round(len(pairs) / max(len(kills), 1), 4),
         "recall": round(len(pairs) / max(len(deaths), 1), 4),
         "recall_observed": round(len(paired_j & set(observed)) / max(len(observed), 1), 4),
-        "victim_hero_read": len(vh),
-        "victim_hero_correct": sum(r["victim_hero"][0] == r["victim_hero"][1] for r in vh),
-        "killer_hero_read": len(kh),
-        "killer_hero_correct": sum(r["killer_hero"][0] == r["killer_hero"][1] for r in kh),
-        # Same, over deaths whose API hero is one the classifier was trained on.
-        "victim_known_hero": sum(r["victim_hero"][1] in known for r in rows),
-        "victim_known_read": sum(r["victim_hero"][1] in known for r in vh),
-        "victim_known_correct": sum(
-            r["victim_hero"][1] in known and r["victim_hero"][0] == r["victim_hero"][1] for r in vh
-        ),
-        "killer_known_hero": sum(r["killer_hero"][1] in known for r in rows),
-        "killer_known_read": sum(r["killer_hero"][1] in known for r in kh),
-        "killer_known_correct": sum(
-            r["killer_hero"][1] in known and r["killer_hero"][0] == r["killer_hero"][1] for r in kh
-        ),
+        "pairs_unambiguous": len(rows) - len(amb),
+        "pairs_ambiguous": len(amb),
+        # Headline hero accuracy: unambiguous pairs only.
+        "heroes": hero_stats([r for r in rows if not r["ambiguous"]], known),
+        # Crowded windows, reported apart: the pairing may have swapped two deaths here.
+        "heroes_ambiguous": hero_stats([r for r in rows if r["ambiguous"]], known),
         "delay_median": float(np.median([r["delay"] for r in rows])) if rows else None,
         "unmatched": [
             {"t": ev.first_seen, "killer": ev.killer_faction, "victim": ev.victim_faction}
@@ -360,22 +506,22 @@ def score(match_id: int, matcher="default", use_heroes: bool = False) -> dict:
         ],
         "missed_observed": [deaths[j]["t"] for j in observed if j not in paired_j],
     }
-    # ---- objectives and other lines
-    objs = [ev for ev in events if ev.kind == "objective" and ev.detail in ("guardian", "walker")]
+    # ---- objectives: one-to-one, compatible structure type (review extras-r2 #13)
+    objs = [ev for ev in events if ev.kind == "objective" and ev.detail in OBJECTIVE_DETAIL_CLASS]
     ot = truth["objectives"]
-    hit = 0
-    side_ok = 0
-    for o in ot:
-        near = [ev for ev in objs if -2 <= ev.first_seen - o["t"] <= 6]
-        if near:
-            hit += 1
-            side_ok += near[0].victim_faction == o["owner"]
+    opairs = match_objectives(objs, ot)
     out["objectives"] = {
+        "pairing": "one_to_one_time_and_type",
         "api_destroyed": len(ot),
+        "api_guardian_or_walker": sum(o["cls"] in (-1, -2) for o in ot),
         "api_observed": sum(_observed(times, o["t"], (0, 5)) for o in ot),
         "detected_lines": len(objs),
-        "api_with_line": hit,
-        "owner_side_correct": side_ok,
+        "api_with_line": len(opairs),
+        "owner_side_correct": sum(objs[i].victim_faction == ot[j]["owner"] for i, j in opairs),
+        "lines_unpaired": [
+            {"t": objs[i].first_seen, "detail": objs[i].detail}
+            for i in sorted(set(range(len(objs))) - {i for i, _ in opairs})
+        ],
     }
     # ---- revives: deaths the API leaves out because a Rejuvenator brought the hero back
     revives = [ev for ev in events if ev.detail == "revived"]
@@ -573,11 +719,17 @@ def main(argv: list[str] | None = None) -> None:
         "--heroes", action="store_true", help="restrict icons to the game's heroes (from API)"
     )
     sc.add_argument("--json", default=None)
+    vs = sub.add_parser("verify-source", help="tie an old crop index to its recording")
+    vs.add_argument("--match", type=int, required=True)
+    vs.add_argument("--samples", type=int, default=12)
+    vs.add_argument("--write", action="store_true", help="write the sidecar if verified")
     bn = sub.add_parser("bench")
     bn.add_argument("--match", type=int, required=True)
     bn.add_argument("--n", type=int, default=600)
     args = ap.parse_args(argv)
-    if args.cmd == "bench":
+    if args.cmd == "verify-source":
+        print(json.dumps(verify_source(args.match, args.samples, args.write), indent=1))
+    elif args.cmd == "bench":
         print(json.dumps(bench(args.match, args.n)))
     elif args.cmd == "dump":
         print(dump(args.match))

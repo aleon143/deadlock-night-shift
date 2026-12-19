@@ -172,24 +172,34 @@ yellow pixels the box is unreadable (None). `rejuv` is True on the six portraits
 with at least one credit; `rejuv_conf` is the icons' share of the box's yellow pixels (or
 `1 - stray/500` when no icon). No fitted weights.
 
-**Labels and results.** Two truths, scored separately:
+**Labels and results.** Two references, scored separately (review extras-r2 #15):
 `manual` = icon presence read by eye on montages of the icon box every 3 s around each kill
 (the 8 windows are in `MANUAL_REJUV`; only the claimant's box was looked at, so only it is
-scored; frames between the last tile with icons and the first without are not scored); `api` = claimant side positive from kill + 10 s to kill + 175 s,
-a side with no claim in the last 200 s negative (recall against it is a lower bound because
-spent credits end the icons early).
+scored; frames between the last tile with icons and the first without are not scored). This
+is the only measurement of the icons. `proxy` (`label_source = weak`) = claimant side
+positive from kill + 10 s to kill + 175 s, a side with no claim in the last 200 s negative.
+It is inferred from the API's claim times and is **not** credit state: the API does not say
+whether credits remain, and spent credits end the icons early. An unreadable box (None) is an
+abstention: left out of precision and recall, reported as coverage (scored / labelled);
+(pos, neg) below count scored frames.
 
-| Split | Manual P / R (pos, neg) | API P / R (pos, neg) | Unreadable box-frames |
-|---|---|---|---|
-| dev 112714806 | 1.000 / 0.951 (288, 30) | 0.992 / 0.949 (275, 2975) | 46 |
-| dev 112691800 | 1.000 / 0.965 (199, 199) | 0.979 / 0.565 (329, 3190) | 38 |
-| **held out 109111762** | **1.000 / 0.945** (307, 92) | 0.972 / 0.852 (331, 3067) | 49 |
-| **held out 109130915** | **0.997 / 0.950** (297, 33) | 0.996 / 0.958 (285, 2937) | 38 |
+| Split | Manual P / R (pos, neg) | Manual coverage | Proxy (`weak`) P / R (pos, neg) | Proxy coverage | Unreadable box-frames |
+|---|---|---|---|---|---|
+| dev 112714806 | 1.000 / 0.993 (285, 32) | 0.964 | 0.993 / 0.993 (272, 2755) | 0.985 | 47 |
+| dev 112691800 | 1.000 / 0.975 (197, 195) | 0.985 | 0.979 / 0.576 (323, 3158) | 0.989 | 38 |
+| **held out 109111762** | **1.000 / 0.976** (297, 90) | 0.970 | 0.972 / 0.879 (321, 3030) | 0.986 | 49 |
+| **held out 109130915** | **0.997 / 0.986** (286, 33) | 0.967 | 0.996 / 0.996 (274, 2910) | 0.988 | 38 |
 
-(Dev 112691800 API recall is 0.565 because amber spent both credits of the first claim within
-30 s; the manual labels show it.) Misses: frames where a flash or a white scene washes out
-the icons, and the first frame of a claim. False positives: a yellow scene behind the box
-producing one icon-shaped blob, with low confidence (fixture `rejuv_left_yellow_*`).
+Re-run 2026-12-19 (scans `kSoLtekXbKk`, `kSoLtekXbKk_g2`, `qp0mpcj7qYs`). The earlier table
+counted an unreadable box as "no icons", so unreadable frames were misses; with abstention
+the manual recalls rose from 0.965 / 0.953 / 0.945 / 0.950 (dev 112691800, dev 112714806,
+held out 109111762, 109130915; the old 112714806 row on this page, 288 / 30 positives and
+negatives, came from a scan that was not identified and did not reproduce) to the values
+above, at the coverage shown. Dev 112691800 proxy recall is 0.576 because amber spent both
+credits of the first claim within 30 s; that is the proxy being wrong, which the manual
+labels show. Misses: frames where a flash or a white scene washes out the icons, and the
+first frame of a claim. False positives: a yellow scene behind the box producing one
+icon-shaped blob, with low confidence (fixture `rejuv_left_yellow_*`).
 
 ## Latency
 

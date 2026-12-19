@@ -2,7 +2,8 @@
 with `--portraits` the contract 6.3 portrait state (hero, respawn countdown, Rejuvenator
 credits): the strips cover the portraits and the credit boxes.
 
-uv run python -m dlns_live.tools.enrich data/scans/kSoLtekXbKk [--portraits]
+uv run python -m dlns_live.tools.enrich data/scans/kSoLtekXbKk [--portraits] [--killfeed]
+    [--allow-unfingerprinted-feed]
 """
 
 from __future__ import annotations
@@ -20,25 +21,44 @@ from dlns_live.vision.layout import PROFILES
 from dlns_live.vision.portrait import DeadClassifier, portrait_features
 
 
-def _feed_crops(scan_dir: Path) -> dict[float, tuple[Path, tuple[int, int, int, int]]]:
+def _feed_crops(
+    scan_dir: Path, allow_unfingerprinted: bool = False
+) -> dict[float, tuple[Path, tuple[int, int, int, int]]]:
     """Kill-feed crops cached by `tools.eval_killfeed dump`, by video time, for the games of
     the recording this scan was made from only: video times of different recordings
-    overlap, so crops are matched by the recording's content fingerprint, never by time
-    alone."""
+    overlap, so crops are matched by content fingerprint, never by time alone. The
+    fingerprint compared is the one recorded with the crops (`index_fingerprint`), not that
+    of whatever video sits at the expected path now: a re-encoded or replaced recording
+    must not inherit old crops (review extras-r2 #18). An index with no recorded fingerprint
+    is refused unless `allow_unfingerprinted`, which falls back to the present video."""
     import json
 
     from dlns_live.config import DATA_ROOT
     from dlns_live.run import file_fingerprint
-    from dlns_live.tools.eval_killfeed import GAMES
+    from dlns_live.tools.eval_killfeed import GAMES, index_fingerprint, vod_path
 
     bound = json.loads((scan_dir / "source.json").read_text()).get("fingerprint")
     out: dict[float, tuple[Path, tuple[int, int, int, int]]] = {}
-    for match_id, (_, video, _) in GAMES.items():
-        path = DATA_ROOT / "footage" / "vod" / f"{video}.mp4"
+    if not bound:
+        return out
+    for match_id in GAMES:
         index = DATA_ROOT / "killfeed" / str(match_id) / "index.json"
-        if not bound or not path.exists() or not index.exists():
+        if not index.exists():
             continue
-        if file_fingerprint(path) != bound:
+        cached = index_fingerprint(index.parent)
+        if cached is None:
+            if not allow_unfingerprinted:
+                raise SystemExit(
+                    f"{index} records no source fingerprint, so its crops cannot be tied to "
+                    f"the recording of {scan_dir} (fingerprint {bound}). Re-run "
+                    f"`tools.eval_killfeed dump --match {match_id}`, or check and record it "
+                    f"with `tools.eval_killfeed verify-source --match {match_id} --write`, or "
+                    "pass --allow-unfingerprinted-feed to trust the video now on disk."
+                )
+            path = vod_path(match_id)
+            if not path.exists() or file_fingerprint(path) != bound:
+                continue
+        elif cached != bound:
             continue
         idx = json.loads(index.read_text())
         for fr in idx["frames"]:
@@ -50,7 +70,11 @@ def _feed_crops(scan_dir: Path) -> dict[float, tuple[Path, tuple[int, int, int, 
 
 
 def enrich(
-    scan_dir: Path, layout_name: str = "dlns_2026", portraits: bool = False, killfeed: bool = False
+    scan_dir: Path,
+    layout_name: str = "dlns_2026",
+    portraits: bool = False,
+    killfeed: bool = False,
+    allow_unfingerprinted_feed: bool = False,
 ) -> int:
     model = DeadClassifier.load_default()
     layout = strip_layout(PROFILES[layout_name])
@@ -76,7 +100,7 @@ def enrich(
     scan_dir = writable_path(scan_dir)
     made_from = scanio.stamp(scan_dir)
     rows = scanio.read_rows(scan_dir / scanio.OBS)
-    feed = _feed_crops(scan_dir) if killfeed else {}
+    feed = _feed_crops(scan_dir, allow_unfingerprinted_feed) if killfeed else {}
     if killfeed:
         import dataclasses as _dc
 
@@ -111,5 +135,10 @@ def enrich(
 if __name__ == "__main__":
     flags = sys.argv[2:]
     print(
-        enrich(Path(sys.argv[1]), portraits="--portraits" in flags, killfeed="--killfeed" in flags)
+        enrich(
+            Path(sys.argv[1]),
+            portraits="--portraits" in flags,
+            killfeed="--killfeed" in flags,
+            allow_unfingerprinted_feed="--allow-unfingerprinted-feed" in flags,
+        )
     )

@@ -27,8 +27,14 @@ median of 0.998 and live play at most 0.27.
 6 contact sheets (about 323 tiles viewed). The rerun of game 2 is marked `skip`.
 
 - Inside in_game spans, the engine's replay seconds become replay. That is the only use of
-  `weak` labels in training.
-- Training frames: in_game 1754, replay 173, desk 260, draft 858, post_game 138, other 371.
+  `weak` labels in training; each training row keeps its provenance and the fit is reported
+  per source, never as one number (review extras-r2 #16).
+- Training frames, `manual`: in_game 1754, replay 140, desk 260, draft 858, post_game 138,
+  other 371 (3,521); `weak`: replay 33.
+- Training accuracy (in-sample, says little about generalisation): `manual` 0.9977, `weak`
+  1.0 (33 of 33). The tool used to print one figure over both, 0.9977. Retraining with
+  `--scan kSoLtekXbKk --scan kSoLtekXbKk_g2` reproduces the shipped `scene_model.json`
+  exactly.
 
 ## Held-out results (qp0mpcj7qYs, never fitted on)
 

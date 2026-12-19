@@ -150,31 +150,61 @@ def _nearest(times: np.ndarray, labels: dict[float, str], tol: float = 0.6):
     return out
 
 
-def train(stem: str, scans: list[str], c: float, out: Path) -> None:
-    """Fit on the development recording. Labels are the manual spans (looked at by eye at
-    both ends and every 30 s between; `skip` spans, such as a rerun that looks live, are
-    left out). Inside in_game spans, seconds the engine's clock rules call a replay are
-    labelled replay (the production's instant replays)."""
-    from sklearn.linear_model import LogisticRegression
-
-    z = np.load(scene_dir(stem) / "feats.npz")
-    t, x = z["t"], z["x"]
-    spans = read_spans(stem)
-    weak = _nearest(t, weak_labels(scans)) if scans else [None] * len(t)
-    y = []
+def training_labels(
+    t: np.ndarray, spans: list[tuple[float, float, str]], weak: list[str | None]
+) -> tuple[list[str | None], list[str | None]]:
+    """Label and provenance of each feature time: the manual span's label (`manual`), except
+    in_game seconds the engine's clock rules call a replay, which become `replay` with
+    provenance `weak` (engine-derived, never manual)."""
+    labels: list[str | None] = []
+    sources: list[str | None] = []
     for ti, w in zip(t, weak, strict=True):
         lab = None
         for a, b, lbl in spans:
             if a <= ti <= b:
                 lab = lbl
                 break
+        src = "manual" if lab is not None else None
         if lab == "in_game" and w == "replay":
-            lab = "replay"
-        y.append(lab)
+            lab, src = "replay", "weak"
+        labels.append(lab)
+        sources.append(src)
+    return labels, sources
+
+
+def train_report(pred: list[str], truth: np.ndarray, sources: np.ndarray) -> dict:
+    """Training fit, one entry per label source; never one number over mixed sources
+    (contract §5)."""
+    out = {}
+    for src in ("manual", "weak"):
+        sel = sources == src
+        if not sel.any():
+            continue
+        p = np.array(pred)[sel]
+        y = truth[sel]
+        out[src] = {
+            "frames": {lbl: int((y == lbl).sum()) for lbl in S.LABELS if (y == lbl).any()},
+            "train_accuracy": round(float(np.mean(p == y)), 4),
+        }
+    return out
+
+
+def train(stem: str, scans: list[str], c: float, out: Path) -> dict:
+    """Fit on the development recording. Labels are the manual spans (looked at by eye at
+    both ends and every 30 s between; `skip` spans, such as a rerun that looks live, are
+    left out). Inside in_game spans, seconds the engine's clock rules call a replay are
+    labelled replay (the production's instant replays; provenance `weak`)."""
+    from sklearn.linear_model import LogisticRegression
+
+    z = np.load(scene_dir(stem) / "feats.npz")
+    t, x = z["t"], z["x"]
+    spans = read_spans(stem)
+    weak = _nearest(t, weak_labels(scans)) if scans else [None] * len(t)
+    y, src = training_labels(t, spans, weak)
     keep = [i for i, v in enumerate(y) if v in S.LABELS]
     xk, yk = x[keep], np.array([y[i] for i in keep])
+    sk = np.array([src[i] for i in keep])
     mean, scale = xk.mean(0), xk.std(0) + 1e-3
-    present = [lbl for lbl in S.LABELS if lbl in set(yk)]
     clf = LogisticRegression(C=c, max_iter=5000, class_weight="balanced")
     clf.fit((xk - mean) / scale, yk)
     coef = np.zeros((len(S.LABELS), x.shape[1]), dtype=np.float32)
@@ -184,10 +214,10 @@ def train(stem: str, scans: list[str], c: float, out: Path) -> None:
         inter[S.LABELS.index(lbl)] = clf.intercept_[k]
     model = S.SceneModel(mean, scale, coef, inter)
     model.save(writable_path(out))
-    counts = {lbl: int((yk == lbl).sum()) for lbl in present}
     pred = [model.labels[i] for i in model.proba(xk).argmax(1)]
-    acc = float(np.mean(np.array(pred) == yk))
-    print(json.dumps({"train_frames": counts, "train_accuracy": round(acc, 4), "C": c}))
+    report = {"C": c, "by_label_source": train_report(pred, yk, sk)}
+    print(json.dumps(report))
+    return report
 
 
 def confusion(truth: list[str], pred: list[str], rows: list[str], cols: list[str]) -> dict:
