@@ -75,8 +75,8 @@ was and was not checked by eye, are in [reports/cv-eval.md](reports/cv-eval.md).
 ## CV and engine, round 3 ([report](reviews/live-intelligence-cv-engine-r3.md))
 
 Last round allowed (three per disagreement). 0 P0, 7 P1, 12 P2; of the round-2 fixes Codex
-verified 5 and found 14 partial. Its recommendation was not to sign off. Fifteen findings are
-fixed below, **none of these fixes has been reviewed**, and four are open for the owner.
+verified 5 and found 14 partial. Its recommendation was not to sign off. Sixteen findings are
+fixed below, **none of these fixes has been reviewed**, and three are open for the owner.
 Tests: `test_r3_<finding>_…` in `tests/test_engine_review_r2.py` and
 `tests/test_review_r2.py`, and `tests/test_footage_replay.py` on the real scans.
 
@@ -89,7 +89,7 @@ Tests: `test_r3_<finding>_…` in `tests/test_engine_review_r2.py` and
 | 5 | P1 | `train_glyph` and `eval_minimap` could write outside the project | Confirmed | Fixed by the owning agents (see model and serve section) |
 | 6 | P1 | A URL scan or a legacy folder could mix two recordings | Confirmed | Fixed. Files are always bound; a URL into a folder with rows is refused. Tests `r3_6` |
 | 7 | P1 | Voiding a match end left the stored winner | Confirmed | Fixed. Test `r3_7` |
-| 8 | P2 | Contradicting team names read before the mapping was confirmed can survive | Confirmed | **Open** |
+| 8 | P2 | Contradicting team names read before the mapping was confirmed can survive | Confirmed | Fixed. Names are counted only once the mapping exists. Test `r3_8`. Team attribution is not withheld while a registry conflict lasts |
 | 9 | P2 | The soul band accepted impossible small totals | Confirmed | Fixed (D23). Test `r3_9` |
 | 10 | P2 | Zero kills before portraits were read; alive count carried over a cut | Confirmed | Fixed. Tests `r3_10` (two) |
 | 11 | P2 | A side flip in the first seconds disabled recent kills for good | Confirmed | Fixed. Test `r3_11` |
@@ -109,3 +109,30 @@ Found while fixing, not in the report:
 | Frames whose clock was behind the live track still moved the match's last-seen time and fed the team-name vote | They return before touching the match. Footage replay (NA) |
 | The stricter hold lost three real deaths (two in A3, one in B1) because IDs read with three digits missing held frames | D22 widened to dropped digits. Test `misread_rule_covers_dropped_digits_seen_on_footage`; all five games back to the round-2 counts |
 
+
+## Model, minimap, glyph reader and service, round 1 ([report](reviews/live-intelligence-model-serve-r1.md))
+
+0 P0, 4 P1, 14 P2. All confirmed, all fixed, by the agent that owns each part and by the lead
+for the service and the pipeline. **No second round was run: none of these fixes has been
+reviewed.**
+
+| # | Sev | Finding | Fix |
+|---|---|---|---|
+| 1 | P1 | The glyph reader's "unseen" game repeats a training match | Splits carry a match ID and a role; a split that shares a match with training is refused. Evaluated instead on the other broadcast (docs/glyph-reader.md) |
+| 2 | P1 | The model reversed the effect of a soul lead in long games | Time weights frozen after minute 40, coefficients constrained to be non-negative, retrained as v2. Cost: about 0.005 log loss at tier 3. Monotonicity tests from 20 to 75 minutes |
+| 3 | P1 | The minimap tracker counted frames, not seconds, and could declare a standing structure destroyed above 1 fps | Evidence is elapsed time. Real readings replayed at 1, 2 and 6 fps as a test |
+| 4 | P1 | Tier 3 used the Mid Boss claimant before it could be known | A claim counts 10 s after the kill. Live never supplies it, so tier 3 is not reached live |
+| 5 | P2 | Acquisition stored player identifiers and unneeded API fields | Payloads are cut to an allowlist before they are written; the stored corpus was scrubbed (624 MB to 21 MB) |
+| 6 | P2 | The service published contradictory or out-of-phase probabilities | Probabilities must sum to 1; outside `in_game` the probability is dropped. Tests in `tests/serve/test_serve_review.py` |
+| 7 | P2 | A snapshot that cannot be serialised poisoned `/state` | Checked before it is accepted. Same tests |
+| 8 | P2 | Joining late turned unknown structure history into zero losses | Counts are unknown until every structure's state is known; structures gone before joining are counted without an event. Test `structures_lost_before_joining…` |
+| 9 | P2 | Minimap timing was reported from the first absence, not from the declaration | Both are reported; live latency is the declared one (held out: median +21 s, p90 +40 s) |
+| 10 | P2 | The live glyph reader returned readings with zero confidence | Default threshold 0.9 |
+| 11 | P2 | Partial occlusion gave a confident truncated number | Position check on digits; two occluded fixtures and a sliding-occluder test. An occluder in the plate's own colour over a leading digit is still undetectable |
+| 12 | P2 | The glyph split let test frames decide training labels | The split is cut first; the label filter restarts per split |
+| 13 | P2 | Interrupted downloads could finish with matches missing | Page size is in the cache name; a page that cannot advance raises |
+| 14 | P2 | `Retry-After` was lost when retries ran out | A client-wide deadline survives; HTTP dates are parsed |
+| 15 | P2 | A model bundle with an incompatible definition loaded silently | The manifest is validated; v1 bundles are refused |
+| 16 | P2 | The report overstated what the evaluation shows | Test-set results are called exploratory, comparator sizes stated |
+| 17 | P2 | Missing event lists became observed zeros in training | They raise; explicit empty lists stay valid |
+| 18 | P2 | Evaluation rows lacked `label_source` | Added in the ML, glyph and minimap evaluators; mixed sources are refused |

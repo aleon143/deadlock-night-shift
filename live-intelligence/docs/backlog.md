@@ -3,6 +3,19 @@
 Ordered by what most improves the live number or the trust in it. "Why not done" is the
 honest reason, not a plan.
 
+## First, before trusting any of it
+
+0. **Review the unreviewed fixes.** Codex's third (last allowed) round on the vision layer
+   and engine ended with "do not sign off"; sixteen of its nineteen findings were fixed
+   afterwards and nobody has reviewed those fixes. The same holds for all eighteen fixes of
+   the model and service review. A fresh review of `engine/engine.py` and `pipeline.py` is
+   the first thing to run. Open and not fixed (docs/review-log.md): r3 #12 (partial
+   reprocessing of the same footage through a second pipeline can duplicate a match start),
+   r3 #14 (void corrections stored before the event-ID change are not migrated), r3 #15
+   (a capture device blocked in a read cannot be cancelled).
+1a. **Check the extra and missed deaths on the held-out broadcast by eye.** 11 extra and 2
+   missed detections in B1 and B2 were never looked at.
+
 ## Next
 
 1. **Try everything inside OBS** (blocker B1). Browser source, virtual camera as input,
