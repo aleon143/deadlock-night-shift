@@ -46,13 +46,45 @@ class FieldSpec:
     band: tuple[int, int]  # nominal rows of the digits (top, bottom exclusive)
     pattern: re.Pattern[str]  # allowed glyph string once trailing `k` glyphs are collapsed
     min_plate_w: int  # narrowest believable plate, in columns
+    # Where the digits must sit, in crop columns (measured on 7,968 confident readings of
+    # two games). A value whose first digit is hidden still has a valid shape ("143k" ->
+    # "43k", "19:09" -> "9:09"); only its position gives the occlusion away.
+    centre: tuple[float, float] | None = None  # centred text: range of the digits' centre
+    # Aligned text: the digits must start in the first range (left-aligned field) or end in
+    # the second (right-aligned field).
+    anchors: tuple[tuple[float, float], tuple[float, float]] | None = None
+    max_plate_x0: float | None = None  # the plate must begin at or before this column
+    min_gap: float = 2.0  # columns of clear plate required on both sides of the digits
 
 
 SPECS: dict[str, FieldSpec] = {
-    "clock": FieldSpec((11, 20), re.compile(r"^\d{1,3}:\d\d$"), 40),
-    "team_souls": FieldSpec((10, 24), re.compile(r"^\d{1,3}k?$"), 30),
-    "player_souls": FieldSpec((9, 18), re.compile(r"^(\d{3}|\d\.\dk?|\d\dk?)$"), 24),
+    "clock": FieldSpec((11, 20), re.compile(r"^\d{1,3}:\d\d$"), 40, centre=(46.2, 49.8)),
+    "team_souls": FieldSpec(
+        (10, 24),
+        re.compile(r"^[1-9]\d{0,2}k?$"),
+        30,
+        anchors=((5.0, 8.5), (60.5, 64.8)),
+        max_plate_x0=8.5,
+    ),
+    "player_souls": FieldSpec((9, 18), re.compile(r"^([1-9]\d\d|[1-9]\.\dk?|[1-9]\dk?)$"), 26),
 }
+
+
+def geometry_ok(spec: FieldSpec, plate: tuple[float, float], start: float, end: float) -> bool:
+    """Whether digits spanning crop columns start..end sit where this field puts them, on a
+    plate spanning `plate`. False means part of the value is probably hidden."""
+    if start - plate[0] < spec.min_gap or plate[1] - end < spec.min_gap:
+        return False  # the text runs into the edge of what is visible of the plate
+    if spec.max_plate_x0 is not None and plate[0] > spec.max_plate_x0:
+        return False
+    if spec.centre is not None and not spec.centre[0] <= (start + end) / 2 <= spec.centre[1]:
+        return False
+    if spec.anchors is not None:
+        (s0, s1), (e0, e1) = spec.anchors
+        if not (s0 <= start <= s1 or e0 <= end <= e1):
+            return False
+    return True
+
 
 MIN_CONTRAST = 36.0  # grey levels between plate and text below which a field is rejected
 PLATE_TOL = 22.0  # grey levels a margin pixel may differ from the plate colour
@@ -64,6 +96,9 @@ MAX_MERGE = 4  # a glyph is at most this many consecutive pieces
 MAX_GLYPH_W = 1.1  # ... and at most this wide, as a fraction of the band height
 SLANT = 2 * UPSCALE  # columns of overhang handed over at a slanted cut
 JUNK = len(CLASSES) - 1
+# Readings below this are not returned by default (docs/glyph-reader.md). Pass 0.0 explicitly
+# to see everything, as the evaluation does.
+DEFAULT_MIN_CONFIDENCE = 0.9
 
 
 @dataclass
@@ -160,6 +195,7 @@ def split_pieces(field: FieldInk) -> Pieces | None:
     bounds: list[tuple[int, int]] = []
     runs: list[int] = []
     slanted: set[int] = set()
+    overhang: set[int] = set()
     upper = int(band_h * 0.6)
     for a, b in _runs(column_max > INK_ON):
         if b - a < 2:
@@ -189,6 +225,14 @@ def split_pieces(field: FieldInk) -> Pieces | None:
                 continue  # not the width of a point
             if not (big[:upper, prev : x - SLANT] > INK_ON).any():
                 slanted.add(x)
+        # The mirror case: the bar of a "7" reaches over the point that follows it. Where
+        # the piece right of a cut has ink only low down, apart from its first columns, the
+        # upper rows of those columns go to the left glyph.
+        for x, nxt in zip(cuts[1:-1], cuts[2:], strict=True):
+            if not SLANT + 2 <= nxt - x <= 5 * UPSCALE:
+                continue
+            if not (big[:upper, x + SLANT : nxt] > INK_ON).any():
+                overhang.add(x)
         bounds.extend(zip(cuts[:-1], cuts[1:], strict=True))
         runs.extend([runs[-1] + 1 if runs else 0] * (len(cuts) - 1))
     if not 1 <= len(bounds) <= MAX_PIECES:
@@ -202,13 +246,18 @@ def split_pieces(field: FieldInk) -> Pieces | None:
             if j - i > 1 and b - a > MAX_GLYPH_W * band_h:
                 break
             cell = big[:, a:b]
-            if a in slanted or b in slanted:
+            if a in slanted or b in slanted or a in overhang or b in overhang:
                 lead = min(SLANT, a) if a in slanted else 0
-                cell = big[:, a - lead : b].copy()
+                tail = min(SLANT, big.shape[1] - b) if b in overhang else 0
+                cell = big[:, a - lead : b + tail].copy()
                 if lead:
                     cell[upper:, :lead] = 0.0
+                if tail:
+                    cell[upper:, -tail:] = 0.0
                 if b in slanted:
-                    cell[:upper, -SLANT:] = 0.0
+                    cell[:upper, cell.shape[1] - tail - SLANT : cell.shape[1] - tail] = 0.0
+                if a in overhang:
+                    cell[:upper, lead : lead + SLANT] = 0.0
             on = np.flatnonzero(cell.max(axis=1) > INK_ON)
             y_top, y_bottom = (int(on[0]), int(on[-1]) + 1) if len(on) else (0, band_h)
             cw = max(1, min(CANVAS_W, round(cell.shape[1] * scale)))
@@ -353,8 +402,11 @@ def symbol_scores(pieces: Pieces, proba: np.ndarray) -> tuple[np.ndarray, np.nda
     return scores, digit
 
 
-def decode(family: str, pieces: Pieces, proba: np.ndarray) -> tuple[str, float] | None:
-    """Glyph string (digits, `:`, `.`) and its weakest probability, or None."""
+def decode(
+    family: str, pieces: Pieces, proba: np.ndarray
+) -> tuple[str, float, float, float] | None:
+    """Glyph string (digits, `:`, `.`), its weakest probability, and the crop columns where
+    the string starts and ends; or None."""
     scores, digit = symbol_scores(pieces, proba)
     weakest, path = search(len(pieces.bounds), pieces.spans, scores, GRAMMARS[family])
     if not path:
@@ -364,7 +416,10 @@ def decode(family: str, pieces: Pieces, proba: np.ndarray) -> tuple[str, float] 
         for k, symbol in path
         if symbol != SYM_NOISE
     )
-    return chars, weakest
+    body = [k for k, symbol in path if symbol != SYM_NOISE]
+    start = pieces.bounds[pieces.spans[body[0]][0]][0] * pieces.x_scale + pieces.x_offset
+    end = pieces.bounds[pieces.spans[body[-1]][1] - 1][1] * pieces.x_scale + pieces.x_offset
+    return chars, weakest, start, end
 
 
 def canonical(chars: str, family: str) -> str | None:
@@ -405,14 +460,18 @@ class GlyphModel:
 
 
 class GlyphReader:
+    """Readings below `min_confidence` (0.9 unless given) are returned as `EMPTY`."""
+
     name = "glyph"
 
-    def __init__(self, model: GlyphModel, *, min_confidence: float = 0.0) -> None:
+    def __init__(
+        self, model: GlyphModel, *, min_confidence: float = DEFAULT_MIN_CONFIDENCE
+    ) -> None:
         self.model = model
         self.min_confidence = min_confidence
 
     @classmethod
-    def load_default(cls, *, min_confidence: float = 0.0) -> GlyphReader:
+    def load_default(cls, *, min_confidence: float = DEFAULT_MIN_CONFIDENCE) -> GlyphReader:
         path = resources.files("dlns_live.vision").joinpath(MODEL_FILE)
         with resources.as_file(path) as p, np.load(p, allow_pickle=False) as data:
             return cls(GlyphModel({k: data[k] for k in data.files}), min_confidence=min_confidence)
@@ -423,7 +482,7 @@ class GlyphReader:
         out = [EMPTY] * len(crops)
         if kinds is None:
             return out
-        pending: list[tuple[int, str, Pieces]] = []
+        pending: list[tuple[int, str, tuple[float, float], Pieces]] = []
         for i, (image, kind) in enumerate(zip(crops, kinds, strict=True)):
             family = (kind or "").split(":", 1)[0]
             spec = SPECS.get(family)
@@ -434,19 +493,20 @@ class GlyphReader:
                 continue
             pieces = split_pieces(field)
             if pieces is not None:
-                pending.append((i, family, pieces))
+                plate = (float(field.x_offset), float(field.x_offset + field.ink.shape[1]))
+                pending.append((i, family, plate, pieces))
         if not pending:
             return out
         proba = self.model.predict_proba(np.concatenate([p.features for *_, p in pending]))
         at = 0
-        for i, family, pieces in pending:
+        for i, family, plate, pieces in pending:
             n = len(pieces.spans)
             hit = decode(family, pieces, proba[at : at + n])
             at += n
             if hit is None:
                 continue
             text = canonical(hit[0], family)
-            if text is None:
+            if text is None or not geometry_ok(SPECS[family], plate, hit[2], hit[3]):
                 continue
             if hit[1] >= self.min_confidence:
                 out[i] = Reading(text, round(hit[1], 4))
@@ -455,7 +515,9 @@ class GlyphReader:
 
 class HybridReader:
     """Glyph reader first; kinds it does not support (and, optionally, fields it read with
-    low confidence or not at all) go to a fallback reader in one batched call."""
+    low confidence or not at all) go to a fallback reader in one batched call. A glyph
+    reading below `min_confidence` (0.9 unless given; None keeps whatever the glyph reader
+    returns) is blanked, never passed on."""
 
     name = "hybrid"
 
@@ -464,7 +526,7 @@ class HybridReader:
         glyph: GlyphReader,
         fallback,
         *,
-        min_confidence: float | None = None,
+        min_confidence: float | None = DEFAULT_MIN_CONFIDENCE,
         fallback_rejected: bool = False,
     ) -> None:
         self.glyph = glyph
