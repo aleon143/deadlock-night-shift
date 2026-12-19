@@ -189,3 +189,12 @@ A reviewer read this design before planning. Its questions, settled:
 8. **Above the fold** means the first row of roster cards at 1280×800. One branch
    (`visual-refresh`); before/after screenshots go to the owner before the push; after the owner's
    OK, one PR with auto-merge once Codex is clean.
+
+## Logos: owner decision (2026-12-19)
+
+Research found logos for 25 of 46 teams. Owner chose: the 22 logos hosted by dlns-stats
+(`cdn.dlns-stats.co.uk/public/images/teamLogos/`), including The Uncs (owner chose to use its
+photo-style logo), plus AUSKR from Liquipedia (public domain). Requiem and Pulsar Esports
+(copyrighted on Liquipedia, uncertain match) are skipped. Other teams keep a letter badge. Credit:
+"each team's own mark, via dlns-stats". Implemented as plan Task 7; this supersedes "Builder check"
+answer 7 (logos are now in this plan, with contract 1.3.0 adding `team_ref.logo`).

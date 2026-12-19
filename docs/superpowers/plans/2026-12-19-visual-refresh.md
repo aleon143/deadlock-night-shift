@@ -4,11 +4,11 @@
 
 **Goal:** Shorter headers with hero art, magnitude bars in tables, a home "latest event" panel, bigger hero-colour-ringed portraits, roster-first team pages, and the rating system hidden from the site.
 
-**Architecture:** Extend the §13 tokens and the shared components (`PageHeader`, `DataTable`, `EntityChip`) so every page inherits the change; pure, unit-tested helpers in `site/src/lib/` compute everything (hero colours, bar widths, header art choice, home panel model, roster cards) at build time from JSON the site already exports. No contract or pipeline changes.
+**Architecture:** Extend the §13 tokens and the shared components (`PageHeader`, `DataTable`, `EntityChip`) so every page inherits the change; pure, unit-tested helpers in `site/src/lib/` compute everything (hero colours, bar widths, header art choice, home panel model, roster cards) at build time from JSON the site already exports. No contract or pipeline changes except Task 7 (team logos: `team_ref.logo`, contract 1.3.0).
 
 **Tech Stack:** Astro 5 + Svelte 5 islands, TypeScript, Vitest (jsdom, @testing-library/svelte), Playwright + axe, plain CSS with §13 tokens.
 
-**Spec:** `docs/superpowers/specs/2026-12-19-visual-refresh-design.md` (items 1–6 and "Builder check: answers and calls"; item 7 logos is out of scope).
+**Spec:** `docs/superpowers/specs/2026-12-19-visual-refresh-design.md` (items 1–7 and "Builder check: answers and calls"; logos per the owner decision in Task 7).
 
 ## Global Constraints
 
@@ -147,7 +147,28 @@
 - [ ] **Step 5: Run** `npx vitest run tests/roster-cards.test.ts && npx playwright test e2e/j1-player-team.spec.ts` → PASS.
 - [ ] **Step 6: Commit** `git commit -m "Roster-first team pages with player cards (visual refresh 6)"`.
 
-### Task 7: Full verification, docs and screenshots
+### Task 7: Team logos
+
+Owner decision 2026-12-19: use the 22 logos dlns-stats hosts (including The Uncs) plus AUSKR from Liquipedia (public domain); skip Requiem and Pulsar Esports; every other team keeps a letter badge. Research results: `/private/tmp/claude-501/s/820040405149/scratchpad/logos/logos.json` (fields `team_id`, image URL, page URL, source type, confidence).
+
+**Files:**
+- Create: `data/nightshift/team_logos.csv` (curated, reviewed: `team_id,source_url,page_url,credit`; 23 rows), `data/assets/teams/<team_id>.webp`, `data/assets/teams/manifest.json`, `src/dlns/export/team_logos.py`
+- Modify: `tools/refresh_assets.py` (new `team-logos` subcommand), `contracts/defs.schema.json` (`team_ref.logo`: string or null, site-relative path like `hero_ref.portrait`), `docs/schema.md`, contract version → 1.3.0 (SCHEMA_VERSION, examples, `npm run gen:types`), the export code that builds `team_ref`s, `site/src/components/EntityChip.svelte` (team logo 24 px, fallback to the text badge), DataTable team cells, `site/src/pages/team/[id].astro` header (64 px logo beside the title), `site/src/components/AppShell` footer + `site/src/pages/data/index.astro` credits, README credits, gallery
+- Test: `tests/test_refresh_assets.py`, `tests/export/test_team_logos.py`, `site/tests/…` for the chip, `site/e2e/…` team page
+
+**Interfaces:**
+- Produces: `refresh_team_logos(client: httpx.Client, registry_dir: Path, target: Path) -> str`: reads `team_logos.csv`, downloads each `source_url`, converts to WebP max 128×128 (keep transparency; Pillow, same helpers as hero images), writes `data/assets/teams/<team_id>.webp` and a manifest `{team_id: {source_url, page_url, credit, sha256, width, height}}`; unchanged images not rewritten; a failed download keeps the previous file and is reported (exit 1).
+- Produces: export copies only manifest-listed logos to `<out>/teams/<team_id>/logo.webp` and fills `team_ref.logo` (`data/teams/<team_id>/logo.webp`) wherever a team ref is exported; null otherwise.
+- Display: logos sit on `--surface-2` (white/grayscale-alpha logos stay visible on the dark theme); `alt=""` beside the visible team name (decorative), `loading="lazy"`, fixed width/height (no layout shift).
+- Credits: footer "Team logos: each team's own mark, via dlns-stats (AUSKR via Liquipedia)"; Data page lists each logo's source page.
+
+- [ ] **Step 1: Write failing tests**: refresh with a fake client writes 128 px WebP + manifest and keeps the old file on a failed download; export test: a team with a manifest entry gets `team_ref.logo` and the file is copied, a team without gets null; site test: chip renders `<img>` for a logo and the text badge without one.
+- [ ] **Step 2: Run** `uv run pytest -q tests/test_refresh_assets.py tests/export/test_team_logos.py` → FAIL.
+- [ ] **Step 3: Implement**; create `team_logos.csv` from the research JSON (owner-approved list above); run `uv run python tools/refresh_assets.py team-logos` (network) and commit the images; contract change first, then `npm run gen:types`; regenerate the site fixture data (`tests/fixtures/data`) the way the hero-art work did.
+- [ ] **Step 4: Run** all Python checks and `npm run check && npm test && npx playwright test e2e/j1-player-team.spec.ts` → PASS.
+- [ ] **Step 5: Commit** `git commit -m "Team logos from dlns-stats and Liquipedia (visual refresh 7)"`.
+
+### Task 8: Full verification, docs and screenshots
 
 **Files:**
 - Modify: `docs/review-log.md` (decision rows: hero colours + art, bars, compact headers, home panel, roster cards, ratings hidden), `docs/implementation-plan.md` §13 (header, bars, portraits, home panel), `docs/performance.md` if numbers change, `README.md` if it mentions ratings
