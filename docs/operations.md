@@ -48,16 +48,22 @@ the sync of the new games.
 
 ### 1b. Refresh the SLMN.GG drafts
 
-Once the new weeks' games are synced and built, refresh their bans and picks:
+Drafts need the new games in your local archive and registry, so do this after the sync pull
+request (section 2) has merged, not in the discovery pull request:
 
 ```sh
-uv run python tools/fetch_drafts.py       # rewrites data/nightshift/drafts.csv in full
-git diff data/nightshift/drafts.csv       # review: new drafts, and any game that dropped out
+git checkout main && git pull               # updated main (or check out the sync branch)
+tools/archive_release.sh pull               # the archive the sync just published
+uv run python tools/fetch_drafts.py         # rewrites data/nightshift/drafts.csv in full
+git diff data/nightshift/drafts.csv         # review: new drafts, and any game that dropped out
 ```
 
-Commit `drafts.csv` in the same pull request. The build refuses a draft whose picks differ from
-the match heroes, and registry validation refuses a draft for a forfeit, unavailable or rejected
-game; both name the match, and rerunning the tool settles them.
+Commit `drafts.csv` on its own branch and open a pull request for the diff. Games not yet
+synced or archived are skipped and named in the report. The tool exits non-zero and leaves
+`drafts.csv` untouched when SLMN.GG returns an incomplete response (missing games or heroes);
+rerun it later. The build refuses a draft whose picks differ from the match heroes, and
+registry validation refuses a draft for a forfeit, unavailable or rejected game or with draft
+steps other than 1..N; both name the match, and rerunning the tool settles them.
 
 ### 2. What the sync pull request contains
 

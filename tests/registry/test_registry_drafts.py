@@ -104,10 +104,38 @@ def test_order_is_all_or_nothing_per_match(registry_dir: Path) -> None:
     assert any("order" in i.message for i in errors(issues_in(registry_dir)))
 
 
-def test_committed_drafts_are_valid() -> None:
+def test_order_must_be_exactly_one_to_n(registry_dir: Path) -> None:
+    match_id = a_match_id(registry_dir)
+    missing = draft_rows(match_id)
+    missing[5] = missing[5].replace(",6,", ",7,", 1)  # step 6 never occurs, 7 twice
+    out_of_range = draft_rows(match_id)
+    out_of_range[0] = out_of_range[0].replace(",1,", ",99,", 1)
+    for rows in (missing, out_of_range):
+        write_drafts(registry_dir, rows)
+        assert any("1..16" in i.message for i in errors(issues_in(registry_dir)))
+    write_drafts(registry_dir, draft_rows(match_id))
+    assert errors(issues_in(registry_dir)) == []
+
+
+#: Matches that were drafted when the bans shipped; a refresh may add games, never lose these.
+HISTORICAL_DRAFTED = frozenset({68622582, 99124970})
+HISTORICAL_FLOOR = 454
+
+
+def test_committed_drafts_are_valid_and_keep_historical_coverage() -> None:
     registry = load_registry(DATA_REGISTRY)
-    assert len({r.value.match_id for r in registry.drafts}) == 454
+    drafted = {r.value.match_id for r in registry.drafts}
+    assert len(drafted) >= HISTORICAL_FLOOR
+    assert drafted >= HISTORICAL_DRAFTED
     assert errors(issues_in(DATA_REGISTRY)) == []
+
+
+def test_an_additional_valid_draft_still_passes(registry_dir: Path) -> None:
+    registry = load_registry(registry_dir)
+    first, second = [r.value.match_id for r in registry.games if r.value.match_id is not None][:2]
+    write_drafts(registry_dir, draft_rows(first) + draft_rows(second))
+    assert len({r.value.match_id for r in load_registry(registry_dir).drafts}) == 2
+    assert errors(issues_in(registry_dir)) == []
 
 
 def test_draft_for_a_game_that_does_not_count_is_flagged(registry_dir: Path) -> None:

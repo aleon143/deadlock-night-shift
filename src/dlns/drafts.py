@@ -75,7 +75,7 @@ class SlmnRecords:
 
 
 class SlmnFetchError(RuntimeError):
-    """The SLMN walk came back empty, so writing drafts from it would wipe the registry."""
+    """The SLMN walk came back empty or incomplete; writing drafts from it would erase some."""
 
 
 def _links(record: Mapping[str, Any], key: str) -> list[str]:
@@ -91,8 +91,13 @@ def _unpack(payload: Any) -> list[Record]:
     return [r for r in payload if isinstance(r, dict) and "id" in r]
 
 
-def _fetch(client: httpx.Client, ids: Iterable[str]) -> dict[str, Record]:
+def _fetch(
+    client: httpx.Client, ids: Iterable[str], *, complete: str | None = None
+) -> dict[str, Record]:
+    """Fetch records by id; with ``complete`` (a level name) every requested id must come back."""
     out: dict[str, Record] = {}
+    wanted = set(ids)
+    ids = wanted
     for chunk in batched(sorted(set(ids)), BATCH_SIZE):
         response = client.post(THINGS_URL, json={"ids": ",".join(chunk)})
         response.raise_for_status()
@@ -101,6 +106,10 @@ def _fetch(client: httpx.Client, ids: Iterable[str]) -> dict[str, Record]:
             out[str(record["id"])] = record
         if len(got) < len(chunk):
             print(f"warning: asked for {len(chunk)} SLMN records, got {len(got)}", file=sys.stderr)
+    missing = sorted(wanted - out.keys())
+    if complete and missing:
+        shown = ", ".join(missing[:5]) + (" ..." if len(missing) > 5 else "")
+        raise SlmnFetchError(f"SLMN returned no {complete} record for {len(missing)} ids: {shown}")
     return out
 
 
@@ -115,7 +124,9 @@ def fetch_records(client: httpx.Client, theme_id: str = THEME_ID) -> SlmnRecords
     matches = _fetch(client, (i for e in events.values() for i in _links(e, "matches")))
     if not matches:
         raise SlmnFetchError("SLMN events returned no matches")
-    games = _fetch(client, (i for m in matches.values() for i in _links(m, "maps")))
+    games = _fetch(
+        client, (i for m in matches.values() for i in _links(m, "maps")), complete="game"
+    )
     hero_ids = {
         i
         for g in games.values()
@@ -129,7 +140,9 @@ def fetch_records(client: httpx.Client, theme_id: str = THEME_ID) -> SlmnRecords
         )
         for i in _links(g, key)
     }
-    return SlmnRecords(matches=matches, games=games, heroes=_fetch(client, hero_ids))
+    return SlmnRecords(
+        matches=matches, games=games, heroes=_fetch(client, hero_ids, complete="hero")
+    )
 
 
 def _hero_ids(records: SlmnRecords, game: Record, key: str) -> list[int] | None:

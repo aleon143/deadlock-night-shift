@@ -82,6 +82,10 @@ def _shape_issues(match_id: int, group: list[Row[Draft]]) -> list[Issue]:
     numbered = sum(row.value.order is not None for row in group)
     if 0 < numbered < len(group):
         found.append("order is numbered on some rows and blank on others; use all or none")
+    elif numbered:
+        orders = sorted(row.value.order for row in group if row.value.order is not None)
+        if orders != list(range(1, len(group) + 1)):
+            found.append(f"order must be the steps 1..{len(group)} exactly once each")
     return [
         error(IssueCode.BAD_VALUE, FILE, line, f"match {match_id}: {message}") for message in found
     ]

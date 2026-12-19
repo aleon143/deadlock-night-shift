@@ -12,7 +12,7 @@ from typing import Any
 import httpx
 import pytest
 
-from dlns.drafts import fetch_records
+from dlns.drafts import SlmnFetchError, fetch_records
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "slmn"
@@ -205,8 +205,6 @@ def test_live_theme_has_many_matches() -> None:
 def test_empty_fetch_raises_and_main_keeps_the_csv(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from dlns.drafts import SlmnFetchError
-
     records = _all_records()
     records["recTheme"] = {"id": "recTheme", "event": []}
     with pytest.raises(SlmnFetchError):
@@ -227,5 +225,40 @@ def test_empty_fetch_raises_and_main_keeps_the_csv(
 def test_short_response_warns(capsys: pytest.CaptureFixture[str]) -> None:
     records = _all_records()
     del records["recHero090"]
-    fetch_records(_client(FakeSlmn(records)), theme_id="recTheme")
+    with pytest.raises(SlmnFetchError):
+        fetch_records(_client(FakeSlmn(records)), theme_id="recTheme")
     assert "warning" in capsys.readouterr().err
+
+
+def _drop(records: dict[str, dict[str, Any]], prefix: str, keep: int = 0) -> None:
+    for key in [k for k in records if k.startswith(prefix)][keep:]:
+        del records[key]
+
+
+@pytest.mark.parametrize(
+    ("prefix", "keep", "level"),
+    [
+        ("recGame", 0, "game"),
+        ("recGame", 1, "game"),
+        ("recHero", 0, "hero"),
+        ("recHero", 5, "hero"),
+    ],
+)
+def test_incomplete_responses_fail_and_keep_the_csv(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], prefix: str, keep: int, level: str
+) -> None:
+    records = _all_records()
+    _drop(records, prefix, keep)
+    with pytest.raises(SlmnFetchError, match=level):
+        fetch_records(_client(FakeSlmn(records)), theme_id="recTheme")
+
+    registry, archive = _registry(tmp_path), _archive(tmp_path)
+    (registry / "drafts.csv").write_text("keep\n")
+    handler = FakeSlmn(records)
+    code = fd.main(
+        ["--registry", str(registry), "--archive", str(archive), "--theme", "recTheme"],
+        client_factory=lambda: _client(handler),
+    )
+    assert code == 1
+    assert (registry / "drafts.csv").read_text() == "keep\n"
+    assert "left unchanged" in capsys.readouterr().err

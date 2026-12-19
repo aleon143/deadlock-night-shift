@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { HeroRef, PageMatch } from '../src/lib/contracts.gen';
+import { contrastRatio, parseTokens } from '../src/lib/contrast';
 import { buildDraftStrip as build } from '../src/lib/draft-strip';
 
 type Draft = NonNullable<PageMatch['draft']>;
@@ -58,5 +61,31 @@ describe('buildDraftStrip', () => {
   it('falls back to the side name when the team is unknown', () => {
     const strip = buildDraftStrip({ ordered: false, entries: [entry(null, 'amber', 'ban', hero(1, 'Abrams'))] }, { amber: null, sapphire: null });
     expect(strip.rows[0]?.teamName).toBe('Amber side');
+  });
+});
+
+describe('banned hero without a portrait (fallback initials)', () => {
+  const astro = readFileSync(resolve(__dirname, '../src/components/DraftStrip.astro'), 'utf8');
+  const tokens = parseTokens(readFileSync(resolve(__dirname, '../src/styles/tokens.css'), 'utf8'));
+  const rules = [...astro.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ selector: (m[1] ?? '').trim(), body: m[2] ?? '' }));
+
+  it('dims only the image, never the initials', () => {
+    const dimming = rules.filter((r) => /opacity|filter/.test(r.body) && /\.step\.ban/.test(r.selector));
+    expect(dimming.length).toBeGreaterThan(0);
+    for (const r of dimming) {
+      expect(r.selector).not.toMatch(/initials/);
+      expect(r.selector).toMatch(/img/);
+    }
+  });
+
+  it('keeps the initials text at AA contrast on the face background', () => {
+    const initials = rules.find((r) => r.selector === '.initials');
+    const face = rules.find((r) => r.selector === '.face');
+    const fg = /color:\s*var\((--[\w-]+)\)/.exec(initials?.body ?? '')?.[1];
+    const bg = /background:\s*var\((--[\w-]+)\)/.exec(face?.body ?? '')?.[1];
+    const fgValue = tokens[fg ?? ''];
+    const bgValue = tokens[bg ?? ''];
+    if (fgValue === undefined || bgValue === undefined) throw new Error('initials or face colour token missing');
+    expect(contrastRatio(fgValue, bgValue)).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -121,6 +121,15 @@ def test_banned_only_heroes_are_listed_without_a_win_rate(out: Path) -> None:
     assert ids[-4:] == [901, 902, 903, 904]
 
 
+def test_every_hero_page_has_a_search_entry(out: Path) -> None:
+    pages = {int(p.stem) for p in (out / "pages/hero").glob("*.json")}
+    searchable = {
+        int(e["id"]) for e in _load(out, "search/index.json")["entries"] if e["kind"] == "hero"
+    }
+    assert {901, 902, 903, 904} <= pages  # banned, never picked
+    assert searchable == pages
+
+
 def test_hero_page_for_a_banned_only_hero(out: Path) -> None:
     page = _load(out, "pages/hero/901.json")
     record = page["record"]
