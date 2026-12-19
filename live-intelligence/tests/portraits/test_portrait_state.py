@@ -113,7 +113,7 @@ def test_rejuv_yellow_scene_is_low_confidence():
 
 
 def test_layout_without_rejuv_box():
-    other = dataclasses.replace(DLNS_2026, name="other")
+    other = dataclasses.replace(DLNS_2026, name="other", extra={})
     frame = np.zeros((1080, 1920, 3), np.uint8)
     assert read_rejuv_credits(frame, other) == {"left": (None, 0.0), "right": (None, 0.0)}
 

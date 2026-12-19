@@ -47,22 +47,35 @@ def _killfeed() -> Hook:
     return hook
 
 
+DRAFT_EVERY_S = 5.0  # the panel stays up for minutes; a read costs seconds
+
+
 def _draft() -> Hook:
-    from dlns_live.vision.draft import read_draft
+    from dlns_live.vision.draft import default_matcher, read_draft
+
+    matcher = default_matcher()
+    last: list[float] = []
 
     def hook(image, layout, obs):
-        if not obs.in_game:
-            d = read_draft(image, layout)
-            obs.draft = _plain(d) if d is not None else None
+        if obs.in_game:
+            return
+        t = obs.video_time_s
+        if last and 0 <= t - last[0] < DRAFT_EVERY_S:
+            return
+        last[:] = [t]
+        d = read_draft(image, layout, matcher=matcher)
+        obs.draft = _plain(d) if d is not None else None
 
     return hook
 
 
 def _scene() -> Hook:
-    from dlns_live.vision.scene import classify_scene
+    from dlns_live.vision.scene import classify_scene, default_model
+
+    model = default_model()
 
     def hook(image, layout, obs):
-        label, conf = classify_scene(image)
+        label, conf = classify_scene(image, model)
         obs.scene = {"label": label, "confidence": round(float(conf), 4)}
 
     return hook

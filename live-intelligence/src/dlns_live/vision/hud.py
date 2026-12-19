@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, fields
 
-import cv2
 import numpy as np
 
 from dlns_live.vision.layout import LayoutProfile, crop
@@ -55,18 +54,11 @@ class HudObservation:
 
 
 def bar_faction(image: np.ndarray, layout: LayoutProfile) -> dict[str, str | None]:
-    """Classify each soul bar patch by colour. Amber is orange, sapphire is blue."""
-    out: dict[str, str | None] = {}
-    for screen in SCREENS:
-        hsv = cv2.cvtColor(crop(image, layout.soul_bar[screen]), cv2.COLOR_BGR2HSV)
-        h, s, v = (float(x) for x in np.median(hsv.reshape(-1, 3), axis=0))
-        if 12 <= h <= 27 and s >= 170 and v >= 140:
-            out[screen] = "amber"
-        elif 100 <= h <= 122 and s >= 95 and v >= 130:
-            out[screen] = "sapphire"
-        else:
-            out[screen] = None
-    return out
+    """Classify each soul bar patch by colour (amber orange, sapphire blue) under the layout's
+    own colour rule; dlns_2026 keeps the rule it always had (vision.layout)."""
+    from dlns_live.vision.layout import bar_faction as layout_bar_faction
+
+    return layout_bar_faction(image, layout)
 
 
 def is_in_game(factions: dict[str, str | None]) -> bool:

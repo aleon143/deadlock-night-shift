@@ -741,6 +741,10 @@ class Engine:
             )
         m = self.match
         assert m is not None
+        if not new_match and (obs.scene or {}).get("label") == "replay":
+            # The replay banner is up (scene reader, banner score >= 0.6): a highlight even
+            # when its clock would pass the clock rules. Nothing on it touches the game.
+            return self._tick(obs, "replay", ClockDecision("replay", None), [])
         decision = self.clock.update(obs.video_time_s, obs.clock.value if obs.clock else None)
         if decision.discontinuity == "reset" and not new_match and self._last_live is not None:
             if (

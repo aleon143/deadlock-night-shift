@@ -60,6 +60,13 @@ DLNS_2026 = LayoutProfile(
     team_name={"left": (330, 2, 720, 40), "right": (1230, 2, 1592, 40)},
     match_id=(1690, 1038, 1920, 1064),
     minimap=(1500, 630, 1900, 1060),
+    # Second-iteration readers (docs/portraits.md, docs/killfeed.md): Rejuvenator credit
+    # icons under each soul total, and the kill feed at the top left.
+    extra={
+        "rejuv_left": (848, 144, 934, 190),
+        "rejuv_right": (986, 144, 1072, 190),
+        "killfeed": (0, 200, 480, 700),
+    },
 )
 
 # Night Shift #01 NA finals (YouTube O6CLG-6Vufw, uploaded 2025-08-14), measured on 1080p

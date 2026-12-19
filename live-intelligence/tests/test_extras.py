@@ -392,3 +392,26 @@ def test_a_long_countdown_is_a_death_even_with_a_credit():
         o.portraits = {"left": portraits(respawn=25, rejuv=True), "right": portraits(rejuv=False)}
     engine, _ = run(stream)
     assert engine.match.kills["sapphire"] == 1
+
+
+def test_a_frame_with_the_replay_banner_does_not_touch_the_live_game():
+    # A highlight whose clock would pass the clock rules (scene reader, banner score >= 0.6).
+    stream = game(1000, 0, 120)
+    highlight = obs(1120, 121, souls=(99000, 1000))
+    highlight.scene = {"label": "replay", "confidence": 0.99}
+    engine, ticks = run([*stream, highlight, *game(1121, 121, 5)])
+    assert ticks[120].phase == "replay"
+    assert engine.souls["amber"].value < 99000
+
+
+def test_the_draft_hook_reads_at_most_every_few_seconds(monkeypatch):
+    import dlns_live.vision.draft as draft_mod
+    from dlns_live.vision import extra_readers
+
+    calls = []
+    monkeypatch.setattr(draft_mod, "default_matcher", lambda: "matcher")
+    monkeypatch.setattr(draft_mod, "read_draft", lambda img, lay, matcher: calls.append(matcher))
+    hook = extra_readers._draft()
+    for v in range(12):
+        hook(None, None, obs(v, None, in_game=False))
+    assert calls == ["matcher"] * 3  # at 0, 5 and 10 s

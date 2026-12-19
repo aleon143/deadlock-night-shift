@@ -3,6 +3,8 @@ each layout's colour patches; real-footage results are in docs/layouts.md."""
 
 from __future__ import annotations
 
+import dataclasses
+
 import cv2
 import numpy as np
 import pytest
@@ -67,12 +69,14 @@ def test_layout_bar_faction_matches_hud_for_dlns_2026(amber_left):
 
 
 def test_older_layouts_need_their_own_colour_rule():
-    """The 2025 soul totals are translucent: hud's rule (tuned on 2026) misses them."""
+    """The 2025 soul totals are translucent: the 2026 rule misses them, so hud reads each
+    layout under its own rule."""
     lay = L.LAYOUTS["dlns_2025_08"]
     frame = _hud_frame("dlns_2025_08")
     assert L.bar_faction(frame, lay) == {"left": "amber", "right": "sapphire"}
-    assert hud.bar_faction(frame, lay)["left"] is None
-    assert not hud.is_in_game(hud.bar_faction(frame, lay))
+    assert L.bar_faction(frame, dataclasses.replace(lay, faction_hsv=None))["left"] is None
+    assert hud.bar_faction(frame, lay) == {"left": "amber", "right": "sapphire"}
+    assert hud.is_in_game(hud.bar_faction(frame, lay))
 
 
 @pytest.mark.parametrize("name", ["dlns_2025_08", "dlns_2026_01"])
