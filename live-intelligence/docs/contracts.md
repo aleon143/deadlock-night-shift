@@ -117,7 +117,7 @@ A team rating is computed inside the model bundle from league results of games t
 an input supplied by the caller.
 
 `model.predict(features, context=None, max_tier=None)`; `Prediction` gains
-`used_context: tuple[str, ...]`. The shipped model (v4 since 2026-12-19, v3 before) reads only `amber_team`,
+`used_context: tuple[str, ...]`. The shipped model (v5 since 2026-12-19) reads no context (D32); v4 and v3 read only `amber_team`,
 `sapphire_team` and `match_start_utc`; heroes and bans were measured and gave no gain
 (`docs/reports/model-eval-ablation.md`), so they are passed but unused. The pipeline passes
 teams only when the start time is known (archived start of the identified match, or the wall

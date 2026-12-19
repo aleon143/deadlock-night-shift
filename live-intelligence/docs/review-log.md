@@ -199,8 +199,8 @@ after the round, with tests `test_r3_*`, and **not reviewed again**:
 
 | # | Sev | Finding | Fix | State |
 |---|---|---|---|---|
-| r2 #1 | P0 | A delayed capture's estimated cutoff still admits later results | Live ratings only once the match ID is read; archived start if archived, else the stored kickoff under the ID (D30) | Partly: results of other games that ended during a long delay can still enter. **Owner question** |
-| r2 #3 | P0 | Elo K and half-life are tuned on all training folds, so CV inputs still depend on held folds | Not fixed. The outer validation and test splits never enter tuning or fitting; the effect is on the L2 choice (already at the grid edge) | **Open, owner question**: tune Elo per fold (another refit, v5) or accept |
+| r2 #1 | P0 | A delayed capture's estimated cutoff still admits later results | Live ratings only once the match ID is read; archived start if archived, else the stored kickoff under the ID (D30) | Partly: results of other games that ended during a long delay can still enter. Moot while v5 uses no team rating (D32) |
+| r2 #3 | P0 | Elo K and half-life are tuned on all training folds, so CV inputs still depend on held folds | Not fixed. The outer validation and test splits never enter tuning or fitting; the effect is on the L2 choice (already at the grid edge) | Resolved 2026-12-19 on the owner's instruction: Elo tuned per fold (choices recorded per fold, leakage tests), result unchanged and not significant under a rule set beforehand; team context removed, v5 ships without it (D32). Not reviewed by Codex |
 | r2 #7 | P0 | Feed coverage overrode credits found on with no claim on record | That case now makes the count unknown whatever the feed showed | Fixed |
 | r2 #10 | P1 | Staggered credit icons on both sides committed the first side (109111762 at 2 fps) | Icon claims wait 10 s; the other side appearing meanwhile leaves ownership unknown (D31) | Fixed; claims decided 10 s later |
 | r2 #14 | P1 | cv-eval.md still said 9 revives, error 5 | Updated (now 10 of 16, error 4, after r3 #2) | Fixed |

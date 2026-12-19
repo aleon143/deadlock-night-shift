@@ -60,3 +60,5 @@ Same 28 snapshots, engine with the round-2 fixes, `v4+14d4c965-d0ed14f3-bfcb9e40
 only (no context, as above). Median |Δp| per match 0.014 / 0.023 / 0.005 / 0.020, largest
 0.073; same tier median 0.003 to 0.017, largest 0.059; every frame at offset 0. Results in
 `data/eval/mov_v4_<match>.json` (not in Git).
+
+v5 (no context, D32) has the same tier models as v4: re-run on 109130915, every video probability equal to v4's.

@@ -21,7 +21,7 @@ readers and the model work on their own branches; all four are merged here.
 
 | Item | State | Measured result |
 |---|---|---|
-| Team strength (Elo) | in the model, `models/current = v4` (v3 had a result-timing leak, Codex r2 #2/#3) | DLNS validation tier 1 log loss -0.015 [-0.045, +0.018], not proven; test tier 2 -0.022 [-0.054, +0.013], AUC 0.836 -> 0.852 (exploratory) |
+| Team strength (Elo) | **removed** (D32): `models/current = v5`, no context | tuned per fold, then tested against a rule set beforehand (95% interval below 0 at tiers 1 and 2): tier 1 -0.015 [-0.045, +0.018], tier 2 -0.015 [-0.045, +0.017], not significant. Exploratory test -0.022 [-0.054, +0.013] |
 | Side prior | rejected | worse: +0.013, interval excludes 0 |
 | Draft, soul distribution, dead time, Rejuvenator, LightGBM | measured, not used (D28) | each within ±0.002 log loss |
 | Mid Boss | validated | 8 of 8 claims, right side, 0 extra, across four games (steal at 974 s included); evidence 8 to 14 s after the kill, decided 18 to 24 s after (10 s hold, D31); credit icons and kill feed agree |
@@ -213,9 +213,11 @@ Four reviews were run (reports in `docs/reviews/`, every finding in
   unreviewed**.
 - Second iteration (engine use of the new readers): three rounds, the maximum. Round 3 said
   **do not sign off** (13 of 20 round-2 fixes verified, 9 new findings). Everything was then
-  fixed with tests except: r2 #3 (Elo tuned on all CV folds; open) and the delay part of r2 #1
-  (other results ending during a long broadcast delay can enter a live rating). **The round-3
-  fixes are unreviewed.** Both open items are owner questions in docs/review-log.md.
+  fixed with tests except the delay part of r2 #1 (other results ending during a long
+  broadcast delay can enter a live rating), which no longer matters while the shipped model
+  uses no team rating. r2 #3 was resolved by tuning Elo per fold; Elo was then not
+  significant and was removed (D32). **The round-3
+  fixes are unreviewed.** 
 
 ## 12. Next steps
 
