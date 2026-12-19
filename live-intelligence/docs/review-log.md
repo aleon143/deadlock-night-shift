@@ -160,3 +160,25 @@ each with scripts; I re-checked them against the code), all fixed with regressio
 | 13 | P2 | The comparison mixed reading error with tier fallback | Same-tier baseline added and reported |
 | 14 | P2 | D25 overstated its evidence; player boxes under 1000 were offset | Evidence limits stated; boxes use their real display precision |
 | 15 | P2 | The start-time test never tested a recorded game | Tests with a mocked archive, an unidentified recording and a live capture |
+
+## Second iteration, round 2 ([report](reviews/live-intelligence-extras-r2.md))
+
+Range `74cc9c7~1..381de54`. Round-1 verdicts: 6 verified (#5, #7, #9, #10, #12, #13), 9 not
+fixed or reopened. Verdict: do not sign off. Every finding was reproduced by Codex with a
+concrete case; none is disputed. All fixed below with a regression test named `test_r2_<n>_*`
+unless stated.
+
+| # | Sev | Finding | Fix |
+|---|---|---|---|
+| 1 | P0 | Live cutoff = wall time at first prediction, keyed by object id; rebuilds took a new wall time | Kickoff estimated once as wall time minus game clock, stored in `meta` by source and match; a rebuild reuses it or passes no team. Archived start still first, now tested through the real `load_match`. The model side (results count only once their game ended) is in the ML fix of #2 |
+| 4 | P0 | Replay-banner frames could start a match, finish the live one, or supply a draft | A replay-labelled frame returns before draft, result, identity and clock |
+| 5 | P0 | The last credit spent on a revive cleared the flag first, so the revive became a kill (112691800 at 1015) | Icons seen within 8 s still count as held. On footage, kill-count error over four games 5 -> 4 |
+| 6 | P0 | Revives were published to the overlay as kills | Published as `revive` on the revived side; the overlay marks `uncertain` events |
+| 7 | P0 | One side's credit box gave a complete count for both; credits back on after a gap without a claim on record | Coverage per faction, both required; credits on at the first reading after a reset with no claim on record end that side's completeness |
+| 8 | P0 | Unfinished glow runs crossed clock step-backs and long gaps | A run breaks when the previous reading is 12 s old or later than this one |
+| 10 | P1 | Both credit boxes switching on together committed the first side's claim | Contradictory evidence on one frame commits nothing and leaves the count unknown |
+| 11 | P1 | A stray line of the other side set the claim time; the count stayed known while votes were open | Claim timed by the winner's first line; count unknown while votes are open; `mid_boss_eval` reports `decided_delay_s` |
+| 12 | P1 | Portrait heroes could give one hero to both sides | Context withholds both lineups unless the twelve are distinct |
+| 17 | P2 | Three readings after a gap counted even when they disagreed | The slot counts again only after three agreeing readings in its state |
+| 19 | P2 | Cutoff, jitter, comparison and precision tests were weak | Archive-backed and rebuild cutoff tests, one-second jitter test (found and fixed: coverage now tolerates 2 s of clock jitter), `tests/test_model_on_video.py`, player-box midpoint test |
+| 20 | P2 | D25 misstated the sample boundary and the discrepancy | Corrected in decisions, the report and the engine comment |
