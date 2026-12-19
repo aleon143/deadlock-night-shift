@@ -1,10 +1,12 @@
 """Merging candidates into the registry: dedup, keys, fills, conflicts, team names."""
 
+import copy
 from datetime import date
 
 from discover_helpers import OPEN_1, dated_draft, game, series, weekly
 
 from dlns.discover.candidate import Candidate, EventRef, SeriesRef
+from dlns.discover.dlns_repo import Feed, candidates_from_feed
 from dlns.discover.merge import RegistryDraft, merge
 from dlns.domain.sides import Side
 from dlns.registry.enums import (
@@ -511,3 +513,47 @@ def test_series_between_one_team_under_two_names_is_held() -> None:
     (held,) = report.held
     assert "same team" in held.reason
     assert not draft.series
+
+
+# -- repository placeholders against the stated format (events-regions r4) --------------
+
+
+def _week_1_finals_with(feed: Feed, placeholder_game: int) -> list[Candidate]:
+    """The excerpt's week 1 NA final (bo3 per brackets, two real games) plus an unflagged
+    placeholder numbered ``placeholder_game``; only that series' candidates."""
+    matches = copy.deepcopy(dict(feed.matches))
+    final = matches["series"][0]["weeks"][0]["games"][0]
+    final["matches"].append({"game": f"Game {placeholder_game}", "match_id": -999000111})
+    candidates = candidates_from_feed(Feed(matches=matches, brackets=feed.brackets))
+    return [
+        c
+        for c in candidates
+        if c.series is not None
+        and c.series.stage is Stage.FINALS
+        and c.event.event_id == "ns-week-01"
+    ]
+
+
+def test_repo_placeholder_past_a_bo3_is_held_and_the_series_completes(feed: Feed) -> None:
+    candidates = _week_1_finals_with(feed, 4)
+    assert {c.series.format for c in candidates if c.series} == {SeriesFormat.BO3}
+    running = dated_draft()
+    merge(running, [c for c in candidates if c.match_id is not None])
+    final = series(running, "ns-week-01-na-finals")
+    running.series[running.series.index(final)] = final.model_copy(
+        update={"status": SeriesStatus.IN_PROGRESS}
+    )
+    for order in (candidates, list(reversed(candidates))):
+        draft = copy.deepcopy(running)
+        report = merge(draft, order)
+        assert len(report.held) == 1
+        assert series(draft, "ns-week-01-na-finals").status is SeriesStatus.COMPLETED
+        assert len([g for g in draft.games if g.series_id == "ns-week-01-na-finals"]) == 2
+
+
+def test_repo_placeholder_within_a_bo3_leaves_the_series_unresolved(feed: Feed) -> None:
+    draft = dated_draft()
+    report = merge(draft, _week_1_finals_with(feed, 3))
+    assert not report.held
+    assert series(draft, "ns-week-01-na-finals").status is SeriesStatus.UNRESOLVED
+    assert game(draft, "ns-week-01-na-finals-g3").status is GameStatus.UNAVAILABLE

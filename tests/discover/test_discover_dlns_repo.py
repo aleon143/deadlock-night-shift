@@ -117,7 +117,8 @@ def test_placeholders_without_any_flag_are_unavailable_and_marked_for_review(
         assert game.status is GameStatus.UNAVAILABLE
         assert game.note == f"REVIEW: unflagged source placeholder id {placeholder}"
         assert game.series is not None
-        assert game.series.status is SeriesStatus.UNRESOLVED
+        assert game.series.placeholder_games == (1, 2)
+        assert game.series.status_for(game.series.format) is SeriesStatus.UNRESOLVED
         assert game.series.stage is Stage.QUALIFIER
 
 
