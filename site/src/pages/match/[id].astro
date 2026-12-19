@@ -13,7 +13,7 @@ import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import SideBadge from '../../components/SideBadge.svelte';
 import type { GameStatus, Lane, ObjectiveKind, Side } from '../../lib/contracts.gen';
 import { heroHeaderArt, loadMatch, matchIds } from '../../lib/data';
-import { mostPickedHero } from '../../lib/header-art';
+import { winnerTopKillerHero } from '../../lib/header-art';
 import { formatDuration } from '../../lib/format';
 import { REASON_LABELS, SIDE_LABELS, STAGE_LABELS, formatDateTime } from '../../lib/matches-list';
 import { href } from '../../lib/nav';
@@ -53,8 +53,8 @@ const amberName = teamName('amber');
 const sapphireName = teamName('sapphire');
 const title = sideOf('amber')?.team && sideOf('sapphire')?.team ? `${amberName} vs ${sapphireName}` : `Match ${h.match_id}`;
 const winnerName = teamName(h.winning_side);
-// Every hero is picked once per game, so the lowest hero id stands in as the tie-break.
-const art = heroHeaderArt(mostPickedHero(m.sides.flatMap((s) => s.players.map((p) => ({ hero: p.hero, picks: 1 })))));
+// Art: the hero of the winning side's top killer.
+const art = heroHeaderArt(winnerTopKillerHero(m.sides));
 const sides = (['amber', 'sapphire'] as const).map(sideOf).filter((s) => s !== undefined);
 
 /** "12:34", or the contract's reason when the time is unavailable. */

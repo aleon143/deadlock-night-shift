@@ -24,6 +24,8 @@ import PlayersExplorer from '../../components/PlayersExplorer.svelte';
 import HeroesExplorer from '../../components/HeroesExplorer.svelte';
 import FilteredTable from '../../components/FilteredTable.svelte';
 import FormChart from '../../components/FormChart.svelte';
+import LatestEventPanelView from '../../components/LatestEventPanel.astro';
+import type { LatestEventPanel } from '../../lib/latest-event';
 import SeriesList from '../../components/SeriesList.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
 import { gallerySeries, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
@@ -103,6 +105,49 @@ const bannerStates: { id: string; title: string; art: PageHero['art'] }[] = [
   { id: 'text-only', title: 'no art at all', art: { card: null, background: null, accent: null } },
 ];
 // Bars and portrait rings: hero colours are lifted (never raw) so a dark accent stays visible.
+const galleryPortrait = exampleHero.hero.portrait;
+const galleryColours = new Map<number, string>([[1, liftHeroColour('#23549D') ?? '#4f7fc9'], [2, liftHeroColour('#C9482F') ?? '#C9482F']]);
+const galleryHeroes: LatestEventPanel['heroes'] = [
+  { hero_id: 1, name: 'Hero one', portrait: galleryPortrait, picks: 14 },
+  { hero_id: 2, name: 'Hero two', portrait: galleryPortrait, picks: 11 },
+  { hero_id: 3, name: 'No accent', portrait: null, picks: 9 },
+];
+const galleryLeader = (name: string) => ({ team_id: name, name, series_wins: 4, series_losses: 1 });
+const eventPanels: { id: string; title: string; panel: LatestEventPanel; art: boolean }[] = [
+  {
+    id: 'two-regions',
+    title: 'two regions with finals',
+    art: true,
+    panel: {
+      event: { id: 'demo', name: 'Example Cup', start: '2026-12-01', end: '2026-12-09' },
+      regions: [
+        { region: 'EU', leader: galleryLeader('Team Alpha'), final: { winner: 'Team Alpha', loser: 'Team Beta', score: [3, 1] } },
+        { region: 'NA', leader: galleryLeader('Team Gamma'), final: { winner: 'Team Delta', loser: 'Team Gamma', score: [3, 2] } },
+      ],
+      heroes: galleryHeroes,
+    },
+  },
+  {
+    id: 'one-region',
+    title: 'single region, no finals, no art',
+    art: false,
+    panel: {
+      event: { id: 'demo', name: 'Example Cup', start: '2026-12-01', end: null },
+      regions: [{ region: null, leader: galleryLeader('Team Alpha'), final: null }],
+      heroes: galleryHeroes,
+    },
+  },
+  {
+    id: 'no-heroes',
+    title: 'no hero picks',
+    art: false,
+    panel: {
+      event: { id: 'demo', name: 'Example Cup', start: null, end: null },
+      regions: [{ region: 'EU', leader: galleryLeader('Team Alpha'), final: null }],
+      heroes: [],
+    },
+  },
+];
 const barHues = ['#23549D', '#C9482F', null, '#7A9E3B'].map((c) => liftHeroColour(c) ?? undefined);
 const barColumns = [
   { key: 'hero', label: 'Hero', kind: 'entity' as const, portraitSize: 'lg' as const },
@@ -774,6 +819,25 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
             <p slot="meta">12 heroes · 340 matches</p>
           </PageHeader>
         </div>
+        <h3 class="sub-h">Page header · compact with art but no hero colour (edge in the theme accent)</h3>
+        <div class="banner-frame" data-header="compact-art-no-accent">
+          <PageHeader art={exampleHero.art.background ? { background: exampleHero.art.background, accent: null } : null} eyebrow="Directory" title="Compact header" subtitle="Art without an accent keeps the hairline in the theme accent." />
+        </div>
+        {
+          eventPanels.map((e) => (
+            <>
+              <h3 class="sub-h">Latest event panel · {e.title}</h3>
+              <div class="banner-frame" data-latest-event={e.id}>
+                <LatestEventPanelView
+                  panel={e.panel}
+                  art={e.art && exampleHero.art.background ? { background: exampleHero.art.background, accent: exampleHero.art.accent } : null}
+                  colours={galleryColours}
+                  headingId={`gal-latest-${e.id}`}
+                />
+              </div>
+            </>
+          ))
+        }
         <h3 class="sub-h">Page header · compact without art (the beam)</h3>
         <div class="banner-frame" data-header="compact-beam">
           <PageHeader eyebrow="Reference" title="Compact header" subtitle="Pages without a hero keep the beam." />

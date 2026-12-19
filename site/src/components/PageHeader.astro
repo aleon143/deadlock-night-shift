@@ -42,12 +42,12 @@ const edge = liftHeroColour(art?.accent ?? null);
     <div class="titles">
       {eyebrow && <p class="eyebrow">{eyebrow}</p>}
       <h1>{title}</h1>
-      {subtitle && <p class="subtitle" title={subtitle}>{subtitle}</p>}
+      {subtitle && <p class="subtitle" title={compact ? subtitle : undefined}>{subtitle}</p>}
     </div>
     {Astro.slots.has('meta') && <div class="meta"><slot name="meta" /></div>}
   </div>
   <div class="container"><div class="rib" aria-hidden="true"><span></span></div></div>
-  {edge && <div class="edge" aria-hidden="true"></div>}
+  {background && <div class="edge" aria-hidden="true"></div>}
 </header>
 
 <style>
@@ -160,7 +160,7 @@ const edge = liftHeroColour(art?.accent ?? null);
     position: absolute;
     inset: auto 0 0;
     height: 1px;
-    background: linear-gradient(90deg, transparent, var(--hero-accent) 18%, transparent 70%);
+    background: linear-gradient(90deg, transparent, var(--hero-accent, var(--accent)) 18%, transparent 70%);
     opacity: 0.7;
   }
   @media (min-width: 640px) {

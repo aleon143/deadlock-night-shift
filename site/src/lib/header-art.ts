@@ -35,3 +35,15 @@ export function headerArt(heroId: number | null, hero: (id: number) => PageHero 
   if (!art?.background) return null;
   return { background: art.background, accent: art.accent };
 }
+
+interface SideRows {
+  won: boolean;
+  players: readonly { hero: { hero_id: number }; kills: number }[];
+}
+
+/** The hero of the winning side's player with the most kills (ties to the lower hero id); null without a winner or players. */
+export function winnerTopKillerHero(sides: readonly SideRows[]): number | null {
+  const winner = sides.find((s) => s.won);
+  if (!winner) return null;
+  return mostPickedHero(winner.players.map((p) => ({ hero: p.hero, picks: p.kills })));
+}

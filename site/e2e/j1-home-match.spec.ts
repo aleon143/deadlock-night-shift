@@ -3,11 +3,33 @@
  * The match → player → team leg is in Task 3's j1 spec.
  */
 import { expect, test } from '@playwright/test';
-import type { PageCoverage, PageGlossary, PageMatch } from '../src/lib/contracts.gen';
+import type { PageCoverage, PageEvent, PageGlossary, PageHome, PageMatch } from '../src/lib/contracts.gen';
 import { isRatingTerm } from '../src/lib/glossary-filter';
 import { expectNoSeriousA11yViolations, fixture, fixtureIds } from './journey-utils';
 
 test.describe('J1 home → match', () => {
+  test('the latest event panel links the event, names each region leader and the top heroes', async ({ page }) => {
+    const home = fixture<PageHome>('pages/home.json');
+    const eventId = home.current_event?.event.event_id;
+    test.skip(eventId === undefined, 'no current event in the fixture');
+    const event = fixture<PageEvent>(`pages/event/${eventId}.json`);
+    await page.goto('/');
+    const panel = page.getByTestId('latest-event');
+    const heading = panel.getByRole('heading', { level: 2 });
+    await expect(heading).toHaveText(event.event.name);
+    await expect(heading.getByRole('link')).toHaveAttribute('href', new RegExp(`/event/${eventId}/$`));
+    for (const group of event.standings) {
+      const leader = group.rows.find((r) => r.rank === 1) ?? group.rows[0];
+      if (!leader) continue;
+      await expect(panel.getByText(leader.team.name, { exact: true }).first()).toBeVisible();
+    }
+    const top = [...event.hero_picks]
+      .sort((a, b) => b.pick_rate.numerator - a.pick_rate.numerator || a.hero.hero_id - b.hero.hero_id)
+      .slice(0, 3);
+    for (const h of top) await expect(panel.getByText(h.hero.name, { exact: true })).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+  });
+
   test('a match linked from home opens its scoreboard', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'Night Shift Stats' })).toBeVisible();

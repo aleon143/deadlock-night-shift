@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PageHero } from '../src/lib/contracts.gen';
-import { headerArt, mostPickedHero } from '../src/lib/header-art';
+import { headerArt, mostPickedHero, winnerTopKillerHero } from '../src/lib/header-art';
 
 const hero = (background: string | null, accent: string | null) => ({ art: { card: null, background, accent } }) as unknown as PageHero;
 
@@ -34,5 +34,21 @@ describe('headerArt', () => {
   it('returns the raw background path and unlifted accent', () => {
     const lookup = (id: number) => (id === 1 ? hero('data/heroes/1/background.webp', '#C93C26') : null);
     expect(headerArt(1, lookup)).toEqual({ background: 'data/heroes/1/background.webp', accent: '#C93C26' });
+  });
+});
+
+describe('winnerTopKillerHero', () => {
+  const player = (hero_id: number, kills: number) => ({ hero: { hero_id }, kills });
+  it('takes the winning side player with the most kills, ties to the lower hero id', () => {
+    const sides = [
+      { won: false, players: [player(1, 30)] },
+      { won: true, players: [player(9, 5), player(4, 8), player(6, 8)] },
+    ];
+    expect(winnerTopKillerHero(sides)).toBe(4);
+  });
+  it('is null without a winner or players', () => {
+    expect(winnerTopKillerHero([{ won: false, players: [player(1, 3)] }])).toBeNull();
+    expect(winnerTopKillerHero([{ won: true, players: [] }])).toBeNull();
+    expect(winnerTopKillerHero([])).toBeNull();
   });
 });
