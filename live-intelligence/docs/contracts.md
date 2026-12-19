@@ -93,3 +93,64 @@ JSON object, one per engine tick:
 Every label or evaluation row carries `label_source`: `api` (from the match payload, aligned by
 on-screen match ID and clock), `manual` (typed by a person), `synthetic` (rendered fixtures),
 `weak` (inferred by the pipeline itself). They are never mixed in one reported metric.
+
+## 6. Extensions (2026-12-19, second iteration)
+
+Added after the first model review. Everything here is optional: a consumer must work when
+any of it is missing, and the model must fall back exactly as it does for §2 keys.
+
+### 6.1 Pre-game context (known before the game starts)
+
+Passed to the model beside the §2 features as `context`, a mapping that may be empty:
+
+| Key | Type | Training source | Live source |
+|---|---|---|---|
+| `amber_team`, `sapphire_team` | registry `team_id` or None | `games.csv` | team names on the top bar via aliases |
+| `amber_heroes`, `sapphire_heroes` | list of API `hero_id` (6) or None | `drafts.csv` picks | draft screen reader (§6.3) or portrait hero reader |
+| `amber_bans`, `sapphire_bans` | list of `hero_id` or None | `drafts.csv` bans | draft screen reader |
+| `match_start_utc` | int seconds | match payload | wall clock |
+
+A team rating is computed inside the model bundle from league results strictly before
+`match_start_utc`; it is never an input supplied by the caller.
+
+`model.predict(features, context=None)`; `Prediction` gains `used_context: list[str]`.
+
+### 6.2 New state features (same rules as §2: None = not observed, never 0)
+
+| Key | Unit | API source (training) | Broadcast source (live) |
+|---|---|---|---|
+| `<side>_souls_top_share` | 0–1 | max player net worth / team net worth at the snapshot | six player soul boxes |
+| `<side>_souls_spread` | souls | standard deviation of the six player net worths | six player soul boxes |
+| `<side>_dead_s` | s | sum over dead players of respawn seconds remaining at `t` (`death_details`) | respawn countdown on portraits (§6.3) |
+| `<side>_rejuv_active` | 0/1 | Rejuvenator buff active at `t`, from `mid_boss` claims and the buff duration | glow on portraits / kill feed (§6.3) |
+
+Their tiering is decided by the model work and recorded in `docs/model.md`.
+
+### 6.3 New observation fields (vision -> engine)
+
+Each reader is its own module and returns plain data; the engine decides what to believe.
+
+```python
+# vision/portrait_state.py
+read_portrait_state(image, layout) -> {screen: [PortraitState] * 6}
+PortraitState(hero_id: int | None, hero_conf: float, respawn_s: int | None,
+              respawn_conf: float, rejuv: bool | None, rejuv_conf: float)
+
+# vision/killfeed.py
+read_killfeed(image, layout) -> list[FeedEntry]   # entries visible on this frame, top to bottom
+FeedEntry(kind: "kill" | "mid_boss" | "objective" | "other", killer_faction, killer_hero_id,
+          victim_faction, victim_hero_id, confidence, box)
+read_banner(image, layout) -> Banner | None       # centre-screen announcements
+Banner(kind: "mid_boss" | "rejuvenator" | "walker" | "patron" | "other", faction, confidence)
+
+# vision/draft.py
+read_draft(image, layout) -> DraftState | None    # None when the draft screen is not shown
+DraftState(picks={"amber": [hero_id|None]*6, "sapphire": [...]}, bans={...}, confidence)
+
+# vision/scene.py
+classify_scene(image) -> (label, confidence)
+# label: in_game | replay | desk | draft | post_game | other
+```
+
+`HudObservation` gains `portraits`, `killfeed`, `banner`, `draft`, `scene` (all default None);
+only the lead edits `vision/hud.py`, `engine/` and `pipeline.py`.
