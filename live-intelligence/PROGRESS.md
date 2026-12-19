@@ -63,6 +63,10 @@ broadcast were **not** looked at by eye. On A1 and A2 the extras checked by eye 
 Rejuvenator revives and end-of-game deaths the API does not list. The match-ID misread rule
 (D22) was tuned on reads from all five scans, so B is not held out for that rule.
 
+With the default hybrid reader the held-out broadcast gives the same deaths (63 of 65 and
+54 of 54) and reads more of the clock, but team totals agree with the API less often (19 of
+28 snapshots against 23 of 28); that scan used the glyph model from before its last retrain.
+
 Both whole recordings also run through one engine as tests (`tests/test_footage_replay.py`):
 exactly two matches each, nothing applied from the second airing of game 2 or from highlight
 blocks. Details and caveats: [docs/reports/cv-eval.md](docs/reports/cv-eval.md).

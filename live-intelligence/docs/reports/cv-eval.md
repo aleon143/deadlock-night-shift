@@ -99,6 +99,23 @@ games. Both run as tests (`tests/test_footage_replay.py`, skipped without the sc
 
 The round-3 fixes were not reviewed by Codex: round 3 was the last round allowed.
 
+## The same held-out broadcast with the hybrid reader
+
+The default live reader (glyph reader for numbers, Apple Vision for match ID and names) was
+run over the whole B recording and scored the same way. The scan used the glyph model from
+before its review fixes (retrained since, default confidence threshold raised to 0.9); it was
+not repeated with the new model.
+
+| Scan | API deaths | Detected | Matched | Missed | Trusted clock, share of game seconds | Team souls equal to API floored to 1k | Largest error |
+|---|---|---|---|---|---|---|---|
+| B1 hybrid | 65 | 71 | 63 | 2 | 98.0% | 12 of 14 | 1,940 |
+| B2 hybrid | 54 | 57 | 54 | 0 | 98.3% | 7 of 14 | 2,183 |
+
+Deaths are the same as with Apple Vision alone (same two misses). More of the game clock is
+read (93% and 94% of game seconds with Apple Vision). Team totals at the API's snapshot times
+agree less often (19 of 28 against 23 of 28); with 14 comparisons per game this is a weak
+signal, and it was not investigated.
+
 ## Post-game scoreboard
 
 Read on one frame of A1: winner, final game time (1704) and kills (15 and 32) all equal to the
