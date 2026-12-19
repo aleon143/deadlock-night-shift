@@ -31,8 +31,6 @@ See [Credits](#credits).
   pools.
 - **Heroes**: pick and win rates with 95% Wilson intervals, trend by patch, top players.
 - **Records**: leaderboards with minimum-game thresholds, and single-game records.
-- **Ratings**: team Elo over every game with known sides, with a history chart per team
-  (illustrative, not predictive).
 - **Compare**: two players side by side over a shared scope, with percentiles among players
   with enough games.
 - **Search** across players (handle, Steam name or account id), teams (any former name),
@@ -51,8 +49,8 @@ See [Credits](#credits).
 | Match | Player | Compare |
 |---|---|---|
 | ![Match page scoreboard](docs/images/match.png) | ![Player page record and averages](docs/images/player.png) | ![Two players compared](docs/images/compare.png) |
-| **Ratings** | **Event, on a phone** | |
-| ![Team Elo ratings](docs/images/ratings.png) | ![Event standings on a phone](docs/images/event-phone.png) | |
+| **Event, on a phone** | | |
+| ![Event standings on a phone](docs/images/event-phone.png) | | |
 
 How each number is calculated is explained for casters and judges in
 [docs/metrics.md](docs/metrics.md); page weight and speed budgets are in
