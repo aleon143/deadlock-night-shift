@@ -73,7 +73,19 @@ test.describe('hero page banner', () => {
 
     // The banner is art and name only (owner decision 2026-12-18): the record is in the tiles below.
     await expect(banner.locator('dl, .stat')).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Pick and win rate' })).toBeVisible();
+    await expect(banner).not.toContainText('Win rate');
+    await expect(banner).not.toContainText('Pick rate');
+    await expect(banner).not.toContainText(`of ${hero.record.pick_rate.denominator} matches`);
+    const record = page.locator('section[aria-labelledby="h-record"]');
+    await expect(record.getByRole('heading', { name: 'Pick and win rate' })).toBeVisible();
+    await expect(record).toContainText(
+      `picked in ${hero.record.picks} of ${hero.record.pick_rate.denominator} matches · ${hero.record.wins}–${hero.record.losses}`,
+    );
+    await expect(record).toContainText('Pick rate');
+    await expect(record).toContainText('Win rate');
+    if (hero.record.win_rate.value !== null) {
+      await expect(record).toContainText((hero.record.win_rate.value * 100).toFixed(1));
+    }
     await expectNoSeriousA11yViolations(page);
   });
 
