@@ -26,6 +26,7 @@ from pydantic import (
 
 from dlns.domain.sides import Side
 from dlns.registry.enums import (
+    DraftKind,
     EventKind,
     GameStatus,
     NoteSource,
@@ -240,6 +241,20 @@ class SourceNote(CsvModel):
     match_id: MatchId
     source: NoteSource
     note: Text
+
+
+class Draft(CsvModel):
+    """One ban or pick of a game's draft (``drafts.csv``, written by ``tools/fetch_drafts.py``).
+
+    Optional file. ``order`` is the draft step (1..N) or blank when SLMN.GG gave no order; it is
+    all numbered or all blank within one match.
+    """
+
+    match_id: MatchId
+    order: Annotated[int, Field(ge=1)] | None = None
+    side: Side
+    kind: DraftKind
+    hero_id: PositiveInt
 
 
 def default_fetch_state(game_key: str) -> FetchState:

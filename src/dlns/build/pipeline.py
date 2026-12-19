@@ -125,6 +125,35 @@ def _fill(
     for table in MATCH_TABLES:
         insert_rows(con, table, COLUMNS[table], tables[table])
     insert_roster_spells(con)
+    _check_drafts_match_heroes(con)
+
+
+def _check_drafts_match_heroes(con: duckdb.DuckDBPyConnection) -> None:
+    """Each draft's picks per side must equal that side's heroes in the match data."""
+    rows = con.execute(
+        """
+        WITH sides AS (SELECT * FROM (VALUES ('amber'), ('sapphire')) AS t (side)),
+        drafted AS (SELECT DISTINCT match_id FROM draft)
+        SELECT m.match_id, s.side,
+            COALESCE((SELECT list(hero_id ORDER BY hero_id) FROM draft
+                      WHERE match_id = m.match_id AND side = s.side AND kind = 'pick'), []),
+            COALESCE((SELECT list(hero_id ORDER BY hero_id) FROM player_match
+                      WHERE match_id = m.match_id AND side = s.side), [])
+        FROM drafted AS m CROSS JOIN sides AS s
+        ORDER BY m.match_id, s.side
+        """
+    ).fetchall()
+    problems = [
+        f"match {match_id} {side}: draft picks {picks} but the match heroes are {heroes}"
+        for match_id, side, picks, heroes in rows
+        if picks != heroes
+    ]
+    if problems:
+        listing = "\n".join(f"  {p}" for p in problems)
+        raise BuildError(
+            f"{len(problems)} draft side(s) disagree with the match data; "
+            f"rerun tools/fetch_drafts.py:\n{listing}"
+        )
 
 
 def _report(con: duckdb.DuckDBPyConnection, output: Path) -> BuildReport:

@@ -94,6 +94,14 @@ def insert_registry(con: duckdb.DuckDBPyConnection, registry: Registry) -> None:
         "source_note (match_id, source, note)",
         [(n.match_id, n.source, n.note) for n in (r.value for r in registry.source_notes)],
     )
+    _insert(
+        con,
+        "draft (match_id, draft_order, side, kind, hero_id)",
+        [
+            (d.match_id, d.order, d.side, d.kind, d.hero_id)
+            for d in (r.value for r in registry.drafts)
+        ],
+    )
 
 
 def _insert(

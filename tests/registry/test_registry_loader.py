@@ -8,6 +8,7 @@ from dlns.domain.sides import Side
 from dlns.registry import IssueCode, load_registry
 from dlns.registry.enums import GameStatus
 from dlns.registry.loader import (
+    DRAFTS,
     EVENTS,
     FETCH_STATE,
     GAMES,
@@ -29,6 +30,7 @@ ALL_TABLES = (
     PATCHES,
     FETCH_STATE,
     SOURCE_NOTES,
+    DRAFTS,
 )
 
 

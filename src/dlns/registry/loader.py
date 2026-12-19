@@ -7,6 +7,7 @@ from dlns.registry.csvio import Row, TableSpec, read_table
 from dlns.registry.issues import Issue
 from dlns.registry.models import (
     CsvModel,
+    Draft,
     Event,
     FetchState,
     Game,
@@ -27,9 +28,10 @@ PLAYERS = TableSpec("players.csv", Player)
 PATCHES = TableSpec("patches.csv", Patch)
 FETCH_STATE = TableSpec("fetch_state.csv", FetchState)
 SOURCE_NOTES = TableSpec("source_notes.csv", SourceNote)
+DRAFTS = TableSpec("drafts.csv", Draft)
 
 #: Tables a registry may leave out; a missing optional file loads as no rows, not an issue.
-OPTIONAL_TABLES = frozenset({SOURCE_NOTES.filename})
+OPTIONAL_TABLES = frozenset({SOURCE_NOTES.filename, DRAFTS.filename})
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,7 @@ class Registry:
     patches: tuple[Row[Patch], ...]
     fetch_state: tuple[Row[FetchState], ...]
     source_notes: tuple[Row[SourceNote], ...]
+    drafts: tuple[Row[Draft], ...]
     load_issues: tuple[Issue, ...]
 
 
@@ -75,5 +78,6 @@ def load_registry(path: Path | str) -> Registry:
         patches=load(PATCHES),
         fetch_state=load(FETCH_STATE),
         source_notes=load(SOURCE_NOTES),
+        drafts=load(DRAFTS),
         load_issues=tuple(issues),
     )

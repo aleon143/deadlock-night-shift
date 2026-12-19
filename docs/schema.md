@@ -64,6 +64,7 @@ registry code owns the CSV formats, and these tables mirror them.
 | `patch` | `patch_id` | `label`, `effective_utc` (build time, not news date), `build_id`, `notes_url`, `is_gameplay` |
 | `series` | `series_id` | `event_id`; `region` ∈ EU, NA, APAC, SA, GLOBAL (NULL if unknown); `stage` ∈ qualifier, group_stage, challenger, on_stream, playoffs, finals, other; `team_a` ≠ `team_b`; `format` ∈ bo1, bo3, bo5, unknown; `status` ∈ scheduled, in_progress, completed, unresolved; `awarded_winner` (official only, must be one of the two teams) |
 | `game` | `game_key` | `event_id` (required); `series_id` + `game_number` (both NULL for ungrouped games; unique within a series, gaps allowed); `match_id` (unique, nullable); `amber_team_id`, `sapphire_team_id`; `status`; `note`; `source`, `source_ref`, `vod_url`; `reported_winner` (side, as the source states it); `last_fetch_error` (from `fetch_state.csv`) |
+| `draft` | (`match_id`, `hero_id`) | From the optional `drafts.csv` (SLMN.GG, written by `tools/fetch_drafts.py`): one row per ban or pick of a game. `draft_order` is the step (1..N, unique per match) or NULL for every row of a match when SLMN.GG gave no order; `side` amber/sapphire; `kind` ban/pick. Each side has 1-3 bans (equal counts) and six picks, and the picks equal that side's heroes in `player_match` (the build fails otherwise). `match_id` must be a registered game's |
 | `source_note` | (`match_id`, `source`) | From the optional `source_notes.csv`: where an outside source (`source` ∈ dlns-stats) disagrees with the registry about a match, and why ours stands (`note`). `match_id` must be a registered game's |
 | `objective_kind` | `raw_objective_id` | `name` (bulk-endpoint name, unique), `kind`, `raw_objective_lane` ∈ 1, 3, 4 or NULL. An unknown raw id fails to load into `objective` because of the foreign key |
 
@@ -159,7 +160,8 @@ Do not patch rows after insertion.
 
 | View | Grain | Purpose |
 |---|---|---|
-| `v_match_scope` | match | Matches whose game is `eligible` or `eligible_no_sides`, with scope keys. `region` comes from the series; an ungrouped game takes its event's only region, else NULL. `stage` is NULL for ungrouped games. Also the **denominator of pick rate** |
+| `v_match_scope` | match | Matches whose game is `eligible` or `eligible_no_sides`, with scope keys. `region` comes from the series; an ungrouped game takes its event's only region, else NULL. `stage` is NULL for ungrouped games. Also the **denominator of pick rate**. `drafted` is 1 when the match has rows in `draft` (the **denominator of ban rate**), else 0 |
+| `v_hero_ban_facts` | ban × match | One row per ban in a counted match: `match_id`, `hero_id`, `side` (the banning side), scope keys, and `team_id` (`match_side.team_id` of the banning side; NULL for `eligible_no_sides`) |
 | `v_player_match_facts` | player × match | → `facts/player_match.json` |
 | `v_hero_match_facts` | hero × match | → `facts/hero_match.json` |
 | `v_team_match_facts` | team × match (`eligible` only) | → `facts/team_match.json` |
