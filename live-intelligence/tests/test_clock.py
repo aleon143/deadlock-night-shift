@@ -80,3 +80,13 @@ def test_gap_in_video_keeps_clock_if_it_kept_running_or_paused():
 def test_missing_reading_reports_no_reading():
     t = started(ClockTracker())
     assert t.update(1003.0, None).status == "no_reading"
+
+
+def test_one_cut_inside_a_highlight_reel_does_not_end_the_replay():
+    t = started(ClockTracker(), clock=1690)
+    reel = feed(t, [(1100.0 + i, 900 + i) for i in range(10)])  # highlights after the game
+    assert reel[-1].status == "replay"
+    cut = t.update(1110.0, 1760)  # a clip that happens to fit "paused, then running"
+    assert cut.status == "replay" and cut.game_time_s is None
+    more = feed(t, [(1111.0 + i, 400 + i) for i in range(5)])
+    assert all(d.game_time_s is None for d in more)
