@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "layout": "dlns_2026",
+  "source": "median of 100 minimap crops of VOD kSoLtekXbKk game 1 (match 112691800), game clock 12..312 s",
+  "size": [400, 430],
+  "colors": {
+    "amber": {"h": [10, 28], "s_min": 80, "v_min": 45, "dim": {"h": [[0, 34], [170, 180]], "s_min": 85, "v": [27, 110]}},
+    "sapphire": {"h": [105, 122], "s_min": 80, "v_min": 45, "dim": {"h": [[105, 170]], "s_min": 100, "v": [27, 110]}}
+  },
+  "open_radius": 3,
+  "busy": {"v_min": 100, "s_min": 80, "s_v_min": 60},
+  "thresholds": {"present_min": 0.75, "absent_max": 0.3, "busy_max": 0.5},
+  "visibility": {
+    "arcs": {
+      "sapphire": {"cx": 223.5, "cy": 59.0, "r_in": 17.0, "r_out": 28.0, "half": "up"},
+      "amber": {"cx": 179.0, "cy": 376.0, "r_in": 17.0, "r_out": 28.0, "half": "down"}
+    },
+    "arc_min": 0.5
+  },
+  "tracker": {"fps": 1.0, "arm_frames": 3, "window": 12, "absent_needed": 10},
+  "structures": [
+    {"key": "sapphire:patron", "cx": 223.0, "cy": 59.0, "r": 9.0},
+    {"key": "sapphire:shrine:1", "cx": 197.0, "cy": 79.0, "r": 6.5},
+    {"key": "sapphire:shrine:0", "cx": 251.0, "cy": 79.0, "r": 6.5},
+    {"key": "sapphire:base_guardian:left", "cx": 183.5, "cy": 102.5, "r": 9.5},
+    {"key": "sapphire:base_guardian:center", "cx": 223.5, "cy": 121.0, "r": 9.5},
+    {"key": "sapphire:base_guardian:right", "cx": 263.5, "cy": 102.5, "r": 9.5},
+    {"key": "sapphire:walker:left", "cx": 106.5, "cy": 129.0, "r": 15.0},
+    {"key": "sapphire:walker:center", "cx": 223.0, "cy": 156.5, "r": 15.0},
+    {"key": "sapphire:walker:right", "cx": 314.0, "cy": 134.0, "r": 15.0},
+    {"key": "sapphire:guardian:left", "cx": 78.0, "cy": 182.5, "r": 10.0},
+    {"key": "sapphire:guardian:center", "cx": 201.5, "cy": 186.5, "r": 10.0},
+    {"key": "sapphire:guardian:right", "cx": 343.5, "cy": 184.0, "r": 10.0},
+    {"key": "amber:guardian:left", "cx": 58.0, "cy": 250.0, "r": 9.5},
+    {"key": "amber:guardian:center", "cx": 201.0, "cy": 249.0, "r": 9.5},
+    {"key": "amber:guardian:right", "cx": 324.0, "cy": 252.5, "r": 9.5},
+    {"key": "amber:walker:left", "cx": 91.5, "cy": 301.0, "r": 14.0},
+    {"key": "amber:walker:center", "cx": 179.0, "cy": 278.5, "r": 14.0},
+    {"key": "amber:walker:right", "cx": 300.0, "cy": 306.5, "r": 14.0},
+    {"key": "amber:base_guardian:left", "cx": 139.5, "cy": 333.5, "r": 8.0},
+    {"key": "amber:base_guardian:center", "cx": 179.0, "cy": 314.0, "r": 8.0},
+    {"key": "amber:base_guardian:right", "cx": 219.0, "cy": 333.5, "r": 8.0},
+    {"key": "amber:shrine:1", "cx": 151.5, "cy": 357.0, "r": 5.5},
+    {"key": "amber:shrine:0", "cx": 207.0, "cy": 357.5, "r": 5.5},
+    {"key": "amber:patron", "cx": 179.0, "cy": 376.0, "r": 9.0}
+  ]
+}
