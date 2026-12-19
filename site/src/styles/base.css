@@ -247,6 +247,37 @@ kbd {
   border: 0;
 }
 
+/* Result cards (home Latest results, SeriesList): the winner bold with a bright score, the loser
+   and its score muted, a 3px accent edge on the winner's side, game-line winners in text colour. */
+.result-card .team {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.result-card .team[data-outcome='won'] {
+  font-weight: 700;
+}
+.result-card .team[data-outcome='lost'],
+.result-card .score-num[data-outcome='lost'] {
+  color: var(--text-muted);
+}
+.result-card .score-num[data-outcome='won'] {
+  color: var(--text);
+  font-weight: 700;
+}
+.result-card[data-winner-side='a'] {
+  box-shadow:
+    inset 3px 0 0 var(--accent),
+    var(--lit-edge);
+}
+.result-card[data-winner-side='b'] {
+  box-shadow:
+    inset -3px 0 0 var(--accent),
+    var(--lit-edge);
+}
+.result-card .game-winner {
+  color: var(--text);
+}
+
 /* ── Motion ────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -29,7 +29,7 @@ const Title = `h${level}` as 'h3' | 'h4';
   ) : (
     <ul class="series-list" aria-label={label}>
       {views.map((s) => (
-        <li class="series card" data-series={s.id} data-winner-side={s.teamA.outcome === 'won' ? 'a' : s.teamB.outcome === 'won' ? 'b' : undefined}>
+        <li class="series card result-card" data-series={s.id} data-winner-side={s.teamA.outcome === 'won' ? 'a' : s.teamB.outcome === 'won' ? 'b' : undefined}>
           <div class="head">
             <Title class="title">
               <span class="team-cell">
@@ -37,7 +37,7 @@ const Title = `h${level}` as 'h3' | 'h4';
                 {s.teamA.outcome === 'won' && <ResultTag awarded={s.awarded} />}
               </span>
               <span class="score num" aria-label={`score ${s.score}`}>
-                <span class="score-num" data-outcome={s.teamA.outcome}>{s.score.split('–')[0]}</span>–<span class="score-num" data-outcome={s.teamB.outcome}>{s.score.split('–')[1]}</span>
+                <span class="score-num" data-outcome={s.teamA.outcome}>{s.scoreA}</span>–<span class="score-num" data-outcome={s.teamB.outcome}>{s.scoreB}</span>
               </span>
               <span class="team-cell">
                 <a href={s.teamB.href} class="team" data-outcome={s.teamB.outcome}>{s.teamB.name}</a>
@@ -107,32 +107,6 @@ const Title = `h${level}` as 'h3' | 'h4';
     gap: var(--space-1) var(--space-2);
     min-width: 0;
   }
-  .team {
-    color: var(--text);
-    overflow-wrap: anywhere;
-  }
-  .team[data-outcome='won'] {
-    font-weight: 700;
-  }
-  .team[data-outcome='lost'],
-  .score-num[data-outcome='lost'] {
-    color: var(--text-muted);
-  }
-  .score-num[data-outcome='won'] {
-    color: var(--text);
-    font-weight: 700;
-  }
-  /* A 3px accent edge on the winner's side. */
-  .series[data-winner-side='a'] {
-    box-shadow:
-      inset 3px 0 0 var(--accent),
-      var(--lit-edge);
-  }
-  .series[data-winner-side='b'] {
-    box-shadow:
-      inset -3px 0 0 var(--accent),
-      var(--lit-edge);
-  }
   .score {
     padding: 0 var(--space-2);
     border: 1px solid var(--border);
@@ -178,8 +152,5 @@ const Title = `h${level}` as 'h3' | 'h4';
   .detail {
     font-size: var(--text-xs);
     text-align: end;
-  }
-  .game-winner {
-    color: var(--text);
   }
 </style>

@@ -77,6 +77,31 @@ test.describe('winners', () => {
     await expect(games.nth(1)).toHaveAttribute('aria-current', 'page');
   });
 
+  test('gallery strip: only games with a winner get the tag and the edge', async ({ page }) => {
+    await page.goto('/dev/components/');
+    const games = page.locator('#strip-sample nav.strip li .game');
+    expect(await games.count()).toBe(4);
+    for (const i of [0, 1]) {
+      await expect(games.nth(i)).toHaveClass(/has-winner/);
+      await expect(games.nth(i).locator('.result-tag')).toHaveAttribute('aria-hidden', 'true');
+    }
+    await expect(games.nth(1)).toHaveAttribute('aria-current', 'page');
+    for (const [i, status] of [[2, 'Forfeit'], [3, 'Pending API']] as const) {
+      await expect(games.nth(i)).not.toHaveClass(/has-winner/);
+      await expect(games.nth(i).locator('.result-tag')).toHaveCount(0);
+      await expect(games.nth(i).locator('.res')).toHaveText(status);
+      expect(await colour(games.nth(i).locator('.res'))).toBe(MUTED);
+    }
+  });
+
+  test('match strip keeps the focus ring on a linked game', async ({ page }) => {
+    await page.goto('/match/40948993/');
+    const link = page.locator('nav.strip a.game').first();
+    await link.focus();
+    const shadow = await link.evaluate((el) => getComputedStyle(el).boxShadow);
+    expect(shadow).not.toContain('inset');
+  });
+
   test('no horizontal overflow at 375 px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     for (const path of ['/', '/event/ns-week-04/', '/match/40948993/']) {

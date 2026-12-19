@@ -126,7 +126,7 @@ const counters: [string, number | null][] = home
                 {home.latest_series.map((s) => {
                   const o = seriesOutcome(s);
                   return (
-                  <li class="series card" data-series={s.series_id} data-winner-side={o.a === 'won' ? 'a' : o.b === 'won' ? 'b' : undefined}>
+                  <li class="series card result-card" data-series={s.series_id} data-winner-side={o.a === 'won' ? 'a' : o.b === 'won' ? 'b' : undefined}>
                     <p class="series-meta eyebrow">
                       <a href={href(`event/${s.event.event_id}/`)}>{s.event.name}</a>{stageSuffix(s.stage)}
                       {s.region && ` · ${s.region}`}
@@ -362,34 +362,7 @@ const counters: [string, number | null][] = home
     text-align: end;
   }
   .score .team {
-    color: var(--text);
     text-decoration: none;
-    overflow-wrap: anywhere;
-  }
-  .score .team[data-outcome='won'] {
-    font-weight: 700;
-  }
-  .score .team[data-outcome='lost'],
-  .score-num[data-outcome='lost'] {
-    color: var(--text-muted);
-  }
-  .score-num[data-outcome='won'] {
-    color: var(--text);
-    font-weight: 700;
-  }
-  /* A 3px accent edge on the winner's side. */
-  .series[data-winner-side='a'] {
-    box-shadow:
-      inset 3px 0 0 var(--accent),
-      var(--lit-edge);
-  }
-  .series[data-winner-side='b'] {
-    box-shadow:
-      inset -3px 0 0 var(--accent),
-      var(--lit-edge);
-  }
-  .game-winner {
-    color: var(--text);
   }
   .nums {
     font-size: var(--text-lg);

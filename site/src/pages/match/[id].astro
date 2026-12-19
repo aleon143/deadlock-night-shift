@@ -7,13 +7,13 @@ import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import MatchScoreboard from '../../components/MatchScoreboard.astro';
 import DraftStrip from '../../components/DraftStrip.astro';
-import ResultTag from '../../components/ResultTag.astro';
+import SeriesStrip from '../../components/SeriesStrip.astro';
 import SoulLeadChart from '../../components/SoulLeadChart.svelte';
 import DataTable from '../../components/DataTable.svelte';
 import EmptyState from '../../components/EmptyState.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import SideBadge from '../../components/SideBadge.svelte';
-import type { GameStatus, Lane, ObjectiveKind, Side } from '../../lib/contracts.gen';
+import type { Lane, ObjectiveKind, Side } from '../../lib/contracts.gen';
 import { heroHeaderArt, loadMatch, matchIds } from '../../lib/data';
 import { winnerTopKillerHero } from '../../lib/header-art';
 import { formatDuration } from '../../lib/format';
@@ -40,15 +40,6 @@ const OBJECTIVE_LABELS: Record<ObjectiveKind, string> = {
   patron: 'Patron',
 };
 const LANE_LABELS: Record<Lane, string> = { left: 'Left', center: 'Center', right: 'Right' };
-const STATUS_LABELS: Record<GameStatus, string> = {
-  pending_api: 'Pending API',
-  eligible: 'Counted',
-  eligible_no_sides: 'Counted (sides unknown)',
-  forfeit: 'Forfeit',
-  unavailable: 'Unavailable',
-  rejected: 'Rejected',
-};
-
 const sideOf = (side: Side) => m.sides.find((s) => s.side === side);
 const teamName = (side: Side) => sideOf(side)?.team?.name ?? SIDE_LABELS[side];
 const amberName = teamName('amber');
@@ -167,60 +158,7 @@ const strip = m.series_strip;
       )
     }
 
-    {
-      strip.length > 1 && (
-        <nav class="strip" aria-label="Games in this series">
-          <div class="strip-head">
-            <h2 class="section-title">Series</h2>
-            {h.series_id !== null && <a href={href(`series/${h.series_id}/`)}>Series preview and result</a>}
-          </div>
-          <ol>
-            {strip.map((g) => {
-              const label = `Game ${g.game_number ?? '?'}`;
-              const result = g.winner ? `${g.winner.name} won` : STATUS_LABELS[g.status];
-              const current = g.match_id === h.match_id;
-              return (
-                <li>
-                  {g.match_id !== null && g.status.startsWith('eligible') && !current ? (
-                    <a class:list={['game', { 'has-winner': g.winner }]} href={href(`match/${g.match_id}/`)}>
-                      <span class="g">{label}</span>
-                      <span class:list={['res', { winner: g.winner }]}>
-                        {g.winner ? (
-                          <>
-                            <ResultTag decorative />
-                            <span class="wname">{g.winner.name}</span>
-                            <span class="visually-hidden"> won</span>
-                          </>
-                        ) : (
-                          result
-                        )}
-                      </span>
-                      <span class="dur num">{formatDuration(g.duration_s)}</span>
-                    </a>
-                  ) : (
-                    <span class:list={['game', { current, 'has-winner': g.winner }]} aria-current={current ? 'page' : undefined}>
-                      <span class="g">{label}</span>
-                      <span class:list={['res', { winner: g.winner }]}>
-                        {g.winner ? (
-                          <>
-                            <ResultTag decorative />
-                            <span class="wname">{g.winner.name}</span>
-                            <span class="visually-hidden"> won</span>
-                          </>
-                        ) : (
-                          result
-                        )}
-                      </span>
-                      <span class="dur num">{g.duration_s === null ? STATUS_LABELS[g.status] : formatDuration(g.duration_s)}</span>
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-      )
-    }
+    <SeriesStrip games={strip} currentMatchId={h.match_id} seriesId={h.series_id} />
 
     <section aria-labelledby="draft-title">
       <h2 id="draft-title" class="section-title">Draft</h2>
@@ -365,77 +303,6 @@ const strip = m.series_strip;
   .meta-list dd {
     margin: 0;
     color: var(--text);
-  }
-  .strip-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-  .strip ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .game {
-    display: grid;
-    grid-template-columns: auto auto;
-    gap: 0 var(--space-3);
-    min-width: 160px;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-1);
-    box-shadow: var(--lit-edge);
-    color: var(--text);
-    font-size: var(--text-sm);
-    text-decoration: none;
-  }
-  /* The card's own edge shadow would otherwise replace the global focus ring (Codex phase 6 r2). */
-  a.game:focus-visible {
-    box-shadow: var(--focus-ring);
-  }
-  a.game:hover {
-    border-color: var(--border-strong);
-    background: var(--surface-2);
-  }
-  .game.current {
-    border-color: var(--accent);
-  }
-  .game .g {
-    font-weight: 600;
-  }
-  .game .dur {
-    justify-self: end;
-    color: var(--text-muted);
-  }
-  .game .res {
-    grid-column: 1 / -1;
-    color: var(--text-muted);
-    font-size: var(--text-xs);
-  }
-  /* A game with a winner: Win tag, the winner's name bold in normal colour and the accent edge,
-     as on the series cards; the duration stays muted. */
-  .game.has-winner {
-    box-shadow:
-      inset 3px 0 0 var(--accent),
-      var(--lit-edge);
-  }
-  .game .res.winner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-    margin-bottom: var(--space-1);
-    color: var(--text);
-    font-size: var(--text-sm);
-  }
-  .game .res .wname {
-    font-weight: 600;
   }
   .boards {
     display: grid;

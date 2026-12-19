@@ -1,0 +1,147 @@
+---
+/**
+ * The match page's Series strip: one box per game of the series, linking to the other counted
+ * games. A game with a winner shows the Win tag (hidden from screen readers, which hear
+ * "<team> won"), the winner's name bold and the accent edge; any other game shows its status
+ * and no winner treatment. The current game is marked with aria-current.
+ */
+import ResultTag from './ResultTag.astro';
+import type { GameStatus, GameSummary } from '../lib/contracts.gen';
+import { formatDuration } from '../lib/format';
+import { href } from '../lib/nav';
+
+interface Props {
+  games: GameSummary[];
+  currentMatchId: number | null;
+  seriesId: string | null;
+}
+const { games, currentMatchId, seriesId } = Astro.props;
+
+const STATUS_LABELS: Record<GameStatus, string> = {
+  pending_api: 'Pending API',
+  eligible: 'Counted',
+  eligible_no_sides: 'Counted (sides unknown)',
+  forfeit: 'Forfeit',
+  unavailable: 'Unavailable',
+  rejected: 'Rejected',
+};
+---
+
+{
+  games.length > 1 && (
+    <nav class="strip" aria-label="Games in this series">
+      <div class="strip-head">
+        <h2 class="section-title">Series</h2>
+        {seriesId !== null && <a href={href(`series/${seriesId}/`)}>Series preview and result</a>}
+      </div>
+      <ol>
+        {games.map((g) => {
+          const label = `Game ${g.game_number ?? '?'}`;
+          const current = g.match_id !== null && g.match_id === currentMatchId;
+          const linked = g.match_id !== null && g.status.startsWith('eligible') && !current;
+          const Box = linked ? 'a' : 'span';
+          return (
+            <li>
+              <Box
+                class:list={['game', { current, 'has-winner': g.winner }]}
+                href={linked ? href(`match/${g.match_id}/`) : undefined}
+                aria-current={current ? 'page' : undefined}
+              >
+                <span class="g">{label}</span>
+                <span class:list={['res', { winner: g.winner }]}>
+                  {g.winner ? (
+                    <>
+                      <ResultTag decorative />
+                      <span class="wname">{g.winner.name}</span>
+                      <span class="visually-hidden"> won</span>
+                    </>
+                  ) : (
+                    STATUS_LABELS[g.status]
+                  )}
+                </span>
+                <span class="dur num">{linked || g.duration_s !== null ? formatDuration(g.duration_s) : STATUS_LABELS[g.status]}</span>
+              </Box>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  )
+}
+
+<style>
+  .strip-head h2 {
+    margin: 0 0 var(--space-3);
+  }
+  .strip-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .strip ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .game {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 var(--space-3);
+    min-width: 160px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    box-shadow: var(--lit-edge);
+    color: var(--text);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+  /* The card's own edge shadow would otherwise replace the global focus ring (Codex phase 6 r2). */
+  a.game:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+  a.game:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+  }
+  .game.current {
+    border-color: var(--accent);
+  }
+  .game .g {
+    font-weight: 600;
+  }
+  .game .dur {
+    justify-self: end;
+    color: var(--text-muted);
+  }
+  .game .res {
+    grid-column: 1 / -1;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
+  /* A game with a winner: Win tag, the winner's name bold in normal colour and the accent edge,
+     as on the series cards; the duration stays muted. */
+  .game.has-winner {
+    box-shadow:
+      inset 3px 0 0 var(--accent),
+      var(--lit-edge);
+  }
+  .game .res.winner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin-bottom: var(--space-1);
+    color: var(--text);
+    font-size: var(--text-sm);
+  }
+  .game .res .wname {
+    font-weight: 600;
+  }
+</style>
