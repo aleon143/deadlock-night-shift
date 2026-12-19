@@ -8,9 +8,13 @@ Usage::
 
     uv run python tools/fetch_drafts.py                      # data/nightshift/drafts.csv
     uv run python tools/fetch_drafts.py --registry DIR --archive DIR --out FILE
+    uv run python tools/fetch_drafts.py --allow-drop         # accept games that lost their draft
 
-Each run rewrites the CSV in full: a game that no longer validates (picks differ from our match
-data, bans of unequal count, ...) drops out of the diff and is named in the report. Only games of
+If a match drafted in the current CSV (and still counted) has no draft in the new run, the tool
+names it, exits 1 and leaves the CSV unchanged; check why (SLMN data changed or went missing),
+then rerun with ``--allow-drop`` to write anyway (the games are still listed). Each run rewrites
+the CSV in full: a game that no longer validates (picks differ from our match data, bans of
+unequal count, ...) drops out of the diff and is named in the report. Only games of
 ``games.csv`` with status ``eligible`` or ``eligible_no_sides`` count. Their sides come from the
 archived payload (team 0 = amber, 1 = sapphire). Requests carry a generic User-Agent and no key;
 no SLMN player records are read or stored.
@@ -53,6 +57,14 @@ def make_client() -> httpx.Client:
     return httpx.Client(timeout=TIMEOUT_S, headers={"User-Agent": USER_AGENT})
 
 
+def _drafted_in(path: Path) -> set[int]:
+    """Match ids with rows in an existing drafts CSV (none when it is absent or unreadable)."""
+    if not path.exists():
+        return set()
+    first = (line.split(",", 1)[0] for line in path.read_text(encoding="utf-8").splitlines()[1:])
+    return {int(cell) for cell in first if cell.isdecimal()}
+
+
 def main(
     argv: Sequence[str] | None = None,
     client_factory: Callable[[], httpx.Client] = make_client,
@@ -62,6 +74,11 @@ def main(
     parser.add_argument("--archive", type=Path, default=Path("data/archive"))
     parser.add_argument("--out", type=Path, default=None, help="default: <registry>/drafts.csv")
     parser.add_argument("--theme", default=None, help="SLMN theme record id (default: Night Shift)")
+    parser.add_argument(
+        "--allow-drop",
+        action="store_true",
+        help="write even when matches drafted in the current CSV lose their draft",
+    )
     args = parser.parse_args(argv)
     out: Path = args.out or args.registry / "drafts.csv"
 
@@ -73,6 +90,19 @@ def main(
         for issue in broken:
             print(f"  {issue}", file=sys.stderr)
         print(f"error: {GAMES.filename} has load errors; {out} left unchanged", file=sys.stderr)
+        return 1
+    blank = [
+        row
+        for row in registry.games
+        if row.value.status in COUNTED_STATUSES and row.value.match_id is None
+    ]
+    if blank:
+        for row in blank:
+            print(
+                f"  games.csv:{row.line}: {row.value.game_key} is counted but has no match_id",
+                file=sys.stderr,
+            )
+        print(f"error: counted games without match_id; {out} left unchanged", file=sys.stderr)
         return 1
     counted = {
         row.value.match_id
@@ -102,10 +132,22 @@ def main(
         print(f"error: {exc}; {out} left unchanged", file=sys.stderr)
         return 1
     rows, report = assemble_drafts(records, sides, counted)
+    dropped = sorted((_drafted_in(out) & counted) - set(report.written))
+    if dropped and not args.allow_drop:
+        print(
+            f"error: {len(dropped)} matches drafted in {out} have no draft in this run; "
+            f"{out} left unchanged (rerun with --allow-drop to accept):",
+            file=sys.stderr,
+        )
+        for match_id in dropped:
+            print(f"  {match_id}", file=sys.stderr)
+        return 1
     write_drafts_csv(out, rows)
 
     skipped = sorted({*report.skipped, *not_archived}, key=lambda s: (s[1].value, s[0]))
     print(f"written: {len(report.written)} games, {len(rows)} rows -> {out}")
+    for match_id in dropped:
+        print(f"  dropped (was drafted) {match_id}")
     print(f"counted games without a draft row: {len(counted) - len(report.written)}")
     for reason, count in sorted(Counter(r.value for _, r in skipped).items()):
         print(f"{reason}: {count}")

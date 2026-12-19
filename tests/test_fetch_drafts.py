@@ -155,19 +155,121 @@ def test_main_writes_csv_and_report(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert "not_in_registry: 1" in out  # 38787362 is a forfeit, not counted
 
 
-def test_main_drops_a_game_whose_picks_changed(
+def _rerun(
+    tmp_path: Path, records: dict[str, dict[str, Any]], extra: list[str] | None = None
+) -> tuple[int, Path]:
+    """Run the CLI again on the registry and archive of an earlier ``_run``."""
+    registry, archive = tmp_path / "registry", tmp_path / "archive"
+    handler = FakeSlmn(records)
+    code = fd.main(
+        [
+            "--registry",
+            str(registry),
+            "--archive",
+            str(archive),
+            "--theme",
+            "recTheme",
+            *(extra or []),
+        ],
+        client_factory=lambda: _client(handler),
+    )
+    return code, registry / "drafts.csv"
+
+
+def _matches(csv_path: Path) -> set[str]:
+    return {line.split(",")[0] for line in csv_path.read_text().splitlines()[1:]}
+
+
+def test_main_refuses_to_drop_a_game_whose_picks_changed(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    _run(tmp_path, _all_records(), capsys)
+    _, _, csv_path = _run(tmp_path, _all_records(), capsys)
+    before = csv_path.read_text()
     records = _all_records()
     records["recGame2"]["team_1_picks"][0] = "recHero090"
-    second = tmp_path / "second"
-    second.mkdir()
-    code2, out2, csv2 = _run(second, records, capsys)
-    assert code2 == 0
-    assert {line.split(",")[0] for line in csv2.read_text().splitlines()[1:]} == {"152324662"}
-    assert "picks_mismatch: 1" in out2
-    assert "152343093" in out2
+    code, _ = _rerun(tmp_path, records)
+    assert code == 1
+    assert csv_path.read_text() == before
+    assert "152343093" in capsys.readouterr().err
+
+
+def test_allow_drop_writes_and_names_the_dropped_game(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, _, csv_path = _run(tmp_path, _all_records(), capsys)
+    records = _all_records()
+    records["recGame2"]["team_1_picks"][0] = "recHero090"
+    code, _ = _rerun(tmp_path, records, ["--allow-drop"])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert _matches(csv_path) == {"152324662"}
+    assert "picks_mismatch: 1" in out
+    assert "dropped (was drafted) 152343093" in out
+
+
+def test_a_match_without_maps_is_named_and_keeps_the_csv(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, _, csv_path = _run(tmp_path, _all_records(), capsys)
+    before = csv_path.read_text()
+    records = _all_records()
+    del records["recMatch2"]["maps"]
+    code, _ = _rerun(tmp_path, records)
+    assert code == 1
+    assert csv_path.read_text() == before
+    assert "152343093" in capsys.readouterr().err
+
+
+def test_all_maps_removed_fails_and_keeps_the_csv(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, _, csv_path = _run(tmp_path, _all_records(), capsys)
+    before = csv_path.read_text()
+    records = _all_records()
+    for key in ("recMatch1", "recMatch2", "recMatch3"):
+        del records[key]["maps"]
+    with pytest.raises(SlmnFetchError):
+        fetch_records(_client(FakeSlmn(records)), theme_id="recTheme")
+    code, _ = _rerun(tmp_path, records)
+    assert code == 1
+    assert csv_path.read_text() == before
+
+
+def test_partial_event_response_fails_and_keeps_the_csv(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    records = _all_records()
+    records["recEvent2"] = {"id": "recEvent2", "name": "Other", "matches": []}
+    records["recTheme"]["event"] = [*records["recTheme"]["event"], "recEvent2"]
+    _, _, csv_path = _run(tmp_path, records, capsys)
+    before = csv_path.read_text()
+    del records["recEvent2"]
+    with pytest.raises(SlmnFetchError, match="event"):
+        fetch_records(_client(FakeSlmn(records)), theme_id="recTheme")
+    code, _ = _rerun(tmp_path, records)
+    assert code == 1
+    assert csv_path.read_text() == before
+
+
+def test_counted_game_without_match_id_aborts(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code = _run_with_games_csv(
+        tmp_path, lambda t: t.replace("2,152343093,", "2,,"), capsys, expect="no match_id"
+    )
+    assert code == 1
+
+
+@pytest.mark.parametrize("bad", ["0", 0, "-3", -3, 6.9, "6.9", True, "abc", "", None, "٣"])
+def test_malformed_hero_ids_skip_the_game(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], bad: Any
+) -> None:
+    records = _all_records()
+    records["recHero090"]["internal_game_id"] = bad
+    code, out, csv_path = _run(tmp_path, records, capsys)
+    assert code == 0
+    assert "unknown_hero" in out
+    assert not any(line.split(",")[4:] == ["0"] for line in csv_path.read_text().splitlines()[1:])
 
 
 def test_main_reports_games_missing_from_the_archive(
@@ -242,6 +344,8 @@ def _drop(records: dict[str, dict[str, Any]], prefix: str, keep: int = 0) -> Non
         ("recGame", 1, "game"),
         ("recHero", 0, "hero"),
         ("recHero", 5, "hero"),
+        ("recMatch", 0, "match"),
+        ("recMatch", 2, "match"),
     ],
 )
 def test_incomplete_responses_fail_and_keep_the_csv(
@@ -264,7 +368,9 @@ def test_incomplete_responses_fail_and_keep_the_csv(
     assert "left unchanged" in capsys.readouterr().err
 
 
-def _run_with_games_csv(tmp_path: Path, edit: Any, capsys: pytest.CaptureFixture[str]) -> int:
+def _run_with_games_csv(
+    tmp_path: Path, edit: Any, capsys: pytest.CaptureFixture[str], expect: str = "games.csv"
+) -> int:
     registry, archive = _registry(tmp_path), _archive(tmp_path)
     games = registry / "games.csv"
     games.write_text(edit(games.read_text()))
@@ -276,7 +382,7 @@ def _run_with_games_csv(tmp_path: Path, edit: Any, capsys: pytest.CaptureFixture
     )
     assert handler.requests == []
     assert (registry / "drafts.csv").read_text() == "keep\n"
-    assert "games.csv" in capsys.readouterr().err
+    assert expect in capsys.readouterr().err
     return code
 
 

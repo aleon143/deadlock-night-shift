@@ -131,6 +131,8 @@ def fetch_records(client: httpx.Client, theme_id: str = THEME_ID) -> SlmnRecords
     games = _fetch(
         client, (i for m in matches.values() for i in _links(m, "maps")), complete="game"
     )
+    if not games:
+        raise SlmnFetchError("SLMN matches listed no games")
     hero_ids = {
         i
         for g in games.values()
@@ -154,13 +156,22 @@ def _hero_ids(records: SlmnRecords, game: Record, key: str) -> list[int] | None:
     out: list[int] = []
     for rec_id in _links(game, key):
         hero = records.heroes.get(rec_id)
-        try:
-            out.append(int(hero["internal_game_id"]) if hero else -1)
-        except (KeyError, TypeError, ValueError):
+        value = _positive_int(hero.get("internal_game_id")) if hero else None
+        if value is None:
             return None
-        if out[-1] < 0:
-            return None
+        out.append(value)
     return out
+
+
+def _positive_int(value: object) -> int | None:
+    """A positive integer, or a decimal string of one; None for anything else."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if value > 0 else None
+    if isinstance(value, str) and value.isascii() and value.isdecimal():
+        return int(value) if int(value) > 0 else None
+    return None
 
 
 def _ordered_steps(

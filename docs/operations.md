@@ -61,7 +61,9 @@ git diff data/nightshift/drafts.csv         # review: new drafts, and any game t
 Commit `drafts.csv` on its own branch and open a pull request for the diff. Games not yet
 synced or archived are skipped and named in the report. The tool exits non-zero and leaves
 `drafts.csv` untouched when SLMN.GG returns an incomplete response (missing games or heroes);
-rerun it later. The build refuses a draft whose picks differ from the match heroes, and
+rerun it later. If a match drafted in the current `drafts.csv` (and still counted) has no draft
+in the new run, the tool names it, exits 1 and leaves the file untouched; check why, and pass
+`--allow-drop` only when the loss is expected (a corrected draft, say). The build refuses a draft whose picks differ from the match heroes, and
 registry validation refuses a draft for a forfeit, unavailable or rejected game or with draft
 steps other than 1..N; both name the match, and rerunning the tool settles them.
 
