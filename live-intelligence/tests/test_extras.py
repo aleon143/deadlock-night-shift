@@ -311,3 +311,44 @@ def test_r1_1_a_live_capture_keeps_its_first_cutoff(monkeypatch):
     monkeypatch.setattr(pl.time, "time", lambda: first + 600)
     p._predict({}, m)
     assert p.model.contexts[-1]["match_start_utc"] == first and "amber_team" in p.model.contexts[-1]
+
+
+def credits(on_left):
+    return {"left": portraits(rejuv=on_left), "right": portraits(rejuv=False)}
+
+
+def test_credit_icons_appearing_are_a_claim_and_watching_them_is_coverage():
+    stream = game(1000, 0, 400)
+    for i, o in enumerate(stream):
+        o.portraits = credits(200 <= i < 380)
+    engine, ticks = run(stream)
+    assert [e.side for e in engine.match.events if e.type == "mid_boss"] == ["amber"]
+    assert ticks[150].features["amber_mid_boss"] == 0.0  # no feed, but icons were watched
+    assert ticks[-1].features["amber_mid_boss"] == 1.0
+
+
+def test_credit_icons_flickering_are_one_claim():
+    stream = game(1000, 0, 400)
+    for i, o in enumerate(stream):
+        o.portraits = credits(200 <= i < 380 and not 250 <= i < 260)
+    engine, _ = run(stream)
+    assert len([e for e in engine.match.events if e.type == "mid_boss"]) == 1
+
+
+def test_a_short_countdown_while_holding_a_credit_is_a_revive_not_a_kill():
+    stream = game(1000, 0, 30) + game(1030, 30, 10, dead={("left", 2)})
+    for o in stream:
+        o.portraits = {"left": portraits(respawn=3, rejuv=True), "right": portraits(rejuv=False)}
+    engine, ticks = run(stream)
+    death = next(e for e in engine.match.events if e.type == "death")
+    assert death.evidence["rejuvenator_revive"] and death.status == "uncertain"
+    assert engine.match.kills == {"amber": 0, "sapphire": 0}
+    assert ticks[-1].features["sapphire_kills_180s"] == 0.0
+
+
+def test_a_long_countdown_is_a_death_even_with_a_credit():
+    stream = game(1000, 0, 30) + game(1030, 30, 10, dead={("left", 2)})
+    for o in stream:
+        o.portraits = {"left": portraits(respawn=25, rejuv=True), "right": portraits(rejuv=False)}
+    engine, _ = run(stream)
+    assert engine.match.kills["sapphire"] == 1

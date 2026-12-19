@@ -69,7 +69,9 @@ class Pipeline:
         fps: float = 2.0,
         commit_every: int = 20,
         live_capture: bool = False,
+        extra_readers=(),
     ) -> None:
+        self.extra_readers = list(extra_readers)  # contract 6.3 hooks, vision/extra_readers.py
         # True only for a capture of a game being played now (device, declared live stream).
         self.live_capture = live_capture
         self.source_id = source_id
@@ -159,6 +161,8 @@ class Pipeline:
             read_static=static,
             dead_model=self.dead_model,
         )
+        for hook in self.extra_readers:
+            hook(frame.image, self.layout, obs)
         if obs.in_game and self.minimap is not None:
             reader = self.minimap[0]
             mm = crop(frame.image, self.layout.minimap)

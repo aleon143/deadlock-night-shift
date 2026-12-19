@@ -27,6 +27,14 @@ SAME_CLAIM_S = 90  # evidence within this of a claim belongs to that claim
 PENDING_KILL_S = 60  # a kill with no claimant evidence after this stays unresolved
 FEED_GAP_S = 12  # feed unread this long may hide a Mid Boss line
 FEED_KNOWN_FROM_S = 300  # the count is stated only if the feed was watched from this early
+# Rejuvenator credits are drawn as icons under the claiming side's team total for about 180 s
+# (178-179 s measured on four expiries; docs/portraits.md), appearing 6-10 s after the kill on
+# the API's claiming side in all 8 kills seen. Icons appearing are claimant evidence, and a
+# credit box watched without long gaps cannot miss a claim. A gap is kept well under 180 s
+# because credits spent on revives end the icons early.
+CREDIT_CLAIM_SEP_S = 240  # icons appearing again within this are the same claim
+CREDIT_GAP_S = 30  # credit boxes unread this long: a claim may have been missed
+REVIVE_COUNTDOWN_S = 4  # a countdown this short on a side holding a credit is a revive
 CLAIM_KINDS = ("rejuvenator",)  # banner / feed kinds that name the claiming faction
 KILL_KINDS = ("mid_boss",)  # kinds that report the kill (killer, not claimant)
 
@@ -41,6 +49,9 @@ class ExtraTracker:
         self.feed_first_t: int | None = None
         self.feed_last_t: int | None = None
         self.feed_complete = True
+        self.credit_first_t: int | None = None
+        self.credit_last_t: int | None = None
+        self.credit_complete = True
         self.draft: dict | None = None
 
     def reset_screens(self) -> None:
@@ -52,11 +63,14 @@ class ExtraTracker:
 
     # --- per frame ---------------------------------------------------------------------------
 
-    def update(self, obs, t: int) -> list[tuple[str, int]]:
-        """Take this frame's readings. Returns Mid Boss claims first seen on this frame, as
-        (claimant faction, game time)."""
+    def update(
+        self, obs, t: int, faction_of: dict[str, str] | None = None
+    ) -> list[tuple[str, int]]:
+        """Take this frame's readings. `faction_of` maps screen side to faction. Returns Mid
+        Boss claims first seen on this frame, as (claimant faction, game time)."""
+        credits_on: list[str] = []
         if obs.portraits:
-            self._portraits(obs.portraits, t)
+            credits_on = self._portraits(obs.portraits, t)
         if obs.killfeed is not None:  # an empty list is an observation; None is not
             if self.feed_first_t is None:
                 self.feed_first_t = t
@@ -72,6 +86,11 @@ class ExtraTracker:
         b = obs.banner
         if b and b.get("confidence", 0) >= MIN_CONF:
             evidence.append((b.get("kind"), b.get("faction")))
+        for screen in credits_on:
+            faction = (faction_of or {}).get(screen)
+            if any(f == faction and 0 <= t - ct < CREDIT_CLAIM_SEP_S for f, ct in self.claims):
+                continue  # the icons of a claim already counted, back after a flicker
+            evidence.append(("rejuvenator", faction))
         new: list[tuple[str, int]] = []
         for kind, faction in evidence:
             if kind in KILL_KINDS:
@@ -97,7 +116,10 @@ class ExtraTracker:
             self.unresolved = True
         return new
 
-    def _portraits(self, portraits: dict, t: int) -> None:
+    def _portraits(self, portraits: dict, t: int) -> list[str]:
+        """Returns the screens whose credit icons were just confirmed as appearing."""
+        appeared = []
+        read_any = False
         for s in SCREENS:
             votes = []
             for i, p in enumerate((portraits.get(s) or [])[:6]):
@@ -111,15 +133,25 @@ class ExtraTracker:
                     votes.append(bool(p["rejuv"]))
             if not votes:
                 continue
+            read_any = True
             seen = self.rejuv_seen_t[s]
             if seen is not None and not 0 <= t - seen < GLOW_GAP_S:
                 # After a gap (or a clock step back) the old state is not evidence.
                 self.rejuv[s].reset()
                 self.rejuv_seen_t[s] = None
             value = sum(votes) * 2 > len(votes)
-            self.rejuv[s].update(value, t)
+            change = self.rejuv[s].update(value, t)
+            if change is not None and change[0] and not change[2]:
+                appeared.append(s)  # off -> on; not "on at the first reading ever"
             if self.rejuv[s].state is not None and self.rejuv[s].state == value:
                 self.rejuv_seen_t[s] = t  # refreshed only by agreeing readings
+        if read_any:
+            if self.credit_first_t is None:
+                self.credit_first_t = t
+            elif self.credit_last_t is not None and t - self.credit_last_t >= CREDIT_GAP_S:
+                self.credit_complete = False
+            self.credit_last_t = t if self.credit_last_t is None else max(t, self.credit_last_t)
+        return appeared
 
     def coverage_break(self) -> None:
         for s in SCREENS:
@@ -160,15 +192,36 @@ class ExtraTracker:
         return 1.0 if state else 0.0
 
     def mid_boss_known(self, t: int) -> bool:
-        """Whether a claim count is a complete statement at game time `t`."""
-        return (
-            not self.unresolved
-            and not self.pending_kills
-            and self.feed_complete
+        """Whether a claim count is a complete statement at game time `t`: no unresolved
+        kill or claim, and either the kill feed or the credit boxes watched from early on
+        without a long gap."""
+        feed = (
+            self.feed_complete
             and self.feed_first_t is not None
             and self.feed_first_t <= FEED_KNOWN_FROM_S
             and self.feed_last_t is not None
             and 0 <= t - self.feed_last_t < FEED_GAP_S
+        )
+        credits = (
+            self.credit_complete
+            and self.credit_first_t is not None
+            and self.credit_first_t <= FEED_KNOWN_FROM_S
+            and self.credit_last_t is not None
+            and 0 <= t - self.credit_last_t < CREDIT_GAP_S
+        )
+        return not self.unresolved and not self.pending_kills and (feed or credits)
+
+    def is_revive(self, screen: str, slot: int, t: int) -> bool:
+        """A death whose countdown reads at most `REVIVE_COUNTDOWN_S` while the side holds a
+        Rejuvenator credit: the credit brings the player back at once. The API does not list
+        these as deaths (27 of 33 short countdowns on held-out alive-labelled portraits,
+        docs/portraits.md)."""
+        reading = self.respawn[screen][slot]
+        return (
+            reading is not None
+            and 0 <= t - reading[1] <= RESPAWN_FRESH_S
+            and reading[0] <= REVIVE_COUNTDOWN_S
+            and self.rejuv_active(screen, t) == 1.0
         )
 
     def context(self, screen_of: dict[str, str]) -> dict:

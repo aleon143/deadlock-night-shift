@@ -37,6 +37,12 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--static-every", type=int, default=10, help="read match ID every N frames")
     ap.add_argument("--strips", action="store_true", help="save top-bar and minimap crops")
     ap.add_argument("--reader", default="vision", choices=["vision", "glyph", "hybrid"])
+    ap.add_argument(
+        "--extras",
+        nargs="*",
+        default=[],
+        help="second-iteration readers to run as well: portraits killfeed draft scene",
+    )
     ap.add_argument("--out", default=None)
     ap.add_argument(
         "--replace",
@@ -47,6 +53,9 @@ def main(argv: list[str] | None = None) -> None:
 
     layout = PROFILES[args.layout]
     reader = build_reader(args.reader)
+    from dlns_live.vision import extra_readers
+
+    args.hooks = extra_readers.build(args.extras)
     out = writable_path(args.out if args.out else DATA_ROOT / "scans" / Path(args.video).stem)
     out.mkdir(parents=True, exist_ok=True)
     video = Path(args.video)
@@ -96,6 +105,8 @@ def _scan(source, args, layout, reader, out: Path, part: Path) -> None:
         for frame in source:
             static = n % args.static_every == 0
             obs = read_hud(frame.image, frame.video_time_s, layout, reader, read_static=static)
+            for hook in args.hooks:
+                hook(frame.image, layout, obs)
             fh.write(json.dumps(dataclasses.asdict(obs)) + "\n")
             if obs.in_game:
                 in_game += 1

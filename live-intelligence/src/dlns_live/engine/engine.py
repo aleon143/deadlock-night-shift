@@ -596,6 +596,9 @@ class Engine:
                 first_v, first_t = change[1]
                 # Dead at this portrait's first reading after a break: it died unseen.
                 unseen = first_v <= self._slot_resume_v[s][i]
+                # A death undone at once by a Rejuvenator credit: recorded, not counted as
+                # a kill (the API, and so the model's training data, does not list them).
+                revive = self.extras.is_revive(s, i, t)
                 e = self._emit(
                     "death",
                     f"slot:{s}:{i}",
@@ -611,10 +614,11 @@ class Engine:
                         "first_dead_frame_s": first_v,
                         "confirmed_frame_s": v,
                         "time_is_upper_bound": unseen,
+                        "rejuvenator_revive": revive,
                     },
-                    status="uncertain" if unseen else "confirmed",
+                    status="uncertain" if unseen or revive else "confirmed",
                 )
-                if e.status != "voided":
+                if e.status != "voided" and not revive:
                     m.kills[other(faction)] += 1
                 out.append(e)
         if full:
@@ -812,8 +816,8 @@ class Engine:
             for s in SCREENS:
                 faction = "amber" if s == m.amber_screen else "sapphire"
                 self._update_souls(obs, s, faction, t)
-            events += self._update_deaths(obs, t)
-            for faction, ct in self.extras.update(obs, t):
+            faction_of = {s: ("amber" if s == m.amber_screen else "sapphire") for s in SCREENS}
+            for faction, ct in self.extras.update(obs, t, faction_of):
                 n = len(self.extras.claims)
                 events.append(
                     self._emit(
@@ -827,6 +831,7 @@ class Engine:
                         {"source": "Rejuvenator claim (banner or feed)"},
                     )
                 )
+            events += self._update_deaths(obs, t)
             self._conf["souls"] = self._souls_confidence(t)
             features = self.features(t)
         else:
@@ -974,6 +979,7 @@ class Engine:
                 for e in m.events
                 if e.type == "death"
                 and e.status != "voided"
+                and not e.evidence.get("rejuvenator_revive")
                 and e.side == faction
                 and e.game_time_s is not None
                 and t - KILL_WINDOW_S < e.game_time_s <= t

@@ -30,6 +30,7 @@ from dlns_live.config import DATA_ROOT, MODELS_ROOT, dashboard_registry_dir
 from dlns_live.db.store import Store
 from dlns_live.pipeline import Pipeline
 from dlns_live.video.source import open_source
+from dlns_live.vision import extra_readers
 from dlns_live.vision.layout import PROFILES
 from dlns_live.vision.portrait import DeadClassifier
 
@@ -163,6 +164,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--reader", default=None, choices=["vision", "glyph", "hybrid"])
     ap.add_argument("--model", default=None, help="model directory or name; 'none' disables")
     ap.add_argument("--no-minimap", action="store_true")
+    ap.add_argument("--no-extras", action="store_true", help="first-iteration readers only")
+    ap.add_argument(
+        "--skip", nargs="*", default=[], help="readers to leave out: portraits killfeed draft scene"
+    )
     ap.add_argument("--db", default=str(DATA_ROOT / "live.sqlite"))
     ap.add_argument(
         "--fresh",
@@ -223,6 +228,9 @@ def main(argv: list[str] | None = None) -> None:
         model=model,
         fps=args.fps,
         live_capture=kind == "device" or args.live,
+        extra_readers=extra_readers.build(
+            [] if args.no_extras else [r for r in extra_readers.ALL if r not in args.skip]
+        ),
     )
     if args.serve:
         from dlns_live.serve import StateBus, start_server_thread
