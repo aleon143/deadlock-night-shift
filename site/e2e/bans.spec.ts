@@ -42,7 +42,7 @@ test.describe('match: draft strip', () => {
     const rows = strip.locator('.row');
     await expect(rows).toHaveCount(2);
     for (let i = 0; i < 2; i++) {
-      expect(await rows.nth(i).getByRole('link', { name: /^Banned: / }).count()).toBeGreaterThanOrEqual(2);
+      expect(await rows.nth(i).getByRole('link', { name: /^\d+\. Banned: / }).count()).toBeGreaterThanOrEqual(2);
     }
     await expect(rows.first().locator('.step').first().locator('.order')).toHaveText('1');
   });

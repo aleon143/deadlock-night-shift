@@ -44,7 +44,7 @@ export function buildDraftStrip(draft: Draft | null, teamNames: Record<Side, str
     kind: e.kind,
     order: draft.ordered ? e.order : null,
     hero: e.hero,
-    label: `${e.kind === 'ban' ? 'Banned' : 'Picked'}: ${e.hero.name}`,
+    label: `${draft.ordered && e.order !== null ? `${e.order}. ` : ''}${e.kind === 'ban' ? 'Banned' : 'Picked'}: ${e.hero.name}`,
   });
   const rows: DraftRow[] = [];
   for (const side of ['amber', 'sapphire'] as const) {

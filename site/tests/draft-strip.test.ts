@@ -32,7 +32,7 @@ describe('buildDraftStrip', () => {
     expect(strip.rows.map((r) => r.side)).toEqual(['sapphire', 'amber']);
     expect(strip.rows[0]?.teamName).toBe('Team Focus');
     expect(strip.rows[0]?.steps.map((s) => s.order)).toEqual([1, 3]);
-    expect(strip.rows[0]?.steps.map((s) => s.label)).toEqual(['Banned: Abrams', 'Picked: Dynamo']);
+    expect(strip.rows[0]?.steps.map((s) => s.label)).toEqual(['1. Banned: Abrams', '3. Picked: Dynamo']);
   });
 
   it('groups bans then picks per team with no numbers when unordered', () => {
@@ -51,6 +51,7 @@ describe('buildDraftStrip', () => {
     for (const row of strip.rows) {
       expect(row.steps.map((s) => s.kind)).toEqual(['ban', 'pick']);
       expect(row.steps.every((s) => s.order === null)).toBe(true);
+      expect(row.steps.map((s) => s.label)[0]).toMatch(/^Banned: /);
     }
   });
 
