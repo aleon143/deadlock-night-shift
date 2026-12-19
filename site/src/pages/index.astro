@@ -20,7 +20,7 @@ import { latestEventPanel } from '../lib/latest-event';
 import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
 import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/matches-list';
 import { LOW_SAMPLE_GAMES, isLowSample } from '../lib/metrics';
-import { assetHref, href } from '../lib/nav';
+import { assetHref, href, teamLogoCell } from '../lib/nav';
 import type { Cell, Column, TableRow } from '../lib/table-types';
 
 const home: PageHome | null = hasData('pages/home.json') ? loadHome() : null;
@@ -49,7 +49,7 @@ const standingsRows = (rows: NonNullable<PageHome['current_event']>['standings']
     id: r.team.team_id,
     cells: {
       rank: r.rank,
-      team: { text: r.team.name, href: href(`team/${r.team.team_id}/`) },
+      team: { text: r.team.name, href: href(`team/${r.team.team_id}/`), ...teamLogoCell(r.team) },
       series: { text: `${r.series_wins}–${r.series_losses}`, sort: r.series_wins },
       games: { text: `${r.game_wins}–${r.game_losses}`, sort: r.game_wins },
       diff: r.game_diff,

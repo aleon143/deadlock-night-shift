@@ -76,3 +76,33 @@ describe('DataTable bars', () => {
     expect(none.container.querySelectorAll('.bar')).toHaveLength(0);
   });
 });
+
+describe('DataTable row height and logo slot', () => {
+  const heightOf = (container: HTMLElement) => container.querySelector('.dt');
+
+  it('only tables with portraits get the tall-row class', () => {
+    const plain = render(DataTable, { id: 'p1', caption: 'x', columns: [{ key: 'name', label: 'Name' }], rows: [{ id: 'a', cells: { name: { text: 'A' } } }] });
+    expect(heightOf(plain.container)?.classList.contains('has-portraits')).toBe(false);
+    const withPortrait = render(DataTable, { id: 'p2', caption: 'x', columns: [{ key: 'name', label: 'Name' }], rows: [{ id: 'a', cells: { name: { text: 'A', portrait: null } } }] });
+    expect(heightOf(withPortrait.container)?.classList.contains('has-portraits')).toBe(true);
+  });
+
+  it('reserves the logo slot for team cells without a logo when others have one', () => {
+    const { container } = render(DataTable, {
+      id: 'l',
+      caption: 'x',
+      columns: [{ key: 'name', label: 'Team' }],
+      rows: [
+        { id: 'a', cells: { name: { text: 'A', logo: '/l.png' } } },
+        { id: 'b', cells: { name: { text: 'B' } } },
+      ],
+    });
+    expect(container.querySelectorAll('tbody .logo')).toHaveLength(1);
+    expect(container.querySelectorAll('tbody .logo-slot')).toHaveLength(1);
+  });
+
+  it('adds no slot when no team has a logo', () => {
+    const { container } = render(DataTable, { id: 'n', caption: 'x', columns: [{ key: 'name', label: 'Team' }], rows: [{ id: 'b', cells: { name: { text: 'B' } } }] });
+    expect(container.querySelectorAll('.logo-slot')).toHaveLength(0);
+  });
+});

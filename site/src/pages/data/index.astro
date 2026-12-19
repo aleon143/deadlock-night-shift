@@ -44,6 +44,7 @@ for (const file of (index?.files ?? []).filter((f) => f.contract !== 'page-ratin
 // The catalogue lists the other files; it is a file of the export too.
 const catalogue = index ? [{ path: 'index.json', contract: 'exports-index', schema_version: index.schema_version, schema_url: '' }] : [];
 for (const file of catalogue) groups.set(file.contract, [file]);
+const fileCount = [...groups.values()].reduce((n, files) => n + files.length, 0);
 
 const columns: Column[] = [
   { key: 'contract', label: 'Contract', kind: 'entity', priority: 'primary' },
@@ -80,7 +81,7 @@ const rows: TableRow[] = [...groups].sort(([a], [b]) => a.localeCompare(b)).map(
       </p>
       {
         index ? (
-          <DataTable id="exports" caption="Exported files by contract" columns={columns} rows={rows} pageSize={0} note={`${index.files.length + 1} files · generated ${index.generated_at}`} />
+          <DataTable id="exports" caption="Exported files by contract" columns={columns} rows={rows} pageSize={0} note={`${fileCount} files · generated ${index.generated_at}`} />
         ) : (
           <PartialDataNotice title="Export catalogue missing" message="This build has no data/index.json; run the export to list the files." />
         )

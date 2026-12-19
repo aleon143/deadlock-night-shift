@@ -80,6 +80,28 @@
   });
   // Bar maxima come from the full rows (before sorting and paging), so a bar means the same on
   // every page.
+  // Portrait rows are taller (portrait + ring); tables without portraits keep --row-height.
+  const hasPortraits = $derived(
+    rows.some((row) =>
+      columns.some((c) => {
+        const cell = row.cells[c.key];
+        return cell !== null && typeof cell === 'object' && (cell.portrait !== undefined || (cell.items?.some((i) => i.portrait !== undefined) ?? false));
+      }),
+    ),
+  );
+  // A column with any team logo reserves the 24 px slot in every row, so names line up.
+  const logoColumns = $derived(
+    new Set(
+      columns
+        .filter((c) =>
+          rows.some((row) => {
+            const cell = row.cells[c.key];
+            return cell !== null && typeof cell === 'object' && !!cell.logo;
+          }),
+        )
+        .map((c) => c.key),
+    ),
+  );
   const hasLarge = $derived(columns.some((c) => c.portraitSize === 'lg'));
   const maxima = $derived(Object.fromEntries(columns.filter((c) => c.bar).map((c) => [c.key, columnMax(rows, c.key)])));
   const hasSecondary = $derived(columns.some((c) => c.priority === 'secondary'));
@@ -148,10 +170,14 @@
 {/snippet}
 
 {#snippet logoBox(c: RichCell)}
-  <span class="logo" aria-hidden="true"><img src={c.logo} alt="" width="24" height="24" loading="lazy" /></span>
+  {#if c.logo}
+    <span class="logo" aria-hidden="true"><img src={c.logo} alt="" width="24" height="24" loading="lazy" /></span>
+  {:else}
+    <span class="logo-slot" aria-hidden="true"></span>
+  {/if}
 {/snippet}
 
-<div class="dt" class:more={moreColumns} class:lg-rows={hasLarge}>
+<div class="dt" class:more={moreColumns} class:lg-rows={hasLarge} class:has-portraits={hasPortraits}>
   {#if !hideCaption || note || hasSecondary}
     <div class="dt-top">
       <!-- A hidden caption hides only the title: the note carries thresholds and missing-data
@@ -226,8 +252,8 @@
                     <span class="first">
                       {#if r?.portrait !== undefined}
                         {@render portraitBox(r, col.portraitSize === 'lg')}
-                      {:else if r?.logo}
-                        {@render logoBox(r)}
+                      {:else if logoColumns.has(col.key)}
+                        {@render logoBox(r ?? { text: '' })}
                       {/if}
                       {#if r?.href}
                         <a class="entity" href={r.href}>{r.text}</a>
@@ -261,7 +287,7 @@
                         {@render portraitBox(r, col.portraitSize === 'lg')}
                         {#if r.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r.text}</span>{/if}
                       </span>
-                    {:else if r?.logo}
+                    {:else if r && logoColumns.has(col.key)}
                       <span class="first">
                         {@render logoBox(r)}
                         {#if r.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r.text}</span>{/if}
@@ -367,8 +393,7 @@
   }
   th,
   td {
-    /* Room for the 32 px portrait and its 2 px ring (+ 2 px air) in every row, so rows never jump. */
-    height: max(var(--row-height), calc(var(--portrait-size) + 8px));
+    height: var(--row-height);
     padding: 0 var(--space-3);
     white-space: nowrap;
     border-bottom: 1px solid var(--border);
@@ -513,8 +538,11 @@
     color: var(--text-muted);
     overflow: hidden;
   }
-  .lg-rows th,
-  .lg-rows td {
+  /* Room for the 32 px portrait and its 2 px ring (+ 2 px air), only where a portrait is shown. */
+  .has-portraits tbody tr:not(.empty-row) > * {
+    height: max(var(--row-height), calc(var(--portrait-size) + 8px));
+  }
+  .lg-rows tbody tr:not(.empty-row) > * {
     height: calc(var(--portrait-lg) + 8px);
   }
   /* Team logo: 24 px on --surface-2 so white and grey marks stay visible on the dark theme. */
@@ -529,6 +557,11 @@
     border-radius: var(--radius-sm);
     background: var(--surface-2);
     overflow: hidden;
+  }
+  .logo-slot {
+    flex: none;
+    width: 24px;
+    height: 24px;
   }
   .logo img {
     max-width: 100%;
