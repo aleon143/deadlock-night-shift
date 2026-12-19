@@ -7,7 +7,7 @@ and all decisions about what is true happen in `dlns_live.engine`.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 
 import cv2
 import numpy as np
@@ -19,6 +19,7 @@ from dlns_live.vision.parse import (
     parse_player_souls,
     parse_team_souls,
 )
+from dlns_live.vision.portrait import portrait_features
 from dlns_live.vision.reader import Reading
 
 SCREENS = ("left", "right")
@@ -40,10 +41,10 @@ class HudObservation:
     clock: FieldObs | None = None
     team_souls: dict[str, FieldObs] = field(default_factory=dict)  # by screen side
     player_souls: dict[str, list[FieldObs]] = field(default_factory=dict)
-    player_dead: dict[str, list[bool | None]] = field(default_factory=dict)
+    player_dead_p: dict[str, list[float | None]] = field(default_factory=dict)  # P(dead)
     match_id: FieldObs | None = None  # only on frames where static fields were read
     team_name: dict[str, FieldObs] = field(default_factory=dict)
-    objectives: dict[str, dict[str, bool | None]] = field(default_factory=dict)
+    structures: list[dict] | None = None  # minimap reader output, when it ran
 
 
 def bar_faction(image: np.ndarray, layout: LayoutProfile) -> dict[str, str | None]:
@@ -73,6 +74,7 @@ def read_hud(
     reader,
     *,
     read_static: bool = False,
+    dead_model=None,
 ) -> HudObservation:
     """Read the dynamic fields, plus match ID and team names when `read_static` is set."""
     factions = bar_faction(image, layout)
@@ -82,6 +84,13 @@ def read_hud(
 
     # `kinds` tells a reader what each crop is. The faction matters to a glyph reader: amber
     # fields are dark text on gold, sapphire fields are white text on blue.
+    if dead_model is not None:
+        feats = np.array(
+            [portrait_features(image, layout, s, i) for s in SCREENS for i in range(6)]
+        )
+        probs = [round(float(p), 4) for p in dead_model.predict_many(feats)]
+        obs.player_dead_p = {"left": probs[:6], "right": probs[6:]}
+
     crops = [crop(image, layout.clock)]
     kinds = ["clock"]
     crops += [crop(image, layout.team_souls[s]) for s in SCREENS]
@@ -109,4 +118,23 @@ def read_hud(
         for i, screen in enumerate(SCREENS):
             r = readings[16 + i]
             obs.team_name[screen] = FieldObs(None, r.text, r.confidence)
+    return obs
+
+
+def observation_from_dict(d: dict) -> HudObservation:
+    """Rebuild an observation stored as JSON (the inverse of `dataclasses.asdict`)."""
+
+    def fo(x):
+        return None if x is None else FieldObs(x["value"], x["text"], x["confidence"])
+
+    known = {f.name for f in fields(HudObservation)}
+    obs = HudObservation(d["video_time_s"], d["in_game"], d["bar_faction"])
+    obs.clock = fo(d.get("clock"))
+    obs.team_souls = {s: fo(v) for s, v in (d.get("team_souls") or {}).items()}
+    obs.player_souls = {s: [fo(x) for x in v] for s, v in (d.get("player_souls") or {}).items()}
+    obs.player_dead_p = d.get("player_dead_p") or {}
+    obs.match_id = fo(d.get("match_id"))
+    obs.team_name = {s: fo(v) for s, v in (d.get("team_name") or {}).items()}
+    obs.structures = d.get("structures")
+    assert known  # keep `fields` imported for schema drift checks in tests
     return obs
