@@ -227,7 +227,17 @@ def align(
             k = index.get((members[0], members[-1] + 1))
             if k is None:
                 return None
-            path.append((k, G.CLASSES.index(body[run]) if run < len(body) else tail))
+            # Height of the run as a fraction of the band: digits are tall, the point and
+            # the suffix are not. This keeps a speck before "5k" from being labelled "5".
+            height = float(pieces.features[k, -3])
+            char = body[run] if run < len(body) else "k"
+            if (char.isdigit() and height < 0.72) or (char in ".k" and height > 0.68):
+                return None
+            if char == "k":
+                # Noise is labelled piece by piece, as the model-based alignment does.
+                path.extend((index[(i, i + 1)], tail) for i in members)
+            else:
+                path.append((k, G.CLASSES.index(char)))
         return 1.0, path
     # A linear automaton: noise*, the glyphs in order, noise*.
     classes = [G.CLASSES.index(c) for c in body]
@@ -312,7 +322,11 @@ def train(
         for pieces, label in items:
             proba = model.predict_proba(pieces.features) if model is not None else None
             hit = align(pieces, label, proba)
-            if hit is None or hit[0] < (min_align if model is not None else 0.0):
+            if model is not None and (hit is None or hit[0] < min_align):
+                # The model contradicts the label. Fall back to the model-free alignment,
+                # or a glyph the first model got wrong would never be trained on again.
+                hit = align(pieces, label, None)
+            if hit is None:
                 continue
             used += 1
             chosen = dict(hit[1])
