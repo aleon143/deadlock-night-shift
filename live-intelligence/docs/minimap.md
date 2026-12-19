@@ -1,0 +1,189 @@
+# Minimap: which structures are standing
+
+Code: `src/dlns_live/vision/minimap.py` (reader + tracker), `minimap_model.json` (positions,
+colours, thresholds), `tools/eval_minimap.py` (crop extraction and scoring), tests in
+`tests/minimap/`. Every number below was measured on 2026-12-19 against the API payloads in
+the dashboard archive (`match_info.objectives[].destroyed_time_s`); the truth source is `api`
+throughout and nothing was hand-labelled.
+
+## What the minimap shows
+
+The minimap crop (full-frame box x 1500..1900, y 630..1060) is a fixed overlay: icons do not
+move, and the layout is pixel-identical on the two broadcasts examined (`kSoLtekXbKk`, week 59
+NA finals; `qp0mpcj7qYs`, week 58 EU finals). Sapphire (blue) is at the top, amber (gold) at
+the bottom.
+
+- An icon is drawn in its owner's colour. It **drains from the top** to a dark shade of the
+  same hue as the structure loses health, flashes red while under attack, and disappears when
+  the structure is destroyed.
+- Lane lines run through the icons and stay after a structure is gone; in the base the centre
+  line is 5 px wide. Trooper waves are blobs of team colour that collect where a guardian was.
+- Hero portraits (about 22 px, ringed in their team colour), pings and ability effects cover
+  the icons, most of all in the seconds around a destruction.
+
+## Icon to structure mapping (established from data)
+
+Each icon position was scored over a whole game and the time it vanished was compared with
+the API destruction time of every objective. All 22 non-patron icons were seen destroyed at
+least once across the four games, each within the timing errors listed below of exactly one
+API objective, so tier and lane are verified for every one of them.
+
+| Icon (reference crop 400x430) | Structure | Key | `team_objective_id` |
+|---|---|---|---|
+| Small solid diamond, outermost on each lane | Guardian | `<side>:guardian:left\|center\|right` | 1, 3, 4 |
+| Large diamond with a dark centre | Walker | `<side>:walker:left\|center\|right` | 5, 7, 8 |
+| Medium solid diamond next to the base | Base guardian | `<side>:base_guardian:left\|center\|right` | 12, 14, 15 |
+| Two small hollow diamonds beside the patron | Shrine | `<side>:shrine:0\|1` | 10, 11 |
+| Diamond inside the half-ring at the map edge | Patron | `<side>:patron` | 0 (9 = first phase) |
+
+`<side>` is the owner (`amber` = API team 0, `sapphire` = team 1). Lanes are as drawn: API lane
+1 is left, 3 centre, 4 right, for both teams (the dashboard's convention, confirmed here).
+Shrine index 0 is `TitanShieldGenerator1` (id 10) and is the **right-hand** icon on screen for
+both sides; index 1 (id 11) is the left-hand one. Evidence: amber in match 112691800 (left icon
+gone at about 1618 s, API id 11 = 1615 s; right at about 1672 s, id 10 = 1669 s); sapphire in
+109111762 (ids 10 and 11 are 292 s apart) and in 112714806 and 109130915.
+
+The patron icon does not change before the game ends (id 9, the first patron phase, fell at
+1681 s in 112691800 and the icon was unchanged at 1691 s), and the minimap leaves the screen
+with the game, so **patron destruction cannot be read**; it is the end of the game.
+
+## Method
+
+`MinimapReader.read(crop)` is stateless. The crop is rescaled to 400x430 if needed. Per
+structure, inside the icon's diamond (centre and half-diagonal from the model file):
+
+- `score`: fraction of pixels with the owner's hue (amber H 10..28, sapphire H 105..122, S >=
+  80, V >= 45, OpenCV HSV). Before counting, the colour mask is opened with a radius-3 diamond,
+  which keeps icon-sized blobs and removes lane lines.
+- `dim`: fraction with the owner's hue in the drained or under-attack shades (too dark or
+  reddish to count as `score`).
+- `busy`: fraction that is bright (V >= 100) or saturated (S >= 80 and V >= 60).
+
+`present` is `True` when `score >= 0.75`; `False` when `score + dim <= 0.30` and `busy <= 0.50`
+(the spot shows plain map background); otherwise `None` (covered, or a low-health icon).
+During tuning on games 1 and 2, frames of a standing structure that scored low because
+something covered it had `busy` >= 0.57 at the 1st percentile (n = 375 structure-frames), while
+destroyed spots had a median `busy` of 0.23 (n = 17,823).
+
+`is_minimap_visible` checks the two base half-rings (one at least half blue/gold, the other at
+least a quarter); when it fails, every structure is `None`.
+
+`StructureTracker` arms a structure after 3 frames seen present, then declares it destroyed
+when 10 of its last 12 informative observations (`None` ignored) are absent. The event time is
+the first absent frame of that window. Destroyed structures never return. Counts are for 1 fps
+and scale with `StructureTracker(fps=...)`.
+
+## Results
+
+Crops at 1 fps of every in-game frame; game clock from OCR samples (`obs.jsonl` or
+`clock.jsonl`). "Detected" means declared no earlier than 5 s before the API time; anything
+earlier, or a declaration for a structure the API says never fell, is a false destruction.
+Timing error is detected minus API `destroyed_time_s`. Per-frame accuracy leaves out frames
+within 3 s of a destruction; "abstained" is the share of structure-frames read as `None`.
+
+Thresholds were tuned on the two development games. The held-out games were scored once, after
+the thresholds were frozen.
+
+### Development: `kSoLtekXbKk`, matches 112691800 and 112714806 (3,435 frames)
+
+| Tier | Destroyed (api) n | Detected | False destructions | Timing error median | p90 | max | Frame accuracy (decided) | n decided | Abstained |
+|---|---|---|---|---|---|---|---|---|---|
+| guardian | 12 | 12 | 0 | +12.5 s | +18.8 s | +22 s | 0.9835 | 16,161 | 21.3% |
+| walker | 9 | 9 | 0 | +5.0 s | +9.6 s | +12 s | 0.9993 | 18,644 | 9.3% |
+| base_guardian | 5 | 5 | 0 | +4.0 s | +21.0 s | +31 s | 0.9995 | 20,167 | 2.0% |
+| shrine | 4 | 4 | 0 | +5.0 s | +5.0 s | +5 s | 0.9999 | 13,452 | 1.9% |
+| all but patron | 30 | 30 | 0 | +5.0 s | +17.2 s | +31 s | 0.9957 | 68,424 | 9.2% |
+| patron | 2 | 0 | 0 | - | - | - | 1.0000 | 6,842 | 0.3% |
+
+### Held-out: `qp0mpcj7qYs` (different broadcast), matches 109111762 and 109130915 (3,447 frames)
+
+| Tier | Destroyed (api) n | Detected | False destructions | Timing error median | p90 | max | Frame accuracy (decided) | n decided | Abstained |
+|---|---|---|---|---|---|---|---|---|---|
+| guardian | 12 | 12 | 0 | +7.5 s | +18.9 s | +21 s | 0.9905 | 17,024 | 17.4% |
+| walker | 5 | 5 | 0 | +5.5 s | +28.0 s | +30 s | 0.9999 | 19,848 | 3.9% |
+| base_guardian | 5 | 5 | 0 | +11.0 s | +18.4 s | +22 s | 0.9988 | 19,824 | 4.0% |
+| shrine | 4 | 4 | 0 | +4.5 s | +5.0 s | +5 s | 1.0000 | 13,423 | 2.4% |
+| all but patron | 26 | 26 | 0 | +5.8 s | +21.5 s | +30 s | 0.9973 | 70,119 | 7.3% |
+| patron | 2 | 0 | 0 | - | - | - | 0.9999 | 6,825 | 0.9% |
+
+Held-out per-frame confusion (all but patron): standing and read present 56,451; standing and
+read absent 5; destroyed and read present 181; destroyed and read absent 13,482; abstained
+while standing 1,004; abstained while destroyed 4,530. Structures that never fell: none was
+declared (18 on the held-out games, 14 on the development games).
+
+### Not independent: second showing of match 112714806
+
+The stretch of `kSoLtekXbKk` at video 7120..8880 s, which looked like a third game, is match
+112714806 shown again (on-screen ID, the 44 s pause at clock 0:10, and 15 of 15 detected
+destruction times fit that payload; the next best archive match fits 6). Scored separately:
+15 of 15 detected, 0 false, median +6 s, p90 +20 s (1,734 frames). It adds no independent
+evidence and is not counted as held-out.
+
+### Reading the numbers
+
+- No false destruction in four games. The longest run of "absent" frames on a standing
+  structure was 2 (the tracker needs 10 of 12), so the tracker window had no effect on these
+  games; 10 of 12 is kept as margin, not because the data demanded it.
+- Timing is late, never meaningfully early (earliest: -3 s). About +5 s is systematic: the
+  icon outlasts the API time by 4 to 5 s. The rest is occlusion: heroes stand on a structure
+  when it dies, so guardians take a median of 8 to 13 s.
+- Before the first tuning round, game 2 with game-1 thresholds gave 13 of 15 and missed the
+  centre base guardian (the lane line kept its score at 0.4). The mask opening fixed that; this
+  is why game 2 counts as development.
+- `read()` took a median of 1.4 ms and a p99 of 2.1 to 2.5 ms per frame on the M1 Pro while
+  other jobs were running (load average above 8).
+
+### Reproduce
+
+```sh
+uv run python -m dlns_live.tools.eval_minimap extract data/footage/vod/qp0mpcj7qYs.mp4 \
+    --start 960 --duration 2040 --out data/minimap/qp0mpcj7qYs
+uv run python -m dlns_live.tools.eval_minimap eval --crops data/minimap/qp0mpcj7qYs/map \
+    --clock data/minimap/qp0mpcj7qYs/clock.jsonl --match 109111762 --video-range 960 3000
+```
+
+Result files: `data/minimap/eval_*.json` in the lead's worktree (git-ignored).
+
+## Limits and what is not verified
+
+- **Low-health structures.** An icon drained below about 30% that is neither attacked nor
+  covered could read as absent. It did not happen for 10 frames in a row in these four games
+  (the lowest unoccluded reading of a standing structure was a guardian at about a third of
+  its health, read as `None`), but a walker left at a sliver of health for a long time is
+  plausible and untested.
+- **`is_minimap_visible`** was only checked on the frames at hand: true on 99.7% of in-game
+  frames (the exceptions are the first seconds, before the minimap is drawn) and false on all
+  34 non-game crops saved during extraction. A wider sweep of non-game footage (one frame
+  every 40 s of `kSoLtekXbKk`) was stopped part-way for time; up to that point its only
+  disagreement with the HUD check was the pre-game frame at video 927 s.
+- Only two broadcasts, both the 2026 Night Shift layout at 1080p. Another layout, resolution
+  or minimap scale needs new positions in `minimap_model.json`. Rescaling was tested only on a
+  resized fixture.
+- Amber's shrine order rests on one game (112691800); amber lost no shrine in the other three.
+- The clock mapping during a pause is approximate (nothing is destroyed during one).
+- Evaluated at 1 fps only.
+
+## Mid Boss, Rejuvenator and Soul Urn (investigated, not implemented)
+
+Evidence images are in the lead's worktree under `data/minimap/evidence/` (git-ignored).
+Observations are from match 112691800; API `mid_boss`: killed at 974 s (claimed by team 0)
+and 1454 s (claimed by team 1).
+
+- **Mid Boss alive or dead, minimap** (`midboss_minimap_g1.png`): a yellow winged icon sits at
+  the map centre (about x 200, y 216 in the crop) while the boss is alive and becomes a dark
+  disc after a kill. A yellow-pixel test on that disc read "alive" until the first kill, dark
+  from about 1030 s, yellow again around 1390 to 1430 s (974 + 420 = 1394) and dark after
+  1470 s. The moment of the kill itself is hidden: all ten portraits are on the spot.
+- **Mid Boss kill time, top strip** (`midboss_top_g1.png`): a respawn countdown appears under
+  the game clock at the kill: `7:00` at clock 16:14 (= 974 s) and `6:00` at 24:15 (1454 s is
+  24:14). Reading that timer by OCR would give the kill time to about a second. This looks
+  like the better source.
+- **Rejuvenator owner, top strip**: yellow winged icons (one to three) appear under the soul
+  bar of the claiming side about 4 to 10 s after the kill and stay for at least 40 s: under
+  amber's bar after the first kill (team 0) and under sapphire's after the second (team 1).
+  Matches the API in both cases; n = 2.
+- **Soul Urn** (`urn_minimap_g1.png`, `urn_top_g1.png`): on the minimap a teal urn icon follows
+  the carrier and a glowing urn outline marks a fixed spot at the map edge (teal, once red).
+  In the top strip a small teal urn appears under the carrier's portrait. What red means and
+  how a delivery looks were not established; the API payload has no urn events to check
+  against.

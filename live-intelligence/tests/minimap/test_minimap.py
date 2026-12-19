@@ -181,3 +181,16 @@ def test_tracker_on_fixture_sequence(reader):
     assert len(keys) == 5
     assert all(":guardian:" in k for k in keys)
     assert all(e.time_s == 5.0 for e in events)
+    counts = t.lost_counts()
+    assert counts["amber_guardians_lost"] == 3
+    assert counts["sapphire_guardians_lost"] == 2  # the third is under a portrait
+    assert counts["amber_walkers_lost"] == counts["sapphire_base_lost"] == 0
+
+
+def test_tracker_accepts_the_pipeline_call_form():
+    # update(structures_as_dicts, video_time_s) -> events that unpack as (key, time_s)
+    t = StructureTracker(arm_frames=3, window=12, absent_needed=10)
+    out = []
+    for i, present in enumerate([True] * 4 + [False] * 10):
+        out += t.update([{"key": KEY, "present": present, "score": 0.0}], float(i))
+    assert [(key, time_s) for key, time_s in out] == [(KEY, 4.0)]

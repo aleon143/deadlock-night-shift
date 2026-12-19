@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import json
 from collections import deque
-from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -156,6 +155,11 @@ class DestructionEvent:
     time_s: float  # time of the first frame of the sustained absence (best estimate)
     declared_s: float  # time of the frame at which the tracker became sure
 
+    def __iter__(self):
+        """Unpacks as `(key, time_s)`, the pair the engine consumes."""
+        yield self.key
+        yield self.time_s
+
 
 class StructureTracker:
     """k-of-n debouncing of `StructureObs` into one-way destruction events.
@@ -201,9 +205,38 @@ class StructureTracker:
             return False
         return True if self._seen.get(key, 0) >= self.arm_frames else None
 
-    def update(self, time_s: float, observations: Iterable[StructureObs]) -> list[DestructionEvent]:
+    def lost_counts(self) -> dict[str, int]:
+        """Destroyed structures per side as the contract's state features (docs/contracts.md §2):
+        `<side>_guardians_lost`, `<side>_walkers_lost`, `<side>_base_lost` (base guardians +
+        shrines). Counts what has been declared so far; never decreases."""
+        out = {
+            f"{side}_{name}": 0
+            for side in ("amber", "sapphire")
+            for name in ("guardians_lost", "walkers_lost", "base_lost")
+        }
+        names = {
+            "guardian": "guardians_lost",
+            "walker": "walkers_lost",
+            "base_guardian": "base_lost",
+            "shrine": "base_lost",
+        }
+        for key in self.destroyed:
+            side, tier = key.split(":")[:2]
+            if tier in names:
+                out[f"{side}_{names[tier]}"] += 1
+        return out
+
+    def update(self, time_s, observations=None) -> list[DestructionEvent]:
+        """Feed one frame. Accepts `update(time_s, observations)` or, as the pipeline calls it,
+        `update(observations, time_s)`; an observation is a `StructureObs` or a dict with at
+        least `key` and `present`. Each returned event unpacks as `(key, time_s)`."""
+        if not isinstance(time_s, int | float):
+            time_s, observations = observations, time_s
         events = []
-        for obs in observations:
+        for item in observations:
+            obs = (
+                StructureObs(item["key"], item["present"], 0.0) if isinstance(item, dict) else item
+            )
             if obs.present is None or obs.key in self.destroyed:
                 continue
             seen = self._seen.get(obs.key, 0)
