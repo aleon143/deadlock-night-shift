@@ -183,13 +183,13 @@ const strip = m.series_strip;
                   {g.match_id !== null && g.status.startsWith('eligible') && !current ? (
                     <a class="game" href={href(`match/${g.match_id}/`)}>
                       <span class="g">{label}</span>
-                      <span class="res">{result}</span>
+                      <span class:list={['res', { winner: g.winner }]}>{result}</span>
                       <span class="dur num">{formatDuration(g.duration_s)}</span>
                     </a>
                   ) : (
                     <span class:list={['game', { current }]} aria-current={current ? 'page' : undefined}>
                       <span class="g">{label}</span>
-                      <span class="res">{result}</span>
+                      <span class:list={['res', { winner: g.winner }]}>{result}</span>
                       <span class="dur num">{g.duration_s === null ? STATUS_LABELS[g.status] : formatDuration(g.duration_s)}</span>
                     </span>
                   )}
@@ -396,6 +396,10 @@ const strip = m.series_strip;
     grid-column: 1 / -1;
     color: var(--text-muted);
     font-size: var(--text-xs);
+  }
+  /* A game with a winner: the winner's text in normal colour, the duration stays muted. */
+  .game .res.winner {
+    color: var(--text);
   }
   .boards {
     display: grid;

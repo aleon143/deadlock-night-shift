@@ -14,8 +14,10 @@ import EmptyState from '../components/EmptyState.svelte';
 import LowSampleBadge from '../components/LowSampleBadge.svelte';
 import LatestEventPanelView from '../components/LatestEventPanel.astro';
 import SideBadge from '../components/SideBadge.svelte';
+import ResultTag from '../components/ResultTag.astro';
 import type { PageHome, Rate, SeriesSummary } from '../lib/contracts.gen';
 import { eventHeaderArt, hasData, heroColours, loadCoverage, loadEvent, loadGlossary, loadHome, loadMatches } from '../lib/data';
+import { seriesOutcome } from '../lib/entity-tables';
 import { latestEventPanel } from '../lib/latest-event';
 import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
 import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/matches-list';
@@ -124,16 +126,26 @@ const counters: [string, number | null][] = home
               <div class="card"><EmptyState title="No series yet" message="No series has been played in the archive." /></div>
             ) : (
               <ul class="series-list">
-                {home.latest_series.map((s) => (
-                  <li class="series card">
+                {home.latest_series.map((s) => {
+                  const o = seriesOutcome(s);
+                  return (
+                  <li class="series card" data-winner-side={o.a === 'won' ? 'a' : o.b === 'won' ? 'b' : undefined}>
                     <p class="series-meta eyebrow">
                       <a href={href(`event/${s.event.event_id}/`)}>{s.event.name}</a>{stageSuffix(s.stage)}
                       {s.region && ` · ${s.region}`}
                     </p>
                     <p class="score">
-                      <a class:list={['team', { won: s.winner?.team_id === s.team_a.team_id }]} href={href(`team/${s.team_a.team_id}/`)}>{s.team_a.name}</a>
-                      <span class="num nums" aria-label={`${s.score.team_a} to ${s.score.team_b}`}>{s.score.team_a}–{s.score.team_b}</span>
-                      <a class:list={['team', 'b', { won: s.winner?.team_id === s.team_b.team_id }]} href={href(`team/${s.team_b.team_id}/`)}>{s.team_b.name}</a>
+                      <span class="team-cell">
+                        <a class="team" data-outcome={o.a} href={href(`team/${s.team_a.team_id}/`)}>{s.team_a.name}</a>
+                        {o.a === 'won' && <ResultTag awarded={o.awarded} />}
+                      </span>
+                      <span class="nums" aria-label={`${s.score.team_a} to ${s.score.team_b}`}>
+                        <span class="num score-num" data-outcome={o.a}>{s.score.team_a}</span>–<span class="num score-num" data-outcome={o.b}>{s.score.team_b}</span>
+                      </span>
+                      <span class="team-cell b">
+                        <a class="team" data-outcome={o.b} href={href(`team/${s.team_b.team_id}/`)}>{s.team_b.name}</a>
+                        {o.b === 'won' && <ResultTag awarded={o.awarded} />}
+                      </span>
                     </p>
                     <p class="result muted">{seriesResult(s)}</p>
                     <ol class="games">
@@ -142,7 +154,7 @@ const counters: [string, number | null][] = home
                           <li>
                             <a class="game-link" href={href(`match/${g.match_id}/`)}>
                               Game {g.game_number ?? '?'}
-                              {g.winner && <span class="muted">· {g.winner.name}</span>}
+                              {g.winner && <span class="game-winner">· {g.winner.name}</span>}
                               <span class="num muted">{formatDuration(g.duration_s)}</span>
                             </a>
                           </li>
@@ -152,7 +164,8 @@ const counters: [string, number | null][] = home
                       )}
                     </ol>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </section>
@@ -340,16 +353,46 @@ const counters: [string, number | null][] = home
     gap: var(--space-3);
     font-weight: 600;
   }
+  .team-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    min-width: 0;
+  }
+  .team-cell.b {
+    justify-content: flex-end;
+    text-align: end;
+  }
   .score .team {
     color: var(--text);
     text-decoration: none;
+    overflow-wrap: anywhere;
   }
-  .score .team.b {
-    text-align: end;
+  .score .team[data-outcome='won'] {
+    font-weight: 700;
   }
-  .score .team.won::after {
-    content: ' ✓';
-    color: var(--positive);
+  .score .team[data-outcome='lost'],
+  .score-num[data-outcome='lost'] {
+    color: var(--text-muted);
+  }
+  .score-num[data-outcome='won'] {
+    color: var(--text);
+    font-weight: 700;
+  }
+  /* A 3px accent edge on the winner's side. */
+  .series[data-winner-side='a'] {
+    box-shadow:
+      inset 3px 0 0 var(--accent),
+      var(--lit-edge);
+  }
+  .series[data-winner-side='b'] {
+    box-shadow:
+      inset -3px 0 0 var(--accent),
+      var(--lit-edge);
+  }
+  .game-winner {
+    color: var(--text);
   }
   .nums {
     font-size: var(--text-lg);
