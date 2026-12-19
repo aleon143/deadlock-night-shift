@@ -141,6 +141,43 @@ All 548 DLNS archive payloads carry the three collections.
 side is only observable 4-10 s later. `<side>_mid_boss` credits a claim once
 `destroyed_time_s + 10 <= t`.
 
+## 4b. Second iteration (2026-12-19): §6 columns, context table, ranked hero aggregates
+
+Built with `--suffix _f3`, so the v2 datasets stay untouched:
+
+```sh
+uv run python -m dlns_live.ml.dataset dlns --suffix _f3          # dlns_f3 + dlns_context_f3
+uv run python -m dlns_live.ml.dataset highrank --stratum eternus --suffix _f3
+uv run python -m dlns_live.acquire.herostats download            # 3 requests
+```
+
+- `dlns_f3` / `highrank_eternus_f3`: the v2 columns, value for value (checked with
+  `DataFrame.equals` on the shared columns, 4,262 and 154,621 rows), plus the eight §6.2
+  columns `<side>_souls_top_share`, `<side>_souls_spread`, `<side>_dead_s`,
+  `<side>_rejuv_active` (definitions in `features.extra_state_at`). No new payload field is
+  needed: per-player `net_worth` snapshots, `death_details` and `mid_boss` were already stored.
+- **Rejuvenator duration.** 180 s, from deadlock.wiki/Rejuvenator (read 2026-12-19): the
+  Rejuvenation Credit buff "lasts 3 minutes or until all credits are consumed"; the page's
+  update history lists no change to that duration. This is a community wiki, not Valve patch
+  notes, and the payload has no buff event (checked: no item or power-up entry appears for
+  the claiming team after a mid-boss kill), so the duration could not be verified from data.
+  Early expiry when all credits are used is not observable and is ignored. The window starts
+  at kill + 10 s (claim delay above); the real claim is 6.5-10 s after the kill.
+- `dlns_context_f3`: one row per DLNS match: `amber_team` / `sapphire_team` from `games.csv`
+  (None for the 48 `eligible_no_sides` games), heroes from the payload player list, bans from
+  `drafts.csv`. The `drafts.csv` picks agree with the payload heroes on all 908 sides that
+  have both; 454 of 548 matches have bans.
+- `api_herostats/eternus_weekly.json`: `/v1/analytics/hero-stats` bucketed by start week,
+  ranked, normal mode, lobby average badge 110-116, since 2025-07-01, for all games, games of
+  at most 30 minutes and games of at least 40 minutes. Only `hero_id`, `bucket`, `wins`,
+  `matches` are stored (aggregates; no player data). **Coverage: the endpoint has Eternus data
+  only from late August 2026** (monthly totals: Aug 9 matches, Sep 2,429, Oct 11,326, Nov
+  3,543, Dec 3,759 at fetch time), so no DLNS training game and no validation game has a
+  ranked draft prior computed from weeks before it. The prior exists in code
+  (`context.RankedHeroPrior`) but could not be validated.
+- The Eternus bulk corpus does not store `hero_id` (it is not in the allowlist), so per-hero
+  win-rate slopes by game time were taken from the aggregate endpoint above instead.
+
 ## 5. Counts
 
 All numbers from the manifests written by the commands above on 2026-12-19.

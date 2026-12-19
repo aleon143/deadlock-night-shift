@@ -227,3 +227,35 @@ def latency(
             "max_ms": float(np.max(timings)),
         }
     return out
+
+
+def paired_bootstrap(
+    match_ids: np.ndarray,
+    y: np.ndarray,
+    p_new: np.ndarray,
+    p_base: np.ndarray,
+    n_boot: int = 1000,
+    seed: int = 0,
+    names: tuple[str, ...] = ("log_loss", "brier", "auc"),
+) -> dict[str, dict[str, float]]:
+    """``metric(p_new) - metric(p_base)`` with a 95 % interval from one shared match-level
+    resample per replicate (paired: both models see the same matches)."""
+    rng = np.random.default_rng(seed)
+    order = np.argsort(match_ids, kind="stable")
+    ids, y, p_new, p_base = match_ids[order], y[order], p_new[order], p_base[order]
+    _, starts, counts = np.unique(ids, return_index=True, return_counts=True)
+    blocks = [np.arange(s, s + c) for s, c in zip(starts, counts, strict=True)]
+    diffs: dict[str, list[float]] = {name: [] for name in names}
+    for _ in range(n_boot):
+        rows = np.concatenate([blocks[i] for i in rng.integers(0, len(blocks), len(blocks))])
+        for name in names:
+            fn = METRICS[name]
+            diffs[name].append(fn(y[rows], p_new[rows]) - fn(y[rows], p_base[rows]))
+    return {
+        name: {
+            "diff": METRICS[name](y, p_new) - METRICS[name](y, p_base),
+            "lo": float(np.nanpercentile(v, 2.5)),
+            "hi": float(np.nanpercentile(v, 97.5)),
+        }
+        for name, v in diffs.items()
+    }

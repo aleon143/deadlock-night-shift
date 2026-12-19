@@ -11,6 +11,7 @@ here; nothing is typed by hand.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import platform
 from datetime import UTC, datetime
@@ -34,12 +35,14 @@ from dlns_live.ml.splits import Split, assert_no_leakage, chrono_split
 from dlns_live.ml.train import (
     HIGHRANK_FRACTIONS,
     Data,
+    attach_context,
     load_data,
     load_dataset,
     prepare_highrank,
     run_recipe,
     save_model,
     test_metrics,
+    with_context,
 )
 
 REPORTS = PROJECT_DIR / "docs" / "reports"
@@ -202,22 +205,28 @@ def main() -> int:
     parser.add_argument("--name", default="v2")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--secondary", default=None, help="optional secondary stratum dataset")
+    parser.add_argument("--suffix", default="_f3", help="dataset suffix (_f3: with §6 columns)")
+    parser.add_argument("--context", default="elo_diff", help="context head features ('' for none)")
+    parser.add_argument(
+        "--baseline", default="v2", help="model the new one must beat on DLNS validation"
+    )
     args = parser.parse_args()
     REPORTS.mkdir(parents=True, exist_ok=True)
     out: list[str] = []
     results: dict[str, Any] = {}
 
-    data = load_data("eternus")
+    data = load_data("eternus", args.suffix)
     d, h = data.dlns_split, data.highrank_split
     assert h is not None and data.highrank is not None and data.manifests is not None
-    raw_highrank, _ = load_dataset("highrank_eternus")
+    raw_highrank, _ = load_dataset(f"highrank_eternus{args.suffix}")
     n_raw = raw_highrank["match_id"].nunique()
     n_abandon = raw_highrank.loc[raw_highrank["abandons"] > 0, "match_id"].nunique()
 
     out.append("# Model evaluation\n")
     out.append(
         f"Generated {datetime.now(UTC).isoformat(timespec='seconds')} by "
-        f"`uv run python scripts/ml_report.py --name {args.name}` (seed {args.seed}). "
+        f"`uv run python scripts/ml_report.py --name {args.name} --context '{args.context}'` "
+        f"(seed {args.seed}). "
         "Every number below was computed by that command; intervals are 95 % percentile "
         f"bootstraps that resample whole matches ({N_BOOT} resamples). DLNS match data "
         "originates from the dlns-stats community project.\n"
@@ -404,6 +413,102 @@ def main() -> int:
     out.append(table(["comparison", "tier", "log loss difference, 95 % interval"], diff_rows))
     results["selected"] = selected
     results["val_mean_log_loss"] = val_mean
+
+    # 3b. pre-game context head and the v3 decision (validation only) --------------------------
+    features = tuple(f for f in args.context.split(",") if f)
+    shipped, ctx_report = best, reports[selected]
+    if features:
+        shipped = copy.deepcopy(best)
+        ctx_report = copy.deepcopy(reports[selected])
+        attach_context(shipped, data, features, ctx_report)
+        ctx_metrics = test_metrics(shipped, data, N_BOOT)
+        dv, dt_ = with_context(shipped, d.val, data), with_context(shipped, d.test, data)
+        ctx_mean = float(np.mean([ctx_metrics["dlns_val"][str(t)]["log_loss"] for t in (1, 2, 3)]))
+        adopted = ctx_mean < val_mean[selected]
+        out.append("## 3b. Pre-game context (team strength) and the v3 decision\n")
+        tuning = ctx_report["context"]
+        out.append(
+            f"Context features in the head: `{', '.join(features)}`. Elo per registry team from "
+            "league results strictly before each match (K = "
+            f"{tuning['elo']['k'] if tuning['elo'] else 'n/a'}, ratings decay towards the mean "
+            f"with a half-life of {tuning['elo']['half_life_days'] if tuning['elo'] else 'n/a'} "
+            "days; both tuned on DLNS training-period games by Elo's own pre-game log loss). The "
+            "head `a * z + (c_early * (1 - v) + c_late * v) * elo_diff` replaces Platt scaling "
+            "when the context is known and is fitted on DLNS train (L2 strength by grouped "
+            "cross-validation inside DLNS train). Without context the prediction is exactly the "
+            "Platt one. The full ablation study (draft, side prior, §6.2 state features, "
+            "LightGBM) is in [model-eval-ablation.md](model-eval-ablation.md).\n"
+        )
+        rows = []
+        for t in (1, 2, 3):
+            pv = shipped.predict_frame(dv, t)
+            pb = best.predict_frame(d.val, t)
+            diff = ev.paired_bootstrap(
+                d.val["match_id"].to_numpy(), d.val["label"].to_numpy(), pv, pb, N_BOOT
+            )
+            rows.append([t, fmt(metrics[selected]["dlns_val"][str(t)]["log_loss"]),
+                         fmt(ctx_metrics["dlns_val"][str(t)]["log_loss"]),
+                         f"{diff['log_loss']['diff']:+.4f} [{diff['log_loss']['lo']:+.4f}, {diff['log_loss']['hi']:+.4f}]",
+                         f"{diff['auc']['diff']:+.4f} [{diff['auc']['lo']:+.4f}, {diff['auc']['hi']:+.4f}]"])  # fmt: skip
+        out.append("DLNS **validation** (the decision split), paired by match:\n")
+        out.append(table(["tier", f"{args.baseline} recipe", "with context", "difference [95 %]", "AUC difference [95 %]"], rows))  # fmt: skip
+        out.append(
+            f"Mean validation log loss over tiers 1-3: {args.baseline} recipe {val_mean[selected]:.4f}, "
+            f"with context {ctx_mean:.4f}. Rule fixed before the test split was read: the new "
+            f"model becomes `models/current` only if this mean is lower. Decision: "
+            + ("**adopted**" if adopted else f"**not adopted**; `{args.baseline}` stays current")
+            + ". Every interval above includes zero: the gain is a point estimate on 105 matches, "
+            "not an established improvement.\n"
+        )
+        rows = []
+        for t in (1, 2, 3):
+            rows.append(
+                metric_row(
+                    f"{args.baseline} recipe, tier {t}", metrics[selected]["dlns_test"][str(t)]
+                )
+            )
+            rows.append(metric_row(f"with context, tier {t}", ctx_metrics["dlns_test"][str(t)]))
+        out.append("DLNS test, read once after the decision above (exploratory, see section 3):\n")
+        out.append(table(["model", *METRIC_HEADERS], rows))
+        diff_rows = []
+        for t in (1, 2, 3):
+            diff = ev.paired_bootstrap(d.test["match_id"].to_numpy(), d.test["label"].to_numpy(),
+                                       shipped.predict_frame(dt_, t), best.predict_frame(d.test, t), N_BOOT)  # fmt: skip
+            diff_rows.append(
+                [
+                    t,
+                    *(
+                        f"{diff[m]['diff']:+.4f} [{diff[m]['lo']:+.4f}, {diff[m]['hi']:+.4f}]"
+                        for m in ("log_loss", "auc")
+                    ),
+                ]
+            )
+        out.append(
+            table(
+                ["tier", "test log loss difference [95 %]", "test AUC difference [95 %]"], diff_rows
+            )
+        )
+        early_rows = []
+        for split_label, plain, withc in (("val", d.val, dv), ("test", d.test, dt_)):
+            a = ev.by_minute(plain, best.predict_frame(plain, 2))
+            b = ev.by_minute(withc, shipped.predict_frame(withc, 2))
+            for i, minute in enumerate(a["minute"]):
+                if minute > 15:
+                    continue
+                ra, rb = a.iloc[i], b.iloc[i]
+                early_rows.append([split_label, minute, int(ra["n_rows"]), fmt(ra["log_loss"]), fmt(rb["log_loss"]),
+                                   fmt(ra["auc"], 3), fmt(rb["auc"], 3), fmt(ra["ece"], 3), fmt(rb["ece"], 3)])  # fmt: skip
+        out.append("First 15 minutes, tier 2 (the live tier), without / with context:\n")
+        out.append(table(["split", "minute", "rows", "log loss", "log loss ctx", "AUC", "AUC ctx", "ECE", "ECE ctx"], early_rows))  # fmt: skip
+        results["context"] = {
+            "features": list(features),
+            "tuning": tuning,
+            "val_mean_log_loss": ctx_mean,
+            "adopted": adopted,
+            "metrics": ctx_metrics,
+        }
+        if not adopted:
+            shipped, ctx_report = best, reports[selected]
 
     # 4. ranked -> pro generalization -------------------------------------------------------
     out.append("## 4. Ranked-to-professional generalization\n")
@@ -597,7 +702,10 @@ def main() -> int:
         }
 
     # 6. selected model in depth ----------------------------------------------------------
-    out.append(f"## 6. Selected model `{selected}` in depth\n")
+    d_test = with_context(shipped, d.test, data)
+    out.append(
+        f"## 6. Shipped model (`{selected}`{' + context' if shipped is not best else ''}) in depth\n"
+    )
     side = reports[selected]["side_advantage"]
     out.append(
         f"Side advantage in its fit data: amber won {side['amber_win_rate']:.3f} of "
@@ -619,17 +727,17 @@ def main() -> int:
     out.append("### Calibration\n")
     rows = []
     curves = {}
-    for label, frame in (("DLNS test", d.test), ("Eternus test", h.test)):
+    for label, frame in (("DLNS test", d_test), ("Eternus test", h.test)):
         y = frame["label"].to_numpy()
         for tier in (1, 2, 3):
-            model = best.tiers[tier]
+            model = shipped.tiers[tier]
             derived = derive(frame_getter(frame), tier)
             raw = 1 / (1 + np.exp(-model.score(derived)))
-            p = model.predict(derived)
+            p = model.predict_frame(frame)
             rows.append([label, tier, fmt(ev.ece(y, raw)), fmt(ev.ece(y, p)), fmt(ev.log_loss(y, raw)),
                          fmt(ev.log_loss(y, p)), f"{model.cal_a:.3f}", f"{model.cal_b:.3f}"])  # fmt: skip
         curves[f"{label} ({frame['match_id'].nunique()} matches)"] = ev.reliability(
-            y, best.predict_frame(frame, 3)
+            y, shipped.predict_frame(frame, 3)
         )
     out.append(
         table(
@@ -666,11 +774,11 @@ def main() -> int:
 
     out.append("### By game minute\n")
     for label, frame, fname, min_rows in (
-        ("DLNS test", d.test, "by-minute-dlns.png", 30),
+        ("DLNS test", d_test, "by-minute-dlns.png", 30),
         ("Eternus test", h.test, "by-minute-highrank.png", 100),
     ):
         per_tier = {
-            f"tier {t}": ev.by_minute(frame, best.predict_frame(frame, t)) for t in (1, 2, 3)
+            f"tier {t}": ev.by_minute(frame, shipped.predict_frame(frame, t)) for t in (1, 2, 3)
         }
         rows = []
         for i, minute in enumerate(per_tier["tier 3"]["minute"]):
@@ -705,10 +813,10 @@ def main() -> int:
     out.append("### By gameplay patch\n")
     for label, frame in (
         ("Eternus test", h.test),
-        ("DLNS test", d.test),
+        ("DLNS test", d_test),
         ("DLNS, all games (ranked-only model, out of sample)", data.dlns),
     ):
-        model = rank_only if frame is data.dlns else best
+        model = rank_only if frame is data.dlns else shipped
         patch = ev.by_column(frame, model.predict_frame(frame, 3), "gameplay_patch_id")
         out.append(f"{label}, tier 3:\n")
         out.append(
@@ -749,14 +857,14 @@ def main() -> int:
         "features is the tier fallback: tier 2 = no minimap/objectives, tier 1 = souls and "
         "clock only (kills missing), tier 0 = clock only.\n"
     )
-    for label, frame in (("DLNS test", d.test), ("Eternus test", h.test)):
+    for label, frame in (("DLNS test", d_test), ("Eternus test", h.test)):
         rows = []
         for tier in (3, 2, 1, 0):
             rows.append(
                 [
                     f"clean, tier {tier}",
                     *metric_row(
-                        "", ev.evaluate_frame(frame, best.predict_frame(frame, tier), 0), False
+                        "", ev.evaluate_frame(frame, shipped.predict_frame(frame, tier), 0), False
                     )[3:],
                 ]
             )
@@ -765,27 +873,49 @@ def main() -> int:
             for tier in (3, 2, 1):
                 if scenario in ("kills_pm1", "alive_unknown_6") and tier == 1:
                     continue
-                m = ev.evaluate_frame(noisy, best.predict_frame(noisy, tier), 0)
+                m = ev.evaluate_frame(noisy, shipped.predict_frame(noisy, tier), 0)
                 rows.append([f"{scenario}, tier {tier}", *metric_row("", m, False)[3:]])
         out.append(f"{label} ({frame['match_id'].nunique()} matches, {len(frame)} rows):\n")
         out.append(table(["input", "log loss", "Brier", "ECE", "ROC-AUC", "accuracy"], rows))
 
     # 7. save + latency -------------------------------------------------------------------
-    report = reports[selected] | {
+    report = ctx_report | {
         "selected_by": "mean DLNS val log loss, tiers 1-3",
     }
-    directory = save_model(best, report, data, args.name, metrics[selected])
+    final_metrics = results["context"]["metrics"] if shipped is not best else metrics[selected]
+    directory = save_model(shipped, report, data, args.name, final_metrics)
     loaded = load_model(directory)
     sample = [
         {k: float(v) for k, v in row.items()}
         for row in d.test[list(ALL_FEATURE_KEYS)].head(500).to_dict("records")
     ]
+    contexts = []
+    if data.context is not None:
+        from dlns_live.ml.context import context_of_row
+
+        by_id = {int(r.match_id): context_of_row(r) for r in data.context.itertuples(index=False)}
+        contexts = [by_id[int(m)] for m in d.test["match_id"].head(500)]
     check = np.array([loaded.predict(row).p_amber for row in sample])
     assert np.allclose(check, best.predict_frame(d.test.head(500), MAX_TIER), atol=1e-9)
+    if contexts and shipped is not best:
+        check = np.array(
+            [loaded.predict(r, c).p_amber for r, c in zip(sample, contexts, strict=True)]
+        )
+        assert np.allclose(check, shipped.predict_frame(d_test.head(500), MAX_TIER), atol=1e-9)
     lat = ev.latency(loaded, sample)
+    if contexts:
+        import time as _time
+
+        timings = []
+        for r, c in zip(sample, contexts, strict=True):
+            start = _time.perf_counter()
+            loaded.predict(r, c)
+            timings.append((_time.perf_counter() - start) * 1000)
+        lat["3 + context"] = {"calls": len(timings), "median_ms": float(np.median(timings)),
+                              "p99_ms": float(np.percentile(timings, 99)), "max_ms": float(np.max(timings))}  # fmt: skip
     out.append("## 7. Inference latency\n")
     out.append(
-        f"`model.predict(features)` on one feature mapping, {platform.machine()} CPU, "
+        f"`model.predict(features[, context])` on one feature mapping, {platform.machine()} CPU, "
         f"Python {platform.python_version()}, single thread, model loaded from disk "
         f"(`{directory.name}`); the saved model reproduces the in-memory predictions to 1e-9.\n"
     )
@@ -807,6 +937,10 @@ def main() -> int:
     (REPORTS / "model-eval.md").write_text("\n".join(out))
     (REPORTS / "model-eval.json").write_text(json.dumps(results, indent=1, default=float))
     print(f"selected={selected} model={directory} version={loaded.model_version}")
+    if "context" in results:
+        print(
+            f"context adopted={results['context']['adopted']} val_mean={results['context']['val_mean_log_loss']:.4f} vs {val_mean[selected]:.4f}"
+        )
     for recipe in recipes:
         m = metrics[recipe]["dlns_test"]["3"]
         print(

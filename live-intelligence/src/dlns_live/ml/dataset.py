@@ -24,7 +24,7 @@ import pandas as pd
 
 from dlns_live.acquire.highrank import iter_matches, sha256_file
 from dlns_live.acquire.paths import data_root, dlns_archive_dir, dlns_registry_dir
-from dlns_live.ml.features import PayloadError, snapshot_rows
+from dlns_live.ml.features import PayloadError, normalize_match, snapshot_rows
 
 DLNS_STATUSES = ("eligible", "eligible_no_sides")
 
@@ -51,6 +51,75 @@ def _finish(rows: list[dict[str, Any]], patches: list[tuple[int, str, bool]]) ->
     frame["patch_id"] = [patch_for(s, patches, gameplay=False) for s in frame["start_time"]]
     frame["gameplay_patch_id"] = [patch_for(s, patches, gameplay=True) for s in frame["start_time"]]
     return frame.sort_values(["start_time", "match_id", "game_time_s"]).reset_index(drop=True)
+
+
+def load_drafts(registry: Path) -> dict[int, dict[str, list[int]]]:
+    """``{match_id: {"amber_picks": [...], "amber_bans": [...], ...}}`` from ``drafts.csv``."""
+    drafts: dict[int, dict[str, list[int]]] = {}
+    path = registry / "drafts.csv"
+    if not path.exists():
+        return drafts
+    with open(path, newline="") as fh:
+        for row in csv.DictReader(fh):
+            if row["side"] not in ("amber", "sapphire") or row["kind"] not in ("pick", "ban"):
+                continue
+            entry = drafts.setdefault(int(row["match_id"]), {})
+            entry.setdefault(f"{row['side']}_{row['kind']}s", []).append(int(row["hero_id"]))
+    return drafts
+
+
+def _ids(values: list[int] | tuple[int, ...] | None) -> str | None:
+    """Hero id list as a stable JSON string (parquet-friendly); None when unknown."""
+    return json.dumps(sorted(values)) if values else None
+
+
+def build_dlns_context(
+    archive: Path, registry: Path, frame: pd.DataFrame
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """One row per DLNS match of ``frame``: pre-game context (contract §6.1) and the result.
+
+    Teams come from ``games.csv`` (None for ``eligible_no_sides``), heroes from the payload's
+    player list (authoritative for picks), bans from ``drafts.csv``. ``hero_check`` counts how
+    often the ``drafts.csv`` picks agree with the payload heroes per side.
+    """
+    with open(registry / "games.csv", newline="") as fh:
+        games = {int(g["match_id"]): g for g in csv.DictReader(fh) if g["match_id"]}
+    drafts = load_drafts(registry)
+    rows = []
+    check: Counter[str] = Counter()
+    for match_id, first in frame.groupby("match_id").first().iterrows():
+        game = games[int(match_id)]
+        with gzip.open(archive / f"{int(match_id)}.json.gz", "rt") as fh:
+            match = normalize_match(json.load(fh))
+        draft = drafts.get(int(match_id), {})
+        for team, side in enumerate(("amber", "sapphire")):
+            picks = draft.get(f"{side}_picks")
+            if picks and match.heroes[team]:
+                check["agree" if sorted(picks) == list(match.heroes[team]) else "disagree"] += 1
+        rows.append(
+            {
+                "match_id": int(match_id),
+                "start_time": int(first["start_time"]),
+                "group": first["group"],
+                "label": int(first["label"]),
+                "label_source": first["label_source"],
+                "amber_team": game["amber_team"] or None,
+                "sapphire_team": game["sapphire_team"] or None,
+                "amber_heroes": _ids(match.heroes[0]),
+                "sapphire_heroes": _ids(match.heroes[1]),
+                "amber_bans": _ids(draft.get("amber_bans")),
+                "sapphire_bans": _ids(draft.get("sapphire_bans")),
+            }
+        )
+    context = pd.DataFrame(rows).sort_values(["start_time", "match_id"]).reset_index(drop=True)
+    info = {
+        "matches": len(context),
+        "with_teams": int(context["amber_team"].notna().sum()),
+        "with_heroes": int(context["amber_heroes"].notna().sum()),
+        "with_bans": int(context["amber_bans"].notna().sum()),
+        "hero_check_sides": dict(check),
+    }
+    return context, info
 
 
 def build_dlns(archive: Path, registry: Path) -> tuple[pd.DataFrame, dict[str, Any]]:
@@ -152,7 +221,9 @@ def write_dataset(frame: pd.DataFrame, info: dict[str, Any], name: str) -> Path:
         "last_start_time": datetime.fromtimestamp(int(frame["start_time"].max()), UTC).isoformat(),
         "matches_by_patch": {
             k: int(v) for k, v in frame.groupby("gameplay_patch_id")["match_id"].nunique().items()
-        },
+        }
+        if "gameplay_patch_id" in frame.columns
+        else None,
         "amber_win_rate": float(frame.groupby("match_id")["label"].first().mean()),
         "written_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
@@ -163,17 +234,24 @@ def write_dataset(frame: pd.DataFrame, info: dict[str, Any], name: str) -> Path:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build snapshot datasets.")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("dlns")
+    dl = sub.add_parser("dlns")
     hr = sub.add_parser("highrank")
     hr.add_argument("--stratum", default="eternus")
+    for p in (dl, hr):
+        p.add_argument(
+            "--suffix", default="", help="dataset name suffix, e.g. _f3 (keeps older datasets)"
+        )
     args = parser.parse_args(argv)
     registry = dlns_registry_dir()
     if args.command == "dlns":
         frame, info = build_dlns(dlns_archive_dir(), registry)
-        name = "dlns"
+        name = f"dlns{args.suffix}"
+        context, context_info = build_dlns_context(dlns_archive_dir(), registry, frame)
+        write_dataset(context, context_info, f"dlns_context{args.suffix}")
+        print(json.dumps(context_info, indent=1))
     else:
         frame, info = build_highrank(data_root() / "api_highrank" / args.stratum, registry)
-        name = f"highrank_{args.stratum}"
+        name = f"highrank_{args.stratum}{args.suffix}"
     path = write_dataset(frame, info, name)
     print(json.dumps(info, indent=1))
     print(f"wrote {path} ({len(frame)} rows)")

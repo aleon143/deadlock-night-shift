@@ -15,6 +15,7 @@ end-of-match stats sample is never emitted. Kills and alive counts come from ``d
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -26,6 +27,10 @@ WINDOW_S = 180
 # passed, so a snapshot never knows a claimant before a viewer could.
 MID_BOSS_CLAIM_DELAY_S = 10
 LABEL_SOURCE_API = "api"  # contract §5
+# Rejuvenation Credit buff: "lasts 3 minutes or until all credits are consumed, whichever comes
+# first" (deadlock.wiki/Rejuvenator, read 2026-12-19; no duration change in its update history).
+# Credit use is not observable in the payload, so the feature marks the 3-minute window only.
+REJUV_DURATION_S = 180
 
 TIER_KEYS: dict[int, tuple[str, ...]] = {
     0: ("game_time_s",),
@@ -60,6 +65,14 @@ def tier_feature_keys(tier: int) -> tuple[str, ...]:
 
 
 ALL_FEATURE_KEYS = tier_feature_keys(MAX_TIER)
+
+# Contract §6.2 state features. Optional: no tier requires them, so a consumer that never
+# supplies them gets exactly the §2 behaviour.
+EXTRA_STATE_KEYS: tuple[str, ...] = tuple(
+    f"{side}_{name}"
+    for name in ("souls_top_share", "souls_spread", "dead_s", "rejuv_active")
+    for side in ("amber", "sapphire")
+)
 
 # ECitadelTeamObjective (verified: bulk names vs per-match ids on match 156967141).
 _OBJECTIVE_KIND_BY_ID = {
@@ -118,6 +131,8 @@ class NormalizedMatch:
     winner: int | None  # 0 amber, 1 sapphire
     snapshot_times: tuple[int, ...]
     souls: tuple[tuple[int, ...], tuple[int, ...]]  # [team][snapshot] team net worth
+    # [team][player][snapshot] per-player net worth (players in slot order)
+    player_souls: tuple[tuple[tuple[int, ...], ...], tuple[tuple[int, ...], ...]]
     # [team] (death time, respawn duration, victim slot)
     deaths: tuple[tuple[tuple[int, int, int], ...], tuple[tuple[int, int, int], ...]]
     objectives: tuple[tuple[int, str, int], ...]  # (owner team, kind, destroyed_time_s > 0)
@@ -125,6 +140,7 @@ class NormalizedMatch:
     average_badge: int | None
     min_player_badge: int | None
     abandons: int
+    heroes: tuple[tuple[int, ...], tuple[int, ...]] = ((), ())  # [team] hero ids, if present
 
 
 def normalize_match(payload: dict[str, Any]) -> NormalizedMatch:
@@ -134,7 +150,8 @@ def normalize_match(payload: dict[str, Any]) -> NormalizedMatch:
         if len(players) != 12:
             raise PayloadError(f"{len(players)} players")
         times: tuple[int, ...] | None = None
-        souls = ([], [])
+        souls: tuple[list[list[int]], list[list[int]]] = ([], [])
+        heroes: tuple[list[int], list[int]] = ([], [])
         deaths: tuple[list[tuple[int, int, int]], list[tuple[int, int, int]]] = ([], [])
         team_sizes = [0, 0]
         ranks: list[int] = []
@@ -148,6 +165,9 @@ def normalize_match(payload: dict[str, Any]) -> NormalizedMatch:
             elif own != times:
                 raise PayloadError("stats snapshots are not aligned across players")
             souls[team].append([int(s["net_worth"]) for s in player["stats"]])
+            hero = player.get("hero_id")
+            if isinstance(hero, int) and not isinstance(hero, bool) and hero > 0:
+                heroes[team].append(hero)
             if not isinstance(player.get("death_details"), list):
                 raise PayloadError("death_details missing: kills and alive would be unknown")
             for death in player["death_details"]:
@@ -192,12 +212,18 @@ def normalize_match(payload: dict[str, Any]) -> NormalizedMatch:
                 tuple(sum(col) for col in zip(*souls[0], strict=True)),
                 tuple(sum(col) for col in zip(*souls[1], strict=True)),
             ),
+            player_souls=(tuple(map(tuple, souls[0])), tuple(map(tuple, souls[1]))),
             deaths=(tuple(sorted(deaths[0])), tuple(sorted(deaths[1]))),
             objectives=tuple(objectives),
             mid_boss=mid_boss,
             average_badge=badge if isinstance(badge, int) and badge > 0 else None,
             min_player_badge=min(ranks) if len(ranks) == 12 else None,
             abandons=abandons,
+            heroes=(
+                (tuple(sorted(heroes[0])), tuple(sorted(heroes[1])))
+                if len(heroes[0]) == 6 and len(heroes[1]) == 6
+                else ((), ())
+            ),
         )
     except (KeyError, TypeError, IndexError) as exc:
         raise PayloadError(f"malformed payload: {exc!r}") from exc
@@ -236,6 +262,41 @@ def state_at(match: NormalizedMatch, index: int) -> dict[str, float]:
     return features
 
 
+def extra_state_at(match: NormalizedMatch, index: int) -> dict[str, float]:
+    """Contract §6.2 features at snapshot ``index`` (information with time <= t only).
+
+    * ``souls_top_share``: richest player's net worth / team net worth (1/6 if the team has 0).
+    * ``souls_spread``: population standard deviation of the six player net worths.
+    * ``dead_s``: respawn seconds still to wait, summed over dead players. A player with
+      overlapping death intervals counts once, with the latest end.
+    * ``rejuv_active``: 1 while a Rejuvenator claim of this side is within its buff window
+      ``[kill + claim delay, kill + claim delay + REJUV_DURATION_S)``. The real claim happens
+      6.5-10 s after the kill, so the window can be off by a few seconds; early expiry when all
+      credits are used is not observable and is ignored.
+    """
+    t = match.snapshot_times[index]
+    out: dict[str, float] = {}
+    for team, side in enumerate(SIDES):
+        worth = [player[index] for player in match.player_souls[team]]
+        total = sum(worth)
+        mean = total / len(worth)
+        out[f"{side}_souls_top_share"] = max(worth) / total if total > 0 else 1.0 / len(worth)
+        out[f"{side}_souls_spread"] = math.sqrt(sum((w - mean) ** 2 for w in worth) / len(worth))
+        remaining: dict[int, int] = {}
+        for dt, dur, slot in match.deaths[team]:
+            if dt <= t < dt + dur:
+                remaining[slot] = max(remaining.get(slot, 0), dt + dur - t)
+        out[f"{side}_dead_s"] = float(sum(remaining.values()))
+        start = MID_BOSS_CLAIM_DELAY_S
+        out[f"{side}_rejuv_active"] = float(
+            any(
+                claimed == team and dt + start <= t < dt + start + REJUV_DURATION_S
+                for claimed, dt in match.mid_boss
+            )
+        )
+    return out
+
+
 def snapshot_indices(match: NormalizedMatch) -> list[int]:
     """Snapshots that are safe to emit: never the last sample, never one at/after the end."""
     return [i for i, t in enumerate(match.snapshot_times[:-1]) if 0 < t < match.duration_s]
@@ -244,7 +305,7 @@ def snapshot_indices(match: NormalizedMatch) -> list[int]:
 def snapshot_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
     """One row per stats snapshot, excluding the final end-of-match sample.
 
-    Each row holds the contract features plus ``match_id``, ``start_time``, ``duration_s``,
+    Each row holds the §2 and §6.2 features plus ``match_id``, ``start_time``, ``duration_s``,
     ``average_badge``, ``min_player_badge``, ``abandons`` and ``label`` (1 = amber won). Only the
     contract features may be fed to a model. Raises :class:`PayloadError` for a payload without
     a winner or with malformed data.
@@ -262,7 +323,10 @@ def snapshot_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
         "label": 1 if match.winner == 0 else 0,
         "label_source": LABEL_SOURCE_API,
     }
-    return [meta | state_at(match, index) for index in snapshot_indices(match)]
+    return [
+        meta | state_at(match, index) | extra_state_at(match, index)
+        for index in snapshot_indices(match)
+    ]
 
 
 def swap_sides(features: dict[str, Any]) -> dict[str, Any]:

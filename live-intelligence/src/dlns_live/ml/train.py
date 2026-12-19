@@ -34,6 +34,8 @@ import numpy as np
 import pandas as pd
 
 from dlns_live.acquire.paths import PROJECT_DIR, data_root, models_root
+from dlns_live.ml.context import CONTEXT_FEATURES
+from dlns_live.ml.context_fit import build_context_model, fit_head, match_context
 from dlns_live.ml.evaluate import evaluate_frame, log_loss
 from dlns_live.ml.features import ALL_FEATURE_KEYS, MAX_TIER
 from dlns_live.ml.model import (
@@ -64,6 +66,7 @@ class Data:
     highrank: pd.DataFrame | None = None
     highrank_split: Split | None = None
     manifests: dict[str, Any] | None = None
+    context: pd.DataFrame | None = None  # one row per DLNS match (dataset ``dlns_context``)
 
 
 def load_dataset(name: str) -> tuple[pd.DataFrame, dict[str, Any]]:
@@ -84,13 +87,18 @@ def prepare_highrank(frame: pd.DataFrame, before: int | None = None) -> pd.DataF
     return frame.reset_index(drop=True)
 
 
-def load_data(stratum: str | None = "eternus") -> Data:
-    dlns, dlns_manifest = load_dataset("dlns")
+def load_data(stratum: str | None = "eternus", suffix: str = "") -> Data:
+    """Datasets ``dlns{suffix}`` (+ ``dlns_context{suffix}`` when present) and
+    ``highrank_{stratum}{suffix}``."""
+    dlns, dlns_manifest = load_dataset(f"dlns{suffix}")
     dlns_split = chrono_split(dlns, DLNS_FRACTIONS)
     assert_no_leakage(dlns_split)
     data = Data(dlns, dlns_split, manifests={"dlns": dlns_manifest})
+    if (data_root() / "datasets" / f"dlns_context{suffix}.parquet").exists():
+        data.context, context_manifest = load_dataset(f"dlns_context{suffix}")
+        data.manifests["dlns_context"] = context_manifest  # type: ignore[index]
     if stratum:
-        raw, manifest = load_dataset(f"highrank_{stratum}")
+        raw, manifest = load_dataset(f"highrank_{stratum}{suffix}")
         highrank = prepare_highrank(raw)
         data.highrank = highrank
         data.highrank_split = chrono_split(highrank, HIGHRANK_FRACTIONS)
@@ -171,9 +179,52 @@ def run_recipe(recipe: str, data: Data, seed: int = 7) -> tuple[Bundle, dict[str
     return bundle, report
 
 
+def attach_context(
+    bundle: Bundle, data: Data, features: tuple[str, ...], report: dict[str, Any]
+) -> Bundle:
+    """Add pre-game context: ratings/priors tuned on DLNS train and one context head per tier,
+    fitted on DLNS train. Only the components ``features`` need are kept in the bundle."""
+    if data.context is None:
+        raise ValueError("context needs the dlns_context dataset (dataset dlns --suffix ...)")
+    cut_val = data.dlns_split.cut_val
+    cmodel, tuning = build_context_model(data.context, cut_val)
+    if "elo_diff" not in features:
+        cmodel.ratings = None
+    if "draft_league" not in features:
+        cmodel.heroes = None
+    if not {"draft_ranked", "draft_scaling"} & set(features):
+        cmodel.ranked = None
+    bundle.context = cmodel
+    train = with_context(bundle, data.dlns_split.train, data)
+    heads = {}
+    for tier, model in bundle.tiers.items():
+        model.head = fit_head(model, train, features, side_prior=False)
+        heads[str(tier)] = model.head.to_json()
+    bundle.context = cmodel
+    report["context"] = {
+        "features": list(features),
+        "elo": tuning["elo"] if cmodel.ratings is not None else None,
+        "hero_shrink": tuning["hero_shrink"] if cmodel.heroes is not None else None,
+        "heads": heads,
+    }
+    return bundle
+
+
+def with_context(bundle: Bundle, frame: pd.DataFrame, data: Data) -> pd.DataFrame:
+    """``frame`` plus the bundle's context features per match (NaN when unavailable)."""
+    if bundle.context is None or data.context is None:
+        return frame
+    per_match = match_context(bundle.context, data.context)
+    out = frame.drop(columns=[c for c in CONTEXT_FEATURES if c in frame.columns])
+    return out.merge(per_match, on="match_id", how="left").set_axis(frame.index)
+
+
 def test_metrics(bundle: Bundle, data: Data, n_boot: int = 500) -> dict[str, Any]:
     """Metrics per tier on the untouched test splits (DLNS, and high-rank when present)."""
-    frames = {"dlns_test": data.dlns_split.test, "dlns_val": data.dlns_split.val}
+    frames = {
+        "dlns_test": with_context(bundle, data.dlns_split.test, data),
+        "dlns_val": with_context(bundle, data.dlns_split.val, data),
+    }
     if data.highrank_split is not None:
         frames["highrank_test"] = data.highrank_split.test
     out: dict[str, Any] = {}
@@ -269,9 +320,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--name", required=True, help="model directory name under the models root")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--stratum", default="eternus", help="high-rank stratum (never mixed)")
+    parser.add_argument("--suffix", default="", help="dataset suffix, e.g. _f3")
+    parser.add_argument(
+        "--context",
+        default="",
+        help=f"comma-separated context head features from {CONTEXT_FEATURES}, e.g. elo_diff",
+    )
     args = parser.parse_args(argv)
-    data = load_data(None if args.recipe == "dlns" else args.stratum)
+    data = load_data(None if args.recipe == "dlns" else args.stratum, args.suffix)
     bundle, report = run_recipe(args.recipe, data, args.seed)
+    features = tuple(f for f in args.context.split(",") if f)
+    if features:
+        unknown = set(features) - set(CONTEXT_FEATURES)
+        if unknown:
+            parser.error(f"unknown context features {sorted(unknown)}")
+        attach_context(bundle, data, features, report)
     metrics = test_metrics(bundle, data)
     directory = save_model(bundle, report, data, args.name, metrics)
     print(json.dumps(_json_safe(report), indent=1))

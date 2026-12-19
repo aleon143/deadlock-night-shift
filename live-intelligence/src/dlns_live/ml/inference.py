@@ -3,12 +3,17 @@
     from dlns_live.ml.inference import load_model, Prediction
 
     model = load_model(path)            # directory with model files + manifest.json
-    pred = model.predict(features)      # contract §2 mapping, None = not observed
-    pred.p_amber, pred.p_sapphire, pred.tier, pred.model_version, pred.missing
+    pred = model.predict(features, context=None)   # §2/§6.2 mapping; optional §6.1 context
+    pred.p_amber, pred.p_sapphire, pred.tier, pred.model_version, pred.missing, pred.used_context
 
 ``predict`` is deterministic, offline, and takes well under 5 ms on a CPU. It uses the highest
 tier whose inputs are all present (not ``None``, finite). When even ``game_time_s`` is missing
 it returns the prior with ``tier == -1``.
+
+``context`` (contract §6.1) may be None, empty or partial. When the bundle has a context head
+and the context yields at least one of its features (e.g. a known registry team and
+``match_start_utc``), the head replaces the Platt calibration; ``used_context`` lists the
+context keys that contributed. Otherwise the result is exactly the context-free prediction.
 """
 
 from __future__ import annotations
@@ -17,6 +22,7 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from dlns_live.ml.features import MAX_TIER, TIER_KEYS
 from dlns_live.ml.model import Bundle, BundleError, derive
@@ -29,6 +35,7 @@ class Prediction:
     tier: int
     model_version: str
     missing: tuple[str, ...]
+    used_context: tuple[str, ...] = ()
 
 
 def _present(features: Mapping[str, float | None], key: str) -> bool:
@@ -43,9 +50,12 @@ class WinProbabilityModel:
         self.max_tier = max(bundle.tiers) if bundle.tiers else 0
 
     def predict(
-        self, features: Mapping[str, float | None], max_tier: int | None = None
+        self,
+        features: Mapping[str, float | None],
+        context: Mapping[str, Any] | None = None,
+        max_tier: int | None = None,
     ) -> Prediction:
-        """Win probability from a contract §2 feature mapping.
+        """Win probability from a contract §2 feature mapping and optional §6.1 context.
 
         ``max_tier`` caps the tier (for evaluation); by default the best available is used.
         """
@@ -62,13 +72,29 @@ class WinProbabilityModel:
                 break
             tier = candidate
         tier = min(tier, limit)
+        # A tier whose model also needs optional §6.2 inputs is used only when they are present.
+        while tier > 0 and not all(
+            _present(features, k) for k in self.bundle.tiers[tier].required_keys()
+        ):
+            tier -= 1
+        used: list[str] = []
         if tier <= 0:
             p_amber = self.bundle.prior_amber
         else:
-            derived = derive(lambda key: float(features[key]), tier)  # type: ignore[arg-type]
-            p_amber = float(self.bundle.tiers[tier].predict(derived)[0])
+            model = self.bundle.tiers[tier]
+            derived = derive(lambda key: float(features[key]), tier, model.extras)  # type: ignore[arg-type]
+            context_features: dict[str, float] = {}
+            if context and model.head is not None and self.bundle.context is not None:
+                context_features, keys = self.bundle.context.features(context)
+                context_features = {
+                    k: v for k, v in context_features.items() if k in model.head.features
+                }
+                used = keys if context_features else []
+            p_amber = float(model.predict(derived, context_features)[0])
         p_amber = min(max(p_amber, 0.0), 1.0)
-        return Prediction(p_amber, 1.0 - p_amber, tier, self.model_version, tuple(missing))
+        return Prediction(
+            p_amber, 1.0 - p_amber, tier, self.model_version, tuple(missing), tuple(used)
+        )
 
 
 def load_model(path: str | Path) -> WinProbabilityModel:
