@@ -299,3 +299,19 @@ def test_metrics_refuse_mixed_or_missing_label_sources(split, bundle):
         evaluate_frame(mixed, p, n_boot=0)
     with pytest.raises(ValueError, match="label_source"):
         evaluate_frame(frame.drop(columns="label_source"), p, n_boot=0)
+
+
+def test_bundle_without_context_head_ignores_team_context(model, split):
+    """v5 ships no context head: the pipeline still passes context (``predict`` accepts it),
+    and team keys must simply be ignored."""
+    context = {
+        "amber_team": "team-a",
+        "sapphire_team": "team-b",
+        "match_start_utc": 1_790_000_000,
+        "amber_heroes": [1, 2, 3, 4, 5, 6],
+        "sapphire_heroes": [7, 8, 9, 10, 11, 12],
+    }
+    for row in feature_rows(split.test, 10):
+        plain, with_ctx = model.predict(row), model.predict(row, context=context)
+        assert with_ctx.p_amber == plain.p_amber and with_ctx.tier == plain.tier
+        assert with_ctx.used_context == ()

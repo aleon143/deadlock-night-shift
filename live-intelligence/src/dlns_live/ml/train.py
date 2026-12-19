@@ -268,6 +268,8 @@ def save_model(
     manifests = data.manifests or {}
     data_hashes = {key: m.get("content_sha256") for key, m in sorted(manifests.items())}
     used = ["dlns"] if report["recipe"] == "dlns" else sorted(data_hashes)
+    if bundle.context is None:  # the context table is loaded when present, but not used
+        used = [k for k in used if k != "dlns_context"]
     data_hashes = {k: v for k, v in data_hashes.items() if k in used}
     version_hash = "-".join(str(v)[:8] for v in data_hashes.values())
     bundle.meta = {

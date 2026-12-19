@@ -23,10 +23,16 @@ from dlns_live.ml.context import (
 )
 from dlns_live.ml.context_fit import (
     CV_FOLDS,
+    ELO_HALF_LIFE,
+    ELO_K,
     cv_folds,
     cv_head_c,
+    cv_head_c_detail,
+    fit_head,
     fold_fit_columns,
+    fold_inputs,
     match_context,
+    tune_elo_games,
 )
 from dlns_live.ml.model import calibrate, fit_logistic
 from dlns_live.ml.splits import chrono_split
@@ -210,3 +216,78 @@ def test_cv_fits_only_on_earlier_folds_and_needs_the_context_model(cv_data, fram
     assert scores[str(c)] == min(scores.values())
     # Without context features no context model is needed (side prior only).
     cv_head_c(model, train, (), True)
+
+
+# -- round-2 verdict #3: Elo K / half-life tuned per CV fold -------------------------------------
+
+
+def _flip(ctx: pd.DataFrame, ids) -> pd.DataFrame:
+    out = ctx.copy()
+    out.loc[out["match_id"].isin(list(ids)), "label"] ^= 1
+    return out
+
+
+def test_held_outcomes_cannot_move_a_folds_elo_parameters_or_fitting_inputs(cv_data):
+    train, ctx = cv_data
+    folds = cv_folds(train)
+    names = ("elo_diff",)
+    games = games_from_context_frame(ctx)
+    for held in range(1, CV_FOLDS):
+        # Flip every outcome of the held fold and of all later folds.
+        flipped = _flip(ctx, train.loc[folds >= held, "match_id"].unique())
+        before = fold_inputs(_cmodel(ctx), ctx, train, names, folds, held)
+        after = fold_inputs(_cmodel(flipped), flipped, train, names, folds, held)
+        assert before.elo is not None and before.elo == after.elo
+        assert before.cutoff == after.cutoff
+        np.testing.assert_array_equal(before.fit["elo_diff"], after.fit["elo_diff"])
+        # The fold's choice uses only results that ended before its first kickoff ...
+        past = [g for g in games if g.available_at < before.cutoff]
+        assert before.elo["n_results"] == len(past)
+        assert before.elo["k"] == tune_elo_games(past)[0]["k"]
+        # ... while tuning on the whole period does see the flipped outcomes (sensitive test).
+        whole = [r["train_log_loss"] for r in tune_elo_games(games)[1]]
+        whole_flipped = [
+            r["train_log_loss"] for r in tune_elo_games(games_from_context_frame(flipped))[1]
+        ]
+        assert whole != whole_flipped
+
+
+def test_cv_records_the_per_fold_elo_choice(cv_data, frame):
+    train, ctx = cv_data
+    split = chrono_split(frame, (0.6, 0.2))
+    model = calibrate(fit_logistic(split.train, split.val, 1), split.val, False)
+    c, scores, detail = cv_head_c_detail(model, train, ("elo_diff",), False, _cmodel(ctx), ctx)
+    assert scores[str(c)] == min(scores.values())
+    assert [d["fold"] for d in detail] == list(range(1, CV_FOLDS))
+    for d in detail:
+        assert d["elo"]["k"] in ELO_K and d["elo"]["half_life_days"] in ELO_HALF_LIFE
+    head = fit_head(model, train, ("elo_diff",), False, _cmodel(ctx), ctx)
+    assert head.info["cv_folds"] == json.loads(json.dumps(detail))
+
+
+def test_real_flip_of_85256685_leaves_fold_4_parameters_unchanged():
+    """Codex extras r3, verdict #3: flipping match 85256685 (fold 4) moved the half-life tuned
+    on the whole training period from 90 to 180 days. Per-fold tuning must not move."""
+    from dlns_live.acquire.paths import data_root
+
+    if not (data_root() / "datasets" / "dlns_context_f3.parquet").exists():
+        pytest.skip("needs the local DLNS _f3 datasets")
+    from dlns_live.ml.context_fit import build_context_model, tune_elo
+    from dlns_live.ml.train import load_data
+
+    data = load_data(None, "_f3")
+    ctx, cut_val = data.context, data.dlns_split.cut_val
+    assert ctx is not None
+    flipped = _flip(ctx, [85256685])
+    cmodel, _ = build_context_model(ctx, cut_val)
+    cmodel_flipped, _ = build_context_model(flipped, cut_val)
+    train = data.dlns_split.train.merge(match_context(cmodel, ctx), on="match_id", how="left")
+    folds = cv_folds(train)
+    assert set(folds[train["match_id"] == 85256685]) == {4}
+    # The leak as reported: whole-period tuning moves.
+    assert tune_elo(ctx, cut_val)[0]["half_life_days"] == 90.0
+    assert tune_elo(flipped, cut_val)[0]["half_life_days"] == 180.0
+    before = fold_inputs(cmodel, ctx, train, ("elo_diff",), folds, 4)
+    after = fold_inputs(cmodel_flipped, flipped, train, ("elo_diff",), folds, 4)
+    assert before.elo == after.elo
+    np.testing.assert_array_equal(before.fit["elo_diff"], after.fit["elo_diff"])

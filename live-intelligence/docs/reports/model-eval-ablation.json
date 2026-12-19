@@ -376,7 +376,37 @@
        "1.0": 0.5070235684811089,
        "10.0": 0.5070235684811089
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": null,
+        "elo": null
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": null,
+        "elo": null
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": null,
+        "elo": null
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": null,
+        "elo": null
+       }
+      ]
      }
     }
    },
@@ -500,14 +530,64 @@
      "info": {
       "C": 10.0,
       "cv_log_loss": {
-       "0.01": 0.5015506403539542,
-       "0.03": 0.4984449894886335,
-       "0.1": 0.49421297982477563,
-       "0.3": 0.491194701220155,
-       "1.0": 0.48923381305988695,
-       "10.0": 0.48782473181340885
+       "0.01": 0.5007830671773236,
+       "0.03": 0.49770252382979197,
+       "0.1": 0.4937739064695383,
+       "0.3": 0.4903186498909833,
+       "1.0": 0.48762115324896804,
+       "10.0": 0.4855795183620555
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": 1759969676,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6761914719237403,
+         "n_results": 58
+        }
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": 1765412178,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6541398136809281,
+         "n_results": 120
+        }
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": 1772071561,
+        "elo": {
+         "k": 96.0,
+         "half_life_days": null,
+         "train_log_loss": 0.5901326275287774,
+         "n_results": 177
+        }
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": 1777499559,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": 180.0,
+         "train_log_loss": 0.6373842212130015,
+         "n_results": 236
+        }
+       }
+      ]
      }
     }
    },
@@ -638,7 +718,57 @@
        "1.0": 0.5048113701800487,
        "10.0": 0.5052349546387231
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": 1759969676,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6761914719237403,
+         "n_results": 58
+        }
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": 1765412178,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6541398136809281,
+         "n_results": 120
+        }
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": 1772071561,
+        "elo": {
+         "k": 96.0,
+         "half_life_days": null,
+         "train_log_loss": 0.5901326275287774,
+         "n_results": 177
+        }
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": 1777499559,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": 180.0,
+         "train_log_loss": 0.6373842212130015,
+         "n_results": 236
+        }
+       }
+      ]
      }
     }
    },
@@ -765,14 +895,64 @@
      "info": {
       "C": 10.0,
       "cv_log_loss": {
-       "0.01": 0.5015574131401523,
-       "0.03": 0.498455712126992,
-       "0.1": 0.49421691221444425,
-       "0.3": 0.4912029735022136,
-       "1.0": 0.4893421175228845,
-       "10.0": 0.48832348195945413
+       "0.01": 0.5007868651931704,
+       "0.03": 0.497698820180289,
+       "0.1": 0.4937441770653435,
+       "0.3": 0.4902871342106166,
+       "1.0": 0.48773324376022975,
+       "10.0": 0.48612923007215736
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": 1759969676,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6761914719237403,
+         "n_results": 58
+        }
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": 1765412178,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6541398136809281,
+         "n_results": 120
+        }
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": 1772071561,
+        "elo": {
+         "k": 96.0,
+         "half_life_days": null,
+         "train_log_loss": 0.5901326275287774,
+         "n_results": 177
+        }
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": 1777499559,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": 180.0,
+         "train_log_loss": 0.6373842212130015,
+         "n_results": 236
+        }
+       }
+      ]
      }
     }
    },
@@ -899,14 +1079,64 @@
      "info": {
       "C": 10.0,
       "cv_log_loss": {
-       "0.01": 0.5043837668801748,
-       "0.03": 0.5012313604519131,
-       "0.1": 0.497176501290309,
-       "0.3": 0.49455310385153955,
-       "1.0": 0.4927702364985685,
-       "10.0": 0.4918174214561852
+       "0.01": 0.5031857765380364,
+       "0.03": 0.49978593452622694,
+       "0.1": 0.4962050510404785,
+       "0.3": 0.49322791757869916,
+       "1.0": 0.4906995517339608,
+       "10.0": 0.48934718546732986
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": 1759969676,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6761914719237403,
+         "n_results": 58
+        }
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": 1765412178,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6541398136809281,
+         "n_results": 120
+        }
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": 1772071561,
+        "elo": {
+         "k": 96.0,
+         "half_life_days": null,
+         "train_log_loss": 0.5901326275287774,
+         "n_results": 177
+        }
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": 1777499559,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": 180.0,
+         "train_log_loss": 0.6373842212130015,
+         "n_results": 236
+        }
+       }
+      ]
      }
     }
    }
@@ -1034,7 +1264,37 @@
        "1.0": 0.5037746413401222,
        "10.0": 0.5037746413401222
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": null,
+        "elo": null
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": null,
+        "elo": null
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": null,
+        "elo": null
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": null,
+        "elo": null
+       }
+      ]
      }
     }
    },
@@ -1158,14 +1418,64 @@
      "info": {
       "C": 10.0,
       "cv_log_loss": {
-       "0.01": 0.4983051536565022,
-       "0.03": 0.49527104087297813,
-       "0.1": 0.4911422090760864,
-       "0.3": 0.4881927592595041,
-       "1.0": 0.4862645067081385,
-       "10.0": 0.4848615645602693
+       "0.01": 0.49756058186057595,
+       "0.03": 0.49457434177776793,
+       "0.1": 0.4907635353611304,
+       "0.3": 0.4873638775892206,
+       "1.0": 0.4846790011669355,
+       "10.0": 0.48264896018305936
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": 1759969676,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6761914719237403,
+         "n_results": 58
+        }
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": 1765412178,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6541398136809281,
+         "n_results": 120
+        }
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": 1772071561,
+        "elo": {
+         "k": 96.0,
+         "half_life_days": null,
+         "train_log_loss": 0.5901326275287774,
+         "n_results": 177
+        }
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": 1777499559,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": 180.0,
+         "train_log_loss": 0.6373842212130015,
+         "n_results": 236
+        }
+       }
+      ]
      }
     }
    },
@@ -1296,7 +1606,57 @@
        "1.0": 0.5014962574969657,
        "10.0": 0.5019029056244377
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": 1759969676,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6761914719237403,
+         "n_results": 58
+        }
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": 1765412178,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6541398136809281,
+         "n_results": 120
+        }
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": 1772071561,
+        "elo": {
+         "k": 96.0,
+         "half_life_days": null,
+         "train_log_loss": 0.5901326275287774,
+         "n_results": 177
+        }
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": 1777499559,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": 180.0,
+         "train_log_loss": 0.6373842212130015,
+         "n_results": 236
+        }
+       }
+      ]
      }
     }
    },
@@ -1423,14 +1783,64 @@
      "info": {
       "C": 10.0,
       "cv_log_loss": {
-       "0.01": 0.4983119408648785,
-       "0.03": 0.4952817495284933,
-       "0.1": 0.49113995727023274,
-       "0.3": 0.48817998644640975,
-       "1.0": 0.4863266364104446,
-       "10.0": 0.4852644881677225
+       "0.01": 0.49756495214635055,
+       "0.03": 0.49456945536960145,
+       "0.1": 0.4907249523986669,
+       "0.3": 0.48731193316806815,
+       "1.0": 0.4847449391122935,
+       "10.0": 0.4831274675298079
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": 1759969676,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6761914719237403,
+         "n_results": 58
+        }
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": 1765412178,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6541398136809281,
+         "n_results": 120
+        }
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": 1772071561,
+        "elo": {
+         "k": 96.0,
+         "half_life_days": null,
+         "train_log_loss": 0.5901326275287774,
+         "n_results": 177
+        }
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": 1777499559,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": 180.0,
+         "train_log_loss": 0.6373842212130015,
+         "n_results": 236
+        }
+       }
+      ]
      }
     }
    },
@@ -1557,14 +1967,64 @@
      "info": {
       "C": 10.0,
       "cv_log_loss": {
-       "0.01": 0.5011790663330645,
-       "0.03": 0.4980817343028836,
-       "0.1": 0.49411010305283665,
-       "0.3": 0.49156242887346974,
-       "1.0": 0.48982598312802283,
-       "10.0": 0.4888861975756595
+       "0.01": 0.499996869715037,
+       "0.03": 0.4966706760513397,
+       "0.1": 0.49320540277435937,
+       "0.3": 0.4903218213955531,
+       "1.0": 0.48784356933643186,
+       "10.0": 0.4864970502752832
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": 1759969676,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6761914719237403,
+         "n_results": 58
+        }
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": 1765412178,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6541398136809281,
+         "n_results": 120
+        }
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": 1772071561,
+        "elo": {
+         "k": 96.0,
+         "half_life_days": null,
+         "train_log_loss": 0.5901326275287774,
+         "n_results": 177
+        }
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": 1777499559,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": 180.0,
+         "train_log_loss": 0.6373842212130015,
+         "n_results": 236
+        }
+       }
+      ]
      }
     }
    }
@@ -1692,7 +2152,37 @@
        "1.0": 0.49288351224639904,
        "10.0": 0.49288351224639904
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": null,
+        "elo": null
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": null,
+        "elo": null
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": null,
+        "elo": null
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": null,
+        "elo": null
+       }
+      ]
      }
     }
    },
@@ -1816,14 +2306,64 @@
      "info": {
       "C": 10.0,
       "cv_log_loss": {
-       "0.01": 0.48837875031623085,
-       "0.03": 0.4856324906966891,
-       "0.1": 0.4819391041854052,
-       "0.3": 0.4793674957451181,
-       "1.0": 0.4777168695287245,
-       "10.0": 0.47650710287765563
+       "0.01": 0.48778737881430867,
+       "0.03": 0.4851698476993531,
+       "0.1": 0.4818067874828235,
+       "0.3": 0.47870764321900233,
+       "1.0": 0.4762230470238315,
+       "10.0": 0.4743112626047856
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": 1759969676,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6761914719237403,
+         "n_results": 58
+        }
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": 1765412178,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6541398136809281,
+         "n_results": 120
+        }
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": 1772071561,
+        "elo": {
+         "k": 96.0,
+         "half_life_days": null,
+         "train_log_loss": 0.5901326275287774,
+         "n_results": 177
+        }
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": 1777499559,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": 180.0,
+         "train_log_loss": 0.6373842212130015,
+         "n_results": 236
+        }
+       }
+      ]
      }
     }
    },
@@ -1954,7 +2494,57 @@
        "1.0": 0.49138857829727445,
        "10.0": 0.49190002069312816
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": 1759969676,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6761914719237403,
+         "n_results": 58
+        }
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": 1765412178,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6541398136809281,
+         "n_results": 120
+        }
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": 1772071561,
+        "elo": {
+         "k": 96.0,
+         "half_life_days": null,
+         "train_log_loss": 0.5901326275287774,
+         "n_results": 177
+        }
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": 1777499559,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": 180.0,
+         "train_log_loss": 0.6373842212130015,
+         "n_results": 236
+        }
+       }
+      ]
      }
     }
    },
@@ -2081,14 +2671,64 @@
      "info": {
       "C": 10.0,
       "cv_log_loss": {
-       "0.01": 0.4883872687532584,
-       "0.03": 0.4856475580011362,
-       "0.1": 0.48194238260173156,
-       "0.3": 0.4793707400112517,
-       "1.0": 0.4778304157966525,
-       "10.0": 0.47708828051632923
+       "0.01": 0.4877932015246088,
+       "0.03": 0.4851698149372783,
+       "0.1": 0.48177493921544273,
+       "0.3": 0.4786786805118349,
+       "1.0": 0.4763427672015656,
+       "10.0": 0.47496448682194736
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": 1759969676,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6761914719237403,
+         "n_results": 58
+        }
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": 1765412178,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6541398136809281,
+         "n_results": 120
+        }
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": 1772071561,
+        "elo": {
+         "k": 96.0,
+         "half_life_days": null,
+         "train_log_loss": 0.5901326275287774,
+         "n_results": 177
+        }
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": 1777499559,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": 180.0,
+         "train_log_loss": 0.6373842212130015,
+         "n_results": 236
+        }
+       }
+      ]
      }
     }
    },
@@ -2215,14 +2855,64 @@
      "info": {
       "C": 10.0,
       "cv_log_loss": {
-       "0.01": 0.49053331490614366,
-       "0.03": 0.4877376921578399,
-       "0.1": 0.4841933319841582,
-       "0.3": 0.48195930612237226,
-       "1.0": 0.48044772929405805,
-       "10.0": 0.47981489952772644
+       "0.01": 0.4895360716381995,
+       "0.03": 0.48661128730831327,
+       "0.1": 0.4835608598656232,
+       "0.3": 0.4809025511638863,
+       "1.0": 0.4785324527369663,
+       "10.0": 0.4772354837791302
       },
-      "cv": "forward-chaining, past-only fit features"
+      "cv": "forward-chaining, past-only fit features, Elo K/half-life tuned per fold",
+      "cv_folds": [
+       {
+        "fold": 1,
+        "fit_matches": 58,
+        "held_matches": 62,
+        "cutoff": 1759969676,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6761914719237403,
+         "n_results": 58
+        }
+       },
+       {
+        "fold": 2,
+        "fit_matches": 120,
+        "held_matches": 57,
+        "cutoff": 1765412178,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": null,
+         "train_log_loss": 0.6541398136809281,
+         "n_results": 120
+        }
+       },
+       {
+        "fold": 3,
+        "fit_matches": 177,
+        "held_matches": 59,
+        "cutoff": 1772071561,
+        "elo": {
+         "k": 96.0,
+         "half_life_days": null,
+         "train_log_loss": 0.5901326275287774,
+         "n_results": 177
+        }
+       },
+       {
+        "fold": 4,
+        "fit_matches": 236,
+        "held_matches": 105,
+        "cutoff": 1777499559,
+        "elo": {
+         "k": 64.0,
+         "half_life_days": 180.0,
+         "train_log_loss": 0.6373842212130015,
+         "n_results": 236
+        }
+       }
+      ]
      }
     }
    }

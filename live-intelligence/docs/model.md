@@ -11,14 +11,77 @@ the monotone time weights and mid-boss timing after a code review). See report �
 every feature decision was taken on the DLNS validation split; the test split was read once
 afterwards (one caveat: `dlns_live.ml.train` prints test metrics on every run, so a trial
 training run printed them minutes before the final report; no decision changed after that).
+For v5 the decision rule was pre-registered before any result; the training runs' printed
+metrics went to log files and the DLNS test lines were read only after the decision.
 
-## What ships: v4 = v2 + team strength, without result leakage
+## What ships: v5 = the v2 recipe, no team context
+
+`models/v5`, `model_version = v5+14d4c965-bfcb9e40` (datasets `dlns_f3` and
+`highrank_eternus_f3`; the context table is no longer used, so its hash is not in the version).
+In the `research/li-elo` worktree `models/current -> v5`; other worktrees keep their own
+`models/current` until the owner repoints them (`ln -sfn v5 models/current` after copying
+`models/v5`). v5 is the v2 recipe (`highrank-dlnscal`, seed 7) refitted on the `_f3` datasets:
+its three tier models are identical to v4's (coefficients and Platt slopes compared field by
+field in the manifests) and it has **no context head**. `predict` still accepts `context`
+(the pipeline passes it); every context key, team keys included, is ignored and
+`used_context` is always empty (tested; through `Pipeline._predict` on match 112691800 at
+10:13 with 42,000 against 52,000 souls, v5 gives 0.1097 with or without the teams, v4 0.1363).
+
+### Why team strength was removed (pre-registered rule)
+
+The extras review round 3 (verdict on round-2 finding 3) showed that Elo's K and half-life,
+tuned once on all DLNS training-period games, depended on the held CV folds: flipping match
+85256685 (fold 4) moved the chosen half-life from 90 to 180 days. v5 work therefore re-tunes
+Elo **per CV fold** (`ml/context_fit.py`, `fold_inputs`): for each held fold, K and half-life
+are chosen on the same grid and by the same criterion (Elo's own pre-game log loss) using only
+results that ended before that fold's first kickoff; the fold's fitting rows are rebuilt from
+those results with those parameters, its held rows get their pre-game features with the same
+parameters, and the L2 strength is chosen from those folds. The shipped head's final K and
+half-life are still tuned once on the whole training period (never validation or test).
+
+| fold | fit matches | held matches | results before cutoff | K | half-life |
+|---|---|---|---|---|---|
+| 1 | 58 | 62 | 58 | 64 | none |
+| 2 | 120 | 57 | 120 | 64 | none |
+| 3 | 177 | 59 | 177 | 96 | none |
+| 4 | 236 | 105 | 236 | 64 | 180 days |
+
+L2 strength chosen: C = 10 at tiers 1, 2 and 3 (unchanged from v4, still the grid edge).
+Final K = 64, half-life 90 days (unchanged). The per-fold-tuned head (`models/v5-elo`,
+`v5-elo+14d4c965-d0ed14f3-bfcb9e40`, kept for reference) is therefore identical in its
+predictions to v4. With per-fold tuning, flipping 85256685 leaves fold 4's K, half-life and
+fitting inputs unchanged (real-data regression test).
+
+**Decision rule, pre-registered by the lead before any result was computed and applied
+unchanged:** keep Elo only if the 95 % bootstrap interval of the paired validation log-loss
+difference (Elo model minus the v2 recipe; DLNS validation, 105 matches, paired by match, 1000
+match-level resamples, fixed seed) lies entirely below 0 at tier 2 **and** at tier 1.
+Otherwise Elo is not statistically significant and team context is removed.
+
+| tier | v2 recipe | v5-elo [95 %] | difference [95 %] | AUC difference [95 %] |
+|---|---|---|---|---|
+| 1 | 0.4877 | 0.4727 [0.4144, 0.5284] | -0.0150 [-0.0452, +0.0180] | +0.0109 [-0.0166, +0.0386] |
+| 2 | 0.4878 | 0.4725 [0.4141, 0.5290] | -0.0153 [-0.0454, +0.0173] | +0.0113 [-0.0161, +0.0382] |
+| 3 | 0.4790 | 0.4621 [0.4051, 0.5191] | -0.0169 [-0.0455, +0.0126] | +0.0132 [-0.0109, +0.0383] |
+
+Both the tier-1 and tier-2 intervals include 0: **the rule is not met, Elo is removed.** The
+point estimate still favours Elo; the data (105 validation matches) cannot establish it.
+
+### v5 numbers
+
+DLNS validation (105 matches): v5 equals the v2 recipe, log loss 0.4877 / 0.4878 / 0.4790 at
+tiers 1-3 (v4: 0.4727 / 0.4725 / 0.4621). DLNS test, read once after the decision
+(**exploratory**): v5 tier 1 0.4932, tier 2 0.4953, tier 3 0.4936 (AUC 0.838 / 0.836 / 0.839,
+ECE 0.042 / 0.041 / 0.035); v4 0.4720 / 0.4738 / 0.4710 (paired v4 minus v5: -0.0212
+[-0.0537, +0.0128], -0.0216 [-0.0539, +0.0126], -0.0225 [-0.0527, +0.0094]). Full tables:
+[reports/model-eval.md](reports/model-eval.md) (`ml_report.py --name v5 --context ""`).
+
+### v4 (superseded by v5)
 
 `models/v4`, `model_version = v4+14d4c965-d0ed14f3-bfcb9e40` (same datasets as v3:
-`dlns_f3`, `dlns_context_f3`, `highrank_eternus_f3`). In this research worktree
-`models/current -> v4`; the shared `models/current` of the main research worktree still points
-to `v3` until the owner repoints it (`ln -sfn v4 models/current` after copying `models/v4`).
-v4 replaces v3 because of two leaks found in the extras review round 2 (findings 2 and 3):
+`dlns_f3`, `dlns_context_f3`, `highrank_eternus_f3`), kept intact. Its Elo hyperparameters
+were tuned on all training folds (above), and its gain did not pass the pre-registered rule.
+v4 replaced v3 because of two leaks found in the extras review round 2 (findings 2 and 3):
 
 - **Results are available at the game's end, not at kickoff.** v3 replayed every result whose
   game had *started* before the cutoff, so a cutoff a few seconds after kickoff admitted the
@@ -40,11 +103,11 @@ v4 replaces v3 because of two leaks found in the extras review round 2 (findings
   predicted by a head fitted on folds `< f`, whose context features are rebuilt from results
   available before fold `f`'s first kickoff. Held rows keep their own pre-game features. The
   L2 strength chosen moves from 0.3 to 10 (the largest value on the grid) at every tier.
-  Remaining caveat: Elo's K and half-life are still tuned once on all DLNS training-period
-  games by Elo's own pre-game log loss (K = 64, 90 days, unchanged by the availability fix:
-  training log loss 0.638830 -> 0.638832); they are not re-tuned per CV fold.
+  Remaining caveat (fixed in v5): Elo's K and half-life were still tuned once on all DLNS
+  training-period games by Elo's own pre-game log loss (K = 64, 90 days, unchanged by the
+  availability fix: training log loss 0.638830 -> 0.638832); they were not re-tuned per CV fold.
 
-Everything else is as in v3:
+Everything else in v4 was as in v3:
 
 - **Tier models are the v2 tier models**, refitted with the same recipe on the same rows
   (coefficients and Platt slopes identical to v3's, checked). Without context, `v4.predict`
@@ -66,7 +129,7 @@ Everything else is as in v3:
   that supplies the archived kickoff as `match_start_utc` can no longer admit the match's own
   result; the pipeline must still not pass a later wall time (review finding 1, pipeline side).
 
-### Evidence for v4 (DLNS validation, 105 matches, paired by match)
+#### Evidence for v4 (DLNS validation, 105 matches, paired by match)
 
 Same numbers as the `elo` rows of [reports/model-eval-ablation.md](reports/model-eval-ablation.md)
 (regenerated with the fixes); the v4 bundle reproduces them exactly.
@@ -78,7 +141,8 @@ Same numbers as the `elo` rows of [reports/model-eval-ablation.md](reports/model
 | 3 | 0.4790 | 0.4621 [0.4051, 0.5191] | -0.0169 [-0.0455, +0.0126] | +0.0132 [-0.0109, +0.0383] |
 
 Same rule as for v3 (fixed before reading test): mean validation log loss over tiers 1-3 below
-the v2 recipe's: 0.4691 against 0.4848, **passed**. The point estimate of the Elo gain survives
+the v2 recipe's: 0.4691 against 0.4848, **passed** (v5 replaced this point-estimate rule with
+the interval rule above). The point estimate of the Elo gain survives
 the fixes almost unchanged (v3 had -0.0150 / -0.0153 / -0.0163), but the intervals are wider
 (the less-regularised head) and **every interval still includes 0**: the gain is a point
 estimate on 105 matches, not an established improvement. Early game, tier 2, validation: AUC
@@ -88,7 +152,7 @@ DLNS test, read once after the decision (exploratory): tier 2 log loss 0.4953 ->
 paired difference -0.0216 [-0.0539, +0.0126]; AUC 0.836 -> 0.852; ECE 0.041 -> 0.044. Tier 1
 -0.0212 [-0.0537, +0.0128], tier 3 -0.0225 [-0.0527, +0.0094]. These came from a one-off
 evaluation of `models/v4` that mirrors `scripts/ml_report.py` §3b; `reports/model-eval.md`
-has since been regenerated for v4 (`ml_report.py --name v4 --context elo_diff`).
+was regenerated for v4 (`ml_report.py --name v4 --context elo_diff`) and now shows v5.
 
 ### v3 (superseded by v4)
 
@@ -102,13 +166,14 @@ used for fitting; the Elo history itself changed only marginally, as no overlapp
 registry teams), and the live kickoff leak affected `predict` calls whose cutoff was after the
 real kickoff.
 
-### What was tried and not adopted (all on DLNS validation; report: model-eval-ablation.md, regenerated for v4)
+### What was tried and not adopted (all on DLNS validation; report: model-eval-ablation.md, regenerated for v5)
 
 The availability and CV fixes leave the §6.2 state and LightGBM rows unchanged (they use no
 context). The context rows were re-measured; no conclusion changes.
 
 | item | result on validation (tier 2 unless noted) | decision |
 |---|---|---|
+| team strength (Elo, tuned per CV fold) | -0.0153 [-0.0454, +0.0173]; tier 1 -0.0150 [-0.0452, +0.0180] | removed in v5 (pre-registered rule above) |
 | side prior (amber intercept) | +0.0129 [+0.0013, +0.0230] log loss: worse, interval excludes 0 (DLNS train amber 56.0 %, validation lower); unchanged by the v4 fixes | rejected |
 | draft: league hero win rates before the match (shrinkage 5 chosen on train) | +0.0002 [-0.0003, +0.0007] alone (v3 run: +0.0007 [-0.0007, +0.0020]; with both fixes the fitted early draft weight fell from 0.218 to 0.077); elo + draft worse than elo alone (-0.0100 vs -0.0153) | rejected (unchanged) |
 | draft: Eternus ranked hero win rates + late-scaling proxy | not evaluable: the API's Eternus hero data starts late Aug 2026, so 0 training and 0 validation matches have a prior from earlier weeks | not adopted; code kept |
@@ -124,7 +189,7 @@ tier, monotone for `dead_s` and `rejuv_active`, sign-free for the soul distribut
 fallback to the tier without them), but no shipped tier uses them, so the live engine does not
 need to supply them.
 
-## v2 (the base of v3 and v4)
+## v2 (the base of v3, v4 and v5)
 
 `models/v2` (`models/current` until 2026-12-19), `model_version = v2+12c9a09e-3e89792b`
 (name + first 8 hex digits of the DLNS and Eternus dataset content hashes). `v1` is
@@ -241,8 +306,9 @@ uv run python -m dlns_live.ml.dataset dlns --suffix _f3
 uv run python -m dlns_live.ml.dataset highrank --stratum eternus --suffix _f3
 uv run python -m dlns_live.acquire.herostats download     # only for the ranked-prior ablation
 uv run python -m dlns_live.ml.ablation                    # validation ablations
-uv run python -m dlns_live.ml.train --recipe highrank-dlnscal --name v4 --suffix _f3 --context elo_diff
-uv run python scripts/ml_report.py --name v4 --context elo_diff   # report
+uv run python -m dlns_live.ml.train --recipe highrank-dlnscal --name v5 --suffix _f3   # shipped
+uv run python scripts/ml_report.py --name v5 --context ""   # report (also re-saves models/v5)
+uv run python -m dlns_live.ml.train --recipe highrank-dlnscal --name v5-elo --suffix _f3 --context elo_diff   # Elo head, per-fold tuned (not shipped)
 uv run python scripts/ml_report.py --name v2 --suffix "" --context ""   # the v2 report
 uv run python -m dlns_live.ml.train --recipe highrank-dlnscal --name v2 --seed 7   # one recipe
 uv run python -m dlns_live.ml.train --recipe dlns --name v0-dlns --seed 7          # DLNS only
@@ -260,8 +326,8 @@ Seeds are fixed (7); LightGBM runs in deterministic mode; the logistic fits are 
   interpolates through its smooth time weights. Not validated at arbitrary times.
 - Mid-boss claims are credited 10 s after the API kill time (the claimant is not observable
   earlier); the API has no claim timestamp, so the true delay per claim is unknown.
-- Context-head regularisation is chosen at the edge of its grid (10) by a 4-fold
-  forward-chaining CV whose first fold fits on only the first fifth of the 341 training matches.
-- Team strength is the only context feature in use; no hero, draft or item feature helped on
-  validation (see above). Draft priors from ranked data could not be validated at all.
+- No pre-game context is used: team strength was removed by the pre-registered rule (its
+  gain is a point estimate only), and no hero, draft or item feature helped on validation
+  (see above). Draft priors from ranked data could not be validated at all. The league hero
+  prior's shrinkage (ablation only) is still tuned once on DLNS train, not per CV fold.
 - `<side>_base_lost` counts base guardians and shrines only (not the Patron), per the contract.
