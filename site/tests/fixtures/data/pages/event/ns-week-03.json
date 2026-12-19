@@ -4,7 +4,7 @@
   "generated_at": "2026-12-17T00:00:00Z",
   "hero_picks": [
     {
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 1, "level": 0.95, "low": 0.6096657120978346},
@@ -21,7 +21,7 @@
       }
     },
     {
-      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.9699466302516934, "level": 0.95, "low": 0.4364971778135299},
@@ -38,7 +38,7 @@
       }
     },
     {
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.9699466302516934, "level": 0.95, "low": 0.4364971778135299},
@@ -55,7 +55,7 @@
       }
     },
     {
-      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.9699466302516934, "level": 0.95, "low": 0.4364971778135299},
@@ -72,7 +72,7 @@
       }
     },
     {
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.9699466302516934, "level": 0.95, "low": 0.4364971778135299},
@@ -89,7 +89,7 @@
       }
     },
     {
-      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.9032285888942195, "level": 0.95, "low": 0.299993315138392},
@@ -106,7 +106,7 @@
       }
     },
     {
-      "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.9032285888942195, "level": 0.95, "low": 0.299993315138392},
@@ -123,7 +123,7 @@
       }
     },
     {
-      "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
@@ -140,7 +140,7 @@
       }
     },
     {
-      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
@@ -157,7 +157,7 @@
       }
     },
     {
-      "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+      "hero": {"hero_id": 7, "name": "Wraith", "portrait": "data/heroes/7/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
@@ -174,7 +174,7 @@
       }
     },
     {
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
@@ -191,7 +191,7 @@
       }
     },
     {
-      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
@@ -208,7 +208,7 @@
       }
     },
     {
-      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
@@ -225,7 +225,7 @@
       }
     },
     {
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
@@ -242,7 +242,7 @@
       }
     },
     {
-      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": null},
+      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
@@ -259,7 +259,7 @@
       }
     },
     {
-      "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+      "hero": {"hero_id": 16, "name": "Calico", "portrait": "data/heroes/16/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.7000066848616079, "level": 0.95, "low": 0.09677141110578043},
@@ -276,7 +276,7 @@
       }
     },
     {
-      "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.7000066848616079, "level": 0.95, "low": 0.09677141110578043},
@@ -293,7 +293,7 @@
       }
     },
     {
-      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.7000066848616079, "level": 0.95, "low": 0.09677141110578043},
@@ -310,7 +310,7 @@
       }
     },
     {
-      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.7000066848616079, "level": 0.95, "low": 0.09677141110578043},
@@ -327,7 +327,7 @@
       }
     },
     {
-      "hero": {"hero_id": 60, "name": "Sinclair", "portrait": null},
+      "hero": {"hero_id": 60, "name": "Sinclair", "portrait": "data/heroes/60/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.7000066848616079, "level": 0.95, "low": 0.09677141110578043},
@@ -344,7 +344,7 @@
       }
     },
     {
-      "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+      "hero": {"hero_id": 67, "name": "Paige", "portrait": "data/heroes/67/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.5635028221864702, "level": 0.95, "low": 0.030053369748306632},
@@ -361,7 +361,7 @@
       }
     },
     {
-      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.5635028221864702, "level": 0.95, "low": 0.030053369748306632},
@@ -378,7 +378,7 @@
       }
     },
     {
-      "hero": {"hero_id": 20, "name": "Ivy", "portrait": null},
+      "hero": {"hero_id": 20, "name": "Ivy", "portrait": "data/heroes/20/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.5635028221864702, "level": 0.95, "low": 0.030053369748306632},
@@ -395,7 +395,7 @@
       }
     },
     {
-      "hero": {"hero_id": 27, "name": "Yamato", "portrait": null},
+      "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
       "pick_rate": {
         "denominator": 6,
         "interval": {"high": 0.5635028221864702, "level": 0.95, "low": 0.030053369748306632},
@@ -415,7 +415,7 @@
   "kind": "week",
   "page": "event",
   "regions": ["EU", "NA"],
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": "ns-week-03", "label": "Night Shift #03", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

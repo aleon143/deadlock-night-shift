@@ -1,4 +1,5 @@
 {
+  "art": {"accent": "#625789", "background": "data/heroes/27/background.webp", "card": "data/heroes/27/card.webp"},
   "averages": {
     "damage_per_min": {"n": 6, "value": 740.5392797163651},
     "healing_per_min": {"n": 6, "value": 241.6738197424893},
@@ -72,7 +73,7 @@
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
-  "hero": {"hero_id": 27, "name": "Yamato", "portrait": null},
+  "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
   "page": "hero",
   "recent_matches": [
     {
@@ -174,7 +175,7 @@
     },
     "wins": 1
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [],
   "top_players_min_games": 3

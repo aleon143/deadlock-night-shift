@@ -94,13 +94,17 @@ const rows: TableRow[] = [...groups].sort(([a], [b]) => a.localeCompare(b)).map(
     <section class="block" aria-labelledby="h-licence">
       <h2 id="h-licence">Licence and credits</h2>
       <p>
-        The code and the exported files are published under the MIT licence of the <a href="https://github.com/aleon143/deadlock-night-shift" rel="external">repository</a>. Credit the
-        sources when you reuse the data:
+        The code and the exported JSON data files are published under the MIT licence of the{' '}
+        <a href="https://github.com/aleon143/deadlock-night-shift" rel="external">repository</a>. Credit the sources when you reuse the data:
       </p>
       <ul>
         <li>Match data: <a href="https://deadlock-api.com" rel="external">deadlock-api.com</a>.</li>
         <li>Tournament schedules, series and match ids: <a href="https://dlns-stats.co.uk" rel="external">dlns-stats</a>.</li>
       </ul>
+      <p data-testid="art-licence">
+        The hero artwork exported beside the data (<code>data/heroes/</code>: portraits, cards and backgrounds) is not covered by the MIT licence. It is official Deadlock artwork ©
+        Valve, served by <a href="https://deadlock-api.com" rel="external">deadlock-api</a>.
+      </p>
       <p>Deadlock and its assets are trademarks of Valve Corporation; this project is not affiliated with or endorsed by Valve.</p>
     </section>
   </div>

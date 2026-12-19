@@ -124,10 +124,32 @@ before players had it. A match that starts within those minutes is attributed to
 
 ## Heroes
 
-`data/assets/heroes.json` pins `id`, `name`, `class_name` and `image_small_source_url` of every
-hero the assets API lists, including disabled and unreleased ones (old matches can feature
-them). The portrait URL is recorded but **no image is downloaded** and `hero.image_small_url`
-stays NULL: permission to use the art is pending.
+`data/assets/heroes.json` pins, for every hero the assets API lists (disabled and unreleased
+ones included: old matches can feature them): `id`, `name`, `class_name`, the upstream addresses
+of its official art (`image_small_source_url`, `image_card_source_url`,
+`image_background_source_url`, from `images.icon_image_small_webp`, `icon_hero_card_webp` and
+`background_image_webp`) and its colour `accent_hex` (`colors.style_hex`, `#RRGGBB`). Each of the
+last four is `null` when the API has none.
+
+`tools/refresh_assets.py hero-images` downloads that art into `data/assets/heroes/<hero_id>/`
+(owner decision 2026-12-18: official deadlock-api assets only, pinned in the repository):
+
+| File | Source | Treatment |
+|---|---|---|
+| `portrait.webp` | `image_small_source_url` | as served (128 × 128, about 9 KB) |
+| `card.webp` | `image_card_source_url` | as served (280 × 380, about 46 KB) |
+| `background.webp` | `image_background_source_url` | scaled to 1280 px on the longest side and re-encoded as WebP (quality 62, stepping down to 40 if a file would pass 150 KB; about 25 KB each, from about 1.3 MB) |
+
+`data/assets/heroes/manifest.json` records, per file, the source address, `fetched_at`, SHA-256,
+size in bytes and pixel size (for a background also the SHA-256 and size of the upstream file).
+A test checks the committed images against it. The tool is sequential and polite, skips a file
+whose pinned copy still matches the manifest (`--force` fetches everything again), never deletes
+anything, and on a failed download keeps the old file, reports it and exits non-zero. Re-encoding
+needs Pillow, a development dependency only; its version is locked in `uv.lock`.
+
+Neither the build nor the export fetches art. The database does not record it either
+(`hero.image_small_url` stays NULL): the export checks which pinned files exist, writes their
+paths into the documents and copies them ([schema.md](schema.md), "Hero art").
 
 ## Player display names
 
@@ -163,6 +185,7 @@ part in any join.
 uv run python tools/refresh_assets.py patches      # appends to data/nightshift/patches.csv
 uv run python tools/refresh_assets.py heroes       # rewrites data/assets/heroes.json
 uv run python tools/refresh_assets.py steam-names  # rewrites data/assets/steam_names.json
+uv run python tools/refresh_assets.py hero-images  # downloads data/assets/heroes/<id>/*.webp
 ```
 
 The tool needs the network, sends no key and no personal data, and is never run by CI. Review

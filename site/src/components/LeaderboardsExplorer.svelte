@@ -11,7 +11,7 @@
   import { FILTER_EVENT, schemaFromFilters, type FilterDef } from '../lib/filters';
   import { DASH, formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
   import { LOW_SAMPLE_GAMES } from '../lib/metrics';
-  import { href } from '../lib/nav';
+  import { assetHref, href } from '../lib/nav';
   import type { Column, RichCell, TableRow } from '../lib/table-types';
   import { parseQuery } from '../lib/url-state';
   import DataTable from './DataTable.svelte';
@@ -170,7 +170,7 @@
           sort: entry.value,
         },
         player: entry.player ? { text: entry.player.name, href: playerHref(entry.player.account_id) } : { text: 'Whole match', sort: null },
-        hero: entry.hero ? { text: entry.hero.name, href: href(`hero/${entry.hero.hero_id}/`) } : { text: DASH, sort: null },
+        hero: entry.hero ? { text: entry.hero.name, href: href(`hero/${entry.hero.hero_id}/`), portrait: assetHref(entry.hero.portrait) } : { text: DASH, sort: null },
         match: { text: String(entry.match_id), href: matchHref(entry.match_id) },
         event: { text: entry.event.name, href: href(`event/${entry.event.event_id}/`) },
       },

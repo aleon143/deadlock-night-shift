@@ -40,7 +40,7 @@
   "hero_pool": [
     {
       "games": 3,
-      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
       "kda": {"n": 3, "value": 1.2352941176470589},
       "souls_per_min": {"n": 3, "value": 897.922131147541},
       "win_rate": {
@@ -54,7 +54,7 @@
     },
     {
       "games": 2,
-      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
       "kda": {"n": 2, "value": 2.888888888888889},
       "souls_per_min": {"n": 2, "value": 1002.3028105167724},
       "win_rate": {
@@ -68,7 +68,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "kda": {"n": 1, "value": 12.5},
       "souls_per_min": {"n": 1, "value": 1246.094786729858},
       "win_rate": {
@@ -87,7 +87,7 @@
       "deaths": 7,
       "duration_s": 1715,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
       "kills": 0,
       "match_id": 40973442,
       "net_worth": 21833,
@@ -102,7 +102,7 @@
       "deaths": 7,
       "duration_s": 1332,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
       "kills": 3,
       "match_id": 40968590,
       "net_worth": 18711,
@@ -117,7 +117,7 @@
       "deaths": 2,
       "duration_s": 2110,
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "kills": 5,
       "match_id": 40961317,
       "net_worth": 43821,
@@ -132,7 +132,7 @@
       "deaths": 5,
       "duration_s": 1954,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
       "kills": 4,
       "match_id": 39955841,
       "net_worth": 31129,
@@ -147,7 +147,7 @@
       "deaths": 5,
       "duration_s": 1594,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
       "kills": 1,
       "match_id": 39950076,
       "net_worth": 23191,
@@ -162,7 +162,7 @@
       "deaths": 2,
       "duration_s": 1594,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
       "kills": 5,
       "match_id": 39943414,
       "net_worth": 33444,
@@ -187,7 +187,7 @@
     },
     "wins": 2
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

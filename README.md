@@ -216,7 +216,10 @@ hand in reviewed CSV files.
   [dlns-stats-site repository](https://github.com/Jonesyboy07/dlns-stats-site) (MIT,
   Copyright (c) 2025 DLNS Stats) and its week pages. Thank you.
 - **[deadlock-api](https://deadlock-api.com)**: match metadata, hero data, patch history and
-  Steam display names.
+  Steam display names, and the official hero art it serves (portraits, hero cards and
+  backgrounds, copies pinned in `data/assets/heroes/`).
+- **Valve**: the hero art is official Deadlock artwork, © Valve Corporation, shown unaltered
+  apart from scaling and re-compressing the backgrounds. No AI-generated imagery is used.
 - **The Night Shift organizers, casters and players**, who run the tournaments this site counts.
 
 Night Shift Stats is a community project, not affiliated with or endorsed by Valve. Deadlock
@@ -230,6 +233,9 @@ profile links.
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). Tournament metadata derived from dlns-stats is
-used under its MIT licence (above). Match statistics are from deadlock-api; Deadlock game
-assets belong to Valve.
+The code and the exported JSON data files are under the [MIT licence](LICENSE); credit
+deadlock-api (match data) and dlns-stats (tournament schedules, series and match ids) when you
+reuse the data. Tournament metadata derived from dlns-stats is used under its MIT licence
+(above). The hero artwork is not covered by the MIT licence: the files pinned in
+`data/assets/heroes/` and exported beside the data in `data/heroes/` (portraits, cards and
+backgrounds) are official Deadlock artwork © Valve, served by deadlock-api.

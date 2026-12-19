@@ -1,4 +1,5 @@
 {
+  "art": {"accent": "#E52A68", "background": "data/heroes/19/background.webp", "card": "data/heroes/19/card.webp"},
   "averages": {
     "damage_per_min": {"n": 6, "value": 787.1268362028115},
     "healing_per_min": {"n": 6, "value": 231.9159690412257},
@@ -114,7 +115,7 @@
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
-  "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+  "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
   "page": "hero",
   "recent_matches": [
     {
@@ -216,7 +217,7 @@
     },
     "wins": 3
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [],
   "top_players_min_games": 3

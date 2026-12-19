@@ -1,4 +1,5 @@
 {
+  "art": {"accent": "#218440", "background": "data/heroes/4/background.webp", "card": "data/heroes/4/card.webp"},
   "averages": {
     "damage_per_min": {"n": 7, "value": 749.7329522253981},
     "healing_per_min": {"n": 7, "value": 512.5504287464271},
@@ -72,7 +73,7 @@
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
-  "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+  "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
   "page": "hero",
   "recent_matches": [
     {
@@ -187,7 +188,7 @@
     },
     "wins": 2
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [
     {

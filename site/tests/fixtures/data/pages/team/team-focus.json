@@ -38,7 +38,7 @@
   ],
   "hero_pool": [
     {
-      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -50,7 +50,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -62,7 +62,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -74,7 +74,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -86,7 +86,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+      "hero": {"hero_id": 16, "name": "Calico", "portrait": "data/heroes/16/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -98,7 +98,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -110,7 +110,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -122,7 +122,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -134,7 +134,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -146,7 +146,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 65, "name": "Venator", "portrait": null},
+      "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -158,7 +158,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+      "hero": {"hero_id": 67, "name": "Paige", "portrait": "data/heroes/67/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -170,7 +170,7 @@
       "wins": 1
     },
     {
-      "hero": {"hero_id": 88, "name": "Baba", "portrait": null},
+      "hero": {"hero_id": 88, "name": "Baba", "portrait": "data/heroes/88/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -254,7 +254,7 @@
       "player": {"account_id": 1920728237, "name": "KUH954", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

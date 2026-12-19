@@ -1,4 +1,5 @@
 {
+  "art": {"accent": "#4D68A3", "background": "data/heroes/25/background.webp", "card": "data/heroes/25/card.webp"},
   "averages": {
     "damage_per_min": {"n": 8, "value": 735.6967640918581},
     "healing_per_min": {"n": 8, "value": 170.90292275574112},
@@ -114,7 +115,7 @@
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
-  "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+  "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
   "page": "hero",
   "recent_matches": [
     {
@@ -242,7 +243,7 @@
     },
     "wins": 4
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [],
   "top_players_min_games": 3

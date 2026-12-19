@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { PlayerMatchLine, Side, TeamRef } from '../fixtures/types';
   import { formatInt, formatSouls, formatDecimal } from '../lib/format';
+  import { assetHref } from '../lib/nav';
   import EntityChip from './EntityChip.svelte';
   import SideBadge from './SideBadge.svelte';
 
@@ -68,7 +69,7 @@
                 kind="hero"
                 name={p.player.handle}
                 sub={p.hero.name}
-                portrait={p.hero.portrait}
+                portrait={assetHref(p.hero.portrait)}
                 {side}
                 href={playerHref?.(p.player.accountId)}
                 subHref={heroHref?.(p.hero.id)}

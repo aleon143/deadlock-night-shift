@@ -174,6 +174,7 @@ These inputs are pinned in the repository and refreshed by hand, never by CI:
 ```sh
 uv run python tools/refresh_assets.py steam-names  # data/assets/steam_names.json
 uv run python tools/refresh_assets.py heroes       # data/assets/heroes.json
+uv run python tools/refresh_assets.py hero-images  # data/assets/heroes/<id>/*.webp
 uv run python tools/refresh_assets.py patches      # appends to data/nightshift/patches.csv
 ```
 
@@ -185,6 +186,34 @@ uv run python tools/refresh_assets.py patches      # appends to data/nightshift/
   kept. Check the diff contains nothing but `"<account_id>": "<name>"` pairs; real names, countries
   and avatars must never be committed. A curated handle in `players.csv` always wins over the
   Steam name: use it for a player who asks to be shown differently.
+- **Heroes and hero art** (after a game update adds or renames a hero): run `heroes`, then
+  `hero-images`, which downloads only what is new or changed. Look at the new images before
+  committing, and rerun `tools/make_site_fixture.py` if a hero of the fixture changed.
+  `hero-images` never deletes anything and exits non-zero in two cases:
+  - `failed <file>`: a download failed or was not the image expected (a bad address, an error
+    page, a format other than WebP). The file and its manifest entry were kept as they were;
+    run it again later.
+  - `retired <file>`: `manifest.json` still lists an image whose hero no longer has that
+    address in `heroes.json` (upstream removed that piece of art). A hero the API stops listing
+    is never dropped: `heroes` keeps it pinned with its art, because counted matches still name
+    it. The file and its entry were kept, so the manifest disagrees with the pin and
+    `tests/build/test_pinned_inputs.py` fails until a person reconciles them. Read the
+    `heroes.json` diff first, then one of:
+    - **The address vanished by mistake** (a partial API answer): restore every pinned hero input
+      together, because the same run may already have replaced other images and their manifest
+      entries, and may have downloaded images that were not pinned before:
+      `git restore data/assets/heroes.json data/assets/heroes/`, then list what is left that git
+      does not track with `git clean -n data/assets/heroes/` and remove it with
+      `git clean -f data/assets/heroes/` (only that folder). `git status` must then show nothing
+      under `data/assets/`. Run `heroes` and `hero-images` again later. The export publishes
+      only images `manifest.json` lists, and `tests/build/test_pinned_inputs.py` requires the
+      files on disk, the manifest and `heroes.json` to agree exactly.
+    - **The art is really gone**: `git rm` the named file under `data/assets/heroes/`, delete its
+      entry from `data/assets/heroes/manifest.json`, and run `hero-images` again: it must exit 0.
+  - Either way, finish with `uv run pytest -m "not network"` (a pinned-input test names a few
+    images, e.g. Infernus's card: update it only if that art is really gone), the build and the
+    export, and `tools/make_site_fixture.py` if a fixture hero changed. The site then shows that
+    hero's name without the missing image.
 - **Patches**: check `is_gameplay` on every new row, and that `effective_utc` is when the patch
   went live, not when the notes were posted.
 - Commit the diff in a pull request; the merge redeploys.

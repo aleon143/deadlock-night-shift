@@ -28,7 +28,7 @@
   "hero_pool": [
     {
       "games": 1,
-      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
       "kda": {"n": 1, "value": 0.5},
       "souls_per_min": {"n": 1, "value": 1025.5708908406525},
       "win_rate": {
@@ -47,7 +47,7 @@
       "deaths": 6,
       "duration_s": 1594,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
       "kills": 0,
       "match_id": 39943414,
       "net_worth": 27246,
@@ -72,7 +72,7 @@
     },
     "wins": 0
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

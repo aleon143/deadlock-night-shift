@@ -13,6 +13,7 @@ import duckdb
 
 from dlns.build.steam_names import load_steam_names
 from dlns.contracts import ContractError
+from dlns.export.hero_art import HERO_ART_DIR, HEROES_PATH, HeroArt
 from dlns.export.pipeline import export
 from dlns.export.refs import STEAM_NAMES_PATH
 
@@ -57,6 +58,18 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         default=STEAM_NAMES_PATH,
         help=f"pinned Steam names, used when present (default {STEAM_NAMES_PATH})",
     )
+    parser.add_argument(
+        "--hero-art",
+        type=Path,
+        default=HERO_ART_DIR,
+        help=f"pinned hero images, copied into the output when present (default {HERO_ART_DIR})",
+    )
+    parser.add_argument(
+        "--heroes",
+        type=Path,
+        default=HEROES_PATH,
+        help=f"pinned heroes, read for accent colours when present (default {HEROES_PATH})",
+    )
     return parser.parse_args(argv)
 
 
@@ -73,6 +86,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.out,
                 args.generated_at or default_generated_at(),
                 load_steam_names(args.steam_names),
+                hero_art=HeroArt.load(args.hero_art, args.heroes),
             )
         except ContractError as error:
             print(f"error: invalid export, nothing written: {error}", file=sys.stderr)

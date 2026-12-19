@@ -1,4 +1,5 @@
 {
+  "art": {"accent": "#B77528", "background": "data/heroes/69/background.webp", "card": "data/heroes/69/card.webp"},
   "averages": {
     "damage_per_min": {"n": 3, "value": 718.2346063912705},
     "healing_per_min": {"n": 3, "value": 113.47622759158223},
@@ -52,7 +53,7 @@
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
-  "hero": {"hero_id": 69, "name": "The Doorman", "portrait": null},
+  "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
   "page": "hero",
   "recent_matches": [
     {
@@ -115,7 +116,7 @@
     },
     "wins": 1
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [],
   "top_players_min_games": 3

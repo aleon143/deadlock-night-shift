@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { FactsHeroMatch, PageHero, PageHeroes } from '../src/lib/contracts.gen';
@@ -15,6 +15,7 @@ import {
   trendRows,
 } from '../src/lib/hero-tables';
 import { rate } from '../src/lib/metrics';
+import { assetHref, href } from '../src/lib/nav';
 import { filterFacts, resolveScope } from '../src/lib/scope';
 import type { RichCell } from '../src/lib/table-types';
 
@@ -28,6 +29,23 @@ describe('heroes list', () => {
     const hero = row?.cells.hero as RichCell;
     expect(hero.href).toMatch(/hero\/\d+\/$/);
     expect((row?.cells.pick_rate as RichCell).text).toMatch(/%$/);
+  });
+
+  it('resolves the exported portrait path against the site base (docs/schema.md "Hero art")', () => {
+    const withArt = heroes.rows.filter((r) => r.hero.portrait !== null);
+    expect(withArt.length).toBeGreaterThan(0);
+    for (const row of withArt) {
+      // Exported: site-relative, no leading slash; the copied file is in the fixture.
+      expect(row.hero.portrait).toBe(`data/heroes/${row.hero.hero_id}/portrait.webp`);
+      expect(existsSync(resolve(__dirname, 'fixtures', row.hero.portrait as string))).toBe(true);
+    }
+    const cells = heroTableRows(withArt).map((r) => r.cells.hero as RichCell);
+    expect(cells.map((c) => c.portrait)).toEqual(withArt.map((r) => href(r.hero.portrait as string)));
+    expect(cells[0]?.portrait).toMatch(/^\/.*data\/heroes\/\d+\/portrait\.webp$/);
+    const [textOnly] = heroTableRows([{ ...(withArt[0] as (typeof withArt)[number]), hero: { hero_id: 1, name: 'X', portrait: null } }]);
+    expect((textOnly?.cells.hero as RichCell).portrait).toBeNull();
+    expect(assetHref(null)).toBeNull();
+    expect(assetHref(undefined)).toBeNull();
   });
 
   it('offers the scope filters without a minimum-games control', () => {

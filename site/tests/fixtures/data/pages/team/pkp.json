@@ -40,7 +40,7 @@
   ],
   "hero_pool": [
     {
-      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -52,7 +52,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -64,7 +64,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -76,7 +76,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -88,7 +88,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -100,7 +100,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": null},
+      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -178,7 +178,7 @@
       "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

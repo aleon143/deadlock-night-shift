@@ -41,7 +41,7 @@
   ],
   "hero_pool": [
     {
-      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -53,7 +53,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 13, "name": "Haze", "portrait": null},
+      "hero": {"hero_id": 13, "name": "Haze", "portrait": "data/heroes/13/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -65,7 +65,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -77,7 +77,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 20, "name": "Ivy", "portrait": null},
+      "hero": {"hero_id": 20, "name": "Ivy", "portrait": "data/heroes/20/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -89,7 +89,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 27, "name": "Yamato", "portrait": null},
+      "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -101,7 +101,7 @@
       "wins": 0
     },
     {
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "picks": 1,
       "win_rate": {
         "denominator": 1,
@@ -179,7 +179,7 @@
       "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

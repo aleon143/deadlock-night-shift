@@ -28,7 +28,7 @@
   "hero_pool": [
     {
       "games": 2,
-      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
       "kda": {"n": 2, "value": 10.75},
       "souls_per_min": {"n": 2, "value": 1385.3776775648253},
       "win_rate": {
@@ -47,7 +47,7 @@
       "deaths": 3,
       "duration_s": 1954,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
       "kills": 12,
       "match_id": 39955841,
       "net_worth": 45278,
@@ -62,7 +62,7 @@
       "deaths": 1,
       "duration_s": 1594,
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
       "kills": 5,
       "match_id": 39950076,
       "net_worth": 36644,
@@ -87,7 +87,7 @@
     },
     "wins": 2
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

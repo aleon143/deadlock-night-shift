@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { FactsPlayerMatch, GameSummary, PageCoverage, PagePlayers, SeriesSummary, StandingsGroup } from '../src/lib/contracts.gen';
+import type { FactsPlayerMatch, GameSummary, PageCoverage, PagePlayer, PagePlayers, SeriesSummary, StandingsGroup } from '../src/lib/contracts.gen';
 import {
   COVERAGE_EVENTS_ANCHOR,
   EVENT_COLUMNS,
@@ -11,6 +11,7 @@ import {
   filterFacetRows,
   formPoints,
   gameLinks,
+  matchHistoryRows,
   playerDirectory,
   playerFilterDefs,
   playerQuery,
@@ -30,6 +31,7 @@ import {
   eventSubtitle,
 } from '../src/lib/entity-tables';
 import { rate, summarizePlayerRows } from '../src/lib/metrics';
+import { href } from '../src/lib/nav';
 import { filterFacts, resolveScope } from '../src/lib/scope';
 import type { RichCell } from '../src/lib/table-types';
 
@@ -276,6 +278,25 @@ describe('player and team pages', () => {
     expect(points[0]).toMatchObject({ label: 'E1', winRate: 0.75, kda: '2.50', reason: null, lowSample: true });
     expect(points[0]?.low).toBeGreaterThan(0);
     expect(points[1]).toMatchObject({ winRate: null, low: null, reason: 'No games', kda: 'No games' });
+  });
+
+  it('match history hero cells carry the portrait resolved under the site base, or null', () => {
+    const page = JSON.parse(
+      readFileSync(resolve(__dirname, 'fixtures/data/pages/player/1009703898.json'), 'utf-8'),
+    ) as PagePlayer;
+    const history = page.match_history;
+    const withArt = history.filter((row) => row.hero.portrait !== null);
+    expect(withArt.length).toBeGreaterThan(0);
+    const cells = matchHistoryRows(history).map((row) => rich(row.cells.hero));
+    expect(cells.map((c) => c.portrait)).toEqual(history.map((row) => (row.hero.portrait === null ? null : href(row.hero.portrait))));
+    const first = withArt[0] as (typeof history)[number];
+    const [cell] = matchHistoryRows([first]).map((row) => rich(row.cells.hero));
+    expect(cell?.portrait).toBe(href(`data/heroes/${first.hero.hero_id}/portrait.webp`));
+    expect(cell?.portrait).toMatch(/^\/.*data\/heroes\/\d+\/portrait\.webp$/);
+    expect(cell).toMatchObject({ text: first.hero.name, href: `/hero/${first.hero.hero_id}/` });
+    // A hero without exported art keeps the key, as null: the table shows the initials fallback.
+    const [textOnly] = matchHistoryRows([{ ...first, hero: { hero_id: 1, name: 'X', portrait: null } }]);
+    expect(rich(textOnly?.cells.hero)).toHaveProperty('portrait', null);
   });
 
   it('filters history rows by prefixed facets', () => {

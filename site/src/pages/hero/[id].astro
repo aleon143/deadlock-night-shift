@@ -1,6 +1,6 @@
 ---
 import AppShell from '../../layouts/AppShell.astro';
-import PageHeader from '../../components/PageHeader.astro';
+import HeroBanner from '../../components/HeroBanner.astro';
 import DataTable from '../../components/DataTable.svelte';
 import FormChart from '../../components/FormChart.svelte';
 import StatTile from '../../components/StatTile.svelte';
@@ -42,7 +42,7 @@ const trends = [
   current="heroes"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Heroes', href: href('heroes/') }, { label: name }]}
 >
-  <PageHeader eyebrow="Hero" title={name} subtitle="All counted games, eligible and without sides alike. Ban rate is not available." />
+  <HeroBanner name={name} art={h.art} subtitle="All counted games, eligible and without sides alike. Ban rate is not available." />
   <div class="container page">
     <section aria-labelledby="h-record">
       <h2 id="h-record">Pick and win rate</h2>

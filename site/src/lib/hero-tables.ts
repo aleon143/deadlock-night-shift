@@ -20,6 +20,7 @@ import {
 } from './entity-tables';
 import type { FilterDef } from './filters';
 import { LOW_SAMPLE_GAMES, summarizeHeroes } from './metrics';
+import { assetHref } from './nav';
 import type { ScopeFilter } from './scope';
 import type { Column, TableRow } from './table-types';
 
@@ -50,7 +51,7 @@ export function heroTableRows(rows: readonly HeroListRow[]): TableRow[] {
     id: String(row.hero.hero_id),
     lowSample: row.low_sample,
     cells: {
-      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: row.hero.portrait },
+      hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) },
       picks: row.picks,
       matches: row.pick_rate.denominator,
       pick_rate: rateCell(row.pick_rate),

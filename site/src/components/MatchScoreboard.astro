@@ -10,7 +10,7 @@ import type { PageMatch } from '../lib/contracts.gen';
 import { formatDecimal, formatDuration, formatInt, formatSouls } from '../lib/format';
 import { REASON_LABELS, SIDE_LABELS } from '../lib/matches-list';
 import { perMinute } from '../lib/metrics';
-import { href } from '../lib/nav';
+import { assetHref, href } from '../lib/nav';
 import EntityChip from './EntityChip.svelte';
 import SideBadge from './SideBadge.svelte';
 
@@ -92,7 +92,7 @@ const players = side.players.map((p) => {
                   kind="hero"
                   name={p.player.name}
                   sub={p.hero.name}
-                  portrait={p.hero.portrait === null ? null : href(p.hero.portrait)}
+                  portrait={assetHref(p.hero.portrait)}
                   side={side.side}
                   href={links ? href(`player/${p.player.account_id}/`) : undefined}
                   subHref={links ? href(`hero/${p.hero.hero_id}/`) : undefined}

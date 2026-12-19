@@ -4,7 +4,7 @@
   "rows": [
     {
       "damage_per_min": {"n": 12, "value": 939.4954515614743},
-      "hero": {"hero_id": 2, "name": "Seven", "portrait": null},
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
       "kda": {"n": 12, "value": 4.0},
       "low_sample": false,
       "pick_rate": {
@@ -27,7 +27,7 @@
     },
     {
       "damage_per_min": {"n": 12, "value": 749.4298715203425},
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "kda": {"n": 12, "value": 3.234375},
       "low_sample": false,
       "pick_rate": {
@@ -50,7 +50,7 @@
     },
     {
       "damage_per_min": {"n": 11, "value": 662.6164580340652},
-      "hero": {"hero_id": 6, "name": "Abrams", "portrait": null},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "kda": {"n": 11, "value": 2.8214285714285716},
       "low_sample": false,
       "pick_rate": {
@@ -73,7 +73,7 @@
     },
     {
       "damage_per_min": {"n": 11, "value": 718.554485837868},
-      "hero": {"hero_id": 31, "name": "Lash", "portrait": null},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "kda": {"n": 11, "value": 3.688888888888889},
       "low_sample": false,
       "pick_rate": {
@@ -96,7 +96,7 @@
     },
     {
       "damage_per_min": {"n": 10, "value": 687.0139360091863},
-      "hero": {"hero_id": 72, "name": "Billy", "portrait": null},
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
       "kda": {"n": 10, "value": 5.0},
       "low_sample": false,
       "pick_rate": {
@@ -119,7 +119,7 @@
     },
     {
       "damage_per_min": {"n": 10, "value": 685.5333022822543},
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": null},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "kda": {"n": 10, "value": 3.2857142857142856},
       "low_sample": false,
       "pick_rate": {
@@ -142,7 +142,7 @@
     },
     {
       "damage_per_min": {"n": 9, "value": 329.3261521512945},
-      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": null},
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
       "kda": {"n": 9, "value": 2.0833333333333335},
       "low_sample": true,
       "pick_rate": {
@@ -165,7 +165,7 @@
     },
     {
       "damage_per_min": {"n": 9, "value": 708.0007070885628},
-      "hero": {"hero_id": 35, "name": "Viscous", "portrait": null},
+      "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kda": {"n": 9, "value": 2.0588235294117645},
       "low_sample": true,
       "pick_rate": {
@@ -188,7 +188,7 @@
     },
     {
       "damage_per_min": {"n": 8, "value": 735.6967640918581},
-      "hero": {"hero_id": 25, "name": "Warden", "portrait": null},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
       "kda": {"n": 8, "value": 4.1},
       "low_sample": true,
       "pick_rate": {
@@ -211,7 +211,7 @@
     },
     {
       "damage_per_min": {"n": 8, "value": 1199.7094791731329},
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": null},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "kda": {"n": 8, "value": 4.291666666666667},
       "low_sample": true,
       "pick_rate": {
@@ -234,7 +234,7 @@
     },
     {
       "damage_per_min": {"n": 7, "value": 937.2027748983334},
-      "hero": {"hero_id": 52, "name": "Mirage", "portrait": null},
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
       "kda": {"n": 7, "value": 6.545454545454546},
       "low_sample": true,
       "pick_rate": {
@@ -257,7 +257,7 @@
     },
     {
       "damage_per_min": {"n": 7, "value": 749.7329522253981},
-      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": null},
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
       "kda": {"n": 7, "value": 1.8421052631578947},
       "low_sample": true,
       "pick_rate": {
@@ -280,7 +280,7 @@
     },
     {
       "damage_per_min": {"n": 6, "value": 559.8259979529171},
-      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": null},
+      "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
       "kda": {"n": 6, "value": 10.636363636363637},
       "low_sample": true,
       "pick_rate": {
@@ -303,7 +303,7 @@
     },
     {
       "damage_per_min": {"n": 6, "value": 1091.1197696086736},
-      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": null},
+      "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
       "kda": {"n": 6, "value": 6.0},
       "low_sample": true,
       "pick_rate": {
@@ -326,7 +326,7 @@
     },
     {
       "damage_per_min": {"n": 6, "value": 787.1268362028115},
-      "hero": {"hero_id": 19, "name": "Shiv", "portrait": null},
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
       "kda": {"n": 6, "value": 5.380952380952381},
       "low_sample": true,
       "pick_rate": {
@@ -349,7 +349,7 @@
     },
     {
       "damage_per_min": {"n": 6, "value": 740.5392797163651},
-      "hero": {"hero_id": 27, "name": "Yamato", "portrait": null},
+      "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
       "kda": {"n": 6, "value": 1.6},
       "low_sample": true,
       "pick_rate": {
@@ -372,7 +372,7 @@
     },
     {
       "damage_per_min": {"n": 5, "value": 691.589895988113},
-      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": null},
+      "hero": {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
       "kda": {"n": 5, "value": 5.75},
       "low_sample": true,
       "pick_rate": {
@@ -395,7 +395,7 @@
     },
     {
       "damage_per_min": {"n": 5, "value": 500.48734574356826},
-      "hero": {"hero_id": 67, "name": "Paige", "portrait": null},
+      "hero": {"hero_id": 67, "name": "Paige", "portrait": "data/heroes/67/portrait.webp"},
       "kda": {"n": 5, "value": 3.8095238095238093},
       "low_sample": true,
       "pick_rate": {
@@ -418,7 +418,7 @@
     },
     {
       "damage_per_min": {"n": 5, "value": 943.8882138517619},
-      "hero": {"hero_id": 7, "name": "Wraith", "portrait": null},
+      "hero": {"hero_id": 7, "name": "Wraith", "portrait": "data/heroes/7/portrait.webp"},
       "kda": {"n": 5, "value": 3.238095238095238},
       "low_sample": true,
       "pick_rate": {
@@ -441,7 +441,7 @@
     },
     {
       "damage_per_min": {"n": 4, "value": 722.9996471003411},
-      "hero": {"hero_id": 16, "name": "Calico", "portrait": null},
+      "hero": {"hero_id": 16, "name": "Calico", "portrait": "data/heroes/16/portrait.webp"},
       "kda": {"n": 4, "value": 4.45},
       "low_sample": true,
       "pick_rate": {
@@ -464,7 +464,7 @@
     },
     {
       "damage_per_min": {"n": 3, "value": 792.098465278833},
-      "hero": {"hero_id": 1, "name": "Infernus", "portrait": null},
+      "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
       "kda": {"n": 3, "value": 8.4},
       "low_sample": true,
       "pick_rate": {
@@ -487,7 +487,7 @@
     },
     {
       "damage_per_min": {"n": 3, "value": 664.8991031390134},
-      "hero": {"hero_id": 20, "name": "Ivy", "portrait": null},
+      "hero": {"hero_id": 20, "name": "Ivy", "portrait": "data/heroes/20/portrait.webp"},
       "kda": {"n": 3, "value": 2.7333333333333334},
       "low_sample": true,
       "pick_rate": {
@@ -510,7 +510,7 @@
     },
     {
       "damage_per_min": {"n": 3, "value": 401.92858375021564},
-      "hero": {"hero_id": 60, "name": "Sinclair", "portrait": null},
+      "hero": {"hero_id": 60, "name": "Sinclair", "portrait": "data/heroes/60/portrait.webp"},
       "kda": {"n": 3, "value": 3.6666666666666665},
       "low_sample": true,
       "pick_rate": {
@@ -533,7 +533,7 @@
     },
     {
       "damage_per_min": {"n": 3, "value": 809.9180327868852},
-      "hero": {"hero_id": 66, "name": "Victor", "portrait": null},
+      "hero": {"hero_id": 66, "name": "Victor", "portrait": "data/heroes/66/portrait.webp"},
       "kda": {"n": 3, "value": 3.0},
       "low_sample": true,
       "pick_rate": {
@@ -556,7 +556,7 @@
     },
     {
       "damage_per_min": {"n": 3, "value": 718.2346063912705},
-      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": null},
+      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
       "kda": {"n": 3, "value": 2.7058823529411766},
       "low_sample": true,
       "pick_rate": {
@@ -579,7 +579,7 @@
     },
     {
       "damage_per_min": {"n": 3, "value": 847.0298889837746},
-      "hero": {"hero_id": 13, "name": "Haze", "portrait": null},
+      "hero": {"hero_id": 13, "name": "Haze", "portrait": "data/heroes/13/portrait.webp"},
       "kda": {"n": 3, "value": 2.1538461538461537},
       "low_sample": true,
       "pick_rate": {
@@ -602,7 +602,7 @@
     },
     {
       "damage_per_min": {"n": 2, "value": 671.6940363007778},
-      "hero": {"hero_id": 65, "name": "Venator", "portrait": null},
+      "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
       "kda": {"n": 2, "value": 2.0714285714285716},
       "low_sample": true,
       "pick_rate": {
@@ -625,7 +625,7 @@
     },
     {
       "damage_per_min": {"n": 1, "value": 639.6759941089838},
-      "hero": {"hero_id": 88, "name": "Baba", "portrait": null},
+      "hero": {"hero_id": 88, "name": "Baba", "portrait": "data/heroes/88/portrait.webp"},
       "kda": {"n": 1, "value": 14.0},
       "low_sample": true,
       "pick_rate": {
@@ -648,7 +648,7 @@
     },
     {
       "damage_per_min": {"n": 1, "value": 456.2592047128129},
-      "hero": {"hero_id": 80, "name": "Silver", "portrait": null},
+      "hero": {"hero_id": 80, "name": "Silver", "portrait": "data/heroes/80/portrait.webp"},
       "kda": {"n": 1, "value": 0.6},
       "low_sample": true,
       "pick_rate": {
@@ -671,7 +671,7 @@
     },
     {
       "damage_per_min": {"n": 1, "value": 1174.2261675028947},
-      "hero": {"hero_id": 85, "name": "Solomon", "portrait": null},
+      "hero": {"hero_id": 85, "name": "Solomon", "portrait": "data/heroes/85/portrait.webp"},
       "kda": {"n": 1, "value": 17.0},
       "low_sample": true,
       "pick_rate": {
@@ -693,7 +693,7 @@
       "wins": 0
     }
   ],
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "scope_matches": 15
 }

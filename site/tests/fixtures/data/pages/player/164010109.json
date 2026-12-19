@@ -28,7 +28,7 @@
   "hero_pool": [
     {
       "games": 1,
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "kda": {"n": 1, "value": 1.3333333333333333},
       "souls_per_min": {"n": 1, "value": 907.7576225395601},
       "win_rate": {
@@ -42,7 +42,7 @@
     },
     {
       "games": 1,
-      "hero": {"hero_id": 65, "name": "Venator", "portrait": null},
+      "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
       "kda": {"n": 1, "value": 1.0},
       "souls_per_min": {"n": 1, "value": 808.8659793814433},
       "win_rate": {
@@ -61,7 +61,7 @@
       "deaths": 8,
       "duration_s": 2037,
       "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-      "hero": {"hero_id": 65, "name": "Venator", "portrait": null},
+      "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
       "kills": 1,
       "match_id": 152343093,
       "net_worth": 27461,
@@ -76,7 +76,7 @@
       "deaths": 9,
       "duration_s": 2591,
       "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-      "hero": {"hero_id": 10, "name": "Paradox", "portrait": null},
+      "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "kills": 0,
       "match_id": 152324662,
       "net_worth": 39200,
@@ -101,7 +101,7 @@
     },
     "wins": 0
   },
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

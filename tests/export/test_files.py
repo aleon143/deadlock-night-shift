@@ -180,6 +180,10 @@ def test_cli_exports_a_database_file(tmp_path: Path) -> None:
             "2026-12-16T07:00:00+01:00",
             "--steam-names",
             str(tmp_path / "absent.json"),
+            "--hero-art",
+            str(tmp_path / "no-art"),
+            "--heroes",
+            str(tmp_path / "absent.json"),
         ]
     )
     assert code == 0
