@@ -45,6 +45,7 @@ RECIPES = ("dlns", "highrank", "highrank-dlnscal", "mixed")
 DLNS_FRACTIONS = (0.6, 0.2)
 HIGHRANK_FRACTIONS = (0.7, 0.15)
 SIDE_PRIOR_P = 0.01
+LGBM_MARGIN = 0.002  # log loss LightGBM must gain on the selection split to be chosen
 MIXED_DLNS_SHARE = 0.5  # share of the total training weight given to DLNS rows
 
 
@@ -69,8 +70,7 @@ def load_dataset(name: str) -> tuple[pd.DataFrame, dict[str, Any]]:
 def prepare_highrank(frame: pd.DataFrame, before: int | None = None) -> pd.DataFrame:
     """Training filter for ranked games: drop matches with a leaver (5v6 is not the pro setting).
 
-    ``before`` keeps only games that started before that epoch (strict chronology against a
-    DLNS test window).
+    ``before`` keeps only games that started before that epoch.
     """
     frame = frame[frame["abandons"] == 0]
     if before is not None:
@@ -78,14 +78,14 @@ def prepare_highrank(frame: pd.DataFrame, before: int | None = None) -> pd.DataF
     return frame.reset_index(drop=True)
 
 
-def load_data(stratum: str | None = "eternus", strict: bool = False) -> Data:
+def load_data(stratum: str | None = "eternus") -> Data:
     dlns, dlns_manifest = load_dataset("dlns")
     dlns_split = chrono_split(dlns, DLNS_FRACTIONS)
     assert_no_leakage(dlns_split)
     data = Data(dlns, dlns_split, manifests={"dlns": dlns_manifest})
     if stratum:
         raw, manifest = load_dataset(f"highrank_{stratum}")
-        highrank = prepare_highrank(raw, dlns_split.cut_test if strict else None)
+        highrank = prepare_highrank(raw)
         data.highrank = highrank
         data.highrank_split = chrono_split(highrank, HIGHRANK_FRACTIONS)
         assert_no_leakage(data.highrank_split)
@@ -131,7 +131,9 @@ def run_recipe(recipe: str, data: Data, seed: int = 7) -> tuple[Bundle, dict[str
         for kind, model in fitted.items():
             calibrate(model, sets["cal"], use_prior)
             losses[kind] = log_loss(y_select, model.predict_frame(sets["select"]))
-        chosen = min(losses, key=losses.get)  # type: ignore[arg-type]
+        # Prefer the logistic model unless LightGBM is clearly better: it is smooth between
+        # the 3-5 minute snapshot times it was trained on, simpler, and faster.
+        chosen = "lgbm" if losses["lgbm"] < losses["logistic"] - LGBM_MARGIN else "logistic"
         tiers[tier] = fitted[chosen]
         candidates[str(tier)] = {
             "select_log_loss": losses,
@@ -250,15 +252,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--name", required=True, help="model directory name under the models root")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--stratum", default="eternus", help="high-rank stratum (never mixed)")
-    parser.add_argument(
-        "--strict-chrono",
-        action="store_true",
-        help="use only high-rank games that started before the DLNS test window",
-    )
     args = parser.parse_args(argv)
-    data = load_data(None if args.recipe == "dlns" else args.stratum, args.strict_chrono)
+    data = load_data(None if args.recipe == "dlns" else args.stratum)
     bundle, report = run_recipe(args.recipe, data, args.seed)
-    report["strict_chrono"] = args.strict_chrono
     metrics = test_metrics(bundle, data)
     directory = save_model(bundle, report, data, args.name, metrics)
     print(json.dumps(_json_safe(report), indent=1))
