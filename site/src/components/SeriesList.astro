@@ -7,6 +7,7 @@
 import type { SeriesSummary } from '../lib/contracts.gen';
 import { seriesView } from '../lib/entity-tables';
 import EmptyState from './EmptyState.svelte';
+import ResultTag from './ResultTag.astro';
 import { href } from '../lib/nav';
 
 interface Props {
@@ -28,12 +29,20 @@ const Title = `h${level}` as 'h3' | 'h4';
   ) : (
     <ul class="series-list" aria-label={label}>
       {views.map((s) => (
-        <li class="series card" data-series={s.id}>
+        <li class="series card" data-series={s.id} data-winner-side={s.teamA.outcome === 'won' ? 'a' : s.teamB.outcome === 'won' ? 'b' : undefined}>
           <div class="head">
             <Title class="title">
-              <a href={s.teamA.href} class:list={['team', { won: s.teamA.won }]}>{s.teamA.name}</a>
-              <span class="score num" aria-label={`score ${s.score}`}>{s.score}</span>
-              <a href={s.teamB.href} class:list={['team', { won: s.teamB.won }]}>{s.teamB.name}</a>
+              <span class="team-cell">
+                <a href={s.teamA.href} class="team" data-outcome={s.teamA.outcome}>{s.teamA.name}</a>
+                {s.teamA.outcome === 'won' && <ResultTag awarded={s.awarded} />}
+              </span>
+              <span class="score num" aria-label={`score ${s.score}`}>
+                <span class="score-num" data-outcome={s.teamA.outcome}>{s.score.split('–')[0]}</span>–<span class="score-num" data-outcome={s.teamB.outcome}>{s.score.split('–')[1]}</span>
+              </span>
+              <span class="team-cell">
+                <a href={s.teamB.href} class="team" data-outcome={s.teamB.outcome}>{s.teamB.name}</a>
+                {s.teamB.outcome === 'won' && <ResultTag awarded={s.awarded} />}
+              </span>
             </Title>
             <p class="result">{s.result}</p>
           </div>
@@ -44,7 +53,11 @@ const Title = `h${level}` as 'h3' | 'h4';
               {s.games.map((g) => (
                 <li class:list={['game', g.side ? `side-${g.side}` : null]}>
                   {g.href ? <a href={g.href}>{g.label}</a> : <span>{g.label}</span>}
-                  <span class="detail muted num">{g.detail}</span>
+                  <span class="detail num">
+                    {g.winner && <span class="game-winner">{g.winner}</span>}
+                    {g.winner && g.rest && ' · '}
+                    <span class="game-rest muted">{g.rest}</span>
+                  </span>
                 </li>
               ))}
             </ol>
@@ -87,11 +100,38 @@ const Title = `h${level}` as 'h3' | 'h4';
     font-size: var(--text-md);
     letter-spacing: 0;
   }
+  .team-cell {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    min-width: 0;
+  }
   .team {
     color: var(--text);
+    overflow-wrap: anywhere;
   }
-  .team.won {
+  .team[data-outcome='won'] {
     font-weight: 700;
+  }
+  .team[data-outcome='lost'],
+  .score-num[data-outcome='lost'] {
+    color: var(--text-muted);
+  }
+  .score-num[data-outcome='won'] {
+    color: var(--text);
+    font-weight: 700;
+  }
+  /* A 3px accent edge on the winner's side. */
+  .series[data-winner-side='a'] {
+    box-shadow:
+      inset 3px 0 0 var(--accent),
+      var(--lit-edge);
+  }
+  .series[data-winner-side='b'] {
+    box-shadow:
+      inset -3px 0 0 var(--accent),
+      var(--lit-edge);
   }
   .score {
     padding: 0 var(--space-2);
@@ -138,5 +178,8 @@ const Title = `h${level}` as 'h3' | 'h4';
   .detail {
     font-size: var(--text-xs);
     text-align: end;
+  }
+  .game-winner {
+    color: var(--text);
   }
 </style>

@@ -127,6 +127,9 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | BAN-12 | Bans r3 | P2 | No tests for partial event and match responses | Fix | Partial match, partial event (two events, one missing) and missing-maps tests: `SlmnFetchError`, exit 1, CSV preserved | |
 | BAN-13 | Bans r4 | P2 | Contract examples showed an invented draft (and bans) for real match 152324662 under real team names | Fix | Examples carry the 18 real steps and six bans from `drafts.csv` (match page, hero facts, team bans, heroes list); a test compares them with the committed registry | |
 | BAN-14 | Bans r4 | P2 | "No draft recorded" claimed SLMN.GG did not match, though a draft may only be unfetched | Fix | Neutral text "This game has no recorded draft."; e2e asserts the gallery null-draft state | |
+| WIN-1 | Winners r1 | P2 | The home card said "X won" for a series with a winner but `result_source: 'none'` (no tag, but the text still claimed a counted win) | Fix | Shared `latestResultText` says "won" only for a counted result; unit test | Yes (r2) |
+| WIN-2 | Winners r1 | P2 | The home e2e expected every latest series to have a winner, so an unresolved or in-progress series would fail a correct page | Fix | Test reads `latest_series` from the fixture and asserts winner or neutral treatment per series (`data-series` hook) | Yes (r2) |
+| WIN-3 | Winners final review | Minor | The Series strip read "Win POPPERS' PUPILS won" to screen readers | Fix | `ResultTag decorative` (aria-hidden) on the strip; the hidden " won" stays | Yes (r2) |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
@@ -168,3 +171,4 @@ Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 par
 | 2026-12-19 | Entity links: subtle underline at rest. Player and team names in tables, chips, scoreboards and roster cards keep the text colour and carry a faint accent underline (40 %); hover and focus turn them teal with a full underline | §13 components || Pending |
 | 2026-12-19 | Compact header: hero card art on the right. The dimmed background strip stays; from 1024 px the hero's card art (head and shoulders, 150 % of the header height, clipped, left edge faded) shows in the right art zone the text never reaches; hidden below 1024 px; no card pinned keeps the current look | `PageHeader`, `headerArt` (`card`), §13 | Pending |
 | 2026-12-19 | After Codex round 4 (all earlier findings resolved), fix the two new P2s and open the PR without a fifth round (owner) | Review log only | Pending |
+| 2026-12-19 | Clearer winners on result cards: Win / Awarded tag, bold winner and score, loser dimmed, accent edge on the winner's side, no treatment without a counted result; the match Series strip gets the tag, bold name and edge per game (owner approved from screenshots) | home, `SeriesList`, match strip, `ResultTag` | Pending |

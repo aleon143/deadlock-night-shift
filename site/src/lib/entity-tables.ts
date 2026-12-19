@@ -530,6 +530,10 @@ export interface GameLink {
   label: string;
   href: string | null;
   detail: string;
+  /** "Leviathan won" / "Amber won", or null when the game has no known winner. */
+  winner: string | null;
+  /** The remaining detail parts joined by " · ". */
+  rest: string;
   side: Side | null;
 }
 
@@ -546,15 +550,19 @@ export function gameLinks(games: readonly GameSummary[]): GameLink[] {
   return games.map((game, i) => {
     const label = `Game ${game.game_number ?? i + 1}`;
     const counted = game.status === 'eligible' || game.status === 'eligible_no_sides';
-    const parts: string[] = [];
-    if (game.winner) parts.push(`${game.winner.name} won`);
-    else if (counted && game.winning_side) parts.push(`${game.winning_side === 'amber' ? 'Amber' : 'Sapphire'} won`);
-    if (!counted) parts.push(STATUS_TEXT[game.status]);
-    if (game.duration_s !== null) parts.push(formatDuration(game.duration_s));
+    let winner: string | null = null;
+    if (game.winner) winner = `${game.winner.name} won`;
+    else if (counted && game.winning_side) winner = `${game.winning_side === 'amber' ? 'Amber' : 'Sapphire'} won`;
+    const rest: string[] = [];
+    if (!counted) rest.push(STATUS_TEXT[game.status]);
+    if (game.duration_s !== null) rest.push(formatDuration(game.duration_s));
+    const parts = winner ? [winner, ...rest] : rest;
     return {
       label,
       href: counted && game.match_id !== null ? matchHref(game.match_id) : null,
       detail: parts.join(' · '),
+      winner,
+      rest: rest.join(' · '),
       side: game.winning_side,
     };
   });
@@ -565,8 +573,10 @@ export interface SeriesView {
   id: string;
   title: string;
   meta: string;
-  teamA: { name: string; href: string; won: boolean };
-  teamB: { name: string; href: string; won: boolean };
+  teamA: { name: string; href: string; won: boolean; outcome: Outcome };
+  teamB: { name: string; href: string; won: boolean; outcome: Outcome };
+  /** True when the winner was awarded the series rather than playing it out. */
+  awarded: boolean;
   score: string;
   /** "Team A won (awarded)", "In progress", … */
   result: string;
@@ -580,8 +590,30 @@ const SERIES_STATUS: Record<SeriesSummary['status'], string> = {
   unresolved: 'Unresolved',
 };
 
+export type Outcome = 'won' | 'lost' | 'none';
+
+/** Each team's outcome; `none`/`none` unless the series has a counted winner. */
+export function seriesOutcome(
+  series: Pick<SeriesSummary, 'team_a' | 'team_b' | 'winner' | 'result_source'>,
+): { a: Outcome; b: Outcome; awarded: boolean } {
+  if (!series.winner || series.result_source === 'none') return { a: 'none', b: 'none', awarded: false };
+  const winnerId = series.winner.team_id;
+  return {
+    a: winnerId === series.team_a.team_id ? 'won' : 'lost',
+    b: winnerId === series.team_b.team_id ? 'won' : 'lost',
+    awarded: series.result_source === 'awarded',
+  };
+}
+
+/** The home card's result line: "X won" only for a counted result (Codex winners r1). */
+export function latestResultText(series: SeriesSummary): string {
+  if (series.winner && series.result_source !== 'none') return `${series.winner.name} won`;
+  if (series.status === 'completed') return 'Completed, no counted result';
+  return SERIES_STATUS[series.status];
+}
+
 export function seriesView(series: SeriesSummary): SeriesView {
-  const winnerId = series.winner?.team_id ?? null;
+  const outcome = seriesOutcome(series);
   const result =
     series.winner && series.result_source !== 'none'
       ? `${series.winner.name} won${series.result_source === 'awarded' ? ' (awarded)' : ''}`
@@ -599,8 +631,9 @@ export function seriesView(series: SeriesSummary): SeriesView {
     id: series.series_id,
     title: `${series.team_a.name} vs ${series.team_b.name}`,
     meta,
-    teamA: { name: series.team_a.name, href: teamHref(series.team_a.team_id), won: winnerId === series.team_a.team_id },
-    teamB: { name: series.team_b.name, href: teamHref(series.team_b.team_id), won: winnerId === series.team_b.team_id },
+    teamA: { name: series.team_a.name, href: teamHref(series.team_a.team_id), won: outcome.a === 'won', outcome: outcome.a },
+    teamB: { name: series.team_b.name, href: teamHref(series.team_b.team_id), won: outcome.b === 'won', outcome: outcome.b },
+    awarded: outcome.awarded,
     score: `${series.score.team_a}–${series.score.team_b}`,
     result,
     games: gameLinks(series.games),

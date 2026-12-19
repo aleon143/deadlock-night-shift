@@ -1,0 +1,33 @@
+---
+/**
+ * The winner's tag on a result card: "Win", or "Awarded" when the series was awarded rather
+ * than played out. Styled like the "Won" tag in SideBadge; the dimmed loser and the "X won"
+ * result text carry the meaning too, so colour is never the only cue.
+ */
+interface Props {
+  awarded?: boolean;
+  /** Hide from screen readers where the adjacent text already says who won. */
+  decorative?: boolean;
+}
+const { awarded = false, decorative = false } = Astro.props;
+---
+
+<span class="result-tag" aria-hidden={decorative ? 'true' : undefined}>{awarded ? 'Awarded' : 'Win'}</span>
+
+<style>
+  .result-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 6px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: var(--radius-sm);
+    background: var(--accent-tint);
+    color: var(--text);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+</style>
