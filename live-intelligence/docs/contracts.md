@@ -1,0 +1,95 @@
+# Experimental contracts (v1)
+
+Owned by the lead. Agents do not change this file; they propose changes in their report.
+These contracts are private to `live-intelligence/` and unrelated to the dashboard's `contracts/`.
+
+## 1. Sides and teams
+
+| Term | Meaning |
+|---|---|
+| `amber` | In-game faction Hidden King. API `Team0` / `team: 0`. On Night Shift broadcasts: left of the top bar, gold. |
+| `sapphire` | In-game faction Archmother. API `Team1` / `team: 1`. Right of the top bar, blue. |
+| screen position | `left` / `right` as rendered. Stored separately; mapped to a side per game by the layout profile, never assumed. |
+| team | Competitive organization (registry `team_id`). Changes side between games of a series. |
+
+All model inputs and outputs are **side-based** (`amber`, `sapphire`). Team names are attached
+afterwards from per-game evidence (top-bar text, registry row for the on-screen match ID).
+
+## 2. State features (model input)
+
+A flat mapping `str -> float | None`. `None` means "not observed"; a consumer must never
+replace it with 0. `<side>` is `amber` or `sapphire`. Everything is as of `game_time_s`; nothing
+may use information from later in the game.
+
+| Key | Unit | Tier | API source (training) | Broadcast source (live) |
+|---|---|---|---|---|
+| `game_time_s` | s | 0 | snapshot time | clock OCR |
+| `<side>_souls` | souls | 1 | sum of `players[].stats[].net_worth` at the snapshot | team total (k) or sum of player souls |
+| `<side>_kills` | count | 2 | opposing `death_details` with `game_time_s <= t` | opposing deaths seen on portraits |
+| `<side>_kills_180s` | count | 2 | same, within `(t-180, t]` | same |
+| `<side>_alive` | 0–6 | 2 | players not inside a death interval at `t` | portraits without a respawn timer |
+| `<side>_souls_180s` | souls | 2 | souls gained since the previous snapshot scaled to 180 s | engine history |
+| `<side>_guardians_lost` | 0–3 | 3 | own Tier1 objectives destroyed by `t` | minimap |
+| `<side>_walkers_lost` | 0–3 | 3 | own Tier2 objectives destroyed by `t` | minimap |
+| `<side>_base_lost` | count | 3 | own base guardians + shrines destroyed by `t` | minimap / announcements |
+| `<side>_mid_boss` | count | 3 | `mid_boss` entries with `team_claimed == side` by `t` | announcement / timer |
+
+Tier `n` models use tiers `0..n`. Inference picks the highest tier whose inputs are all present
+and reports which tier it used. Lane counts differ between patches (4 lanes before 2025, 3 now):
+counts are capped to what the payload contains, and the patch is recorded with each match.
+
+## 3. Model interface
+
+```python
+from dlns_live.ml.inference import load_model, Prediction
+
+model = load_model(path)  # directory with model files + manifest.json
+pred: Prediction = model.predict(features)  # features as in §2
+pred.p_amber, pred.p_sapphire  # complementary, sum to 1
+pred.tier  # tier actually used
+pred.model_version  # from manifest.json
+pred.missing  # feature keys that forced a lower tier
+```
+
+`predict` must be deterministic, need no network, and take under 5 ms on CPU.
+
+## 4. Live state snapshot (engine -> service -> overlay)
+
+JSON object, one per engine tick:
+
+```json
+{
+  "schema": "dlns-live/state/1",
+  "source_id": "yt:kSoLtekXbKk",
+  "video_time_s": 1500.0,
+  "wall_time": "2026-12-19T09:00:00Z",
+  "phase": "in_game",
+  "match_id": 112691800,
+  "game_time_s": 572,
+  "sides": {
+    "amber": {"team_name": "NEW LEGACY", "team_id": "new-legacy", "screen": "left",
+              "souls": 38000, "kills": 5, "alive": 6},
+    "sapphire": {"team_name": "MELEE CREEPS", "team_id": "cloud9", "screen": "right",
+                 "souls": 48000, "kills": 9, "alive": 5}
+  },
+  "win_probability": {"amber": 0.31, "sapphire": 0.69, "tier": 2, "model_version": "..."},
+  "confidence": {"clock": 0.99, "souls": 0.97, "match_id": 1.0},
+  "health": {"status": "live", "stale_s": 0.4, "fps": 4.0, "reason": null},
+  "recent_events": [
+    {"event_id": "...", "type": "kill", "game_time_s": 561, "side": "sapphire",
+     "victim_side": "amber", "confidence": 0.93}
+  ]
+}
+```
+
+- `phase`: `in_game`, `draft`, `desk`, `post_game`, `replay`, `paused`, `unknown`.
+- `health.status`: `live`, `stale` (no trusted frame for > 5 s; overlay must grey out and say
+  so), `unreliable` (state failed consistency checks), `idle` (no game on screen).
+- Any field may be `null` when not observed. `win_probability` is `null` outside `in_game` or
+  when `health.status` is not `live`.
+
+## 5. Label provenance
+
+Every label or evaluation row carries `label_source`: `api` (from the match payload, aligned by
+on-screen match ID and clock), `manual` (typed by a person), `synthetic` (rendered fixtures),
+`weak` (inferred by the pipeline itself). They are never mixed in one reported metric.
