@@ -203,7 +203,7 @@ def evaluate(stem: str, scans: list[str], model_path: Path) -> dict:
     z = np.load(scene_dir(stem) / "feats.npz")
     t, x = z["t"], z["x"]
     p = model.proba(x)
-    pred = [model.labels[i] for i in p.argmax(1)]
+    pred = [S.decide(pi, float(xi[-1]), model.labels)[0] for pi, xi in zip(p, x, strict=True)]
     res: dict = {"recording": stem, "frames": len(t)}
     manual = read_manual(stem)
     if manual:

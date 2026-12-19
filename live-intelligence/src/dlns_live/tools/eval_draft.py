@@ -135,31 +135,44 @@ def harvest(video: str, at: list[tuple[float, int]], out: Path, montage: Path | 
         cv2.imwrite(str(writable_path(montage)), grid)
 
 
+def _hits(got: list[int | None], want: list[int]) -> tuple[int, list[int]]:
+    """Multiset hits and the wanted heroes that were found."""
+    want = list(want)
+    found = []
+    for h in got:
+        if h is not None and h in want:
+            want.remove(h)
+            found.append(h)
+    return len(found), found
+
+
 def score_state(state: D.DraftState, tr: dict) -> dict:
-    """Per-faction multiset agreement with the registry draft (on-screen order is not pick
-    order, so a hero counts as right when it is in the right faction's list)."""
-    res: dict = {}
-    for kind, key in (("picks", "picks"), ("bans", "bans")):
-        ok = n = 0
-        screen_ok = 0
-        for f in D.FACTIONS:
-            want = list(tr[key][f])
-            got = list(getattr(state, kind).get(f, []))
-            n += len(want)
-            for h in got:
-                if h is not None and h in want:
-                    want.remove(h)
-                    ok += 1
-        # ignoring factions: are the heroes on screen the draft's heroes at all
-        allw = [h for f in D.FACTIONS for h in tr[key][f]]
-        screen = getattr(state, f"screen_{kind}")
-        for s in D.SCREENS:
-            for h in screen.get(s, []):
-                if h is not None and h in allw:
-                    allw.remove(h)
-                    screen_ok += 1
-        res[kind] = {"correct": ok, "of": n, "correct_ignoring_faction": screen_ok}
-    return res
+    """Agreement with the registry draft; on-screen order is not pick order, so a hero
+    counts when it is in the right side's list.
+
+    `reader`: with the factions the reader decided (no faction, no credit).
+    `oracle`: screens mapped to factions by the better of the two assignments, i.e. what
+    an engine gets when it maps panels to teams by name through the registry."""
+    out: dict = {"reader": {}, "oracle": {}}
+    for kind in ("picks", "bans"):
+        ok = sum(_hits(getattr(state, kind).get(f, []), tr[kind][f])[0] for f in D.FACTIONS)
+        out["reader"][kind] = ok
+    best = None
+    for left in D.FACTIONS:
+        right = "sapphire" if left == "amber" else "amber"
+        m = {"left": left, "right": right}
+        sc = {
+            kind: sum(
+                _hits(getattr(state, f"screen_{kind}")[s], tr[kind][m[s]])[0] for s in D.SCREENS
+            )
+            for kind in ("picks", "bans")
+        }
+        if best is None or sc["picks"] + sc["bans"] > best[0]["picks"] + best[0]["bans"]:
+            best = (sc, m)
+    assert best is not None
+    out["oracle"] = {**best[0], "left_is": best[1]["left"]}
+    out["of"] = {k: sum(len(tr[k][f]) for f in D.FACTIONS) for k in ("picks", "bans")}
+    return out
 
 
 def evaluate(
@@ -178,9 +191,8 @@ def evaluate(
         D.default_card_dir(), hero_ids, D.EXEMPLAR_PATH if exemplars else None
     )
     times = list(np.arange(start, end, step))
-    rows = []
-    lat = []
-    per_hero: dict[str, list[int]] = {}
+    rows: list[dict] = []
+    lat, lat_shown = [], []
     for i in range(0, len(times), 32):
         chunk = times[i : i + 32]
         for t, image in zip(chunk, grab_many(video, chunk), strict=True):
@@ -192,7 +204,7 @@ def evaluate(
             if state is None:
                 rows.append({"t": float(t), "shown": False})
                 continue
-            sc = score_state(state, tr)
+            lat_shown.append(lat[-1])
             filled = sum(h is not None for s in D.SCREENS for h in state.screen_picks[s])
             filled += sum(h is not None for s in D.SCREENS for h in state.screen_bans[s])
             rows.append(
@@ -200,70 +212,82 @@ def evaluate(
                     "t": float(t),
                     "shown": True,
                     "filled": filled,
-                    "complete": state.complete,
                     "factions": state.faction_of_screen,
                     "confidence": state.confidence,
-                    "score": sc,
-                    "picks": state.picks,
-                    "bans": state.bans,
+                    "score": score_state(state, tr),
                     "screen_picks": state.screen_picks,
                     "screen_bans": state.screen_bans,
                 }
             )
     shown = [r for r in rows if r["shown"]]
-    full = [r for r in shown if r["complete"] and None not in r["factions"].values()]
-    perfect = [
-        r for r in full
-        if r["score"]["picks"]["correct"] == 12 and r["score"]["bans"]["correct"] == 4
-    ]  # fmt: skip
-    last = full[-1] if full else None
+    with_cards = [r for r in shown if r["filled"] > 0]
+
+    def all_right(r, mode):
+        return (r["score"][mode]["picks"], r["score"][mode]["bans"]) == (12, 4)
+
+    last = with_cards[-1] if with_cards else None
+    per_hero: dict[str, list[int]] = {}
     if last is not None:
-        for f in D.FACTIONS:
+        m = {"left": last["score"]["oracle"]["left_is"]}
+        m["right"] = "sapphire" if m["left"] == "amber" else "amber"
+        for s in D.SCREENS:
             for kind in ("picks", "bans"):
-                got = list(last[kind].get(f, []))
-                for h in tr[kind][f]:
-                    hit = h in got
+                _, found = _hits(last[f"screen_{kind}"][s], tr[kind][m[s]])
+                for h in tr[kind][m[s]]:
+                    hit = h in found
                     if hit:
-                        got.remove(h)
+                        found.remove(h)
                     per_hero.setdefault(str(h), []).append(int(hit))
-    summary = {
+
+    def first(pred):
+        hit = [r["t"] for r in with_cards if pred(r)]
+        return hit[0] if hit else None
+
+    summary: dict = {
         "match_id": match_id,
         "pool": pool,
         "exemplars": exemplars,
         "label_source": "registry (drafts.csv)",
         "frames": len(rows),
         "frames_panel_shown": len(shown),
-        "frames_complete_with_factions": len(full),
-        "frames_all_16_correct": len(perfect),
+        "frames_with_cards": len(with_cards),
+        "frames_16_filled": sum(r["filled"] == 16 for r in with_cards),
+        "frames_factions_read": sum(None not in r["factions"].values() for r in with_cards),
         "first_shown_s": shown[0]["t"] if shown else None,
-        "first_complete_s": full[0]["t"] if full else None,
-        "first_all_correct_s": perfect[0]["t"] if perfect else None,
+        "first_16_filled_s": first(lambda r: r["filled"] == 16),
+        "first_all_correct_oracle_s": first(lambda r: all_right(r, "oracle")),
+        "first_all_correct_reader_s": first(lambda r: all_right(r, "reader")),
+        "first_factions_read_s": first(lambda r: None not in r["factions"].values()),
         "game_start_s": game_start,
-        "last_complete": None if last is None else {"t": last["t"], **last["score"]},
-        "mean_over_complete_frames": None
-        if not full
+        "last_frame": None
+        if last is None
         else {
-            k: round(
-                float(np.mean([r["score"][k]["correct"] / r["score"][k]["of"] for r in full])), 4
-            )
-            for k in ("picks", "bans")
+            "t": last["t"],
+            "filled": last["filled"],
+            "factions": last["factions"],
+            **last["score"],
         },
-        "per_hero_last_complete": per_hero,
+        "per_hero_last_frame_oracle": per_hero,
         "latency_ms": {
-            "median": round(1000 * float(np.median(lat)), 1) if lat else None,
-            "p90": round(1000 * float(np.percentile(lat, 90)), 1) if lat else None,
-            "median_panel_shown": round(
-                1000 * float(np.median([x for x, r in zip(lat, rows, strict=True) if r["shown"]])),
-                1,
-            )
-            if shown
+            "median_all": round(1000 * float(np.median(lat)), 1) if lat else None,
+            "median_panel_shown": round(1000 * float(np.median(lat_shown)), 1)
+            if lat_shown
+            else None,
+            "p90_panel_shown": round(1000 * float(np.percentile(lat_shown, 90)), 1)
+            if lat_shown
             else None,
         },
     }
-    if game_start is not None and full:
-        summary["full_draft_lead_s"] = round(game_start - full[0]["t"], 1)
-    if game_start is not None and perfect:
-        summary["all_correct_lead_s"] = round(game_start - perfect[0]["t"], 1)
+    if game_start is not None:
+        for key in (
+            "first_16_filled_s",
+            "first_all_correct_oracle_s",
+            "first_all_correct_reader_s",
+        ):
+            if summary[key] is not None:
+                summary[key.replace("first_", "lead_").replace("_s", "") + "_s"] = round(
+                    game_start - summary[key], 1
+                )
     return {"summary": summary, "rows": rows}
 
 

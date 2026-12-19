@@ -68,4 +68,5 @@ def test_manual_label_files_use_known_labels():
     for path in LABEL_DIR.glob("*.csv"):
         with open(path) as fh:
             for row in csv.DictReader(fh):
-                assert row["label"] in S.LABELS, (path.name, row)
+                # "skip" marks spans left out of training (the rerun of game 2).
+                assert row["label"] in (*S.LABELS, "skip"), (path.name, row)

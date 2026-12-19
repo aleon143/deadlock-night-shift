@@ -23,6 +23,11 @@ from dlns_live.vision.draft import panel_present
 
 LABELS = ("in_game", "replay", "desk", "draft", "post_game", "other")
 MODEL_PATH = Path(__file__).with_name("scene_model.json")
+# Grey crop of the replay banner's crescent and frame (dev recording kSoLtekXbKk, 2850 s).
+# The same box carries "HIGHLIGHTS", "REPLAY" and "PLAYER OF THE MATCH HIGHLIGHTS".
+BANNER_TEMPLATE_PATH = Path(__file__).with_name("scene_banner.npy")
+BANNER_SEARCH = (1372, 270, 1478, 372)
+BANNER_MIN = 0.6  # dev: replay frames median 0.998, live play at most 0.27 (139 frames)
 
 GRID = (8, 6)  # columns x rows of the coarse colour grid
 SOUL_BARS = ((856, 110, 876, 136), (1046, 110, 1066, 136))  # dlns_2026 soul bar patches
@@ -41,6 +46,19 @@ def _gold_fraction(patch: np.ndarray) -> float:
     return float(
         ((hsv[:, 0] >= 12) & (hsv[:, 0] <= 32) & (hsv[:, 1] >= 80) & (hsv[:, 2] >= 110)).mean()
     )
+
+
+@lru_cache(maxsize=1)
+def _banner_template() -> np.ndarray:
+    return np.load(BANNER_TEMPLATE_PATH)
+
+
+def banner_score(image: np.ndarray) -> float:
+    """Normalised correlation of the replay banner's crescent and frame (about 1 when the
+    production's HIGHLIGHTS / REPLAY banner is up)."""
+    g = cv2.cvtColor(_box(image, BANNER_SEARCH), cv2.COLOR_BGR2GRAY)
+    r = cv2.matchTemplate(g, _banner_template(), cv2.TM_CCOEFF_NORMED)
+    return float(np.nan_to_num(r, nan=0.0).max())
 
 
 def features(image: np.ndarray) -> np.ndarray:
@@ -75,6 +93,7 @@ def features(image: np.ndarray) -> np.ndarray:
     extra.append(_gold_fraction(_box(image, DESK_LOGO)))
     extra.append(float(gray.mean()) / 255.0)
     extra.append(float(gray.std()) / 64.0)
+    extra.append(banner_score(image))  # last: `classify_scene` reads it back
     return np.array(grid + extra, dtype=np.float32)
 
 
@@ -121,9 +140,23 @@ def default_model(path: str | None = None) -> SceneModel:
     return SceneModel.load(Path(path) if path else MODEL_PATH)
 
 
+def decide(p: np.ndarray, banner: float, labels=LABELS) -> tuple[str, float]:
+    """Label from the model's probabilities, with one rule on top: in-game footage is a
+    replay exactly when the replay banner is up. A replay without the banner (an instant
+    replay the production does not mark, a rerun) cannot be told from live play on one
+    frame; it is left to the engine's clock rules."""
+    i = int(np.argmax(p))
+    label, conf = labels[i], float(p[i])
+    ig, rp = labels.index("in_game"), labels.index("replay")
+    if label in ("in_game", "replay"):
+        both = float(p[ig] + p[rp])
+        label = "replay" if banner >= BANNER_MIN else "in_game"
+        conf = both
+    return label, conf
+
+
 def classify_scene(image: np.ndarray, model: SceneModel | None = None) -> tuple[str, float]:
     """(label, confidence) for one 1920x1080 BGR frame."""
     model = model or default_model()
-    p = model.proba(features(image))[0]
-    i = int(np.argmax(p))
-    return model.labels[i], float(p[i])
+    x = features(image)
+    return decide(model.proba(x)[0], float(x[-1]), model.labels)
