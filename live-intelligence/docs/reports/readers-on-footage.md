@@ -3,7 +3,8 @@
 The portrait readers (`docs/portraits.md`) were run on the cached top-bar strips of all five
 scans (`tools/enrich.py --portraits`; the strips cover the portraits and the Rejuvenator
 credit boxes), and the engine was replayed over them. Scored against the API payload of each
-match (`label_source = api`). Games 112691800 and 112714806 are the development recording
+match (`label_source = api`) unless a row says otherwise (the Rejuvenator proxy is `weak`,
+icon presence read by eye `manual`). Games 112691800 and 112714806 are the development recording
 (the portrait models were fitted on them); 109111762 and 109130915 the held-out one.
 
 Reproduce: `uv run python -m dlns_live.eval.mid_boss_eval <scan> --match <id>`,
@@ -48,23 +49,61 @@ these deaths, so the model was trained without them).
 | 109111762 | 52 / 13 | 54 / 17 | 54 / 14 | 63 of 65 (unchanged) |
 | 109130915 | 45 / 9 | 45 / 12 | 45 / 9 | 54 of 54 (unchanged) |
 
-Total kill-count error over the four games: 14 before, 5 now. 9 of the 18 extra detections are
-now marked as revives. Most of the rest are deaths in the last 20 s of a game (also absent
-from the API's list) and one or two misreads; not checked one by one by eye.
+Net team-count error (sum over both sides of |engine − API| kills) over the four games:
+14 before (the "Engine before" column, not re-run), 5 now (112691800 3 → 1, 112714806 2 → 1, 109111762 6 → 3, 109130915 3 → 0). This is
+not the number of extra detections: a missed death offsets an extra one in the count
+(109111762 has 8 extras and 2 misses). Extra detections, i.e. engine deaths with no API death
+(`eval.cv_eval`, re-run 2026-12-19 on the four scans): 3 + 2 + 8 + 3 = **16**, of which 9 are
+now recorded `uncertain` as Rejuvenator revives and left out of the kill count (2, 1, 3, 3;
+detected minus counted kills equals these 9 in every game). An earlier version of this page
+said "9 of 18"; 18 was wrong. Most of the remaining 7 are deaths in the last 20 s of a game
+(also absent from the API's list) and one or two misreads; not checked one by one by eye.
 
 ## New features at the API snapshots
 
-28 snapshots (3 to 25 minutes) in the four games, both sides: 56 values per feature.
+28 snapshots (3 to 25 minutes) in the four games, both sides: 56 values per feature. The
+reference column is the training extractor's value from the API payload (`ml.features`).
+For `rejuv_active` that value is **not** API credit state: the API gives claimants and kill
+times only, and the extractor infers "credits held" with a fixed window after each claim
+(`label_source = weak`, a proxy). It ignores credits spent early: in 112691800 the icons of
+the first claim were gone by 1012 (28 s after the kill), while the proxy stays on to 1149.
 
-| Feature | Available on video | Equal to API | Largest difference |
-|---|---|---|---|
-| `<side>_mid_boss` | 56 | 56 | 0 |
-| `<side>_rejuv_active` | 56 | 56 | 0 |
-| `<side>_dead_s` | 56 | 52 | 37 s |
-| `<side>_alive` | 56 | 52 | 1 |
-| `<side>_souls_top_share` | 55 | within 0.002 (median) | 0.012 |
+| Feature | Reference (label source) | Available on video | Equal to reference | Largest difference |
+|---|---|---|---|---|
+| `<side>_mid_boss` | API claims (`api`) | 56 | 56 | 0 |
+| `<side>_rejuv_active` | claim-time proxy (`weak`) | 56 | 56 | 0 |
+| `<side>_dead_s` | API deaths (`api`) | 56 | 52 | 37 s |
+| `<side>_alive` | API deaths (`api`) | 56 | 52 | 1 |
+| `<side>_souls_top_share` | API souls (`api`) | 55 | within 0.002 (median) | 0.012 |
 
-Most snapshots have nobody dead, so `dead_s` and `alive` agreeing mostly means agreeing on
-zero. The model (v3) does not use `dead_s`, `rejuv_active` or the soul distribution: none
-improved validation log loss (`docs/reports/model-eval-ablation.md`). `mid_boss` is a tier 3
-input; tier 3 also needs the minimap counts, which these strip-based replays do not carry.
+What the 56 `rejuv_active` values say about actual credits, split by what can be known:
+
+- 46 values come before that side's first claim: no credits are possible, so 0 is certain
+  from the API's claim list (`api`). Video said 0 on all 46.
+- 5 values fall in the manually labelled icon windows (`label_source = manual`, icons read
+  by eye, `tools.eval_portraits.MANUAL_REJUV`): icons shown on all 5, video 1 on all 5.
+- 5 values are 226–629 s after the side's last claim, past the ~180 s lifetime measured on
+  footage (`docs/portraits.md`) but not labelled by eye; only the proxy covers them (video 0,
+  proxy 0).
+
+So agreement with actual remaining credits is measured on 5 snapshot values (5/5) plus 46
+trivial zeros; the 56/56 is agreement with the proxy. None of the 56 falls in a window where
+credits were spent early, the case where the proxy is wrong.
+
+Icon presence frame by frame (the portrait reader, `tools.eval_portraits`, every scanned
+second; an unreadable box abstains and counts against coverage only), claimant's box in the
+8 manually labelled windows:
+
+| Match | Manual P / R (pos, neg) | Coverage | Claim-time proxy P / R, `weak` (pos, neg) | Coverage |
+|---|---|---|---|---|
+| 112691800 | 1.000 / 0.975 (197, 195) | 0.985 | 0.979 / 0.576 (323, 3158) | 0.989 |
+| 112714806 | 1.000 / 0.993 (285, 32) | 0.964 | 0.993 / 0.993 (272, 2755) | 0.985 |
+| 109111762 (held out) | 1.000 / 0.976 (297, 90) | 0.970 | 0.972 / 0.879 (321, 3030) | 0.986 |
+| 109130915 (held out) | 0.997 / 0.986 (286, 33) | 0.967 | 0.996 / 0.996 (274, 2910) | 0.988 |
+
+The proxy's low recall on 112691800 is the proxy being wrong (credits spent at 1012), not the
+reader. Most snapshots have nobody dead, so `dead_s` and `alive` agreeing mostly means
+agreeing on zero. The model (v3) does not use `dead_s`, `rejuv_active` or the soul
+distribution: none improved validation log loss (`docs/reports/model-eval-ablation.md`).
+`mid_boss` is a tier 3 input; tier 3 also needs the minimap counts, which these strip-based
+replays do not carry.
