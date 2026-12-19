@@ -226,6 +226,19 @@ class _Merger:
             if slot is not None:
                 self._slot_taken(candidate, self.draft.games[slot])
                 return
+            limit = found.format.max_games
+            number = candidate.game_number
+            if (
+                candidate.match_id is None
+                and limit is not None
+                and number is not None
+                and number > limit
+            ):
+                # A placeholder past the series' stated format (a stray row on a week page)
+                # would only add a phantom game; a person decides (events-regions r2).
+                reason = f"placeholder for game {number} of a {found.format} series"
+                self.report.held.append(Held(candidate.source_ref, found.series_id, reason))
+                return
             self._reconcile_series(found, ref, candidate)
         series = found or self._add_series(candidate, ref, teams)
         self._add_game(candidate, series_id=series.series_id, teams=teams)

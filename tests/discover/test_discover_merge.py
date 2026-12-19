@@ -249,6 +249,37 @@ def test_placeholder_for_a_game_the_registry_has_is_ignored_and_listed() -> None
     assert "111485877" in ignored.reason
 
 
+def test_placeholder_past_a_known_format_is_held_not_added() -> None:
+    # Regression (events-regions r2): week 61's EU final is a bo3 (brackets.json) played in
+    # three games, but its week page still lists a game 4 placeholder.
+    draft = dated_draft()
+    merge(draft, [weekly(m, n, series=NA_FINALS) for m, n in ((1, 1), (2, 2), (3, 3))])
+    page_shape = SeriesRef(team_a="Hydra Nation", team_b="PKP")
+    stray = weekly(None, 4, side=None, series=page_shape, status=GameStatus.UNAVAILABLE)
+    report = merge(draft, [stray])
+
+    assert not report.conflicts
+    assert not report.modifies_registry
+    (held,) = report.held
+    assert held.subject == "ns-week-01-na-finals"
+    assert "game 4 of a bo3" in held.reason
+    assert len(draft.games) == 3
+
+
+def test_placeholder_within_the_format_or_an_unknown_format_is_still_added() -> None:
+    draft = dated_draft()
+    merge(draft, [weekly(m, n, series=NA_FINALS) for m, n in ((1, 1), (2, 2))])
+    report = merge(draft, [weekly(None, 3, side=None, status=GameStatus.UNAVAILABLE)])
+    assert not report.held
+    assert game(draft, "ns-week-01-na-finals-g3").status is GameStatus.UNAVAILABLE
+
+    unknown = dated_draft()
+    merge(unknown, [weekly(1, 1), weekly(2, 2), weekly(3, 3)])
+    report = merge(unknown, [weekly(None, 4, side=None, status=GameStatus.UNAVAILABLE)])
+    assert not report.held
+    assert len(unknown.games) == 4
+
+
 def test_same_match_in_another_event_is_a_conflict() -> None:
     draft = dated_draft()
     merge(draft, [weekly(38787362, 1)])

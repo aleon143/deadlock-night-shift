@@ -264,6 +264,8 @@ Every game found is compared with the registry:
 - **New** games, series, events, teams and aliases are added. New games start as
   `pending_api`; games the source marks with a placeholder id become `forfeit` or
   `unavailable` rows without a `match_id`.
+  A placeholder numbered past its series' known format (game 4 of a `bo3`) is held for
+  review instead, since it can only be a stray row.
 - **Blank cells are filled**: sides, region, a link, a format that was `unknown`. A game
   first seen without a series is attached to its series on the same row (same `game_key`).
   A series that was `in_progress` moves to `completed` once its last game is a week old.
