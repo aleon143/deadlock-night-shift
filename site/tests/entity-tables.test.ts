@@ -306,6 +306,7 @@ describe('event page', () => {
     expect(noResult.teamA).toMatchObject({ outcome: 'none', won: false });
     expect(noResult.awarded).toBe(false);
     expect(view.meta).toBe('Event · Finals · No region · BO3 · 11 Dec 2026');
+    expect([view.scoreA, view.scoreB]).toEqual([2, 1]);
     expect(seriesView({ ...series, winner: null, result_source: 'none', status: 'in_progress' }).result).toBe('In progress');
     // The home card's result line says "won" only for a counted result (Codex winners r1).
     expect(latestResultText(series)).toBe('A won');

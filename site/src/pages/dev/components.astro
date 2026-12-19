@@ -29,8 +29,9 @@ import type { RosterCard } from '../../lib/roster-cards';
 import LatestEventPanelView from '../../components/LatestEventPanel.astro';
 import type { LatestEventPanel } from '../../lib/latest-event';
 import SeriesList from '../../components/SeriesList.astro';
+import SeriesStrip from '../../components/SeriesStrip.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
-import { gallerySeries, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
+import { gallerySeries, galleryStrip, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
 import { liftHeroColour } from '../../lib/hero-colour';
 import { EVENT_COLUMNS, MATCH_HISTORY_COLUMNS, eventListRows, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
 import { dataUrl } from '../../lib/nav';
@@ -455,6 +456,10 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         title="Souls lead · match 152324662"
         footnote="Sample data. Lead = Amber net worth − Sapphire net worth, sampled per minute."
       />
+
+      <div id="strip-sample">
+        <SeriesStrip games={galleryStrip} currentMatchId={152324662} seriesId={null} />
+      </div>
     </section>
 
     <!-- ── Stat tiles ──────────────────────────────────────────── -->

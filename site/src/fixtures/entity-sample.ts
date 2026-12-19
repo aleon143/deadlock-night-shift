@@ -1,5 +1,5 @@
 /** Sample payload slices for the gallery's entity-page components (contract types). */
-import type { PagePlayer, PageTeam, ScopeDimensions, SeriesSummary } from '../lib/contracts.gen';
+import type { GameSummary, PagePlayer, PageTeam, ScopeDimensions, SeriesSummary } from '../lib/contracts.gen';
 import { formPoints, type PlayerListRow } from '../lib/entity-tables';
 import { kda, rate } from '../lib/metrics';
 
@@ -89,6 +89,15 @@ const series: SeriesSummary[] = [
 ];
 
 export const gallerySeries = { dimensions, series };
+
+/** A Series strip with every case: a won game, the current game, a forfeit and a pending one.
+ *  Match ids are null except the current game, so the gallery links nowhere it can't reach. */
+export const galleryStrip: GameSummary[] = [
+  { game_key: 'sample-strip-g1', game_number: 1, match_id: null, status: 'eligible', winning_side: 'sapphire', winner: focus, duration_s: 2591 },
+  { game_key: 'sample-strip-g2', game_number: 2, match_id: 152324662, status: 'eligible', winning_side: 'amber', winner: auskr, duration_s: 2037 },
+  { game_key: 'sample-strip-g3', game_number: 3, match_id: null, status: 'forfeit', winning_side: null, winner: null, duration_s: null },
+  { game_key: 'sample-strip-g4', game_number: 4, match_id: null, status: 'pending_api', winning_side: null, winner: null, duration_s: null },
+];
 
 const combat = (kills: number, deaths: number, assists: number) => kda([{ kills, deaths, assists }]);
 

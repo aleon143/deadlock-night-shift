@@ -578,6 +578,9 @@ export interface SeriesView {
   /** True when the winner was awarded the series rather than playing it out. */
   awarded: boolean;
   score: string;
+  /** The two games-won numbers, so cards style each side without parsing `score`. */
+  scoreA: number;
+  scoreB: number;
   /** "Team A won (awarded)", "In progress", … */
   result: string;
   games: GameLink[];
@@ -635,6 +638,8 @@ export function seriesView(series: SeriesSummary): SeriesView {
     teamB: { name: series.team_b.name, href: teamHref(series.team_b.team_id), won: outcome.b === 'won', outcome: outcome.b },
     awarded: outcome.awarded,
     score: `${series.score.team_a}–${series.score.team_b}`,
+    scoreA: series.score.team_a,
+    scoreB: series.score.team_b,
     result,
     games: gameLinks(series.games),
   };
