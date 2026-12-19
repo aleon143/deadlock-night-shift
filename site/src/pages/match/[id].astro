@@ -7,6 +7,7 @@ import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import MatchScoreboard from '../../components/MatchScoreboard.astro';
 import DraftStrip from '../../components/DraftStrip.astro';
+import ResultTag from '../../components/ResultTag.astro';
 import SoulLeadChart from '../../components/SoulLeadChart.svelte';
 import DataTable from '../../components/DataTable.svelte';
 import EmptyState from '../../components/EmptyState.svelte';
@@ -181,15 +182,35 @@ const strip = m.series_strip;
               return (
                 <li>
                   {g.match_id !== null && g.status.startsWith('eligible') && !current ? (
-                    <a class="game" href={href(`match/${g.match_id}/`)}>
+                    <a class:list={['game', { 'has-winner': g.winner }]} href={href(`match/${g.match_id}/`)}>
                       <span class="g">{label}</span>
-                      <span class:list={['res', { winner: g.winner }]}>{result}</span>
+                      <span class:list={['res', { winner: g.winner }]}>
+                        {g.winner ? (
+                          <>
+                            <ResultTag />
+                            <span class="wname">{g.winner.name}</span>
+                            <span class="visually-hidden"> won</span>
+                          </>
+                        ) : (
+                          result
+                        )}
+                      </span>
                       <span class="dur num">{formatDuration(g.duration_s)}</span>
                     </a>
                   ) : (
-                    <span class:list={['game', { current }]} aria-current={current ? 'page' : undefined}>
+                    <span class:list={['game', { current, 'has-winner': g.winner }]} aria-current={current ? 'page' : undefined}>
                       <span class="g">{label}</span>
-                      <span class:list={['res', { winner: g.winner }]}>{result}</span>
+                      <span class:list={['res', { winner: g.winner }]}>
+                        {g.winner ? (
+                          <>
+                            <ResultTag />
+                            <span class="wname">{g.winner.name}</span>
+                            <span class="visually-hidden"> won</span>
+                          </>
+                        ) : (
+                          result
+                        )}
+                      </span>
                       <span class="dur num">{g.duration_s === null ? STATUS_LABELS[g.status] : formatDuration(g.duration_s)}</span>
                     </span>
                   )}
@@ -397,9 +418,24 @@ const strip = m.series_strip;
     color: var(--text-muted);
     font-size: var(--text-xs);
   }
-  /* A game with a winner: the winner's text in normal colour, the duration stays muted. */
+  /* A game with a winner: Win tag, the winner's name bold in normal colour and the accent edge,
+     as on the series cards; the duration stays muted. */
+  .game.has-winner {
+    box-shadow:
+      inset 3px 0 0 var(--accent),
+      var(--lit-edge);
+  }
   .game .res.winner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin-bottom: var(--space-1);
     color: var(--text);
+    font-size: var(--text-sm);
+  }
+  .game .res .wname {
+    font-weight: 600;
   }
   .boards {
     display: grid;

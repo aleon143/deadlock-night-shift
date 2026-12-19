@@ -59,6 +59,8 @@ test.describe('winners', () => {
       await expect(res).toHaveText(/ won$/);
       expect(await colour(res)).toMatch(TEXT_RE);
       expect(await colour(res)).not.toBe(MUTED);
+      await expect(res.locator('.result-tag')).toHaveText('Win');
+      await expect(games.nth(i)).toHaveClass(/has-winner/);
     }
     await expect(games.nth(1)).toHaveAttribute('aria-current', 'page');
   });
