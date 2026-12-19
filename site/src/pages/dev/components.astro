@@ -603,21 +603,21 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
       </div>
       <div class="card pad stack">
         <h3 class="sub-h">Heroes explorer · default scope</h3>
-        <p class="caption">Scope filters bound to the URL; another scope refetches the hero facts and recomputes with summarizeHeroes (side filter counts picks on that side only).</p>
-        <HeroesExplorer client:visible rows={exampleHeroes.rows} dimensions={gallerySeries.dimensions} scopeMatches={exampleHeroes.scope_matches} factsUrl={dataUrl('facts/hero_match.json')} id="g-heroes" filterLabel="Sample hero scope" />
+        <p class="caption">Scope filters bound to the URL; another scope refetches the hero facts and recomputes with summarizeHeroes (side filter counts picks and bans on that side only).</p>
+        <HeroesExplorer client:visible rows={exampleHeroes.rows} dimensions={gallerySeries.dimensions} scopeMatches={exampleHeroes.scope_matches} draftedMatches={exampleHeroes.drafted_matches} factsUrl={dataUrl('facts/hero_match.json')} id="g-heroes" filterLabel="Sample hero scope" />
       </div>
       <div class="grid-2">
         <div class="card pad stack">
           <h3 class="sub-h">Heroes explorer · loading</h3>
-          <HeroesExplorer client:visible rows={exampleHeroes.rows} dimensions={gallerySeries.dimensions} scopeMatches={exampleHeroes.scope_matches} factsUrl={dataUrl('facts/hero_match.json')} pinned="loading" id="g-heroes-loading" filterLabel="Sample hero scope (loading)" />
+          <HeroesExplorer client:visible rows={exampleHeroes.rows} dimensions={gallerySeries.dimensions} scopeMatches={exampleHeroes.scope_matches} draftedMatches={exampleHeroes.drafted_matches} factsUrl={dataUrl('facts/hero_match.json')} pinned="loading" id="g-heroes-loading" filterLabel="Sample hero scope (loading)" />
         </div>
         <div class="card pad stack">
           <h3 class="sub-h">Heroes explorer · error</h3>
-          <HeroesExplorer client:visible rows={exampleHeroes.rows} dimensions={gallerySeries.dimensions} scopeMatches={exampleHeroes.scope_matches} factsUrl={dataUrl('facts/missing.json')} pinned="error" id="g-heroes-error" filterLabel="Sample hero scope (error)" />
+          <HeroesExplorer client:visible rows={exampleHeroes.rows} dimensions={gallerySeries.dimensions} scopeMatches={exampleHeroes.scope_matches} draftedMatches={exampleHeroes.drafted_matches} factsUrl={dataUrl('facts/missing.json')} pinned="error" id="g-heroes-error" filterLabel="Sample hero scope (error)" />
         </div>
         <div class="card pad stack">
           <h3 class="sub-h">Heroes explorer · empty scope</h3>
-          <HeroesExplorer client:visible rows={[]} dimensions={gallerySeries.dimensions} scopeMatches={0} factsUrl={dataUrl('facts/hero_match.json')} id="g-heroes-empty" filterLabel="Sample hero scope (empty)" />
+          <HeroesExplorer client:visible rows={[]} dimensions={gallerySeries.dimensions} scopeMatches={0} draftedMatches={0} factsUrl={dataUrl('facts/hero_match.json')} id="g-heroes-empty" filterLabel="Sample hero scope (empty)" />
         </div>
       </div>
       <div class="card pad stack">

@@ -8,6 +8,7 @@ import {
   heroFilterDefs,
   heroRowsFromFacts,
   heroTableRows,
+  type HeroListRow,
   recentMatchRows,
   TREND_COLUMNS,
   topPlayerRows,
@@ -77,6 +78,26 @@ describe('heroes list', () => {
       expect(row.picks).toBe(amberPicks);
       expect(row.pick_rate.denominator).toBe(eligible);
       expect(row.hero.name).not.toMatch(/^Hero /);
+    }
+  });
+
+  it('has a Ban rate column right after Pick rate, with a bar and a reason when unavailable', () => {
+    const keys = HERO_COLUMNS.map((c) => c.key);
+    expect(keys.indexOf('ban_rate')).toBe(keys.indexOf('pick_rate') + 1);
+    expect(HERO_COLUMNS.find((c) => c.key === 'ban_rate')?.label).toBe('Ban rate');
+    const [row] = heroRowsFromFacts({ ...facts, scope_matches: facts.scope_matches.map((m) => ({ ...m, drafted: 0 as const })), ban_rows: [] }, {}, heroDirectory(heroes.rows));
+    expect((heroTableRows([row as HeroListRow])[0]?.cells.ban_rate as RichCell).text).toBe('No draft recorded');
+    expect((heroTableRows(heroes.rows)[0]?.cells.ban_rate as RichCell).text).toMatch(/%$/);
+  });
+
+  it('shows bans and ban rate per hero from the facts, banned-only heroes included', () => {
+    const rows = heroRowsFromFacts(facts, {}, heroDirectory(heroes.rows));
+    const drafted = facts.scope_matches.filter((m) => m.drafted === 1).length;
+    expect(rows.length).toBe(heroes.rows.length);
+    for (const row of rows) {
+      const bans = facts.ban_rows.filter((b) => b.hero_id === row.hero.hero_id).length;
+      expect(row.bans).toBe(bans);
+      expect(row.ban_rate).toMatchObject({ numerator: bans, denominator: drafted });
     }
   });
 

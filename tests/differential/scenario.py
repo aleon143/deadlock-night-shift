@@ -18,7 +18,7 @@ scope list needs:
 from __future__ import annotations
 
 import duckdb
-from db.conftest import M1_PLAYERS, populate_toy
+from db.conftest import M1, M1_PLAYERS, populate_toy
 
 from dlns.db import create_database
 
@@ -164,6 +164,30 @@ def _insert_edge_cases(con: duckdb.DuckDBPyConnection) -> None:
     con.execute("INSERT INTO mid_boss VALUES (?, 1, 800, 1, 1, 'sapphire', 'sapphire')", [M6])
 
     _insert_match(con, M7, "2026-12-18 22:00:00+00", 1200, 0, (None, None))
+    _insert_drafts(con)
+
+
+# Heroes 901-903 are never picked in the scenario, so they are banned-only wherever they appear.
+_BANS = {
+    # M1 (APAC finals, eligible): amber bans a picked hero (85) and a banned-only hero.
+    M1: [("amber", 85), ("amber", 901), ("sapphire", 902)],
+    # M5 (EU group stage, eligible): 901 is banned again, 903 for the first time.
+    M5: [("amber", 901), ("sapphire", 903)],
+    # M7 (eligible_no_sides): a sapphire ban a side filter must drop from both terms.
+    M7: [("amber", 902), ("sapphire", 903), ("sapphire", 85)],
+}
+
+
+def _insert_drafts(con: duckdb.DuckDBPyConnection) -> None:
+    """Bans for three matches. M2-M4 and M6 have no draft, so they stay out of ban rate."""
+    con.executemany(
+        "INSERT INTO draft (match_id, draft_order, side, kind, hero_id) VALUES (?, ?, ?, 'ban', ?)",
+        [
+            [match_id, order, side, hero_id]
+            for match_id, bans in _BANS.items()
+            for order, (side, hero_id) in enumerate(bans, start=1)
+        ],
+    )
 
 
 def build_database() -> duckdb.DuckDBPyConnection:

@@ -19,14 +19,14 @@ const colours = Object.fromEntries(heroColours());
     art={art}
     eyebrow="Directory"
     title="Heroes"
-    subtitle="Every hero picked in a counted game. Pick rate is matches with the hero over matches in scope; under a side filter it counts picks on that side only. Ban rate is not available."
+    subtitle="Every hero picked in a counted game. Pick rate is matches with the hero over matches in scope; ban rate is bans over games with a recorded draft (SLMN.GG). Under a side filter both count that side only."
   >
     {heroes && <p slot="meta">{heroes.rows.length} heroes · {heroes.scope_matches} matches</p>}
   </PageHeader>
   <div class="container page">
     {
       heroes ? (
-        <HeroesExplorer client:load rows={heroes.rows} dimensions={dimensions} scopeMatches={heroes.scope_matches} colours={colours} factsUrl={dataUrl('facts/hero_match.json')} />
+        <HeroesExplorer client:load rows={heroes.rows} dimensions={dimensions} scopeMatches={heroes.scope_matches} draftedMatches={heroes.drafted_matches} colours={colours} factsUrl={dataUrl('facts/hero_match.json')} />
       ) : (
         <PartialDataNotice title="Heroes not exported yet" message="The heroes export is missing from this build, so the list is empty." />
       )

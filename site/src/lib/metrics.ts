@@ -26,6 +26,8 @@ export type TeamMatchRow = FactsTeamMatch['rows'][number];
 export type HeroMatchRow = FactsHeroMatch['rows'][number];
 /** A match counted in scope: one unit of the pick-rate denominator. */
 export type ScopeMatch = FactsHeroMatch['scope_matches'][number];
+/** One ban in a counted match; ban rate = bans / drafted matches in scope. */
+export type HeroBanRow = FactsHeroMatch['ban_rows'][number];
 
 /** Default sample size below which a rate is flagged "low sample" (plan §11). */
 export const LOW_SAMPLE_GAMES = 10;
@@ -332,7 +334,11 @@ export interface HeroSummary {
   hero_id: HeroId;
   picks: number;
   wins: number;
+  /** Bans in the scope (a ban counts for the side that made it). */
+  bans: number;
   pick_rate: Rate;
+  /** Bans over drafted matches in scope; unavailable (`no_draft`) when none is drafted. */
+  ban_rate: Rate;
   win_rate: Rate;
   kda: Stat;
   souls_per_min: Stat;
@@ -352,12 +358,32 @@ export function pickRate(heroRows: readonly HeroMatchRow[], scopeMatches: readon
   return rate(sumOf(heroRows, (row) => row.picks), scopeMatches.length, { lowSampleThreshold: null });
 }
 
-/** Hero metrics for one hero's rows and the matches of the same scope. */
+/**
+ * Ban rate = Σ bans / drafted matches in scope. The denominator is one number per scope, the
+ * same for every hero; a scope with no drafted match is unavailable (`no_draft`), never 0. No
+ * low-sample flag. `banRows` and `scopeMatches` must come from the same scope (`summarizeHeroes`).
+ */
+export function banRate(banRows: readonly HeroBanRow[], scopeMatches: readonly ScopeMatch[]): Rate {
+  const drafted = scopeMatches.filter((match) => match.drafted === 1).length;
+  return rate(sumOf(banRows, (row) => row.bans), drafted, { lowSampleThreshold: null, emptyReason: 'no_draft' });
+}
+
+/**
+ * Drafted matches in a scope: the number in the heroes note and the ban-rate denominator. A side
+ * filter leaves `eligible_no_sides` games out, as for every hero metric.
+ */
+export function draftedMatchCount(facts: Pick<FactsHeroMatch, 'dimensions' | 'scope_matches'>, filter: ScopeFilter): number {
+  const scope = resolveScope(filter, facts.dimensions);
+  return filterFacts(facts.scope_matches, scope, 'player_hero').filter((match) => match.drafted === 1).length;
+}
+
+/** Hero metrics for one hero's rows, bans and the matches of the same scope. */
 export function summarizeHeroRows(
   heroId: HeroId,
   rows: readonly HeroMatchRow[],
   scopeMatches: readonly ScopeMatch[],
   options: SummaryOptions = {},
+  banRows: readonly HeroBanRow[] = [],
 ): HeroSummary {
   const { lowSampleThreshold = LOW_SAMPLE_GAMES } = options;
   const picks = sumOf(rows, (row) => row.picks);
@@ -366,7 +392,9 @@ export function summarizeHeroRows(
     hero_id: heroId,
     picks,
     wins,
+    bans: sumOf(banRows, (row) => row.bans),
     pick_rate: pickRate(rows, scopeMatches),
+    ban_rate: banRate(banRows, scopeMatches),
     win_rate: rate(wins, picks, { lowSampleThreshold }),
     kda: kda(rows),
     souls_per_min: perMinute(rows, (row) => row.net_worth),
@@ -377,22 +405,25 @@ export function summarizeHeroRows(
 }
 
 /**
- * One summary per hero picked in a scope, by hero id. Takes the whole facts file because the
+ * One summary per hero picked or banned in a scope, by hero id (a hero banned but never picked
+ * has picks 0 and an unavailable win rate). Takes the whole facts file because the
  * pick-rate side rule (PLAN-13) spans its two lists: the same scope must filter the hero rows
  * (numerator) and `scope_matches` (denominator), and a side filter removes
  * `eligible_no_sides` games from both.
  */
 export function summarizeHeroes(
-  facts: Pick<FactsHeroMatch, 'dimensions' | 'rows' | 'scope_matches'>,
+  facts: Pick<FactsHeroMatch, 'dimensions' | 'rows' | 'scope_matches' | 'ban_rows'>,
   filter: ScopeFilter,
   options: SummaryOptions = {},
 ): HeroSummary[] {
   const scope = resolveScope(filter, facts.dimensions);
   const scopeMatches = filterFacts(facts.scope_matches, scope, 'player_hero');
   const byHero = groupRows(filterFacts(facts.rows, scope, 'player_hero'), (row) => row.hero_id);
-  return [...byHero]
-    .sort(([a], [b]) => a - b)
-    .map(([heroId, rows]) => summarizeHeroRows(heroId, rows, scopeMatches, options));
+  const bansByHero = groupRows(filterFacts(facts.ban_rows, scope, 'player_hero'), (row) => row.hero_id);
+  const heroIds = [...new Set([...byHero.keys(), ...bansByHero.keys()])].sort((a, b) => a - b);
+  return heroIds.map((heroId) =>
+    summarizeHeroRows(heroId, byHero.get(heroId) ?? [], scopeMatches, options, bansByHero.get(heroId) ?? []),
+  );
 }
 
 /** One member of a percentile population: its games in scope and its metric value. */
