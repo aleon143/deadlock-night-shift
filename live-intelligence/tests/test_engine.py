@@ -156,7 +156,7 @@ def test_interruption_marks_kills_incomplete_and_recovers():
     m = engine.match
     assert not m.kills_complete
     assert ticks[-1].features["amber_kills"] is None  # unknown, not zero
-    assert ticks[-1].features["amber_souls"] == 10000.0
+    assert ticks[-1].features["amber_souls"] == 10500.0
     assert ticks[-1].features["sapphire_alive"] == 5.0  # the state itself recovered
     d = deaths(engine)
     assert len(d) == 1 and d[0].status == "uncertain"

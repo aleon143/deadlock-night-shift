@@ -148,7 +148,7 @@ def test_r2_6_without_all_boxes_a_jump_is_not_believed_by_repetition():
         stream.append(o)
     _, ticks = run(stream)
     assert all(t.state["sides"]["amber"]["souls"] in (4000, None) for t in ticks)
-    assert ticks[-1].features["amber_souls"] == 4000.0  # still fresh, from 10 s ago
+    assert ticks[-1].features["amber_souls"] == 4500.0  # still fresh, from 10 s ago
 
 
 def test_r2_7_a_frame_with_swapped_colours_contributes_no_names_and_no_features():
@@ -312,7 +312,7 @@ def test_r3_9_small_totals_far_from_the_boxes_are_refused():
             stream.append(o)
         return run(stream)[1][-1].features["amber_souls"]
 
-    assert total(4000) == 4000.0 and total(5000) == 5000.0
+    assert total(4000) == 4500.0 and total(5000) == 5500.0
     assert total(2000) is None and total(6000) is None and total(9000) is None
 
 
@@ -335,3 +335,9 @@ def test_r3_8_names_read_before_the_mapping_exists_are_not_counted():
     assert engine.match.amber_screen == "left"
     assert all(v.leader() is None for v in engine._name_votes.values())
     assert engine.match.side_status != "conflict"
+
+
+def test_model_gets_the_middle_of_the_rounded_team_total_and_the_overlay_the_shown_one():
+    _, ticks = run(game(1000, 0, 20))
+    shown = ticks[-1].state["sides"]["amber"]["souls"]
+    assert ticks[-1].features["amber_souls"] == shown + 500

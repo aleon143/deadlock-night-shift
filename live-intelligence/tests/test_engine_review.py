@@ -27,12 +27,12 @@ def test_r1_3_total_contradicted_by_player_boxes_never_becomes_the_souls():
         stream.append(o)
     engine, ticks = run(stream)
     assert all(t.state["sides"]["amber"]["souls"] in (42000, None) for t in ticks)
-    assert ticks[12].features["amber_souls"] == 42000.0
+    assert ticks[12].features["amber_souls"] == 42500.0
     # No trusted total for more than 15 s: unknown, not the old value and not the misread.
     assert ticks[-1].features["amber_souls"] is None
     assert ticks[-1].state["sides"]["amber"]["souls"] is None
     assert ticks[-1].state["confidence"]["souls"] == 0.0
-    assert ticks[-1].features["sapphire_souls"] == 40000.0
+    assert ticks[-1].features["sapphire_souls"] == 40500.0
 
 
 def test_r1_4_highlight_of_a_finished_game_touches_nothing():

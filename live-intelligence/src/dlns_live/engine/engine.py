@@ -41,6 +41,11 @@ SOULS_FRESH_S = 15  # a team total older than this is not a current observation
 # bound almost only when a box was misread. Outside this band the total is not used.
 SOULS_BELOW_BOXES = 3000  # at most; 1k plus 5% of the box sum when that is less
 SOULS_ABOVE_BOXES = 500
+# The team total is drawn in whole thousands, rounded down: the true value lies in
+# [shown, shown + 1000). The model was trained on exact API totals, so it is given the middle
+# of that range. Measured at the API snapshots of four matches (49 team readings): median
+# error 602 for the shown value, 227 with this offset; the player boxes did worse (D25).
+SOULS_SHOWN_FLOOR_MID = 500
 KILL_WINDOW_S = 180
 
 
@@ -872,7 +877,9 @@ class Engine:
         )
         for faction in FACTIONS:
             fresh = self._souls_fresh(faction, t)
-            f[f"{faction}_souls"] = float(self.souls[faction].value) if fresh else None
+            f[f"{faction}_souls"] = (
+                float(self.souls[faction].value) + SOULS_SHOWN_FLOOR_MID if fresh else None
+            )
             f[f"{faction}_kills"] = (
                 float(m.kills[faction]) if m.kills_complete and covered else None
             )
