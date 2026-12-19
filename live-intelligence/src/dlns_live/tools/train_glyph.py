@@ -27,6 +27,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from dlns_live.config import writable_path
 from dlns_live.vision import glyph as G
 from dlns_live.vision.layout import DLNS_2026, LayoutProfile
 from dlns_live.vision.parse import parse_clock, parse_player_souls, parse_team_souls
@@ -40,16 +41,43 @@ PARSERS = {
 }
 MODEL_PATH = Path(G.__file__).with_name(G.MODEL_FILE)
 
-# name -> (directory under the data root, first video second, last video second).
-# Game 1 of the first VOD is split by time; everything else is a different game.
-SPLITS: dict[str, tuple[str, float, float]] = {
-    "g1_train": ("scans/kSoLtekXbKk", 0.0, 2100.0),
-    "g1_late": ("scans/kSoLtekXbKk", 2100.0, 1e9),
-    "g2": ("glyph/g2", 0.0, 1e9),
-    "g3": ("glyph/g3", 0.0, 1e9),
-    "vod2": ("glyph/vod2", 0.0, 1e9),
+
+@dataclass(frozen=True)
+class Split:
+    """A set of frames from one match. Splits are grouped by verified match ID: the same
+    match aired twice is not a second match."""
+
+    rel: str  # directory under the data root (obs.jsonl and top/)
+    t0: float  # first video second
+    t1: float  # last video second (exclusive)
+    match_id: int
+    role: str  # train | same_match (later part of a training match) | repeat | independent
+
+
+# kSoLtekXbKk shows 112691800, then 112714806, then 112714806 a second time (its "game 3").
+# qp0mpcj7qYs shows 109111762, then 109130915 (and 109130915 again from 7991 s, not used).
+SPLITS: dict[str, Split] = {
+    "g1_train": Split("scans/kSoLtekXbKk", 0.0, 2100.0, 112691800, "train"),
+    "g2": Split("glyph/g2", 0.0, 1e9, 112714806, "train"),
+    "g1_late": Split("scans/kSoLtekXbKk", 2100.0, 1e9, 112691800, "same_match"),
+    "g3": Split("glyph/g3", 0.0, 1e9, 112714806, "repeat"),
+    "ind_a": Split("scans/qp0mpcj7qYs", 1000.0, 2950.0, 109111762, "independent"),
+    "ind_b": Split("scans/qp0mpcj7qYs", 4250.0, 6500.0, 109130915, "independent"),
 }
 TRAIN_SPLITS = ("g1_train", "g2")
+LABEL_SOURCE_TEACHER = "weak"  # contract section 5: teacher-derived labels
+LABEL_SOURCE_API = "api"
+
+
+def check_splits(splits: dict[str, Split] = SPLITS, train: tuple[str, ...] = TRAIN_SPLITS) -> None:
+    """Raise unless every split called independent is a match no training split contains."""
+    trained = {splits[name].match_id for name in train}
+    for name, split in splits.items():
+        if name in train:
+            if split.role != "train":
+                raise ValueError(f"{name} is trained on but has role {split.role}")
+        elif split.match_id in trained and split.role == "independent":
+            raise ValueError(f"{name} is match {split.match_id}, which is in the training set")
 
 
 @dataclass
@@ -124,8 +152,8 @@ def expected_text(family: str, value: int) -> str:
 
 def load_split(root: Path, name: str) -> list[list[FieldRec]]:
     """Frames of a split, each a list of 15 fields, with trusted teacher labels attached."""
-    rel, t0, t1 = SPLITS[name]
-    base = root / rel
+    split = SPLITS[name]
+    base = root / split.rel
     if not (base / "obs.jsonl").exists():
         return []
     seen: set[float] = set()
@@ -137,7 +165,7 @@ def load_split(root: Path, name: str) -> list[list[FieldRec]]:
             except json.JSONDecodeError:
                 continue  # the last line of a scan that is still being written
             t = obs["video_time_s"]
-            if not obs["in_game"] or t in seen:
+            if not obs["in_game"] or t in seen or not split.t0 <= t < split.t1:
                 continue
             seen.add(t)
             strip = None
@@ -149,9 +177,18 @@ def load_split(root: Path, name: str) -> list[list[FieldRec]]:
             if strip is None:
                 continue
             frames.append(frame_fields(obs, strip, name))
-    frames.sort(key=lambda f: f[0].t)
-    label_consistent(frames)  # neighbours are taken from the whole scan, then the split is cut
-    return [f for f in frames if t0 <= f[0].t < t1]
+    return cut_and_label(frames, split.t0, split.t1)
+
+
+def cut_and_label(frames: list[list[FieldRec]], t0: float, t1: float) -> list[list[FieldRec]]:
+    """Cut the split first, then label inside it: a label never depends on an observation
+    from another split, and the label filter's history starts empty in every split."""
+    kept = sorted((f for f in frames if t0 <= f[0].t < t1), key=lambda f: f[0].t)
+    for frame in kept:
+        for rec in frame:
+            rec.label = None
+    label_consistent(kept)
+    return kept
 
 
 def label_consistent(frames: list[list[FieldRec]], max_gap_s: float = 8.0) -> None:
@@ -385,19 +422,23 @@ def accuracy_rows(frames, readings, thresholds=(0.0, 0.5, 0.8, 0.9, 0.95, 0.99))
                     "n_read": len(read),
                     "n_right": right,
                     "precision": right / max(1, len(read)),
+                    "label_source": LABEL_SOURCE_TEACHER,
                 }
             )
     return rows
 
 
 def print_rows(title: str, rows: list[dict]) -> None:
+    sources = {r["label_source"] for r in rows}
+    if len(sources) > 1:
+        raise ValueError(f"one table mixes label sources: {sorted(sources)}")
     print(f"\n## {title}")
-    print("family        thr   fields cov_all  labelled cov_lab  read  right  precision")
+    print("family        thr   fields cov_all  labelled cov_lab  read  right  precision  source")
     for r in rows:
         print(
             f"{r['family']:<13} {r['threshold']:<5} {r['n_fields']:>6} {r['coverage_all']:>7.3f} "
             f"{r['n_labelled']:>9} {r['coverage_labelled']:>7.3f} {r['n_read']:>5} "
-            f"{r['n_right']:>6} {r['precision']:>10.4f}"
+            f"{r['n_right']:>6} {r['precision']:>10.4f}  {r['label_source']}"
         )
 
 
@@ -483,7 +524,8 @@ def eval_api(reader, frames, readings, payload, slotmap, threshold: float) -> No
         exact += value == truth
         near += value is not None and abs(value - truth) <= 1
     print(
-        f"\n## game 1 clock vs api (threshold {threshold}): frames={total} read={read} "
+        f"\n## game 1 clock vs api, label_source=api (threshold {threshold}): "
+        f"frames={total} read={read} "
         f"exact={exact} within_1s={near}; teacher read={teacher_read} within_1s={teacher_exact}"
     )
     souls = g1_api_souls(payload, slotmap)
@@ -508,7 +550,8 @@ def eval_api(reader, frames, readings, payload, slotmap, threshold: float) -> No
                         got += 1
                         right += parse(rd.text) == shown[rec.slot]
         print(
-            f"## game 1 {prefix} souls vs api at snapshots (threshold {threshold}): fields={n} "
+            f"## game 1 {prefix} souls vs api at snapshots, label_source=api "
+            f"(threshold {threshold}): fields={n} "
             f"glyph read={got} right={right}; teacher read={t_got} right={t_right}"
         )
 
@@ -530,6 +573,8 @@ def latency(
 
 
 def cmd_train(args) -> None:
+    out_path = writable_path(args.out)  # refuse a bad destination before any work
+    check_splits(train=tuple(args.splits))
     root = Path(args.data) if args.data else default_data_root()
     frames = [f for name in args.splits for f in load_split(root, name)]
     print(f"training frames: {len(frames)} from {args.splits}")
@@ -538,22 +583,26 @@ def cmd_train(args) -> None:
     )
     # float16 halves the file; the reader computes in float32.
     packed = {k: (v.astype(np.float16) if v.dtype == np.float32 else v) for k, v in arrays.items()}
-    np.savez_compressed(args.out, **packed)
-    print(f"wrote {args.out} ({Path(args.out).stat().st_size / 1024:.0f} kB)")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out_path, **packed)
+    print(f"wrote {out_path} ({out_path.stat().st_size / 1024:.0f} kB)")
 
 
 def cmd_eval(args) -> None:
     root = Path(args.data) if args.data else default_data_root()
     with np.load(args.model, allow_pickle=False) as data:
-        reader = G.GlyphReader(G.GlyphModel({k: data[k] for k in data.files}))
+        # Threshold 0.0 on purpose: the tables apply every threshold themselves.
+        reader = G.GlyphReader(G.GlyphModel({k: data[k] for k in data.files}), min_confidence=0.0)
     for name in args.splits:
         frames = load_split(root, name)
         if not frames:
             print(f"\n## {name}: no data")
             continue
         readings = read_frames(reader, frames)
+        split = SPLITS[name]
         print_rows(
-            f"{name}: {len(frames)} frames, truth = teacher (Apple Vision, consistent)",
+            f"{name} (match {split.match_id}, {split.role}): {len(frames)} frames, "
+            "truth = teacher (Apple Vision, consistent)",
             accuracy_rows(frames, readings),
         )
         print_disagreements(frames, readings, args.threshold)
@@ -583,7 +632,7 @@ def cmd_collect(args) -> None:
     from dlns_live.vision.reader import VisionReader
 
     root = Path(args.data) if args.data else default_data_root()
-    out = root / "glyph" / args.out
+    out = writable_path(root / "glyph" / args.out)
     (out / "top").mkdir(parents=True, exist_ok=True)
     reader = VisionReader()
     source = FfmpegSource(args.video, fps=args.fps, start_s=args.start, duration_s=args.duration)
