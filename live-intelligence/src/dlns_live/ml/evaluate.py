@@ -101,12 +101,23 @@ def bootstrap_ci(
     }
 
 
+def single_label_source(frame: pd.DataFrame) -> str:
+    """Contract §5: label sources are never mixed in one reported metric."""
+    if "label_source" not in frame.columns:
+        raise ValueError("evaluation rows carry no label_source")
+    sources = set(frame["label_source"])
+    if len(sources) != 1:
+        raise ValueError(f"metric would mix label sources: {sorted(map(str, sources))}")
+    return str(next(iter(sources)))
+
+
 def evaluate_frame(
     frame: pd.DataFrame, p: np.ndarray, n_boot: int = 500, seed: int = 0
 ) -> dict[str, Any]:
     """Point metrics, bootstrap intervals and sizes for predictions ``p`` on ``frame``."""
     y = frame["label"].to_numpy()
     out: dict[str, Any] = metrics(y, p)
+    out["label_source"] = single_label_source(frame)
     out["n_rows"] = len(frame)
     out["n_matches"] = int(frame["match_id"].nunique())
     if n_boot:

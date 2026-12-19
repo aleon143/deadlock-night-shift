@@ -21,6 +21,11 @@ from typing import Any
 
 SIDES = ("amber", "sapphire")
 WINDOW_S = 180
+# The API stamps a mid-boss entry with the kill time, but which side claims the rejuvenator
+# is only observable 4-10 s later (docs/minimap.md). A claim is credited once this delay has
+# passed, so a snapshot never knows a claimant before a viewer could.
+MID_BOSS_CLAIM_DELAY_S = 10
+LABEL_SOURCE_API = "api"  # contract §5
 
 TIER_KEYS: dict[int, tuple[str, ...]] = {
     0: ("game_time_s",),
@@ -143,7 +148,9 @@ def normalize_match(payload: dict[str, Any]) -> NormalizedMatch:
             elif own != times:
                 raise PayloadError("stats snapshots are not aligned across players")
             souls[team].append([int(s["net_worth"]) for s in player["stats"]])
-            for death in player.get("death_details") or []:
+            if not isinstance(player.get("death_details"), list):
+                raise PayloadError("death_details missing: kills and alive would be unknown")
+            for death in player["death_details"]:
                 deaths[team].append(
                     (
                         int(death["game_time_s"]),
@@ -159,15 +166,19 @@ def normalize_match(payload: dict[str, Any]) -> NormalizedMatch:
             raise PayloadError(f"teams {team_sizes}, snapshots {times}")
         if list(times) != sorted(set(times)):
             raise PayloadError("snapshot times are not strictly increasing")
+        if not isinstance(info.get("objectives"), list) or not info["objectives"]:
+            raise PayloadError("objectives missing: structure losses would be unknown")
+        if not isinstance(info.get("mid_boss"), list):
+            raise PayloadError("mid_boss missing: claims would be unknown")
         objectives = []
-        for objective in info.get("objectives") or []:
+        for objective in info["objectives"]:
             kind = _objective_kind(objective)
             destroyed = int(objective.get("destroyed_time_s") or 0)
             if kind and destroyed > 0:
                 objectives.append((_team(objective["team"]), kind, destroyed))
         mid_boss = tuple(
             (_team(entry["team_claimed"]), int(entry["destroyed_time_s"]))
-            for entry in info.get("mid_boss") or []
+            for entry in info["mid_boss"]
         )
         winner = info.get("winning_team")
         badge = info.get("average_badge")
@@ -216,7 +227,11 @@ def state_at(match: NormalizedMatch, index: int) -> dict[str, float]:
                 sum(1 for own, k, dt in match.objectives if own == team and k == kind and dt <= t)
             )
         features[f"{side}_mid_boss"] = float(
-            sum(1 for claimed, dt in match.mid_boss if claimed == team and dt <= t)
+            sum(
+                1
+                for claimed, dt in match.mid_boss
+                if claimed == team and dt + MID_BOSS_CLAIM_DELAY_S <= t
+            )
         )
     return features
 
@@ -245,6 +260,7 @@ def snapshot_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
         "min_player_badge": match.min_player_badge,
         "abandons": match.abandons,
         "label": 1 if match.winner == 0 else 0,
+        "label_source": LABEL_SOURCE_API,
     }
     return [meta | state_at(match, index) for index in snapshot_indices(match)]
 

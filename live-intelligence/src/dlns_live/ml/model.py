@@ -23,11 +23,18 @@ from typing import Any
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
+from scipy.optimize import minimize
 from sklearn.linear_model import LogisticRegression
 
 from dlns_live.ml.features import MAX_TIER, tier_feature_keys
 
 Getter = Callable[[str], Any]
+MANIFEST_SCHEMA = "dlns-live/model-manifest/2"  # 2: monotone time basis (r1 finding 2)
+
+
+class BundleError(ValueError):
+    """A model directory is missing, malformed or incompatible with this code."""
+
 
 ANTI_BY_TIER: dict[int, tuple[str, ...]] = {
     1: ("soul_lr", "soul_diff_k"),
@@ -91,13 +98,23 @@ def _sigmoid(z: Any) -> Any:
     return 1.0 / (1.0 + np.exp(-z))
 
 
+TIME_CAP_MIN = 40.0  # beyond this the time weighting is frozen (data is sparse after 40 min)
+
+
 def _logistic_matrix(derived: Mapping[str, Any], tier: int) -> np.ndarray:
-    """Antisymmetric design: each advantage feature times 1, u and u^2 (u = minutes / 30)."""
-    u = np.asarray(derived["tmin"], dtype=float) / 30.0
+    """Antisymmetric design: each advantage feature times three non-negative time weights.
+
+    With ``v = min(minutes, TIME_CAP_MIN) / TIME_CAP_MIN`` in ``[0, 1]`` the weights are
+    ``1 - v`` (early), ``v`` (late) and ``4 v (1 - v)`` (mid-game bump). They are never
+    negative, and the coefficients are fitted with a non-negativity constraint, so the effect
+    of every advantage feature is >= 0 at every game time: more souls can never lower the win
+    probability, however long the game runs.
+    """
+    v = np.clip(np.asarray(derived["tmin"], dtype=float), 0.0, TIME_CAP_MIN) / TIME_CAP_MIN
     columns = []
     for name in anti_names(tier):
         base = np.asarray(derived[name], dtype=float)
-        columns.extend((base, base * u, base * u * u))
+        columns.extend((base * (1.0 - v), base * v, base * 4.0 * v * (1.0 - v)))
     return np.column_stack(columns)
 
 
@@ -159,27 +176,52 @@ def _logreg(c: float, fit_intercept: bool) -> LogisticRegression:
     return LogisticRegression(C=c, **common)
 
 
+def _fit_nonneg_logistic(
+    x: np.ndarray, y: np.ndarray, weights: np.ndarray | None, c: float
+) -> np.ndarray:
+    """L2 logistic regression without intercept and with coefficients >= 0 (L-BFGS-B)."""
+    w = np.ones(len(y)) if weights is None else weights
+    w = w / w.sum()
+    sign = 2.0 * y - 1.0
+    penalty = 1.0 / (2.0 * c * len(y))
+
+    def objective(beta: np.ndarray) -> tuple[float, np.ndarray]:
+        margin = sign * (x @ beta)
+        loss = float(w @ np.logaddexp(0.0, -margin)) + penalty * float(beta @ beta)
+        grad = -(x.T @ (w * sign * _sigmoid(-margin))) + 2.0 * penalty * beta
+        return loss, grad
+
+    result = minimize(
+        objective,
+        np.zeros(x.shape[1]),
+        jac=True,
+        method="L-BFGS-B",
+        bounds=[(0.0, None)] * x.shape[1],
+        options={"maxiter": 5000, "ftol": 1e-12, "gtol": 1e-9},
+    )
+    return np.maximum(result.x, 0.0)
+
+
 def fit_logistic(train: pd.DataFrame, val: pd.DataFrame, tier: int) -> TierModel:
-    """L2 logistic regression without intercept; ``C`` chosen on validation log loss."""
+    """Monotone L2 logistic regression without intercept; ``C`` chosen on validation log loss."""
     x_train = _logistic_matrix(derive(frame_getter(train), tier), tier)
     x_val = _logistic_matrix(derive(frame_getter(val), tier), tier)
-    y_train, y_val = train["label"].to_numpy(), val["label"].to_numpy()
+    y_train, y_val = train["label"].to_numpy(dtype=float), val["label"].to_numpy()
     scale = x_train.std(axis=0)
     scale[scale == 0] = 1.0
     best: tuple[float, float, np.ndarray] | None = None
-    for c in (0.001, 0.01, 0.1, 1.0, 10.0):
-        model = _logreg(c, fit_intercept=False)
-        model.fit(x_train / scale, y_train, sample_weight=_weights(train))
-        loss = _log_loss(y_val, _sigmoid((x_val / scale) @ model.coef_[0]))
+    for c in (0.01, 0.1, 1.0, 10.0, 100.0):
+        coef = _fit_nonneg_logistic(x_train / scale, y_train, _weights(train), c)
+        loss = _log_loss(y_val, _sigmoid((x_val / scale) @ coef))
         if best is None or loss < best[0]:
-            best = (loss, c, model.coef_[0].copy())
+            best = (loss, c, coef)
     assert best is not None
     return TierModel(
         tier,
         "logistic",
         coef=best[2],
         scale=scale,
-        info={"C": best[1], "val_log_loss_raw": best[0]},
+        info={"C": best[1], "val_log_loss_raw": best[0], "time_cap_min": TIME_CAP_MIN},
     )
 
 
@@ -297,7 +339,7 @@ class Bundle:
             tiers[str(tier)] = entry
         manifest = (
             {
-                "schema": "dlns-live/model-manifest/1",
+                "schema": MANIFEST_SCHEMA,
                 "tier0": {"features": list(tier_feature_keys(0)), "prior_amber": self.prior_amber},
                 "tiers": tiers,
             }
@@ -308,17 +350,62 @@ class Bundle:
 
     @classmethod
     def load(cls, directory: Path) -> Bundle:
-        manifest = json.loads((directory / "manifest.json").read_text())
-        tiers: dict[int, TierModel] = {}
-        for key, entry in manifest["tiers"].items():
-            model = TierModel(int(key), entry["kind"], info=entry.get("info", {}))
-            model.cal_a = float(entry["calibration"]["a"])
-            model.cal_b = float(entry["calibration"]["b"])
-            if entry["kind"] == "logistic":
-                model.coef = np.asarray(entry["coef"], dtype=float)
-                model.scale = np.asarray(entry["scale"], dtype=float)
-            else:
-                model.booster = lgb.Booster(model_str=(directory / entry["file"]).read_text())
-            tiers[int(key)] = model
+        """Load and validate a bundle. Raises :class:`BundleError` on any inconsistency."""
+        directory = Path(directory).resolve()
+        try:
+            manifest = json.loads((directory / "manifest.json").read_text())
+        except (OSError, json.JSONDecodeError) as exc:
+            raise BundleError(f"cannot read manifest: {exc}") from exc
+        if not isinstance(manifest, dict) or manifest.get("schema") != MANIFEST_SCHEMA:
+            raise BundleError(f"unsupported manifest schema, expected {MANIFEST_SCHEMA!r}")
+        try:
+            prior = float(manifest["tier0"]["prior_amber"])
+            entries = manifest["tiers"]
+            if list(manifest["tier0"]["features"]) != list(tier_feature_keys(0)):
+                raise BundleError("tier 0 features do not match the contract")
+            if sorted(entries) != [str(t) for t in range(1, len(entries) + 1)] or not entries:
+                raise BundleError(f"tiers must be contiguous from 1, got {sorted(entries)}")
+            if len(entries) > MAX_TIER or not 0.0 < prior < 1.0:
+                raise BundleError("too many tiers or prior outside (0, 1)")
+            tiers: dict[int, TierModel] = {}
+            for key, entry in entries.items():
+                tier = int(key)
+                if list(entry["features"]) != list(tier_feature_keys(tier)):
+                    raise BundleError(f"tier {tier}: features do not match the contract order")
+                if list(entry.get("derived_advantage", anti_names(tier))) != list(anti_names(tier)):
+                    raise BundleError(f"tier {tier}: derived features do not match this code")
+                model = TierModel(tier, entry["kind"], info=entry.get("info", {}))
+                model.cal_a = float(entry["calibration"]["a"])
+                model.cal_b = float(entry["calibration"]["b"])
+                if not (math.isfinite(model.cal_a) and math.isfinite(model.cal_b)):
+                    raise BundleError(f"tier {tier}: calibration is not finite")
+                if model.cal_a <= 0:
+                    raise BundleError(f"tier {tier}: calibration slope must be positive")
+                if entry["kind"] == "logistic":
+                    model.coef = np.asarray(entry["coef"], dtype=float)
+                    model.scale = np.asarray(entry["scale"], dtype=float)
+                    width = 3 * len(anti_names(tier))
+                    if model.coef.shape != (width,) or model.scale.shape != (width,):
+                        raise BundleError(f"tier {tier}: expected {width} coefficients and scales")
+                    if not (np.isfinite(model.coef).all() and np.isfinite(model.scale).all()):
+                        raise BundleError(f"tier {tier}: non-finite coefficient or scale")
+                    if (model.scale <= 0).any() or (model.coef < 0).any():
+                        raise BundleError(f"tier {tier}: scales must be > 0, coefficients >= 0")
+                elif entry["kind"] == "lgbm":
+                    name = entry["file"]
+                    path = (directory / name).resolve()
+                    if not isinstance(name, str) or path.parent != directory or not path.is_file():
+                        raise BundleError(f"tier {tier}: model file must be inside the bundle")
+                    model.booster = lgb.Booster(model_str=path.read_text())
+                    expected = len(anti_names(tier)) + len(sym_names(tier))
+                    if model.booster.num_feature() != expected:
+                        raise BundleError(f"tier {tier}: booster expects wrong feature count")
+                else:
+                    raise BundleError(f"tier {tier}: unsupported model kind {entry['kind']!r}")
+                tiers[tier] = model
+        except (KeyError, TypeError, ValueError) as exc:
+            if isinstance(exc, BundleError):
+                raise
+            raise BundleError(f"malformed manifest: {exc!r}") from exc
         meta = {k: v for k, v in manifest.items() if k not in ("schema", "tier0", "tiers")}
-        return cls(tiers, float(manifest["tier0"]["prior_amber"]), meta)
+        return cls(tiers, prior, meta)

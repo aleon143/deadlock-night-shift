@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from dlns_live.ml.features import MAX_TIER, TIER_KEYS
-from dlns_live.ml.model import Bundle, derive
+from dlns_live.ml.model import Bundle, BundleError, derive
 
 
 @dataclass(frozen=True)
@@ -72,5 +72,10 @@ class WinProbabilityModel:
 
 
 def load_model(path: str | Path) -> WinProbabilityModel:
-    """Load a model directory written by ``dlns_live.ml.train``."""
+    """Load a model directory written by ``dlns_live.ml.train``.
+
+    Raises :class:`BundleError` when the manifest is malformed or incompatible."""
     return WinProbabilityModel(Bundle.load(Path(path)))
+
+
+__all__ = ["BundleError", "Prediction", "WinProbabilityModel", "load_model"]

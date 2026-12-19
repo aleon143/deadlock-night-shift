@@ -108,6 +108,7 @@ def synthetic_frame(n_matches: int = 300, seed: int = 0, first_start: int = 1_70
                     "duration_s": 1600,
                     "label": amber_wins,
                     "source": "synthetic",
+                    "label_source": "api",
                     "game_time_s": float(t),
                     "amber_souls": a,
                     "sapphire_souls": s,

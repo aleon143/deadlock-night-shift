@@ -1,11 +1,20 @@
+import json
+import shutil
 import time
 
 import numpy as np
 import pytest
 
-from dlns_live.ml.evaluate import SCENARIOS, bootstrap_ci, ece, metrics, perturb
+from dlns_live.ml.evaluate import (
+    SCENARIOS,
+    bootstrap_ci,
+    ece,
+    evaluate_frame,
+    metrics,
+    perturb,
+)
 from dlns_live.ml.features import ALL_FEATURE_KEYS, TIER_KEYS, swap_sides
-from dlns_live.ml.inference import Prediction, load_model
+from dlns_live.ml.inference import BundleError, Prediction, load_model
 from dlns_live.ml.model import Bundle, calibrate, derive, fit_lgbm, fit_logistic, frame_getter
 from dlns_live.ml.splits import chrono_split
 
@@ -162,3 +171,131 @@ def test_noise_scenarios_keep_schema_and_change_only_their_fields(split):
     noisy = perturb(frame, "souls_pm5", seed=3)
     ratio = noisy["amber_souls"] / frame["amber_souls"]
     assert ratio.between(0.95, 1.05).all() and ratio.std() > 0.01
+
+
+def late_state(minutes: float, amber_souls: float, sapphire_souls: float = 400_000.0) -> dict:
+    """A long game with realistic totals (the downloaded data reaches 3,300-3,600 s)."""
+    return {
+        "game_time_s": minutes * 60.0,
+        "amber_souls": amber_souls,
+        "sapphire_souls": sapphire_souls,
+        "amber_kills": 40.0,
+        "sapphire_kills": 40.0,
+        "amber_kills_180s": 2.0,
+        "sapphire_kills_180s": 2.0,
+        "amber_alive": 6.0,
+        "sapphire_alive": 6.0,
+        "amber_souls_180s": 30_000.0,
+        "sapphire_souls_180s": 30_000.0,
+        "amber_guardians_lost": 3.0,
+        "sapphire_guardians_lost": 3.0,
+        "amber_walkers_lost": 2.0,
+        "sapphire_walkers_lost": 2.0,
+        "amber_base_lost": 1.0,
+        "sapphire_base_lost": 1.0,
+        "amber_mid_boss": 1.0,
+        "sapphire_mid_boss": 1.0,
+    }
+
+
+@pytest.mark.parametrize("minutes", [20, 40, 55, 58, 60, 75])
+def test_soul_advantage_never_reverses_in_long_games(model, minutes):
+    """Review r1 #2: 360k/400k/440k vs 400k at 60 min gave 74 % / 50 % / 22.5 %."""
+    for tier in (1, 2, 3):
+        probabilities = [
+            model.predict(late_state(minutes, souls), max_tier=tier).p_amber
+            for souls in (300_000.0, 360_000.0, 400_000.0, 440_000.0, 500_000.0)
+        ]
+        assert probabilities == sorted(probabilities), (minutes, tier, probabilities)
+        assert probabilities[2] == pytest.approx(0.5)
+        assert probabilities[1] <= 0.5 <= probabilities[3]
+
+
+@pytest.mark.parametrize(
+    ("key", "better"),
+    [("amber_kills", 45.0), ("amber_alive", 6.0), ("sapphire_walkers_lost", 3.0),
+     ("amber_mid_boss", 2.0), ("amber_souls_180s", 40_000.0)],
+)  # fmt: skip
+def test_every_advantage_is_monotone_at_60_minutes(model, key, better):
+    base = late_state(60, 400_000.0) | {"amber_alive": 5.0}
+    for tier in (2, 3):
+        if tier == 2 and key in TIER_KEYS[3]:
+            continue
+        low = model.predict(base, max_tier=tier).p_amber
+        high = model.predict(base | {key: better}, max_tier=tier).p_amber
+        assert high >= low - 1e-12, (key, tier)
+
+
+def test_fitted_logistic_coefficients_are_non_negative(bundle):
+    for tier in (1, 3):
+        assert (bundle.tiers[tier].coef >= 0).all()
+
+
+def edit_manifest(model_dir, tmp_path, change):
+    target = tmp_path / "bundle"
+    shutil.copytree(model_dir, target)
+    manifest = json.loads((target / "manifest.json").read_text())
+    change(manifest)
+    (target / "manifest.json").write_text(json.dumps(manifest))
+    return target
+
+
+@pytest.fixture(scope="module")
+def model_dir(bundle, tmp_path_factory):
+    directory = tmp_path_factory.mktemp("valid-bundle")
+    bundle.save(directory)
+    return directory
+
+
+def _set(path, value):
+    def change(manifest):
+        node = manifest
+        for key in path[:-1]:
+            node = node[key]
+        node[path[-1]] = value
+
+    return change
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        _set(("schema",), "dlns-live/model-manifest/999"),
+        _set(("tiers", "1", "scale"), [1.0]),  # would broadcast silently
+        _set(("tiers", "1", "coef"), [0.1, 0.2]),
+        _set(("tiers", "1", "kind"), "mystery"),
+        _set(("tiers", "1", "calibration", "a"), float("nan")),
+        _set(("tiers", "1", "calibration", "a"), -1.0),
+        _set(("tiers", "3", "scale"), [0.0] * 30),
+        _set(("tiers", "3", "coef"), [-1.0] * 30),
+        _set(("tiers", "2", "file"), "../../outside.txt"),
+        _set(("tiers", "2", "file"), "/etc/hosts"),
+        _set(("tiers", "1", "features"), ["amber_souls", "game_time_s", "sapphire_souls"]),
+        _set(("tier0", "prior_amber"), 1.5),
+        lambda m: m["tiers"].pop("2"),
+        lambda m: m.pop("tier0"),
+    ],
+)
+def test_malformed_bundles_are_rejected(model_dir, tmp_path, change):
+    """Review r1 #15."""
+    with pytest.raises(BundleError):
+        load_model(edit_manifest(model_dir, tmp_path, change))
+
+
+def test_valid_bundle_and_missing_directory(model_dir, tmp_path):
+    assert load_model(model_dir).max_tier == 3
+    with pytest.raises(BundleError):
+        load_model(tmp_path / "nope")
+
+
+def test_metrics_refuse_mixed_or_missing_label_sources(split, bundle):
+    """Review r1 #18 / contract §5."""
+    frame = split.test
+    p = bundle.predict_frame(frame, 3)
+    assert evaluate_frame(frame, p, n_boot=0)["label_source"] == "api"
+    mixed = frame.copy()
+    mixed.loc[mixed.index[:5], "label_source"] = "weak"
+    with pytest.raises(ValueError, match="mix"):
+        evaluate_frame(mixed, p, n_boot=0)
+    with pytest.raises(ValueError, match="label_source"):
+        evaluate_frame(frame.drop(columns="label_source"), p, n_boot=0)
