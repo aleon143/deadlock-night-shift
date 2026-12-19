@@ -87,7 +87,8 @@ Their regions were filled in by hand:
   DeadlockTV's team pages also list Yfp and Aimerz+ as North American. These series keep
   stage `other` and format `unknown`.
 
-Discovery fills blanks only, so a later run keeps these values. If dlns-stats later states a
+Night Shift Open 1 mixed EU and NA teams: the event lists `EU;NA` and its series have no
+region. Discovery fills blanks only, so a later run keeps these values. If dlns-stats later states a
 different region, discovery reports it as a conflict to review.
 
 ## `games.csv`

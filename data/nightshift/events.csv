@@ -1,6 +1,6 @@
 event_id,name,kind,regions,start_date,end_date
 shift06-apac,Night Shift #06 APAC,shift,APAC,2026-12-11,2026-12-11
-open-1,Night Shift Open 1,open,,2026-05-29,2026-05-31
+open-1,Night Shift Open 1,open,EU;NA,2026-05-29,2026-05-31
 ns-week-01,Night Shift #01,week,EU;NA,2025-08-13,2025-08-14
 ns-week-02,Night Shift #02,week,EU;NA,2025-08-20,2025-08-21
 ns-week-03,Night Shift #03,week,EU;NA,2025-08-27,2025-08-28
