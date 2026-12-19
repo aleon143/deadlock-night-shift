@@ -9,6 +9,8 @@ export interface HeaderArt {
   /** Site-relative path, resolved with `assetHref` by PageHeader. */
   background: string;
   accent: string | null;
+  /** Site-relative card art (character, head and shoulders on the right); null when none is pinned. */
+  card: string | null;
 }
 
 interface PickRow {
@@ -33,7 +35,7 @@ export function headerArt(heroId: number | null, hero: (id: number) => PageHero 
   if (heroId === null) return null;
   const art = hero(heroId)?.art;
   if (!art?.background) return null;
-  return { background: art.background, accent: art.accent };
+  return { background: art.background, accent: art.accent, card: art.card ?? null };
 }
 
 interface SideRows {

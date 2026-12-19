@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { PageHero } from '../src/lib/contracts.gen';
 import { headerArt, mostPickedHero, winnerTopKillerHero } from '../src/lib/header-art';
 
-const hero = (background: string | null, accent: string | null) => ({ art: { card: null, background, accent } }) as unknown as PageHero;
+const hero = (background: string | null, accent: string | null, card: string | null = null) => ({ art: { card, background, accent } }) as unknown as PageHero;
 
 describe('mostPickedHero', () => {
   it('is null for no rows', () => {
@@ -33,7 +33,17 @@ describe('headerArt', () => {
 
   it('returns the raw background path and unlifted accent', () => {
     const lookup = (id: number) => (id === 1 ? hero('data/heroes/1/background.webp', '#C93C26') : null);
-    expect(headerArt(1, lookup)).toEqual({ background: 'data/heroes/1/background.webp', accent: '#C93C26' });
+    expect(headerArt(1, lookup)).toEqual({ background: 'data/heroes/1/background.webp', accent: '#C93C26', card: null });
+  });
+
+  it('carries the card art when pinned and null when not', () => {
+    const withCard = hero('data/heroes/1/background.webp', null, 'data/heroes/1/card.webp');
+    expect(headerArt(1, () => withCard)?.card).toBe('data/heroes/1/card.webp');
+    expect(headerArt(1, () => hero('data/heroes/1/background.webp', null))?.card).toBeNull();
+  });
+
+  it('is null without a background even when a card is pinned', () => {
+    expect(headerArt(1, () => hero(null, null, 'data/heroes/1/card.webp'))).toBeNull();
   });
 });
 

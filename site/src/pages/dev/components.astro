@@ -844,9 +844,15 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
             </>
           ))
         }
-        <h3 class="sub-h">Page header · compact with hero art (art dimmed to 16 % behind text)</h3>
+        <h3 class="sub-h">Page header · compact with hero card art (character on the right from 1024 px, left edge faded)</h3>
+        <div class="banner-frame" data-header="compact-card">
+          <PageHeader art={exampleHero.art.background ? { background: exampleHero.art.background, accent: exampleHero.art.accent, card: exampleHero.art.card } : null} eyebrow="Directory" title="Compact header" subtitle="Hero card art, head and shoulders, in the art zone the text never reaches.">
+            <p slot="meta">12 heroes · 340 matches</p>
+          </PageHeader>
+        </div>
+        <h3 class="sub-h">Page header · compact with background but no card (art dimmed to 16 % behind text)</h3>
         <div class="banner-frame" data-header="compact-art">
-          <PageHeader art={exampleHero.art.background ? { background: exampleHero.art.background, accent: exampleHero.art.accent } : null} eyebrow="Directory" title="Compact header" subtitle="Short header with the hero's background dimmed on the right and a hero-colour hairline along the bottom.">
+          <PageHeader art={exampleHero.art.background ? { background: exampleHero.art.background, accent: exampleHero.art.accent, card: null } : null} eyebrow="Directory" title="Compact header" subtitle="Short header with the hero's background dimmed on the right and a hero-colour hairline along the bottom.">
             <p slot="meta">12 heroes · 340 matches</p>
           </PageHeader>
         </div>
