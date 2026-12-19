@@ -479,10 +479,10 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
             <EntityChip client:visible kind="hero" name="Grey Talon" portrait={href("missing-portrait.png")} side="sapphire" />
           </div>
           <div class="row-wrap">
-            <EntityChip name="Vesper" href={href('players/220001/')} teamTag={teams.focus.tag} teamName={teams.focus.name} />
-            <EntityChip kind="hero" name="Kestrel" sub="Haze" href={href('players/110001/')} side="amber" teamTag={teams.auskr.tag} teamName={teams.auskr.name} />
-            <EntityChip kind="hero" name="Kestrel" sub="Haze" subHref={href('hero/13/')} href={href('players/110001/')} side="sapphire" />
-            <EntityChip name="Wren" href={href('players/330003/')} sub="Free agent" />
+            <EntityChip name="Vesper" href={href('player/220001/')} teamTag={teams.focus.tag} teamName={teams.focus.name} />
+            <EntityChip kind="hero" name="Kestrel" sub="Haze" href={href('player/110001/')} side="amber" teamTag={teams.auskr.tag} teamName={teams.auskr.name} />
+            <EntityChip kind="hero" name="Kestrel" sub="Haze" subHref={href('hero/13/')} href={href('player/110001/')} side="sapphire" />
+            <EntityChip name="Wren" href={href('player/330003/')} sub="Free agent" />
           </div>
           <div class="row-wrap">
             <EntityChip kind="team" name={teams.auskr.name} teamTag={teams.auskr.tag} href={href(`teams/${teams.auskr.id}/`)} />
@@ -679,7 +679,7 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
             </p>
           </div>
           <div slot="roster" class="panel-copy row-wrap">
-            {sapphirePlayers.map((p) => <EntityChip kind="hero" name={p.player.handle} sub={p.hero.name} side="sapphire" href={href(`players/${p.player.accountId}/`)} />)}
+            {sapphirePlayers.map((p) => <EntityChip kind="hero" name={p.player.handle} sub={p.hero.name} side="sapphire" href={href(`player/${p.player.accountId}/`)} />)}
           </div>
           <div slot="series" class="panel-copy">
             <EmptyState title="Series list arrives in phase 3" message="This panel shows how tab content keeps its own empty state." />

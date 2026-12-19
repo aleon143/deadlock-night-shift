@@ -25,7 +25,7 @@ export function playerRows(summaries: readonly PlayerSummary[]): TableRow[] {
       id: String(s.player.accountId),
       lowSample: s.games < LOW_SAMPLE_GAMES,
       cells: {
-        player: { text: s.player.handle, href: href(`players/${s.player.accountId}/`) },
+        player: { text: s.player.handle, href: href(`player/${s.player.accountId}/`) },
         team: s.team ? { text: s.team.name, href: href(`teams/${s.team.id}/`), sub: s.team.tag } : null,
         hero: { text: s.mainHero.name, href: href(`heroes/${s.mainHero.id}/`) },
         games: s.games,

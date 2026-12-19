@@ -18,6 +18,8 @@
   interface Props {
     /** Accessible name of the table; visible unless `hideCaption`. */
     caption: string;
+    /** Links the start of the caption (a name) to its page; `caption` must begin with `text`. */
+    captionLead?: { text: string; href: string };
     columns: Column[];
     rows: TableRow[];
     initialSort?: SortState | null;
@@ -46,6 +48,7 @@
 
   let {
     caption,
+    captionLead,
     columns,
     rows,
     initialSort = null,
@@ -191,7 +194,7 @@
            counts, so it always shows (Codex phase 4 r1). -->
       {#if !hideCaption || note}
         <div>
-          {#if !hideCaption}<h3 class="dt-caption" id="{id}-caption">{caption}</h3>{/if}
+          {#if !hideCaption}<h3 class="dt-caption" id="{id}-caption">{#if captionLead && caption.startsWith(captionLead.text)}<a class="entity" href={captionLead.href}>{captionLead.text}</a>{caption.slice(captionLead.text.length)}{:else}{caption}{/if}</h3>{/if}
           {#if note}<p class="dt-note" id="{id}-note">{note}</p>{/if}
         </div>
       {/if}
@@ -235,7 +238,7 @@
                   {#if col.title && col.title !== col.label}<span class="visually-hidden">({col.title})</span>{/if}
                 </button>
               {:else}
-                <span class="th-label" title={col.title}>{col.label}</span>
+                <span class="th-label" title={col.title}>{#if col.href}<a class="entity" href={col.href}>{col.label}</a>{:else}{col.label}{/if}</span>
               {/if}
             </th>
           {/each}
@@ -263,9 +266,9 @@
                         {@render logoBox(r ?? { text: '' })}
                       {/if}
                       {#if r?.href}
-                        <a class="entity" href={r.href}>{r.text}</a>
+                        <a class="entity" href={r.href} title={r.text}>{r.text}</a>
                       {:else}
-                        <span>{formatCell(cell, col.kind)}</span>
+                        <span title={formatCell(cell, col.kind)}>{formatCell(cell, col.kind)}</span>
                       {/if}
                       {#if r?.sub}<span class="sub">{r.sub}</span>{/if}
                       {#if row.lowSample}<LowSampleBadge compact />{/if}
@@ -700,7 +703,7 @@
   @media (max-width: 640px) {
     /* Phones: the sticky first column takes at most 45 % of the screen, so the stats stay
        reachable (Codex visual refresh r1). The name keeps one line and ends in an ellipsis
-       (its link text and title stay whole); an alias stacks under it. */
+       (its link text and title stay whole; a label without a link wraps instead); an alias stacks under it. */
     /* max-content capped at 45vw: the table cannot squeeze a name that fits below its width. */
     tbody .sticky-col .first {
       flex-wrap: wrap;
@@ -711,8 +714,14 @@
     tbody .sticky-col .first > :is(a, span):not(.portrait, .logo, .logo-slot) {
       min-width: 0;
       max-width: 100%;
+    }
+    tbody .sticky-col .first > a {
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    /* A label without a link (a patch) has no title to reveal a cut: it wraps instead. */
+    tbody .sticky-col .first > span:not(.portrait, .logo, .logo-slot, .sub) {
+      white-space: normal;
     }
     /* Beside a logo or portrait the name gets the rest of the line, so it ends in an ellipsis
        instead of wrapping under the image. */

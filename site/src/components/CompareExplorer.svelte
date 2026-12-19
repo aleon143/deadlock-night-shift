@@ -185,7 +185,7 @@
           id="{id}-stats"
           caption="{labels.a} vs {labels.b}"
           {note}
-          columns={compareColumns(labels.a, labels.b)}
+          columns={compareColumns(labels.a, labels.b, { a: comparePlayerHref(a.accountId), b: comparePlayerHref(b.accountId) })}
           rows={compareRows(a.summary, b.summary, LOW_SAMPLE_GAMES)}
           pageSize={0}
           maxHeight="none"
@@ -216,6 +216,7 @@
             <DataTable
               id="{id}-heroes-{side.slot}"
               caption="{labels[side.slot]}: hero pool"
+              captionLead={{ text: labels[side.slot], href: comparePlayerHref(side.accountId) }}
               columns={HERO_POOL_COMPARE_COLUMNS}
               rows={side.heroes}
               initialSort={{ key: 'games', direction: 'descending' }}

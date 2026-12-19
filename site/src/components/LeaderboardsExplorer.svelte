@@ -176,6 +176,11 @@
       },
     })),
   );
+  // Bars measure against the unfiltered record, so a filter does not rescale them.
+  const recordBarMax = $derived(
+    Math.max(0, ...(defaultRecords.find((r) => r.record_id === record.record_id)?.entries.map((e) => e.value) ?? [])),
+  );
+  const barMax = $derived({ value: recordBarMax });
   const recordNote = $derived(
     [
       `Top ${payload.records_top_n} single-game values`,
@@ -249,6 +254,7 @@
         note={recordNote}
         columns={recordColumns}
         rows={recordRows}
+        {barMax}
         pageSize={0}
         emptyTitle="No records in this scope"
         emptyMessage="No counted game in this scope recorded this stat."

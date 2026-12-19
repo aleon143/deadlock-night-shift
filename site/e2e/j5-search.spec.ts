@@ -44,6 +44,8 @@ test.describe('J5 global search', () => {
     const listbox = page.getByRole('listbox', { name: 'Search suggestions' });
     const teamOption = listbox.getByRole('option', { name: new RegExp(`${teamWithAlias.name}.*also known as ${alias}`) });
     await expect(teamOption).toBeVisible();
+    // Each suggestion is a real anchor (an option with an href) (works without JS, middle-click, announced as a link).
+    await expect(teamOption).toHaveAttribute('href', new RegExp(`/team/${teamWithAlias.id}/$`));
     await expect(box).toHaveAttribute('aria-expanded', 'true');
     await expectNoSeriousA11yViolations(page);
     // Keyboard: arrow down to the option, Enter opens it.

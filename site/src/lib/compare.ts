@@ -304,11 +304,11 @@ export function compareLabels(view: Pick<CompareView, 'a' | 'b'>): Record<Compar
 }
 
 /** Columns of the side-by-side table: the metric, then one column per player. */
-export function compareColumns(nameA: string, nameB: string): Column[] {
+export function compareColumns(nameA: string, nameB: string, hrefs?: Partial<Record<CompareSlot, string>>): Column[] {
   return [
     { key: 'metric', label: 'Metric', kind: 'text' },
-    { key: 'a', label: nameA, kind: 'text', align: 'end' },
-    { key: 'b', label: nameB, kind: 'text', align: 'end' },
+    { key: 'a', label: nameA, kind: 'text', align: 'end', ...(hrefs?.a ? { href: hrefs.a } : {}) },
+    { key: 'b', label: nameB, kind: 'text', align: 'end', ...(hrefs?.b ? { href: hrefs.b } : {}) },
   ];
 }
 

@@ -241,6 +241,12 @@ describe('identical handles (Codex phase 5 r1, finding 5)', () => {
   ]);
   const dir = synthDirectory({ 914913299: 'Mayonese', 1217629348: 'Mayonese' });
 
+  it('links the player columns when hrefs are given', () => {
+    const cols = compareColumns('A', 'B', { a: '/player/1/', b: '/player/2/' });
+    expect(cols.map((c) => c.href)).toEqual([undefined, '/player/1/', '/player/2/']);
+    expect(compareColumns('A', 'B').every((c) => c.href === undefined)).toBe(true);
+  });
+
   it('appends the account id to both labels when two accounts share a handle', () => {
     const view = comparePlayers(synth, {}, { a: 914913299, b: 1217629348 }, dir, {}, 1);
     const labels = compareLabels(view);

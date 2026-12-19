@@ -47,6 +47,8 @@ export interface Column {
   kind?: CellKind;
   align?: 'start' | 'end' | 'center';
   sortable?: boolean;
+  /** Links the header label (non-sortable columns only), e.g. a player's name in a comparison. */
+  href?: string;
   /** First click direction; numbers usually want "descending" (best first). */
   defaultDirection?: 'ascending' | 'descending';
   /** Hidden on phones until "More columns" is toggled. */

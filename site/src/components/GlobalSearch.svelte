@@ -130,22 +130,24 @@
     <ul id={listId} role="listbox" aria-label="Search suggestions">
       {#each hits as hit, i (hit.key)}
         <!-- Keyboard users choose with the arrow keys and Enter on the combobox input (ARIA
-             combobox pattern), so the option itself only needs the pointer handler. -->
-        <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <li
-          id={optionId(i)}
-          role="option"
-          aria-selected={i === active}
-          class:active={i === active}
-          onmousedown={(e) => e.preventDefault()}
-          onclick={() => window.location.assign(hit.href)}
-        >
-          <span class="row" data-href={hit.href}>
+             combobox pattern); the option is a real link, so it also opens by click, middle
+             click and without JavaScript. -->
+        <li role="presentation">
+          <a
+            id={optionId(i)}
+            role="option"
+            class="row"
+            class:active={i === active}
+            aria-selected={i === active}
+            href={hit.href}
+            tabindex="-1"
+            onmousedown={(e) => e.preventDefault()}
+          >
             <span class="kind">{KIND_LABEL[hit.entry.kind]}</span>
             <span class="name">{hit.entry.name}</span>
             {#if hit.via}<span class="meta">also known as {hit.via}</span>
             {:else if hit.entry.detail}<span class="meta">{hit.entry.detail}</span>{/if}
-          </span>
+          </a>
         </li>
       {/each}
     </ul>
@@ -211,12 +213,10 @@
     border-radius: var(--radius-sm);
     color: var(--text);
     text-decoration: none;
-  }
-  li {
     cursor: pointer;
   }
-  li.active .row,
-  li:hover .row {
+  .row.active,
+  .row:hover {
     background: var(--accent-tint);
     box-shadow: inset 2px 0 0 var(--accent);
   }

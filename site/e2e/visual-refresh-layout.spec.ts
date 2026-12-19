@@ -34,9 +34,16 @@ test.describe('teams list on phones (r1 finding 1)', () => {
       expect(stickyBox?.width ?? 999, 'sticky column width').toBeLessThanOrEqual(width * 0.45 + 24 + 1);
 
       // Names that fit in 45vw are never cut: the table must not squeeze the column below them.
-      const cut = await table.locator('tbody tr:not(:first-child) th.sticky-col a.entity').evaluateAll((links) =>
-        links.filter((a) => a.scrollWidth > a.clientWidth + 1).map((a) => a.textContent),
-      );
+      // A name wider than the space left beside the logo (45vw minus 24 px logo and 8 px gap)
+      // is cut on purpose, with its full text in the title (e.g. "WORK IN PROGRESS" at 375 px).
+      const cut = await table.locator('tbody tr:not(:first-child) th.sticky-col a.entity').evaluateAll((links, avail) => {
+        const natural = (a: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(a);
+          return range.getBoundingClientRect().width;
+        };
+        return links.filter((a) => natural(a) <= avail && a.scrollWidth > a.clientWidth + 1).map((a) => a.textContent);
+      }, width * 0.45 - 24 - 8);
       expect(cut).toEqual([]);
 
       const games = table.getByRole('columnheader', { name: /Games/ }).first();

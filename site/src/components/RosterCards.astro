@@ -95,10 +95,12 @@ const edge = (c: RosterCard): string | undefined => {
   h3 a {
     color: var(--text);
     font-weight: 700;
-    text-decoration: none;
+    text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
   }
-  h3 a:hover {
-    text-decoration: underline;
+  h3 a:hover,
+  h3 a:focus-visible {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
   }
   .games {
     font-size: var(--text-sm);

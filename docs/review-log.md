@@ -107,6 +107,9 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | VR-6 | Visual refresh r1 | P2 | Roster cards followed current-stint order but showed all games with the team | Fix | Cards sorted by games, ties in roster order; Vitest with a returning player | |
 | VR-7 | Visual refresh r1 | P2 | Home panel text ran past its scrim onto 37 % art on phones | Fix | PageHeader's pattern: full scrim below 1024 px; wider, a 64 % text zone with the body capped at 64 %; e2e at 375, 768, 1280 px | |
 | VR-8 | Visual refresh r1 | P2 | Event link lost its focus indicator in forced-colors mode | Fix | Forced-colors outline restored; e2e with emulated forced colors | |
+| VR-9 | Visual refresh r2 | P2 | Records value bars rescaled after a filter (APAC: 11 kills drew 100 % instead of 68.75 %) | Fix | The Records table passes the unfiltered record's maximum as `barMax.value`; e2e at `?region=APAC` | |
+| VR-10 | Visual refresh r2 | P2 | The phone ellipsis also cut plain first-column labels (patches) that have no title or link | Fix | Only linked names end in an ellipsis (and carry a `title`); a label without a link wraps; phone e2e on the AUSKR By patch table | |
+| VR-11 | Visual refresh r2 | P2 | The phone layout test rejected the intentional ellipsis of a real long name (`WORK IN PROGRESS`) on a full export | Fix | The test asserts no truncation only for names whose natural width fits the space beside the logo | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
@@ -142,3 +145,4 @@ Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 par
 | 2026-12-19 | Home "latest event" panel: leader, final and most picked heroes, built from existing JSON | `LatestEventPanel.astro`, `lib/latest-event.ts` | Pending |
 | 2026-12-19 | Team pages are roster-first: a card per current-roster player with team-scoped stats (a player with no rows for that team still gets a card, "0 games") | team page, `lib/roster-cards.ts` | Pending |
 | 2026-12-19 | The rating system is hidden from the site (no page, nav, search, column, glossary or Data mention; `/ratings/` is gone); `lib/ratings.ts`, the pipeline, export and `page-ratings` contract stay, dormant | nav, glossary, Data page | Pending |
+| 2026-12-19 | Entity links: subtle underline at rest. Player and team names in tables, chips, scoreboards and roster cards keep the text colour and carry a faint accent underline (40 %); hover and focus turn them teal with a full underline | §13 components || Pending |
