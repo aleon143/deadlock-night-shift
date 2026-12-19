@@ -45,6 +45,7 @@ class HudObservation:
     match_id: FieldObs | None = None  # only on frames where static fields were read
     team_name: dict[str, FieldObs] = field(default_factory=dict)
     structures: list[dict] | None = None  # minimap reader output, when it ran
+    postgame: dict | None = None  # scoreboard header, read on frames without the live HUD
 
 
 def bar_faction(image: np.ndarray, layout: LayoutProfile) -> dict[str, str | None]:
@@ -136,5 +137,6 @@ def observation_from_dict(d: dict) -> HudObservation:
     obs.match_id = fo(d.get("match_id"))
     obs.team_name = {s: fo(v) for s, v in (d.get("team_name") or {}).items()}
     obs.structures = d.get("structures")
+    obs.postgame = d.get("postgame")
     assert known  # keep `fields` imported for schema drift checks in tests
     return obs

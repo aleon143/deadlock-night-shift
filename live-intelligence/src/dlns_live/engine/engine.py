@@ -90,6 +90,8 @@ class MatchState:
         default_factory=lambda: {f: {} for f in FACTIONS}
     )
     objectives_observed: bool = False
+    winner: str | None = None  # faction, once the post-game scoreboard was read
+    final_game_time_s: int | None = None
 
 
 @dataclass
@@ -124,6 +126,7 @@ class Engine:
         self._id_votes = Voter(12)
         self._last_hud_v: float | None = None
         self._gap_end_v: float | None = None  # first frame after a long unobserved stretch
+        self._postgame_votes = Voter(4)
         self._faction_votes = {s: Voter(30) for s in SCREENS}
         self._name_votes = {s: Voter(30) for s in SCREENS}
         self._reset_trackers()
@@ -154,6 +157,7 @@ class Engine:
             self.finished_ids.add(self.match.match_id)
         self._reset_trackers()
         self.clock.reset()
+        self._postgame_votes.reset()
         for v in (*self._faction_votes.values(), *self._name_votes.values()):
             v.reset()
         if match_id is None:
@@ -414,17 +418,67 @@ class Engine:
             out.append(e)
         return out
 
+    def _postgame(self, obs: HudObservation) -> list[Event]:
+        """The scoreboard header names the winner. It is believed after two agreeing reads
+        that carry the current match's ID and a faction colour for the winning half."""
+        pg, m = obs.postgame, self.match
+        if pg is None or m is None or m.winner is not None:
+            return []
+        winner = (pg.get("faction") or {}).get(pg.get("winner_screen"))
+        if winner not in FACTIONS or pg.get("match_id") is None:
+            return []
+        if m.match_id is not None and pg["match_id"] != m.match_id:
+            return []  # the scoreboard of another game
+        self._postgame_votes.add((pg["match_id"], winner))
+        lead = self._postgame_votes.leader()
+        if lead is None or lead[1] < 2 or lead[0] != (pg["match_id"], winner):
+            return []
+        # Cross-check: the winning team's name on the scoreboard against this game's sides.
+        name = (pg.get("names") or {}).get(pg["winner_screen"])
+        known = m.names.get(winner)
+        agrees = None
+        if name and known:
+            agrees = normalize_name(name) == normalize_name(known)
+        m.winner, m.final_game_time_s = winner, pg.get("game_time_s")
+        factions = pg.get("faction") or {}
+        kills = {
+            factions[s]: k
+            for s, k in (pg.get("kills") or {}).items()
+            if factions.get(s) in FACTIONS
+        }
+        return [
+            self._emit(
+                "match_end",
+                "match",
+                obs.video_time_s,
+                pg.get("game_time_s"),
+                winner,
+                other(winner),
+                1.0 if agrees is not False else 0.5,
+                {
+                    "scoreboard": pg,
+                    "winner_name_matches_side": agrees,
+                    "scoreboard_kills": kills,
+                    "engine_kills": dict(m.kills),
+                    "match_id_was_unconfirmed": m.match_id is None,
+                },
+                status="confirmed" if agrees is not False else "uncertain",
+            )
+        ]
+
     # --- main entry -----------------------------------------------------------------------
 
     def process(self, obs: HudObservation) -> Tick:
         if not obs.in_game:
+            events = self._postgame(obs) if obs.postgame else []
+            phase = "post_game" if obs.postgame else "unknown"
             return Tick(
                 obs.video_time_s,
-                "unknown",
+                phase,
                 ClockDecision("no_reading", None),
                 self.match,
-                [],
-                self._state(obs, "unknown", None),
+                events,
+                self._state(obs, phase, None),
                 None,
             )
 
@@ -659,6 +713,7 @@ class Engine:
             "match_id": m.match_id if m else None,
             "match_key": m.match_key if m else None,
             "side_status": m.side_status if m else None,
+            "winner": m.winner if m else None,
             "game_time_s": t,
             "sides": sides,
             "confidence": dict(self._conf),

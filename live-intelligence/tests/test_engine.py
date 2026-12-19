@@ -198,3 +198,61 @@ def test_no_hud_means_no_state():
     engine, ticks = run([obs(i, None, in_game=False) for i in range(5)])
     assert engine.match is None
     assert ticks[-1].phase == "unknown" and ticks[-1].features is None
+
+
+def scoreboard(v, match_id=112691800, winner_screen="right", left="amber", names=None):
+    o = obs(v, None, in_game=False)
+    right = "sapphire" if left == "amber" else "amber"
+    o.postgame = {
+        "winner_screen": winner_screen,
+        "match_id": match_id,
+        "game_time_s": 1704,
+        "names": names or {"left": "New Legacy", "right": "Melee Creeps"},
+        "kills": {"left": 15, "right": 32},
+        "faction": {"left": left, "right": right},
+    }
+    return o
+
+
+def test_scoreboard_gives_match_end_and_winner_once():
+    stream = game(1000, 1690, 8) + [scoreboard(1020 + 2 * i) for i in range(4)]
+    engine, ticks = run(stream)
+    ends = [e for e in engine.match.events if e.type == "match_end"]
+    assert len(ends) == 1
+    assert ends[0].side == "sapphire" and ends[0].team_id == "cloud9"
+    assert ends[0].affected_team_id == "new-legacy" and ends[0].game_time_s == 1704
+    assert ends[0].evidence["scoreboard_kills"] == {"amber": 15, "sapphire": 32}
+    assert engine.match.winner == "sapphire"
+    assert ticks[-1].phase == "post_game" and ticks[-1].state["winner"] == "sapphire"
+
+
+def test_single_scoreboard_read_is_not_enough():
+    engine, _ = run(game(1000, 1690, 8) + [scoreboard(1020)])
+    assert engine.match.winner is None
+
+
+def test_scoreboard_of_another_match_is_ignored():
+    engine, _ = run(
+        game(1000, 1690, 8) + [scoreboard(1020 + i, match_id=999999999) for i in range(3)]
+    )
+    assert engine.match.winner is None
+
+
+def test_scoreboard_winner_follows_colour_not_half():
+    # The winning half is on the right but drawn in amber's colour.
+    stream = game(1000, 1690, 8) + [
+        scoreboard(1020 + i, left="sapphire", names={"left": "Melee Creeps", "right": "New Legacy"})
+        for i in range(3)
+    ]
+    engine, _ = run(stream)
+    assert engine.match.winner == "amber"
+
+
+def test_scoreboard_name_that_contradicts_the_side_is_uncertain():
+    stream = game(1000, 1690, 8) + [
+        scoreboard(1020 + i, names={"left": "Melee Creeps", "right": "New Legacy"})
+        for i in range(3)
+    ]
+    engine, _ = run(stream)
+    end = next(e for e in engine.match.events if e.type == "match_end")
+    assert end.status == "uncertain" and end.evidence["winner_name_matches_side"] is False

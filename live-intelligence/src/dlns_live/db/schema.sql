@@ -126,7 +126,7 @@ CREATE TABLE IF NOT EXISTS outcomes (         -- ground truth, with where it cam
     match_id     INTEGER NOT NULL,
     winner_side  TEXT NOT NULL,
     duration_s   INTEGER,
-    label_source TEXT NOT NULL,               -- api | manual
+    label_source TEXT NOT NULL,               -- api | manual | broadcast (scoreboard)
     PRIMARY KEY (match_id, label_source)
 );
 

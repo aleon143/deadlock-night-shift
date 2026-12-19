@@ -47,6 +47,7 @@ class Pipeline:
         *,
         dead_model=None,
         minimap=None,
+        postgame=None,
         model=None,
         bus=None,
         run_id: str | None = None,
@@ -60,6 +61,8 @@ class Pipeline:
         self.reader = reader
         self.dead_model = dead_model
         self.minimap = minimap  # (MinimapReader, StructureTracker factory) or None
+        self.postgame = postgame  # PostGameReader or None
+        self.postgame_every = max(int(round(fps * 2)), 1)  # idle frames between scoreboard reads
         self.model = model
         self.bus = bus
         self.fps = fps
@@ -122,6 +125,14 @@ class Pipeline:
             mm = crop(frame.image, self.layout.minimap)
             if reader.is_minimap_visible(mm):
                 obs.structures = [dataclasses.asdict(s) for s in reader.read(mm)]
+        if (
+            not obs.in_game
+            and self.postgame is not None
+            and self.engine.match is not None
+            and self.engine.match.winner is None
+            and self._n % self.postgame_every == 0
+        ):
+            obs.postgame = self.postgame.read(frame.image)
         snapshot = self._advance(obs, persist_obs=True, publish=True, started=started)
         self._n += 1
         if self._n % 2 == 0:
@@ -150,10 +161,13 @@ class Pipeline:
             )
         snapshot = dict(tick.state)
         prediction = None
-        if m is not None and obs.in_game:
+        if m is not None and (obs.in_game or tick.new_events):
             self._persist_match(m)
             for e in tick.new_events:
                 self.store.put_event(_event_row(e, self.run_id))
+                if e.type == "match_end" and e.status == "confirmed" and m.match_id is not None:
+                    self.store.put_outcome(m.match_id, e.side, m.final_game_time_s, "broadcast")
+        if m is not None and obs.in_game:
             if tick.features is not None and self.model is not None:
                 pred = self.model.predict(tick.features)
                 prediction = {

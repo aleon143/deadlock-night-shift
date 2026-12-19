@@ -73,6 +73,16 @@ def load_minimap():
     return MinimapReader.load_default(), StructureTracker
 
 
+def load_postgame():
+    """The scoreboard reader needs Apple Vision; without it match ends are not read."""
+    try:
+        from dlns_live.vision.postgame import PostGameReader
+
+        return PostGameReader()
+    except ImportError:
+        return None
+
+
 def load_win_model(name: str | None):
     if name == "none":
         return None
@@ -157,6 +167,7 @@ def main(argv: list[str] | None = None) -> None:
         build_reader(reader_name),
         dead_model=DeadClassifier.load_default(),
         minimap=None if args.no_minimap else load_minimap(),
+        postgame=load_postgame(),
         model=model,
         fps=args.fps,
     )
