@@ -76,6 +76,25 @@ def test_matching_draft_builds(workspace: Workspace) -> None:
         assert con.execute("SELECT SUM(drafted) FROM v_match_scope").fetchone() == (1,)
 
 
+def test_draft_of_a_game_that_does_not_count_is_a_registry_error(workspace: Workspace) -> None:
+    heroes = side_heroes(workspace, M1)
+    workspace.games.append(finals_game(3, 900000003, status="rejected", note="wrong mode"))
+    workspace.drafts = draft_rows(900000003, heroes["amber"], heroes["sapphire"])
+    with pytest.raises(BuildError, match="does not count") as caught:
+        workspace.build()
+    assert "disagree with the match data" not in str(caught.value)
+
+
+def test_draft_of_a_pending_game_is_not_checked_against_match_heroes(workspace: Workspace) -> None:
+    heroes = side_heroes(workspace, M1)
+    workspace.games[1] = finals_game(2, M2, status="pending_api")
+    (workspace.archive_dir / f"{M2}.json.gz").unlink()
+    workspace.drafts = draft_rows(M2, heroes["amber"], heroes["sapphire"])
+    workspace.build()
+    with workspace.connect() as con:
+        assert con.execute("SELECT SUM(drafted) FROM v_match_scope").fetchone() == (0,)
+
+
 def test_draft_hero_must_be_a_known_hero(workspace: Workspace) -> None:
     heroes = side_heroes(workspace, M1)
     rows = draft_rows(M1, heroes["amber"], heroes["sapphire"])

@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 from dlns.registry.csvio import Row
-from dlns.registry.enums import DraftKind
+from dlns.registry.enums import DraftKind, GameStatus
 from dlns.registry.issues import Issue, IssueCode, error
 from dlns.registry.loader import DRAFTS, GAMES
 from dlns.registry.models import Draft
@@ -13,6 +13,10 @@ FILE = DRAFTS.filename
 MAX_BANS = 3
 PICKS_PER_SIDE = 6
 SIDES = ("amber", "sapphire")
+# A pending_api game may still become counted after its sync, so only these are flagged here.
+NEVER_COUNTED_STATUSES = frozenset(
+    {GameStatus.FORFEIT, GameStatus.UNAVAILABLE, GameStatus.REJECTED}
+)
 
 
 def check_drafts(ctx: Context) -> list[Issue]:
@@ -36,12 +40,23 @@ def check_drafts(ctx: Context) -> list[Issue]:
     for row in rows:
         by_match[row.value.match_id].append(row)
     match_ids = {g.match_id for g in ctx.games.values() if g.match_id is not None}
+    never_counted = {
+        g.match_id
+        for g in ctx.games.values()
+        if g.match_id is not None and g.status in NEVER_COUNTED_STATUSES
+    }
     check_known = GAMES.filename not in ctx.incomplete
     for match_id, group in by_match.items():
         line = group[0].line
         if check_known and match_id not in match_ids:
             message = f"match_id {match_id} is not the match_id of any game in games.csv"
             issues.append(error(IssueCode.UNKNOWN_REFERENCE, FILE, line, message))
+        elif check_known and match_id in never_counted:
+            message = (
+                f"match_id {match_id} is a game that does not count (forfeit, unavailable or "
+                "rejected); drafts are for counted games only, rerun tools/fetch_drafts.py"
+            )
+            issues.append(error(IssueCode.BAD_VALUE, FILE, line, message))
         issues.extend(_shape_issues(match_id, group))
     return issues
 

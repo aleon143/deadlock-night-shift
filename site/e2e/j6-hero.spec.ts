@@ -37,7 +37,7 @@ test.describe('J6 match → hero → top player', () => {
 
     await expect(page).toHaveURL(new RegExp(`/hero/${heroId}/$`));
     await expect(page.getByRole('heading', { level: 1, name: heroName })).toBeVisible();
-    for (const name of ['Pick and win rate', 'Trend by patch', 'Trend by event', 'Top players', 'Recent matches']) {
+    for (const name of ['Pick, ban and win rate', 'Trend by patch', 'Trend by event', 'Top players', 'Recent matches']) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }
     await expect(page.getByText('Pick rate', { exact: true }).first()).toBeVisible();

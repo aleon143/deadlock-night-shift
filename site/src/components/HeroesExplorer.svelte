@@ -63,7 +63,7 @@
   const barMax = $derived(columnMaxima(heroTableRows(rows, colourMap), HERO_COLUMNS));
   const matches = $derived(query.isDefaultScope || facts === null ? scopeMatches : (scoped[0]?.pick_rate.denominator ?? 0));
   const note = $derived(
-    `${shown.length} heroes picked in ${matches} matches · win rates under ${LOW_SAMPLE_GAMES} picks are flagged · ` +
+    `${scoped.filter((r) => r.picks > 0).length} heroes picked in ${matches} matches · win rates under ${LOW_SAMPLE_GAMES} picks are flagged · ` +
       `rates with 95% Wilson interval`,
   );
 

@@ -224,6 +224,10 @@ def assemble_drafts(
         if team_side is None:
             skip(code, SkipReason.PICKS_MISMATCH)
             continue
+        every_hero = [h for lists in (ban_lists, pick_lists) for ids in lists.values() for h in ids]
+        if len(set(every_hero)) != len(every_hero):
+            skip(code, SkipReason.BAN_SHAPE)
+            continue
         order_lists = {t: v if v is not None else [] for t, v in ordered.items()}
         steps = _ordered_steps(
             game,

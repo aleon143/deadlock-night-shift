@@ -137,6 +137,7 @@ def test_reference_agrees_with_hand_computed_values(fixture: dict[str, Any]) -> 
     # A scope with a game but no draft: unavailable, not 0.
     undrafted = _expected(fixture, "event: only an eligible_no_sides game (no team rows)")
     assert undrafted["scope_matches"] == 1
+    assert undrafted["heroes"]
     assert all(h["bans"] == 0 and h["ban_rate"]["value"] is None for h in undrafted["heroes"])
 
     empty = _expected(fixture, "region without games (every denominator is zero)")

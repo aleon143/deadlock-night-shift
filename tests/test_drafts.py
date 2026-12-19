@@ -148,6 +148,18 @@ def test_four_bans_is_ban_shape() -> None:
     assert ("152324662", SkipReason.BAN_SHAPE) in run(recs)[1].skipped
 
 
+def test_hero_banned_and_picked_is_ban_shape() -> None:
+    recs = records()
+    recs.games["recGame1"]["team_1_bans"][0] = recs.games["recGame1"]["team_2_picks"][0]
+    assert ("152324662", SkipReason.BAN_SHAPE) in run(recs)[1].skipped
+
+
+def test_hero_banned_by_both_teams_is_ban_shape() -> None:
+    recs = records()
+    recs.games["recGame1"]["team_2_bans"][0] = recs.games["recGame1"]["team_1_bans"][0]
+    assert ("152324662", SkipReason.BAN_SHAPE) in run(recs)[1].skipped
+
+
 def test_unknown_hero_skipped() -> None:
     recs = records()
     del recs.heroes["recHero090"]

@@ -144,11 +144,17 @@ def _check_draft_heroes_known(con: duckdb.DuckDBPyConnection) -> None:
 
 
 def _check_drafts_match_heroes(con: duckdb.DuckDBPyConnection) -> None:
-    """Each draft's picks per side must equal that side's heroes in the match data."""
+    """Each counted game's draft picks per side must equal that side's heroes in the match data.
+
+    Drafts of games outside the counted scope are left to registry validation.
+    """
     rows = con.execute(
         """
         WITH sides AS (SELECT * FROM (VALUES ('amber'), ('sapphire')) AS t (side)),
-        drafted AS (SELECT DISTINCT match_id FROM draft)
+        drafted AS (
+            SELECT DISTINCT match_id FROM draft
+            WHERE match_id IN (SELECT match_id FROM v_match_scope)
+        )
         SELECT m.match_id, s.side,
             COALESCE((SELECT list(hero_id ORDER BY hero_id) FROM draft
                       WHERE match_id = m.match_id AND side = s.side AND kind = 'pick'), []),

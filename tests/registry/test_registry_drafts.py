@@ -108,3 +108,21 @@ def test_committed_drafts_are_valid() -> None:
     registry = load_registry(DATA_REGISTRY)
     assert len({r.value.match_id for r in registry.drafts}) == 454
     assert errors(issues_in(DATA_REGISTRY)) == []
+
+
+def test_draft_for_a_game_that_does_not_count_is_flagged(registry_dir: Path) -> None:
+    match_id = a_match_id(registry_dir)
+    path = registry_dir / GAMES.filename
+    lines = path.read_text().splitlines(keepends=True)
+    header = lines[0].rstrip("\n").split(",")
+    out = [lines[0]]
+    for line in lines[1:]:
+        cells = line.rstrip("\n").split(",")
+        if len(cells) == len(header) and cells[header.index("match_id")] == str(match_id):
+            cells[header.index("status")] = "rejected"
+            line = ",".join(cells) + "\n"
+        out.append(line)
+    path.write_text("".join(out))
+    write_drafts(registry_dir, draft_rows(match_id))
+    messages = [i.message for i in errors(issues_in(registry_dir)) if "does not count" in i.message]
+    assert len(messages) == 1

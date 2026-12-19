@@ -470,7 +470,7 @@ describe('ban rate', () => {
       dimensions,
       scope_matches: [match(1, 1), match(2, 1, 'eligible_no_sides')],
       rows: [pick(1, 25, 'sapphire')],
-      ban_rows: [ban(1, 67, 'sapphire'), ban(1, 67, 'amber'), ban(2, 25, 'sapphire', 'eligible_no_sides')],
+      ban_rows: [ban(1, 67, 'sapphire'), ban(1, 68, 'amber'), ban(2, 25, 'sapphire', 'eligible_no_sides')],
     };
     const [hero25, hero67] = summarizeHeroes(facts, { side: 'sapphire' });
     expect(hero25).toMatchObject({ hero_id: 25, bans: 0 });
