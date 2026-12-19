@@ -850,6 +850,24 @@ class Engine:
             return None
         return 6 - sum(bool(s) for s in states)
 
+    def _soul_distribution(self, faction: str, t: int) -> tuple[float | None, float | None]:
+        """Contract 6.2: the richest player's share of the team's souls and the standard
+        deviation of the six, from the player boxes. Only when all six were accepted within
+        `SOULS_FRESH_S`. Boxes are rounded down (to 100 under 10k, to 1000 above), so each
+        is taken at the middle of its range, as for the team total (D25)."""
+        screen = self._screen_of(faction)
+        if screen is None:
+            return None, None
+        values = []
+        for box in self.player_souls[screen]:
+            if box.value is None or box.time is None or not 0 <= t - box.time <= SOULS_FRESH_S:
+                return None, None
+            values.append(box.value + (50 if box.value < 10000 else 500))
+        total = sum(values)
+        mean = total / 6
+        spread = (sum((v - mean) ** 2 for v in values) / 6) ** 0.5
+        return round(max(values) / total, 4), round(spread, 1)
+
     def _souls_180(self, faction: str, t: int) -> float | None:
         """Souls gained over the last 180 s of game time, scaled to exactly 180 s."""
         hist = self._souls_hist[faction]
@@ -896,6 +914,9 @@ class Engine:
             alive = self._alive(faction)
             f[f"{faction}_alive"] = float(alive) if alive is not None else None
             f[f"{faction}_souls_180s"] = self._souls_180(faction, t)
+            share, spread = self._soul_distribution(faction, t)
+            f[f"{faction}_souls_top_share"] = share
+            f[f"{faction}_souls_spread"] = spread
             lost = m.structures_lost[faction]
             obj = m.objectives_observed
             f[f"{faction}_guardians_lost"] = float(lost.get("guardian", 0)) if obj else None

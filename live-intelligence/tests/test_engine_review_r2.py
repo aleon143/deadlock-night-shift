@@ -341,3 +341,25 @@ def test_model_gets_the_middle_of_the_rounded_team_total_and_the_overlay_the_sho
     _, ticks = run(game(1000, 0, 20))
     shown = ticks[-1].state["sides"]["amber"]["souls"]
     assert ticks[-1].features["amber_souls"] == shown + 500
+
+
+def test_soul_distribution_from_the_player_boxes():
+    stream = game(1000, 0, 20)
+    for o in stream:
+        o.player_souls["left"] = [FieldObs(v, "", 1.0) for v in (950, 950, 950, 950, 950, 4950)]
+    _, ticks = run(stream)
+    f = ticks[-1].features
+    side = "amber"  # left is amber in `game`
+    assert f[f"{side}_souls_top_share"] == round(5000 / 10000, 4)
+    vals = [1000] * 5 + [5000]
+    mean = sum(vals) / 6
+    assert f[f"{side}_souls_spread"] == round((sum((v - mean) ** 2 for v in vals) / 6) ** 0.5, 1)
+
+
+def test_soul_distribution_is_unknown_without_all_six_boxes():
+    stream = game(1000, 0, 20)
+    for o in stream:
+        o.player_souls["left"] = o.player_souls["left"][:5]
+    _, ticks = run(stream)
+    assert ticks[-1].features["amber_souls_top_share"] is None
+    assert ticks[-1].features["amber_souls_spread"] is None
