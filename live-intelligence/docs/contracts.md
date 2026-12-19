@@ -112,11 +112,12 @@ Passed to the model beside the §2 features as `context`, a mapping that may be 
 | `amber_bans`, `sapphire_bans` | list of `hero_id` or None | `drafts.csv` bans | draft screen reader |
 | `match_start_utc` | int seconds | match payload | wall clock |
 
-A team rating is computed inside the model bundle from league results strictly before
-`match_start_utc`; it is never an input supplied by the caller.
+A team rating is computed inside the model bundle from league results of games that
+**ended** strictly before `match_start_utc` (start + duration; Codex extras r2 #2); it is never
+an input supplied by the caller.
 
 `model.predict(features, context=None, max_tier=None)`; `Prediction` gains
-`used_context: tuple[str, ...]`. The shipped model (v3) reads only `amber_team`,
+`used_context: tuple[str, ...]`. The shipped model (v4 since 2026-12-19, v3 before) reads only `amber_team`,
 `sapphire_team` and `match_start_utc`; heroes and bans were measured and gave no gain
 (`docs/reports/model-eval-ablation.md`), so they are passed but unused. The pipeline passes
 teams only when the start time is known (archived start of the identified match, or the wall

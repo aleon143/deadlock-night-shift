@@ -53,3 +53,10 @@ the difference between the teams. Player boxes have their own precision: exact u
 "4.8k" up to 10k, "12k" above; the soul-distribution features use each box's middle.
 
 Not covered: snapshots after 25 minutes, tier 3 on video, live capture.
+
+## Re-run with v4 (2026-12-19, after Codex extras r2)
+
+Same 28 snapshots, engine with the round-2 fixes, `v4+14d4c965-d0ed14f3-bfcb9e40`, features
+only (no context, as above). Median |Δp| per match 0.014 / 0.023 / 0.005 / 0.020, largest
+0.073; same tier median 0.003 to 0.017, largest 0.059; every frame at offset 0. Results in
+`data/eval/mov_v4_<match>.json` (not in Git).
