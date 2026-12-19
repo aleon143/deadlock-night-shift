@@ -164,6 +164,14 @@ const edge = liftHeroColour(art?.accent ?? null);
   .compact .titles {
     gap: var(--space-1);
   }
+  /* Phones: a long subtitle takes two lines at most (the full text is in the title attribute). */
+  .compact .subtitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
   .bg {
     position: absolute;
     inset: 0;
@@ -201,6 +209,7 @@ const edge = liftHeroColour(art?.accent ?? null);
       flex: 1 1 0;
     }
     .compact .subtitle {
+      display: block;
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;

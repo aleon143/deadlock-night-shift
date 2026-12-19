@@ -191,6 +191,8 @@ adjustable) and total boards rank every player. Equal values share a rank; a pla
 
 ### Elo rating — `elo`
 
+*Dormant: the rating is still computed and exported, but the site does not show it (owner decision 2026-12-19, pending a better rating system).*
+
 **Illustrative, not predictive.** Every team starts at 1500. Each `eligible` game, replayed in
 start-time order (ties by match id), moves the winner up and the loser down by the same amount:
 

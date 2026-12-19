@@ -154,7 +154,7 @@ P0 = needed for a submittable product; P1 = full dashboard; P2 = advanced; P3 = 
 | F13 | Public JSON exports (versioned contract) | P1 |
 | F14 | Objective and side analytics (first guardian, mid boss control, soul lead at 12:00, comebacks) | P1 |
 | F15 | Player vs player comparison, percentiles | P2 |
-| F16 | Team ratings (Elo) and rating history | P2 |
+| F16 | Team ratings (Elo) and rating history. Hidden on the site, code and export dormant (owner decision 2026-12-19, see review log) | P2 |
 | F17 | Trends across patches and events (meta evolution) | P2 |
 | F18 | Win-probability chart on match pages (design.md phase 2) | P3 |
 | F19 | Builds, map replay, item analytics, draft (if data appears) | Deferred |
@@ -367,7 +367,7 @@ Additive facts come from `src/dlns/stats/*.sql`; every final formula below lives
 | Hero win rate | Wins ÷ picks, with interval; heroes under 10 picks marked "low sample" |
 | Ban rate | **Not available** (no data); column omitted, explained in glossary |
 | Percentile | Rank among players with ≥ 10 games in scope (threshold user-adjustable on leaderboards) |
-| Elo (P2) | Team rating, start 1500, K = 32 per game, no margin; documented as illustrative, not predictive |
+| Elo (P2) | Team rating, start 1500, K = 32 per game, no margin; documented as illustrative, not predictive. Hidden on the site, dormant (owner decision 2026-12-19, see review log) |
 | Patch of a match | Latest gameplay patch with `effective_utc ≤ start_time` (compared as UTC timestamps, so same-day boundaries resolve; `steam-info` build times carry no zone and are US Pacific, checked against big-day and news timestamps: build 6913 went live 2026-12-12 04:14 UTC, about 18 h after match 152324662 [V], see `docs/build.md`). Effective times come from build history (`steam-info/all`), not news `pub_date`, which can lag by weeks (`06-30-2026 Update` published 2026-07-28 [V]). Matches before the first covered patch get `patch = unknown`. Boundary tests just before and after an update |
 
 Missing values: a stat absent from a match is `NULL`, excluded from both numerator and denominator, and the denominator shown is the number of matches that had it. Abandoned players (`abandon_match_time_s > 0`) are kept in results and excluded from per-minute averages for that match.
@@ -520,7 +520,7 @@ flowchart LR
 | 2 Data foundation | Dec 17–19 | Discovery adapters, registry import of dlns-stats data with team normalization, validation, ingest + archive, DuckDB build, core stats SQL with tests, coverage report | Phase 1 |
 | 3 Core dashboard | Dec 19–22 | Site shell, home, matches, match, players, player, teams, team, events, glossary, coverage; URL filters; deploy to Pages; scheduled sync. | Phase 2 contracts; fixture JSON; tokens and component gallery from phase 1 |
 | 4 Entity analytics | Dec 23–25 | Heroes, hero, leaderboards, records, search, head-to-head, series preview, JSON exports | Phase 3 |
-| 5 Advanced | Dec 26–27 | Comparisons, percentiles, Elo, trends; (stretch) win-probability chart | Phase 4 |
+| 5 Advanced | Dec 26–27 | Comparisons, percentiles, Elo (later hidden, dormant: owner decision 2026-12-19, see review log), trends; (stretch) win-probability chart | Phase 4 |
 | 6 Production readiness | Dec 28–29 | Full Playwright and axe pass, stats cross-check, performance budget, docs, final Codex review (no demo video: the live link is the submission, owner 2026-12-18) | All |
 | Submit | Dec 30 | Form submission | User |
 
@@ -580,7 +580,7 @@ User tracks in parallel: keep the organizers' UI permission and Jonesy's data pe
 | 2 | Registry passes structural validation with zero errors and holds the verified baseline: ≥ 400 `eligible` weekly-league games (407 available today) plus the Open 1 games as `eligible_no_sides`; every game has a status, and every non-eligible game has a reason; the counts are reached **after enrichment** (ids that fail full-payload validation are `rejected` with a reason and reduce the count; the gate is ≥ 400 eligible weekly games); growth beyond the baseline depends on new ID sources (Q2, Q3); a `build` rerun makes zero API calls, and a second `sync` in the same week makes zero calls; stats tests pass; ten-match cross-check documented with all differences explained |
 | 3 | Site deployed at a public URL; every page uses only §13 tokens and gallery components; token contrast test passes; every P0 page renders for every entity; URL filters survive reload; journeys J1–J4 pass; no axe violations of serious or critical impact; Codex review clean |
 | 4 | Heroes, leaderboards, search, head-to-head, series preview and JSON exports live; J1–J7 pass; search finds any player handle, team name or alias, hero, or match id; Codex review clean |
-| 5 | Comparison works for any two players with shareable URLs; J1–J8 pass; trends render per patch; Elo documented; Codex review clean |
+| 5 | Comparison works for any two players with shareable URLs; J1–J8 pass; trends render per patch; Elo documented (later hidden from the site, dormant: owner decision 2026-12-19, see review log); Codex review clean |
 | 6 | Lighthouse budgets met; every glossary metric has a test; README, operations doc and model/metric docs done; final Codex review clean; live link submitted |
 
 ## Open questions

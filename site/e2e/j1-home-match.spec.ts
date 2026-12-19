@@ -27,6 +27,10 @@ test.describe('J1 home → match', () => {
       .sort((a, b) => b.pick_rate.numerator - a.pick_rate.numerator || a.hero.hero_id - b.hero.hero_id)
       .slice(0, 3);
     for (const h of top) await expect(panel.getByText(h.hero.name, { exact: true })).toBeVisible();
+    // Inline pieces keep their spaces: "Leader Team 1–0", never "Leader Team1–0".
+    const text = ((await panel.textContent()) ?? '').replace(/\s+/g, ' ');
+    expect(text).toMatch(/Leader .+? \d+–\d+/);
+    expect(text).not.toMatch(/[A-Za-z]\d+–\d+|\d–\d+against/);
     await expectNoSeriousA11yViolations(page);
   });
 

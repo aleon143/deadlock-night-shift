@@ -32,13 +32,13 @@ const dateText = dates.length === 2 && dates[0] !== dates[1] ? `${dates[0]} to $
             <li class="region">
               {r.region && <p class="eyebrow">{r.region}</p>}
               <p class="leader">
-                <span class="muted">Leader</span> <strong>{r.leader.name}</strong>
+                <span class="muted">Leader</span> <strong>{r.leader.name}</strong>{' '}
                 <span class="num muted">{r.leader.series_wins}–{r.leader.series_losses}</span>
               </p>
               {r.final && (
                 <p class="final">
-                  <span class="muted">Final</span> <strong>{r.final.winner}</strong> won
-                  <span class="num">{r.final.score[0]}–{r.final.score[1]}</span>
+                  <span class="muted">Final</span> <strong>{r.final.winner}</strong> won{' '}
+                  <span class="num">{r.final.score[0]}–{r.final.score[1]}</span>{' '}
                   <span class="muted">against {r.final.loser}</span>
                 </p>
               )}

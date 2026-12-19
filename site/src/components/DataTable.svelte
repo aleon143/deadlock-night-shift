@@ -78,8 +78,6 @@
       page = 1;
     }
   });
-  // Bar maxima come from the full rows (before sorting and paging), so a bar means the same on
-  // every page.
   // Portrait rows are taller (portrait + ring); tables without portraits keep --row-height.
   const hasPortraits = $derived(
     rows.some((row) =>
@@ -103,6 +101,8 @@
     ),
   );
   const hasLarge = $derived(columns.some((c) => c.portraitSize === 'lg'));
+  // Bar maxima come from the full rows (before sorting and paging), so a bar means the same on
+  // every page.
   const maxima = $derived(Object.fromEntries(columns.filter((c) => c.bar).map((c) => [c.key, columnMax(rows, c.key)])));
   const hasSecondary = $derived(columns.some((c) => c.priority === 'secondary'));
 
@@ -287,10 +287,10 @@
                         {@render portraitBox(r, col.portraitSize === 'lg')}
                         {#if r.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r.text}</span>{/if}
                       </span>
-                    {:else if r && logoColumns.has(col.key)}
+                    {:else if logoColumns.has(col.key)}
                       <span class="first">
-                        {@render logoBox(r)}
-                        {#if r.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r.text}</span>{/if}
+                        {@render logoBox(r ?? { text: '' })}
+                        {#if r?.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r?.text ?? formatCell(cell, col.kind)}</span>{/if}
                       </span>
                     {:else if r?.href}
                       <a class="entity" href={r.href}>{r.text}</a>
@@ -508,6 +508,8 @@
   .first {
     display: inline-flex;
     align-items: center;
+    /* Centre on the row's text, not on its baseline, so portrait cells line up with plain ones. */
+    vertical-align: middle;
     gap: var(--space-2);
   }
   .first .sub {

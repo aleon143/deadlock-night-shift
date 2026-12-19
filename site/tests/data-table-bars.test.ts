@@ -106,3 +106,20 @@ describe('DataTable row height and logo slot', () => {
     expect(container.querySelectorAll('.logo-slot')).toHaveLength(0);
   });
 });
+
+describe('DataTable logo column with a missing cell', () => {
+  it('keeps the slot and the dash for a null cell in a column that has logos', () => {
+    const { container } = render(DataTable, {
+      id: 'm',
+      caption: 'x',
+      columns: [{ key: 'n', label: 'N' }, { key: 'team', label: 'Team', kind: 'entity' }],
+      rows: [
+        { id: 'a', cells: { n: { text: 'A' }, team: { text: 'T', logo: '/l.png' } } },
+        { id: 'b', cells: { n: { text: 'B' }, team: null } },
+      ],
+    });
+    const cells = [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelectorAll('td')[0]);
+    expect(cells[1]?.querySelector('.logo-slot')).not.toBeNull();
+    expect(cells[1]?.textContent).toContain('—');
+  });
+});

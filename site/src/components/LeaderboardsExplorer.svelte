@@ -11,7 +11,7 @@
   import { FILTER_EVENT, schemaFromFilters, type FilterDef } from '../lib/filters';
   import { DASH, formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
   import { LOW_SAMPLE_GAMES } from '../lib/metrics';
-  import { assetHref, href } from '../lib/nav';
+  import { assetHref, href, teamLogoCell } from '../lib/nav';
   import type { Column, RichCell, TableRow } from '../lib/table-types';
   import { parseQuery } from '../lib/url-state';
   import DataTable from './DataTable.svelte';
@@ -134,7 +134,7 @@
       cells: {
         rank: entry.rank,
         player: { text: entry.player.name, href: playerHref(entry.player.account_id) },
-        team: entry.current_team ? { text: entry.current_team.name, href: teamHref(entry.current_team.team_id) } : { text: 'No team', sort: null },
+        team: entry.current_team ? { text: entry.current_team.name, href: teamHref(entry.current_team.team_id), ...teamLogoCell(entry.current_team) } : { text: 'No team', sort: null },
         games: entry.games,
         value: valueCell(entry),
       },

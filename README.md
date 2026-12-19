@@ -4,7 +4,7 @@
 
 A statistics dashboard for the **Deadlock Night Shift** community tournaments: every counted
 game since week 1, with match scoreboards, player and team records, hero pick and win rates,
-event standings, series previews for casters, team ratings and player comparisons. It is a
+event standings, series previews for casters and player comparisons. It is a
 static site, rebuilt every week, with no server to keep alive on event night.
 
 The tournament record behind it (which game belongs to which week, series and team) comes from
