@@ -41,6 +41,7 @@ import { wilson } from '../../lib/metrics';
 import { assetHref, href } from '../../lib/nav';
 import type { FilterDef } from '../../lib/filters';
 import MatchScoreboard from '../../components/MatchScoreboard.astro';
+import DraftStrip from '../../components/DraftStrip.astro';
 import HeroBanner from '../../components/HeroBanner.astro';
 import MatchesExplorer from '../../components/MatchesExplorer.svelte';
 import type { PageCoverage, PageHero, PageHeroes, PageMatch, PageMatches, ScopeDimensions } from '../../lib/contracts.gen';
@@ -209,6 +210,10 @@ const poolRows = [
 ];
 const [exAmber, exSapphire] = exampleMatch.sides;
 if (!exAmber || !exSapphire) throw new Error('contract example: match sides missing');
+const exampleTeams = { amber: exAmber.team, sapphire: exSapphire.team };
+const exampleDraft = exampleMatch.draft;
+if (!exampleDraft) throw new Error('contract example: draft missing');
+const unorderedDraft = { ordered: false, entries: exampleDraft.entries.map((e) => ({ ...e, order: null })) };
 // Events list, every "Not counted" state: nothing, one part (singular and plural), several parts,
 // all three, and an event the coverage page does not list (not available).
 const zero = { eligible: 0, eligible_no_sides: 0, pending_api: 0, forfeit: 0, unavailable: 0, rejected: 0 };
@@ -891,6 +896,12 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         <MatchScoreboard side={boardWinner} durationS={exampleMatch.header.duration_s} links={false} id="gal-sb-winner" />
         <h3 class="sub-h">MatchScoreboard · team unknown, damage not recorded, player left early</h3>
         <MatchScoreboard side={boardPartial} durationS={exampleMatch.header.duration_s} links={false} id="gal-sb-partial" />
+        <h3 class="sub-h">DraftStrip · ordered (contract example)</h3>
+        <DraftStrip draft={exampleDraft} teams={exampleTeams} links={false} />
+        <h3 class="sub-h">DraftStrip · unordered, bans then picks per team</h3>
+        <DraftStrip draft={unorderedDraft} teams={exampleTeams} links={false} />
+        <h3 class="sub-h">DraftStrip · no draft recorded</h3>
+        <DraftStrip draft={null} teams={exampleTeams} links={false} />
         <h3 class="sub-h">MatchesExplorer · URL-bound filters, sample-size line with low-sample flag, table</h3>
         <MatchesExplorer client:visible payload={{ rows: exampleMatches.rows, dimensions: exampleMatches.dimensions }} filters={exampleFilters} />
       </div>

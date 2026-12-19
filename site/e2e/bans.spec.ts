@@ -27,3 +27,77 @@ test.describe('heroes: ban rate', () => {
     }
   });
 });
+
+// Pages: the draft strip, hero ban rate and "Banned most by", team bans, coverage line, credits.
+const ORDERED_MATCH = 152324662;
+const UNORDERED_MATCH = 39915107;
+const BANNED_HERO = 6; // fixture hero with bans and banned_by rows
+const BANS_TEAM = 'cloud9';
+
+test.describe('match: draft strip', () => {
+  test('an ordered draft shows banned heroes per team and numbered steps', async ({ page }) => {
+    await page.goto(`/match/${ORDERED_MATCH}/`);
+    const strip = page.getByRole('region', { name: 'Draft' });
+    await expect(strip).toBeVisible();
+    const rows = strip.locator('.row');
+    await expect(rows).toHaveCount(2);
+    for (let i = 0; i < 2; i++) {
+      expect(await rows.nth(i).getByRole('link', { name: /^Banned: / }).count()).toBeGreaterThanOrEqual(2);
+    }
+    await expect(rows.first().locator('.step').first().locator('.order')).toHaveText('1');
+  });
+
+  test('an unordered draft groups bans and picks with no step numbers', async ({ page }) => {
+    await page.goto(`/match/${UNORDERED_MATCH}/`);
+    const strip = page.getByRole('region', { name: 'Draft' });
+    await expect(strip.getByRole('link', { name: /^Banned: / }).first()).toBeVisible();
+    await expect(strip.getByRole('link', { name: /^Picked: / }).first()).toBeVisible();
+    await expect(strip.locator('.order')).toHaveCount(0);
+  });
+
+  test('has no horizontal scroll at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    for (const id of [ORDERED_MATCH, UNORDERED_MATCH]) {
+      await page.goto(`/match/${id}/`);
+      await expect(page.getByRole('region', { name: 'Draft' })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+  });
+});
+
+test.describe('hero, team, coverage, glossary, credits', () => {
+  test('hero page shows Ban rate and who banned the hero most', async ({ page }) => {
+    await page.goto(`/hero/${BANNED_HERO}/`);
+    await expect(page.getByText('Ban rate', { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Banned most by' })).toBeVisible();
+    await expect(page.getByText('Ban rate is not available')).toHaveCount(0);
+  });
+
+  test('team page shows the Bans section', async ({ page }) => {
+    await page.goto(`/team/${BANS_TEAM}/`);
+    await expect(page.getByRole('heading', { name: 'Bans', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Bans by / })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Bans against / })).toBeVisible();
+    await expect(page.getByText(/out of \d+ drafted games?/).first()).toBeVisible();
+  });
+
+  test('coverage shows the Drafts line', async ({ page }) => {
+    await page.goto('/coverage/');
+    await expect(page.getByText(/Drafts: \d+ of \d+ games, from SLMN\.GG/)).toBeVisible();
+  });
+
+  test('glossary lists Ban rate as available', async ({ page }) => {
+    await page.goto('/glossary/');
+    const entry = page.locator('#ban_rate');
+    await expect(entry).toBeVisible();
+    await expect(entry.getByText(/Unavailable/)).toHaveCount(0);
+  });
+
+  test('the footer and Data page credit SLMN.GG', async ({ page }) => {
+    for (const path of ['/', '/data/']) {
+      await page.goto(path);
+      await expect(page.locator('footer a[href="https://dlns.slmn.gg"]').first()).toBeVisible();
+    }
+    await expect(page.getByRole('main').getByRole('link', { name: 'SLMN.GG' })).toBeVisible();
+  });
+});

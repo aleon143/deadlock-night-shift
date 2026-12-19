@@ -6,6 +6,7 @@
 import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import MatchScoreboard from '../../components/MatchScoreboard.astro';
+import DraftStrip from '../../components/DraftStrip.astro';
 import SoulLeadChart from '../../components/SoulLeadChart.svelte';
 import DataTable from '../../components/DataTable.svelte';
 import EmptyState from '../../components/EmptyState.svelte';
@@ -199,6 +200,12 @@ const strip = m.series_strip;
         </nav>
       )
     }
+
+    <section aria-labelledby="draft-title">
+      <h2 id="draft-title" class="section-title">Draft</h2>
+      <DraftStrip draft={m.draft} teams={{ amber: sideOf('amber')?.team ?? null, sapphire: sideOf('sapphire')?.team ?? null }} />
+      {m.draft && <p class="muted credit">Bans and picks from <a href="https://dlns.slmn.gg" rel="external">SLMN.GG</a>.</p>}
+    </section>
 
     <section aria-labelledby="scoreboards-title">
       <h2 id="scoreboards-title" class="section-title">Scoreboard</h2>
