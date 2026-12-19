@@ -130,6 +130,9 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | WIN-1 | Winners r1 | P2 | The home card said "X won" for a series with a winner but `result_source: 'none'` (no tag, but the text still claimed a counted win) | Fix | Shared `latestResultText` says "won" only for a counted result; unit test | Yes (r2) |
 | WIN-2 | Winners r1 | P2 | The home e2e expected every latest series to have a winner, so an unresolved or in-progress series would fail a correct page | Fix | Test reads `latest_series` from the fixture and asserts winner or neutral treatment per series (`data-series` hook) | Yes (r2) |
 | WIN-3 | Winners final review | Minor | The Series strip read "Win POPPERS' PUPILS won" to screen readers | Fix | `ResultTag decorative` (aria-hidden) on the strip; the hidden " won" stays | Yes (r2) |
+| WIN-4 | Winners final review | Minor | `SeriesList` split the formatted score on the en dash to style each side | Fix | `SeriesView.scoreA` / `scoreB`; unit test | Yes (cleanup r1) |
+| WIN-5 | Winners final review | Minor | Winner/loser/edge CSS duplicated in the home page and `SeriesList` | Fix | One `.result-card` block in `base.css`; main and branch builds pixel-identical on the cards and strip | Yes (cleanup r1) |
+| WIN-6 | Winners final review | Minor | No test for a Series strip game without a winner, or the focus ring on a strip link | Fix | `SeriesStrip.astro` component with a gallery example (won, current, forfeit, pending); two e2e tests | Yes (cleanup r1) |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
