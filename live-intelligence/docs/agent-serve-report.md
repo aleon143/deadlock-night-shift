@@ -25,14 +25,16 @@ No new dependencies: standard library + `aiohttp` (already in `pyproject.toml`).
 ```python
 from dlns_live.serve import StateBus, start_server_thread, SchemaError
 
-bus = StateBus()                                   # thread-safe
-server = start_server_thread(                      # returns once listening; daemon thread
-    bus, host="127.0.0.1", port=8765,
+bus = StateBus()  # thread-safe
+server = start_server_thread(  # returns once listening; daemon thread
+    bus,
+    host="127.0.0.1",
+    port=8765,
     debug_frame_provider=lambda: latest_annotated_jpeg_or_None,  # optional, must be cheap
     stale_after_s=5.0,
 )
 ...
-bus.publish(snapshot)        # contract §4 dict, from any thread; never blocks; returns seq
+bus.publish(snapshot)  # contract §4 dict, from any thread; never blocks; returns seq
 ...
 server.stop()
 ```
