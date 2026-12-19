@@ -2,7 +2,7 @@
  {
   "id": "recTheme",
   "name": "Night Shift",
-  "events": [
+  "event": [
    "recEvent"
   ]
  }

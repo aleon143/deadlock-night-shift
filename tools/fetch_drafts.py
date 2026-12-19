@@ -31,6 +31,7 @@ from dlns.build.errors import MissingArchiveError
 from dlns.drafts import (
     SideHeroes,
     SkipReason,
+    SlmnFetchError,
     assemble_drafts,
     fetch_records,
     write_drafts_csv,
@@ -85,8 +86,12 @@ def main(
             "sapphire": frozenset(p.hero_id for p in info.players if p.team == 1),
         }
 
-    with client_factory() as client:
-        records = fetch_records(client, args.theme) if args.theme else fetch_records(client)
+    try:
+        with client_factory() as client:
+            records = fetch_records(client, args.theme) if args.theme else fetch_records(client)
+    except (SlmnFetchError, httpx.HTTPError) as exc:
+        print(f"error: {exc}; {out} left unchanged", file=sys.stderr)
+        return 1
     rows, report = assemble_drafts(records, sides, counted)
     write_drafts_csv(out, rows)
 

@@ -9,6 +9,7 @@ Everything else is skipped with a :class:`SkipReason` so a refresh can name it.
 from __future__ import annotations
 
 import csv
+import sys
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence, Set
 from dataclasses import dataclass, field
@@ -73,6 +74,10 @@ class SlmnRecords:
     heroes: dict[str, Record] = field(default_factory=dict)
 
 
+class SlmnFetchError(RuntimeError):
+    """The SLMN walk came back empty, so writing drafts from it would wipe the registry."""
+
+
 def _links(record: Mapping[str, Any], key: str) -> list[str]:
     value = record.get(key)
     return [str(v) for v in value] if isinstance(value, list) else []
@@ -91,16 +96,25 @@ def _fetch(client: httpx.Client, ids: Iterable[str]) -> dict[str, Record]:
     for chunk in batched(sorted(set(ids)), BATCH_SIZE):
         response = client.post(THINGS_URL, json={"ids": ",".join(chunk)})
         response.raise_for_status()
-        for record in _unpack(response.json()):
+        got = _unpack(response.json())
+        for record in got:
             out[str(record["id"])] = record
+        if len(got) < len(chunk):
+            print(f"warning: asked for {len(chunk)} SLMN records, got {len(got)}", file=sys.stderr)
     return out
 
 
 def fetch_records(client: httpx.Client, theme_id: str = THEME_ID) -> SlmnRecords:
-    """Walk theme -> events -> matches -> games -> heroes through the batch endpoint."""
+    """Walk theme -> event -> matches -> games -> heroes through the batch endpoint."""
     themes = _fetch(client, [theme_id])
-    events = _fetch(client, (i for t in themes.values() for i in _links(t, "events")))
+    if not themes:
+        raise SlmnFetchError(f"SLMN theme {theme_id} not found")
+    events = _fetch(client, (i for t in themes.values() for i in _links(t, "event")))
+    if not events:
+        raise SlmnFetchError("SLMN theme returned no events")
     matches = _fetch(client, (i for e in events.values() for i in _links(e, "matches")))
+    if not matches:
+        raise SlmnFetchError("SLMN events returned no matches")
     games = _fetch(client, (i for m in matches.values() for i in _links(m, "maps")))
     hero_ids = {
         i
@@ -138,7 +152,7 @@ def _ordered_steps(
     bans: Mapping[int, list[int]],
     ordered: Mapping[int, list[int]],
     picks: Mapping[int, list[int]],
-) -> list[tuple[int, str, int]] | None:
+) -> list[tuple[int, Kind, int]] | None:
     """Draft steps as (SLMN team, kind, hero id), or None when order cannot be trusted."""
     raw = match.get("pick_ban_order") if match else None
     if not isinstance(raw, str) or not raw.strip():
@@ -147,11 +161,12 @@ def _ordered_steps(
         return None
     flip = bool(game.get("flip_pick_ban_order"))
     seen = {(t, k): 0 for t in (1, 2) for k in ("ban", "pick")}
-    steps: list[tuple[int, str, int]] = []
+    steps: list[tuple[int, Kind, int]] = []
     for token in (t.strip() for t in raw.split(",")):
-        kind, team_text = token[:-1], token[-1:]
-        if kind not in ("ban", "pick") or team_text not in ("1", "2"):
+        kind_text, team_text = token[:-1], token[-1:]
+        if kind_text not in ("ban", "pick") or team_text not in ("1", "2"):
             return None
+        kind: Kind = "ban" if kind_text == "ban" else "pick"
         team = int(team_text)
         if flip:
             team = 3 - team
@@ -219,20 +234,24 @@ def assemble_drafts(
         )
         if steps is not None:
             game_rows = [
-                DraftRow(match_id, n, team_side[team], kind, hero)  # type: ignore[arg-type]
+                DraftRow(match_id, n, team_side[team], kind, hero)
                 for n, (team, kind, hero) in enumerate(steps, start=1)
             ]
         else:
             game_rows = [
-                DraftRow(match_id, None, team_side[t], kind, hero)  # type: ignore[arg-type]
+                DraftRow(match_id, None, team_side[t], kind, hero)
                 for t in (1, 2)
-                for kind, pool in (("ban", ban_lists[t]), ("pick", pick_lists[t]))
+                for kind, pool in _kind_pools(ban_lists[t], pick_lists[t])
                 for hero in pool
             ]
         rows.extend(game_rows)
         report.written.append(match_id)
     report.written.sort()
     return rows, report
+
+
+def _kind_pools(bans: list[int], picks: list[int]) -> list[tuple[Kind, list[int]]]:
+    return [("ban", bans), ("pick", picks)]
 
 
 def _team_sides(picks: Mapping[int, list[int]], heroes: SideHeroes) -> dict[int, Side] | None:
@@ -275,6 +294,7 @@ __all__ = (
     "DraftRow",
     "SideHeroes",
     "SkipReason",
+    "SlmnFetchError",
     "SlmnRecords",
     "assemble_drafts",
     "fetch_records",
