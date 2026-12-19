@@ -289,10 +289,10 @@ def main() -> int:
     }  # fmt: skip
 
     describe = {
-        "dlns": "DLNS only (fit DLNS train, calibrate DLNS val)",
+        "dlns": "DLNS only (fit on the first 70 % of DLNS train, calibrated on the last 30 %)",
         "highrank": "ranked only (fit + calibrate on Eternus; zero pro games seen)",
-        "highrank-dlnscal": "ranked fit, Platt recalibrated on DLNS train",
-        "mixed": "ranked train + DLNS train (50 % weight each), calibrate DLNS val",
+        "highrank-dlnscal": "ranked fit, Platt recalibrated on all of DLNS train",
+        "mixed": "ranked train + first 70 % of DLNS train (50 % weight each), calibrated on the last 30 % of DLNS train",
     }
     constant = np.full(len(d.test), 0.5)
     base_dlns = soul_time_baseline(d.train)
@@ -347,11 +347,20 @@ def main() -> int:
     ]  # fmt: skip
     out.append(table(["recipe", "tier 1", "tier 2", "tier 3", "mean", ""], rows))
     out.append(
-        f"The production recipe is the one with the lowest mean validation log loss over tiers "
-        f"1-3: **`{selected}`**. Caveat: `dlns` and `mixed` are calibrated on this same "
-        "validation split (two Platt parameters at most), `highrank-dlnscal` on DLNS train and "
-        "`highrank` on ranked validation, so the comparison slightly favours the first two. "
-        "The test split played no part.\n"
+        "The production recipe is the one with the lowest mean log loss over tiers 1-3 on the "
+        f"DLNS validation split: **`{selected}`**. No recipe fits, tunes or calibrates on that "
+        "split (the DLNS-based recipes calibrate on the last 30 % of DLNS train), and the test "
+        "split plays no part.\n"
+    )
+    out.append(
+        "History, for transparency: a first run of this report (commit `c31d40e`) let `dlns` "
+        "and `mixed` calibrate on the DLNS validation split and then selected on that same "
+        "split. It picked `mixed` (validation mean 0.4717), which was the worst recipe on the "
+        "DLNS test split at tier 3 (0.5271 [0.4504, 0.6171]): the selection was biased towards "
+        "recipes calibrated on the selection data, and Platt scaling on 105 matches was noisy. "
+        "The design above replaced it. That change was made after seeing test numbers, so treat "
+        "the test table as a comparison of all four recipes, not as a clean estimate for a "
+        "model chosen blind; the intervals overlap for every pair but one.\n"
     )
     rows = []
     for recipe in recipes:
@@ -483,18 +492,57 @@ def main() -> int:
                 metric_row(f"{recipe}, tier {tier}", metrics[recipe]["highrank_test"][str(tier)])
             )
     out.append(table(["model", *METRIC_HEADERS], rows))
-    strict = h.test[h.test["min_player_badge"] >= 110]
-    if strict["match_id"].nunique() >= 5:
-        rows = [
-            metric_row(f"ranked-only, tier {tier}, all 12 players Eternus",
-                       ev.evaluate_frame(strict, rank_only.predict_frame(strict, tier), N_BOOT))
-            for tier in (1, 2, 3)
-        ]  # fmt: skip
-        out.append(
-            "Strict subset: test matches where every one of the 12 players has an Eternus "
-            "display rank (lobby average alone admits Ascendant players, see `docs/data.md`):\n"
-        )
-        out.append(table(["model", *METRIC_HEADERS], rows))
+    # Strict subset: every one of the 12 players has an Eternus display rank.
+    is_strict = data.highrank["min_player_badge"] >= 110
+    strict_all = data.highrank[is_strict]
+    strict_test = h.test[h.test["min_player_badge"] >= 110]
+    strict_split = Split(
+        h.train[h.train["min_player_badge"] >= 110],
+        h.val[h.val["min_player_badge"] >= 110],
+        h.test, h.cut_val, h.cut_test, 0,
+    )  # fmt: skip
+    assert_no_leakage(strict_split)
+    strict_rank = Data(data.dlns, d, strict_all, strict_split)
+    out.append("### Lobby-average Eternus versus all twelve players Eternus\n")
+    out.append(
+        "The eligibility criterion is the lobby average (see `docs/data.md`); it admits "
+        f"Ascendant players. {strict_all['match_id'].nunique()} of the "
+        f"{data.highrank['match_id'].nunique()} matches have twelve Eternus players "
+        f"({strict_split.train['match_id'].nunique()} in the training window, "
+        f"{strict_split.val['match_id'].nunique()} in validation, "
+        f"{strict_test['match_id'].nunique()} in test). Models trained on each set, same time "
+        "windows, evaluated on the same test sets:\n"
+    )
+    rows = []
+    strict_results: dict[str, Any] = {}
+    b_strict, _ = run_recipe("highrank", strict_rank, args.seed)
+    b_strict_cal, _ = run_recipe("highrank-dlnscal", strict_rank, args.seed)
+    for tier in (1, 3):
+        for label, model in (
+            ("lobby-average Eternus", rank_only),
+            ("all-12 Eternus only", b_strict),
+        ):
+            for test_label, frame in (
+                ("Eternus test", h.test),
+                ("all-12 Eternus test", strict_test),
+            ):
+                m = ev.evaluate_frame(frame, model.predict_frame(frame, tier), N_BOOT)
+                strict_results[f"{label}|{test_label}|{tier}"] = m
+                rows.append(metric_row(f"trained on {label}, tier {tier}, on {test_label}", m))
+        for label, model in (
+            ("lobby-average Eternus", bundles["highrank-dlnscal"]),
+            ("all-12 Eternus only", b_strict_cal),
+        ):
+            m = ev.evaluate_frame(d.test, model.predict_frame(d.test, tier), N_BOOT)
+            strict_results[f"{label}|DLNS test (recalibrated)|{tier}"] = m
+            rows.append(
+                metric_row(f"trained on {label}, DLNS-recalibrated, tier {tier}, on DLNS test", m)
+            )
+    out.append(table(["model / evaluation", *METRIC_HEADERS], rows))
+    results["strict_all12"] = {
+        "matches": int(strict_all["match_id"].nunique()),
+        "metrics": strict_results,
+    }
 
     # optional secondary stratum ----------------------------------------------------------
     if args.secondary:

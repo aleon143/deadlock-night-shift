@@ -43,12 +43,12 @@ established means exclusion. Nothing below Eternus is included; no fallback wide
 
 **What the criterion does and does not guarantee.** "Lobby average Eternus" is the API's
 definition and the only one that can be filtered server-side. It does not mean that all twelve
-players are Eternus: in a 30-day probe of 4,815 such matches, 290 (6 %) had twelve Eternus
-players, most of the rest had a minimum player rank of Ascendant (tier 10), and 19 contained a
-Phantom (tier 9) player; 60 % of all player slots were Eternus, 40 % Ascendant. The dataset
+players are Eternus. In the 20,003 downloaded matches, 7,201 (36 %) have twelve players with
+an Eternus display rank; in 12,599 the lowest-ranked player is Ascendant (tier 10), in 94
+Phantom (tier 9), in 2 Oracle (tier 8), and in 107 at least one rank is unknown. The dataset
 therefore keeps `min_player_badge` per match (the lowest of the twelve display ranks, null
-when any is unknown) and the evaluation report gives results on the strict "all twelve
-Eternus" subset separately. That strict subset is too small to train on alone.
+when any is unknown), and the evaluation report compares models trained on the lobby-average
+set with models trained on the strict "all twelve Eternus" subset, on the same test sets.
 
 **Secondary stratum.** The downloader can fetch `--stratum ascendant` (average badge 100-106)
 into its own directory `api_highrank/ascendant/` with its own manifest, and
@@ -122,4 +122,34 @@ unavailable games are skipped and counted in the manifest.
 
 ## 5. Counts
 
-COUNTS_PLACEHOLDER
+All numbers from the manifests written by the commands above on 2026-12-19.
+
+**High rank, stratum `eternus`** (`api_highrank/eternus/manifest.json`, content sha256
+`3b38974c...641e3de`):
+
+- 20,003 eligible matches, UTC days 2026-09-21 to 2026-12-18 (89 days; the walk stopped at
+  the 20,000-match cap, not at the 120-day limit). 1 payload rejected (`no_winner`), 0
+  duplicates. 624 MB gzipped on disk.
+- 448 requests in 31 minutes, 0 retries, 8 empty-day 404s. ClickHouse read: 18.6 GB
+  compressed, i.e. about 50,000 budget units at 2.7 units/MB, against 65,000 units/h per IP.
+  That is inside the limit but not far inside it for the hourly window: a longer download
+  should raise `--min-interval` (the client also pauses by itself below 25 % remaining).
+- Lobby `average_badge`: 111: 5,839; 112: 4,976; 113: 4,454; 114: 3,554; 115: 1,164; 116: 16.
+- By month: Sep 1,496; Oct 11,326; Nov 3,543; Dec 3,638. No Eternus lobbies exist on
+  2026-11-06 to 11-09 and 11-12 (ranked season reset on 2026-11-05).
+- By gameplay patch: 2026-09-16: 1,213; 09-29: 4,811; 10-16: 1,509; 10-20: 4,713; 10-30:
+  2,577; 11-04: 916; 11-26: 191; 11-27: 289; 11-29: 68; 11-30: 3,716.
+- 154,621 snapshot rows. Amber won 51.2 % of matches. 482 matches (2.4 %) have a leaver and
+  are dropped at training time, leaving 19,521.
+
+**DLNS** (`datasets/dlns.manifest.json`): 548 matches in 292 series (500 `eligible`, 48
+`eligible_no_sides`), 2025-08-13 to 2026-12-11, 26 gameplay patches, 4,262 snapshot rows;
+skipped: 1 forfeit, 2 pending, 4 unavailable. Amber won 52.2 %.
+
+## 6. Known limits
+
+- Snapshots exist only every 3 minutes (5 after minute 15). Souls between snapshots cannot be
+  defined without using a later sample, so no extra rows are interpolated.
+- `net_worth` is what the API calls souls. Whether the broadcast's team total shows exactly
+  the same quantity was not checked here (it needs footage aligned to a payload).
+- The registry's `patches.csv` is the only patch source; a patch missing there is invisible.
