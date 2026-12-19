@@ -18,7 +18,7 @@ from pathlib import Path
 import cv2
 
 from dlns_live.config import DATA_ROOT, writable_path
-from dlns_live.run import file_fingerprint
+from dlns_live.run import build_reader, file_fingerprint
 from dlns_live.tools import scanio
 from dlns_live.video.source import FfmpegSource
 from dlns_live.vision.hud import read_hud
@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--layout", default="dlns_2026")
     ap.add_argument("--static-every", type=int, default=10, help="read match ID every N frames")
     ap.add_argument("--strips", action="store_true", help="save top-bar and minimap crops")
-    ap.add_argument("--reader", default="vision", choices=["vision", "glyph"])
+    ap.add_argument("--reader", default="vision", choices=["vision", "glyph", "hybrid"])
     ap.add_argument("--out", default=None)
     ap.add_argument(
         "--replace",
@@ -46,16 +46,7 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
 
     layout = PROFILES[args.layout]
-    if args.reader == "vision":
-        from dlns_live.vision.reader import VisionReader
-
-        reader = VisionReader()
-    else:
-        try:
-            from dlns_live.vision.glyph import GlyphReader
-        except ImportError as exc:
-            raise SystemExit("--reader glyph needs dlns_live.vision.glyph; use vision") from exc
-        reader = GlyphReader.load_default()
+    reader = build_reader(args.reader)
     out = writable_path(args.out if args.out else DATA_ROOT / "scans" / Path(args.video).stem)
     out.mkdir(parents=True, exist_ok=True)
     video = Path(args.video)

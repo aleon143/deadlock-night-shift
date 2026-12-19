@@ -1,23 +1,23 @@
 {
  "machine": "arm64 Darwin 25.6.0",
  "cpu_count": 10,
- "load_average_1m": 31.1,
+ "load_average_1m": 11.3,
  "reader": "vision",
- "model": "v0-dlns+0aad8176",
+ "model": "v1+0aad8176-0d42dd0d",
  "frames": 120,
- "decode_and_resize_s_per_frame": 0.1374,
+ "decode_and_resize_s_per_frame": 0.1387,
  "read_hud": {
   "n": 120,
-  "median_ms": 158.7,
-  "p95_ms": 287.4,
-  "max_ms": 590.3
+  "median_ms": 132.8,
+  "p95_ms": 245.9,
+  "max_ms": 504.5
  },
  "whole_frame": {
   "n": 120,
-  "median_ms": 163.3,
-  "p95_ms": 300.7,
-  "max_ms": 341.6
+  "median_ms": 136.7,
+  "p95_ms": 247.4,
+  "max_ms": 281.4
  },
- "engine_model_store_median_ms": 4.6,
- "sustainable_fps": 3.3
+ "engine_model_store_median_ms": 3.9,
+ "sustainable_fps": 4.0
 }

@@ -19,9 +19,15 @@ uv sync                      # Python 3.12; installs ffmpeg and yt-dlp inside .v
 uv run pytest                # offline, about 5 s
 ```
 
-Reading text uses Apple's Vision framework (`ocrmac`), so the full pipeline needs macOS. The
-numeric fields have a portable reader (`--reader glyph`); team names, the match ID and the
-post-game scoreboard still need Vision.
+Three text readers (`--reader`): `glyph` reads the numeric fields (clock, souls) with a small
+model of its own, about 8 ms a frame and portable; `vision` uses Apple's Vision framework
+(`ocrmac`, macOS only), about 135 ms; `hybrid`, the default on macOS, uses the glyph reader
+for numbers and Vision for the match ID and team names. The post-game scoreboard needs
+Vision. Without macOS there is no match ID, so no team attribution from the registry.
+
+The win-probability model is not in Git (`models/` is ignored). Build it with the commands
+in [docs/model.md](docs/model.md); `models/current` is what a run loads. Without a model
+the pipeline runs and publishes state with no probability.
 
 Footage, scans, databases and models are git-ignored under `data/` and `models/`.
 
@@ -54,8 +60,9 @@ uv run python -m dlns_live.run --source device:0 --serve
 Connecting to OBS is described in [docs/obs.md](docs/obs.md). OBS is not installed on the
 machine this was built on, so those steps are untested.
 
-A run resumes where it stopped: stored observations of the source are replayed through the
-engine first. `--fresh` forgets them.
+A file is identified by its content, and a run on it resumes where the last one stopped:
+stored observations are replayed through the engine first. `--fresh` forgets them. A capture
+device or stream gets a new source ID each session.
 
 ## Evaluate
 
@@ -64,9 +71,14 @@ uv run python -m dlns_live.tools.scan data/footage/vod/kSoLtekXbKk.mp4 --fps 1 -
     --duration 1850 --strips                       # cache what the vision layer saw
 uv run python -m dlns_live.tools.enrich data/scans/kSoLtekXbKk
 uv run python -m dlns_live.eval.cv_eval data/scans/kSoLtekXbKk --match 112691800
+
+uv run python -m dlns_live.eval.bench data/footage/vod/kSoLtekXbKk.mp4 --start 1500   # latency
 ```
 
-Model training and its evaluation: [docs/model.md](docs/model.md), [docs/data.md](docs/data.md).
+Results: vision and engine on real footage in [docs/reports/cv-eval.md](docs/reports/cv-eval.md),
+the model in [docs/reports/model-eval.md](docs/reports/model-eval.md), minimap objectives in
+[docs/minimap.md](docs/minimap.md), the glyph reader in [docs/glyph-reader.md](docs/glyph-reader.md).
+Model training: [docs/model.md](docs/model.md), [docs/data.md](docs/data.md).
 
 ## Where things are
 
