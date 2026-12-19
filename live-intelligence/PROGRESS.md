@@ -1,0 +1,201 @@
+# Progress and morning handoff: live intelligence (research)
+
+Branch `research/live-intelligence`, worktree `.claude/worktrees/live-intelligence/`, project
+directory `live-intelligence/`, draft PR 20. Nothing outside that directory is modified. Never
+merged, never deployed; integration is the owner's decision.
+
+Last updated 2026-12-19, end of the autonomous run.
+
+Words used below: **implemented** = code exists and has unit tests on synthetic input;
+**validated** = measured on real league footage against the Deadlock API; **simulated** =
+exercised only with fakes; **planned** = not built.
+
+## 1. What was built
+
+Video in, win probability out, in one runnable project:
+
+| Stage | Where | State |
+|---|---|---|
+| Video capture: files, stream URLs, capture devices | `video/source.py` | files validated; URLs implemented; devices simulated |
+| HUD reading: clock, team and player souls, match ID, team names | `vision/hud.py`, `vision/glyph.py` | validated |
+| Dead portraits (deaths) | `vision/` + classifier in `models/` | validated, held out |
+| Minimap objectives (guardians, walkers, base) | `vision/minimap.py` | validated, held out |
+| Post-game scoreboard (winner) | `vision/hud.py` | read correctly on one frame; not a measurement |
+| Match-state engine: clock, identity, sides, deaths, replays and reruns | `engine/` | validated on two whole recordings |
+| Database (SQLite), resume, corrections | `db/`, `pipeline.py` | implemented |
+| High-rank data acquisition | `acquire/` | run for real: 20,003 Eternus matches |
+| Win-probability model, training, evaluation | `ml/` | validated on a DLNS hold-out, with API inputs |
+| Service, overlay, debug view, OBS client | `serve/`, `overlay/` | overlay rendered in headless Chromium; OBS itself simulated |
+
+Mid Boss, Rejuvenator, kill feed (who killed whom) and player identity are **planned**, not
+built.
+
+## 2. What works end to end
+
+`uv run python -m dlns_live.run --source <video> --start 928 --duration 1900` on the NA
+finals recording (game 1, 112691800), default hybrid reader, minimap and model v2, at 2
+frames per second: 3,800 frames in 359 s (about 10.6 frames per second processed). Stored: 1
+match with the right ID and team names, 51 deaths, 15 objective events, 3,240 predictions (328
+at tier 1, 2,909 at tier 2, 3 at tier 0). The probability for amber, the side that lost, was
+0.34 at 5:00, 0.09 at 10:00, 0.29 at 20:00 and 0.004 at 28:00; the API says sapphire won. No
+match end was stored in this run: no scoreboard was read inside the window.
+
+With `--realtime --serve` the same run drives the overlay at
+`http://127.0.0.1:8765/overlay/` (checked earlier in the night in headless Chromium with a
+screenshot, not inside OBS).
+
+## 3. Tested on real DLNS footage
+
+Two broadcasts, five game airings, 1 frame per second, Apple Vision reader, deaths scored
+against the API payload of the on-screen match ID. Re-run after the last engine change.
+
+| Scan | Match | Role | API deaths | Detected | Matched | Missed | Extra |
+|---|---|---|---|---|---|---|---|
+| A1 | 112691800 | classifier trained on it | 47 | 50 | 47 | 0 | 3 |
+| A2 | 112714806 | classifier trained on it | 53 | 55 | 53 | 0 | 2 |
+| A3 | 112714806, aired again | same match as A2 | 53 | 55 | 53 | 0 | 2 |
+| B1 | 109111762 | **held out** | 65 | 71 | 63 | 2 | 8 |
+| B2 | 109130915 | **held out** | 54 | 57 | 54 | 0 | 3 |
+
+Held out: 117 of 119 deaths found (98.3%), every matched death on the right team, timing
+within 1 s at the 90th percentile. The 11 extra and 2 missed detections on the held-out
+broadcast were **not** looked at by eye. On A1 and A2 the extras checked by eye were
+Rejuvenator revives and end-of-game deaths the API does not list. The match-ID misread rule
+(D22) was tuned on reads from all five scans, so B is not held out for that rule.
+
+With the default hybrid reader the held-out broadcast gives the same deaths (63 of 65 and
+54 of 54) and reads more of the clock, but team totals agree with the API less often (19 of
+28 snapshots against 23 of 28); that scan used the glyph model from before its last retrain.
+
+Both whole recordings also run through one engine as tests (`tests/test_footage_replay.py`):
+exactly two matches each, nothing applied from the second airing of game 2 or from highlight
+blocks. Details and caveats: [docs/reports/cv-eval.md](docs/reports/cv-eval.md).
+
+## 4. Computer-vision techniques and why
+
+- **Fixed regions for the 2026 broadcast layout**, not detection: the HUD does not move, and
+  a fixed crop costs nothing. Cost: another layout needs its own profile.
+- **Numbers: a small glyph classifier** (segment digits, classify each with an MLP), about
+  5 ms per frame, portable. **Match ID and team names: Apple Vision OCR**, about 135 ms,
+  macOS only, called only when needed. The default "hybrid" reader combines them.
+- **Faction by bar colour**, team by the name drawn next to it, never by screen side.
+- **Deaths: a gradient-boosted classifier on 16 colour features per portrait**, debounced
+  over frames. Chosen over a neural network because two games of labels were enough.
+- **Objectives: colour masks at 24 known minimap positions**, debounced by elapsed time.
+- Everything temporal (clock continuity, replays, pauses, reruns, misread IDs) is rules in
+  the engine, because each rule can be stated, tested and traced to a frame.
+
+## 5. The model and why
+
+A logistic model in three tiers, each used only when its inputs are present: tier 1 soul
+difference and game time, tier 2 adds kills and players alive, tier 3 adds objectives and Mid
+Boss. Fitted on 13,664 ranked matches whose lobby average is Eternus, then a Platt slope per
+tier from 341 DLNS matches. Chosen because the live inputs are few and often partly missing,
+because it is monotone by construction (a bigger lead never lowers the probability), and
+because on the DLNS hold-out the larger models did not beat it. Live never supplies Mid Boss,
+so **tier 3 is not reached live**; tier 2 is what ran in section 2.
+
+## 6. Measured accuracy, calibration, latency
+
+Model v2, DLNS hold-out of 102 matches (817 rows), labels from the API:
+
+| Model | Log loss [95% CI] | Brier | ECE | AUC |
+|---|---|---|---|---|
+| Tier 1 | 0.493 [0.443, 0.551] | 0.165 | 0.042 | 0.838 |
+| Tier 2 | 0.495 [0.444, 0.553] | 0.166 | 0.041 | 0.836 |
+| Tier 3 | 0.494 [0.439, 0.556] | 0.165 | 0.035 | 0.839 |
+| Baseline (time, soul difference) | 0.509 [0.469, 0.554] | 0.172 | 0.078 | 0.832 |
+
+The intervals overlap: the model is better calibrated than the baseline, not shown to be more
+accurate. The test set was looked at before the selection rule was last changed, so these are
+exploratory, not a clean hold-out. These are fed with API values; the model has **not** been
+scored on values read from video. On the Eternus hold-out (2,929 matches) the shipped recipe
+gives log loss 0.596.
+
+Minimap, held-out broadcast: 26 of 26 destructions found, 0 false; declared a median of 21 s
+after the API time (p90 40 s). Glyph reader on the held-out broadcast: agrees with the Apple
+Vision reader on 3,011 of 3,014 clocks, 6,000 of 6,000 team totals, 20,188 of 20,381 player
+values; of 17 disagreements inspected, the glyph reader was right in 12.
+
+Latency per frame on this Mac (120 real frames, before the glyph reader's last retrain):
+hybrid median 10.5 ms, p95 129 ms (the frames that call Apple Vision); glyph only 9.3 ms and
+11.1 ms; Apple Vision only 137 ms and 247 ms. Measured while other jobs were running.
+
+## 7. Training data
+
+- Win model: 20,003 Eternus matches downloaded from the Deadlock API (19,521 after dropping
+  games with leavers; 13,664 in the training split of the shipped recipe), plus the league's
+  own 548 archived matches, read only, for calibration and testing. Highest rank only, as
+  instructed. Player identifiers are not stored.
+- Dead-portrait classifier: games 1 and 2 of the NA finals recording, labels from the API.
+- Glyph reader: digits from the NA finals recording, labelled by the Apple Vision reader
+  (weak labels) and checked against the API where the API has the value.
+- All of it is git-ignored under `data/` and `models/`.
+
+## 8. Launch
+
+```sh
+cd .claude/worktrees/live-intelligence/live-intelligence
+uv sync
+uv run ruff check && uv run pytest        # 438 tests
+uv run python -m dlns_live.run --source data/footage/vod/kSoLtekXbKk.mp4 \
+    --start 928 --realtime --serve --fresh
+# overlay http://127.0.0.1:8765/overlay/    developer view http://127.0.0.1:8765/debug/
+```
+
+The footage, scans and models exist on this machine only. On another machine see
+[README.md](README.md) for downloading a recording and retraining.
+
+## 9. OBS
+
+[docs/obs.md](docs/obs.md): add a Browser Source pointing at the overlay URL; use the OBS
+Virtual Camera as `--source device:<n>` to read the programme output. **None of this was run
+inside OBS** (it is not installed here, blocker B1), and no existing OBS configuration was
+touched.
+
+## 10. Incomplete or unverified
+
+- Nothing ran against a live stream or a capture device; only recorded files.
+- Nothing ran inside OBS.
+- One broadcast layout, 1080p, two recordings, four distinct matches.
+- Mid Boss, Rejuvenator, kill feed and player identity are not read.
+- Team soul totals match the API (floored to 1k) on 58 of 70 snapshot comparisons; largest
+  error 2,183.
+- The model's quality on video-derived inputs is unmeasured.
+- Objective timing is 20 to 40 s late by design of the debounce.
+- A game aired a second time gets no live state (decision D20).
+- Windows and Linux have no reader for match ID, team names or the scoreboard.
+
+## 11. Codex findings outstanding
+
+Four reviews were run (reports in `docs/reviews/`, every finding in
+[docs/review-log.md](docs/review-log.md)).
+
+- Vision and engine: three rounds, the maximum. Round 3 said **do not sign off** (7 P1,
+  12 P2). Sixteen were fixed afterwards and **those fixes are unreviewed**. Open: r3 #12,
+  #14, #15 (all P2).
+- Model, minimap, glyph reader and service: one round (4 P1, 14 P2), all fixed, **fixes
+  unreviewed**.
+
+## 12. Next steps
+
+[docs/backlog.md](docs/backlog.md), in order: a fresh review of the unreviewed fixes; look at
+the held-out extras and misses by eye; try it in OBS; more broadcasts; Mid Boss and
+Rejuvenator.
+
+## 13. Where things are
+
+- Branch `research/live-intelligence` (pushed), draft PR 20, not set to merge.
+- Worktree `.claude/worktrees/live-intelligence/`; agent worktrees `li-ml`, `li-serve`,
+  `li-glyph`, `li-minimap` (branches `research/li-*`, local only, all merged into the
+  research branch; safe to remove).
+- Decisions `docs/decisions.md`, blockers `docs/blockers.md`, architecture
+  `docs/architecture.md`, bibliography `docs/research/`.
+
+## 14. Dashboard and main
+
+`main` is at `3bb5a08`, unchanged. The branch differs from `main` only under
+`live-intelligence/` (checked with `git diff --name-only main...HEAD -- . ':!live-intelligence'`:
+no files). The dashboard's own Python checks pass from this worktree (1,097 passed, 1
+skipped). The site's npm checks were not run, since no site file changed. The registry and
+archive were only read; the `match-archive` release was not touched; nothing was deployed.

@@ -1,0 +1,138 @@
+# Review log (live intelligence)
+
+Codex reviews this project read-only; the reports are in [reviews/](reviews/). Each finding
+gets a verdict here. "Test" names the regression test. This log is separate from the
+dashboard's `docs/review-log.md`, which this project does not touch.
+
+## CV and engine, round 1 ([report](reviews/live-intelligence-cv-engine-r1.md))
+
+All 21 findings were confirmed. Round 2 found 13 of the fixes incomplete; see below. Tests are in `tests/test_engine_review.py` (engine)
+and `tests/test_review_r1.py` (the rest), named `test_r1_<finding>_…`.
+
+| # | Sev | Finding | Verdict | Fix |
+|---|---|---|---|---|
+| 1 | P0 | `id()` of a freed match reused, merging two games' rows | Confirmed | The pipeline holds the match object itself. Test `r1_1` (30 consecutive games) |
+| 2 | P0 | Source IDs collide (same file stem; repeated device captures) | Confirmed | Decision D18. Tests `r1_2` (two) |
+| 3 | P1 | Team total misread ("4k" for 41k) reached the model | Confirmed | A total must agree with the six player boxes of its frame; a total older than 15 s is unknown. Test `r1_3` |
+| 4 | P1 | Highlights of a finished game changed the current game | Confirmed | Frames showing a finished game's ID are quarantined before any tracker sees them (D20). Test `r1_4` |
+| 5 | P1 | Live clock suppressed for 150 s after a replay over a pause | Confirmed | Separate track for the return to live. Test `r1_5` |
+| 6 | P1 | Confirmed events while the bar colours contradicted the sides | Confirmed | Faction-dependent updates are skipped on such frames; a flipped mapping resets per-screen trackers and marks kills incomplete. Tests `r1_6` (two) |
+| 7 | P1 | Zero kills reported when portraits were never read | Confirmed | Portrait coverage is tracked apart from the clock; recent kills recover 180 s after a gap, the total does not. Tests `r1_7` (two) |
+| 8 | P1 | Death time taken from the confirming frame, across pauses and cuts | Confirmed | Time of the first dead frame; a death first seen after a cut is `uncertain`. Tests `r1_8` (two) |
+| 9 | P1 | Probability published while paused | Confirmed | D19. Test `r1_9` |
+| 10 | P1 | Late or corrected match ID left mixed keys; voided events returned | Confirmed | D17; rename rewrites the stored state JSON; a rebuild rewrites each frame's match and clock columns. Tests `r1_10` (four) |
+| 11 | P1 | Decoder and capture failures looked like a normal end | Confirmed | ffmpeg's exit code and last error text raise `SourceError`; a producer's exception reaches the consumer. Tests `r1_11` (two) |
+| 12 | P2 | 180 s souls feature changed with pause length | Confirmed | History keyed by game second, baseline nearest to t−180, scaled. Test `r1_12` |
+| 13 | P2 | `stale_s` always 0; never `stale` | Confirmed | Real value; `stale` after 5 s. Tests `r1_13` (two) |
+| 14 | P2 | Resume changed which frames read the match ID | Confirmed | The frame count is restored. Test `r1_14` |
+| 15 | P2 | Clock re-acquired from scratch after a reset | Confirmed | The accepted track is kept. Test `r1_15` |
+| 16 | P2 | Slot mapping invented when there was no evidence | Confirmed | Unresolved (`None`) without two full snapshots, without known sides, or on a tie. Tests `r1_16` (two) |
+| 17 | P2 | Classifier training could mix games and score its own training set as held out | Confirmed | Frames chosen by the engine's match segment and trusted clock; the same match in both sets is refused. Tests `r1_17` (two) |
+| 18 | P2 | Evaluation ignored which side a death was credited to; partial scans looked like misses | Confirmed | Sides checked per matched death; recall over the observed part reported next to whole-match recall. Tests `r1_18` (two) |
+| 19 | P2 | A second scan duplicated rows; stale enrichment used silently | Confirmed | Scans merge by timestamp; an enriched copy not made from the current file is an error. Test `r1_19` |
+| 20 | P2 | Output paths could leave the project | Confirmed | D21. Test `r1_20` |
+| 21 | P2 | CLI offered readers that are not in the checkout | Confirmed | A clear error naming the reader that works. Test `r1_21` |
+
+## CV and engine, round 2 ([report](reviews/live-intelligence-cv-engine-r2.md))
+
+19 findings, all confirmed. 8 of the round-1 fixes were verified, 13 were found partial; the
+round-2 findings cover those. Tests: `tests/test_engine_review_r2.py` and
+`tests/test_review_r2.py`, named `test_r2_<finding>_…`. Back-dating a game's start (added in
+round 1) was removed rather than repaired.
+
+| # | Sev | Finding | Fix |
+|---|---|---|---|
+| 1 | P0 | A full rerun overwrote the original match (reproduced on the real VOD order) | D20. A rename onto another stretch of video is refused. Tests `r2_1` (three); the real VOD order was replayed by hand, result in reports/cv-eval.md |
+| 2 | P0 | Session IDs collided within a second; fingerprint skipped the middle; reused live ID overwrote frames | D18. Tests `r2_2` (three). The fingerprint is still a sample, stated in D18 |
+| 3 | P1 | One read of a finished ID followed by unreadable IDs still reached the trackers | The hold starts on one read and lasts until the current ID is read twice. Test `r2_3` |
+| 4 | P1 | Back-dating left snapshots under the old key and could reach behind a real boundary | Back-dating removed. Frames between the first read of a new ID and its confirmation belong to no match. Tests `r2_4` (three). Without a break and with a clock that happens to continue, one frame can still reach the old game before the second read |
+| 5 | P1 | A correction that moved a game's start changed event IDs, undoing a void | D17. Test `r2_5` |
+| 6 | P1 | Soul cross-check accepted impossible totals; a total without boxes was believed by repetition | D23. Tests `r2_6` (two) |
+| 7 | P1 | Names were voted from frames with contradicting colours; probability still published | Names only from consistent frames; no features on a contradicting frame nor on the next one. Test `r2_7` |
+| 8 | P1 | Missing portraits still gave zero kills and a stale alive count | Coverage is checked per portrait on every trusted frame. Tests `r2_8` (three) |
+| 9 | P1 | A capture device that stops delivering looked like a normal end | `SourceError`. Test `r2_9` |
+| 10 | P1 | A failed `--replace` scan emptied the previous cache | Published only on success. Test `r2_10` |
+| 11 | P2 | Recent-kill window never recovered after a side flip; unobserved time counted twice | One accounting, by full coverage. Tests `r2_11` (two) |
+| 12 | P2 | A death first seen after a cut was `confirmed` when portraits came a frame late | Uncertainty is kept per portrait until its first reading. Test `r2_12` |
+| 13 | P2 | A failed rebuild left a mix of old and new rows | One transaction. Test `r2_13` |
+| 14 | P2 | Leaving early could not stop a producer blocked in a read | The source is cancelled and the thread joined. Test `r2_14` |
+| 15 | P2 | ffmpeg diagnostics unbounded; signed URLs in errors | Last 12 lines kept in memory; URLs lose user info and query. Test `r2_15` |
+| 16 | P2 | Slot mapping accepted incomplete snapshots | Two snapshot times with all six boxes and all six API values. Test `r2_16` |
+| 17 | P2 | "Observed" recall counted deaths nobody watched | Observable only if all portraits were read just before and just after. Tests `r2_17` (two) |
+| 18 | P2 | Scan folders keyed by file name; enrichment stamp taken after the fact | A folder is bound to one recording's fingerprint; the stamp is taken before reading and checked before publishing. Tests `r2_18` (two) |
+| 19 | P2 | Enrichment and temporary files escaped the path check | D21. Test `r2_19`. Strip images inside a checked folder are not checked one by one |
+
+Found while fixing, not in the report:
+
+| Finding | Fix |
+|---|---|
+| The first frames of a new game were stored under the previous match until the new ID had enough votes | Round 1 back-dated the game and re-keyed the frames; round 2 showed that was unsound and it was removed. Now: the ID is read on the first frame after a break, and frames held back while a new ID is unconfirmed belong to no match. Covered by `r1_1`, `r2_4` |
+| The NA finals VOD shows game 2 twice with the same match ID | D20 |
+
+After the round-2 fixes all five scans were evaluated against the API; the numbers, and what
+was and was not checked by eye, are in [reports/cv-eval.md](reports/cv-eval.md).
+
+## CV and engine, round 3 ([report](reviews/live-intelligence-cv-engine-r3.md))
+
+Last round allowed (three per disagreement). 0 P0, 7 P1, 12 P2; of the round-2 fixes Codex
+verified 5 and found 14 partial. Its recommendation was not to sign off. Sixteen findings are
+fixed below, **none of these fixes has been reviewed**, and three are open for the owner.
+Tests: `test_r3_<finding>_…` in `tests/test_engine_review_r2.py` and
+`tests/test_review_r2.py`, and `tests/test_footage_replay.py` on the real scans.
+
+| # | Sev | Finding | Verdict | State |
+|---|---|---|---|---|
+| 1 | P1 | A HUD gap released the rerun hold; predictions were published during the second airing | Confirmed | Fixed. A gap never lifts a replay hold. Tests `r3_1`, footage replay (NA) |
+| 2 | P1 | A repeated misread ID started a phantom match with confirmed deaths | Confirmed | Fixed. Misreads are ignored (D22). Tests `r3_2` (two), footage replay (EU) |
+| 3 | P1 | Unreadable IDs let the next game's first frames reach the previous one | Confirmed | Fixed. Any other ID holds from its first read; after a break frames wait for an ID (D24). Tests `r3_3` (three). The 15 s valve reopens the gap where no ID is readable at all |
+| 4 | P1 | Structure events restored features on a frame with contradicting sides | Confirmed | Fixed. Test `r3_4` |
+| 5 | P1 | `train_glyph` and `eval_minimap` could write outside the project | Confirmed | Fixed by the owning agents (see model and serve section) |
+| 6 | P1 | A URL scan or a legacy folder could mix two recordings | Confirmed | Fixed. Files are always bound; a URL into a folder with rows is refused. Tests `r3_6` |
+| 7 | P1 | Voiding a match end left the stored winner | Confirmed | Fixed. Test `r3_7` |
+| 8 | P2 | Contradicting team names read before the mapping was confirmed can survive | Confirmed | Fixed. Names are counted only once the mapping exists. Test `r3_8`. Team attribution is not withheld while a registry conflict lasts |
+| 9 | P2 | The soul band accepted impossible small totals | Confirmed | Fixed (D23). Test `r3_9` |
+| 10 | P2 | Zero kills before portraits were read; alive count carried over a cut | Confirmed | Fixed. Tests `r3_10` (two) |
+| 11 | P2 | A side flip in the first seconds disabled recent kills for good | Confirmed | Fixed. Test `r3_11` |
+| 12 | P2 | Renaming within the same span can duplicate starts when footage is reprocessed in part | Confirmed | **Open** |
+| 13 | P2 | A retry after a failed resume reused half-built state | Confirmed | Fixed. Test `r3_13` |
+| 14 | P2 | Void corrections stored before the event-ID change no longer apply | Confirmed | **Open**. No such database exists outside this machine's demo files |
+| 15 | P2 | Cancelling cannot interrupt a capture device blocked in a read | Confirmed | **Open** |
+| 16 | P2 | Truncating ffmpeg output before redacting could expose part of a URL | Confirmed | Fixed. Test `r3_16` |
+| 17 | P2 | A replacement scan with zero frames erased the previous one | Confirmed | Fixed. Test `r3_17` |
+| 18 | P2 | Observed recall counted portraits the engine had rejected | Confirmed | Fixed in `eval/cv_eval.py` |
+| 19 | P2 | The report overstated identity and side verification; ID error denominator wrong | Confirmed | Fixed in reports/cv-eval.md: 74 of 496, sides checked by hand against the registry and said so |
+
+Found while fixing, not in the report:
+
+| Finding | Fix |
+|---|---|
+| Frames whose clock was behind the live track still moved the match's last-seen time and fed the team-name vote | They return before touching the match. Footage replay (NA) |
+| The stricter hold lost three real deaths (two in A3, one in B1) because IDs read with three digits missing held frames | D22 widened to dropped digits. Test `misread_rule_covers_dropped_digits_seen_on_footage`; all five games back to the round-2 counts |
+
+
+## Model, minimap, glyph reader and service, round 1 ([report](reviews/live-intelligence-model-serve-r1.md))
+
+0 P0, 4 P1, 14 P2. All confirmed, all fixed, by the agent that owns each part and by the lead
+for the service and the pipeline. **No second round was run: none of these fixes has been
+reviewed.**
+
+| # | Sev | Finding | Fix |
+|---|---|---|---|
+| 1 | P1 | The glyph reader's "unseen" game repeats a training match | Splits carry a match ID and a role; a split that shares a match with training is refused. Evaluated instead on the other broadcast (docs/glyph-reader.md) |
+| 2 | P1 | The model reversed the effect of a soul lead in long games | Time weights frozen after minute 40, coefficients constrained to be non-negative, retrained as v2. Cost: about 0.005 log loss at tier 3. Monotonicity tests from 20 to 75 minutes |
+| 3 | P1 | The minimap tracker counted frames, not seconds, and could declare a standing structure destroyed above 1 fps | Evidence is elapsed time. Real readings replayed at 1, 2 and 6 fps as a test |
+| 4 | P1 | Tier 3 used the Mid Boss claimant before it could be known | A claim counts 10 s after the kill. Live never supplies it, so tier 3 is not reached live |
+| 5 | P2 | Acquisition stored player identifiers and unneeded API fields | Payloads are cut to an allowlist before they are written; the stored corpus was scrubbed (624 MB to 21 MB) |
+| 6 | P2 | The service published contradictory or out-of-phase probabilities | Probabilities must sum to 1; outside `in_game` the probability is dropped. Tests in `tests/serve/test_serve_review.py` |
+| 7 | P2 | A snapshot that cannot be serialised poisoned `/state` | Checked before it is accepted. Same tests |
+| 8 | P2 | Joining late turned unknown structure history into zero losses | Counts are unknown until every structure's state is known; structures gone before joining are counted without an event. Test `structures_lost_before_joining…` |
+| 9 | P2 | Minimap timing was reported from the first absence, not from the declaration | Both are reported; live latency is the declared one (held out: median +21 s, p90 +40 s) |
+| 10 | P2 | The live glyph reader returned readings with zero confidence | Default threshold 0.9 |
+| 11 | P2 | Partial occlusion gave a confident truncated number | Position check on digits; two occluded fixtures and a sliding-occluder test. An occluder in the plate's own colour over a leading digit is still undetectable |
+| 12 | P2 | The glyph split let test frames decide training labels | The split is cut first; the label filter restarts per split |
+| 13 | P2 | Interrupted downloads could finish with matches missing | Page size is in the cache name; a page that cannot advance raises |
+| 14 | P2 | `Retry-After` was lost when retries ran out | A client-wide deadline survives; HTTP dates are parsed |
+| 15 | P2 | A model bundle with an incompatible definition loaded silently | The manifest is validated; v1 bundles are refused |
+| 16 | P2 | The report overstated what the evaluation shows | Test-set results are called exploratory, comparator sizes stated |
+| 17 | P2 | Missing event lists became observed zeros in training | They raise; explicit empty lists stay valid |
+| 18 | P2 | Evaluation rows lacked `label_source` | Added in the ML, glyph and minimap evaluators; mixed sources are refused |

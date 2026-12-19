@@ -1,0 +1,18 @@
+# Live-intelligence research project: keep heavy and generated material out of Git.
+.venv/
+data/
+models/
+runs/
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.mp4
+*.mkv
+*.webm
+*.ts
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/

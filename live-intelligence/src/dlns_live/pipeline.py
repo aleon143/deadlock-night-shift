@@ -1,0 +1,441 @@
+"""The live pipeline: frames -> observations -> engine -> store -> model -> state bus.
+
+One `Pipeline` handles one source. For a live source a reader thread keeps only the newest
+frame (a bounded queue of one), so a slow tick drops frames instead of falling behind. For a
+file every sampled frame is processed. On start, observations already stored for the source
+are replayed through a fresh engine, which rebuilds the state without re-reading video.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import dataclasses
+import json
+import queue
+import threading
+import time
+import uuid
+from collections import deque
+from datetime import UTC, datetime
+from typing import Any
+
+import cv2
+import numpy as np
+
+from dlns_live.db.store import Store, now_iso
+from dlns_live.engine.engine import FACTIONS, Engine, Tick
+from dlns_live.video.source import Frame
+from dlns_live.vision.hud import HudObservation, observation_from_dict, read_hud
+from dlns_live.vision.layout import LayoutProfile, crop
+
+STALE_AFTER_S = 5.0  # contract section 4: no trusted frame for longer than this is stale
+IDLE_AFTER_S = 5.0
+
+
+def _event_row(e, run_id: str) -> dict[str, Any]:
+    row = dataclasses.asdict(e)
+    row["run_id"] = run_id
+    return row
+
+
+class Pipeline:
+    def __init__(
+        self,
+        source_id: str,
+        store: Store,
+        layout: LayoutProfile,
+        reader,
+        *,
+        dead_model=None,
+        minimap=None,
+        postgame=None,
+        model=None,
+        bus=None,
+        run_id: str | None = None,
+        static_every: int = 10,
+        fps: float = 2.0,
+        commit_every: int = 20,
+    ) -> None:
+        self.source_id = source_id
+        self.store = store
+        self.layout = layout
+        self.reader = reader
+        self.dead_model = dead_model
+        self.minimap = minimap  # (MinimapReader, StructureTracker factory) or None
+        self.postgame = postgame  # PostGameReader or None
+        self.postgame_every = max(int(round(fps * 2)), 1)  # idle frames between scoreboard reads
+        self.model = model
+        self.bus = bus
+        self.fps = fps
+        self.static_every = static_every
+        self.commit_every = commit_every
+        self.run_id = run_id or (
+            f"run-{datetime.now(UTC).strftime('%Y%m%dT%H%M%S')}-{uuid.uuid4().hex[:8]}"
+        )
+        self.engine = Engine(source_id, store, store.corrections(source_id))
+        self._tracker = None
+        self._tracker_match: str | None = None
+        self._late_lost: set[str] = set()
+        self._n = 0
+        # The match last written and the key it was written under. The object is held, not
+        # its id(): a finished match is freed and its id() can be handed to a later one.
+        self._stored: tuple[object, str] | None = None
+        self._rebuilding = False
+        self._last_trusted_v: float | None = None
+        self._last_in_game_v: float | None = None
+        self._latency = deque(maxlen=50)
+        self._debug_jpeg: bytes | None = None
+        self.last_snapshot: dict | None = None
+        model_version = getattr(model, "model_version", None) if model else None
+        store.add_source(source_id, "unknown", None)  # no-op when the caller registered it
+        store.add_run(
+            self.run_id,
+            source_id,
+            layout=layout.name,
+            reader=getattr(reader, "name", type(reader).__name__),
+            model_version=model_version,
+            params={"fps": fps},
+        )
+        store.commit()
+
+    # --- recovery -------------------------------------------------------------------------
+
+    def resume(self) -> float | None:
+        """Rebuild engine state and every derived row from the stored observations, in one
+        transaction: if it fails, the database is as it was. Returns the last video time."""
+        self.store.commit()
+        # Start from nothing each time, so a second attempt after a failure is a clean one.
+        self.engine = Engine(self.source_id, self.store, self.store.corrections(self.source_id))
+        self._tracker, self._tracker_match, self._stored, self._n = None, None, None, 0
+        self._last_trusted_v = self._last_in_game_v = None
+        rows = self.store.conn.execute(
+            "SELECT payload FROM observations WHERE source_id=? ORDER BY video_time_ms",
+            (self.source_id,),
+        ).fetchall()
+        last = None
+        self._rebuilding = True
+        try:
+            self.store.clear_derived(self.source_id)
+            for r in rows:
+                obs = observation_from_dict(json.loads(r["payload"]))
+                self._advance(obs, persist_obs=False, publish=False)
+                self._n += 1  # keeps the static-field schedule of an uninterrupted run
+                last = obs.video_time_s
+        except BaseException:
+            self.store.conn.rollback()
+            raise
+        finally:
+            self._rebuilding = False
+        self.store.commit()
+        return last
+
+    # --- one frame ------------------------------------------------------------------------
+
+    def process_frame(self, frame: Frame) -> dict:
+        started = time.perf_counter()
+        static = self._n % self.static_every == 0 or self.engine.wants_identity(frame.video_time_s)
+        obs = read_hud(
+            frame.image,
+            frame.video_time_s,
+            self.layout,
+            self.reader,
+            read_static=static,
+            dead_model=self.dead_model,
+        )
+        if obs.in_game and self.minimap is not None:
+            reader = self.minimap[0]
+            mm = crop(frame.image, self.layout.minimap)
+            if reader.is_minimap_visible(mm):
+                obs.structures = [dataclasses.asdict(s) for s in reader.read(mm)]
+        if (
+            not obs.in_game
+            and self.postgame is not None
+            and self.engine.match is not None
+            and self.engine.match.winner is None
+            and self._n % self.postgame_every == 0
+        ):
+            obs.postgame = self.postgame.read(frame.image)
+        snapshot = self._advance(obs, persist_obs=True, publish=True, started=started)
+        self._n += 1
+        if self._n % 2 == 0:
+            self._debug_jpeg = self._annotate(frame.image, snapshot)
+        return snapshot
+
+    def _advance(
+        self, obs: HudObservation, *, persist_obs: bool, publish: bool, started: float | None = None
+    ) -> dict:
+        tick = self.engine.process(obs)
+        self._structures(obs, tick)
+        m = tick.match
+        if not persist_obs:
+            # A rebuild: the raw reading stays, what was concluded about it is rewritten.
+            self.store.update_observation_meta(
+                self.source_id,
+                round(obs.video_time_s * 1000),
+                self._frame_key(obs, tick),
+                tick.clock.status,
+                tick.clock.game_time_s,
+            )
+        else:
+            self.store.put_observation(
+                {
+                    "source_id": self.source_id,
+                    "video_time_ms": round(obs.video_time_s * 1000),
+                    "run_id": self.run_id,
+                    "processed_at": now_iso(),
+                    "match_key": self._frame_key(obs, tick),
+                    "in_game": int(obs.in_game),
+                    "clock_status": tick.clock.status,
+                    "game_time_s": tick.clock.game_time_s,
+                    "payload": json.dumps(dataclasses.asdict(obs)),
+                }
+            )
+        snapshot = dict(tick.state)
+        prediction = None
+        if m is not None and (obs.in_game or tick.new_events):
+            self._persist_match(m)
+            for e in tick.new_events:
+                self.store.put_event(_event_row(e, self.run_id))
+                if e.type == "match_end" and e.status == "confirmed" and m.match_id is not None:
+                    self.store.put_outcome(m.match_id, e.side, m.final_game_time_s, "broadcast")
+        if m is not None and tick.phase == "in_game" and tick.features is not None and self.model:
+            pred = self.model.predict(tick.features)
+            prediction = {
+                "amber": round(pred.p_amber, 4),
+                "sapphire": round(pred.p_sapphire, 4),
+                "tier": pred.tier,
+                "model_version": pred.model_version,
+                "missing": list(pred.missing),
+            }
+            self.store.put_prediction(
+                m.match_key,
+                round(obs.video_time_s * 1000),
+                pred.model_version,
+                pred.tier,
+                pred.p_amber,
+            )
+        health = self._health(obs, tick, started)
+        snapshot["wall_time"] = now_iso()
+        snapshot["health"] = health
+        snapshot["win_probability"] = prediction if health["status"] == "live" else None
+        if m is not None and obs.in_game and tick.features is not None:
+            self.store.put_snapshot(
+                m.match_key,
+                round(obs.video_time_s * 1000),
+                self.run_id,
+                tick.clock.game_time_s,
+                snapshot,
+                tick.features,
+            )
+        if self._n % self.commit_every == 0 and not self._rebuilding:
+            self.store.commit()
+        self.last_snapshot = snapshot
+        if publish and self.bus is not None:
+            self.bus.publish(snapshot)
+        return snapshot
+
+    def _frame_key(self, obs: HudObservation, tick: Tick) -> str | None:
+        """The match a stored frame belongs to: none for a replay, and none while the engine
+        holds frames back because the ID on screen may be another game's."""
+        m = tick.match
+        if m is None or not obs.in_game or tick.phase == "replay" or self.engine.held:
+            return None
+        return m.match_key
+
+    def _structures(self, obs: HudObservation, tick: Tick) -> None:
+        """Feed minimap readings to the structure tracker and record destructions."""
+        if self.minimap is None or tick.match is None or obs.structures is None:
+            return
+        if tick.clock.game_time_s is None:
+            return  # replay or untrusted clock: the minimap shown is not the live one
+        m = tick.match
+        if self._tracker_match != m.match_key:
+            self._tracker = self.minimap[1](fps=self.fps)
+            self._tracker_match, self._late_lost = m.match_key, set()
+        was_known = m.objectives_observed
+        destroyed = self._tracker.update(obs.structures, obs.video_time_s)
+        # Structures already gone when the tracker first saw the map: counted, but no event,
+        # since nobody saw them fall. Withdrawn if the icon shows up after all.
+        late = set(self._tracker.lost_before_join)
+        for key, step in [(k, 1) for k in late - self._late_lost] + [
+            (k, -1) for k in self._late_lost - late
+        ]:
+            owner, kind = key.split(":")[0], key.split(":")[1]
+            m.structures_lost[owner][kind] = m.structures_lost[owner].get(kind, 0) + step
+        changed = late != self._late_lost
+        self._late_lost = late
+        # Counts are stated only once every structure's state is known (late join).
+        m.objectives_observed = self._tracker.counts_known()
+        if destroyed:
+            events = self.engine.apply_structure_events(destroyed, tick.clock.game_time_s)
+            tick.new_events.extend(events)
+        if destroyed or changed or was_known != m.objectives_observed:
+            if tick.features is not None:  # the engine withheld them: stay withheld
+                tick.features = self.engine.features(tick.clock.game_time_s)
+            tick.state["sides"] = self.engine._state(obs, tick.phase, tick.clock.game_time_s)[
+                "sides"
+            ]
+
+    def _persist_match(self, m) -> None:
+        if self._stored is not None and self._stored[0] is m and self._stored[1] != m.match_key:
+            self.store.rename_match(self._stored[1], m.match_key, m.match_id)
+        self._stored = (m, m.match_key)
+        self.store.put_match(
+            {
+                "match_key": m.match_key,
+                "source_id": m.source_id,
+                "match_id": m.match_id,
+                "series_id": m.series_id,
+                "game_number": m.game_number,
+                "amber_team_id": m.team_ids["amber"],
+                "sapphire_team_id": m.team_ids["sapphire"],
+                "amber_name": m.names["amber"],
+                "sapphire_name": m.names["sapphire"],
+                "amber_screen": m.amber_screen,
+                "side_status": m.side_status,
+                "side_evidence": m.side_evidence,
+                "first_video_time_s": m.first_video_time_s,
+                "last_video_time_s": m.last_video_time_s,
+            }
+        )
+
+    def _health(self, obs: HudObservation, tick: Tick, started: float | None) -> dict:
+        v = obs.video_time_s
+        if obs.in_game:
+            self._last_in_game_v = v
+        if tick.clock.game_time_s is not None:
+            self._last_trusted_v = v
+        status, reason = "live", None
+        if not obs.in_game:
+            status, reason = "idle", "no game HUD on screen"
+        elif tick.phase == "replay":
+            status, reason = "idle", "replay on screen"
+        elif tick.clock.game_time_s is None:
+            if self._last_trusted_v is None:
+                status, reason = "unreliable", f"game clock not confirmed ({tick.clock.status})"
+            elif v - self._last_trusted_v > STALE_AFTER_S:
+                status, reason = "stale", f"no trusted game clock ({tick.clock.status})"
+            else:
+                status, reason = "live", "clock reading pending"
+        elif tick.match is not None and tick.match.side_status == "conflict":
+            status, reason = "unreliable", "team names and registry disagree on sides"
+        # Seconds of video since the last frame whose clock was trusted.
+        stale_s = v - self._last_trusted_v if self._last_trusted_v is not None else 0.0
+        if started is not None:
+            self._latency.append((time.perf_counter() - started) * 1000)
+        lat = float(np.median(self._latency)) if self._latency else None
+        return {
+            "status": status,
+            "reason": reason,
+            "stale_s": round(stale_s, 1),
+            "fps": self.fps,
+            "latency_ms": round(lat, 1) if lat is not None else None,
+        }
+
+    # --- debug frame ----------------------------------------------------------------------
+
+    def _annotate(self, image: np.ndarray, snapshot: dict) -> bytes:
+        """A half-size copy of the frame with the read regions and the state drawn on it."""
+        img = image.copy()
+        boxes = [
+            self.layout.clock,
+            self.layout.match_id,
+            self.layout.minimap,
+            *self.layout.team_souls.values(),
+            *self.layout.team_name.values(),
+        ]
+        for x0, y0, x1, y1 in boxes:
+            cv2.rectangle(img, (x0, y0), (x1, y1), (0, 255, 0), 1)
+        for s in ("left", "right"):
+            for i in range(6):
+                x0, y0, x1, y1 = self.layout.portrait_box(s, i)
+                cv2.rectangle(img, (x0, y0), (x1, y1), (255, 200, 0), 1)
+        wp = snapshot.get("win_probability")
+        lines = [
+            f"{snapshot['health']['status']}  phase={snapshot['phase']}  "
+            f"t={snapshot.get('game_time_s')}  match={snapshot.get('match_id')}"
+        ]
+        for f in FACTIONS:
+            side = (snapshot.get("sides") or {}).get(f)
+            if side:
+                p = f"{wp[f]:.2f}" if wp else "-"
+                lines.append(
+                    f"{f}: {side['team_name']} souls={side['souls']} "
+                    f"kills={side['kills']} alive={side['alive']} p={p}"
+                )
+        for k, text in enumerate(lines):
+            cv2.putText(img, text, (20, 260 + 34 * k), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 0), 5)
+            cv2.putText(
+                img, text, (20, 260 + 34 * k), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 255), 2
+            )
+        img = cv2.resize(img, (960, 540))
+        ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 80])
+        return buf.tobytes() if ok else b""
+
+    def debug_frame(self) -> bytes | None:
+        return self._debug_jpeg
+
+    # --- loops ----------------------------------------------------------------------------
+
+    def run(self, source, *, realtime: bool = False, max_frames: int | None = None) -> int:
+        """Process a source to its end. With `realtime`, only the newest frame is kept."""
+        n = 0
+        frames = _latest_only(source) if realtime else iter(source)
+        try:
+            for frame in frames:
+                self.process_frame(frame)
+                n += 1
+                if max_frames is not None and n >= max_frames:
+                    break
+        finally:
+            self.store.commit()
+        return n
+
+
+def _latest_only(source):
+    """Yield frames from `source`, dropping any that arrive while the consumer is busy."""
+    q: queue.Queue = queue.Queue(maxsize=1)
+    done = object()
+    stop = threading.Event()
+    failure: list[BaseException] = []
+
+    def pump() -> None:
+        try:
+            for frame in source:
+                if stop.is_set():
+                    break
+                try:
+                    q.put_nowait(frame)
+                except queue.Full:
+                    with contextlib.suppress(queue.Empty):
+                        q.get_nowait()  # drop the stale frame, keep the newest
+                    with contextlib.suppress(queue.Full):
+                        q.put_nowait(frame)
+        except Exception as exc:  # handed to the consumer: a lost device is not a clean end
+            failure.append(exc)
+        finally:
+            while not stop.is_set():
+                try:
+                    q.put(done, timeout=0.2)
+                    break
+                except queue.Full:
+                    continue
+
+    worker = threading.Thread(target=pump, daemon=True)
+    worker.start()
+    try:
+        while True:
+            item = q.get()
+            if item is done:
+                if failure:
+                    raise failure[0]
+                return
+            yield item
+    finally:
+        # The consumer is done (or left early). A producer blocked in a read does not see
+        # the flag, so the source itself is told to stop, which ends that read.
+        stop.set()
+        cancel = getattr(source, "cancel", None) or getattr(source, "close", None)
+        if cancel is not None and worker.is_alive():
+            cancel()
+        worker.join(timeout=3.0)
