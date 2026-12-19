@@ -366,4 +366,12 @@ class Store:
         ]
         for table in ("events", "snapshots", "predictions"):
             self.conn.executemany(f"DELETE FROM {table} WHERE match_key=?", [(k,) for k in keys])
+        # Outcomes read off this source's scoreboard are derived too. One that another
+        # source also shows is kept; API and manual outcomes are never touched.
+        self.conn.execute(
+            "DELETE FROM outcomes WHERE label_source='broadcast' AND match_id IN "
+            "(SELECT match_id FROM matches WHERE source_id=?) AND match_id NOT IN "
+            "(SELECT match_id FROM matches WHERE source_id<>? AND match_id IS NOT NULL)",
+            (source_id, source_id),
+        )
         self.conn.execute("DELETE FROM matches WHERE source_id=?", (source_id,))

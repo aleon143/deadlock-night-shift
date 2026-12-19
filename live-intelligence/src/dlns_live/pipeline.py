@@ -103,6 +103,10 @@ class Pipeline:
         """Rebuild engine state and every derived row from the stored observations, in one
         transaction: if it fails, the database is as it was. Returns the last video time."""
         self.store.commit()
+        # Start from nothing each time, so a second attempt after a failure is a clean one.
+        self.engine = Engine(self.source_id, self.store, self.store.corrections(self.source_id))
+        self._tracker, self._tracker_match, self._stored, self._n = None, None, None, 0
+        self._last_trusted_v = self._last_in_game_v = None
         rows = self.store.conn.execute(
             "SELECT payload FROM observations WHERE source_id=? ORDER BY video_time_ms",
             (self.source_id,),
@@ -244,13 +248,15 @@ class Pipeline:
         if tick.clock.game_time_s is None:
             return  # replay or untrusted clock: the minimap shown is not the live one
         if self._tracker_match != tick.match.match_key:
-            self._tracker, self._tracker_match = self.minimap[1](), tick.match.match_key
+            self._tracker = self.minimap[1](fps=self.fps)
+            self._tracker_match = tick.match.match_key
         tick.match.objectives_observed = True
         destroyed = self._tracker.update(obs.structures, obs.video_time_s)
         if destroyed:
             events = self.engine.apply_structure_events(destroyed, tick.clock.game_time_s)
             tick.new_events.extend(events)
-            tick.features = self.engine.features(tick.clock.game_time_s)
+            if tick.features is not None:  # the engine withheld them: stay withheld
+                tick.features = self.engine.features(tick.clock.game_time_s)
             tick.state["sides"] = self.engine._state(obs, tick.phase, tick.clock.game_time_s)[
                 "sides"
             ]

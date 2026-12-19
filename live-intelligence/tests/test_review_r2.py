@@ -279,3 +279,171 @@ def test_r2_19_enrichment_and_temporary_files_stay_inside_the_project(tmp_path):
     with pytest.raises(ValueError, match="outside"):
         scanio.write_rows(target, [{"video_time_s": 1.0}])
     assert not (config.PROJECT_ROOT.parent / "escaped.tmp").exists()
+
+
+# --- round 3 -------------------------------------------------------------------------------
+
+
+def test_r3_6_a_url_cannot_be_scanned_into_a_folder_that_holds_a_recording(tmp_path):
+    out = tmp_path / "scan"
+    out.mkdir()
+    scanio.write_rows(out / scanio.OBS, [{"video_time_s": 1.0}])
+    with pytest.raises(SystemExit, match="not a local file"):
+        scan.main(["https://example.invalid/v.m3u8", "--reader", "glyph", "--out", str(out)])
+    assert scanio.read_rows(out / scanio.OBS) == [{"video_time_s": 1.0}]
+
+
+def test_r3_6_rows_without_a_recording_marker_are_never_replaced(tmp_path):
+    out = tmp_path / "scan"
+    out.mkdir()
+    scanio.write_rows(out / scanio.OBS, [{"video_time_s": 1.0}])
+    video = tmp_path / "v.mp4"
+    video.write_bytes(b"x" * 100)
+    with pytest.raises(SystemExit, match="not recorded"):
+        scan.main([str(video), "--reader", "glyph", "--out", str(out), "--replace"])
+    assert scanio.read_rows(out / scanio.OBS) == [{"video_time_s": 1.0}]
+
+
+def test_r3_17_a_replacement_with_no_frames_keeps_the_earlier_scan(tmp_path, monkeypatch):
+    video = tmp_path / "v.mp4"
+    video.write_bytes(b"x" * 100)
+    out = tmp_path / "scan"
+    out.mkdir()
+    scanio.bind_source(out, run.file_fingerprint(video))
+    scanio.write_rows(out / scanio.OBS, [{"video_time_s": 1.0}])
+
+    class Empty:
+        def __init__(self, *_, **__):
+            pass
+
+        def __iter__(self):
+            return iter(())
+
+    monkeypatch.setattr(scan, "FfmpegSource", Empty)
+    with pytest.raises(SystemExit, match="no frames"):
+        scan.main([str(video), "--reader", "glyph", "--out", str(out), "--replace"])
+    assert scanio.read_rows(out / scanio.OBS) == [{"video_time_s": 1.0}]
+
+
+def test_r3_4_a_structure_event_does_not_bring_back_withheld_features(tmp_path):
+    from helpers import ScriptedReader, synthetic_frame
+
+    from dlns_live.video.source import Frame
+
+    class Reader:
+        def is_minimap_visible(self, crop):
+            return True
+
+        def read(self, crop):
+            return []
+
+    class Tracker:
+        def __init__(self, **_):
+            pass
+
+        def update(self, structures, t):
+            return [("amber:walker:0", t)] if t == 130.0 else []
+
+    pipeline = make(Store(tmp_path / "live.sqlite"), minimap=(Reader(), Tracker))
+    snaps = [step(pipeline, 100 + i, i) for i in range(30)]
+    assert snaps[-1]["win_probability"] is not None
+    reader = ScriptedReader()
+    reader.clock = "0:30"
+    pipeline.reader = reader
+    swapped = pipeline.process_frame(Frame(0, 130.0, synthetic_frame(left="sapphire")))
+    assert swapped["win_probability"] is None
+
+
+def test_r3_7_voiding_the_match_end_removes_the_winner_and_the_stored_outcome(tmp_path):
+    from helpers import obs
+
+    from dlns_live.engine.engine import Engine
+
+    board = {
+        "winner_screen": "left",
+        "faction": {"left": "amber", "right": "sapphire"},
+        "match_id": 112691800,
+        "game_time_s": 10,
+        "names": {},
+        "kills": {},
+    }
+
+    def stream():
+        s = [obs(100 + i, i) for i in range(10)]
+        for i in range(3):
+            o = obs(120 + i, None, in_game=False)
+            o.postgame = board
+            s.append(o)
+        return s
+
+    engine = Engine("src", None)
+    for o in stream():
+        engine.process(o)
+    end = next(e for e in engine.match.events if e.type == "match_end")
+    assert engine.match.winner == "amber"
+    engine = Engine("src", None, [{"kind": "void_event", "payload": {"event_id": end.event_id}}])
+    for o in stream():
+        engine.process(o)
+    ends = [e for e in engine.match.events if e.type == "match_end"]
+    assert [e.status for e in ends] == ["voided"] and engine.match.winner is None
+
+    store = Store(tmp_path / "live.sqlite")
+    store.add_source("src", "file", None)
+    store.put_match(
+        {
+            "match_key": "src#1",
+            "source_id": "src",
+            "match_id": 112691800,
+            "series_id": None,
+            "game_number": None,
+            "amber_team_id": None,
+            "sapphire_team_id": None,
+            "amber_name": None,
+            "sapphire_name": None,
+            "amber_screen": None,
+            "side_status": "unverified",
+            "side_evidence": {},
+            "first_video_time_s": 0.0,
+            "last_video_time_s": 1.0,
+        }
+    )
+    store.put_outcome(112691800, "amber", 10, "broadcast")
+    store.put_outcome(112691800, "amber", 10, "api")
+    store.clear_derived("src")
+    left = [r[0] for r in store.conn.execute("SELECT label_source FROM outcomes")]
+    assert left == ["api"]
+
+
+def test_r3_13_resume_can_be_tried_again_after_a_failure(tmp_path):
+    store = Store(tmp_path / "live.sqlite")
+    feed(make(store), 10)
+
+    class Failing(Model):
+        fail = True
+
+        def predict(self, features):
+            if self.fail and features["game_time_s"] >= 6:
+                raise RuntimeError("model broke")
+            return super().predict(features)
+
+    rebuild = make(store, run_id="rebuild")
+    rebuild.model = Failing()
+    with pytest.raises(RuntimeError):
+        rebuild.resume()
+    rebuild.model.fail = False
+    rebuild.resume()
+    assert rebuild._n == 10
+    starts = store.conn.execute("SELECT count(*) FROM events WHERE type='match_start'").fetchone()
+    assert starts[0] == 1
+
+
+def test_r3_16_a_cut_through_a_url_cannot_leak_its_query(monkeypatch):
+    from collections import deque
+
+    from dlns_live.video.source import redact
+
+    lines = [b"open https://example.invalid/live/file?token=SECRET&x=1 failed\n"]
+    lines += [b"e" * 125 + b"\n" for _ in range(10)]
+    tail = deque(lines, maxlen=12)
+    text = "\n".join(redact(x.decode().rstrip()) for x in tail).strip()[-1500:]
+    assert "SECRET" not in text and "token" not in text

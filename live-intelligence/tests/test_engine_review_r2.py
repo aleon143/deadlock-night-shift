@@ -94,7 +94,8 @@ def test_r2_4_one_wrong_id_does_not_move_frames_to_another_game():
     engine, ticks = run(stream)
     assert engine.match.match_id == A and len({id(t.match) for t in ticks}) == 1
     assert ticks[-1].state["game_time_s"] == 20
-    assert all(t.clock.game_time_s is not None for t in ticks[3:])  # nothing was held back
+    held = [i for i, t in enumerate(ticks) if i > 3 and t.clock.game_time_s is None]
+    assert held == [10]  # only the frame that showed the other ID
 
 
 def test_r2_4_misreads_of_the_current_id_never_hold_frames_back():
@@ -216,3 +217,110 @@ def test_r2_12_a_death_first_seen_after_a_cut_is_uncertain_even_if_portraits_cam
         o.player_dead_p = {}
     engine, _ = run(game(1000, 0, 7) + cut + game(1017, 610, 5, dead={("left", 0)}))
     assert [e.status for e in deaths(engine.match)] == ["uncertain"]
+
+
+# --- round 3 -------------------------------------------------------------------------------
+
+
+def test_r3_1_a_break_does_not_lift_a_replay_hold():
+    stream = two_games()
+    rerun = game(1400, 0, 260, match_id=B, left="sapphire")
+    after_break = game(1760, 300, 30, match_id=B, left="sapphire", static=False)
+    after_break += game(1790, 330, 30, match_id=B, left="sapphire", dead={("right", 0)})
+    engine, ticks = run(stream + rerun + after_break)
+    tail = ticks[len(stream) + len(rerun) :]
+    assert all(t.features is None and t.phase == "replay" and not t.new_events for t in tail)
+    assert len(deaths(engine.match)) == 1
+
+
+def test_r3_2_a_misread_just_before_the_restart_does_not_hide_the_rerun():
+    stream = two_games()
+    rerun = game(1400, 0, 400, match_id=B, left="sapphire", dead={("right", 3)})
+    for i in range(140, 152):
+        rerun[i].match_id = FieldObs(12714806, "MATCH: 12714806", 1.0)
+    engine, ticks = run(stream + rerun)
+    assert engine.match.match_id == B and len({id(t.match) for t in ticks if t.match}) == 2
+    assert len(deaths(engine.match)) == 1
+
+
+def test_r3_2_a_repeated_misread_never_becomes_a_match_of_its_own():
+    stream = game(0, 0, 10) + game(10, 10, 30, match_id=12691800)
+    engine, ticks = run(stream, registry=None)
+    assert engine.match.match_id == A and len({id(t.match) for t in ticks}) == 1
+    assert ticks[-1].state["game_time_s"] == 39
+
+
+def test_r3_3_unreadable_ids_after_the_first_sight_of_a_new_game_keep_frames_held():
+    first = game(0, 0, 10)
+    second = game(10, 10, 12, match_id=B, left="sapphire", dead={("left", 0)})
+    for o in second[1:5]:
+        o.match_id = None
+    engine, ticks = run(first + second)
+    a = ticks[9].match
+    assert a.match_id == A and a.last_video_time_s == 9.0 and deaths(a) == []
+    assert engine.match.match_id == B
+
+
+def test_r3_3_after_a_break_frames_wait_for_a_readable_id():
+    first = game(0, 0, 10)
+    second = game(100, 10, 12, match_id=B, left="sapphire", dead={("left", 0)})
+    for o in second[:5]:
+        o.match_id = None
+    engine, ticks = run(first + second)
+    a = ticks[9].match
+    assert a.last_video_time_s == 9.0 and deaths(a) == []
+    assert all(t.clock.game_time_s is None for t in ticks[10:15])
+
+
+def test_r3_3_a_break_with_the_same_game_resumes_on_the_first_read():
+    stream = game(0, 0, 10) + game(100, 100, 10)
+    engine, ticks = run(stream)
+    assert engine.match.match_id == A and engine.held is None
+    assert ticks[-1].state["game_time_s"] is not None
+
+
+def test_r3_10_no_kill_count_before_the_portraits_were_ever_read():
+    stream = game(1000, 0, 10)
+    for o in stream:
+        o.player_dead_p = {}
+    _, ticks = run(stream)
+    assert all(t.features is None or t.features["amber_kills"] is None for t in ticks)
+
+
+def test_r3_10_alive_is_unknown_after_a_cut_until_portraits_are_read_again():
+    cut = game(1008, 600, 8)
+    for o in cut:
+        o.player_dead_p = {}
+    _, ticks = run(game(1000, 0, 8) + cut)
+    live = [t for t in ticks[8:] if t.features is not None]
+    assert live and all(t.features["amber_alive"] is None for t in live)
+
+
+def test_r3_11_recent_kills_recover_after_a_flip_in_the_first_seconds():
+    stream = game(1000, 0, 4) + game(1004, 4, 200, left="sapphire", static=False)
+    _, ticks = run(stream)
+    assert ticks[-1].features["amber_kills_180s"] == 0.0
+
+
+def test_r3_9_small_totals_far_from_the_boxes_are_refused():
+    def total(value):
+        stream = []
+        for i in range(12):
+            o = obs(1000 + i, 5 + i)
+            o.player_souls["left"] = [FieldObs(800, "", 1.0) for _ in range(6)]
+            o.team_souls["left"] = FieldObs(value, "", 1.0)
+            stream.append(o)
+        return run(stream)[1][-1].features["amber_souls"]
+
+    assert total(4000) == 4000.0 and total(5000) == 5000.0
+    assert total(2000) is None and total(6000) is None and total(9000) is None
+
+
+def test_misread_rule_covers_dropped_digits_seen_on_footage():
+    from dlns_live.engine.engine import _misread_of
+
+    assert _misread_of(911762, 109111762) and _misread_of(2714805, 112714806)
+    assert _misread_of(10913095, 109130915) and _misread_of(112714906, 112714806)
+    assert not _misread_of(109130915, 109111762) and not _misread_of(9130915, 109111762)
+    assert not _misread_of(112691800, 112714806) and not _misread_of(12691800, 112714806)
+    assert not _misread_of(11762, 109111762)

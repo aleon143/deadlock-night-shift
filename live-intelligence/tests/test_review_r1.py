@@ -33,12 +33,15 @@ def test_r1_1_many_consecutive_games_each_keep_their_own_rows(tmp_path):
     store = Store(tmp_path / "live.sqlite")
     pipeline = make(store)
     games = 30
+    # IDs that differ in many digits, as IDs of different games do (a near miss of an
+    # earlier game's ID is read as that game: decision D22).
+    ids = [100000000 + (g * 48271 * 9973) % 899999999 for g in range(games)]
     for g in range(games):
         for i in range(8):
-            step(pipeline, g * 60 + i, i, match=f"MATCH: {100000000 + g * 7919}")
+            step(pipeline, g * 60 + i, i, match=f"MATCH: {ids[g]}")
     store.commit()
     rows = store.conn.execute("SELECT match_key, match_id FROM matches").fetchall()
-    assert sorted(r["match_id"] for r in rows) == [100000000 + g * 7919 for g in range(games)]
+    assert sorted(r["match_id"] for r in rows) == sorted(ids)
     starts = store.conn.execute(
         "SELECT match_key, count(*) AS n FROM events WHERE type='match_start' GROUP BY 1"
     ).fetchall()
@@ -50,7 +53,7 @@ def test_r1_1_many_consecutive_games_each_keep_their_own_rows(tmp_path):
     ).fetchall()
     for r in rows:
         game_index = r["video_time_ms"] // 60000
-        assert r["match_key"] == f"src#{100000000 + game_index * 7919}"
+        assert r["match_key"] == f"src#{ids[game_index]}"
     assert len({r["match_key"] for r in rows}) == games
 
 

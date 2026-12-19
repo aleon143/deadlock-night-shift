@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import math
 import threading
 import time
@@ -63,6 +64,15 @@ def validate_snapshot(snapshot: Any) -> None:
             p = wp.get(side)
             if p is not None and not (_is_number(p) and 0.0 <= p <= 1.0):
                 raise SchemaError(f"win_probability.{side} must be within [0, 1] or null")
+        a, b = wp.get("amber"), wp.get("sapphire")
+        if a is not None and b is not None and abs(a + b - 1.0) > 0.011:
+            raise SchemaError("win_probability.amber and .sapphire must add up to 1")
+    # The snapshot is served as JSON: anything that cannot be written (NaN, infinity, an
+    # object) is refused here, before it replaces the last good state.
+    try:
+        json.dumps(snapshot, allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise SchemaError(f"snapshot is not valid JSON: {exc}") from exc
 
 
 def snapshot_is_live(snapshot: dict[str, Any]) -> bool:
@@ -170,6 +180,12 @@ class StateBus:
             with self._lock:
                 self._rejected += 1
             raise
+        # Contract section 4: a probability exists only in live play with live health. One
+        # sent in any other state is dropped here rather than shown.
+        if snapshot.get("win_probability") is not None and not (
+            snapshot.get("phase") == "in_game" and snapshot_is_live(snapshot)
+        ):
+            snapshot = {**snapshot, "win_probability": None}
         with self._lock:
             self._seq += 1
             seq = self._seq
@@ -192,7 +208,7 @@ class StateBus:
         t = snapshot.get("game_time_s")
         if not wp or not _is_number(t) or not snapshot_is_live(snapshot):
             return
-        if snapshot.get("phase") not in (None, "in_game"):
+        if snapshot.get("phase") != "in_game":
             return
         p = wp.get("amber")
         if not _is_number(p):

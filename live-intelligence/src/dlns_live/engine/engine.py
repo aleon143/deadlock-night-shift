@@ -32,30 +32,39 @@ MATCH_ID_MIN_VOTES = 3
 MATCH_ID_MIN_SHARE = 0.6
 UNREGISTERED_MIN_VOTES = 5
 UNREGISTERED_MIN_SHARE = 0.8
+BREAK_HOLD_MAX_S = 15.0  # after a break, how long to wait for a readable match ID
 HUD_GAP_RESETS_ID_VOTES_S = 20.0  # after a break the next game may be a different match
 SOULS_FRESH_S = 15  # a team total older than this is not a current observation
 # A team total is believed only next to the six player boxes of its frame. Measured on three
 # scanned games (8,313 frames with all boxes read): the total sits up to 2k below the sum of
 # the boxes in a quarter of the frames (the reason is not established) and above their upper
 # bound almost only when a box was misread. Outside this band the total is not used.
-SOULS_BELOW_BOXES = 3000
-SOULS_ABOVE_BOXES = 1000
+SOULS_BELOW_BOXES = 3000  # at most; 1k plus 5% of the box sum when that is less
+SOULS_ABOVE_BOXES = 500
 KILL_WINDOW_S = 180
 
 
 def _misread_of(read: int, current: int) -> bool:
-    """Whether `read` is probably `current` read badly. On three scanned games 16% of the
-    reads of the on-screen match ID were wrong (76 of 482): digits dropped (112691800 as
-    12691800) or one or two digits swapped for another (112714806 as 112714906). IDs of
-    different games in a series differ in far more places, so anything within two edits of
-    the current ID is taken as the current ID."""
+    """Whether `read` is probably `current` read badly. On three scanned games 15% of the
+    reads of the on-screen match ID were wrong (74 of 496): mostly digits dropped
+    (112691800 as 12691800, 109111762 as 911762), sometimes a digit swapped for another
+    (112714806 as 112714906), sometimes both (112714806 as 2714805). IDs of different games
+    in a series differ in far more places. So a read is taken as the current ID when it is
+    within two edits of it, or when it is the current ID with up to three digits dropped and
+    at most one other digit wrong."""
     a, b = str(read), str(current)
-    row = list(range(len(b) + 1))
-    for i, ca in enumerate(a, 1):
-        prev, row[0] = row[0], i
-        for j, cb in enumerate(b, 1):
-            prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (ca != cb))
-    return row[-1] <= 2
+
+    def distance(drop_cost: int) -> int:
+        row = [j * drop_cost for j in range(len(b) + 1)]
+        for i, ca in enumerate(a, 1):
+            prev, row[0] = row[0], i
+            for j, cb in enumerate(b, 1):
+                prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + drop_cost, prev + (ca != cb))
+        return row[-1]
+
+    if distance(1) <= 2:
+        return True
+    return len(a) >= 6 and 0 < len(b) - len(a) <= 3 and distance(0) <= 1
 
 
 def other(faction: str) -> str:
@@ -112,6 +121,7 @@ class MatchState:
         default_factory=lambda: {f: {} for f in FACTIONS}
     )
     objectives_observed: bool = False
+    end_read: bool = False  # the scoreboard was read (its event may have been voided)
     winner: str | None = None  # faction, once the post-game scoreboard was read
     final_game_time_s: int | None = None
 
@@ -153,8 +163,8 @@ class Engine:
         self._hold_ok = 0
         self._last_read: int | None = None
         self._last_read_v: float | None = None
-        self._candidate: tuple[int, int] | None = None  # (another ID, times read running)
-        self._after_break = False
+        self._hold_since_v = 0.0
+        self._hold_by_break = False
         self._last_hud_v: float | None = None
         self._postgame_votes = Voter(4)
         self._faction_votes = {s: Voter(30) for s in SCREENS}
@@ -272,45 +282,51 @@ class Engine:
         return None
 
     def _read_identity(self, obs: HudObservation) -> None:
-        if (
-            self._last_hud_v is not None
-            and obs.video_time_s - self._last_hud_v > HUD_GAP_RESETS_ID_VOTES_S
-        ):
+        v = obs.video_time_s
+        current = self.match.match_id if self.match is not None else None
+        if self._last_hud_v is not None and v - self._last_hud_v > HUD_GAP_RESETS_ID_VOTES_S:
             self._id_votes.reset()  # votes from before the break say nothing about this game
-            self._hold, self._hold_ok, self._last_read = None, 0, None
-            self._candidate = None
-            self._after_break = True
-        self._last_hud_v = obs.video_time_s
+            self._last_read, self._hold_ok = None, 0
+            # What follows a break may be another game. A replay hold stays; otherwise
+            # frames wait until the ID on screen says which game this is.
+            if self._hold is None and current is not None:
+                self._hold, self._hold_since_v, self._hold_by_break = "pending", v, True
+        self._last_hud_v = v
         read = obs.match_id.value if obs.match_id is not None else None
         if read is None:
+            if (
+                self._hold == "pending"
+                and self._hold_by_break
+                and v - self._hold_since_v > BREAK_HOLD_MAX_S
+            ):
+                # No ID could be read at all for this long after the break: go on with the
+                # game that was running rather than stay blind (the clock still guards it).
+                self._hold = None
             return
-        self._last_read, self._last_read_v = read, obs.video_time_s
-        if read in self.finished_ids:
-            # One read is enough to stop: a wrong stop costs a frame or two, a highlight
-            # taken for live play costs invented events. Not a vote for the current game.
-            self._hold, self._hold_ok = "replay", 0
+        # A finished game's ID, or a misread of one: a highlight or rerun. One read is
+        # enough to stop; a wrong stop costs a frame or two, a highlight taken for live
+        # play costs invented events. Not a vote for the current game.
+        if any(read == f or _misread_of(read, f) for f in self.finished_ids):
+            self._hold, self._hold_ok, self._hold_by_break = "replay", 0, False
             return
+        if current is not None and read != current and _misread_of(read, current):
+            return  # the current ID read badly: no vote, no evidence either way
+        self._last_read, self._last_read_v = read, v
         self._id_votes.add(read)
-        current = self.match.match_id if self.match is not None else None
         if current is None:
             return
         if read == current:
-            self._after_break = False
             if self._hold is not None:
                 self._hold_ok += 1
-                if self._hold_ok >= 2:
+                if self._hold_ok >= (2 if self._hold == "replay" else 1):
                     self._hold, self._hold_ok = None, 0
-            self._candidate = None
-        elif _misread_of(read, current):
-            pass  # says nothing either way
         else:
-            seen = self._candidate[1] + 1 if self._candidate and self._candidate[0] == read else 1
-            self._candidate = (read, seen)
+            # Another ID entirely. Frames are held from this one on, through unreadable
+            # frames too, until this ID is confirmed or the current one is read again.
             self._hold_ok = 0
-            # Mid-game one such read is noise and the same one twice running is a claim;
-            # on the first frames after a break, which may open another game, one is enough.
-            if seen >= (1 if self._after_break else 2) and self._hold is None:
-                self._hold = "pending"
+            if self._hold is None:
+                self._hold, self._hold_since_v = "pending", v
+            self._hold_by_break = False
 
     def _identify(self, obs: HudObservation) -> bool:
         """Update match identity from this frame. Returns True if a new match started. The
@@ -472,6 +488,9 @@ class Engine:
         # seen at. None of these moves when a match ID is confirmed late or a correction
         # shifts where a game starts, so a correction that names an event keeps applying.
         raw = f"{self.source_id}|{type_}|{subject}|{round(video_time_s * 1000)}"
+        if type_ == "match_end" and m.match_id is not None:
+            # One per match, whichever scoreboard frame it was read on.
+            raw = f"{self.source_id}|match_end|{m.match_id}"
         event_id = hashlib.sha1(raw.encode()).hexdigest()[:16]
         if event_id in self.voided:
             status = "voided"
@@ -502,6 +521,7 @@ class Engine:
             for i in range(6):
                 self.dead[s][i].break_run()
                 self._slot_resume_v[s][i] = None
+                self._slot_seen_v[s][i] = None  # its state is unknown until read again
 
     def _update_deaths(self, obs: HudObservation, game_time_s: int) -> list[Event]:
         """Runs on every trusted frame, with or without portrait readings: a portrait that
@@ -518,7 +538,7 @@ class Engine:
             for i in range(6):
                 p = row[i] if i < len(row) else None
                 seen = self._slot_seen_v[s][i]
-                never = seen is None and t > GAP_BREAKS_KILLS_S
+                never = seen is None and (t > GAP_BREAKS_KILLS_S or not m.kills_complete)
                 lapsed = seen is not None and v - seen >= GAP_BREAKS_KILLS_S
                 if never or lapsed:
                     # Unread for too long (or the game was joined late): a death here may
@@ -605,7 +625,7 @@ class Engine:
         """The scoreboard header names the winner. It is believed after two agreeing reads
         that carry the current match's ID and a faction colour for the winning half."""
         pg, m = obs.postgame, self.match
-        if pg is None or m is None or m.winner is not None:
+        if pg is None or m is None or m.end_read:
             return []
         winner = (pg.get("faction") or {}).get(pg.get("winner_screen"))
         if winner not in FACTIONS or pg.get("match_id") is None:
@@ -622,32 +642,33 @@ class Engine:
         agrees = None
         if name and known:
             agrees = normalize_name(name) == normalize_name(known)
-        m.winner, m.final_game_time_s = winner, pg.get("game_time_s")
         factions = pg.get("faction") or {}
         kills = {
             factions[s]: k
             for s, k in (pg.get("kills") or {}).items()
             if factions.get(s) in FACTIONS
         }
-        return [
-            self._emit(
-                "match_end",
-                "match",
-                obs.video_time_s,
-                pg.get("game_time_s"),
-                winner,
-                other(winner),
-                1.0 if agrees is not False else 0.5,
-                {
-                    "scoreboard": pg,
-                    "winner_name_matches_side": agrees,
-                    "scoreboard_kills": kills,
-                    "engine_kills": dict(m.kills),
-                    "match_id_was_unconfirmed": m.match_id is None,
-                },
-                status="confirmed" if agrees is not False else "uncertain",
-            )
-        ]
+        e = self._emit(
+            "match_end",
+            "match",
+            obs.video_time_s,
+            pg.get("game_time_s"),
+            winner,
+            other(winner),
+            1.0 if agrees is not False else 0.5,
+            {
+                "scoreboard": pg,
+                "winner_name_matches_side": agrees,
+                "scoreboard_kills": kills,
+                "engine_kills": dict(m.kills),
+                "match_id_was_unconfirmed": m.match_id is None,
+            },
+            status="confirmed" if agrees is not False else "uncertain",
+        )
+        m.end_read = True
+        if e.status != "voided":  # a voided result names no winner
+            m.winner, m.final_game_time_s = winner, pg.get("game_time_s")
+        return [e]
 
     # --- main entry -----------------------------------------------------------------------
 
@@ -704,6 +725,10 @@ class Engine:
             self._last_read = None
             new_match = True
             m = self.match
+        if decision.status == "replay" and not new_match:
+            # The clock is behind the live track (a highlight, or a rerun not yet proven):
+            # nothing on this frame belongs to the live game, the team names included.
+            return self._tick(obs, "replay", decision, [])
         m.last_video_time_s = obs.video_time_s
         sides_ok = self._update_sides(obs)
         if obs.clock is not None:
@@ -776,7 +801,8 @@ class Engine:
         if checked:
             low = sum(values)
             high = sum(v + (100 if v < 10000 else 1000) for v in values)
-            if not (low - SOULS_BELOW_BOXES <= ts.value <= high + SOULS_ABOVE_BOXES):
+            below = min(SOULS_BELOW_BOXES, 1000 + 0.05 * low)
+            if not (low - below <= ts.value <= high + SOULS_ABOVE_BOXES):
                 return
         # Without all six boxes there is nothing to check the total against: it is taken
         # only as an ordinary step from the last trusted value, never on repetition alone.
@@ -834,13 +860,21 @@ class Engine:
         m = self.match
         assert m is not None
         f: dict[str, float | None] = {"game_time_s": float(t)}
-        window_ok = m.kills_complete or (
-            self._window_gap_t is not None and t - self._window_gap_t >= KILL_WINDOW_S
+        # Kills are stated only while every portrait is being read: before the first
+        # reading and during a dropout the count could be missing a death.
+        covered = all(self._alive(f) is not None for f in FACTIONS)
+        if not m.kills_complete and self._window_gap_t is None:
+            self._window_gap_t = t  # e.g. after a side flip: recovery starts here
+        window_ok = covered and (
+            m.kills_complete
+            or (self._window_gap_t is not None and t - self._window_gap_t >= KILL_WINDOW_S)
         )
         for faction in FACTIONS:
             fresh = self._souls_fresh(faction, t)
             f[f"{faction}_souls"] = float(self.souls[faction].value) if fresh else None
-            f[f"{faction}_kills"] = float(m.kills[faction]) if m.kills_complete else None
+            f[f"{faction}_kills"] = (
+                float(m.kills[faction]) if m.kills_complete and covered else None
+            )
             recent = sum(
                 1
                 for e in m.events

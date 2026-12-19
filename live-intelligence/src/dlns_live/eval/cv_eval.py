@@ -198,7 +198,8 @@ def evaluate(scan_dir: Path, match_id: int, registry=None) -> dict:
     covered = {
         tk.clock.game_time_s
         for tk in live
-        if _portraits_read(rows_by_v.get(round(tk.video_time_s, 2)))
+        if tk.features is not None  # the engine used this frame's portraits
+        and _portraits_read(rows_by_v.get(round(tk.video_time_s, 2)))
     }
     observed = [
         j

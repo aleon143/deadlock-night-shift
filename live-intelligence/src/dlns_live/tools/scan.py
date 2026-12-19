@@ -50,12 +50,16 @@ def main(argv: list[str] | None = None) -> None:
     out = writable_path(args.out if args.out else DATA_ROOT / "scans" / Path(args.video).stem)
     out.mkdir(parents=True, exist_ok=True)
     video = Path(args.video)
-    fingerprint = file_fingerprint(video) if video.is_file() else None
-    legacy = not (out / scanio.SOURCE_META).exists() and (out / scanio.OBS).exists()
-    if fingerprint and not (legacy and args.replace):
-        # One folder, one recording, with or without --replace. A folder from before this
-        # check existed can only be started over; its marker is written after success.
-        scanio.bind_source(out, fingerprint)
+    if video.is_file():
+        # One folder, one recording, with or without --replace: its rows and its strip
+        # images then always come from the same video. A folder that already holds rows
+        # without a recording marker is refused.
+        scanio.bind_source(out, file_fingerprint(video))
+    elif (out / scanio.OBS).exists() or (out / scanio.SOURCE_META).exists():
+        raise SystemExit(
+            f"{args.video} is not a local file, so it cannot be told apart from the recording "
+            f"already scanned into {out}; use another --out"
+        )
     if args.strips:
         for name in ("top", "map"):
             writable_path(out / name).mkdir(exist_ok=True)  # a symlink leading out is refused
@@ -76,11 +80,13 @@ def main(argv: list[str] | None = None) -> None:
             scanio.write_rows(target, scanio.merge_rows(old, scanio.read_rows(part)))
             part.unlink()
         raise
+    new = scanio.read_rows(part)
+    if args.replace and not new and target.exists():
+        part.unlink()
+        raise SystemExit("the scan produced no frames; the earlier scan was left as it was")
     old = scanio.read_rows(target) if target.exists() and not args.replace else []
-    scanio.write_rows(target, scanio.merge_rows(old, scanio.read_rows(part)))
+    scanio.write_rows(target, scanio.merge_rows(old, new))
     part.unlink()
-    if fingerprint and legacy:
-        writable_path(out / scanio.SOURCE_META).write_text(json.dumps({"fingerprint": fingerprint}))
 
 
 def _scan(source, args, layout, reader, out: Path, part: Path) -> None:

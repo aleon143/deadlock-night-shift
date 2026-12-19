@@ -122,7 +122,8 @@ class FfmpegSource:
             if index == 0 and not last:
                 continue  # hardware decoding gave nothing: try software
             if code not in (0, None):
-                detail = redact(b"".join(tail).decode(errors="replace").strip()[-1500:])
+                lines = [redact(x.decode(errors="replace").rstrip()) for x in tail]
+                detail = "\n".join(lines).strip()[-1500:]
                 raise SourceError(
                     f"ffmpeg ended with code {code} after {index} frames from "
                     f"{redact(self.url)}" + (f": {detail}" if detail else "")
@@ -143,8 +144,9 @@ class FfmpegSource:
 
 
 def _drain(stream, tail: deque) -> None:
-    for line in iter(stream.readline, b""):
-        tail.append(line[:500])
+    # At most 2,000 bytes are held per read, however long a line ffmpeg writes.
+    for line in iter(lambda: stream.readline(2000), b""):
+        tail.append(line)
     stream.close()
 
 
