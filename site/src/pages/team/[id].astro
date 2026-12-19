@@ -2,25 +2,26 @@
 import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
+import EmptyState from '../../components/EmptyState.svelte';
+import RosterCards from '../../components/RosterCards.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
 import SeriesList from '../../components/SeriesList.astro';
 import StatTile from '../../components/StatTile.svelte';
 import SideBadge from '../../components/SideBadge.svelte';
-import { hasData, heroColours, heroHeaderArt, loadTeam, teamIds } from '../../lib/data';
+import { hasData, heroColours, heroHeaderArt, loadHeroes, loadPlayerFacts, loadTeam, teamIds } from '../../lib/data';
 import { mostPickedHero } from '../../lib/header-art';
 import {
   HEAD_TO_HEAD_COLUMNS,
-  ROSTER_COLUMNS,
   TEAM_HERO_POOL_COLUMNS,
   headToHeadRows,
   rateTile,
-  rosterRows,
   statTile,
   teamHeroPoolRows,
 } from '../../lib/entity-tables';
 import { href } from '../../lib/nav';
 import { PATCH_TREND_COLUMNS, teamPatchRows } from '../../lib/patch-trends';
 import { loadTeamFacts } from '../../lib/data';
+import { rosterCards } from '../../lib/roster-cards';
 
 export function getStaticPaths() {
   return teamIds().map((id) => ({ params: { id } }));
@@ -54,6 +55,8 @@ const h2hRows = headToHeadRows(t.head_to_head).map((row) => {
 });
 const teamFacts = loadTeamFacts();
 const byPatch = teamPatchRows(teamFacts.rows, teamFacts.dimensions, t.team.team_id);
+const heroRefs = new Map(loadHeroes().rows.map((r) => [r.hero.hero_id, { name: r.hero.name, portrait: r.hero.portrait }]));
+const cards = rosterCards(t.current_roster, loadPlayerFacts().rows, t.team.team_id, heroRefs);
 const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 ---
 
@@ -69,6 +72,7 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
     </Fragment>
   </PageHeader>
   <div class="container page">
+    <div class="top">
     <section aria-labelledby="h-record">
       <h2 id="h-record">Record</h2>
       <p class="muted sample">Scope: {t.scope.label} · {t.record.games} games with both teams and sides known</p>
@@ -85,6 +89,18 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
       </div>
     </section>
 
+      <section aria-labelledby="h-roster">
+        <h2 id="h-roster">Current roster</h2>
+        {
+          cards.length > 0 ? (
+            <RosterCards cards={cards} team={name} colours={heroColours()} />
+          ) : (
+            <EmptyState title="No current roster" message="No player has a recent counted game for this team." />
+          )
+        }
+      </section>
+    </div>
+
     <section aria-labelledby="h-by-patch">
       <h2 id="h-by-patch">By patch</h2>
       <DataTable
@@ -99,27 +115,6 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
         emptyTitle="No games"
         emptyMessage="No counted games."
       />
-    </section>
-
-    <section aria-labelledby="h-roster">
-      <h2 id="h-roster">Roster</h2>
-      <div class="two">
-        <DataTable
-          client:visible
-          id="roster"
-          caption="Current roster"
-          columns={ROSTER_COLUMNS}
-          rows={rosterRows(t.current_roster)}
-          initialSort={{ key: 'games', direction: 'descending' }}
-          pageSize={0}
-          emptyTitle="No current roster"
-          emptyMessage="No player has a recent counted game for this team."
-        />
-        <div class="history">
-          <h3>Roster history</h3>
-          <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
-        </div>
-      </div>
     </section>
 
     <section aria-labelledby="h-series">
@@ -168,6 +163,11 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
         emptyMessage="No counted games against another team."
       />
     </section>
+
+    <section aria-labelledby="h-history">
+      <h2 id="h-history">Roster history</h2>
+      <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
+    </section>
   </div>
 </AppShell>
 
@@ -192,18 +192,19 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
     flex-direction: column;
     gap: var(--space-1);
   }
-  .two {
+  .top {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-    gap: var(--space-6);
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
   }
-  .history {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-  .history h3 {
-    margin: 0;
+  @media (min-width: 1024px) {
+    .top {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: start;
+    }
+    .top .tiles {
+      grid-template-columns: 1fr;
+    }
   }
   .sample {
     margin: 0;

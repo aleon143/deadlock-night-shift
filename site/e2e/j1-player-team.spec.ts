@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { existsSync } from 'node:fs';
-import { expectNoSeriousViolations, idsOf } from './entity-helpers';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DATA_DIR, expectNoSeriousViolations, idsOf } from './entity-helpers';
 
 // J1 (plan §17), the leg from a match to its players and their team: match → player → team.
 // Also covers the players and teams lists the leg starts from.
@@ -78,5 +79,26 @@ test.describe('J1 match → player → team', () => {
     const name = (await link.textContent())?.trim() ?? '';
     await link.click();
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  });
+
+  test('team page leads with the current roster cards, visible without scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const teamId = idsOf('team').find((id) => {
+      const data = JSON.parse(readFileSync(join(DATA_DIR, 'pages', 'team', `${id}.json`), 'utf8')) as { current_roster: unknown[] };
+      return data.current_roster.length > 0;
+    });
+    expect(teamId, 'a fixture team with a current roster').toBeTruthy();
+    const roster = (JSON.parse(readFileSync(join(DATA_DIR, 'pages', 'team', `${teamId}.json`), 'utf8')) as { current_roster: unknown[] }).current_roster;
+    await page.goto(`/team/${teamId}/`);
+    const heading = page.getByRole('heading', { level: 2, name: 'Current roster' });
+    await expect(heading).toBeInViewport();
+    const cards = page.getByTestId('roster-card');
+    await expect(cards).toHaveCount(roster.length);
+    await expect(cards.first()).toBeInViewport();
+    for (const card of await cards.all()) {
+      await expect(card.locator('a[href*="/player/"]').first()).toBeVisible();
+    }
+    await cards.first().locator('a[href*="/player/"]').first().click();
+    await expect(page).toHaveURL(/\/player\/\d+\/$/);
   });
 });

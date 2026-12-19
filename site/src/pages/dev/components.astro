@@ -24,6 +24,8 @@ import PlayersExplorer from '../../components/PlayersExplorer.svelte';
 import HeroesExplorer from '../../components/HeroesExplorer.svelte';
 import FilteredTable from '../../components/FilteredTable.svelte';
 import FormChart from '../../components/FormChart.svelte';
+import RosterCardsView from '../../components/RosterCards.astro';
+import type { RosterCard } from '../../lib/roster-cards';
 import LatestEventPanelView from '../../components/LatestEventPanel.astro';
 import type { LatestEventPanel } from '../../lib/latest-event';
 import SeriesList from '../../components/SeriesList.astro';
@@ -112,6 +114,14 @@ const galleryHeroes: LatestEventPanel['heroes'] = [
   { hero_id: 2, name: 'Hero two', portrait: galleryPortrait, picks: 11 },
   { hero_id: 3, name: 'No accent', portrait: galleryPortrait, picks: 9 },
   { hero_id: 4, name: 'No portrait', portrait: null, picks: 7 },
+];
+const unknownRate = { value: null, numerator: 0, denominator: 0, interval: null, low_sample: true, unavailable_reason: 'no_games' } as unknown as RosterCard['win_rate'];
+const rate = (n: number, d: number, low: boolean) => ({ value: n / d, numerator: n, denominator: d, interval: null, low_sample: low }) as RosterCard['win_rate'];
+const kdaStat = (v: number, n: number) => ({ value: v, n }) as RosterCard['kda'];
+const galleryCards: RosterCard[] = [
+  { account_id: 1, name: 'Full card', games: 24, win_rate: rate(15, 24, false), kda: kdaStat(2.84, 24), heroes: galleryHeroes.slice(0, 3).map((h) => ({ ...h, games: h.picks })) },
+  { account_id: 2, name: 'Low sample', games: 3, win_rate: rate(2, 3, true), kda: kdaStat(1.5, 3), heroes: [{ hero_id: 3, name: 'No accent', portrait: galleryPortrait, games: 2 }, { hero_id: 4, name: 'No portrait', portrait: null, games: 1 }] },
+  { account_id: 3, name: 'No games', games: 0, win_rate: unknownRate, kda: { value: null, n: 0, unavailable_reason: 'no_games' } as unknown as RosterCard['kda'], heroes: [] },
 ];
 const galleryLeader = (name: string) => ({ team_id: name, name, series_wins: 4, series_losses: 1 });
 const eventPanels: { id: string; title: string; panel: LatestEventPanel; art: boolean }[] = [
@@ -839,6 +849,10 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
             </>
           ))
         }
+        <h3 class="sub-h">Roster cards · full card, low sample, no games (rings in hero colours; top edge in the first hero's colour or the theme accent)</h3>
+        <div class="banner-frame" data-roster-cards>
+          <RosterCardsView cards={galleryCards} team="Team Alpha" colours={galleryColours} />
+        </div>
         <h3 class="sub-h">Page header · compact without art (the beam)</h3>
         <div class="banner-frame" data-header="compact-beam">
           <PageHeader eyebrow="Reference" title="Compact header" subtitle="Pages without a hero keep the beam." />

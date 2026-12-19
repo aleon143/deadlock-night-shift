@@ -739,18 +739,6 @@ export function filterFacetRows<Row extends FacetRow>(
 
 // ── Team page ───────────────────────────────────────────────────────────────
 
-export const ROSTER_COLUMNS: Column[] = [
-  { key: 'player', label: 'Player', kind: 'entity', sortable: true },
-  { key: 'games', label: 'Games', title: 'Games for this team', kind: 'int', sortable: true },
-];
-
-export function rosterRows(rows: PageTeam['current_roster']): TableRow[] {
-  return rows.map((row) => ({
-    id: String(row.player.account_id),
-    cells: { player: { text: row.player.name, href: playerHref(row.player.account_id) }, games: row.games },
-  }));
-}
-
 export const ROSTER_HISTORY_COLUMNS: Column[] = [
   { key: 'player', label: 'Player', kind: 'entity', sortable: true },
   { key: 'first', label: 'First game', kind: 'text', sortable: true },

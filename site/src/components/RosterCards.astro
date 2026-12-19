@@ -1,0 +1,134 @@
+---
+import type { RosterCard } from '../lib/roster-cards';
+import { formatDecimal, formatInt, formatPercent } from '../lib/format';
+import { assetHref, href } from '../lib/nav';
+import LowSampleBadge from './LowSampleBadge.svelte';
+/**
+ * Current roster as player cards: linked name, games with the team, win rate (low-sample badge
+ * when flagged), KDA and the three most played heroes as ringed 32 px portraits. Numbers are
+ * team-scoped. Hero colours (already lifted) only draw rings and a 1 px top edge.
+ */
+interface Props {
+  cards: RosterCard[];
+  team: string;
+  colours: Map<number, string>;
+  label?: string;
+}
+const { cards, team, colours, label = 'Current roster' } = Astro.props;
+const edge = (c: RosterCard): string | undefined => {
+  const first = c.heroes[0];
+  return first && colours.has(first.hero_id) ? `--edge: ${colours.get(first.hero_id)}` : undefined;
+};
+---
+
+<ul class="cards" aria-label={label}>
+  {
+    cards.map((c) => (
+      <li class="card" data-testid="roster-card" style={edge(c)}>
+        <h3><a href={href(`player/${c.account_id}/`)}>{c.name}</a></h3>
+        <p class="games muted num">
+          {formatInt(c.games)} {c.games === 1 ? 'game' : 'games'} with {team}
+        </p>
+        <dl class="stats">
+          <div>
+            <dt class="eyebrow">Win rate</dt>
+            <dd class="num">
+              {formatPercent(c.win_rate.value)}
+              {c.win_rate.value !== null && c.win_rate.low_sample && <LowSampleBadge compact n={c.win_rate.denominator} />}
+            </dd>
+          </div>
+          <div>
+            <dt class="eyebrow">KDA</dt>
+            <dd class="num">{formatDecimal(c.kda.value, 2)}</dd>
+          </div>
+        </dl>
+        {
+          c.heroes.length > 0 && (
+            <ul class="heroes" aria-label="Most played heroes">
+              {c.heroes.map((h) => (
+                <li class="hero" style={colours.has(h.hero_id) ? `--ring: ${colours.get(h.hero_id)}` : undefined} title={`${h.name}: ${h.games} ${h.games === 1 ? 'game' : 'games'}`}>
+                  {h.portrait ? <img class="portrait" src={assetHref(h.portrait)} alt="" width="32" height="32" loading="lazy" /> : <span class="portrait" aria-hidden="true" />}
+                  <span class="visually-hidden">{h.name}, {h.games} {h.games === 1 ? 'game' : 'games'}</span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 640px) {
+    .cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-top: 1px solid var(--edge, var(--accent));
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    box-shadow: var(--lit-edge);
+  }
+  .card:hover {
+    border-color: var(--border-strong);
+    border-top-color: var(--edge, var(--accent));
+  }
+  h3,
+  p {
+    margin: 0;
+  }
+  h3 a {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+  }
+  .games {
+    font-size: var(--text-sm);
+  }
+  .stats {
+    display: flex;
+    gap: var(--space-6);
+    margin: 0;
+  }
+  .stats dd {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .heroes {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .portrait {
+    display: block;
+    width: var(--portrait-size);
+    height: var(--portrait-size);
+    margin: 2px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-3, var(--surface-2));
+    object-fit: cover;
+    box-shadow: 0 0 0 2px var(--ring, var(--hero-fallback));
+  }
+</style>
