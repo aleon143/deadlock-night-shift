@@ -325,16 +325,24 @@
     "made": [
       {
         "hero": {
-          "hero_id": 3,
-          "name": "Vindicta",
+          "hero_id": 63,
+          "name": "Mina",
           "portrait": null
         },
         "bans": 1
       },
       {
         "hero": {
-          "hero_id": 4,
-          "name": "Lady Geist",
+          "hero_id": 79,
+          "name": "Rem",
+          "portrait": null
+        },
+        "bans": 1
+      },
+      {
+        "hero": {
+          "hero_id": 86,
+          "name": "Violet",
           "portrait": null
         },
         "bans": 1
@@ -343,16 +351,24 @@
     "against": [
       {
         "hero": {
-          "hero_id": 1,
-          "name": "Infernus",
+          "hero_id": 4,
+          "name": "Lady Geist",
           "portrait": null
         },
         "bans": 1
       },
       {
         "hero": {
-          "hero_id": 2,
-          "name": "Seven",
+          "hero_id": 6,
+          "name": "Abrams",
+          "portrait": null
+        },
+        "bans": 1
+      },
+      {
+        "hero": {
+          "hero_id": 13,
+          "name": "Haze",
           "portrait": null
         },
         "bans": 1

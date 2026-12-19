@@ -88,6 +88,37 @@ def test_example_sums_agree_across_files(contracts: Contracts) -> None:
     assert teams["amber"]["objective_damage"] == 39995  # plan section 4
 
 
+def test_example_draft_and_bans_match_the_registry(contracts: Contracts) -> None:
+    """The examples show the real draft of match 152324662, not an invented one."""
+    from dlns.registry import load_registry
+
+    root = Path(__file__).resolve().parents[2]
+    rows = [
+        r.value
+        for r in load_registry(root / "data" / "nightshift").drafts
+        if r.value.match_id == 152324662
+    ]
+    real = sorted((r.order, r.side.value, r.kind.value, r.hero_id) for r in rows if r.order)
+    page = contracts.example("page-match")
+    assert page["header"]["match_id"] == 152324662
+    shown = [
+        (e["order"], e["side"], e["kind"], e["hero"]["hero_id"]) for e in page["draft"]["entries"]
+    ]
+    assert shown == real
+    real_bans = {(r[3], r[1]) for r in real if r[2] == "ban"}
+    facts = contracts.example("facts-hero-match")["ban_rows"]
+    assert {(b["hero_id"], b["side"]) for b in facts} == real_bans
+    team = contracts.example("page-team")["bans"]
+    assert {(b["hero"]["hero_id"], "sapphire") for b in team["made"]} == {
+        b for b in real_bans if b[1] == "sapphire"
+    }
+    assert {(b["hero"]["hero_id"], "amber") for b in team["against"]} == {
+        b for b in real_bans if b[1] == "amber"
+    }
+    listed = {r["hero"]["hero_id"] for r in contracts.example("page-heroes")["rows"] if r["bans"]}
+    assert listed == {h for h, _ in real_bans}
+
+
 Mutation = Callable[[dict[str, Any]], None]
 
 

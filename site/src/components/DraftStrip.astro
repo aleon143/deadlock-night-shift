@@ -26,7 +26,7 @@ const model = buildDraftStrip(draft, { amber: teams.amber?.name ?? null, sapphir
 <div class="draft">
   {
     model === null ? (
-      <div class="card"><EmptyState title="No draft recorded" message="No draft from SLMN.GG matches this game's heroes." /></div>
+      <div class="card"><EmptyState title="No draft recorded" message="This game has no recorded draft." /></div>
     ) : (
       <div class="rows">
         {model.rows.map((row) => {

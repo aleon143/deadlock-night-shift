@@ -37,6 +37,14 @@ const BANNED_HERO = 6; // fixture hero with bans and banned_by rows
 const BANS_TEAM = 'cloud9';
 
 test.describe('match: draft strip', () => {
+  test('a null draft shows the neutral empty state (gallery example)', async ({ page }) => {
+    await page.goto('/dev/components/');
+    const empty = page.getByText('No draft recorded', { exact: true });
+    await expect(empty).toBeVisible();
+    await expect(page.getByText('This game has no recorded draft.')).toBeVisible();
+    await expect(page.getByText(/SLMN\.GG matches/)).toHaveCount(0);
+  });
+
   test('an ordered draft shows banned heroes per team and numbered steps', async ({ page }) => {
     await page.goto(`/match/${ORDERED_MATCH}/`);
     const strip = page.getByRole('region', { name: 'Draft' });

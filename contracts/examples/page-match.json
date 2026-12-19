@@ -40,8 +40,8 @@
         "side": "amber",
         "kind": "ban",
         "hero": {
-          "hero_id": 1,
-          "name": "Infernus",
+          "hero_id": 4,
+          "name": "Lady Geist",
           "portrait": null
         }
       },
@@ -50,8 +50,8 @@
         "side": "sapphire",
         "kind": "ban",
         "hero": {
-          "hero_id": 3,
-          "name": "Vindicta",
+          "hero_id": 63,
+          "name": "Mina",
           "portrait": null
         }
       },
@@ -60,8 +60,8 @@
         "side": "amber",
         "kind": "ban",
         "hero": {
-          "hero_id": 2,
-          "name": "Seven",
+          "hero_id": 6,
+          "name": "Abrams",
           "portrait": null
         }
       },
@@ -70,8 +70,8 @@
         "side": "sapphire",
         "kind": "ban",
         "hero": {
-          "hero_id": 4,
-          "name": "Lady Geist",
+          "hero_id": 86,
+          "name": "Violet",
           "portrait": null
         }
       },
@@ -80,28 +80,28 @@
         "side": "amber",
         "kind": "pick",
         "hero": {
-          "hero_id": 85,
-          "name": "Solomon",
+          "hero_id": 25,
+          "name": "Warden",
           "portrait": null
         }
       },
       {
         "order": 6,
-        "side": "amber",
+        "side": "sapphire",
         "kind": "pick",
         "hero": {
-          "hero_id": 72,
-          "name": "Billy",
+          "hero_id": 67,
+          "name": "Paige",
           "portrait": null
         }
       },
       {
         "order": 7,
-        "side": "amber",
+        "side": "sapphire",
         "kind": "pick",
         "hero": {
-          "hero_id": 19,
-          "name": "Shiv",
+          "hero_id": 52,
+          "name": "Mirage",
           "portrait": null
         }
       },
@@ -117,46 +117,6 @@
       },
       {
         "order": 9,
-        "side": "amber",
-        "kind": "pick",
-        "hero": {
-          "hero_id": 16,
-          "name": "Calico",
-          "portrait": null
-        }
-      },
-      {
-        "order": 10,
-        "side": "amber",
-        "kind": "pick",
-        "hero": {
-          "hero_id": 25,
-          "name": "Warden",
-          "portrait": null
-        }
-      },
-      {
-        "order": 11,
-        "side": "sapphire",
-        "kind": "pick",
-        "hero": {
-          "hero_id": 52,
-          "name": "Mirage",
-          "portrait": null
-        }
-      },
-      {
-        "order": 12,
-        "side": "sapphire",
-        "kind": "pick",
-        "hero": {
-          "hero_id": 31,
-          "name": "Lash",
-          "portrait": null
-        }
-      },
-      {
-        "order": 13,
         "side": "sapphire",
         "kind": "pick",
         "hero": {
@@ -166,7 +126,67 @@
         }
       },
       {
+        "order": 10,
+        "side": "amber",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 72,
+          "name": "Billy",
+          "portrait": null
+        }
+      },
+      {
+        "order": 11,
+        "side": "sapphire",
+        "kind": "ban",
+        "hero": {
+          "hero_id": 79,
+          "name": "Rem",
+          "portrait": null
+        }
+      },
+      {
+        "order": 12,
+        "side": "amber",
+        "kind": "ban",
+        "hero": {
+          "hero_id": 13,
+          "name": "Haze",
+          "portrait": null
+        }
+      },
+      {
+        "order": 13,
+        "side": "sapphire",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 31,
+          "name": "Lash",
+          "portrait": null
+        }
+      },
+      {
         "order": 14,
+        "side": "amber",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 85,
+          "name": "Solomon",
+          "portrait": null
+        }
+      },
+      {
+        "order": 15,
+        "side": "amber",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 19,
+          "name": "Shiv",
+          "portrait": null
+        }
+      },
+      {
+        "order": 16,
         "side": "sapphire",
         "kind": "pick",
         "hero": {
@@ -176,22 +196,22 @@
         }
       },
       {
-        "order": 15,
+        "order": 17,
+        "side": "amber",
+        "kind": "pick",
+        "hero": {
+          "hero_id": 16,
+          "name": "Calico",
+          "portrait": null
+        }
+      },
+      {
+        "order": 18,
         "side": "sapphire",
         "kind": "pick",
         "hero": {
           "hero_id": 50,
           "name": "Pocket",
-          "portrait": null
-        }
-      },
-      {
-        "order": 16,
-        "side": "sapphire",
-        "kind": "pick",
-        "hero": {
-          "hero_id": 67,
-          "name": "Paige",
           "portrait": null
         }
       }

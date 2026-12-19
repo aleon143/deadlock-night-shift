@@ -293,7 +293,7 @@
   "ban_rows": [
     {
       "match_id": 152324662,
-      "hero_id": 1,
+      "hero_id": 4,
       "side": "amber",
       "status": "eligible",
       "event_id": "shift06",
@@ -305,7 +305,7 @@
     },
     {
       "match_id": 152324662,
-      "hero_id": 2,
+      "hero_id": 6,
       "side": "amber",
       "status": "eligible",
       "event_id": "shift06",
@@ -317,7 +317,19 @@
     },
     {
       "match_id": 152324662,
-      "hero_id": 3,
+      "hero_id": 13,
+      "side": "amber",
+      "status": "eligible",
+      "event_id": "shift06",
+      "region": "APAC",
+      "stage": "finals",
+      "series_id": "shift06-finals-auskr-focus",
+      "patch_id": null,
+      "bans": 1
+    },
+    {
+      "match_id": 152324662,
+      "hero_id": 63,
       "side": "sapphire",
       "status": "eligible",
       "event_id": "shift06",
@@ -329,7 +341,19 @@
     },
     {
       "match_id": 152324662,
-      "hero_id": 4,
+      "hero_id": 79,
+      "side": "sapphire",
+      "status": "eligible",
+      "event_id": "shift06",
+      "region": "APAC",
+      "stage": "finals",
+      "series_id": "shift06-finals-auskr-focus",
+      "patch_id": null,
+      "bans": 1
+    },
+    {
+      "match_id": 152324662,
+      "hero_id": 86,
       "side": "sapphire",
       "status": "eligible",
       "event_id": "shift06",
