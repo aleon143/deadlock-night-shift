@@ -15,9 +15,9 @@ import LowSampleBadge from '../components/LowSampleBadge.svelte';
 import LatestEventPanelView from '../components/LatestEventPanel.astro';
 import SideBadge from '../components/SideBadge.svelte';
 import ResultTag from '../components/ResultTag.astro';
-import type { PageHome, Rate, SeriesSummary } from '../lib/contracts.gen';
+import type { PageHome, Rate } from '../lib/contracts.gen';
 import { eventHeaderArt, hasData, heroColours, loadCoverage, loadEvent, loadGlossary, loadHome, loadMatches } from '../lib/data';
-import { seriesOutcome } from '../lib/entity-tables';
+import { latestResultText, seriesOutcome } from '../lib/entity-tables';
 import { latestEventPanel } from '../lib/latest-event';
 import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
 import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/matches-list';
@@ -35,9 +35,6 @@ const metricDigits = (id: string) => {
   const unit = metric.get(id)?.unit;
   return unit === 'ratio' ? 2 : unit === 'per_min' || unit === 'souls_per_min' || unit === 'souls' ? 0 : 1;
 };
-
-const seriesResult = (s: SeriesSummary) =>
-  s.winner ? `${s.winner.name} won` : s.status === 'completed' ? 'Completed, no counted result' : s.status === 'in_progress' ? 'In progress' : s.status === 'scheduled' ? 'Scheduled' : 'Unresolved';
 
 const standingsColumns: Column[] = [
   { key: 'rank', label: '#', title: 'Rank', kind: 'int', sortable: true, defaultDirection: 'ascending' },
@@ -129,7 +126,7 @@ const counters: [string, number | null][] = home
                 {home.latest_series.map((s) => {
                   const o = seriesOutcome(s);
                   return (
-                  <li class="series card" data-winner-side={o.a === 'won' ? 'a' : o.b === 'won' ? 'b' : undefined}>
+                  <li class="series card" data-series={s.series_id} data-winner-side={o.a === 'won' ? 'a' : o.b === 'won' ? 'b' : undefined}>
                     <p class="series-meta eyebrow">
                       <a href={href(`event/${s.event.event_id}/`)}>{s.event.name}</a>{stageSuffix(s.stage)}
                       {s.region && ` · ${s.region}`}
@@ -147,7 +144,7 @@ const counters: [string, number | null][] = home
                         {o.b === 'won' && <ResultTag awarded={o.awarded} />}
                       </span>
                     </p>
-                    <p class="result muted">{seriesResult(s)}</p>
+                    <p class="result muted">{latestResultText(s)}</p>
                     <ol class="games">
                       {s.games.map((g) =>
                         g.match_id !== null && g.status.startsWith('eligible') ? (

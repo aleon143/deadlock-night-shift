@@ -605,6 +605,13 @@ export function seriesOutcome(
   };
 }
 
+/** The home card's result line: "X won" only for a counted result (Codex winners r1). */
+export function latestResultText(series: SeriesSummary): string {
+  if (series.winner && series.result_source !== 'none') return `${series.winner.name} won`;
+  if (series.status === 'completed') return 'Completed, no counted result';
+  return SERIES_STATUS[series.status];
+}
+
 export function seriesView(series: SeriesSummary): SeriesView {
   const outcome = seriesOutcome(series);
   const result =

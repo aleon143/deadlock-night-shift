@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { waitForIslands } from './journey-utils';
+import type { PageHome } from '../src/lib/contracts.gen';
+import { fixture, waitForIslands } from './journey-utils';
 
 // Clearer winners: a Win/Awarded tag, a dimmed loser, a bright winner score and game-line
 // winner text in normal colour, on the home cards, the series cards and the match Series strip.
@@ -33,11 +34,22 @@ async function expectWinnerCard(card: Locator) {
 const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
 test.describe('winners', () => {
-  test('home latest results cards mark the winner', async ({ page }) => {
+  test('home latest results cards mark the winner, and only a counted one', async ({ page }) => {
+    const latest = fixture<PageHome>('pages/home.json').latest_series;
+    expect(latest.length).toBeGreaterThan(0);
     await page.goto('/');
-    const cards = page.locator('section[aria-labelledby="latest-title"] li.series');
-    expect(await cards.count()).toBeGreaterThan(0);
-    for (let i = 0; i < (await cards.count()); i++) await expectWinnerCard(cards.nth(i));
+    const section = page.locator('section[aria-labelledby="latest-title"]');
+    for (const s of latest) {
+      const card = section.locator(`li.series[data-series="${s.series_id}"]`);
+      if (s.winner && s.result_source !== 'none') {
+        await expectWinnerCard(card);
+      } else {
+        await expect(card.locator('.result-tag')).toHaveCount(0);
+        await expect(card.locator('[data-outcome="won"], [data-outcome="lost"]')).toHaveCount(0);
+        await expect(card).not.toHaveAttribute('data-winner-side', /.+/);
+        await expect(card.getByText(/ won$/)).toHaveCount(0);
+      }
+    }
   });
 
   test('event page series cards mark the winner', async ({ page }) => {

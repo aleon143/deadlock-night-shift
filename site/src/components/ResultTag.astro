@@ -6,11 +6,13 @@
  */
 interface Props {
   awarded?: boolean;
+  /** Hide from screen readers where the adjacent text already says who won. */
+  decorative?: boolean;
 }
-const { awarded = false } = Astro.props;
+const { awarded = false, decorative = false } = Astro.props;
 ---
 
-<span class="result-tag">{awarded ? 'Awarded' : 'Win'}</span>
+<span class="result-tag" aria-hidden={decorative ? 'true' : undefined}>{awarded ? 'Awarded' : 'Win'}</span>
 
 <style>
   .result-tag {

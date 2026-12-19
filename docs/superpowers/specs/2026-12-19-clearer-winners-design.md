@@ -23,7 +23,9 @@ One treatment everywhere:
 - **Score:** the winner's number is bright, the loser's number dimmed.
 - **Edge:** a thin accent bar on the winner's side of the card.
 - **Game lines** (cards and Series strip): the winner's name in normal text, not grey; the time
-  stays muted.
+  stays muted. On the Series strip each game box also gets the Win tag, the winner's name bold
+  and the accent edge (added after the first screenshots showed the strip barely changed; the
+  owner approved it from the second set).
 - **No winner** (tie, in progress, scheduled, unresolved, completed without a counted result):
   no tag and no dimming.
 - **Awarded** results (`result_source === 'awarded'`): the tag reads "Awarded" instead of "WIN".

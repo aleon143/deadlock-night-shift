@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { FactsPlayerMatch, GameSummary, PageCoverage, PagePlayer, PagePlayers, SeriesSummary, StandingsGroup } from '../src/lib/contracts.gen';
 import {
+  latestResultText,
   COVERAGE_EVENTS_ANCHOR,
   EVENT_COLUMNS,
   eventListRows,
@@ -306,6 +307,12 @@ describe('event page', () => {
     expect(noResult.awarded).toBe(false);
     expect(view.meta).toBe('Event · Finals · No region · BO3 · 11 Dec 2026');
     expect(seriesView({ ...series, winner: null, result_source: 'none', status: 'in_progress' }).result).toBe('In progress');
+    // The home card's result line says "won" only for a counted result (Codex winners r1).
+    expect(latestResultText(series)).toBe('A won');
+    expect(latestResultText({ ...series, result_source: 'inferred' })).toBe('A won');
+    expect(latestResultText({ ...series, result_source: 'none' })).toBe('Completed, no counted result');
+    expect(latestResultText({ ...series, winner: null, result_source: 'none', status: 'in_progress' })).toBe('In progress');
+    expect(latestResultText({ ...series, winner: null, result_source: 'none', status: 'unresolved' })).toBe('Unresolved');
   });
 });
 
