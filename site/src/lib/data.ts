@@ -84,6 +84,7 @@ export const loadHeroes = (): PageHeroes => readJson('pages/heroes.json');
 export const loadHero = (id: HeroId): PageHero => readJson(`pages/hero/${id}.json`);
 export const loadCoverage = (): PageCoverage => readJson('pages/coverage.json');
 export const loadGlossary = (): PageGlossary => readJson('pages/glossary.json');
+/** Dormant (ratings hidden 2026-12-19, see review log): no page loads it; kept with lib/ratings.ts. */
 export const loadRatings = (): PageRatings => readJson('pages/ratings.json');
 export const loadSourceNotes = (): SourceNotes => readJson('pages/source_notes.json');
 export const loadPlayerFacts = (): FactsPlayerMatch => readJson('facts/player_match.json');

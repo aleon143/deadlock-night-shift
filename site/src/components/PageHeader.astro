@@ -204,9 +204,12 @@ const edge = liftHeroColour(art?.accent ?? null);
     opacity: 0.7;
   }
   @media (min-width: 640px) {
-    /* Zero basis: the nowrap subtitle must not size the column and push .meta onto its own row. */
+    /* Zero basis: the nowrap subtitle must not size the column and push .meta onto its own row.
+       The minimum keeps the title readable: a wide .meta (match pages) wraps below instead of
+       squeezing the title into a narrow column (Codex visual refresh r1). */
     .compact .lead {
       flex: 1 1 0;
+      min-width: min(100%, 24rem);
     }
     .compact .subtitle {
       display: block;

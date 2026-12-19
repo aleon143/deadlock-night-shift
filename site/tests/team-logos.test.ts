@@ -68,6 +68,18 @@ describe('team cells', () => {
   });
 });
 
+describe('teams list aliases (Codex visual refresh r1, finding 1)', () => {
+  it('drops an alias equal to the name, so "aka" lists only other names', () => {
+    const [row] = (teamsExample as PageTeams).rows;
+    if (!row) throw new Error('example needs a team row');
+    const wip = { ...row, team: { ...row.team, name: 'WORK IN PROGRESS' }, aliases: ['WORK IN PROGRESS', 'work in progress '] };
+    const c9 = { ...row, team: { ...row.team, name: 'Cloud9' }, aliases: ['Cloud9', 'Melee Creeps'] };
+    const [a, b] = teamTableRows([wip, c9]);
+    expect(a?.cells.team).not.toHaveProperty('sub');
+    expect(b?.cells.team).toMatchObject({ sub: 'aka Melee Creeps' });
+  });
+});
+
 describe('DataTable team logo', () => {
   const columns: Column[] = [{ key: 'team', label: 'Team' }, { key: 'v', label: 'V', kind: 'int' }];
   const rows: TableRow[] = [

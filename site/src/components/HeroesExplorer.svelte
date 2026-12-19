@@ -11,6 +11,7 @@
   import { HERO_COLUMNS, heroDirectory, heroFilterDefs, heroRowsFromFacts, heroTableRows, type HeroListRow } from '../lib/hero-tables';
   import { FILTER_EVENT, schemaFromFilters } from '../lib/filters';
   import { LOW_SAMPLE_GAMES } from '../lib/metrics';
+  import { columnMaxima } from '../lib/table-bars';
   import { parseQuery } from '../lib/url-state';
   import DataTable from './DataTable.svelte';
   import ErrorState from './ErrorState.svelte';
@@ -54,7 +55,10 @@
   const scoped = $derived(
     query.isDefaultScope || facts === null ? rows : heroRowsFromFacts(facts, query.filter, directory, LOW_SAMPLE_GAMES),
   );
-  const shown = $derived(heroTableRows(scoped, new Map(Object.entries(colours).map(([k, v]) => [Number(k), v]))));
+  const colourMap = $derived(new Map(Object.entries(colours).map(([k, v]) => [Number(k), v])));
+  const shown = $derived(heroTableRows(scoped, colourMap));
+  // Bars keep the default-scope scale: a filter never stretches a smaller value to full width.
+  const barMax = $derived(columnMaxima(heroTableRows(rows, colourMap), HERO_COLUMNS));
   const matches = $derived(query.isDefaultScope || facts === null ? scopeMatches : (scoped[0]?.pick_rate.denominator ?? 0));
   const note = $derived(
     `${shown.length} heroes picked in ${matches} matches · win rates under ${LOW_SAMPLE_GAMES} picks are flagged · ` +
@@ -105,6 +109,7 @@
       {note}
       columns={HERO_COLUMNS}
       rows={shown}
+      {barMax}
       initialSort={{ key: 'picks', direction: 'descending' }}
       pageSize={0}
       emptyTitle="No heroes in this scope"

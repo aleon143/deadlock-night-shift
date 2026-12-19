@@ -73,21 +73,21 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
   </PageHeader>
   <div class="container page">
     <div class="top">
-    <section aria-labelledby="h-record">
-      <h2 id="h-record">Record</h2>
-      <p class="muted sample">Scope: {t.scope.label} · {t.record.games} games with both teams and sides known</p>
-      <div class="tiles">
-        <StatTile label="Win rate" value={winRate.value} digits={1} unit="%" n={winRate.n} interval={winRate.interval} unavailableReason={winRate.unavailableReason} lowSample={winRate.lowSample} />
-        {
-          sides.map(([side, r]) => (
-            <div class="side">
-              <SideBadge side={side} />
-              <StatTile label={`Win rate on ${side === 'amber' ? 'Amber' : 'Sapphire'}`} value={r.value} digits={1} unit="%" n={r.n} interval={r.interval} unavailableReason={r.unavailableReason} lowSample={r.lowSample} />
-            </div>
-          ))
-        }
-      </div>
-    </section>
+      <section aria-labelledby="h-record">
+        <h2 id="h-record">Record</h2>
+        <p class="muted sample">Scope: {t.scope.label} · {t.record.games} games with both teams and sides known</p>
+        <div class="tiles">
+          <StatTile label="Win rate" value={winRate.value} digits={1} unit="%" n={winRate.n} interval={winRate.interval} unavailableReason={winRate.unavailableReason} lowSample={winRate.lowSample} />
+          {
+            sides.map(([side, r]) => (
+              <div class="side">
+                <SideBadge side={side} />
+                <StatTile label={`Win rate on ${side === 'amber' ? 'Amber' : 'Sapphire'}`} value={r.value} digits={1} unit="%" n={r.n} interval={r.interval} unavailableReason={r.unavailableReason} lowSample={r.lowSample} />
+              </div>
+            ))
+          }
+        </div>
+      </section>
 
       <section aria-labelledby="h-roster">
         <h2 id="h-roster">Current roster</h2>

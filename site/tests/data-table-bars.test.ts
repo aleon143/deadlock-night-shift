@@ -39,6 +39,13 @@ describe('DataTable bars', () => {
     expect((asc.container.querySelector('.bar') as HTMLElement).style.getPropertyValue('--w')).toBe('25%');
   });
 
+  it('takes the caller maxima when given, so a filtered subset keeps the scale', () => {
+    // The unfiltered max is 20: the filtered rows (max 10) must not stretch to 100%.
+    const { container } = render(DataTable, { id: 'bm', caption: 'x', columns: cols, rows, barMax: { v: 20 }, initialSort: { key: 'v', direction: 'descending' } });
+    const widths = [...container.querySelectorAll('.bar')].map((b) => (b as HTMLElement).style.getPropertyValue('--w'));
+    expect(widths).toEqual(['50%', '25%', '0%']);
+  });
+
   it('renders a mid tick and a row hue', () => {
     const { container } = table([
       { key: 'name', label: 'Name' },

@@ -11,7 +11,7 @@
     formatSigned,
     formatSouls,
   } from '../lib/format';
-  import { barWidth, cellNumber, columnMax } from '../lib/table-bars';
+  import { barWidth, cellNumber, columnMaxima } from '../lib/table-bars';
   import EmptyState from './EmptyState.svelte';
   import LowSampleBadge from './LowSampleBadge.svelte';
 
@@ -36,6 +36,12 @@
      * is a new array: an explorer that swaps in a larger copy of the same list keeps the page.
      */
     resetKey?: string;
+    /**
+     * Bar maxima by column key, from the caller's unfiltered rows, so filtering never changes
+     * the scale (spec: bars measure against the rows before filtering). Columns left out fall
+     * back to the max over `rows`.
+     */
+    barMax?: Record<string, number>;
   }
 
   let {
@@ -51,6 +57,7 @@
     note,
     id = 'table',
     resetKey,
+    barMax,
   }: Props = $props();
 
   // Initial values only: later changes come from user interaction.
@@ -102,8 +109,8 @@
   );
   const hasLarge = $derived(columns.some((c) => c.portraitSize === 'lg'));
   // Bar maxima come from the full rows (before sorting and paging), so a bar means the same on
-  // every page.
-  const maxima = $derived(Object.fromEntries(columns.filter((c) => c.bar).map((c) => [c.key, columnMax(rows, c.key)])));
+  // every page; a caller with filters passes `barMax` from its unfiltered rows.
+  const maxima = $derived({ ...columnMaxima(rows, columns), ...barMax });
   const hasSecondary = $derived(columns.some((c) => c.priority === 'secondary'));
 
   function onSort(col: Column) {
@@ -691,6 +698,34 @@
   }
 
   @media (max-width: 640px) {
+    /* Phones: the sticky first column takes at most 45 % of the screen, so the stats stay
+       reachable (Codex visual refresh r1). The name keeps one line and ends in an ellipsis
+       (its link text and title stay whole); an alias stacks under it. */
+    tbody .sticky-col .first {
+      flex-wrap: wrap;
+      row-gap: 0;
+      max-width: 45vw;
+    }
+    tbody .sticky-col .first > :is(a, span):not(.portrait, .logo, .logo-slot) {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* Beside a logo or portrait the name gets the rest of the line, so it ends in an ellipsis
+       instead of wrapping under the image. */
+    tbody .sticky-col .first > :is(.logo, .logo-slot) + :is(a, span) {
+      max-width: calc(100% - 24px - var(--space-2));
+    }
+    tbody .sticky-col .first > .portrait + :is(a, span) {
+      max-width: calc(100% - var(--portrait-size) - var(--space-2));
+    }
+    tbody .sticky-col .first > .portrait.lg + :is(a, span) {
+      max-width: calc(100% - var(--portrait-lg) - var(--space-2));
+    }
+    tbody .sticky-col .first > .sub {
+      flex-basis: 100%;
+    }
     .more-toggle {
       display: inline-flex;
     }

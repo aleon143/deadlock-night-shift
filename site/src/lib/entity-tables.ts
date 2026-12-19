@@ -332,24 +332,33 @@ export const TEAM_COLUMNS: Column[] = [
   { key: 'last', label: 'Last played', kind: 'text', sortable: true, defaultDirection: 'descending', priority: 'secondary' },
 ];
 
+/** Aliases other than the team's own name (the export lists the name itself as an alias). */
+function otherAliases(name: string, aliases: readonly string[]): string[] {
+  const key = (s: string) => s.trim().toLowerCase();
+  return aliases.filter((a) => key(a) !== key(name));
+}
+
 export function teamTableRows(rows: PageTeams['rows']): TableRow[] {
-  return rows.map((row) => ({
-    id: row.team.team_id,
-    lowSample: row.record.win_rate.low_sample,
-    cells: {
-      team: {
-        text: row.team.name,
-        href: teamHref(row.team.team_id),
-        ...teamLogoCell(row.team),
-        ...(row.aliases.length > 0 ? { sub: `aka ${row.aliases.join(', ')}` } : {}),
+  return rows.map((row) => {
+    const aliases = otherAliases(row.team.name, row.aliases);
+    return {
+      id: row.team.team_id,
+      lowSample: row.record.win_rate.low_sample,
+      cells: {
+        team: {
+          text: row.team.name,
+          href: teamHref(row.team.team_id),
+          ...teamLogoCell(row.team),
+          ...(aliases.length > 0 ? { sub: `aka ${aliases.join(', ')}` } : {}),
+        },
+        series: { text: `${row.record.series_wins}–${row.record.series_losses}`, sort: row.record.series_wins },
+        games: row.record.games,
+        record: `${row.record.wins}–${row.record.losses}`,
+        win_rate: rateCell(row.record.win_rate),
+        last: { text: formatDate(row.last_played), sort: row.last_played ?? null },
       },
-      series: { text: `${row.record.series_wins}–${row.record.series_losses}`, sort: row.record.series_wins },
-      games: row.record.games,
-      record: `${row.record.wins}–${row.record.losses}`,
-      win_rate: rateCell(row.record.win_rate),
-      last: { text: formatDate(row.last_played), sort: row.last_played ?? null },
-    },
-  }));
+    };
+  });
 }
 
 // ── Events list ─────────────────────────────────────────────────────────────

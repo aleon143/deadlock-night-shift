@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { barWidth, cellNumber, columnMax } from '../src/lib/table-bars';
+import { barWidth, cellNumber, columnMax, columnMaxima } from '../src/lib/table-bars';
 
 describe('barWidth', () => {
   it('scales to the max and clamps', () => {
@@ -27,5 +27,20 @@ describe('cellNumber and columnMax', () => {
     const rows = [{ id: 'a', cells: { v: 2 } }, { id: 'b', cells: { v: { text: '7', sort: 7 } } }, { id: 'c', cells: { v: null } }];
     expect(columnMax(rows, 'v')).toBe(7);
     expect(columnMax([], 'v')).toBe(0);
+  });
+});
+
+describe('columnMaxima', () => {
+  it('maps every bar column to its max over the given rows', () => {
+    const rows = [
+      { id: 'a', cells: { v: 3, w: 0.5, x: 9 } },
+      { id: 'b', cells: { v: 7, w: 0.2, x: 1 } },
+    ];
+    const columns = [
+      { key: 'v', label: 'V', bar: {} },
+      { key: 'w', label: 'W', bar: { mid: 0.5 } },
+      { key: 'x', label: 'X' },
+    ];
+    expect(columnMaxima(rows, columns)).toEqual({ v: 7, w: 0.5 });
   });
 });

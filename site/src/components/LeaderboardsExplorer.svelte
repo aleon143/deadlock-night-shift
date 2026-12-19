@@ -154,7 +154,7 @@
 
   const recordColumns: Column[] = [
     { key: 'rank', label: 'Rank', kind: 'int', priority: 'primary' },
-    { key: 'value', label: 'Value', kind: 'int', align: 'end', priority: 'primary' },
+    { key: 'value', label: 'Value', kind: 'int', align: 'end', priority: 'primary', bar: {} },
     { key: 'player', label: 'Player', kind: 'entity', priority: 'primary' },
     { key: 'hero', label: 'Hero', kind: 'entity', priority: 'secondary' },
     { key: 'match', label: 'Match', kind: 'entity', priority: 'primary' },

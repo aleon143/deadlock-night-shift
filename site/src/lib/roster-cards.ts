@@ -23,7 +23,10 @@ export interface RosterCard {
 
 const TOP_HEROES = 3;
 
-/** One card per roster entry, in roster order; a player without rows for the team gets 0 games. */
+/**
+ * One card per roster entry, by games with the team (most first; ties keep roster order, which
+ * follows current-stint games). A player without rows for the team gets 0 games.
+ */
 export function rosterCards(
   roster: PageTeam['current_roster'],
   rows: readonly PlayerMatchRow[],
@@ -31,7 +34,7 @@ export function rosterCards(
   heroes: ReadonlyMap<number, { name: string; portrait: string | null }>,
 ): RosterCard[] {
   const teamRows = rows.filter((r) => r.team_id === teamId);
-  return roster.map(({ player }) => {
+  const cards = roster.map(({ player }) => {
     const mine = teamRows.filter((r) => r.account_id === player.account_id);
     const summary = summarizePlayerRows(mine);
     const picks = new Map<number, number>();
@@ -49,4 +52,6 @@ export function rosterCards(
       }),
     };
   });
+  // Array.prototype.sort is stable, so ties keep roster order.
+  return cards.sort((a, b) => b.games - a.games);
 }

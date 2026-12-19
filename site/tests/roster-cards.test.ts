@@ -48,6 +48,16 @@ describe('rosterCards', () => {
     expect(cards[0]?.heroes[0]).toMatchObject({ name: 'Four', portrait: 'p4.webp' });
   });
 
+  it('orders cards by games with the team, ties keeping roster order (returning players)', () => {
+    // Roster order follows current-stint games; Cy returned and has more games with the team overall.
+    const back = [row(10, 't1', 1, 1), row(20, 't1', 1, 1), row(30, 't1', 1, 1), row(30, 't1', 2, 0), row(30, 't1', 3, 1)];
+    expect(rosterCards(roster, back, 't1', heroes).map((c) => [c.account_id, c.games])).toEqual([
+      [30, 3],
+      [10, 1],
+      [20, 1],
+    ]);
+  });
+
   it('gives a roster player without rows a card with 0 games and no heroes', () => {
     const cy = rosterCards(roster, rows, 't1', heroes)[2];
     expect(cy).toMatchObject({ account_id: 30, name: 'Cy', games: 0, heroes: [] });

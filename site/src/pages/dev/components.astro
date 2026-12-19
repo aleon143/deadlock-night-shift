@@ -127,13 +127,13 @@ const galleryLeader = (name: string) => ({ team_id: name, name, series_wins: 4, 
 const eventPanels: { id: string; title: string; panel: LatestEventPanel; art: boolean }[] = [
   {
     id: 'two-regions',
-    title: 'two regions with finals',
+    title: 'two regions with finals (joint leaders, awarded final)',
     art: true,
     panel: {
       event: { id: 'demo', name: 'Example Cup', start: '2026-12-01', end: '2026-12-09' },
       regions: [
-        { region: 'EU', leader: galleryLeader('Team Alpha'), final: { winner: 'Team Alpha', loser: 'Team Beta', score: [3, 1] } },
-        { region: 'NA', leader: galleryLeader('Team Gamma'), final: { winner: 'Team Delta', loser: 'Team Gamma', score: [3, 2] } },
+        { region: 'EU', leaders: [galleryLeader('Team Alpha')], final: { winner: 'Team Alpha', loser: 'Team Beta', score: [3, 1], awarded: false } },
+        { region: 'NA', leaders: [galleryLeader('Team Gamma'), galleryLeader('Team Epsilon')], final: { winner: 'Team Delta', loser: 'Team Gamma', score: null, awarded: true } },
       ],
       heroes: galleryHeroes,
     },
@@ -144,7 +144,7 @@ const eventPanels: { id: string; title: string; panel: LatestEventPanel; art: bo
     art: false,
     panel: {
       event: { id: 'demo', name: 'Example Cup', start: '2026-12-01', end: null },
-      regions: [{ region: null, leader: galleryLeader('Team Alpha'), final: null }],
+      regions: [{ region: null, leaders: [galleryLeader('Team Alpha')], final: null }],
       heroes: galleryHeroes,
     },
   },
@@ -154,7 +154,7 @@ const eventPanels: { id: string; title: string; panel: LatestEventPanel; art: bo
     art: false,
     panel: {
       event: { id: 'demo', name: 'Example Cup', start: null, end: null },
-      regions: [{ region: 'EU', leader: galleryLeader('Team Alpha'), final: null }],
+      regions: [{ region: 'EU', leaders: [galleryLeader('Team Alpha')], final: null }],
       heroes: [],
     },
   },

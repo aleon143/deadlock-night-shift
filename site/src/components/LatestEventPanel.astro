@@ -3,7 +3,8 @@ import type { LatestEventPanel } from '../lib/latest-event';
 import { formatDay } from '../lib/matches-list';
 import { assetHref, href } from '../lib/nav';
 /**
- * Home panel for the latest event: per region the standings leader and, when decided, the final;
+ * Home panel for the latest event: per region the standings leaders (joint leaders when rank 1 is
+ * shared) and, when decided, the final (an awarded final is labelled and shows no score);
  * the event's top heroes as ringed portraits. One stretched link (the heading) opens the event.
  * Winners carry the word "won" and a heavier weight, never colour alone. Hero colours (already
  * lifted) only draw rings and a 1 px edge; the header art is dimmed like PageHeader's.
@@ -32,13 +33,26 @@ const dateText = dates.length === 2 && dates[0] !== dates[1] ? `${dates[0]} to $
             <li class="region">
               {r.region && <p class="eyebrow">{r.region}</p>}
               <p class="leader">
-                <span class="muted">Leader</span> <strong>{r.leader.name}</strong>{' '}
-                <span class="num muted">{r.leader.series_wins}–{r.leader.series_losses}</span>
+                <span class="muted">{r.leaders.length > 1 ? 'Leaders' : 'Leader'}</span>{' '}
+                {r.leaders.map((l, i) => (
+                  <>
+                    <strong>{l.name}</strong> <span class="num muted">{l.series_wins}–{l.series_losses}</span>
+                    {i < r.leaders.length - 1 && ', '}
+                  </>
+                ))}
               </p>
               {r.final && (
                 <p class="final">
-                  <span class="muted">Final</span> <strong>{r.final.winner}</strong> won{' '}
-                  <span class="num">{r.final.score[0]}–{r.final.score[1]}</span>{' '}
+                  <span class="muted">Final</span> <strong>{r.final.winner}</strong>{' '}
+                  {r.final.awarded ? (
+                    <span class="muted">(awarded)</span>
+                  ) : r.final.score ? (
+                    <>
+                      won <span class="num">{r.final.score[0]}–{r.final.score[1]}</span>
+                    </>
+                  ) : (
+                    'won'
+                  )}{' '}
                   <span class="muted">against {r.final.loser}</span>
                 </p>
               )}
@@ -91,14 +105,31 @@ const dateText = dates.length === 2 && dates[0] !== dates[1] ? `${dates[0]} to $
     opacity: 0.5;
     pointer-events: none;
   }
-  /* Text zone at 16 % art, as in HeroBanner and PageHeader. */
+  /* Text zone at 16 % art, as in HeroBanner and PageHeader: below 1024 px the scrim covers the
+     whole panel (text can reach either edge); wider, the right 36 % is kept free of text. */
+  .has-art {
+    --text-zone: 100%;
+  }
   .has-art::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 68%, transparent) 0%, color-mix(in srgb, var(--bg) 68%, transparent) 70%, transparent 100%);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--bg) 68%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 68%, transparent) var(--text-zone),
+      transparent calc(var(--text-zone) + 16%)
+    );
+  }
+  @media (min-width: 1024px) {
+    .has-art {
+      --text-zone: 64%;
+    }
+    .has-art .body {
+      max-width: 64%;
+    }
   }
   .body {
     display: flex;
@@ -122,6 +153,12 @@ const dateText = dates.length === 2 && dates[0] !== dates[1] ? `${dates[0]} to $
   }
   h2 a:focus-visible {
     outline: none;
+  }
+  /* Forced colours drop the box-shadow ring: restore base.css's outline (this rule would win). */
+  @media (forced-colors: active) {
+    h2 a:focus-visible {
+      outline: 2px solid CanvasText;
+    }
   }
   h2 a:focus-visible::after {
     box-shadow: var(--focus-ring);

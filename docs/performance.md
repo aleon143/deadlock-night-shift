@@ -80,7 +80,7 @@ Loading each page at 412 px and scrolling to the bottom (Playwright, gzip level 
 | `/players/`, `/matches/`, `/leaderboards/`, `/compare/`, `/heroes/` | 40–46 | same | nothing |
 | `/match/…` | 27 | 126 | soul-lead chart and Plot |
 | `/player/…` | 27 | 131 | form chart and Plot |
-| `/team/…` | 27 | 129 | Plot charts |
+| `/team/…` | 27 | 33 | tables (no chart since the visual refresh) |
 | `/hero/…` | 27 | 125 | form chart and Plot |
 
 ## Where the bytes go

@@ -19,9 +19,11 @@ test.describe('J1 home → match', () => {
     await expect(heading).toHaveText(event.event.name);
     await expect(heading.getByRole('link')).toHaveAttribute('href', new RegExp(`/event/${eventId}/$`));
     for (const group of event.standings) {
-      const leader = group.rows.find((r) => r.rank === 1) ?? group.rows[0];
-      if (!leader) continue;
-      await expect(panel.getByText(leader.team.name, { exact: true }).first()).toBeVisible();
+      // Every team sharing rank 1 is named (joint leaders).
+      const top = group.rows.filter((r) => r.rank === 1);
+      for (const leader of top.length > 0 ? top : group.rows.slice(0, 1)) {
+        await expect(panel.getByText(leader.team.name, { exact: true }).first()).toBeVisible();
+      }
     }
     const top = [...event.hero_picks]
       .sort((a, b) => b.pick_rate.numerator - a.pick_rate.numerator || a.hero.hero_id - b.hero.hero_id)

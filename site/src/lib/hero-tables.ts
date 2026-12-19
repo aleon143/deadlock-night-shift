@@ -34,7 +34,6 @@ const rateColumn = (key: string, label: string, title: string, bar?: Column['bar
   ...(bar ? { bar } : {}),
 });
 
-
 // ── Heroes list ─────────────────────────────────────────────────────────────
 
 export type HeroListRow = PageHeroes['rows'][number];

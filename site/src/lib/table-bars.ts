@@ -1,5 +1,5 @@
 /** Magnitude bars under table numbers: pure helpers (the number itself is always shown). */
-import type { Cell, TableRow } from './table-types';
+import type { Cell, Column, TableRow } from './table-types';
 
 /** The number behind a cell: a plain number, or a rich cell's numeric `sort`; else null. */
 export function cellNumber(cell: Cell | undefined): number | null {
@@ -18,6 +18,11 @@ export function columnMax(rows: TableRow[], key: string): number {
     if (v !== null && v > max) max = v;
   }
   return max;
+}
+
+/** Max of every bar column over the given rows, by column key. */
+export function columnMaxima(rows: TableRow[], columns: readonly Column[]): Record<string, number> {
+  return Object.fromEntries(columns.filter((c) => c.bar).map((c) => [c.key, columnMax(rows, c.key)]));
 }
 
 /** Bar width as a percentage 0-100; 0 for a missing, non-positive value or a non-positive max. */
