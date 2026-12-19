@@ -1,7 +1,10 @@
 """Pre-game context features (contract §6.1): team strength and draft.
 
-Everything here is computed from results **strictly before** the match start, inside the model
-bundle; the caller only supplies the ``context`` mapping (team ids, hero ids, start time).
+Everything here is computed from results **available strictly before** the match start, inside
+the model bundle; the caller only supplies the ``context`` mapping (team ids, hero ids, start
+time). A result becomes available when its game ends (``start + duration``), not at kickoff:
+two overlapping games never see each other's result, and a cutoff equal to a game's own
+kickoff (or a few seconds after it) never admits that game's result.
 
 * :class:`TeamRatings` - Elo per registry team from league results, with optional decay of
   ratings towards the mean between games. Unknown or never-seen teams get the prior mean 0.
@@ -38,15 +41,25 @@ CONTEXT_KEYS = (
 
 @dataclass(frozen=True)
 class GameResult:
+    """One league result. ``end`` (epoch seconds, start + duration) is when the result became
+    known; ``None`` only for legacy (schema-3, pre-v4) bundle rows, which fall back to
+    ``start`` exactly as those bundles were fitted."""
+
     start: int
     amber_team: str | None
     sapphire_team: str | None
     amber_heroes: tuple[int, ...]
     sapphire_heroes: tuple[int, ...]
     amber_won: bool
+    end: int | None = None
+
+    @property
+    def available_at(self) -> int:
+        """Epoch second from which the result may be used (replayed when ``< t``)."""
+        return self.start if self.end is None else self.end
 
     def to_json(self) -> list[Any]:
-        return [
+        row = [
             self.start,
             self.amber_team,
             self.sapphire_team,
@@ -54,10 +67,12 @@ class GameResult:
             list(self.sapphire_heroes),
             int(self.amber_won),
         ]
+        return row if self.end is None else [*row, self.end]
 
     @classmethod
     def from_json(cls, row: Sequence[Any]) -> GameResult:
-        return cls(int(row[0]), row[1], row[2], tuple(row[3]), tuple(row[4]), bool(row[5]))
+        end = int(row[6]) if len(row) > 6 and row[6] is not None else None
+        return cls(int(row[0]), row[1], row[2], tuple(row[3]), tuple(row[4]), bool(row[5]), end)
 
 
 def _logit(p: float) -> float:
@@ -65,15 +80,18 @@ def _logit(p: float) -> float:
 
 
 class _History:
-    """Games sorted by start; ``state(t)`` replays the games with ``start < t`` (cached)."""
+    """Games sorted by result availability (end); ``state(t)`` replays the games whose result
+    was available strictly before ``t`` (``available_at < t``), in that order (cached)."""
 
     def __init__(self, games: Sequence[GameResult]) -> None:
-        self.games = sorted(games, key=lambda g: (g.start, g.amber_team or "", g.amber_won))
-        self.starts = [g.start for g in self.games]
+        self.games = sorted(
+            games, key=lambda g: (g.available_at, g.start, g.amber_team or "", g.amber_won)
+        )
+        self.available = [g.available_at for g in self.games]
         self._cache: dict[int, Any] = {}
 
     def count_before(self, t: int) -> int:
-        return bisect.bisect_left(self.starts, t)
+        return bisect.bisect_left(self.available, t)
 
     def state(self, t: int) -> Any:
         n = self.count_before(t)
@@ -109,18 +127,19 @@ class TeamRatings(_History):
         for game in self.games[:n]:
             a, s = game.amber_team, game.sapphire_team
             assert a is not None and s is not None
-            ra = self._decay(ratings.get(a, 0.0), last.get(a, game.start), game.start)
-            rs = self._decay(ratings.get(s, 0.0), last.get(s, game.start), game.start)
+            when = game.available_at  # the update happens when the result is known
+            ra = self._decay(ratings.get(a, 0.0), last.get(a, when), when)
+            rs = self._decay(ratings.get(s, 0.0), last.get(s, when), when)
             expected = 1.0 / (1.0 + 10.0 ** (-(ra - rs) / 400.0))
             delta = self.k * (float(game.amber_won) - expected)
             ratings[a], ratings[s] = ra + delta, rs - delta
-            last[a] = last[s] = game.start
+            last[a] = last[s] = when
             played[a] = played.get(a, 0) + 1
             played[s] = played.get(s, 0) + 1
         return ratings, last, played
 
     def rating(self, team: str | None, t: int) -> tuple[float, int]:
-        """``(rating, games played before t)``; ``(0.0, 0)`` for an unknown or new team."""
+        """``(rating, results known before t)``; ``(0.0, 0)`` for an unknown or new team."""
         if not team:
             return 0.0, 0
         ratings, last, played = self.state(t)
@@ -129,7 +148,7 @@ class TeamRatings(_History):
         return self._decay(ratings[team], last[team], t), played[team]
 
     def expected_log_loss(self, start: int | None = None, end: int | None = None) -> float:
-        """Log loss of Elo's own pre-game expectation over games in ``[start, end)``."""
+        """Log loss of Elo's own pre-game expectation over games starting in ``[start, end)``."""
         total, n = 0.0, 0
         for game in self.games:
             if (start is not None and game.start < start) or (
@@ -340,6 +359,19 @@ class ContextModel:
             used.append("match_start_utc")
         return out, used
 
+    def restricted(self, before: int) -> ContextModel:
+        """The same model with only the results available strictly before ``before`` (same
+        parameters; the ranked prior holds no league result and is shared). Used to build
+        cross-validation fitting inputs from the eligible past only."""
+        ratings = heroes = None
+        if self.ratings is not None:
+            games = [g for g in self.ratings.games if g.available_at < before]
+            ratings = TeamRatings(games, self.ratings.k, self.ratings.half_life_days)
+        if self.heroes is not None:
+            games = [g for g in self.heroes.games if g.available_at < before]
+            heroes = HeroPrior(games, self.heroes.shrink)
+        return ContextModel(ratings, heroes, self.ranked, self.known_teams)
+
     def to_json(self) -> dict[str, Any]:
         games: dict[tuple[Any, ...], GameResult] = {}
         for source in (self.ratings, self.heroes):
@@ -372,8 +404,33 @@ class ContextModel:
         )
 
 
+def with_end_times(context: Any, snapshots: Any | None = None) -> Any:
+    """``context`` with an ``end_time`` column (start + duration: when the result is known).
+
+    Uses ``end_time`` or ``duration_s`` of ``context`` when present, otherwise ``duration_s`` of
+    the snapshot rows (``snapshots``, one or more rows per match). Raises when a match has no
+    duration: a result without an availability time must not be replayed."""
+    frame = context.copy()
+    if "end_time" not in frame.columns:
+        if "duration_s" not in frame.columns:
+            if snapshots is None or "duration_s" not in snapshots.columns:
+                raise ValueError("context table has no end_time / duration_s; pass snapshots")
+            durations = snapshots.groupby("match_id")["duration_s"].first()
+            frame["duration_s"] = frame["match_id"].map(durations)
+        frame["end_time"] = frame["start_time"] + frame["duration_s"]
+    bad = frame["end_time"].isna() | (frame["end_time"] <= frame["start_time"])
+    if bad.any():
+        ids = frame.loc[bad, "match_id"].head(5).tolist()
+        raise ValueError(f"{int(bad.sum())} context rows without a valid end time, e.g. {ids}")
+    frame["end_time"] = frame["end_time"].astype("int64")
+    return frame
+
+
 def games_from_context_frame(frame: Any) -> list[GameResult]:
-    """League results from a ``dlns_context`` table (one row per match)."""
+    """League results from a ``dlns_context`` table (one row per match) with ``end_time``
+    (see :func:`with_end_times`)."""
+    if "end_time" not in frame.columns:
+        raise ValueError("context table needs end_time (result availability); see with_end_times")
     games = []
     for row in frame.itertuples(index=False):
         games.append(
@@ -384,6 +441,7 @@ def games_from_context_frame(frame: Any) -> list[GameResult]:
                 amber_heroes=_heroes(row.amber_heroes) or (),
                 sapphire_heroes=_heroes(row.sapphire_heroes) or (),
                 amber_won=bool(row.label),
+                end=int(row.end_time),
             )
         )
     return games

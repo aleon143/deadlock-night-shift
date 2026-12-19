@@ -102,43 +102,87 @@ def context_arrays(frame: pd.DataFrame, names: tuple[str, ...]) -> dict[str, np.
     return {n: np.nan_to_num(frame[n].to_numpy(dtype=float), nan=0.0) for n in names}
 
 
-def cv_head_c(
-    model: TierModel, train: pd.DataFrame, names: tuple[str, ...], side_prior: bool
-) -> tuple[float, dict[str, float]]:
-    """L2 strength by chronological grouped CV over DLNS train series (forward chaining is too
-    small here, so plain contiguous folds are used: each fold is one block of series)."""
+def cv_folds(train: pd.DataFrame) -> np.ndarray:
+    """Fold index per row: ``CV_FOLDS`` contiguous blocks of series in order of first start."""
     order = train.groupby("group")["start_time"].min().sort_values(kind="stable").index
     fold_of = {g: i * CV_FOLDS // len(order) for i, g in enumerate(order)}
-    folds = train["group"].map(fold_of).to_numpy()
+    return train["group"].map(fold_of).to_numpy()
+
+
+def fold_fit_columns(
+    cmodel: ContextModel,
+    ctx: pd.DataFrame,
+    train: pd.DataFrame,
+    names: tuple[str, ...],
+    folds: np.ndarray,
+    held_fold: int,
+) -> dict[str, np.ndarray]:
+    """Context columns of the fitting rows (folds before ``held_fold``) for forward-chaining
+    CV, built only from results available strictly before the held fold's first kickoff.
+
+    Every game of the held fold and of later folds starts at or after that cutoff (folds are
+    blocks of series ordered by first start), so no held or later outcome can reach a fitting
+    input, not even through the Elo history of an earlier game."""
+    cutoff = int(train.loc[folds == held_fold, "start_time"].min())
+    per_match = match_context(cmodel.restricted(cutoff), ctx)
+    fit = train.loc[folds < held_fold, ["match_id"]]
+    return context_arrays(fit.merge(per_match, on="match_id", how="left"), names)
+
+
+def cv_head_c(
+    model: TierModel,
+    train: pd.DataFrame,
+    names: tuple[str, ...],
+    side_prior: bool,
+    cmodel: ContextModel | None = None,
+    ctx: pd.DataFrame | None = None,
+) -> tuple[float, dict[str, float]]:
+    """L2 strength by forward-chaining grouped CV over DLNS train series: fold ``f`` (1 ..
+    ``CV_FOLDS - 1``) is predicted by a head fitted on folds ``< f``. The fitting rows' context
+    features are rebuilt from the history available before fold ``f``
+    (:func:`fold_fit_columns`); the held rows keep their own pre-game features (``train``'s
+    columns, results available before each game), exactly what a live prediction sees."""
+    if names and (cmodel is None or ctx is None):
+        raise ValueError("context features need cmodel and ctx for leak-free CV inputs")
+    folds = cv_folds(train)
     derived = model.derive_frame(train)
     z, tmin = model.score(derived), np.asarray(derived["tmin"], dtype=float)
     y = train["label"].to_numpy(dtype=float)
-    cols = context_arrays(train, names)
+    held_cols = context_arrays(train, names)
+    plans = []
+    for f in range(1, CV_FOLDS):
+        fit, held = folds < f, folds == f
+        if not fit.any() or not held.any():
+            continue
+        fit_cols = (
+            fold_fit_columns(cmodel, ctx, train, names, folds, f)  # type: ignore[arg-type]
+            if names
+            else {}
+        )
+        plans.append((fit, held, fit_cols))
+    n_held = sum(int(held.sum()) for _, held, _ in plans)
     scores = {}
     for c in HEAD_C:
-        losses = []
-        for f in range(CV_FOLDS):
-            fit, held = folds != f, folds == f
-            head = fit_context_head(
-                z[fit],
-                tmin[fit],
-                {k: v[fit] for k, v in cols.items()},
-                y[fit],
-                names,
-                c,
-                side_prior,
-            )
-            p = _sigmoid(head.logit(z[held], tmin[held], {k: v[held] for k, v in cols.items()}))
-            losses.append(_log_loss(y[held], p) * held.sum())
-        scores[str(c)] = float(sum(losses) / len(y))
+        total = 0.0
+        for fit, held, fit_cols in plans:
+            head = fit_context_head(z[fit], tmin[fit], fit_cols, y[fit], names, c, side_prior)
+            held_ctx = {k: v[held] for k, v in held_cols.items()}
+            p = _sigmoid(head.logit(z[held], tmin[held], held_ctx))
+            total += _log_loss(y[held], p) * held.sum()
+        scores[str(c)] = float(total / n_held)
     best = min(HEAD_C, key=lambda c: scores[str(c)])
     return best, scores
 
 
 def fit_head(
-    model: TierModel, train: pd.DataFrame, names: tuple[str, ...], side_prior: bool
+    model: TierModel,
+    train: pd.DataFrame,
+    names: tuple[str, ...],
+    side_prior: bool,
+    cmodel: ContextModel | None = None,
+    ctx: pd.DataFrame | None = None,
 ) -> ContextHead:
-    c, scores = cv_head_c(model, train, names, side_prior)
+    c, scores = cv_head_c(model, train, names, side_prior, cmodel, ctx)
     derived = model.derive_frame(train)
     head = fit_context_head(
         model.score(derived),
@@ -149,7 +193,7 @@ def fit_head(
         c,
         side_prior,
     )
-    head.info |= {"cv_log_loss": scores}
+    head.info |= {"cv_log_loss": scores, "cv": "forward-chaining, past-only fit features"}
     return head
 
 

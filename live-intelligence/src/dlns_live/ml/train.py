@@ -34,7 +34,7 @@ import numpy as np
 import pandas as pd
 
 from dlns_live.acquire.paths import PROJECT_DIR, data_root, models_root
-from dlns_live.ml.context import CONTEXT_FEATURES
+from dlns_live.ml.context import CONTEXT_FEATURES, with_end_times
 from dlns_live.ml.context_fit import build_context_model, fit_head, match_context
 from dlns_live.ml.evaluate import evaluate_frame, log_loss
 from dlns_live.ml.features import ALL_FEATURE_KEYS, MAX_TIER
@@ -95,7 +95,10 @@ def load_data(stratum: str | None = "eternus", suffix: str = "") -> Data:
     assert_no_leakage(dlns_split)
     data = Data(dlns, dlns_split, manifests={"dlns": dlns_manifest})
     if (data_root() / "datasets" / f"dlns_context{suffix}.parquet").exists():
-        data.context, context_manifest = load_dataset(f"dlns_context{suffix}")
+        context, context_manifest = load_dataset(f"dlns_context{suffix}")
+        # Result availability (end = start + duration) from the snapshot rows when the context
+        # table predates the end_time column; the dataset hashes are unchanged.
+        data.context = with_end_times(context, dlns)
         data.manifests["dlns_context"] = context_manifest  # type: ignore[index]
     if stratum:
         raw, manifest = load_dataset(f"highrank_{stratum}{suffix}")
@@ -198,7 +201,7 @@ def attach_context(
     train = with_context(bundle, data.dlns_split.train, data)
     heads = {}
     for tier, model in bundle.tiers.items():
-        model.head = fit_head(model, train, features, side_prior=False)
+        model.head = fit_head(model, train, features, False, cmodel, data.context)
         heads[str(tier)] = model.head.to_json()
     bundle.context = cmodel
     report["context"] = {

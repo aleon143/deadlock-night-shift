@@ -100,6 +100,10 @@ def build_dlns_context(
             {
                 "match_id": int(match_id),
                 "start_time": int(first["start_time"]),
+                # The result is known only at the end: context replays results with
+                # end_time < the prediction match's start (contract §6.1).
+                "duration_s": int(first["duration_s"]),
+                "end_time": int(first["start_time"]) + int(first["duration_s"]),
                 "group": first["group"],
                 "label": int(first["label"]),
                 "label_source": first["label_source"],
