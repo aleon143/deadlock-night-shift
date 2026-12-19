@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dlns-live debug view</title>
+    <link rel="stylesheet" href="/overlay/debug/debug.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>dlns-live debug</h1>
+      <p class="top__status" role="status" aria-live="polite">
+        <span class="pill" id="conn" data-state="connecting">connecting</span>
+        <span class="pill" id="status" data-state="idle">idle</span>
+        <span id="reason" class="muted" aria-live="off"></span>
+      </p>
+      <nav aria-label="Service pages">
+        <a href="/overlay/">overlay</a>
+        <a href="/overlay/?demo=1&amp;bg=dark">overlay demo</a>
+        <a href="/state">/state</a>
+        <a href="/history">/history</a>
+        <a href="/health">/health</a>
+      </nav>
+    </header>
+
+    <main class="grid">
+      <section class="panel panel--frame" aria-labelledby="h-frame">
+        <div class="panel__head">
+          <h2 id="h-frame">Annotated frame</h2>
+          <label><input type="checkbox" id="frame-pause" /> Pause refresh</label>
+        </div>
+        <img id="frame" alt="Latest broadcast frame with the analyzer's detections drawn on it" hidden />
+        <p id="frame-none" class="muted placeholder">
+          No annotated frame available (no analyzer attached, or no frame processed yet).
+        </p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-summary">
+        <h2 id="h-summary">State</h2>
+        <dl class="facts" id="facts"></dl>
+      </section>
+
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart">Probability history (amber)</h2>
+        <svg id="chart" viewBox="0 0 640 200" role="img" aria-labelledby="chart-title">
+          <title id="chart-title">Amber win probability over game time for the current match</title>
+          <g id="chart-grid"></g>
+          <path id="chart-line" />
+        </svg>
+        <p class="muted" id="chart-note">No points yet.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-conf">
+        <h2 id="h-conf">Per-field confidence</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Field</th>
+              <th scope="col" class="num">Confidence</th>
+              <th scope="col">Level</th>
+            </tr>
+          </thead>
+          <tbody id="conf-body">
+            <tr><td colspan="3" class="muted">No snapshot yet.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel" aria-labelledby="h-sides">
+        <h2 id="h-sides">Sides</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Side</th>
+              <th scope="col">Team</th>
+              <th scope="col">Screen</th>
+              <th scope="col" class="num">Souls</th>
+              <th scope="col" class="num">Kills</th>
+              <th scope="col" class="num">Alive</th>
+              <th scope="col" class="num">Win prob.</th>
+            </tr>
+          </thead>
+          <tbody id="sides-body">
+            <tr><td colspan="7" class="muted">No snapshot yet.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel" aria-labelledby="h-events">
+        <h2 id="h-events">Event log <span class="muted" id="events-count"></span></h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="h-events">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" class="num">Game time</th>
+                <th scope="col">Type</th>
+                <th scope="col">Side</th>
+                <th scope="col">Victim side</th>
+                <th scope="col" class="num">Confidence</th>
+                <th scope="col">Event id</th>
+              </tr>
+            </thead>
+            <tbody id="events-body">
+              <tr><td colspan="6" class="muted">No events seen since this page was opened.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel panel--json" aria-labelledby="h-json">
+        <h2 id="h-json">Served state (JSON)</h2>
+        <pre id="json" tabindex="0" role="region" aria-labelledby="h-json">waiting…</pre>
+      </section>
+    </main>
+    <script src="/overlay/live-client.js"></script>
+    <script src="/overlay/debug/debug.js"></script>
+  </body>
+</html>
