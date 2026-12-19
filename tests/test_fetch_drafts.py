@@ -1,0 +1,201 @@
+"""Tests of tools/fetch_drafts.py and dlns.drafts.fetch_records (no network)."""
+
+from __future__ import annotations
+
+import gzip
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+
+from dlns.drafts import fetch_records
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "tests" / "fixtures" / "slmn"
+MATCH_FIXTURES = ROOT / "tests" / "fixtures" / "matches"
+
+
+def _load_tool(name: str) -> Any:
+    spec = importlib.util.spec_from_file_location(f"tools_{name}", ROOT / "tools" / f"{name}.py")
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+ra = _load_tool("refresh_assets")
+fd = _load_tool("fetch_drafts")
+
+
+def _all_records() -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for name in ("theme", "events", "matches", "maps", "heroes"):
+        for rec in json.loads((FIXTURES / f"{name}.json").read_text()):
+            out[rec["id"]] = rec
+    return out
+
+
+class FakeSlmn:
+    """Serves the fixture records for ``POST /things`` and remembers each request."""
+
+    def __init__(self, records: dict[str, dict[str, Any]], status: int = 200) -> None:
+        self.records = records
+        self.status = status
+        self.requests: list[httpx.Request] = []
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        if self.status != 200:
+            return httpx.Response(self.status, text="nope")
+        ids = json.loads(request.content)["ids"].split(",")
+        return httpx.Response(200, json=[self.records[i] for i in ids if i in self.records])
+
+
+def _client(handler: FakeSlmn) -> httpx.Client:
+    return httpx.Client(
+        transport=httpx.MockTransport(handler), headers={"User-Agent": fd.USER_AGENT}
+    )
+
+
+def test_user_agent_is_the_shared_generic_one() -> None:
+    assert fd.USER_AGENT == ra.USER_AGENT
+
+
+def test_fetch_records_walks_theme_to_heroes() -> None:
+    handler = FakeSlmn(_all_records())
+    recs = fetch_records(_client(handler), theme_id="recTheme")
+    assert sorted(recs.matches) == ["recMatch1", "recMatch2", "recMatch3"]
+    assert sorted(recs.games) == ["recGame1", "recGame2", "recGame3"]
+    assert "recHero090" in recs.heroes
+    first = handler.requests[0]
+    assert str(first.url) == "https://data.slmn.gg/things"
+    assert first.method == "POST"
+    assert json.loads(first.content) == {"ids": "recTheme"}
+    assert all(r.headers["User-Agent"] == ra.USER_AGENT for r in handler.requests)
+
+
+def test_fetch_records_batches_ids() -> None:
+    records = _all_records()
+    # 250 extra matches on the event force the matches level into several batches.
+    extra = {f"recX{i:03d}": {"id": f"recX{i:03d}", "maps": []} for i in range(250)}
+    records.update(extra)
+    records["recEvent"] = {
+        **records["recEvent"],
+        "matches": [*records["recEvent"]["matches"], *extra],
+    }
+    handler = FakeSlmn(records)
+    recs = fetch_records(_client(handler), theme_id="recTheme")
+    sizes = [len(json.loads(r.content)["ids"].split(",")) for r in handler.requests]
+    assert max(sizes) == 100
+    assert len(handler.requests) >= 1 + 1 + 3 + 1 + 1
+    assert len(recs.matches) == 253
+
+
+def test_fetch_records_raises_on_http_error() -> None:
+    with pytest.raises(httpx.HTTPStatusError):
+        fetch_records(_client(FakeSlmn(_all_records(), status=500)), theme_id="recTheme")
+
+
+# --- main() end to end ------------------------------------------------------------------
+
+GAMES_HEADER = (
+    "game_key,event_id,series_id,game_number,match_id,amber_team,sapphire_team,status,"
+    "source,source_ref,vod,reported_winner,note\n"
+)
+
+
+def _registry(tmp_path: Path) -> Path:
+    registry = tmp_path / "registry"
+    registry.mkdir(exist_ok=True)
+    rows = [
+        "shift06-apac-finals-g1,shift06-apac,shift06-apac-finals,1,152324662,auskr,team-focus,eligible,manual,,,sapphire,",
+        "shift06-apac-finals-g2,shift06-apac,shift06-apac-finals,2,152343093,,,eligible_no_sides,manual,,,,",
+        "ns-week-01-na-finals-g1,ns-week-01,ns-week-01-na-finals,1,38787362,,,unavailable,manual,,,,",
+    ]
+    (registry / "games.csv").write_text(GAMES_HEADER + "\n".join(rows) + "\n")
+    return registry
+
+
+def _archive(tmp_path: Path) -> Path:
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    for match_id in (152324662, 152343093):
+        raw = (MATCH_FIXTURES / f"{match_id}.json").read_bytes()
+        (archive / f"{match_id}.json.gz").write_bytes(gzip.compress(raw))
+    return archive
+
+
+def _run(
+    tmp_path: Path, records: dict[str, dict[str, Any]], capsys: pytest.CaptureFixture[str]
+) -> tuple[int, str, Path]:
+    registry, archive = _registry(tmp_path), _archive(tmp_path)
+    handler = FakeSlmn(records)
+    code = fd.main(
+        ["--registry", str(registry), "--archive", str(archive), "--theme", "recTheme"],
+        client_factory=lambda: _client(handler),
+    )
+    return code, capsys.readouterr().out, registry / "drafts.csv"
+
+
+def test_main_writes_csv_and_report(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    code, out, csv_path = _run(tmp_path, _all_records(), capsys)
+    assert code == 0
+    lines = csv_path.read_text().splitlines()
+    assert lines[0] == "match_id,order,side,kind,hero_id"
+    assert len(lines) == 1 + 32
+    assert {line.split(",")[0] for line in lines[1:]} == {"152324662", "152343093"}
+    assert "written: 2" in out
+    assert "not_in_registry: 1" in out  # 38787362 is a forfeit, not counted
+
+
+def test_main_drops_a_game_whose_picks_changed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _run(tmp_path, _all_records(), capsys)
+    records = _all_records()
+    records["recGame2"]["team_1_picks"][0] = "recHero090"
+    second = tmp_path / "second"
+    second.mkdir()
+    code2, out2, csv2 = _run(second, records, capsys)
+    assert code2 == 0
+    assert {line.split(",")[0] for line in csv2.read_text().splitlines()[1:]} == {"152324662"}
+    assert "picks_mismatch: 1" in out2
+    assert "152343093" in out2
+
+
+def test_main_reports_games_missing_from_the_archive(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    registry, archive = _registry(tmp_path), _archive(tmp_path)
+    (archive / "152343093.json.gz").unlink()
+    handler = FakeSlmn(_all_records())
+    fd.main(
+        ["--registry", str(registry), "--archive", str(archive), "--theme", "recTheme"],
+        client_factory=lambda: _client(handler),
+    )
+    out = capsys.readouterr().out
+    assert "not_archived: 1" in out
+    assert "152343093" in out
+    assert {x.split(",")[0] for x in (registry / "drafts.csv").read_text().splitlines()[1:]} == {
+        "152324662"
+    }
+
+
+def test_main_overwrites_a_stale_csv(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    registry = _registry(tmp_path)
+    (registry / "drafts.csv").write_text("match_id,order,side,kind,hero_id\n1,1,amber,ban,1\n")
+    _, _, csv_path = _run(tmp_path, _all_records(), capsys)
+    assert "\n1,1,amber,ban,1" not in csv_path.read_text()
+
+
+@pytest.mark.network
+def test_live_theme_has_many_matches() -> None:
+    with fd.make_client() as client:
+        recs = fetch_records(client)
+    assert len(recs.matches) >= 300

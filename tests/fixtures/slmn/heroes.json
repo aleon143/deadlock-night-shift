@@ -1,0 +1,157 @@
+[
+ {
+  "id": "recHero001",
+  "name": "Hero 1",
+  "internal_game_id": "1"
+ },
+ {
+  "id": "recHero002",
+  "name": "Hero 2",
+  "internal_game_id": "2"
+ },
+ {
+  "id": "recHero004",
+  "name": "Hero 4",
+  "internal_game_id": "4"
+ },
+ {
+  "id": "recHero006",
+  "name": "Hero 6",
+  "internal_game_id": "6"
+ },
+ {
+  "id": "recHero010",
+  "name": "Hero 10",
+  "internal_game_id": "10"
+ },
+ {
+  "id": "recHero012",
+  "name": "Hero 12",
+  "internal_game_id": "12"
+ },
+ {
+  "id": "recHero014",
+  "name": "Hero 14",
+  "internal_game_id": "14"
+ },
+ {
+  "id": "recHero016",
+  "name": "Hero 16",
+  "internal_game_id": "16"
+ },
+ {
+  "id": "recHero017",
+  "name": "Hero 17",
+  "internal_game_id": "17"
+ },
+ {
+  "id": "recHero019",
+  "name": "Hero 19",
+  "internal_game_id": "19"
+ },
+ {
+  "id": "recHero025",
+  "name": "Hero 25",
+  "internal_game_id": "25"
+ },
+ {
+  "id": "recHero027",
+  "name": "Hero 27",
+  "internal_game_id": "27"
+ },
+ {
+  "id": "recHero031",
+  "name": "Hero 31",
+  "internal_game_id": "31"
+ },
+ {
+  "id": "recHero035",
+  "name": "Hero 35",
+  "internal_game_id": "35"
+ },
+ {
+  "id": "recHero050",
+  "name": "Hero 50",
+  "internal_game_id": "50"
+ },
+ {
+  "id": "recHero052",
+  "name": "Hero 52",
+  "internal_game_id": "52"
+ },
+ {
+  "id": "recHero058",
+  "name": "Hero 58",
+  "internal_game_id": "58"
+ },
+ {
+  "id": "recHero065",
+  "name": "Hero 65",
+  "internal_game_id": "65"
+ },
+ {
+  "id": "recHero067",
+  "name": "Hero 67",
+  "internal_game_id": "67"
+ },
+ {
+  "id": "recHero072",
+  "name": "Hero 72",
+  "internal_game_id": "72"
+ },
+ {
+  "id": "recHero080",
+  "name": "Hero 80",
+  "internal_game_id": "80"
+ },
+ {
+  "id": "recHero085",
+  "name": "Hero 85",
+  "internal_game_id": "85"
+ },
+ {
+  "id": "recHero088",
+  "name": "Hero 88",
+  "internal_game_id": "88"
+ },
+ {
+  "id": "recHero090",
+  "name": "Hero 90",
+  "internal_game_id": "90"
+ },
+ {
+  "id": "recHero091",
+  "name": "Hero 91",
+  "internal_game_id": "91"
+ },
+ {
+  "id": "recHero092",
+  "name": "Hero 92",
+  "internal_game_id": "92"
+ },
+ {
+  "id": "recHero093",
+  "name": "Hero 93",
+  "internal_game_id": "93"
+ },
+ {
+  "id": "recHero094",
+  "name": "Hero 94",
+  "internal_game_id": "94"
+ },
+ {
+  "id": "recHero095",
+  "name": "Hero 95",
+  "internal_game_id": "95"
+ },
+ {
+  "id": "recHero096",
+  "name": "Hero 96",
+  "internal_game_id": "96"
+ },
+ {
+  "id": "recHero097",
+  "name": "Hero 97",
+  "internal_game_id": "97"
+ }
+]
