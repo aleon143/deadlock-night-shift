@@ -78,7 +78,8 @@ needed by the contract features.
 ## 3. The client (`dlns_live.acquire`)
 
 - `client.PoliteClient`: sequential requests, at least 3 s apart; `Retry-After` honoured on
-  429/503; other 429/5xx/transport errors retried with exponential backoff and jitter (up to 8
+  429/503 (seconds or HTTP-date, and remembered client-wide so it also delays the next call
+  after retries are exhausted); other 429/5xx/transport errors retried with exponential backoff and jitter (up to 8
   retries, capped at 300 s); pauses until the window resets when the `ratelimit-remaining`
   header drops below 25 % of `ratelimit-limit`; generic User-Agent
   (`dlns-live-research/0.1 ...`) with no personal details; no API key.
@@ -88,6 +89,17 @@ needed by the contract features.
   is validated, deduplicated by `match_id`, written atomically as `days/<day>.ndjson.gz`
   (deterministic bytes) and recorded with its sha256 in `state.json` (persistent request
   state). Re-running skips finished days and keeps the original end day.
+- **Stored fields are an allowlist** (`project_match`), applied before both disk writes (page
+  cache and day files): match id, start time, winner, duration, outcome, modes, average
+  badge, `not_scored`; per player only slot, team, abandon time, display rank, stats
+  `(time_stamp_s, net_worth)` and deaths `(game_time_s, death_duration_s)`; objectives
+  `(team, team_objective, destroyed_time_s)`; mid boss `(team_killed, team_claimed,
+  destroyed_time_s)`. **No `account_id`, name, country or any other player identity is
+  stored.** The corpus downloaded before this rule existed was rewritten in place with
+  `highrank scrub` on 2026-12-19 (624 MB -> 21 MB; a search of every stored file for
+  `account_id|personaname|countrycode|realname` finds nothing) and its hashes regenerated.
+- The page cache is keyed by cursor **and page size**; a full page whose ids cannot advance
+  the cursor is an error, not a silent end of day.
 - `manifest.json`: endpoint, query parameters, end day, per-file match counts, bytes, sha256,
   fetch time, rejection counts and a `content_sha256` over all files.
 
@@ -108,6 +120,7 @@ uv run python -m dlns_live.ml.dataset highrank --stratum eternus
 
 One row per stats snapshot (3, 6, 9, 12, 15, 20, 25, ... minutes), **never the end-of-match
 sample**, with the contract §2 features as of that time, the label (1 = amber = team 0 won),
+`label_source = "api"` (contract §5),
 `match_id`, `start_time`, `duration_s`, `average_badge`, `min_player_badge`, `abandons`,
 `source`, `group` (series id for DLNS, match id for ranked) and two patch columns.
 
@@ -120,16 +133,24 @@ archive payload. `eligible_no_sides` games are usable because the model is side-
 sapphire come from the payload's team numbers), not team-based. Forfeits, pending and
 unavailable games are skipped and counted in the manifest.
 
+**Unknown is not zero.** A payload without `death_details` (any player), `objectives` or
+`mid_boss` raises `PayloadError` and yields no rows; an explicit empty list is an observation.
+All 548 DLNS archive payloads carry the three collections.
+
+**Mid-boss timing.** The API stamps a mid-boss entry with the kill time, but the claiming
+side is only observable 4-10 s later. `<side>_mid_boss` credits a claim once
+`destroyed_time_s + 10 <= t`.
+
 ## 5. Counts
 
 All numbers from the manifests written by the commands above on 2026-12-19.
 
 **High rank, stratum `eternus`** (`api_highrank/eternus/manifest.json`, content sha256
-`3b38974c...641e3de`):
+`8b84c262...7a68cae0` after the scrub; `3b38974c...641e3de` was the unscrubbed corpus):
 
 - 20,003 eligible matches, UTC days 2026-09-21 to 2026-12-18 (89 days; the walk stopped at
   the 20,000-match cap, not at the 120-day limit). 1 payload rejected (`no_winner`), 0
-  duplicates. 624 MB gzipped on disk.
+  duplicates. 21 MB gzipped on disk after projection to the allowlist.
 - 448 requests in 31 minutes, 0 retries, 8 empty-day 404s. ClickHouse read: 18.6 GB
   compressed, i.e. about 50,000 budget units at 2.7 units/MB, against 65,000 units/h per IP.
   That is inside the limit but not far inside it for the hourly window: a longer download

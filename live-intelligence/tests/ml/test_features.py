@@ -5,6 +5,7 @@ from conftest import make_payload
 
 from dlns_live.ml.features import (
     ALL_FEATURE_KEYS,
+    MID_BOSS_CLAIM_DELAY_S,
     PayloadError,
     normalize_match,
     snapshot_rows,
@@ -126,3 +127,50 @@ def test_tier_keys_are_nested():
     assert tier_feature_keys(0) == ("game_time_s",)
     assert set(tier_feature_keys(1)) < set(tier_feature_keys(2)) < set(tier_feature_keys(3))
     assert len(ALL_FEATURE_KEYS) == 19
+
+
+@pytest.mark.parametrize("shape", ["per_match", "bulk"])
+def test_mid_boss_claim_is_credited_only_once_observable(shape):
+    """Review r1 #4: the API stamps the kill time; the claimant is visible 4-10 s later."""
+    team0 = 0 if shape == "per_match" else "Team0"
+    team1 = 1 if shape == "per_match" else "Team1"
+
+    def amber_claims_at(kill_time):
+        payload = make_payload(shape)
+        info = payload.get("match_info", payload)
+        # killed by sapphire, later claimed by amber: the kill alone does not tell the claimant
+        info["mid_boss"] = [
+            {"team_killed": team1, "team_claimed": team0, "destroyed_time_s": kill_time}
+        ]
+        row = rows_by_time(payload)[360.0]
+        return row["amber_mid_boss"], row["sapphire_mid_boss"]
+
+    assert amber_claims_at(360) == (0.0, 0.0)  # killed exactly at the snapshot: unknown yet
+    assert amber_claims_at(360 - MID_BOSS_CLAIM_DELAY_S + 1) == (0.0, 0.0)
+    assert amber_claims_at(360 - MID_BOSS_CLAIM_DELAY_S) == (1.0, 0.0)
+
+
+@pytest.mark.parametrize("shape", ["per_match", "bulk"])
+@pytest.mark.parametrize("collection", ["death_details", "objectives", "mid_boss"])
+def test_missing_event_collections_are_not_observed_zeros(shape, collection):
+    """Review r1 #17: an absent collection is unknown, so the payload yields no rows."""
+    payload = make_payload(shape)
+    info = payload.get("match_info", payload)
+    if collection == "death_details":
+        del info["players"][4]["death_details"]
+    else:
+        del info[collection]
+    with pytest.raises(PayloadError, match=collection):
+        snapshot_rows(payload)
+    # An explicit empty list is an observation ("nothing happened") and is fine.
+    payload = make_payload(shape)
+    info = payload.get("match_info", payload)
+    info["mid_boss"] = []
+    for player in info["players"]:
+        player["death_details"] = []
+    rows = snapshot_rows(payload)
+    assert rows[0]["amber_kills"] == 0.0 and rows[0]["amber_mid_boss"] == 0.0
+
+
+def test_rows_carry_label_provenance():
+    assert {row["label_source"] for row in snapshot_rows(make_payload())} == {"api"}

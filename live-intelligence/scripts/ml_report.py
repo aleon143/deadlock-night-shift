@@ -1,7 +1,7 @@
 # ruff: noqa: E501  (report tables are clearer as long lines)
 """Run every training recipe, evaluate, pick the production model and write the report.
 
-    uv run python scripts/ml_report.py --name v1 [--secondary ascendant]
+    uv run python scripts/ml_report.py --name v2 [--secondary ascendant]
 
 Writes ``docs/reports/model-eval.md``, ``docs/reports/model-eval.json`` and PNG plots, and
 saves the selected model to ``<models root>/<name>``. Every number in the report is computed
@@ -199,7 +199,7 @@ def plot_recipes(rows: list[tuple[str, dict[str, Any]]], path: Path, title: str)
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--name", default="v1")
+    parser.add_argument("--name", default="v2")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--secondary", default=None, help="optional secondary stratum dataset")
     args = parser.parse_args()
@@ -262,7 +262,11 @@ def main() -> int:
         f"(5v6 is not the professional setting), leaving {data.highrank['match_id'].nunique()}; "
         "split 70/15/15 by match in time order.\n"
         "- Splits are verified by `assert_no_leakage` (no shared match or series, strictly "
-        "increasing start times). Test parts are used for nothing but the tables below.\n"
+        "increasing start times). No test game is used to fit, tune or calibrate any model. The "
+        "test results were, however, seen before later design decisions (section 3), so they "
+        "are **exploratory**, not a blind estimate.\n"
+        "- Every row carries `label_source = api` (contract §5); a metric that would mix label "
+        "sources raises an error.\n"
         "- A snapshot row exists at 3, 6, 9, 12, 15, 20, 25, 30, ... minutes (the API's stats "
         "samples); the end-of-match sample is never used.\n"
     )
@@ -288,11 +292,14 @@ def main() -> int:
         for r in recipes
     }  # fmt: skip
 
+    def size(recipe: str, part: str) -> int:
+        return reports[recipe]["sizes"][part]["matches"]
+
     describe = {
-        "dlns": "DLNS only (fit on the first 70 % of DLNS train, calibrated on the last 30 %)",
-        "highrank": "ranked only (fit + calibrate on Eternus; zero pro games seen)",
-        "highrank-dlnscal": "ranked fit, Platt recalibrated on all of DLNS train",
-        "mixed": "ranked train + first 70 % of DLNS train (50 % weight each), calibrated on the last 30 % of DLNS train",
+        "dlns": f"DLNS only: fitted on {size('dlns', 'fit')} matches (first 70 % of DLNS train), calibrated on {size('dlns', 'cal')} (last 30 %)",
+        "highrank": f"ranked only: fitted on {size('highrank', 'fit')} Eternus matches, calibrated on {size('highrank', 'cal')}; zero pro games seen",
+        "highrank-dlnscal": f"fitted on {size('highrank-dlnscal', 'fit')} Eternus matches, Platt recalibrated on {size('highrank-dlnscal', 'cal')} DLNS train matches",
+        "mixed": f"fitted on {size('highrank', 'fit')} Eternus + {size('dlns', 'fit')} DLNS matches (50 % weight each), calibrated on {size('mixed', 'cal')} DLNS matches",
     }
     constant = np.full(len(d.test), 0.5)
     base_dlns = soul_time_baseline(d.train)
@@ -300,8 +307,10 @@ def main() -> int:
 
     out.append("## 2. Professional games: DLNS test split\n")
     out.append(
-        "The untouched, most recent 20 % of DLNS series. This is the number that matters for "
-        "the broadcast. The set is small: read the intervals, not the third decimal.\n"
+        "The most recent 20 % of DLNS series, never used to fit, tune or calibrate. It is the "
+        "closest thing to the broadcast setting, but it is **exploratory**: design decisions "
+        "were taken after these numbers had been seen (section 3). The set is small: read the "
+        "intervals, not the third decimal.\n"
     )
     rows = [
         metric_row("baseline: constant 50 %", ev.evaluate_frame(d.test, constant, N_BOOT)),
@@ -349,8 +358,9 @@ def main() -> int:
     out.append(
         "The production recipe is the one with the lowest mean log loss over tiers 1-3 on the "
         f"DLNS validation split: **`{selected}`**. No recipe fits, tunes or calibrates on that "
-        "split (the DLNS-based recipes calibrate on the last 30 % of DLNS train), and the test "
-        "split plays no part.\n"
+        "split (the DLNS-based recipes calibrate on the last 30 % of DLNS train). This automated "
+        "choice does not read the test split; the design around it was changed after test "
+        "numbers had been seen, as described next.\n"
     )
     out.append(
         "History, for transparency: a first run of this report (commit `c31d40e`) let `dlns` "
@@ -360,7 +370,11 @@ def main() -> int:
         "recipes calibrated on the selection data, and Platt scaling on 105 matches was noisy. "
         "The design above replaced it. That change was made after seeing test numbers, so treat "
         "the test table as a comparison of all four recipes, not as a clean estimate for a "
-        "model chosen blind; the intervals overlap for every pair but one.\n"
+        "model chosen blind. A third revision followed a code review (Codex r1): the logistic "
+        "time weights were made non-negative and capped at 40 minutes because the earlier "
+        "quadratic form reversed the effect of a soul lead in very long games, and a mid-boss "
+        "claim is now credited 10 s after the kill. The test split has therefore been looked at "
+        "under three designs.\n"
     )
     rows = []
     for recipe in recipes:

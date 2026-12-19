@@ -77,6 +77,59 @@ STRATA = {
 }
 
 
+# Only these fields are ever written to disk. In particular no ``account_id``, name, country
+# or any other player identity: the model needs player slots, not people.
+MATCH_FIELDS = (
+    "match_id", "start_time", "winning_team", "duration_s", "match_outcome", "match_mode",
+    "game_mode", "average_badge", "not_scored",
+)  # fmt: skip
+PLAYER_FIELDS = ("player_slot", "team", "abandon_match_time_s", "player_rank_initial_display_rank")
+STAT_FIELDS = ("time_stamp_s", "net_worth")
+DEATH_FIELDS = ("game_time_s", "death_duration_s")
+OBJECTIVE_FIELDS = ("team", "team_objective", "destroyed_time_s")
+MID_BOSS_FIELDS = ("team_killed", "team_claimed", "destroyed_time_s")
+
+
+def _pick(obj: Any, fields: tuple[str, ...]) -> Any:
+    return {k: obj[k] for k in fields if k in obj} if isinstance(obj, dict) else obj
+
+
+def _pick_list(value: Any, fields: tuple[str, ...]) -> Any:
+    return [_pick(item, fields) for item in value] if isinstance(value, list) else value
+
+
+def project_match(match: Any) -> Any:
+    """Reduce an API match to the allowlisted fields. Non-objects are returned unchanged."""
+    if not isinstance(match, dict):
+        return match
+    out = _pick(match, MATCH_FIELDS)
+    for key, fields in (("objectives", OBJECTIVE_FIELDS), ("mid_boss", MID_BOSS_FIELDS)):
+        if key in match:
+            out[key] = _pick_list(match[key], fields)
+    if "players" in match:
+        players = match["players"]
+        out["players"] = players
+        if isinstance(players, list):
+            out["players"] = []
+            for player in players:
+                kept = _pick(player, PLAYER_FIELDS)
+                if isinstance(player, dict):
+                    if "stats" in player:
+                        kept["stats"] = _pick_list(player["stats"], STAT_FIELDS)
+                    if "death_details" in player:
+                        kept["death_details"] = _pick_list(player["death_details"], DEATH_FIELDS)
+                out["players"].append(kept)
+    return out
+
+
+def project_line(line: str) -> str:
+    """One NDJSON line reduced to the allowlist; an unparseable line becomes ``null``."""
+    try:
+        return json.dumps(project_match(json.loads(line)), separators=(",", ":"), sort_keys=True)
+    except json.JSONDecodeError:
+        return "null"
+
+
 def parse_start_time(value: object) -> datetime | None:
     """Bulk rows carry ``"YYYY-MM-DD HH:MM:SS"`` (UTC, verified); per-match payloads an epoch."""
     try:
@@ -212,7 +265,10 @@ class HighRankDownloader:
 
     def _fetch_page(self, day: date, cursor: int) -> list[str]:
         """Lines of one page, from the on-disk response cache when present."""
-        page_path = self.root / "pages" / day.isoformat() / f"{cursor:012d}.ndjson.gz"
+        # The page size is part of the cache identity: a page cached with another size would
+        # make the "short page = last page" rule wrong.
+        name = f"{cursor:012d}-n{self.page_size}.ndjson.gz"
+        page_path = self.root / "pages" / day.isoformat() / name
         if page_path.exists():
             with gzip.open(page_path, "rt") as fh:
                 return [line for line in fh.read().splitlines() if line.strip()]
@@ -229,7 +285,8 @@ class HighRankDownloader:
             if exc.status != 404:  # 404 {"error": "No matches found"} is an empty page
                 raise
             text = ""
-        lines = [line for line in text.splitlines() if line.strip()]
+        # Projected before the first disk write: raw responses never touch the disk.
+        lines = [project_line(line) for line in text.splitlines() if line.strip()]
         _atomic_write(page_path, _gzip_bytes("\n".join(lines) + ("\n" if lines else "")))
         return lines
 
@@ -246,7 +303,7 @@ class HighRankDownloader:
         while True:
             lines = self._fetch_page(day, cursor)
             pages += 1
-            max_id = cursor
+            max_id: int | None = None
             for line in lines:
                 try:
                     match = json.loads(line)
@@ -254,7 +311,7 @@ class HighRankDownloader:
                     rejected["invalid_json"] += 1
                     continue
                 if isinstance(match, dict) and isinstance(match.get("match_id"), int):
-                    max_id = max(max_id, match["match_id"])
+                    max_id = max(max_id or 0, match["match_id"])
                 reason = validate_match(match, self.stratum, day)
                 if reason:
                     rejected[reason] += 1
@@ -262,11 +319,14 @@ class HighRankDownloader:
                     duplicates += 1
                 else:
                     matches[match["match_id"]] = json.dumps(
-                        match, separators=(",", ":"), sort_keys=True
+                        project_match(match), separators=(",", ":"), sort_keys=True
                     )
-            if len(lines) < self.page_size or max_id == cursor:
+            if len(lines) < self.page_size:
                 break
-            cursor = max_id + 1
+            if max_id is None or max_id < cursor:
+                # A full page without a usable id: the cursor cannot advance safely.
+                raise ApiError(f"{key}: full page at cursor {cursor} has no match id to page on")
+            cursor = max_id + 1  # an id equal to the (inclusive) cursor is a valid advance
         body = "".join(matches[i] + "\n" for i in sorted(matches))
         _atomic_write(day_path, _gzip_bytes(body))
         record = {
@@ -335,6 +395,14 @@ def write_manifest(root: Path) -> dict[str, Any]:
         "source": "https://api.deadlock-api.com (community Deadlock API, no API key)",
         "stratum": state.get("stratum"),
         "request": state.get("request"),
+        "stored_fields": {
+            "match": list(MATCH_FIELDS),
+            "player": list(PLAYER_FIELDS),
+            "stats": list(STAT_FIELDS),
+            "death_details": list(DEATH_FIELDS),
+            "objectives": list(OBJECTIVE_FIELDS),
+            "mid_boss": list(MID_BOSS_FIELDS),
+        },
         "eligibility": (
             "match_mode == Ranked, game_mode == Normal, match_outcome == TeamWin, "
             "not_scored == false, 12 players (6 per team), aligned stats snapshots, "
@@ -354,6 +422,32 @@ def write_manifest(root: Path) -> dict[str, Any]:
     manifest["written_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     _atomic_write(root / "manifest.json", json.dumps(manifest, indent=1).encode())
     return manifest
+
+
+def scrub(root: Path) -> dict[str, int]:
+    """Rewrite every stored file through the allowlist, then refresh hashes and the manifest.
+
+    Removes player identifiers from a corpus downloaded before the allowlist existed.
+    Idempotent. Cached pages of unfinished days are deleted (they are re-fetched on resume).
+    """
+    state_path = root / "state.json"
+    state = json.loads(state_path.read_text())
+    files = matches = 0
+    for path in sorted((root / "days").glob("*.ndjson.gz")):
+        with gzip.open(path, "rt") as fh:
+            lines = [project_line(line) for line in fh if line.strip()]
+        _atomic_write(path, _gzip_bytes("".join(line + "\n" for line in lines)))
+        record = state["days"].get(path.name.removesuffix(".ndjson.gz"))
+        if record is not None:
+            record["bytes"] = path.stat().st_size
+            record["sha256"] = sha256_file(path)
+        files += 1
+        matches += len(lines)
+    shutil.rmtree(root / "pages", ignore_errors=True)
+    state["scrubbed_at"] = datetime.now(UTC).isoformat(timespec="seconds")
+    _atomic_write(state_path, json.dumps(state, indent=1, sort_keys=True).encode())
+    write_manifest(root)
+    return {"files": files, "matches": matches}
 
 
 def iter_matches(root: Path):
@@ -376,9 +470,14 @@ def main(argv: list[str] | None = None) -> int:
     dl.add_argument("--min-interval", type=float, default=3.0, help="seconds between requests")
     mf = sub.add_parser("manifest", help="rewrite manifest.json from disk")
     mf.add_argument("--stratum", choices=sorted(STRATA), default="eternus")
+    sc = sub.add_parser("scrub", help="re-project stored files onto the field allowlist")
+    sc.add_argument("--stratum", choices=sorted(STRATA), default="eternus")
     args = parser.parse_args(argv)
 
     stratum = STRATA[args.stratum]
+    if args.command == "scrub":
+        print(json.dumps(scrub(data_root() / "api_highrank" / stratum.name)))
+        return 0
     if args.command == "manifest":
         manifest = write_manifest(data_root() / "api_highrank" / stratum.name)
         print(json.dumps({k: v for k, v in manifest.items() if k != "files"}, indent=1))

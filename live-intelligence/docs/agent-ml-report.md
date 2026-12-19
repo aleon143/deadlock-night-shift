@@ -15,9 +15,9 @@ Branch `research/li-ml`, worktree `.claude/worktrees/li-ml`. Final state, 2026-1
 
 | Thing | Location |
 |---|---|
-| Model to load | `.claude/worktrees/live-intelligence/live-intelligence/models/current` (symlink to `v1`), `model_version = v1+0aad8176-0d42dd0d` |
+| Model to load | `.claude/worktrees/live-intelligence/live-intelligence/models/current` (symlink to `v2`; `v1` is superseded and rejected by the loader), `model_version = v2+12c9a09e-3e89792b` |
 | DLNS-only model | `.../models/v0-dlns` |
-| Raw high-rank data + manifest | `.../data/api_highrank/eternus/` (624 MB) |
+| Raw high-rank data + manifest | `.../data/api_highrank/eternus/` (21 MB, allowlisted fields only) |
 | Snapshot datasets + manifests | `.../data/datasets/` |
 | Evaluation report | `docs/reports/model-eval.md` (+ `.json`, 4 PNG) |
 | Model and data docs | `docs/model.md`, `docs/data.md` |
@@ -32,23 +32,38 @@ export DLNS_LIVE_MODELS=/Users/alejandroleon/code/deadlock-night-shift/.claude/w
 uv run python -m dlns_live.acquire.highrank download --stratum eternus --days 120 --max-matches 20000
 uv run python -m dlns_live.ml.dataset dlns
 uv run python -m dlns_live.ml.dataset highrank --stratum eternus
-uv run python scripts/ml_report.py --name v1     # about 10 minutes
+uv run python scripts/ml_report.py --name v2     # about 10 minutes
 uv run ruff check . && uv run ruff format --check . && uv run pytest
 ```
 
 Without the two variables, data and models go to `data/` and `models/` in the project dir.
 No new dependency was added.
 
-## Headline numbers (from `docs/reports/model-eval.md`)
+## Headline numbers (from `docs/reports/model-eval.md`, v2; test results are exploratory)
 
 - Shipped recipe `highrank-dlnscal`: fit on 13,664 Eternus-average ranked matches, Platt slope
-  per tier from 341 DLNS training matches.
-- DLNS test split (102 pro matches, 817 rows): tier 1 log loss 0.493 [0.443, 0.550], Brier
-  0.165, ECE 0.044, AUC 0.838; tier 3 log loss 0.489 [0.433, 0.553], Brier 0.163, ECE 0.038,
-  AUC 0.842. Baseline logistic(time, soul difference): 0.509 [0.469, 0.554]. Constant: 0.693.
-- Eternus test split (2,929 matches), ranked-only model: tier 3 log loss 0.574 [0.565, 0.583],
-  ECE 0.011, AUC 0.755.
-- Latency: median 0.02-0.04 ms per call.
+  per tier from 341 DLNS training matches; monotone time weights.
+- DLNS test split (102 pro matches, 817 rows): tier 1 log loss 0.493 [0.443, 0.551], Brier
+  0.165, ECE 0.042, AUC 0.838; tier 2 0.495 [0.444, 0.553]; tier 3 0.494 [0.439, 0.556],
+  Brier 0.165, ECE 0.035, AUC 0.839. Baseline logistic(time, soul difference): 0.509
+  [0.469, 0.554]. Constant: 0.693.
+- Eternus test split (2,929 matches), tier 3: ranked-only recipe 0.575 [0.566, 0.583], ECE
+  0.012; the shipped recalibrated model 0.596 [0.582, 0.609], ECE 0.065.
+- Latency: median 0.02-0.05 ms per call.
+
+## Codex review r1 (model/serve), findings owned here
+
+| # | Verdict | What was done |
+|---|---|---|
+| 2 (P1) | confirmed (reproduced 74 % / 50 % / 22.5 %) | Time weights are now non-negative, capped at minute 40, coefficients constrained >= 0; retrained as v2 (10.0 % / 50 % / 89.3 %). Tests at 20-75 minutes with 300k-500k souls, all tiers. |
+| 4 (P1) | confirmed | Mid-boss claim credited only when `destroyed_time_s + 10 <= t`; test for kill at t, t-9, t-10, both payload shapes. model.md states that live supplies `mid_boss = None`, so tier 3 is not reached live. |
+| 5 (P2) | confirmed | Allowlist projection before both disk writes; existing corpus scrubbed in place (624 MB -> 21 MB, no `account_id` left), hashes and manifest regenerated; tests with injected name, country, account fields. Scratch probe files deleted. |
+| 13 (P2) | confirmed | Page size is part of the cache file name; a returned id equal to the cursor advances; a full page with no id raises. Two regression tests. |
+| 14 (P2) | confirmed | Client-wide not-before deadline survives exhausted retries; HTTP-date `Retry-After` parsed. Two tests. |
+| 15 (P2) | confirmed | `Bundle.load` validates schema, kinds, contiguous tiers, feature order, dimensions, finite/positive values, prior, files inside the bundle; `BundleError`; 14 malformed-manifest cases. Manifest schema is now `/2`. |
+| 16 (P2) | confirmed | Report and model.md call test results exploratory, give comparator sizes (206 + 135), and name the recipe behind every number. |
+| 17 (P2) | confirmed | Missing `death_details` / `objectives` / `mid_boss` raise `PayloadError` (no rows); empty lists stay valid. All 548 DLNS payloads have the collections. |
+| 18 (P2) | confirmed for the ML rows | `label_source = "api"` on every dataset row; `evaluate_frame` refuses missing or mixed sources. The glyph and minimap evaluators named in the finding are not mine and were not changed. |
 
 ## Decisions
 

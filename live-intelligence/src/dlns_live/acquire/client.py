@@ -12,6 +12,7 @@ import random
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from email.utils import parsedate_to_datetime
 
 import httpx
 
@@ -56,6 +57,7 @@ class PoliteClient:
         transport: httpx.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
+        wall: Callable[[], float] = time.time,
         rng: random.Random | None = None,
     ) -> None:
         self._http = httpx.Client(
@@ -72,6 +74,8 @@ class PoliteClient:
         self.budget_floor = budget_floor
         self._sleep = sleep
         self._clock = clock
+        self._wall = wall
+        self._not_before: float | None = None  # client-wide deadline from Retry-After
         self._rng = rng or random.Random()
         self._last_request: float | None = None
         self.stats = ClientStats()
@@ -95,6 +99,9 @@ class PoliteClient:
     def _throttle(self) -> None:
         if self._last_request is not None:
             self._pause(self.min_interval_s - (self._clock() - self._last_request))
+        if self._not_before is not None:
+            self._pause(self._not_before - self._clock())
+            self._not_before = None
         self._last_request = self._clock()
 
     def backoff_delay(self, attempt: int) -> float:
@@ -102,14 +109,18 @@ class PoliteClient:
         ceiling = min(self.backoff_cap_s, self.backoff_base_s * (2**attempt))
         return ceiling / 2 + self._rng.random() * ceiling / 2
 
-    @staticmethod
-    def retry_after_s(response: httpx.Response) -> float | None:
+    def retry_after_s(self, response: httpx.Response) -> float | None:
+        """Seconds to wait from ``Retry-After``: delta-seconds or an HTTP-date."""
         value = response.headers.get("retry-after")
         if value is None:
             return None
         try:
             return max(0.0, float(value))
         except ValueError:
+            pass
+        try:
+            return max(0.0, parsedate_to_datetime(value).timestamp() - self._wall())
+        except (TypeError, ValueError):
             return None
 
     def _respect_budget(self, response: httpx.Response) -> None:
@@ -150,7 +161,10 @@ class PoliteClient:
                 retry_after = self.retry_after_s(response)
                 delay = self.backoff_delay(attempt)
                 if retry_after is not None:
-                    delay = max(delay, min(retry_after, 3600.0))
+                    wait = min(retry_after, 3600.0)
+                    delay = max(delay, wait)
+                    # Remembered client-wide, so it also holds after the last attempt fails.
+                    self._not_before = self._clock() + wait
             if attempt < self.max_retries:
                 self.stats.retries += 1
                 self._pause(delay)

@@ -115,3 +115,46 @@ def test_pauses_when_budget_runs_low():
     client, fake = make_client(handler, min_interval_s=0.0)
     client.get("/x")
     assert fake.sleeps == [31.0]
+
+
+def test_retry_after_still_holds_after_retries_are_exhausted():
+    """Review r1 #14: the next call must wait even when this call gave up."""
+    times = []
+    fake_holder = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        times.append(fake_holder["fake"].now)
+        if len(times) == 1:
+            return httpx.Response(429, headers={"Retry-After": "45"}, text="slow down")
+        return httpx.Response(200, text="ok")
+
+    client, fake = make_client(handler, min_interval_s=3.0, max_retries=0)
+    fake_holder["fake"] = fake
+    with pytest.raises(ApiError):
+        client.get("/x")
+    assert client.get("/x").text == "ok"
+    assert times[1] - times[0] >= 45.0
+
+
+def test_retry_after_http_date_is_parsed():
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        if len(calls) == 1:
+            headers = {"Retry-After": "Sat, 19 Dec 2026 10:00:30 GMT"}
+            return httpx.Response(503, headers=headers, text="busy")
+        return httpx.Response(200, text="ok")
+
+    fake = FakeTime()
+    client = PoliteClient(
+        transport=httpx.MockTransport(handler),
+        min_interval_s=0.0,
+        backoff_base_s=0.001,
+        sleep=fake.sleep,
+        clock=fake.clock,
+        wall=lambda: 1797674400.0,  # 2026-12-19 10:00:00 UTC
+        rng=random.Random(7),
+    )
+    assert client.get("/x").text == "ok"
+    assert sum(fake.sleeps) == pytest.approx(30.0, abs=0.01)
