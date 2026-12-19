@@ -55,6 +55,8 @@ export interface Column {
    * colours the bar with the row's hero colour.
    */
   bar?: { mid?: number; hue?: 'accent' | 'row' };
+  /** Hero portraits in this column: 'lg' is 40 px (the heroes list); default is 32 px. */
+  portraitSize?: 'lg';
 }
 
 export interface TableRow {
@@ -62,6 +64,7 @@ export interface TableRow {
   cells: Record<string, Cell>;
   /** Flagged in text ("Low sample") as well as styling. */
   lowSample?: boolean;
-  side?: Side;  /** Lifted hero colour of the row, used by bars with `hue: 'row'`. */
+  side?: Side;
+  /** Lifted hero colour of the row, used by bars with `hue: 'row'`. */
   hue?: string;
 }

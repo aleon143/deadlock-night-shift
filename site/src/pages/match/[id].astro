@@ -12,7 +12,8 @@ import EmptyState from '../../components/EmptyState.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import SideBadge from '../../components/SideBadge.svelte';
 import type { GameStatus, Lane, ObjectiveKind, Side } from '../../lib/contracts.gen';
-import { loadMatch, matchIds } from '../../lib/data';
+import { heroHeaderArt, loadMatch, matchIds } from '../../lib/data';
+import { mostPickedHero } from '../../lib/header-art';
 import { formatDuration } from '../../lib/format';
 import { REASON_LABELS, SIDE_LABELS, STAGE_LABELS, formatDateTime } from '../../lib/matches-list';
 import { href } from '../../lib/nav';
@@ -52,6 +53,8 @@ const amberName = teamName('amber');
 const sapphireName = teamName('sapphire');
 const title = sideOf('amber')?.team && sideOf('sapphire')?.team ? `${amberName} vs ${sapphireName}` : `Match ${h.match_id}`;
 const winnerName = teamName(h.winning_side);
+// Every hero is picked once per game, so the lowest hero id stands in as the tie-break.
+const art = heroHeaderArt(mostPickedHero(m.sides.flatMap((s) => s.players.map((p) => ({ hero: p.hero, picks: 1 })))));
 const sides = (['amber', 'sapphire'] as const).map(sideOf).filter((s) => s !== undefined);
 
 /** "12:34", or the contract's reason when the time is unavailable. */
@@ -124,7 +127,7 @@ const strip = m.series_strip;
     { label: `Match ${h.match_id}` },
   ]}
 >
-  <PageHeader eyebrow={h.event.name} title={title} subtitle={`${winnerName} won as ${SIDE_LABELS[h.winning_side]} in ${formatDuration(h.duration_s)}.`}>
+  <PageHeader art={art} eyebrow={h.event.name} title={title} subtitle={`${winnerName} won as ${SIDE_LABELS[h.winning_side]} in ${formatDuration(h.duration_s)}.`}>
     <dl class="meta-list" slot="meta">
       <div><dt>Stage</dt><dd>{h.stage === null ? 'Ungrouped' : STAGE_LABELS[h.stage]}{h.region ? ` · ${h.region}` : ''}</dd></div>
       {h.game_number !== null && <div><dt>Series game</dt><dd>{h.series_id !== null ? <a href={href(`series/${h.series_id}/`)}>Game {h.game_number}</a> : `Game ${h.game_number}`}</dd></div>}

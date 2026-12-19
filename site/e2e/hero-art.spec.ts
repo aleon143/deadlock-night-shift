@@ -255,7 +255,8 @@ test.describe('hero portraits', () => {
     if (!first) throw new Error('unreachable');
     const img = table.locator('tbody tr', { has: page.getByRole('link', { name: first.hero.name, exact: true }) }).locator('img');
     expect(pathOf(await img.evaluate((el: HTMLImageElement) => el.src))).toBe(`/${first.hero.portrait}`);
-    expect(await img.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(32);
+    // The heroes list uses 40 px portraits (the others 32 px).
+    expect(await img.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(40);
     await expectLoaded(table.locator('tbody th img'));
   });
 

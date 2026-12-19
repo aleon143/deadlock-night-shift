@@ -1,27 +1,53 @@
 ---
+import { liftHeroColour } from '../lib/hero-colour';
+import { assetHref } from '../lib/nav';
 /**
  * Page header with "the beam": a narrow, soft shaft of accent light falling
  * from the top centre (~6% opacity). One per page, never behind data.
+ *
+ * Compact (default): short, with optional dimmed hero art on the right. Like HeroBanner the art
+ * shows at 50% in the art window and at 16% wherever text can sit (scrim), so text contrast
+ * holds on any background. The hero colour is a hairline edge only, never text or meaning.
  */
 interface Props {
   title: string;
   eyebrow?: string;
   subtitle?: string;
+  /** Dimmed hero art behind the right of the header: site-relative background path and the hero's raw accent. */
+  art?: { background: string; accent?: string | null } | null;
+  /** Short header (default). `false` keeps the tall header with the beam, for the home page. */
+  compact?: boolean;
 }
-const { title, eyebrow, subtitle } = Astro.props;
+const { title, eyebrow, subtitle, art = null, compact = true } = Astro.props;
+const background = art ? assetHref(art.background) : null;
+const edge = liftHeroColour(art?.accent ?? null);
 ---
 
-<header class="page-header">
-  <div class="beam" aria-hidden="true"></div>
+<header
+  class:list={['page-header', { compact, 'has-art': background !== null }]}
+  style={edge ? `--hero-accent: ${edge}` : undefined}
+  data-art={background ? 'yes' : 'no'}
+>
+  {
+    background ? (
+      <>
+        <img class="bg" src={background} alt="" width="1280" height="722" loading="lazy" decoding="async" fetchpriority="low" />
+        <div class="scrim" aria-hidden="true" />
+      </>
+    ) : (
+      <div class="beam" aria-hidden="true" />
+    )
+  }
   <div class="container inner">
     <div class="titles">
       {eyebrow && <p class="eyebrow">{eyebrow}</p>}
       <h1>{title}</h1>
-      {subtitle && <p class="subtitle">{subtitle}</p>}
+      {subtitle && <p class="subtitle" title={subtitle}>{subtitle}</p>}
     </div>
     {Astro.slots.has('meta') && <div class="meta"><slot name="meta" /></div>}
   </div>
   <div class="container"><div class="rib" aria-hidden="true"><span></span></div></div>
+  {edge && <div class="edge" aria-hidden="true"></div>}
 </header>
 
 <style>
@@ -89,9 +115,77 @@ const { title, eyebrow, subtitle } = Astro.props;
       opacity: 0;
     }
   }
+  .compact {
+    --art-opacity: 0.5;
+    --scrim: 68%;
+    --text-zone: 100%;
+    --hero-accent: var(--accent);
+    padding-top: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+  .compact h1 {
+    font-size: var(--text-xl);
+  }
+  .compact .inner {
+    padding-bottom: var(--space-4);
+  }
+  .compact .titles {
+    gap: var(--space-1);
+  }
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: right center;
+    opacity: var(--art-opacity, 0.5);
+    pointer-events: none;
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--bg) var(--scrim, 68%), transparent) 0%,
+      color-mix(in srgb, var(--bg) var(--scrim, 68%), transparent) var(--text-zone),
+      transparent calc(var(--text-zone) + 16%)
+    );
+  }
+  .edge {
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--hero-accent) 18%, transparent 70%);
+    opacity: 0.7;
+  }
+  @media (min-width: 640px) {
+    .compact .subtitle {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: var(--text-sm);
+    }
+  }
+  /* Wide screens: the right 36% stays free of text, for the art (as in HeroBanner). */
+  @media (min-width: 1024px) {
+    .has-art {
+      --text-zone: 64%;
+    }
+    .has-art .inner {
+      padding-right: max(var(--space-6), calc(36vw - max(0px, (100vw - var(--content-max)) / 2)));
+    }
+  }
   @media (max-width: 640px) {
     .page-header {
       padding-top: var(--space-6);
+    }
+    .compact {
+      padding-top: var(--space-4);
     }
     h1 {
       font-size: var(--text-xl);

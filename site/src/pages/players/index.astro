@@ -3,7 +3,7 @@ import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import PlayersExplorer from '../../components/PlayersExplorer.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
-import { hasData, loadMatches, loadPlayers } from '../../lib/data';
+import { hasData, latestEventHeaderArt, loadMatches, loadPlayers } from '../../lib/data';
 import { withMinGames } from '../../lib/entity-tables';
 import { headRows, INITIAL_ROWS } from '../../lib/initial-rows';
 import { dataUrl, href } from '../../lib/nav';
@@ -20,7 +20,9 @@ const initialCounts = players
 ---
 
 <AppShell title="Players" current="players" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Players' }]}>
-  <PageHeader eyebrow="Directory" title="Players" subtitle="Every player with a counted game. Filter the scope and set the minimum games; rates carry their 95% interval." />
+  <PageHeader art={latestEventHeaderArt()} eyebrow="Directory" title="Players" subtitle="Every player with a counted game. Filter the scope and set the minimum games; rates carry their 95% interval.">
+    {players && <p slot="meta">{players.rows.length} players</p>}
+  </PageHeader>
   <div class="container page">
     {
       players ? (

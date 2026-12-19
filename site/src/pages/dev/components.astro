@@ -105,7 +105,7 @@ const bannerStates: { id: string; title: string; art: PageHero['art'] }[] = [
 // Bars and portrait rings: hero colours are lifted (never raw) so a dark accent stays visible.
 const barHues = ['#23549D', '#C9482F', null, '#7A9E3B'].map((c) => liftHeroColour(c) ?? undefined);
 const barColumns = [
-  { key: 'hero', label: 'Hero', kind: 'entity' as const },
+  { key: 'hero', label: 'Hero', kind: 'entity' as const, portraitSize: 'lg' as const },
   { key: 'games', label: 'Games', kind: 'int' as const, bar: {} },
   { key: 'wr', label: 'Win rate', kind: 'pct' as const, bar: { mid: 0.5, hue: 'row' as const } },
   { key: 'zero', label: 'All zero', kind: 'int' as const, bar: {} },
@@ -768,6 +768,20 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
             </>
           ))
         }
+        <h3 class="sub-h">Page header · compact with hero art (art dimmed to 16 % behind text)</h3>
+        <div class="banner-frame" data-header="compact-art">
+          <PageHeader art={exampleHero.art.background ? { background: exampleHero.art.background, accent: exampleHero.art.accent } : null} eyebrow="Directory" title="Compact header" subtitle="Short header with the hero's background dimmed on the right and a hero-colour hairline along the bottom.">
+            <p slot="meta">12 heroes · 340 matches</p>
+          </PageHeader>
+        </div>
+        <h3 class="sub-h">Page header · compact without art (the beam)</h3>
+        <div class="banner-frame" data-header="compact-beam">
+          <PageHeader eyebrow="Reference" title="Compact header" subtitle="Pages without a hero keep the beam." />
+        </div>
+        <h3 class="sub-h">Page header · tall (home)</h3>
+        <div class="banner-frame" data-header="tall">
+          <PageHeader compact={false} eyebrow="Deadlock Night Shift" title="Tall header" subtitle="The home page keeps the tall header." />
+        </div>
         <h3 class="sub-h">MatchScoreboard · winner (contract example)</h3>
         <MatchScoreboard side={boardWinner} durationS={exampleMatch.header.duration_s} links={false} id="gal-sb-winner" />
         <h3 class="sub-h">MatchScoreboard · team unknown, damage not recorded, player left early</h3>

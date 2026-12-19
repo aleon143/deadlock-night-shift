@@ -125,7 +125,7 @@
     { key: 'player', label: 'Player', kind: 'entity', priority: 'primary' },
     { key: 'team', label: 'Team', kind: 'entity', priority: 'secondary' },
     { key: 'games', label: 'Games', kind: 'int' },
-    { key: 'value', label: ranking?.label ?? board.name, kind: 'int', align: 'end', priority: 'primary' },
+    { key: 'value', label: ranking?.label ?? board.name, kind: 'int', align: 'end', priority: 'primary', bar: {} },
   ]);
   const rankRows = $derived<TableRow[]>(
     (ranking?.entries ?? []).map((entry) => ({

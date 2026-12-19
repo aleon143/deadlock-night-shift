@@ -80,6 +80,7 @@
   });
   // Bar maxima come from the full rows (before sorting and paging), so a bar means the same on
   // every page.
+  const hasLarge = $derived(columns.some((c) => c.portraitSize === 'lg'));
   const maxima = $derived(Object.fromEntries(columns.filter((c) => c.bar).map((c) => [c.key, columnMax(rows, c.key)])));
   const hasSecondary = $derived(columns.some((c) => c.priority === 'secondary'));
 
@@ -140,13 +141,13 @@
   }
 </script>
 
-{#snippet portraitBox(c: RichCell)}
-  <span class="portrait" style:--ring={c.hue ?? 'var(--hero-fallback)'} aria-hidden="true">
-    {#if c.portrait}<img src={c.portrait} alt="" width="32" height="32" loading="lazy" />{:else}{c.text.slice(0, 2)}{/if}
+{#snippet portraitBox(c: RichCell, lg = false)}
+  <span class="portrait" class:lg style:--ring={c.hue ?? 'var(--hero-fallback)'} aria-hidden="true">
+    {#if c.portrait}<img src={c.portrait} alt="" width={lg ? 40 : 32} height={lg ? 40 : 32} loading="lazy" />{:else}{c.text.slice(0, 2)}{/if}
   </span>
 {/snippet}
 
-<div class="dt" class:more={moreColumns}>
+<div class="dt" class:more={moreColumns} class:lg-rows={hasLarge}>
   {#if !hideCaption || note || hasSecondary}
     <div class="dt-top">
       <!-- A hidden caption hides only the title: the note carries thresholds and missing-data
@@ -220,7 +221,7 @@
                   <th scope="row" class="sticky-col a-{align(col)}">
                     <span class="first">
                       {#if r?.portrait !== undefined}
-                        {@render portraitBox(r)}
+                        {@render portraitBox(r, col.portraitSize === 'lg')}
                       {/if}
                       {#if r?.href}
                         <a class="entity" href={r.href}>{r.text}</a>
@@ -251,7 +252,7 @@
                       </ul>
                     {:else if r?.portrait !== undefined}
                       <span class="first">
-                        {@render portraitBox(r)}
+                        {@render portraitBox(r, col.portraitSize === 'lg')}
                         {#if r.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r.text}</span>{/if}
                       </span>
                     {:else if r?.href}
@@ -263,7 +264,7 @@
                     {#if col.bar}
                       {@const max = maxima[col.key] ?? 0}
                       <span class="bar" class:row-hue={col.bar.hue === 'row' && row.hue} aria-hidden="true" style="--w:{barWidth(cellNumber(cell), max)}%">
-                        {#if col.bar.mid !== undefined && max > 0}<span class="bar-mid" style="--m:{Math.min(100, (col.bar.mid / max) * 100)}%"></span>{/if}
+                        {#if col.bar.mid !== undefined && max >= col.bar.mid && cellNumber(cell) !== null}<span class="bar-mid" style="--m:{Math.min(100, (col.bar.mid / max) * 100)}%"></span>{/if}
                       </span>
                     {/if}
                     {#if cell === null || cell === undefined}<span class="visually-hidden">not available</span>{/if}
@@ -500,6 +501,14 @@
     font-weight: 600;
     color: var(--text-muted);
     overflow: hidden;
+  }
+  .lg-rows th,
+  .lg-rows td {
+    height: calc(var(--portrait-lg) + 8px);
+  }
+  .portrait.lg {
+    width: var(--portrait-lg);
+    height: var(--portrait-lg);
   }
   .portrait img {
     width: 100%;

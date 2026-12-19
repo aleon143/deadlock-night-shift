@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { FactsHeroMatch, PageHero, PageHeroes } from '../src/lib/contracts.gen';
 import {
+  HERO_COLUMNS,
   heroDirectory,
   heroFilterDefs,
   heroRowsFromFacts,
@@ -29,6 +30,20 @@ describe('heroes list', () => {
     const hero = row?.cells.hero as RichCell;
     expect(hero.href).toMatch(/hero\/\d+\/$/);
     expect((row?.cells.pick_rate as RichCell).text).toMatch(/%$/);
+  });
+
+  it('puts magnitude bars on pick and win rate and carries the hero colour on each row', () => {
+    const first = heroes.rows[0] as (typeof heroes.rows)[number];
+    const colours = new Map([[first.hero.hero_id, '#aabbcc']]);
+    const rows = heroTableRows(heroes.rows, colours);
+    expect(rows[0]?.hue).toBe('#aabbcc');
+    expect((rows[0]?.cells.hero as RichCell).hue).toBe('#aabbcc');
+    for (const key of ['pick_rate', 'win_rate']) {
+      const col = HERO_COLUMNS.find((c) => c.key === key);
+      expect(col?.bar).toEqual(key === 'win_rate' ? { mid: 0.5, hue: 'row' } : { hue: 'row' });
+    }
+    expect(HERO_COLUMNS.find((c) => c.key === 'hero')?.portraitSize).toBe('lg');
+    expect(heroTableRows(heroes.rows)[0]?.hue).toBeUndefined();
   });
 
   it('resolves the exported portrait path against the site base (docs/schema.md "Hero art")', () => {

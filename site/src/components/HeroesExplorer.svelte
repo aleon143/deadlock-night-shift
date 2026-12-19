@@ -30,8 +30,10 @@
     /** Unique per page: DataTable element ids derive from it. */
     id?: string;
     filterLabel?: string;
+    /** Lifted hero colours by hero id (build-time `heroColours()`); bars and portrait rings. */
+    colours?: Record<string, string>;
   }
-  let { rows, dimensions, scopeMatches, factsUrl, pinned, id = 'heroes', filterLabel = 'Hero filters' }: Props = $props();
+  let { rows, dimensions, scopeMatches, factsUrl, pinned, id = 'heroes', filterLabel = 'Hero filters', colours = {} }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const filters = heroFilterDefs(dimensions);
@@ -52,7 +54,7 @@
   const scoped = $derived(
     query.isDefaultScope || facts === null ? rows : heroRowsFromFacts(facts, query.filter, directory, LOW_SAMPLE_GAMES),
   );
-  const shown = $derived(heroTableRows(scoped));
+  const shown = $derived(heroTableRows(scoped, new Map(Object.entries(colours).map(([k, v]) => [Number(k), v]))));
   const matches = $derived(query.isDefaultScope || facts === null ? scopeMatches : (scoped[0]?.pick_rate.denominator ?? 0));
   const note = $derived(
     `${shown.length} heroes picked in ${matches} matches · win rates under ${LOW_SAMPLE_GAMES} picks are flagged · ` +

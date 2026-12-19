@@ -6,6 +6,11 @@ import {
   COVERAGE_EVENTS_ANCHOR,
   EVENT_COLUMNS,
   eventListRows,
+  HERO_POOL_COLUMNS,
+  PLAYER_COLUMNS,
+  TEAM_COLUMNS,
+  TEAM_HERO_POOL_COLUMNS,
+  playerHeroPoolRows,
   notCountedCell,
   notCountedText,
   filterFacetRows,
@@ -297,6 +302,20 @@ describe('player and team pages', () => {
     // A hero without exported art keeps the key, as null: the table shows the initials fallback.
     const [textOnly] = matchHistoryRows([{ ...first, hero: { hero_id: 1, name: 'X', portrait: null } }]);
     expect(rich(textOnly?.cells.hero)).toHaveProperty('portrait', null);
+  });
+
+  it('hero pool rows carry the hero colour and the games column has a row-hued bar', () => {
+    const pool = [
+      { hero: { hero_id: 5, name: 'Five', portrait: null }, games: 4, win_rate: rate(2, 4), kda: { value: 2, n: 4 }, souls_per_min: { value: 500, n: 4 } },
+    ] as unknown as PagePlayer['hero_pool'];
+    const [row] = playerHeroPoolRows(pool, new Map([[5, '#112233']]));
+    expect(row?.hue).toBe('#112233');
+    expect(rich(row?.cells.hero).hue).toBe('#112233');
+    expect(HERO_POOL_COLUMNS.find((c) => c.key === 'games')?.bar).toEqual({ hue: 'row' });
+    expect(TEAM_HERO_POOL_COLUMNS.find((c) => c.key === 'picks')?.bar).toEqual({ hue: 'row' });
+    expect(playerHeroPoolRows(pool)[0]?.hue).toBeUndefined();
+    expect(PLAYER_COLUMNS.find((c) => c.key === 'games')?.bar).toBeDefined();
+    expect(TEAM_COLUMNS.find((c) => c.key === 'games')?.bar).toBeDefined();
   });
 
   it('filters history rows by prefixed facets', () => {

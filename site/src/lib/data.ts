@@ -14,6 +14,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { liftHeroColour } from './hero-colour';
+import { headerArt, mostPickedHero, type HeaderArt } from './header-art';
 import type {
   AccountId,
   EventId,
@@ -106,6 +107,23 @@ export function heroColours(): Map<number, string> {
     heroColourMap = map;
   }
   return heroColourMap;
+}
+
+/** Header art for a hero id (null: no hero, no hero page or no pinned background). */
+export function heroHeaderArt(heroId: number | null): HeaderArt | null {
+  return headerArt(heroId, (id) => (hasData(`pages/hero/${id}.json`) ? loadHero(id) : null));
+}
+
+/** Header art for the most-picked hero of an event page payload. */
+export function eventHeaderArt(event: Pick<PageEvent, 'hero_picks'>): HeaderArt | null {
+  return heroHeaderArt(mostPickedHero(event.hero_picks));
+}
+
+/** Header art for the latest event's most-picked hero (list pages and Records). */
+export function latestEventHeaderArt(): HeaderArt | null {
+  const latest = [...loadMatches().dimensions.events].sort((a, b) => b.order - a.order)[0];
+  if (!latest || !hasData(`pages/event/${latest.event_id}.json`)) return null;
+  return eventHeaderArt(loadEvent(latest.event_id));
 }
 
 /** Whether an optional page file exists (lets a page degrade while its exporter is missing). */

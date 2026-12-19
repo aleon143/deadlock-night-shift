@@ -44,9 +44,28 @@ describe('DataTable bars', () => {
       { key: 'name', label: 'Name' },
       { key: 'wr', label: 'WR', kind: 'pct', bar: { mid: 0.5, hue: 'row' } },
     ]);
-    expect(container.querySelectorAll('.bar-mid')).toHaveLength(3);
+    // One tick per row with a value; the row with a null value has none.
+    const ticks = [...container.querySelectorAll('.bar-mid')] as HTMLElement[];
+    expect(ticks).toHaveLength(2);
+    // Column max 0.6: a mid of 0.5 sits at 5/6 of the bar.
+    for (const tick of ticks) expect(parseFloat(tick.style.getPropertyValue('--m'))).toBeCloseTo((0.5 / 0.6) * 100, 5);
     const first = container.querySelector('tbody tr') as HTMLElement;
     expect(first.style.getPropertyValue('--row-hue')).toBe('#ff8800');
+  });
+
+  it('draws no mid tick when the column max is below mid', () => {
+    const low = rows.map((r) => ({ ...r, cells: { ...r.cells, wr: 0.3 } }));
+    const { container } = table([{ key: 'name', label: 'Name' }, { key: 'wr', label: 'WR', kind: 'pct', bar: { mid: 0.5 } }], 25, low);
+    expect(container.querySelectorAll('.bar')).toHaveLength(3);
+    expect(container.querySelectorAll('.bar-mid')).toHaveLength(0);
+  });
+
+  it('uses 40 px portraits in a column with portraitSize lg', () => {
+    const withPortrait = rows.map((r) => ({ ...r, cells: { ...r.cells, name: { text: 'A', portrait: '/p.webp' } } }));
+    const lg = table([{ key: 'name', label: 'Name', kind: 'entity', portraitSize: 'lg' }], 25, withPortrait);
+    expect(lg.container.querySelector('.portrait.lg img')?.getAttribute('width')).toBe('40');
+    const std = table([{ key: 'name', label: 'Name', kind: 'entity' }], 25, withPortrait);
+    expect(std.container.querySelector('.portrait.lg')).toBeNull();
   });
 
   it('draws no bar for columns without the option and no NaN for all-zero columns', () => {

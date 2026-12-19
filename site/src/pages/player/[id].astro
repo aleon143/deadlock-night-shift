@@ -5,7 +5,8 @@ import DataTable from '../../components/DataTable.svelte';
 import FilteredTable from '../../components/FilteredTable.svelte';
 import FormChart from '../../components/FormChart.svelte';
 import StatTile from '../../components/StatTile.svelte';
-import { loadPlayer, playerIds } from '../../lib/data';
+import { heroColours, heroHeaderArt, loadPlayer, playerIds } from '../../lib/data';
+import { mostPickedHero } from '../../lib/header-art';
 import {
   HERO_POOL_COLUMNS,
   MATCH_HISTORY_COLUMNS,
@@ -30,6 +31,7 @@ export function getStaticPaths() {
 
 const p = loadPlayer(Number(Astro.params.id));
 const name = p.player.name;
+const art = heroHeaderArt(mostPickedHero(p.hero_pool.map((r) => ({ hero: r.hero, picks: r.games }))));
 const winRate = rateTile(p.record.win_rate);
 const averages = [
   ['KDA', p.averages.kda, 2, undefined],
@@ -50,7 +52,7 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
   current="players"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Players', href: href('players/') }, { label: name }]}
 >
-  <PageHeader eyebrow="Player" title={name} subtitle={p.player.name_source === 'account_id' ? 'Shown by account id: no handle on record.' : undefined}>
+  <PageHeader art={art} eyebrow="Player" title={name} subtitle={p.player.name_source === 'account_id' ? 'Shown by account id: no handle on record.' : undefined}>
     <Fragment slot="meta">
       <span>
         <span class="eyebrow">Current team</span>{' '}
@@ -124,7 +126,7 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
         caption="Hero pool"
         hideCaption
         columns={HERO_POOL_COLUMNS}
-        rows={playerHeroPoolRows(p.hero_pool)}
+        rows={playerHeroPoolRows(p.hero_pool, heroColours())}
         initialSort={{ key: 'games', direction: 'descending' }}
         pageSize={0}
         emptyTitle="No heroes"

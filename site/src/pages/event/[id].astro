@@ -4,7 +4,7 @@ import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
 import SeriesList from '../../components/SeriesList.astro';
 import EmptyState from '../../components/EmptyState.svelte';
-import { eventIds, hasData, loadEvent, loadGlossary } from '../../lib/data';
+import { eventHeaderArt, eventIds, hasData, heroColours, loadEvent, loadGlossary } from '../../lib/data';
 import {
   HERO_PICK_COLUMNS,
   PERFORMER_COLUMNS,
@@ -40,7 +40,7 @@ const ungrouped = gameLinks(event.ungrouped_games);
   current="events"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Events', href: href('events/') }, { label: event.event.name }]}
 >
-  <PageHeader eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={eventSubtitle(dates, event.regions)} />
+  <PageHeader art={eventHeaderArt(event)} eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={eventSubtitle(dates, event.regions)} />
   <div class="container page">
     <p class="muted sample">
       Scope: {event.scope.label} · {event.series.length} series · {event.ungrouped_games.length} games without a series
@@ -111,7 +111,7 @@ const ungrouped = gameLinks(event.ungrouped_games);
         caption="Hero picks"
         hideCaption
         columns={HERO_PICK_COLUMNS}
-        rows={heroPickRows(event.hero_picks)}
+        rows={heroPickRows(event.hero_picks, heroColours())}
         initialSort={{ key: 'pick_rate', direction: 'descending' }}
         pageSize={0}
         emptyTitle="No hero picks"

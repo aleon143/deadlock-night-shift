@@ -2,7 +2,7 @@
 import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
-import { hasData, loadCoverage, loadMatches } from '../../lib/data';
+import { hasData, latestEventHeaderArt, loadCoverage, loadMatches } from '../../lib/data';
 import { EVENT_COLUMNS, eventListRows } from '../../lib/entity-tables';
 import { href } from '../../lib/nav';
 
@@ -10,13 +10,16 @@ const { dimensions } = loadMatches();
 const coverage = loadCoverage();
 const rows = eventListRows(dimensions, coverage.events, (id) => hasData(`pages/event/${id}.json`));
 const counted = coverage.totals.eligible + coverage.totals.eligible_no_sides;
+const art = latestEventHeaderArt();
 ---
 
 <AppShell title="Events" current="events" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Events' }]}>
-  <PageHeader eyebrow="Tournaments" title="Events" subtitle="Every Night Shift event in the archive, newest first, with how many of its games count in the stats." />
+  <PageHeader art={art} eyebrow="Tournaments" title="Events" subtitle="Every Night Shift event in the archive, newest first, with how many of its games count in the stats.">
+    <p slot="meta">{dimensions.events.length} events · {counted} counted games</p>
+  </PageHeader>
   <div class="container page">
     <p class="muted sample">
-      {dimensions.events.length} events · {counted} counted games · see <a href={href('coverage/')}>coverage</a> for every game not in stats.
+      See <a href={href('coverage/')}>coverage</a> for every game not in stats.
     </p>
     <p class="muted sample" id="not-counted-note">
       Not counted: games still pending at the match API, and games not in stats (forfeit, unavailable or rejected). Games without sides are already in Counted games: they count for players and heroes only, since their sides are unknown.
