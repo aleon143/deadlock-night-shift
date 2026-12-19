@@ -338,8 +338,13 @@ def test_r3_4_a_structure_event_does_not_bring_back_withheld_features(tmp_path):
             return []
 
     class Tracker:
+        lost_before_join: dict = {}
+
         def __init__(self, **_):
             pass
+
+        def counts_known(self):
+            return True
 
         def update(self, structures, t):
             return [("amber:walker:0", t)] if t == 130.0 else []
@@ -447,3 +452,38 @@ def test_r3_16_a_cut_through_a_url_cannot_leak_its_query(monkeypatch):
     tail = deque(lines, maxlen=12)
     text = "\n".join(redact(x.decode().rstrip()) for x in tail).strip()[-1500:]
     assert "SECRET" not in text and "token" not in text
+
+
+def test_structures_lost_before_joining_are_counted_only_once_all_are_known(tmp_path):
+    """Codex model-serve r1 #8: joining late must not turn unknown history into zero losses."""
+
+    class Reader:
+        def is_minimap_visible(self, crop):
+            return True
+
+        def read(self, crop):
+            return []
+
+    class Tracker:
+        def __init__(self, **_):
+            self.lost_before_join, self.n = {}, 0
+
+        def counts_known(self):
+            return self.n >= 20
+
+        def update(self, structures, t):
+            self.n += 1
+            if self.n == 20:
+                self.lost_before_join = {"amber:guardian:0": None, "amber:walker:1": None}
+            if self.n == 25:
+                self.lost_before_join = {"amber:guardian:0": None}
+            return []
+
+    pipeline = make(Store(tmp_path / "live.sqlite"), minimap=(Reader(), Tracker))
+    snaps = [step(pipeline, 100 + i, 600 + i) for i in range(40)]
+    lost = [s["sides"]["amber"]["structures_lost"] for s in snaps]
+    assert lost[10] is None
+    assert next(x for x in lost if x is not None) == {"guardian": 1, "walker": 1}
+    assert snaps[-1]["sides"]["amber"]["structures_lost"] == {"guardian": 1, "walker": 0}
+    assert snaps[-1]["sides"]["sapphire"]["structures_lost"] == {}
+    assert not [e for e in pipeline.engine.match.events if e.type == "objective"]

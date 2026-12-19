@@ -75,6 +75,7 @@ class Pipeline:
         self.engine = Engine(source_id, store, store.corrections(source_id))
         self._tracker = None
         self._tracker_match: str | None = None
+        self._late_lost: set[str] = set()
         self._n = 0
         # The match last written and the key it was written under. The object is held, not
         # its id(): a finished match is freed and its id() can be handed to a later one.
@@ -247,14 +248,28 @@ class Pipeline:
             return
         if tick.clock.game_time_s is None:
             return  # replay or untrusted clock: the minimap shown is not the live one
-        if self._tracker_match != tick.match.match_key:
+        m = tick.match
+        if self._tracker_match != m.match_key:
             self._tracker = self.minimap[1](fps=self.fps)
-            self._tracker_match = tick.match.match_key
-        tick.match.objectives_observed = True
+            self._tracker_match, self._late_lost = m.match_key, set()
+        was_known = m.objectives_observed
         destroyed = self._tracker.update(obs.structures, obs.video_time_s)
+        # Structures already gone when the tracker first saw the map: counted, but no event,
+        # since nobody saw them fall. Withdrawn if the icon shows up after all.
+        late = set(self._tracker.lost_before_join)
+        for key, step in [(k, 1) for k in late - self._late_lost] + [
+            (k, -1) for k in self._late_lost - late
+        ]:
+            owner, kind = key.split(":")[0], key.split(":")[1]
+            m.structures_lost[owner][kind] = m.structures_lost[owner].get(kind, 0) + step
+        changed = late != self._late_lost
+        self._late_lost = late
+        # Counts are stated only once every structure's state is known (late join).
+        m.objectives_observed = self._tracker.counts_known()
         if destroyed:
             events = self.engine.apply_structure_events(destroyed, tick.clock.game_time_s)
             tick.new_events.extend(events)
+        if destroyed or changed or was_known != m.objectives_observed:
             if tick.features is not None:  # the engine withheld them: stay withheld
                 tick.features = self.engine.features(tick.clock.game_time_s)
             tick.state["sides"] = self.engine._state(obs, tick.phase, tick.clock.game_time_s)[
