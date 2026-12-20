@@ -51,7 +51,7 @@ test.describe('J4 event standings → series → match', () => {
     // On a phone the column is secondary: behind "More columns".
     const more = page.getByRole('button', { name: 'More columns' });
     if (await more.isVisible()) await more.click();
-    await expect(table.getByRole('columnheader')).toHaveCount(5);
+    await expect(table.getByRole('columnheader')).toHaveCount(4);
     for (const old of ['No sides', 'Pending', 'Not in stats']) {
       await expect(table.getByRole('columnheader', { name: old, exact: true })).toHaveCount(0);
     }

@@ -207,7 +207,7 @@ describe('events list', () => {
       expect(notCountedCell(undefined)).toBeNull();
     });
     it('replaces the three count columns and explains each part in its title', () => {
-      expect(EVENT_COLUMNS.map((c) => c.key)).toEqual(['event', 'date', 'regions', 'counted', 'not_counted']);
+      expect(EVENT_COLUMNS.map((c) => c.key)).toEqual(['event', 'date', 'counted', 'not_counted']);
       const column = EVENT_COLUMNS.find((c) => c.key === 'not_counted');
       expect(column?.sortable).toBe(true);
       expect(column?.title).toMatch(/sides unknown.*match API.*forfeit, unavailable or rejected/i);

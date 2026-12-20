@@ -411,7 +411,6 @@ export function notCountedCell(counts: CoverageCounts | undefined): RichCell | n
 export const EVENT_COLUMNS: Column[] = [
   { key: 'event', label: 'Event', kind: 'entity', sortable: true },
   { key: 'date', label: 'Start', kind: 'text', sortable: true, defaultDirection: 'descending' },
-  { key: 'regions', label: 'Regions', kind: 'text' },
   { key: 'counted', label: 'Counted games', title: 'Games in stats (eligible and eligible without sides)', kind: 'int', sortable: true },
   {
     key: 'not_counted',
@@ -452,7 +451,6 @@ export function eventListRows(
             text: formatDate(event.start_date),
             sort: event.start_date ?? null,
           },
-          regions: event.regions.join(', ') || DASH,
           counted: c ? c.eligible + c.eligible_no_sides : null,
           not_counted: notCountedCell(c),
         },
