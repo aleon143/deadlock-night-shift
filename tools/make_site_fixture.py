@@ -3,7 +3,8 @@
 CI has no raw archive (it is git-ignored and lives in the ``match-archive`` release), so the
 site's build, Vitest and Playwright run against this small committed slice instead of the full
 export. It is real data from real matches: weeks 3 and 4 (EU and NA qualifiers and finals,
-including the corrected week 4 EU finals side swap) and Shift #06 APAC.
+including the corrected week 4 EU finals side swap), week 68 (EU and NA) and Shift #06 APAC. Week 68
+and Shift #06 APAC share ISO week 2026-W50, so home's ``current_events`` has two entries.
 
 Usage (needs the local archive: ``tools/archive_release.sh pull``)::
 
@@ -30,7 +31,7 @@ ARCHIVE = ROOT / "data" / "archive"
 HEROES = ROOT / "data" / "assets" / "heroes.json"
 OUT = ROOT / "site" / "tests" / "fixtures" / "data"
 
-EVENTS = ("ns-week-03", "ns-week-04", "shift06-apac")
+EVENTS = ("ns-week-03", "ns-week-04", "ns-week-68", "shift06-apac")
 GENERATED_AT = "2026-12-17T00:00:00Z"
 
 # Files filtered to the chosen events; fetch_state.csv, source_notes.csv and drafts.csv follow the

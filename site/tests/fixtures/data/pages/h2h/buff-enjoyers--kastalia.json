@@ -1,0 +1,99 @@
+{
+  "comparison": {
+    "team_a": {
+      "comeback_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "damage_per_min": {"n": 1, "value": 5631.268248175183},
+      "first_guardian_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "games": 1,
+      "healing_per_min": {"n": 1, "value": 2698.2755474452556},
+      "kda": {"n": 1, "value": 5.875},
+      "mid_boss_control": {"denominator": 2, "interval": null, "low_sample": true, "numerator": 2, "value": 1.0},
+      "objective_damage_per_game": {"n": 1, "value": 69230.0},
+      "soul_lead_720": {"n": 1, "value": 3929.0},
+      "souls_per_min": {"n": 1, "value": 6584.233576642336},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    "team_b": {
+      "comeback_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "not_applicable", "value": null},
+      "damage_per_min": {"n": 1, "value": 4742.135036496351},
+      "first_guardian_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "games": 1,
+      "healing_per_min": {"n": 1, "value": 1534.434306569343},
+      "kda": {"n": 1, "value": 1.9268292682926829},
+      "mid_boss_control": {"denominator": 2, "interval": null, "low_sample": true, "numerator": 0, "value": 0.0},
+      "objective_damage_per_game": {"n": 1, "value": 18148.0},
+      "soul_lead_720": {"n": 1, "value": -3929.0},
+      "souls_per_min": {"n": 1, "value": 5740.565693430657},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  },
+  "generated_at": "2026-12-17T00:00:00Z",
+  "page": "head-to-head",
+  "record": {
+    "games": {"team_a": 1, "team_b": 0},
+    "series": {"team_a": 1, "team_b": 0, "unresolved": 0}
+  },
+  "schema_version": "1.5.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": [
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "first_start_time": "2026-12-09T21:31:26Z",
+      "format": "unknown",
+      "games": [
+        {
+          "duration_s": 2192,
+          "game_key": "ns-week-68-kastalia-buff-enjoyers-g1",
+          "game_number": 1,
+          "match_id": 151515556,
+          "status": "eligible",
+          "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "EU",
+      "result_source": "inferred",
+      "score": {"team_a": 0, "team_b": 1},
+      "series_id": "ns-week-68-kastalia-buff-enjoyers",
+      "stage": "other",
+      "status": "completed",
+      "team_a": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+      "team_b": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+    }
+  ],
+  "team_a": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+  "team_b": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"}
+}

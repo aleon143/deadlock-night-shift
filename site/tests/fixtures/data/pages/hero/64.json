@@ -20,19 +20,19 @@
   "recent_matches": [],
   "record": {
     "ban_rate": {
-      "denominator": 15,
-      "interval": {"high": 0.29816529873780023, "level": 0.95, "low": 0.011866895493268559},
+      "denominator": 21,
+      "interval": {"high": 0.2266936007412256, "level": 0.95, "low": 0.0084559878098264},
       "low_sample": false,
       "numerator": 1,
-      "value": 0.06666666666666667
+      "value": 0.047619047619047616
     },
     "bans": 1,
-    "drafted_matches": 15,
+    "drafted_matches": 21,
     "losses": 0,
     "low_sample": true,
     "pick_rate": {
-      "denominator": 15,
-      "interval": {"high": 0.20388330103584862, "level": 0.95, "low": 0},
+      "denominator": 21,
+      "interval": {"high": 0.154639018924847, "level": 0.95, "low": 0},
       "low_sample": false,
       "numerator": 0,
       "value": 0.0
@@ -41,7 +41,7 @@
     "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
     "wins": 0
   },
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [],
   "top_players_min_games": 3

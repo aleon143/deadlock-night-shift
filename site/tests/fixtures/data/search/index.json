@@ -1,11 +1,25 @@
 {
   "entries": [
     {
+      "aliases": ["5278896"],
+      "detail": "Leviathan",
+      "id": "5278896",
+      "kind": "player",
+      "name": "empty dreams"
+    },
+    {
       "aliases": ["24362522"],
       "detail": "AUSKR",
       "id": "24362522",
       "kind": "player",
       "name": "Bischu"
+    },
+    {
+      "aliases": ["25821887"],
+      "detail": "Cloud9",
+      "id": "25821887",
+      "kind": "player",
+      "name": "C9 Saiah"
     },
     {
       "aliases": ["35187362"],
@@ -23,10 +37,17 @@
     },
     {
       "aliases": ["59313281"],
-      "detail": "Cloud9",
+      "detail": "Yfp",
       "id": "59313281",
       "kind": "player",
       "name": "zirbzy"
+    },
+    {
+      "aliases": ["80488228"],
+      "detail": "Ntmr",
+      "id": "80488228",
+      "kind": "player",
+      "name": "NTMR Soÿer"
     },
     {
       "aliases": ["81662458"],
@@ -65,7 +86,7 @@
     },
     {
       "aliases": ["114943410"],
-      "detail": "Hydra Nation",
+      "detail": "Yfp",
       "id": "114943410",
       "kind": "player",
       "name": "YFP Lefaa"
@@ -128,10 +149,17 @@
     },
     {
       "aliases": ["225764206"],
-      "detail": "PKP",
+      "detail": "Yfp",
       "id": "225764206",
       "kind": "player",
       "name": "braeden"
+    },
+    {
+      "aliases": ["238401462"],
+      "detail": "Ntmr",
+      "id": "238401462",
+      "kind": "player",
+      "name": "i2i"
     },
     {
       "aliases": ["241312861"],
@@ -176,18 +204,53 @@
       "name": "rocaine"
     },
     {
+      "aliases": ["281768392"],
+      "detail": "Kastalia",
+      "id": "281768392",
+      "kind": "player",
+      "name": "FISTS OF FURY"
+    },
+    {
+      "aliases": ["296965803"],
+      "detail": "Yfp",
+      "id": "296965803",
+      "kind": "player",
+      "name": "abiggerfish2015"
+    },
+    {
       "aliases": ["298155885"],
-      "detail": "Abrahams",
+      "detail": "Leviathan",
       "id": "298155885",
       "kind": "player",
       "name": "together"
     },
     {
       "aliases": ["298305257"],
-      "detail": "Buff Enjoyers",
+      "detail": "Leviathan",
       "id": "298305257",
       "kind": "player",
       "name": "Dimov"
+    },
+    {
+      "aliases": ["322867138"],
+      "detail": "Ntmr",
+      "id": "322867138",
+      "kind": "player",
+      "name": "NTMR 1Worst"
+    },
+    {
+      "aliases": ["323142724"],
+      "detail": "Kastalia",
+      "id": "323142724",
+      "kind": "player",
+      "name": "balaclava"
+    },
+    {
+      "aliases": ["344946432"],
+      "detail": "Buff Enjoyers",
+      "id": "344946432",
+      "kind": "player",
+      "name": "vraic"
     },
     {
       "aliases": ["348149028"],
@@ -198,14 +261,14 @@
     },
     {
       "aliases": ["399289886"],
-      "detail": "Hydra Nation",
+      "detail": "Cloud9",
       "id": "399289886",
       "kind": "player",
       "name": "C9 avg"
     },
     {
       "aliases": ["407786402"],
-      "detail": "Lotos",
+      "detail": "Kastalia",
       "id": "407786402",
       "kind": "player",
       "name": "12342352642365"
@@ -218,11 +281,25 @@
       "name": "1"
     },
     {
+      "aliases": ["445350335"],
+      "detail": "Ntmr",
+      "id": "445350335",
+      "kind": "player",
+      "name": "NTMR Sniper"
+    },
+    {
       "aliases": ["446919781"],
       "detail": "AUSKR",
       "id": "446919781",
       "kind": "player",
       "name": "Inspo"
+    },
+    {
+      "aliases": ["483770846"],
+      "detail": "Buff Enjoyers",
+      "id": "483770846",
+      "kind": "player",
+      "name": "adofan12"
     },
     {
       "aliases": ["685742997"],
@@ -233,7 +310,7 @@
     },
     {
       "aliases": ["888853854"],
-      "detail": "Abrahams",
+      "detail": "Leviathan",
       "id": "888853854",
       "kind": "player",
       "name": "ABL"
@@ -247,7 +324,7 @@
     },
     {
       "aliases": ["906011648"],
-      "detail": "Lotos",
+      "detail": "Leviathan",
       "id": "906011648",
       "kind": "player",
       "name": "sanya_sniper"
@@ -267,6 +344,13 @@
       "name": "obikym"
     },
     {
+      "aliases": ["984254212"],
+      "detail": "Leviathan",
+      "id": "984254212",
+      "kind": "player",
+      "name": "overseas"
+    },
+    {
       "aliases": ["1009703898"],
       "detail": "Abrahams",
       "id": "1009703898",
@@ -281,11 +365,25 @@
       "name": "Shai"
     },
     {
+      "aliases": ["1030320959"],
+      "detail": "Ntmr",
+      "id": "1030320959",
+      "kind": "player",
+      "name": "NTMR Kashi"
+    },
+    {
       "aliases": ["1045169707"],
       "detail": "Lotos",
       "id": "1045169707",
       "kind": "player",
       "name": "sai"
+    },
+    {
+      "aliases": ["1049109681"],
+      "detail": "Ntmr",
+      "id": "1049109681",
+      "kind": "player",
+      "name": "NTMR Bacas"
     },
     {
       "aliases": ["1055638874"],
@@ -309,6 +407,13 @@
       "name": "муж кизару"
     },
     {
+      "aliases": ["1186801441"],
+      "detail": "Kastalia",
+      "id": "1186801441",
+      "kind": "player",
+      "name": "zxcbobi"
+    },
+    {
       "aliases": ["1255354474"],
       "detail": "Lotos",
       "id": "1255354474",
@@ -317,7 +422,7 @@
     },
     {
       "aliases": ["1285605078"],
-      "detail": "PKP",
+      "detail": "Yfp",
       "id": "1285605078",
       "kind": "player",
       "name": "11111"
@@ -338,10 +443,17 @@
     },
     {
       "aliases": ["1444662928"],
-      "detail": "Abrahams",
+      "detail": "Kastalia",
       "id": "1444662928",
       "kind": "player",
       "name": "Tas"
+    },
+    {
+      "aliases": ["1477660209"],
+      "detail": "Cloud9",
+      "id": "1477660209",
+      "kind": "player",
+      "name": "C9 League"
     },
     {
       "aliases": ["1595498032"],
@@ -351,11 +463,25 @@
       "name": "Insane but cute (‘ω^＼)"
     },
     {
+      "aliases": ["1730032433"],
+      "detail": "Cloud9",
+      "id": "1730032433",
+      "kind": "player",
+      "name": "C9 Zeno"
+    },
+    {
       "aliases": ["1810436837"],
       "detail": "Team Focus",
       "id": "1810436837",
       "kind": "player",
       "name": "Fono"
+    },
+    {
+      "aliases": ["1822530191"],
+      "detail": "Yfp",
+      "id": "1822530191",
+      "kind": "player",
+      "name": "Lenny"
     },
     {
       "aliases": ["1834819806"],
@@ -365,8 +491,15 @@
       "name": "birdring"
     },
     {
+      "aliases": ["1840902834"],
+      "detail": "Kastalia",
+      "id": "1840902834",
+      "kind": "player",
+      "name": "oses/```````````````````````"
+    },
+    {
       "aliases": ["1871021649"],
-      "detail": "Hydra Nation",
+      "detail": "Cloud9",
       "id": "1871021649",
       "kind": "player",
       "name": "C9 Lomein"
@@ -423,6 +556,20 @@
     {
       "aliases": [],
       "detail": null,
+      "id": "kastalia",
+      "kind": "team",
+      "name": "Kastalia"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "leviathan",
+      "kind": "team",
+      "name": "Leviathan"
+    },
+    {
+      "aliases": [],
+      "detail": null,
       "id": "lil-troops",
       "kind": "team",
       "name": "Lil Troops"
@@ -437,6 +584,13 @@
     {
       "aliases": [],
       "detail": null,
+      "id": "ntmr",
+      "kind": "team",
+      "name": "Ntmr"
+    },
+    {
+      "aliases": [],
+      "detail": null,
       "id": "pkp",
       "kind": "team",
       "name": "PKP"
@@ -447,6 +601,13 @@
       "id": "team-focus",
       "kind": "team",
       "name": "Team Focus"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "yfp",
+      "kind": "team",
+      "name": "Yfp"
     },
     {
       "aliases": [],
@@ -493,9 +654,23 @@
     {
       "aliases": [],
       "detail": null,
+      "id": "8",
+      "kind": "hero",
+      "name": "McGinnis"
+    },
+    {
+      "aliases": [],
+      "detail": null,
       "id": "10",
       "kind": "hero",
       "name": "Paradox"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "11",
+      "kind": "hero",
+      "name": "Dynamo"
     },
     {
       "aliases": [],
@@ -517,6 +692,13 @@
       "id": "14",
       "kind": "hero",
       "name": "Holliday"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "15",
+      "kind": "hero",
+      "name": "Bebop"
     },
     {
       "aliases": [],
@@ -654,6 +836,13 @@
     {
       "aliases": [],
       "detail": null,
+      "id": "77",
+      "kind": "hero",
+      "name": "Apollo"
+    },
+    {
+      "aliases": [],
+      "detail": null,
       "id": "79",
       "kind": "hero",
       "name": "Rem"
@@ -682,6 +871,13 @@
     {
       "aliases": [],
       "detail": null,
+      "id": "87",
+      "kind": "hero",
+      "name": "Nurse Harrow"
+    },
+    {
+      "aliases": [],
+      "detail": null,
       "id": "88",
       "kind": "hero",
       "name": "Baba"
@@ -699,6 +895,13 @@
       "id": "ns-week-04",
       "kind": "event",
       "name": "Night Shift #04"
+    },
+    {
+      "aliases": [],
+      "detail": "2026-12-09",
+      "id": "ns-week-68",
+      "kind": "event",
+      "name": "Night Shift #68"
     },
     {
       "aliases": [],
@@ -800,6 +1003,48 @@
     },
     {
       "aliases": [],
+      "detail": "Night Shift #68 · Kastalia vs Buff Enjoyers",
+      "id": "151515556",
+      "kind": "match",
+      "name": "Match 151515556"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift #68 · Buff Enjoyers vs Leviathan",
+      "id": "151543724",
+      "kind": "match",
+      "name": "Match 151543724"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift #68 · Buff Enjoyers vs Leviathan",
+      "id": "151564134",
+      "kind": "match",
+      "name": "Match 151564134"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift #68 · Ntmr vs Yfp",
+      "id": "151593353",
+      "kind": "match",
+      "name": "Match 151593353"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift #68 · Yfp vs Cloud9",
+      "id": "151622057",
+      "kind": "match",
+      "name": "Match 151622057"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift #68 · Cloud9 vs Yfp",
+      "id": "151652821",
+      "kind": "match",
+      "name": "Match 151652821"
+    },
+    {
+      "aliases": [],
       "detail": "Night Shift #06 APAC · AUSKR vs Team Focus",
       "id": "152324662",
       "kind": "match",
@@ -815,5 +1060,5 @@
   ],
   "generated_at": "2026-12-17T00:00:00Z",
   "kind": "search_index",
-  "schema_version": "1.4.0"
+  "schema_version": "1.5.0"
 }

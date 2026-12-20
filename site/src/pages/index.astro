@@ -1,6 +1,6 @@
 ---
 /**
- * Home (plan §12): latest event panel → latest series results → current event standings → top performers (last event)
+ * Home (plan §12): latest event panel → latest series results → standings of every event in the newest week → top performers (last event)
  * → hero pick leaders → coverage line, from `pages/home.json`.
  *
  * Until the home exporter has run, the page falls back to the latest matches from
@@ -27,6 +27,7 @@ import { LOW_SAMPLE_GAMES, isLowSample } from '../lib/metrics';
 import { allLowSample, groupTopPerformers } from '../lib/top-performers';
 import { assetHref, href, teamLogoCell } from '../lib/nav';
 import { isGrandFinal } from '../lib/stage-region';
+import { weekStandingsBlocks } from '../lib/week-standings';
 import type { Cell, Column, TableRow } from '../lib/table-types';
 
 const home: PageHome | null = hasData('pages/home.json') ? loadHome() : null;
@@ -55,7 +56,8 @@ const standingsColumns: Column[] = [
   { key: 'games', label: 'Games', title: 'Game wins–losses', sortable: true },
   { key: 'diff', label: 'Diff', title: 'Game difference', kind: 'signed', sortable: true },
 ];
-const standingsRows = (rows: NonNullable<PageHome['current_event']>['standings'][number]['rows']): TableRow[] =>
+const weekBlocks = home ? weekStandingsBlocks(home.current_events) : [];
+const standingsRows = (rows: PageHome['current_events'][number]['standings'][number]['rows']): TableRow[] =>
   rows.map((r) => ({
     id: r.team.team_id,
     cells: {
@@ -189,24 +191,34 @@ const counters: [string, number | null][] = home
 
           <section aria-labelledby="standings-title">
             <div class="section-head">
-              <h2 id="standings-title">Standings{home.current_event && <span class="muted">: {home.current_event.event.name}</span>}</h2>
-              {home.current_event && <a href={href(`event/${home.current_event.event.event_id}/`)}>Event page</a>}
+              <h2 id="standings-title">Standings</h2>
             </div>
-            {home.current_event === null || home.current_event.standings.length === 0 ? (
+            {weekBlocks.length === 0 ? (
               <div class="card"><EmptyState title="No current event" message="Standings appear once an event has results." /></div>
             ) : (
-              <div class="groups">
-                {home.current_event.standings.map((g) => (
-                  <DataTable
-                    client:visible
-                    id={`standings-${g.region ?? 'all'}`}
-                    caption={g.region ? `${g.region} standings` : 'Standings'}
-                    columns={standingsColumns}
-                    rows={standingsRows(g.rows)}
-                    pageSize={0}
-                    maxHeight="none"
-                    initialSort={{ key: 'rank', direction: 'ascending' }}
-                  />
+              <div class="week-standings">
+                {weekBlocks.map((b) => (
+                  <div class="event-standings" role="group" aria-labelledby={b.headingId} data-testid="event-standings">
+                    <h3 id={b.headingId}><a href={href(b.path)}>{b.name}</a></h3>
+                    {b.tables.length === 0 ? (
+                      <p class="muted">No standings for this event yet.</p>
+                    ) : (
+                      <div class="groups">
+                        {b.tables.map((t) => (
+                          <DataTable
+                            client:visible
+                            id={t.id}
+                            caption={t.caption}
+                            columns={standingsColumns}
+                            rows={standingsRows(t.rows)}
+                            pageSize={0}
+                            maxHeight="none"
+                            initialSort={{ key: 'rank', direction: 'ascending' }}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 ))}
               </div>
             )}
@@ -442,6 +454,17 @@ const counters: [string, number | null][] = home
   }
   .day {
     font-size: var(--text-xs);
+  }
+  .week-standings {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .event-standings h3 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-lg);
+  }
+  .event-standings p {
+    margin: 0;
   }
   .groups {
     display: grid;

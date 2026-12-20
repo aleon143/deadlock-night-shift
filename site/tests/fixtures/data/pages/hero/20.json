@@ -119,22 +119,22 @@
   ],
   "record": {
     "ban_rate": {
-      "denominator": 15,
-      "interval": {"high": 0.20388330103584862, "level": 0.95, "low": 0},
+      "denominator": 21,
+      "interval": {"high": 0.154639018924847, "level": 0.95, "low": 0},
       "low_sample": false,
       "numerator": 0,
       "value": 0.0
     },
     "bans": 0,
-    "drafted_matches": 15,
+    "drafted_matches": 21,
     "losses": 2,
     "low_sample": true,
     "pick_rate": {
-      "denominator": 15,
-      "interval": {"high": 0.45185448715169363, "level": 0.95, "low": 0.07047549346981562},
+      "denominator": 21,
+      "interval": {"high": 0.34636060280620945, "level": 0.95, "low": 0.0498101249972527},
       "low_sample": false,
       "numerator": 3,
-      "value": 0.2
+      "value": 0.14285714285714285
     },
     "picks": 3,
     "win_rate": {
@@ -146,7 +146,7 @@
     },
     "wins": 1
   },
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [],
   "top_players_min_games": 3

@@ -243,7 +243,7 @@ head-to-head).
 | `facts-player-match` | `facts/player_match.json` | `dimensions` + one row per player per counted match |
 | `facts-team-match` | `facts/team_match.json` | one row per team per `eligible` match |
 | `facts-hero-match` | `facts/hero_match.json` | one row per hero per counted match, plus `scope_matches` |
-| `page-home` | `pages/home.json` | latest series, current event standings, top performers, hero pick leaders, coverage line |
+| `page-home` | `pages/home.json` | latest series; `current_events`: standings of every event in the newest event's ISO week (by `start_date`), newest first (only the newest event when it has no `start_date`); `current_event`: the newest event (the first of `current_events`), kept for compatibility; top performers (newest event), hero pick leaders, coverage line |
 | `page-matches` | `pages/matches.json` | every counted match: date, event, stage, series score, teams, winner, duration, patch, heroes |
 | `page-match` | `pages/match/{match_id}.json` | header, series strip, two sides with scoreboards and totals, souls lead points (amber − sapphire), objectives (sorted by destruction time), first guardian, mid boss, pauses |
 | `page-players` | `pages/players.json` | per player: record, win rate, KDA, souls/min, damage/min, low-sample flag |
@@ -269,7 +269,7 @@ scopes are recomputed in the browser from the facts files.
 ### Versions
 
 Every exported file carries `schema_version` (`defs.schema.json#/$defs/schema_version`), the
-semantic version of the contract set, currently `1.4.0` (`SCHEMA_VERSION` in
+semantic version of the contract set, currently `1.5.0` (`SCHEMA_VERSION` in
 `src/dlns/export/common.py`). The site publishes every schema at its `$id`
 (`/contracts/<name>.schema.json`) and lists the files in `index.json`.
 
@@ -292,7 +292,9 @@ adds the required `team_ref.logo` (string or `null`) to every document that name
 `drafted_matches` in `page-hero` `record` and the new `banned_by` (top 5 teams); `draft`
 (`null` or `{ordered, entries[{order, side, kind, hero}]}`) on `page-match`; `bans`
 (`drafted_games`, `made`, `against`, top 5 heroes each) on `page-team`; `totals.drafted` on
-`page-coverage`.
+`page-coverage`; `1.5.0` (week standings) adds the required `current_events` to `page-home`
+(every event in the newest event's ISO week, newest first) and keeps `current_event` unchanged
+for compatibility.
 
 ### Bans and drafts
 

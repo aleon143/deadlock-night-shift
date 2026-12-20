@@ -23,7 +23,7 @@ REVERSED = (
 def test_toy_export_has_no_notes(load: Loader) -> None:
     page = load("pages/source_notes.json")
     assert page == {
-        "schema_version": "1.4.0",
+        "schema_version": "1.5.0",
         "generated_at": GENERATED_AT,
         "kind": "source_notes",
         "notes": [],

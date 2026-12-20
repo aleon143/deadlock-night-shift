@@ -1,47 +1,149 @@
 {
   "art": {"accent": "#653CBC", "background": "data/heroes/86/background.webp", "card": "data/heroes/86/card.webp"},
   "averages": {
-    "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-    "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-    "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-    "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null}
+    "damage_per_min": {"n": 3, "value": 859.8841121495327},
+    "healing_per_min": {"n": 3, "value": 171.2859813084112},
+    "kda": {"n": 3, "value": 1.0},
+    "souls_per_min": {"n": 3, "value": 790.6093457943924}
   },
   "banned_by": [
     {
       "bans": 1,
+      "team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
+    },
+    {
+      "bans": 1,
+      "team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"}
+    },
+    {
+      "bans": 1,
       "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "bans": 1,
+      "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
     }
   ],
-  "by_event": [],
-  "by_patch": [],
+  "by_event": [
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "kda": {"n": 3, "value": 1.0},
+      "pick_rate": {
+        "denominator": 6,
+        "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
+        "low_sample": false,
+        "numerator": 3,
+        "value": 0.5
+      },
+      "picks": 3,
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.5614970317550455, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "by_patch": [
+    {
+      "kda": {"n": 3, "value": 1.0},
+      "patch": {
+        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+      },
+      "pick_rate": {
+        "denominator": 8,
+        "interval": {"high": 0.6942576053973727, "level": 0.95, "low": 0.13684428582359737},
+        "low_sample": false,
+        "numerator": 3,
+        "value": 0.375
+      },
+      "picks": 3,
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.5614970317550455, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
   "generated_at": "2026-12-17T00:00:00Z",
   "hero": {"hero_id": 86, "name": "Violet", "portrait": "data/heroes/86/portrait.webp"},
   "page": "hero",
-  "recent_matches": [],
+  "recent_matches": [
+    {
+      "assists": 6,
+      "deaths": 6,
+      "duration_s": 1977,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "kills": 4,
+      "match_id": 151593353,
+      "net_worth": 29910,
+      "player": {"account_id": 1049109681, "name": "NTMR Bacas", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2026-12-10T00:44:01Z",
+      "won": false
+    },
+    {
+      "assists": 8,
+      "deaths": 13,
+      "duration_s": 1586,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "kills": 1,
+      "match_id": 151564134,
+      "net_worth": 19550,
+      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2026-12-09T23:30:07Z",
+      "won": false
+    },
+    {
+      "assists": 8,
+      "deaths": 9,
+      "duration_s": 1787,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "kills": 1,
+      "match_id": 151543724,
+      "net_worth": 21036,
+      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2026-12-09T22:38:44Z",
+      "won": false
+    }
+  ],
   "record": {
     "ban_rate": {
-      "denominator": 15,
-      "interval": {"high": 0.29816529873780023, "level": 0.95, "low": 0.011866895493268559},
+      "denominator": 21,
+      "interval": {"high": 0.40000564690204926, "level": 0.95, "low": 0.07667565052761793},
       "low_sample": false,
-      "numerator": 1,
-      "value": 0.06666666666666667
+      "numerator": 4,
+      "value": 0.19047619047619047
     },
-    "bans": 1,
-    "drafted_matches": 15,
-    "losses": 0,
+    "bans": 4,
+    "drafted_matches": 21,
+    "losses": 3,
     "low_sample": true,
     "pick_rate": {
-      "denominator": 15,
-      "interval": {"high": 0.20388330103584862, "level": 0.95, "low": 0},
+      "denominator": 21,
+      "interval": {"high": 0.34636060280620945, "level": 0.95, "low": 0.0498101249972527},
       "low_sample": false,
+      "numerator": 3,
+      "value": 0.14285714285714285
+    },
+    "picks": 3,
+    "win_rate": {
+      "denominator": 3,
+      "interval": {"high": 0.5614970317550455, "level": 0.95, "low": 0},
+      "low_sample": true,
       "numerator": 0,
       "value": 0.0
     },
-    "picks": 0,
-    "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
     "wins": 0
   },
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [],
   "top_players_min_games": 3

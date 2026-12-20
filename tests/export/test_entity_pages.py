@@ -19,6 +19,8 @@ from db.conftest import M1, M2, M3, M4
 
 from dlns.contracts import Contracts
 from dlns.export import export, pipeline
+from dlns.export.events import newest_week
+from dlns.export.facts import scope_dimensions
 from dlns.export.refs import Refs
 from dlns.export.series import SeriesRecord, load_series
 from dlns.export.standings import Record, standings_rows
@@ -249,6 +251,8 @@ def test_home(load: Loader) -> None:
     assert [s["series_id"] for s in page["latest_series"]] == ["shift06-finals-auskr-focus"]
     assert page["current_event"]["event"]["event_id"] == "shift06"
     assert page["current_event"]["standings"] == load("pages/event/shift06.json")["standings"]
+    # open1 (2026-11-28, ISO week 48) is not in shift06's week (2026-W50): only shift06 shows.
+    assert page["current_events"] == [page["current_event"]]
     assert page["top_performers"] == load("pages/event/shift06.json")["top_performers"]
     assert page["coverage"] == {
         "eligible_games": 2,
@@ -262,6 +266,54 @@ def test_home(load: Loader) -> None:
     assert leaders[0]["pick_rate"]["value"] == 1.0
     assert leaders[0]["pick_rate"]["low_sample"] is False
     assert leaders[0]["win_rate"]["numerator"] == 2
+
+
+def test_home_standings_cover_every_event_of_the_newest_week(
+    tmp_path: Path,
+    toy_db: duckdb.DuckDBPyConnection,
+    contracts: Contracts,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Move open1 into shift06's ISO week (2026-W50); the event order stays oldest first.
+    def same_week(con: duckdb.DuckDBPyConnection) -> dict[str, Any]:
+        dims = scope_dimensions(con)
+        for event in dims["events"]:
+            if event["event_id"] == "open1":
+                event["start_date"] = "2026-12-09"
+        return dims
+
+    monkeypatch.setattr(pipeline, "scope_dimensions", same_week)
+    export(toy_db, tmp_path, GENERATED_AT, contracts=contracts)
+    page = json.loads((tmp_path / "pages/home.json").read_text(encoding="utf-8"))
+    shift06 = json.loads((tmp_path / "pages/event/shift06.json").read_text(encoding="utf-8"))
+    assert [e["event"]["event_id"] for e in page["current_events"]] == ["shift06", "open1"]
+    assert page["current_events"][0]["standings"] == shift06["standings"]
+    assert page["current_events"][1]["standings"] == []  # open1 has no series
+    assert page["current_event"] == page["current_events"][0]
+    # Top performers stay on the newest event.
+    assert page["top_performers"] == shift06["top_performers"]
+
+
+def _events(*dates: str | None) -> list[dict[str, Any]]:
+    return [{"event_id": f"e{i}", "start_date": d} for i, d in enumerate(dates)]
+
+
+def test_newest_week_keeps_the_newest_events_iso_week_newest_first() -> None:
+    # 2026-12-07 is the Monday of 2026-W50, 2026-12-06 the Sunday of W49.
+    events = _events("2026-12-06", "2026-12-07", "2026-12-09", "2026-12-11")
+    assert newest_week(events) == ["e3", "e2", "e1"]
+    # Weeks across a year boundary: 2026-12-31 and 2027-01-01 are both 2026-W53.
+    assert newest_week(_events("2026-12-27", "2026-12-31", "2027-01-01")) == ["e2", "e1"]
+    # Same week number, different ISO year: not the same week.
+    assert newest_week(_events("2025-12-10", "2026-12-09")) == ["e1"]
+
+
+def test_newest_week_falls_back_to_the_newest_event() -> None:
+    assert newest_week([]) == []
+    assert newest_week(_events("2026-12-09", None)) == ["e1"]
+    # An undated older event is left out of a dated week.
+    assert newest_week(_events(None, "2026-12-09", "2026-12-11")) == ["e2", "e1"]
+    assert newest_week(_events("2026-12-09")) == ["e0"]
 
 
 # Series results and ranks ---------------------------------------------------------------------

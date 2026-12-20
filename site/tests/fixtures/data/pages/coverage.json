@@ -6,6 +6,11 @@
       "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"}
     },
     {
+      "counts": {"eligible": 6, "eligible_no_sides": 0, "forfeit": 0, "pending_api": 0, "rejected": 0, "unavailable": 0},
+      "diagnostics": [],
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"}
+    },
+    {
       "counts": {"eligible": 7, "eligible_no_sides": 0, "forfeit": 0, "pending_api": 0, "rejected": 0, "unavailable": 0},
       "diagnostics": [],
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"}
@@ -20,7 +25,7 @@
   "generated_at": "2026-12-17T00:00:00Z",
   "last_sync_utc": null,
   "page": "coverage",
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
-  "totals": {"drafted": 15, "eligible": 15, "eligible_no_sides": 0, "forfeit": 0, "pending_api": 0, "rejected": 0, "unavailable": 0}
+  "totals": {"drafted": 21, "eligible": 21, "eligible_no_sides": 0, "forfeit": 0, "pending_api": 0, "rejected": 0, "unavailable": 0}
 }

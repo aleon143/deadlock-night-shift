@@ -1,0 +1,283 @@
+{
+  "aliases": [
+    {"alias": "Leviathan", "valid_from": null, "valid_to": null}
+  ],
+  "bans": {
+    "against": [
+      {
+        "bans": 2,
+        "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"}
+      },
+      {
+        "bans": 2,
+        "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"}
+      },
+      {
+        "bans": 2,
+        "hero": {"hero_id": 67, "name": "Paige", "portrait": "data/heroes/67/portrait.webp"}
+      }
+    ],
+    "drafted_games": 2,
+    "made": [
+      {
+        "bans": 2,
+        "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"}
+      },
+      {
+        "bans": 2,
+        "hero": {"hero_id": 85, "name": "Solomon", "portrait": "data/heroes/85/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 11, "name": "Dynamo", "portrait": "data/heroes/11/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"}
+      }
+    ]
+  },
+  "current_roster": [
+    {
+      "games": 2,
+      "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 984254212, "name": "overseas", "name_source": "steam"}
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "head_to_head": [
+    {
+      "game_losses": 0,
+      "game_wins": 2,
+      "opponent": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "series_losses": 0,
+      "series_wins": 1
+    }
+  ],
+  "hero_pool": [
+    {
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 15, "name": "Bebop", "portrait": "data/heroes/15/portrait.webp"},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    }
+  ],
+  "objective_habits": {
+    "comeback_rate": {
+      "denominator": 2,
+      "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "first_guardian_rate": {
+      "denominator": 2,
+      "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+      "low_sample": true,
+      "numerator": 2,
+      "value": 1.0
+    },
+    "mid_boss_control": {"denominator": 3, "interval": null, "low_sample": true, "numerator": 3, "value": 1.0},
+    "objective_damage_per_game": {"n": 2, "value": 63264.5},
+    "soul_lead_720": {"n": 2, "value": 6626.0}
+  },
+  "page": "team",
+  "record": {
+    "games": 2,
+    "losses": 0,
+    "series_losses": 0,
+    "series_wins": 1,
+    "win_rate": {
+      "denominator": 2,
+      "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+      "low_sample": true,
+      "numerator": 2,
+      "value": 1.0
+    },
+    "wins": 2
+  },
+  "roster_history": [
+    {
+      "first_start": "2026-12-09T22:38:44Z",
+      "games": 2,
+      "last_start": "2026-12-09T23:30:07Z",
+      "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-09T22:38:44Z",
+      "games": 2,
+      "last_start": "2026-12-09T23:30:07Z",
+      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-09T22:38:44Z",
+      "games": 2,
+      "last_start": "2026-12-09T23:30:07Z",
+      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-09T22:38:44Z",
+      "games": 2,
+      "last_start": "2026-12-09T23:30:07Z",
+      "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-09T22:38:44Z",
+      "games": 2,
+      "last_start": "2026-12-09T23:30:07Z",
+      "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-09T22:38:44Z",
+      "games": 2,
+      "last_start": "2026-12-09T23:30:07Z",
+      "player": {"account_id": 984254212, "name": "overseas", "name_source": "steam"}
+    }
+  ],
+  "schema_version": "1.5.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": [
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "first_start_time": "2026-12-09T22:38:44Z",
+      "format": "unknown",
+      "games": [
+        {
+          "duration_s": 1787,
+          "game_key": "ns-week-68-buff-enjoyers-leviathan-g1",
+          "game_number": 1,
+          "match_id": 151543724,
+          "status": "eligible",
+          "winner": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+          "winning_side": "sapphire"
+        },
+        {
+          "duration_s": 1586,
+          "game_key": "ns-week-68-buff-enjoyers-leviathan-g2",
+          "game_number": 2,
+          "match_id": 151564134,
+          "status": "eligible",
+          "winner": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "EU",
+      "result_source": "inferred",
+      "score": {"team_a": 0, "team_b": 2},
+      "series_id": "ns-week-68-buff-enjoyers-leviathan",
+      "stage": "other",
+      "status": "completed",
+      "team_a": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "team_b": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "winner": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"}
+    }
+  ],
+  "side_split": {
+    "amber": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
+    "sapphire": {
+      "denominator": 2,
+      "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+      "low_sample": true,
+      "numerator": 2,
+      "value": 1.0
+    }
+  },
+  "team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"}
+}

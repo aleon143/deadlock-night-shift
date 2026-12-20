@@ -1,0 +1,393 @@
+{
+  "aliases": [
+    {"alias": "Yfp", "valid_from": null, "valid_to": null}
+  ],
+  "bans": {
+    "against": [
+      {
+        "bans": 3,
+        "hero": {"hero_id": 15, "name": "Bebop", "portrait": "data/heroes/15/portrait.webp"}
+      },
+      {
+        "bans": 2,
+        "hero": {"hero_id": 85, "name": "Solomon", "portrait": "data/heroes/85/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 80, "name": "Silver", "portrait": "data/heroes/80/portrait.webp"}
+      }
+    ],
+    "drafted_games": 3,
+    "made": [
+      {
+        "bans": 2,
+        "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"}
+      },
+      {
+        "bans": 2,
+        "hero": {"hero_id": 87, "name": "Nurse Harrow", "portrait": "data/heroes/87/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"}
+      }
+    ]
+  },
+  "current_roster": [
+    {
+      "games": 3,
+      "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"}
+    },
+    {
+      "games": 3,
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"}
+    },
+    {
+      "games": 3,
+      "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"}
+    },
+    {
+      "games": 3,
+      "player": {"account_id": 296965803, "name": "abiggerfish2015", "name_source": "steam"}
+    },
+    {
+      "games": 3,
+      "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"}
+    },
+    {
+      "games": 3,
+      "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"}
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "head_to_head": [
+    {
+      "game_losses": 0,
+      "game_wins": 2,
+      "opponent": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "series_losses": 0,
+      "series_wins": 1
+    },
+    {
+      "game_losses": 0,
+      "game_wins": 1,
+      "opponent": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "series_losses": 0,
+      "series_wins": 1
+    }
+  ],
+  "hero_pool": [
+    {
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+      "picks": 3,
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 1, "level": 0.95, "low": 0.4385029682449545},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 1.0
+      },
+      "wins": 3
+    },
+    {
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 77, "name": "Apollo", "portrait": "data/heroes/77/portrait.webp"},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 80, "name": "Silver", "portrait": "data/heroes/80/portrait.webp"},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 11, "name": "Dynamo", "portrait": "data/heroes/11/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 67, "name": "Paige", "portrait": "data/heroes/67/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "hero": {"hero_id": 85, "name": "Solomon", "portrait": "data/heroes/85/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    }
+  ],
+  "objective_habits": {
+    "comeback_rate": {
+      "denominator": 3,
+      "interval": {"high": 0.5614970317550455, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "first_guardian_rate": {
+      "denominator": 3,
+      "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+      "low_sample": true,
+      "numerator": 1,
+      "value": 0.3333333333333333
+    },
+    "mid_boss_control": {"denominator": 7, "interval": null, "low_sample": true, "numerator": 7, "value": 1.0},
+    "objective_damage_per_game": {"n": 3, "value": 73246.66666666667},
+    "soul_lead_720": {"n": 3, "value": 778.3333333333334}
+  },
+  "page": "team",
+  "record": {
+    "games": 3,
+    "losses": 0,
+    "series_losses": 0,
+    "series_wins": 2,
+    "win_rate": {
+      "denominator": 3,
+      "interval": {"high": 1, "level": 0.95, "low": 0.4385029682449545},
+      "low_sample": true,
+      "numerator": 3,
+      "value": 1.0
+    },
+    "wins": 3
+  },
+  "roster_history": [
+    {
+      "first_start": "2026-12-10T00:44:01Z",
+      "games": 3,
+      "last_start": "2026-12-10T03:00:15Z",
+      "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-10T00:44:01Z",
+      "games": 3,
+      "last_start": "2026-12-10T03:00:15Z",
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-10T00:44:01Z",
+      "games": 3,
+      "last_start": "2026-12-10T03:00:15Z",
+      "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-10T00:44:01Z",
+      "games": 3,
+      "last_start": "2026-12-10T03:00:15Z",
+      "player": {"account_id": 296965803, "name": "abiggerfish2015", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-10T00:44:01Z",
+      "games": 3,
+      "last_start": "2026-12-10T03:00:15Z",
+      "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-10T00:44:01Z",
+      "games": 3,
+      "last_start": "2026-12-10T03:00:15Z",
+      "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"}
+    }
+  ],
+  "schema_version": "1.5.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": [
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "first_start_time": "2026-12-10T01:51:28Z",
+      "format": "unknown",
+      "games": [
+        {
+          "duration_s": 2351,
+          "game_key": "ns-week-68-yfp-cloud9-g1",
+          "game_number": 1,
+          "match_id": 151622057,
+          "status": "eligible",
+          "winner": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+          "winning_side": "amber"
+        },
+        {
+          "duration_s": 2365,
+          "game_key": "ns-week-68-yfp-cloud9-g2",
+          "game_number": 2,
+          "match_id": 151652821,
+          "status": "eligible",
+          "winner": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 2, "team_b": 0},
+      "series_id": "ns-week-68-yfp-cloud9",
+      "stage": "other",
+      "status": "completed",
+      "team_a": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "team_b": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "winner": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
+    },
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "first_start_time": "2026-12-10T00:44:01Z",
+      "format": "unknown",
+      "games": [
+        {
+          "duration_s": 1977,
+          "game_key": "ns-week-68-ntmr-yfp-g1",
+          "game_number": 1,
+          "match_id": 151593353,
+          "status": "eligible",
+          "winner": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 0, "team_b": 1},
+      "series_id": "ns-week-68-ntmr-yfp",
+      "stage": "other",
+      "status": "completed",
+      "team_a": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "team_b": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "winner": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
+    }
+  ],
+  "side_split": {
+    "amber": {
+      "denominator": 1,
+      "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+      "low_sample": true,
+      "numerator": 1,
+      "value": 1.0
+    },
+    "sapphire": {
+      "denominator": 2,
+      "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+      "low_sample": true,
+      "numerator": 2,
+      "value": 1.0
+    }
+  },
+  "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
+}

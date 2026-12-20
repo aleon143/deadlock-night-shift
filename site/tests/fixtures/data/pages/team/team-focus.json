@@ -297,7 +297,7 @@
       "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

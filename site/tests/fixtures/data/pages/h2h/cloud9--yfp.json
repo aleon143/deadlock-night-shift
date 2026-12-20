@@ -1,0 +1,108 @@
+{
+  "comparison": {
+    "team_a": {
+      "comeback_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "not_applicable", "value": null},
+      "damage_per_min": {"n": 2, "value": 5221.8956743002545},
+      "first_guardian_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "games": 2,
+      "healing_per_min": {"n": 2, "value": 1595.8905852417304},
+      "kda": {"n": 2, "value": 2.359375},
+      "mid_boss_control": {"denominator": 5, "interval": null, "low_sample": true, "numerator": 0, "value": 0.0},
+      "objective_damage_per_game": {"n": 2, "value": 24543.5},
+      "soul_lead_720": {"n": 2, "value": 2969.5},
+      "souls_per_min": {"n": 2, "value": 6048.689567430026},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    "team_b": {
+      "comeback_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "damage_per_min": {"n": 2, "value": 5056.717557251909},
+      "first_guardian_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "games": 2,
+      "healing_per_min": {"n": 2, "value": 1436.1577608142495},
+      "kda": {"n": 2, "value": 6.395348837209302},
+      "mid_boss_control": {"denominator": 5, "interval": null, "low_sample": true, "numerator": 5, "value": 1.0},
+      "objective_damage_per_game": {"n": 2, "value": 76734.0},
+      "soul_lead_720": {"n": 2, "value": -2969.5},
+      "souls_per_min": {"n": 2, "value": 7256.692111959288},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    }
+  },
+  "generated_at": "2026-12-17T00:00:00Z",
+  "page": "head-to-head",
+  "record": {
+    "games": {"team_a": 0, "team_b": 2},
+    "series": {"team_a": 0, "team_b": 1, "unresolved": 0}
+  },
+  "schema_version": "1.5.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": [
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "first_start_time": "2026-12-10T01:51:28Z",
+      "format": "unknown",
+      "games": [
+        {
+          "duration_s": 2351,
+          "game_key": "ns-week-68-yfp-cloud9-g1",
+          "game_number": 1,
+          "match_id": 151622057,
+          "status": "eligible",
+          "winner": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+          "winning_side": "amber"
+        },
+        {
+          "duration_s": 2365,
+          "game_key": "ns-week-68-yfp-cloud9-g2",
+          "game_number": 2,
+          "match_id": 151652821,
+          "status": "eligible",
+          "winner": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 2, "team_b": 0},
+      "series_id": "ns-week-68-yfp-cloud9",
+      "stage": "other",
+      "status": "completed",
+      "team_a": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "team_b": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "winner": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
+    }
+  ],
+  "team_a": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+  "team_b": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
+}

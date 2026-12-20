@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
+from datetime import date
 
 import duckdb
 
@@ -59,23 +60,48 @@ def event_pages(
         yield event_id, page
 
 
-def home_page(con: duckdb.DuckDBPyConnection, ctx: PageContext, generated_at: str) -> JsonObject:
-    """Latest series, the newest event's standings and top performers, pick leaders, coverage.
+def newest_week(events: Sequence[JsonObject]) -> list[str]:
+    """Ids of the events in the newest event's ISO week, newest first.
 
-    The newest event is the last of ``dimensions.events`` (newest with a counted match). Hero
-    pick leaders cover every counted match (the page's "All events" scope).
+    ``events`` is the ``dimensions.events`` list (oldest first). An event belongs to the week of
+    its ``start_date``; when the newest event has none, only the newest event is returned.
+    """
+    if not events:
+        return []
+    newest = events[-1]
+    if newest.get("start_date") is None:
+        return [newest["event_id"]]
+    week = date.fromisoformat(newest["start_date"]).isocalendar()[:2]
+    return [
+        event["event_id"]
+        for event in reversed(events)
+        if event.get("start_date") is not None
+        and date.fromisoformat(event["start_date"]).isocalendar()[:2] == week
+    ]
+
+
+def home_page(con: duckdb.DuckDBPyConnection, ctx: PageContext, generated_at: str) -> JsonObject:
+    """Latest series, the newest week's standings, top performers, pick leaders, coverage.
+
+    The newest event is the last of ``dimensions.events`` (newest with a counted match).
+    ``current_events`` holds the standings of every event in its ISO week (``newest_week``),
+    newest first; ``current_event`` is the first of them, kept for compatibility. Top performers
+    cover the newest event only. Hero pick leaders cover every counted match (the page's
+    "All events" scope).
     """
     played = [r for r in ctx.series.values() if r.first_start_time() is not None]
     played.sort(key=lambda r: (r.first_start_time() or "", r.series.series_id), reverse=True)
     order = ctx.event_order()
-    current = None
+    current_events: list[JsonObject] = [
+        {
+            "event": ctx.refs.event(event_id),
+            "standings": standings(ctx.series_of_event(event_id), ctx.refs),
+        }
+        for event_id in newest_week(ctx.dimensions["events"])
+    ]
     performers: list[JsonObject] = []
     if order:
         newest = order[-1]
-        current = {
-            "event": ctx.refs.event(newest),
-            "standings": standings(ctx.series_of_event(newest), ctx.refs),
-        }
         performers = top_performers(ctx, [r for r in ctx.facts.player if r["event_id"] == newest])
     leaders = hero_picks(ctx, ctx.facts.hero, len(ctx.facts.scope_matches))
     statuses = [m["status"] for m in ctx.facts.scope_matches]
@@ -84,7 +110,8 @@ def home_page(con: duckdb.DuckDBPyConnection, ctx: PageContext, generated_at: st
     ).fetchone() or (0,)
     return payload_base("home", generated_at) | {
         "latest_series": [record.summary(ctx.refs) for record in played[:LATEST_SERIES]],
-        "current_event": current,
+        "current_event": current_events[0] if current_events else None,
+        "current_events": current_events,
         "top_performers": performers,
         "hero_pick_leaders": leaders[:HERO_PICK_LEADERS],
         "coverage": {

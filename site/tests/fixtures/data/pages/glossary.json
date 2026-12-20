@@ -255,6 +255,6 @@
   ],
   "generated_at": "2026-12-17T00:00:00Z",
   "page": "glossary",
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null}
 }

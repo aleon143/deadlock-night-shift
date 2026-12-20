@@ -165,7 +165,7 @@ describe('events list', () => {
   ];
   it('lists events newest first with coverage counts and links only to built pages', () => {
     const rows = eventListRows(facts.dimensions, coverage, (id) => id === 'ns-week-03');
-    expect(rows.map((r) => r.id)).toEqual(['shift06-apac', 'ns-week-04', 'ns-week-03']);
+    expect(rows.map((r) => r.id)).toEqual(['shift06-apac', 'ns-week-68', 'ns-week-04', 'ns-week-03']);
     const week3 = rows.find((r) => r.id === 'ns-week-03');
     expect(week3?.cells.counted).toBe(6);
     expect(rich(week3?.cells.not_counted).text).toBe('2 without sides · 1 pending · 2 not in stats');

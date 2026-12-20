@@ -682,15 +682,21 @@ export type PageHeroes = PayloadBase & {
   drafted_matches: number;
 };
 
-/** Latest results, current event standings, top performers, hero pick leaders, coverage. */
+/** Latest results, standings of the newest week's events, top performers, hero pick leaders, coverage. */
 export type PageHome = PayloadBase & {
   page: 'home';
   /** Most recent first. */
   latest_series: SeriesSummary[];
+  /** The newest event (the first of current_events), or null when no event has a counted match. Kept for compatibility (1.5.0). */
   current_event: {
     event: EventRef;
     standings: StandingsGroup[];
   } | null;
+  /** Standings of every event in the newest event's ISO week (by start_date), newest first; only the newest event when it has no start_date; empty when no event has a counted match. */
+  current_events: ({
+    event: EventRef;
+    standings: StandingsGroup[];
+  })[];
   /** Last event, min-games threshold applied. */
   top_performers: TopPerformer[];
   hero_pick_leaders: HeroPickRow[];

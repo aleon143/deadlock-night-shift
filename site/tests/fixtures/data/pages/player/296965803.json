@@ -1,0 +1,170 @@
+{
+  "averages": {
+    "assists_per_game": {"n": 3, "value": 18.666666666666668},
+    "damage_per_min": {"n": 3, "value": 677.8933213805468},
+    "deaths_per_game": {"n": 3, "value": 2.6666666666666665},
+    "healing_per_min": {"n": 3, "value": 251.8601523980278},
+    "kda": {"n": 3, "value": 9.25},
+    "kills_per_game": {"n": 3, "value": 6.0},
+    "last_hits_per_min": {"n": 3, "value": 3.5051546391752577},
+    "souls_per_min": {"n": 3, "value": 1183.361721201255}
+  },
+  "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+  "form": [
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "games": 3,
+      "kda": {"n": 3, "value": 9.25},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 1, "level": 0.95, "low": 0.4385029682449545},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 1.0
+      }
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero_pool": [
+    {
+      "games": 1,
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+      "kda": {"n": 1, "value": 8.0},
+      "souls_per_min": {"n": 1, "value": 1301.6758826031478},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "games": 1,
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
+      "kda": {"n": 1, "value": 26.0},
+      "souls_per_min": {"n": 1, "value": 1125.7663125948407},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "games": 1,
+      "hero": {"hero_id": 80, "name": "Silver", "portrait": "data/heroes/80/portrait.webp"},
+      "kda": {"n": 1, "value": 6.0},
+      "souls_per_min": {"n": 1, "value": 1113.894291754757},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    }
+  ],
+  "match_history": [
+    {
+      "assists": 18,
+      "deaths": 4,
+      "duration_s": 2365,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 80, "name": "Silver", "portrait": "data/heroes/80/portrait.webp"},
+      "kills": 6,
+      "match_id": 151652821,
+      "net_worth": 43906,
+      "opponent": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "side": "sapphire",
+      "start_time": "2026-12-10T03:00:15Z",
+      "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "won": true
+    },
+    {
+      "assists": 18,
+      "deaths": 3,
+      "duration_s": 2351,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+      "kills": 6,
+      "match_id": 151622057,
+      "net_worth": 51004,
+      "opponent": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "side": "amber",
+      "start_time": "2026-12-10T01:51:28Z",
+      "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "won": true
+    },
+    {
+      "assists": 20,
+      "deaths": 1,
+      "duration_s": 1977,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
+      "kills": 6,
+      "match_id": 151593353,
+      "net_worth": 37094,
+      "opponent": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "side": "sapphire",
+      "start_time": "2026-12-10T00:44:01Z",
+      "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "won": true
+    }
+  ],
+  "page": "player",
+  "player": {"account_id": 296965803, "name": "abiggerfish2015", "name_source": "steam"},
+  "record": {
+    "games": 3,
+    "losses": 0,
+    "win_rate": {
+      "denominator": 3,
+      "interval": {"high": 1, "level": 0.95, "low": 0.4385029682449545},
+      "low_sample": true,
+      "numerator": 3,
+      "value": 1.0
+    },
+    "wins": 3
+  },
+  "schema_version": "1.5.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "teammates": [
+    {
+      "games": 3,
+      "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"},
+      "wins": 3
+    },
+    {
+      "games": 3,
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+      "wins": 3
+    },
+    {
+      "games": 3,
+      "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
+      "wins": 3
+    },
+    {
+      "games": 3,
+      "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
+      "wins": 3
+    },
+    {
+      "games": 3,
+      "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
+      "wins": 3
+    }
+  ],
+  "teams": [
+    {
+      "first_start": "2026-12-10T00:44:01Z",
+      "games": 3,
+      "last_start": "2026-12-10T03:00:15Z",
+      "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
+    }
+  ]
+}

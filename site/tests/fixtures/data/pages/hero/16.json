@@ -78,11 +78,11 @@
         "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
       },
       "pick_rate": {
-        "denominator": 2,
-        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "denominator": 8,
+        "interval": {"high": 0.5907245696898311, "level": 0.95, "low": 0.07147921275210901},
         "low_sample": false,
         "numerator": 2,
-        "value": 1.0
+        "value": 0.25
       },
       "picks": 2,
       "win_rate": {
@@ -154,22 +154,22 @@
   ],
   "record": {
     "ban_rate": {
-      "denominator": 15,
-      "interval": {"high": 0.20388330103584862, "level": 0.95, "low": 0},
+      "denominator": 21,
+      "interval": {"high": 0.154639018924847, "level": 0.95, "low": 0},
       "low_sample": false,
       "numerator": 0,
       "value": 0.0
     },
     "bans": 0,
-    "drafted_matches": 15,
+    "drafted_matches": 21,
     "losses": 1,
     "low_sample": true,
     "pick_rate": {
-      "denominator": 15,
-      "interval": {"high": 0.5195043405598057, "level": 0.95, "low": 0.10897453325692374},
+      "denominator": 21,
+      "interval": {"high": 0.40000564690204926, "level": 0.95, "low": 0.07667565052761793},
       "low_sample": false,
       "numerator": 4,
-      "value": 0.26666666666666666
+      "value": 0.19047619047619047
     },
     "picks": 4,
     "win_rate": {
@@ -181,7 +181,7 @@
     },
     "wins": 3
   },
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [],
   "top_players_min_games": 3
