@@ -737,3 +737,22 @@ def test_team_logos_can_come_from_a_local_directory_without_network(tmp_path: Pa
     manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["alpha"]["source_url"] == LOGO_A
     assert "beta" not in manifest
+
+
+def test_duplicate_local_team_logo_files_are_a_failure_and_keep_the_old_logo(
+    tmp_path: Path,
+) -> None:
+    registry = _logo_registry(tmp_path, {"alpha": LOGO_A})
+    target = tmp_path / "teams"
+    ra.refresh_team_logos(_FakeAssets({LOGO_A: _png(80, 80)}), registry, target)
+    old = (target / "alpha.webp").read_bytes()
+    moved = _logo_registry(tmp_path / "again", {"alpha": LOGO_B})
+    local = tmp_path / "local"
+    local.mkdir()
+    (local / "alpha.png").write_bytes(_png(400, 200))
+    (local / "alpha.jpg").write_bytes(_png(60, 60))
+    _, failures = ra.refresh_team_logos(_FakeAssets({}), moved, target, local_dir=local)
+    assert len(failures) == 1 and "found 2" in failures[0]
+    assert (target / "alpha.webp").read_bytes() == old
+    manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["alpha"]["source_url"] == LOGO_A

@@ -386,9 +386,11 @@ def refresh_team_logos(
                 response.raise_for_status()
                 content = response.content
             else:
-                found = sorted(local_dir.glob(f"{team_id}.*"))
-                if not found:
-                    raise ImageError(f"no file {team_id}.* in {local_dir}")
+                found = sorted(f for f in local_dir.glob(f"{team_id}.*") if f.is_file())
+                if len(found) != 1:
+                    raise ImageError(
+                        f"expected exactly one file {team_id}.* in {local_dir}, found {len(found)}"
+                    )
                 content = found[0].read_bytes()
             data, (width, height) = _team_logo(content)
         except (httpx.HTTPError, httpx.InvalidURL, ImageError, OSError) as exc:
