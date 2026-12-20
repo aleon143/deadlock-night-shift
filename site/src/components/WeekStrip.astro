@@ -1,0 +1,81 @@
+---
+/**
+ * Home week strip: the last weeks as moons, oldest first, the newest lit with an accent ring.
+ * Items whose event page is not built are plain text. Decoration only: the phase name stays in the
+ * moon's visually hidden text.
+ */
+import MoonPhase from './MoonPhase.svelte';
+import type { WeekStripItem } from '../lib/week-strip';
+
+interface Props {
+  items: readonly WeekStripItem[];
+  label?: string;
+}
+const { items, label = 'Recent weeks' } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <nav class="week-strip" aria-label={label}>
+      <ul>
+        {items.map((it) => (
+          <li class:list={['item', it.latest && 'latest']}>
+            {it.href ? (
+              <a href={it.href} aria-current={it.latest ? 'true' : undefined}>
+                <MoonPhase phase={it.moon} size={18} />
+                <span class="label">{it.label}</span>
+              </a>
+            ) : (
+              <span class="plain" aria-current={it.latest ? 'true' : undefined}>
+                <MoonPhase phase={it.moon} size={18} />
+                <span class="label">{it.label}</span>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .week-strip ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a,
+  .plain {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 44px;
+    min-height: 44px;
+    padding: var(--space-1) var(--space-2);
+    justify-content: center;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  a:hover .label {
+    color: var(--text);
+    text-decoration: underline;
+  }
+  .label {
+    white-space: nowrap;
+  }
+  .latest .label {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .latest :global(.moon) {
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 0 8px 2px var(--glow);
+  }
+</style>

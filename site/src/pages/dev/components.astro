@@ -40,6 +40,9 @@ import { liftHeroColour } from '../../lib/hero-colour';
 import { EVENT_COLUMNS, MATCH_HISTORY_COLUMNS, eventListRows, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
 import MoonPhase from '../../components/MoonPhase.svelte';
 import { moonPhase } from '../../lib/moon';
+import WeekStrip from '../../components/WeekStrip.astro';
+import { weekStripItems } from '../../lib/week-strip';
+import { hasData as hasGalleryData, loadMatches as loadGalleryMatches } from '../../lib/data';
 import { dataUrl } from '../../lib/nav';
 import { SAMPLE_NOTICE, heroes, match, playerSummaries, teams } from '../../fixtures/sample';
 import { playerColumns, playerRows } from '../../fixtures/tables';
@@ -366,6 +369,12 @@ const moonSamples = ['2026-12-09', '2026-12-12', '2026-12-16', '2026-12-20', '20
   if (!m) throw new Error(`no moon phase for ${d}`);
   return m;
 });
+const weekSample = weekStripItems(
+  hasGalleryData('pages/matches.json') ? loadGalleryMatches().dimensions.events : [],
+  (id) => hasGalleryData(`pages/event/${id}.json`),
+  8,
+  (id) => href(`event/${id}/`),
+);
 ---
 
 <AppShell
@@ -963,6 +972,10 @@ const moonSamples = ['2026-12-09', '2026-12-12', '2026-12-16', '2026-12-20', '20
               <figcaption aria-hidden="true">{m.name}</figcaption>
             </figure>
           ))}
+        </div>
+        <h3 class="sub-h">WeekStrip · the last weeks as moons, the newest lit and ringed</h3>
+        <div id="week-strip-sample">
+          <WeekStrip items={weekSample} label="Recent weeks (sample)" />
         </div>
         <h3 class="sub-h">MatchesExplorer · URL-bound filters, sample-size line with low-sample flag, table</h3>
         <MatchesExplorer client:visible payload={{ rows: exampleMatches.rows, dimensions: exampleMatches.dimensions }} filters={exampleFilters} />

@@ -4,7 +4,7 @@ import { MOON_NAMES, moonPhase } from '../src/lib/moon';
 import { expectNoSeriousA11yViolations, fixture, waitForIslands } from './journey-utils';
 
 interface EventsDimension {
-  dimensions: { events: { event_id: string; name: string; start_date: string | null }[] };
+  dimensions: { events: { event_id: string; name: string; start_date: string | null; order: number }[] };
 }
 
 
@@ -75,5 +75,47 @@ test.describe('moonlit', () => {
       await expect(moon).toHaveCount(1);
       await expect(moon).toHaveAttribute('data-phase', String(phase.index));
     }
+  });
+});
+
+test.describe('moonlit week strip', () => {
+  const datedEvents = () =>
+    fixture<EventsDimension>('facts/player_match.json')
+      .dimensions.events.filter((e) => e.start_date)
+      .sort((a, b) => a.order - b.order);
+
+  test('moonlit: home week strip', async ({ page, request }) => {
+    const expected = Math.min(8, datedEvents().length);
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Recent weeks' });
+    const items = nav.locator('li');
+    await expect(items).toHaveCount(expected);
+    for (let i = 0; i < expected; i++) {
+      const item = items.nth(i);
+      await expect(item.locator('.moon')).toHaveCount(1);
+      const link = item.locator('a');
+      if ((await link.count()) > 0) {
+        const res = await request.get((await link.getAttribute('href')) as string);
+        expect(res.status()).toBe(200);
+      }
+    }
+    const current = nav.locator('[aria-current="true"]');
+    await expect(current).toHaveCount(1);
+    await expect(current).toContainText(datedEvents().at(-1)?.name.replace(/^Night Shift /, '') as string);
+    await expect(items.last().locator('[aria-current="true"]')).toHaveCount(1);
+    await expectNoSeriousA11yViolations(page);
+  });
+
+  test('moonlit: week strip does not overflow at 375 px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/');
+    await expect(page.getByRole('navigation', { name: 'Recent weeks' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  });
+
+  test('moonlit: gallery shows the week strip', async ({ page }) => {
+    await page.goto('/dev/components/');
+    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => d.setAttribute('open', '')));
+    await expect(page.locator('#week-strip-sample li')).not.toHaveCount(0);
   });
 });
