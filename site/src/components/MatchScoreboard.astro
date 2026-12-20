@@ -47,7 +47,7 @@ const players = side.players.map((p) => {
 });
 ---
 
-<section class:list={['board', side.side]} aria-labelledby={`${captionId}-title`}>
+<section class:list={['board', side.side]} data-outcome={side.won ? 'won' : 'lost'} aria-labelledby={`${captionId}-title`}>
   <header class="head">
     <div class="who">
       <h3 id={`${captionId}-title`} class="team">
@@ -137,6 +137,26 @@ const players = side.players.map((p) => {
   .sapphire {
     --c: var(--sapphire);
     --tint: var(--sapphire-tint);
+  }
+  /* The result: a 4px green (winner) or red (loser) top border, a matching header wash and team
+     name colour. The side tag and the "winner" caption stay, so colour is never the only cue. */
+  .board[data-outcome='won'] {
+    --r: var(--win);
+    --r-tint: var(--win-tint);
+  }
+  .board[data-outcome='lost'] {
+    --r: var(--loss);
+    --r-tint: var(--loss-tint);
+  }
+  .board[data-outcome] {
+    border-top: 4px solid var(--r);
+  }
+  .board[data-outcome] .head {
+    background: linear-gradient(180deg, var(--r-tint), transparent);
+  }
+  .board[data-outcome] .who :global(a),
+  .board[data-outcome] .team {
+    color: color-mix(in srgb, var(--r) 70%, var(--text));
   }
   .head {
     display: flex;

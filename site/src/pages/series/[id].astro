@@ -84,7 +84,7 @@ const formRows = (side: PageSeries['team_a']): TableRow[] =>
       event: { text: f.event.name, href: eventHref(f.event.event_id), sub: STAGE_LABEL[f.stage] },
       opponent: { text: f.opponent.name, href: teamHref(f.opponent.team_id), ...teamLogoCell(f.opponent) },
       score: `${f.score.team}–${f.score.opponent}`,
-      result: RESULT_TEXT[f.result],
+      result: { text: RESULT_TEXT[f.result], ...(f.result === 'unresolved' ? {} : { outcome: f.result }) },
     },
   }));
 

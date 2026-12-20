@@ -347,6 +347,10 @@ const swatches = [
   ['--sapphire', 'Sapphire side'],
   ['--positive', 'Positive'],
   ['--negative', 'Negative'],
+  ['--win', 'Winner'],
+  ['--loss', 'Loser'],
+  ['--win-tint', 'Winner tint'],
+  ['--loss-tint', 'Loser tint'],
   ['--warning', 'Warning'],
 ] as const;
 
@@ -682,7 +686,7 @@ const weekSample = weekStripItems(
         <FormChart client:visible title="Hero win rate by patch · empty" unit="patch" countLabel="Picks" points={[]} />
       </div>
       <div class="card pad stack">
-        <h3 class="sub-h">Series list · won, in progress, awarded 0–0, no counted result; AUSKR has a logo, Team Focus none</h3>
+        <h3 class="sub-h">Series list · green winner edge, tint and score against red loser; in progress, awarded 0–0 and no-result cards untinted; AUSKR has a logo, Team Focus none</h3>
         <SeriesList series={gallerySeries.series} label="Sample series" />
       </div>
       <div class="card pad stack" data-testid="ranked-tile">

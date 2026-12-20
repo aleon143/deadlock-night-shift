@@ -193,9 +193,11 @@ test.describe('moonlit week strip', () => {
     }
   });
 
-  test('moonlit: winning result cards glow, on both sides', async ({ page }) => {
+  test('moonlit: winning result cards glow green, on both sides', async ({ page }) => {
     await page.goto('/');
-    const glowColor = await page.evaluate(() => {
+    const glowColor = 'rgba(90, 209, 154, 0.4)';
+    const hoverGlow = 'rgba(90, 209, 154, 0.3)';
+    const unusedGlow = await page.evaluate(() => {
       const probe = document.createElement('i');
       probe.style.color = 'var(--glow)';
       document.body.append(probe);
@@ -203,7 +205,7 @@ test.describe('moonlit week strip', () => {
       probe.remove();
       return c;
     });
-    expect(glowColor).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    expect(unusedGlow).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
     const hovers = await page.evaluate(() => matchMedia('(hover: hover)').matches);
     for (const side of ['a', 'b']) {
       const card = page.locator(`li.result-card[data-winner-side='${side}']`).first();
@@ -214,7 +216,7 @@ test.describe('moonlit week strip', () => {
       expect(base).toContain(`${glowColor} 0px 0px 24px -8px`);
       if (hovers) {
         await card.hover();
-        await expect.poll(shadow).toContain(`${glowColor} 0px 0px 16px 0px`);
+        await expect.poll(shadow).toContain(`${hoverGlow} 0px 0px 16px 0px`);
         const hovered = await shadow();
         expect(hovered).toMatch(/inset/);
         expect(hovered).toContain(`${glowColor} 0px 0px 24px -8px`);

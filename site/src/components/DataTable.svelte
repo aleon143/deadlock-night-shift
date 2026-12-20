@@ -259,7 +259,7 @@
                 {@const cell = row.cells[col.key]}
                 {@const r = rich(cell)}
                 {#if ci === 0}
-                  <th scope="row" class="sticky-col a-{align(col)}">
+                  <th scope="row" class="sticky-col a-{align(col)}" class:out-won={r?.outcome === 'won'} class:out-lost={r?.outcome === 'lost'} class:out-team={r?.outcome !== undefined && col.kind === 'entity'}>
                     <span class="first">
                       {#if r?.portrait !== undefined}
                         {@render portraitBox(r, col.portraitSize === 'lg')}
@@ -279,6 +279,9 @@
                   <td
                     class="a-{align(col)} {signClass(cell, col.kind)}"
                     class:secondary={col.priority === 'secondary'}
+                    class:out-won={r?.outcome === 'won'}
+                    class:out-lost={r?.outcome === 'lost'}
+                    class:out-team={r?.outcome !== undefined && col.kind === 'entity'}
                     class:missing={cell === null || cell === undefined}
                   >
                     {#if r?.items}
@@ -652,6 +655,36 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
+  }
+
+  /* Results: a cell with an outcome is green (won) or red (lost) text; a team cell (entity column)
+     also gets a tint gradient, a 3px inset edge and a green/red-tinted link. The cell text
+     ("Win", the team name) and the winner column carry the result without colour. */
+  td.out-won,
+  th.out-won {
+    color: var(--win);
+    font-weight: 600;
+  }
+  td.out-lost,
+  th.out-lost {
+    color: var(--loss);
+    font-weight: 600;
+  }
+  td.out-team.out-won,
+  th.out-team.out-won {
+    background: linear-gradient(90deg, var(--win-tint), transparent);
+    box-shadow: inset 3px 0 0 var(--win);
+  }
+  td.out-team.out-lost,
+  th.out-team.out-lost {
+    background: linear-gradient(90deg, var(--loss-tint), transparent);
+    box-shadow: inset 3px 0 0 var(--loss);
+  }
+  .out-won a.entity {
+    color: color-mix(in srgb, var(--win) 65%, var(--text));
+  }
+  .out-lost a.entity {
+    color: color-mix(in srgb, var(--loss) 55%, var(--text));
   }
 
   /* Side rows (scoreboards): a 2 px side rule on the first cell. */

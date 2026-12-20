@@ -29,6 +29,11 @@
   --positive: #5ad19a;
   --negative: #ff6b6b;
   --warning: #e9d66b;
+  /* Results: winner green, loser red (decorative fills below are never text) */
+  --win: var(--positive);
+  --loss: var(--negative);
+  --win-tint: rgb(90 209 154 / 0.16);
+  --loss-tint: rgb(255 107 107 / 0.12);
 
   /* Derived tints (decorative fills only, never text) */
   --amber-tint: rgb(242 154 58 / 0.1);

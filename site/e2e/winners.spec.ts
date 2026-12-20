@@ -5,6 +5,8 @@ import { fixture, waitForIslands } from './journey-utils';
 // Clearer winners: a Win/Awarded tag, a dimmed loser, a bright winner score and game-line
 // winner text in normal colour, on the home cards, the series cards and the match Series strip.
 const MUTED = 'rgb(147, 167, 180)'; // --text-muted #93a7b4
+const WIN = 'rgb(90, 209, 154)'; // --win
+const LOSS = 'rgb(255, 107, 107)'; // --loss
 const TEXT_RE = /^rgb\(/;
 
 const colour = (l: Locator) => l.evaluate((el) => getComputedStyle(el).color);
@@ -22,8 +24,8 @@ async function expectWinnerCard(card: Locator) {
   await expect(loserTeam).toHaveCount(1);
   expect(await colour(loserTeam)).toBe(MUTED);
   expect(await colour(winnerTeam)).not.toBe(MUTED);
-  expect(await colour(card.locator('.score-num[data-outcome="lost"]'))).toBe(MUTED);
-  expect(await colour(card.locator('.score-num[data-outcome="won"]'))).not.toBe(MUTED);
+  expect(await colour(card.locator('.score-num[data-outcome="lost"]'))).toBe(LOSS);
+  expect(await colour(card.locator('.score-num[data-outcome="won"]'))).toBe(WIN);
   await expect(won.first()).toBeVisible();
   await expect(lost.first()).toBeVisible();
   await expect(card).toHaveAttribute('data-winner-side', /^[ab]$/);

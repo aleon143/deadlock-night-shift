@@ -203,7 +203,7 @@ export function recentMatchRows(rows: PageHero['recent_matches']): TableRow[] {
       date: { text: formatDate(row.start_time), href: matchHref(row.match_id), sort: row.start_time },
       event: { text: row.event.name, href: eventHref(row.event.event_id) },
       player: { text: row.player.name, href: playerHref(row.player.account_id) },
-      result: row.won ? 'Win' : 'Loss',
+      result: { text: row.won ? 'Win' : 'Loss', outcome: row.won ? 'won' : 'lost' },
       k: row.kills,
       d: row.deaths,
       a: row.assists,

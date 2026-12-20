@@ -261,9 +261,10 @@ export const MATCH_COLUMNS: Column[] = [
   { key: 'patch', label: 'Patch', sortable: true, priority: 'secondary' },
 ];
 
-function sideTeamCell(team: TeamRef | null, side: Side) {
+function sideTeamCell(team: TeamRef | null, side: Side, winningSide: Side) {
   if (team === null) return { text: REASON_LABELS.no_sides, side };
-  return { text: team.name, href: href(`team/${team.team_id}/`), side, ...teamLogoCell(team) };
+  const outcome = side === winningSide ? ('won' as const) : ('lost' as const);
+  return { text: team.name, href: href(`team/${team.team_id}/`), side, outcome, ...teamLogoCell(team) };
 }
 
 /** One table row per match, newest first when sorted by date. */
@@ -294,8 +295,8 @@ export function matchTableRows(rows: readonly MatchRow[]): TableRow[] {
         date: { text: formatDay(row.start_time), href: href(`match/${row.match_id}/`), sort: row.start_time, sub: `#${row.match_id}` },
         event: { text: row.event.name, href: href(`event/${row.event.event_id}/`) },
         stage: row.stage === null ? 'Ungrouped' : STAGE_LABELS[row.stage],
-        amber: sideTeamCell(row.amber, 'amber'),
-        sapphire: sideTeamCell(row.sapphire, 'sapphire'),
+        amber: sideTeamCell(row.amber, 'amber', row.winning_side),
+        sapphire: sideTeamCell(row.sapphire, 'sapphire', row.winning_side),
         winner: { text: winnerTeam ? winnerTeam.name : sideName, sub: winnerTeam ? sideName : undefined, side: row.winning_side },
         series:
           series === null

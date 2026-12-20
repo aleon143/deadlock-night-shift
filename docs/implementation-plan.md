@@ -440,6 +440,8 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 | `--amber` | `#f29a3a` | Amber side (Hidden King) | ≥ 6.1:1 |
 | `--sapphire` | `#6b97ff` | Sapphire side (Archmother) | ≥ 4.8:1 |
 | `--positive` / `--negative` | `#5ad19a` / `#ff6b6b` | Gains and losses (always with a sign or arrow) | ≥ 7.1 / ≥ 4.9:1 |
+| `--win` / `--loss` | `var(--positive)` / `var(--negative)` | Results: winner green, loser red on result cards, match tables, scoreboards, W/L columns (Win/Awarded tag, bold winner and "won"/"lost" text always stay) | ≥ 7.1 / ≥ 4.9:1 |
+| `--win-tint` / `--loss-tint` | `rgb(90 209 154 / 0.16)` / `rgb(255 107 107 / 0.12)` | Decorative result washes (never text) | — |
 | `--warning` | `#e9d66b` | Low-sample and partial-data notes (always with text) | ≥ 9.2:1 |
 
 **Hero colour** (owner decision, 2026-12-19). Each hero's colour comes from the official deadlock-api data (`art.accent` in the hero page JSON). It is used only as a fill: portrait rings, table bars and card top edges. It is never text and never stands for the amber/sapphire sides. Dark colours are lifted (HSL lightness, same hue) to at least 3:1 against `--surface-1`. When a hero has no colour, the ring uses `--border-strong` and bars and edges use `--accent`. Related non-colour tokens: `--portrait-size` 32 px (tables), `--portrait-lg` 40 px (Heroes list, home panel), `--hero-fallback` (`--border-strong`), `--bar-height` 3 px, `--bar-opacity` 0.7.

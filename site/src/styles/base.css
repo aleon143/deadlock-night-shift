@@ -199,17 +199,19 @@ kbd {
   }
   .result-card[data-winner-side='a']:hover {
     box-shadow:
-      inset 3px 0 0 var(--accent),
+      inset 4px 0 0 var(--win),
+      inset -4px 0 0 var(--loss),
       var(--lit-edge),
-      0 0 16px var(--glow),
-      0 0 24px -8px var(--glow);
+      0 0 16px rgb(90 209 154 / 0.3),
+      0 0 24px -8px rgb(90 209 154 / 0.4);
   }
   .result-card[data-winner-side='b']:hover {
     box-shadow:
-      inset -3px 0 0 var(--accent),
+      inset 4px 0 0 var(--loss),
+      inset -4px 0 0 var(--win),
       var(--lit-edge),
-      0 0 16px var(--glow),
-      0 0 24px -8px var(--glow);
+      0 0 16px rgb(90 209 154 / 0.3),
+      0 0 24px -8px rgb(90 209 154 / 0.4);
   }
 }
 
@@ -293,8 +295,9 @@ main section > h2:not(.card h2, .visually-hidden)::before,
   border: 0;
 }
 
-/* Result cards (home Latest results, SeriesList): the winner bold with a bright score, the loser
-   and its score muted, a 3px accent edge on the winner's side, game-line winners in text colour. */
+/* Result cards (home Latest results, SeriesList): a 4px green edge, tint and score on the
+   winner's side, red on the loser's; the winner bold. Team a is on the left, b on the right.
+   No counted result, no treatment. Win/Awarded tag and "won" text carry it without colour. */
 .result-card .team {
   color: var(--text);
   overflow-wrap: anywhere;
@@ -302,25 +305,31 @@ main section > h2:not(.card h2, .visually-hidden)::before,
 .result-card .team[data-outcome='won'] {
   font-weight: 700;
 }
-.result-card .team[data-outcome='lost'],
-.result-card .score-num[data-outcome='lost'] {
+.result-card .team[data-outcome='lost'] {
   color: var(--text-muted);
 }
 .result-card .score-num[data-outcome='won'] {
-  color: var(--text);
+  color: var(--win);
   font-weight: 700;
 }
+.result-card .score-num[data-outcome='lost'] {
+  color: var(--loss);
+}
 .result-card[data-winner-side='a'] {
+  background: linear-gradient(90deg, var(--win-tint), var(--loss-tint)), var(--surface-1);
   box-shadow:
-    inset 3px 0 0 var(--accent),
+    inset 4px 0 0 var(--win),
+    inset -4px 0 0 var(--loss),
     var(--lit-edge),
-    0 0 24px -8px var(--glow);
+    0 0 24px -8px rgb(90 209 154 / 0.4);
 }
 .result-card[data-winner-side='b'] {
+  background: linear-gradient(90deg, var(--loss-tint), var(--win-tint)), var(--surface-1);
   box-shadow:
-    inset -3px 0 0 var(--accent),
+    inset 4px 0 0 var(--loss),
+    inset -4px 0 0 var(--win),
     var(--lit-edge),
-    0 0 24px -8px var(--glow);
+    0 0 24px -8px rgb(90 209 154 / 0.4);
 }
 .result-card .game-winner {
   color: var(--text);

@@ -2,7 +2,7 @@
 /**
  * The match page's Series strip: one box per game of the series, linking to the other counted
  * games. A game with a winner shows the Win tag (hidden from screen readers, which hear
- * "<team> won"), the winner's name bold and the accent edge; any other game shows its status
+ * "<team> won"), the winner's name bold in green and a green edge; any other game shows its status
  * and no winner treatment. The current game is marked with aria-current.
  */
 import ResultTag from './ResultTag.astro';
@@ -128,8 +128,9 @@ const STATUS_LABELS: Record<GameStatus, string> = {
   /* A game with a winner: Win tag, the winner's name bold in normal colour and the accent edge,
      as on the series cards; the duration stays muted. */
   .game.has-winner {
+    background: linear-gradient(90deg, var(--win-tint), transparent), var(--surface-1);
     box-shadow:
-      inset 3px 0 0 var(--accent),
+      inset 4px 0 0 var(--win),
       var(--lit-edge);
   }
   .game .res.winner {
@@ -142,6 +143,7 @@ const STATUS_LABELS: Record<GameStatus, string> = {
     font-size: var(--text-sm);
   }
   .game .res .wname {
+    color: var(--win);
     font-weight: 600;
   }
 </style>
