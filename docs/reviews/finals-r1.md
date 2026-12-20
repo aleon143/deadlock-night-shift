@@ -1,0 +1,6 @@
+- **P2 — `site/src/lib/matches-list.ts:256`** — On phones, Stage is hidden by default, leaving the gold edge as the only visible finals indicator. This violates §13’s non-colour requirement. Keep Stage visible or add a compact Final badge to the sticky cell on phones.
+- **P2 — `site/e2e/finals.spec.ts:62,90`** — Phone QA fails because the chips and event name require approximately 182 px in a 169 px column, so the link wraps, and the Stage sort button is hidden. Allow vertically preceding chips and expose Stage before sorting.
+- **P2 — `site/e2e/finals.spec.ts:69`** — Full-export QA selects challenger `121839019`, ranked 60th, while the table displays only 25 rows. Filter to an event containing both stages before asserting.
+- **P2 — `site/e2e/finals.spec.ts:100`** — The test claims match-page coverage but visits only series pages. Home highlighting is also untested. Add positive and negative badge assertions for both templates.
+
+Stage and region derivation, sorting, filtering, contrast, decorative stars and focus styling otherwise look correct. All 841 existing built series and match headers matched their payloads. Playwright was not rerun.

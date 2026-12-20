@@ -5,6 +5,8 @@ import { moonPhase } from '../../lib/moon';
 import DataTable from '../../components/DataTable.svelte';
 import SeriesList from '../../components/SeriesList.astro';
 import EmptyState from '../../components/EmptyState.svelte';
+import RegionChip from '../../components/RegionChip.svelte';
+import { regionChips } from '../../lib/stage-region';
 import { eventHeaderArt, eventIds, hasData, heroColours, loadEvent, loadGlossary } from '../../lib/data';
 import {
   HERO_PICK_COLUMNS,
@@ -41,7 +43,9 @@ const ungrouped = gameLinks(event.ungrouped_games);
   current="events"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Events', href: href('events/') }, { label: event.event.name }]}
 >
-  <PageHeader cityMoon={moonPhase(event.start_date)} art={eventHeaderArt(event)} eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={eventSubtitle(dates, event.regions)} />
+  <PageHeader cityMoon={moonPhase(event.start_date)} art={eventHeaderArt(event)} eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={eventSubtitle(dates, event.regions)}>
+    <Fragment slot="eyebrow-lead">{regionChips(event.regions).map((r) => <RegionChip region={r} />)}</Fragment>
+  </PageHeader>
   <div class="container page">
     <p class="muted sample">
       {event.scope.label} · {event.series.length} series · {event.ungrouped_games.length} ungrouped games · <a href={`${href('glossary/')}#standings`}>How it's counted</a>

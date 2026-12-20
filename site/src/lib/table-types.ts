@@ -37,6 +37,10 @@ export interface RichCell {
    * linked name and `sub` (the count). `text` stays the plain-text form (sorting, fallback).
    */
   items?: RichCell[];
+  /** Region chips drawn before the text, e.g. ["EU", "NA"] before an event name. */
+  chips?: string[];
+  /** Badge drawn in place of the text; `text` stays for sorting and the plain form. 'final' = "★ Final". */
+  badge?: 'final';
 }
 
 export type Cell = string | number | null | RichCell;
@@ -73,4 +77,6 @@ export interface TableRow {
   side?: Side;
   /** Lifted hero colour of the row, used by bars with `hue: 'row'`. */
   hue?: string;
+  /** 'final' = a grand-final game: a gold edge on the row's first cell. */
+  highlight?: 'final';
 }

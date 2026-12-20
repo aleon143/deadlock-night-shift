@@ -13,6 +13,8 @@ import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
 import EmptyState from '../../components/EmptyState.svelte';
 import SeriesList from '../../components/SeriesList.astro';
+import RegionChip from '../../components/RegionChip.svelte';
+import FinalBadge from '../../components/FinalBadge.svelte';
 import { isFirstMeeting } from '../../components/first-meeting';
 import type { PageSeries } from '../../lib/contracts.gen';
 import { dataDir, hasData, heroHeaderArt, loadHeroes, loadMatches, loadPlayerFacts } from '../../lib/data';
@@ -166,6 +168,7 @@ const goingIn = firstMeeting && noForm.length === sides.length;
   ]}
 >
   <PageHeader cityMoon={cityMoon} art={art} eyebrow={eyebrow} title={view.title} subtitle={view.meta}>
+    <Fragment slot="eyebrow-lead">{view.grandFinal && <FinalBadge />}{view.region && <RegionChip region={view.region} />}</Fragment>
     <Fragment slot="meta">
       <span class="score-line">
         <a href={view.teamA.href}>{view.teamA.name}</a>

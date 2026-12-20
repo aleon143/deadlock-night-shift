@@ -200,13 +200,20 @@ kbd {
       var(--lit-edge),
       0 0 16px var(--glow);
   }
+  .result-card:hover {
+    box-shadow:
+      var(--lit-edge),
+      0 0 16px var(--glow),
+      var(--final-ring);
+  }
   .result-card[data-winner-side='a']:hover {
     box-shadow:
       inset 4px 0 0 var(--win),
       inset -4px 0 0 var(--loss),
       var(--lit-edge),
       0 0 16px color-mix(in srgb, var(--win) 30%, transparent),
-      0 0 24px -8px color-mix(in srgb, var(--win) 40%, transparent);
+      0 0 24px -8px color-mix(in srgb, var(--win) 40%, transparent),
+      var(--final-ring);
   }
   .result-card[data-winner-side='b']:hover {
     box-shadow:
@@ -214,7 +221,8 @@ kbd {
       inset -4px 0 0 var(--win),
       var(--lit-edge),
       0 0 16px color-mix(in srgb, var(--win) 30%, transparent),
-      0 0 24px -8px color-mix(in srgb, var(--win) 40%, transparent);
+      0 0 24px -8px color-mix(in srgb, var(--win) 40%, transparent),
+      var(--final-ring);
   }
 }
 
@@ -324,7 +332,8 @@ main section > h2:not(.card h2, .visually-hidden)::before,
     inset 4px 0 0 var(--win),
     inset -4px 0 0 var(--loss),
     var(--lit-edge),
-    0 0 24px -8px color-mix(in srgb, var(--win) 40%, transparent);
+    0 0 24px -8px color-mix(in srgb, var(--win) 40%, transparent),
+    var(--final-ring);
 }
 .result-card[data-winner-side='b'] {
   background: linear-gradient(90deg, var(--loss-tint), var(--win-tint)), var(--surface-1);
@@ -332,10 +341,22 @@ main section > h2:not(.card h2, .visually-hidden)::before,
     inset 4px 0 0 var(--loss),
     inset -4px 0 0 var(--win),
     var(--lit-edge),
-    0 0 24px -8px color-mix(in srgb, var(--win) 40%, transparent);
+    0 0 24px -8px color-mix(in srgb, var(--win) 40%, transparent),
+    var(--final-ring);
 }
 .result-card .game-winner {
   color: var(--text);
+}
+
+/* Grand final (stage `finals`, owner 2026-12-20): a gold border and glow replace the card outline;
+   the win/loss inset edges above stay. --final-ring is appended to every result-card shadow. */
+.result-card {
+  --final-ring: 0 0 #0000;
+  box-shadow: var(--lit-edge), var(--depth), var(--final-ring);
+}
+.result-card[data-grand-final] {
+  --final-ring: 0 0 0 1px var(--warning), 0 0 26px -6px color-mix(in srgb, var(--warning) 55%, transparent);
+  border-color: var(--warning);
 }
 
 /* ── Motion ────────────────────────────────────────────────────── */
