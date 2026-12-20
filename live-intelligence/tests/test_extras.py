@@ -737,12 +737,35 @@ def test_d33_a_death_with_a_kill_line_is_counted():
     assert d.evidence["counted_as_kill"] and engine.match.kills["sapphire"] == 1
 
 
+def trusted_feed_then(stream_tail_dead, start=360):
+    """Two deaths confirmed by kill lines (the feed is working), then `stream_tail_dead`."""
+    stream = feed_stream(300)
+    stream += game(1300, 300, 20, dead={("left", 2)}) + game(1320, 320, 20)
+    stream += game(1340, 340, 20, dead={("left", 3)}) + game(1360, 360, 20)
+    stream += game(1380, start + 20, 25, dead=stream_tail_dead)
+    for o in stream[300:]:
+        o.killfeed = []
+    for o in stream[301:307] + stream[341:347]:
+        o.killfeed = [feed_kill("amber")]
+    return stream
+
+
 def test_d33_a_death_without_a_kill_line_is_not_counted_while_the_feed_is_read():
-    engine, ticks = run(death_stream())
-    d = next(e for e in engine.match.events if e.type == "death")
+    engine, ticks = run(trusted_feed_then({("left", 4)}))
+    d = [e for e in engine.match.events if e.type == "death"][-1]
     assert d.evidence["no_feed_witness"] and not d.evidence["counted_as_kill"]
-    assert engine.match.kills["sapphire"] == 0
-    assert all(e["type"] != "kill" for e in ticks[-1].state["recent_events"])
+    assert engine.match.kills["sapphire"] == 2
+    assert not any(
+        e["subject"] == d.subject and e["type"] == "kill" for e in ticks[-1].state["recent_events"]
+    )
+
+
+def test_d33_a_feed_that_confirms_nothing_is_not_trusted():
+    # Week 40: another feed style, read as empty on every frame. Deaths count as before.
+    engine, _ = run(death_stream())
+    d = next(e for e in engine.match.events if e.type == "death")
+    assert d.evidence["no_feed_witness"] and d.evidence["feed_not_reliable"]
+    assert d.evidence["counted_as_kill"] and engine.match.kills["sapphire"] == 1
 
 
 def test_d33_without_the_feed_deaths_count_as_before():

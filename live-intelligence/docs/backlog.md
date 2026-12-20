@@ -15,6 +15,13 @@ honest reason, not a plan.
    (a capture device blocked in a read cannot be cancelled).
 1a. **Check the extra and missed deaths on the held-out broadcast by eye.** 11 extra and 2
    missed detections in B1 and B2 were never looked at.
+1b. **Kill feed on the week-40 style.** The feed reader finds 1 kill line in three week-40
+   games (compact tiles under a prize-pool panel), so the kill-feed witness (D33) falls back to
+   portraits there: 151 of 172 deaths one-to-one against 218 of 219 on the fitted games. Needs
+   labelled feed lines from that style. Then test D33 on a broadcast used for neither fit.
+1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed
+   by 7 px on week 40 (D34, fitted there); the 21 missed and 19 extra week-40 deaths are not
+   looked at by eye yet.
 
 ## Next
 

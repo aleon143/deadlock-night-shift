@@ -57,7 +57,7 @@ DISC_RADIUS = 37
 BAR_X = {"left": (3, 20), "right": (60, 77)}
 # Countdown digits: 20-23 px tall, tops at rows 44-47, centred on the disc.
 DIGIT_BAND = (28, 74, 10, 72)  # y0, y1, x0, x1 searched for red components
-DIGIT_TOP = (42, 49)
+DIGIT_TOP = (35, 49)  # 44-46 on the finals feed, 37-38 on week 40 (dzTBAt8Ec7c): fitted there
 DIGIT_H = (18, 25)
 DIGIT_W = (3, 22)
 DIGIT_MIN_AREA = 30

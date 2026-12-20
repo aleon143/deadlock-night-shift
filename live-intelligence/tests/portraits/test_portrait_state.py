@@ -180,3 +180,12 @@ def test_strip_end_to_end(model, name, heroes, respawn, rejuv, min_heroes):
             assert s.hero_id in (None, api)  # never a wrong hero on these frames
             reported += s.hero_id is not None
     assert reported >= min_heroes
+
+
+def test_week40_countdowns_sit_higher(model):
+    """Week 40 (dzTBAt8Ec7c, 13:33): the countdown digits sit about 7 px higher in the
+    portrait than on the finals feed (top 37-38 against 44-46), which the old digit-top
+    gate (42-49) dropped, so no countdown was read on that broadcast. Values checked by eye."""
+    out = read_portrait_state(frame_from_strip("top_w40_1753.jpg"), DLNS_2026, model)
+    assert [s.respawn_s for s in out["left"]] == [17] + [None] * 5
+    assert [s.respawn_s for s in out["right"]] == [None, None, 19, None, 0, None]

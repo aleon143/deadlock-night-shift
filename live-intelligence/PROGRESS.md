@@ -35,6 +35,8 @@ readers and the model work on their own branches; all four are merged here.
 | Older layouts | validated, partial | two older HUDs (Aug 2025, Jan 2026), detected on about half the frames, never as the wrong layout; clock accepted on 0.98 to 0.99 of live frames (partial scans) |
 | Model on video inputs | validated | 28 snapshots, v4: median difference from API-fed probability 0.005 to 0.023, largest 0.073 |
 | Soul total offset (D25) | in the engine | median soul error 602 -> 227 |
+| Kills one-to-one with the API (D33) | validated on fitted games; **untested on week 40** | a portrait death counts only once a kill-feed line confirms it. Four scanned games (fitted there): 218 of 219 deaths one-to-one, 0 extra, net kill error 1. Week 40 (dzTBAt8Ec7c, three matches, unseen): the feed style is not read (1 kill line in three games), so the guard falls back to portraits: 151 of 172 one-to-one, 19 extra, 21 missed, net error 20 |
+| Respawn countdown on week 40 (D34) | fixed, fitted there | digits sit 7 px higher on that broadcast; read rate 0 -> 0.81 of dead portraits (finals unchanged at 0.994), revives found 0 -> 7 |
 
 Reports: `docs/reports/readers-on-footage.md`, `model-on-video.md`, `model-eval-ablation.md`;
 reader docs `docs/portraits.md`, `killfeed.md`, `draft.md`, `scene.md`, `layouts.md`.
@@ -194,6 +196,10 @@ touched.
 - Nothing ran inside OBS.
 - 1080p only. The current layout on two recordings, four distinct matches; two older layouts
   on partial scans of two more (section 0).
+- Week 40 (dzTBAt8Ec7c), the one unseen broadcast scanned in full: the kill feed is not read
+  (compact name-tile style under a prize-pool panel), so the kill-feed witness (D33) was not
+  tested there; the countdown gate was then widened on it (D34), so it is no longer a clean
+  test for the countdown either.
 - Player identity is not read.
 - Team soul totals match the API (floored to 1k) on 58 of 70 snapshot comparisons; largest
   error 2,183.

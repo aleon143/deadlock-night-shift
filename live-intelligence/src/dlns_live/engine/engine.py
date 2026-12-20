@@ -17,6 +17,7 @@ is filled in: an unknown stays `None`.
 from __future__ import annotations
 
 import hashlib
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -60,6 +61,11 @@ KILL_WINDOW_S = 180
 WITNESS_WINDOW_S = (-12, 10)  # a portrait may confirm ~10 s late under an overlay
 WITNESS_WAIT_S = 10
 WITNESS_LATE_S = 4
+# The feed counts as a witness only while it is working: at least one of the last
+# WITNESS_HISTORY resolved deaths had a kill line and at least WITNESS_MIN_SHARE of them did.
+# Otherwise (another broadcast's feed style, week 40) unconfirmed deaths are counted as before.
+WITNESS_HISTORY = 10
+WITNESS_MIN_SHARE = 0.5
 
 
 def _misread_of(read: int, current: int) -> bool:
@@ -223,6 +229,7 @@ class Engine:
         self._reset_screen_trackers()
         self.extras = ExtraTracker()
         self._awaiting_witness: list[dict] = []  # portrait deaths waiting for a kill line
+        self._witness_hist: deque[bool] = deque(maxlen=WITNESS_HISTORY)
         # A draft shown before this game, used once (Codex extras r1 #3).
         pending = getattr(self, "_last_draft", None)
         self._last_draft = None
@@ -638,12 +645,19 @@ class Engine:
             self._full_cover_v = v
         return out
 
+    def _feed_reliable(self) -> bool:
+        h = self._witness_hist
+        return any(h) and sum(h) / len(h) >= WITNESS_MIN_SHARE
+
     def _emit_death(self, d: dict, witness: int | None, unwitnessed: bool = False) -> Event:
         """Record one portrait death. Counted as a kill unless it is a revive or no kill
         line confirmed it while the feed was being read."""
         m = self.match
         assert m is not None
-        counted = not d["revive"] and not unwitnessed
+        blind = unwitnessed and not self._feed_reliable()
+        if witness is not None or unwitnessed:
+            self._witness_hist.append(witness is not None)
+        counted = not d["revive"] and (not unwitnessed or blind)
         # The feed time replaces the portrait time only when the portrait was clearly late
         # (an overlay on the portrait, 109111762 at 1742-1757 s).
         late = witness is not None and d["first_t"] - witness > WITNESS_LATE_S
@@ -667,6 +681,7 @@ class Engine:
                 "rejuvenator_revive": d["revive"],
                 "feed_witness_game_time_s": witness,
                 "no_feed_witness": unwitnessed,
+                "feed_not_reliable": blind,
                 "counted_as_kill": counted,
             },
             status="confirmed" if counted and not d["unseen"] else "uncertain",
