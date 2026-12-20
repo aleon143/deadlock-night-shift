@@ -752,7 +752,8 @@ def test_duplicate_local_team_logo_files_are_a_failure_and_keep_the_old_logo(
     (local / "alpha.png").write_bytes(_png(400, 200))
     (local / "alpha.jpg").write_bytes(_png(60, 60))
     _, failures = ra.refresh_team_logos(_FakeAssets({}), moved, target, local_dir=local)
-    assert len(failures) == 1 and "found 2" in failures[0]
+    assert len(failures) == 1
+    assert "found 2" in failures[0]
     assert (target / "alpha.webp").read_bytes() == old
     manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["alpha"]["source_url"] == LOGO_A
