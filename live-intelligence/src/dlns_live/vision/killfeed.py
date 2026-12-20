@@ -560,6 +560,11 @@ class FeedEvent:
     # Deaths this event has witnessed, set by the engine. Kept on the event, not keyed by
     # id(), which Python reuses after an event is freed (Codex week40 r1 #1).
     witnessed: int = 0
+    # The event's own line (its start time) has been given to a death; further uses are the
+    # capacity its time on screen suggests, and keep their death's own time (Codex week-52
+    # r3 #1). A revive took it: no ordinary death may use any of its capacity.
+    fresh_used: bool = False
+    revive_used: bool = False
 
     @staticmethod
     def _top(votes: dict):

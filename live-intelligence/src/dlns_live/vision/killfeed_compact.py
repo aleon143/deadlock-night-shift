@@ -38,10 +38,15 @@ arrow: its white-text mask is matched against `killfeed_compact_friendly.png` (c
 52 at 2757 s). Objective panels score 0.69-0.93 on weeks 40 and 52, player names at most 0.52
 (`FRIENDLY_MIN`). A panel wider than 140 px counts only when its text reads as a name; one
 with too little text, or a score between the two, stays unclassified; a short one only with
-a score between the two. An objective panel whose word is hidden by a solid overlay (a chat
-bubble) can still read as a name: no feature of this text mask separates a solid block from
-bold text (fill and blob size measured on weeks 40 and 52 overlap). A kill line only
-confirms a portrait death of that side, it never makes a kill alone. Every other line is
+a score between the two. A panel whose whole text mask is one filled rectangle (an overlay
+covering the word) is never a kill (`SOLID_MIN_FILL`): no accepted panel of the six week-40
+and week-52 games has that shape, though seven contain a solid 15 x 11 region beside their
+text, so a solid part alone is not rejected. What stays open is partial occlusion: with
+about 45-65 of FRIENDLY's 76 px under a white overlay and the rest of the word visible
+(synthetic lines, `tests/test_week52_r3_readers.py`), block plus letters scores like a name,
+and blob size and fill of the mask overlap those of bold name text (measured on weeks 40 and
+52), so such a panel can still read as a name. That residual is bounded: a kill line only confirms a
+portrait death of that side, it never makes a kill alone. Every other line is
 reported as kind "other", detail "compact_unclassified": an objective, its owner or a Mid
 Boss is never inferred from this style. Hero icons are not read (the icon classifier was
 fitted on the other style's 40 px icons). Panels are measured on the line's top and bottom
@@ -83,6 +88,13 @@ NAME_MAX_SCORE = 0.53  # names score at most 0.52; between this and FRIENDLY_MIN
 TEXT_MIN_INK = 150  # white-text pixels in the searched columns (the word alone has 438)
 FRIENDLY_X = (20, 120)  # panel columns searched for it
 TEXT_V_MIN, TEXT_S_MAX = 170, 90  # white panel text
+# A text mask (in `FRIENDLY_X`) that is one filled rectangle is an overlay, not a name (Codex
+# week-52 r3 #8). Fill = mask pixels / their bounding box. On all six week-40 and week-52
+# games' saved crops, 4,170 accepted opposing panels: fill at most 0.77 (0.63 among blank
+# ones); a solid 15 x 11 block is 1.0. At least `SOLID_MIN_INK` pixels, so one glyph stroke
+# (a capital I is about 2 x 11) is never a block; the 15 x 11 block has 165.
+SOLID_MIN_FILL = 0.95
+SOLID_MIN_INK = 100
 
 
 @cache
@@ -101,14 +113,26 @@ def _friendly() -> np.ndarray:
     return t
 
 
+def _solid(region: np.ndarray) -> bool:
+    """Is this text mask one filled axis-aligned rectangle (see `SOLID_MIN_FILL`)?"""
+    ys, xs = np.nonzero(region)
+    if len(ys) < SOLID_MIN_INK:
+        return False
+    box = (int(ys.max()) - int(ys.min()) + 1) * (int(xs.max()) - int(xs.min()) + 1)
+    return len(ys) / box >= SOLID_MIN_FILL
+
+
 def panel_text(panel: np.ndarray) -> str:
     """What the start of a second panel (BGR, one line tall) reads: "friendly", "name",
+    "solid" (the whole text mask is one filled block: an overlay over the panel's text),
     "blank" (too little white text: short names often) or "ambiguous" (a score between names
     and the word: what a partly hidden FRIENDLY gives; no real short panel of weeks 40 and
     52 scores there)."""
     hsv = cv2.cvtColor(panel, cv2.COLOR_BGR2HSV)
     text = ((hsv[..., 2] > TEXT_V_MIN) & (hsv[..., 1] < TEXT_S_MAX)).astype(np.uint8) * 255
     region = text[:, FRIENDLY_X[0] : FRIENDLY_X[1]]
+    if _solid(region):
+        return "solid"
     t = _friendly()
     if region.shape[0] < t.shape[0] or region.shape[1] < t.shape[1]:
         return "blank"
@@ -129,7 +153,8 @@ def is_kill_panel(panel: np.ndarray) -> bool:
     """A second panel already in the other side's colour: is it a player's? Up to
     `KILL_MAX_W` (a short name; the week-40 rule) a name or blank text; wider, up to
     `NAME_MAX_W`, only text that reads as a name: an objective panel with its word hidden
-    or missing stays unclassified (Codex week-52 r1 #9, r2 F)."""
+    or missing stays unclassified (Codex week-52 r1 #9, r2 F). A "solid" mask is never a
+    kill, at any width (r3 #8)."""
     width = panel.shape[1]
     if width > NAME_MAX_W:
         return False

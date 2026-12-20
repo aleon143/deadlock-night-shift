@@ -33,7 +33,10 @@ def _tick(t, features):
 
 def _setup(monkeypatch, ticks, ts=600):
     monkeypatch.setattr(mov, "run_engine", lambda scan, **kw: (None, ticks))
-    roster = [{"player_slot": k, "team": k % 2, "death_details": []} for k in range(12)]
+    roster = [
+        {"player_slot": k, "account_id": 1000 + k, "team": k % 2, "death_details": []}
+        for k in range(1, 13)
+    ]
     monkeypatch.setattr(mov, "load_match", lambda mid: {"players": roster})
     monkeypatch.setattr(mov, "snapshot_rows", lambda p: [{"game_time_s": ts, "label": 1}])
     monkeypatch.setattr(mov, "normalize_match", lambda p: SimpleNamespace(snapshot_times=[ts]))

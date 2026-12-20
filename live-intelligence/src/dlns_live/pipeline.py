@@ -142,6 +142,10 @@ class Pipeline:
                 self._advance(obs, persist_obs=False, publish=False)
                 self._n += 1  # keeps the static-field schedule of an uninterrupted run
                 last = obs.video_time_s
+            if self.store.finished(self.source_id):
+                # A recording that had ended is settled again; an interrupted one is left
+                # waiting, so it can go on (Codex week-52 r3 #7).
+                self.finish(publish=False)
         except BaseException:
             self.store.conn.rollback()
             raise
@@ -434,11 +438,32 @@ class Pipeline:
             self.store.commit()
         return n
 
-    def finish(self) -> None:
+    def finish(self, *, publish: bool = True) -> None:
         """The recording has ended: store the deaths the engine decides only now, those still
-        waiting for a kill line (Codex week-52 r2 E)."""
-        for e in self.engine.finish():
+        waiting for a kill line (Codex week-52 r2 E), and refresh the published state with
+        them (Codex week-52 r3 #7). Stored snapshots and predictions of earlier frames stay
+        as they were. The source is marked finished, so `resume` settles it again."""
+        tick = self.engine.finish_tick()
+        if tick is None:
+            return
+        if tick.match is not None:
+            self._persist_match(tick.match)
+        for e in tick.new_events:
             self.store.put_event(_event_row(e, self.run_id))
+        if not self._rebuilding:
+            self.store.mark_finished(self.source_id, tick.video_time_s)
+        snapshot = dict(tick.state)
+        snapshot["wall_time"] = now_iso()
+        last = (self.last_snapshot or {}).get("health") or {}
+        snapshot["health"] = {
+            **last,
+            "status": "idle",
+            "reason": "recording ended",
+        }
+        snapshot["win_probability"] = None
+        self.last_snapshot = snapshot
+        if publish and self.bus is not None:
+            self.bus.publish(snapshot)
 
 
 def _latest_only(source):

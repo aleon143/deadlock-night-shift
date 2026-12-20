@@ -89,6 +89,7 @@
     draft: 'Draft',
     desk: 'Waiting for match',
     post_game: 'Game over',
+    finished: 'Recording ended',
     replay: 'Replay',
     paused: 'Paused',
     unknown: 'Waiting for match',

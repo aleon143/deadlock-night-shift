@@ -93,8 +93,12 @@ def test_one_assumption_event_per_match():
 
 
 def payload(times):
-    """Twelve players, six a side; the first one died at `times`."""
-    players = [{"player_slot": k, "team": k % 2, "death_details": []} for k in range(12)]
+    """Twelve players, six a side, slots 1-12 as in every archived payload; the first one died
+    at `times`."""
+    players = [
+        {"player_slot": k, "account_id": 1000 + k, "team": k % 2, "death_details": []}
+        for k in range(1, 13)
+    ]
     players[0]["death_details"] = [{"game_time_s": t} for t in times]
     return {"players": players}
 
@@ -183,3 +187,55 @@ def test_the_store_check_skips_matches_that_did_not_assume_and_unarchived_ones()
 
     (r,) = check_store(_stored(game(1000, 25, 40)), load=missing)
     assert r["status"] == "not_archived"
+
+
+# --- Codex week-52 r3 #9: slot, account and death-time types ----------------------------------
+
+
+@pytest.mark.parametrize("slot", ["2", -5, 0, 13, [], True, None, 2.0])
+def test_check_refuses_a_slot_outside_the_integers_1_to_12(slot):
+    from dlns_live.eval.no_early_death import check_store
+
+    p = payload([18])
+    p["players"][0] = dict(p["players"][2], player_slot=slot, account_id=99)  # same team
+    with pytest.raises(ValueError):
+        check(True, p)
+    (r,) = check_store(_stored(game(1000, 25, 40)), load=lambda _mid: p)
+    assert r["status"] == "unusable"
+
+
+@pytest.mark.parametrize("account", [[], {}, None, True, "1001"])
+def test_check_refuses_a_malformed_account_id(account):
+    from dlns_live.eval.no_early_death import check_store
+
+    p = payload([18])
+    p["players"][4]["account_id"] = account
+    with pytest.raises(ValueError):
+        check(True, p)
+    (r,) = check_store(_stored(game(1000, 25, 40)), load=lambda _mid: p)
+    assert r["status"] == "unusable"
+
+
+def test_check_refuses_a_repeated_account_id():
+    p = payload([300])
+    p["players"][5]["account_id"] = p["players"][6]["account_id"]
+    with pytest.raises(ValueError):
+        check(True, p)
+
+
+@pytest.mark.parametrize("t", [True, False, 18.5, "18", None, [18]])
+def test_check_refuses_a_malformed_death_time(t):
+    from dlns_live.eval.no_early_death import check_store
+
+    p = payload([300])
+    p["players"][3]["death_details"] = [{"game_time_s": t}]
+    with pytest.raises(ValueError):
+        check(True, p)
+    (r,) = check_store(_stored(game(1000, 25, 40)), load=lambda _mid: p)
+    assert r["status"] == "unusable"
+
+
+def test_check_accepts_an_integral_float_death_time():
+    r = check(True, payload([18.0, 300]))
+    assert r["api_first_death_s"] == 18 and type(r["api_first_death_s"]) is int
+    assert r["violated"] is True

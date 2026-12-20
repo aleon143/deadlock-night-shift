@@ -48,9 +48,11 @@ def run_engine(scan_dir: Path, registry=None, corrections=None, *, minimap=False
             feed.apply(engine, obs, tick)
         ticks.append(tick)
     # The recording has ended: deaths still waiting for a kill line are decided on what was
-    # seen (Codex week-52 r2 E). They join the last tick's events.
-    if ticks:
-        ticks[-1].new_events.extend(engine.finish())
+    # seen (Codex week-52 r2 E), on a final tick of its own without a clock, with the state
+    # and features after them (Codex week-52 r3 #6, #7). Earlier ticks are untouched.
+    final = engine.finish_tick()
+    if final is not None:
+        ticks.append(final)
     return engine, ticks
 
 
@@ -152,7 +154,9 @@ def evaluate(scan_dir: Path, match_id: int, registry=None) -> dict:
     in_game = [
         t
         for t in ticks
-        if t.match is not None and t.match.match_id == match_id and t.phase != "unknown"
+        if t.match is not None
+        and t.match.match_id == match_id
+        and t.phase not in ("unknown", "finished")
     ]
     out["clock_accept_rate"] = round(len(live) / max(len(in_game), 1), 4)
     out["clock_status"] = {

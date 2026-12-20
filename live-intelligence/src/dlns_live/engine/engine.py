@@ -98,6 +98,12 @@ NEAR_WAIT_S = 3
 MISREAD_RELEASE_READS = 3  # alive readings in a row that end a misread hold
 UNMATCHED_DEATH_COST = 1000.0
 UNMATCHED_REVIVE_COST = 100.0
+# Decisions wait for evidence about to arrive (Codex week-52 r3 #2). A portrait death is
+# confirmed on its second reading, so it joins the assignment up to this long after its
+# onset; a line read as a kill once is confirmed (or not) on its next frames, and while one
+# is on screen the deaths it could serve wait up to PENDING_LINE_GRACE_S past their deadline.
+PORTRAIT_CONFIRM_LAG_S = 2
+PENDING_LINE_GRACE_S = 2
 # The feed counts as a witness only while it is working: at least one of the last
 # WITNESS_HISTORY resolved deaths had a kill line and at least WITNESS_MIN_SHARE of them did.
 # Otherwise (another broadcast's feed style, week 40) unconfirmed deaths are counted as before.
@@ -250,6 +256,7 @@ class Engine:
         # Events settled outside a frame's own updates (a match change, a coverage break),
         # handed out with the next tick so they are stored.
         self._carry: list[Event] = []
+        self._last_obs: HudObservation | None = None  # for the end-of-recording tick
         self._reset_trackers()
 
     # --- per-match trackers ---------------------------------------------------------------
@@ -658,6 +665,7 @@ class Engine:
                 self._slot_resume_v[s][i] = None
                 self._slot_seen_v[s][i] = None  # its state is unknown until read again
                 self._slot_reads[s][i] = 0
+                self._hold_alive_run[s][i] = 0  # alive readings either side do not join
 
     def _rely_on_floor(
         self, m: MatchState, game_time_s: int, reason: str, video_time_s: float | None = None
@@ -716,8 +724,12 @@ class Engine:
                     self.dead[s][i].break_run()
                     self._slot_resume_v[s][i] = None
                     self._slot_reads[s][i] = 0
+                    self._hold_alive_run[s][i] = 0
                 if p is None:
+                    # Unread: alive readings either side of it are not "in a row" (Codex
+                    # week-52 r3 #3).
                     full = False
+                    self._hold_alive_run[s][i] = 0
                     continue
                 self._slot_seen_v[s][i] = v
                 if self._slot_resume_v[s][i] is None:
@@ -790,6 +802,11 @@ class Engine:
                 # kill line shown).
                 if not voided and self.extras.feed_watching(t):
                     self._awaiting_witness.append(death)  # counted once a kill line pairs
+                    continue
+                if t < first_t:
+                    # The clock stepped back after its first reading: published once the
+                    # clock reaches it again, like every other death (Codex week-52 r3 #6).
+                    self._deferred.append((death, None, False))
                     continue
                 out.append(self._emit_death(death, witness=None))
         out += self._resolve_witnesses(t)
@@ -879,34 +896,69 @@ class Engine:
             m.kills[other(d["faction"])] += 1
         return e
 
+    def _units(self, d: dict) -> list[tuple]:
+        lo, hi = REVIVE_WITNESS_WINDOW_S if d["revive"] else WITNESS_WINDOW_S
+        return self.extras.feed_units(
+            d["faction"], d["first_t"], lo, hi, d["revive"], after=NO_DEATH_BEFORE_S
+        )
+
     def _assign(self, deaths: list[dict]) -> dict[int, tuple]:
         """One-to-one assignment of kill-line capacity to the deaths waiting for it, all at
-        once (Codex week-52 r2 A, B): as many ordinary deaths as possible get a line, then
-        as many revives (fresh lines only), then the smallest time gaps. Returns, by index
-        into `deaths`, the (line event, start offset) unit chosen; absent: none."""
-        from scipy.optimize import linear_sum_assignment
+        once (Codex week-52 r2 A, B). Ordinary deaths first: as many as possible get a unit,
+        then the smallest time gaps; within one line event, its own line (`fresh`, whose
+        start a death may take) goes to the closest of them. Then revives, on the own line of
+        events no ordinary death holds: one line never confirms a revive and an ordinary
+        death, whichever is decided first (Codex week-52 r3 #1). Returns, by index into
+        `deaths`, (line event, start offset, fresh); absent: none."""
+        if not deaths:
+            return {}
+        out: dict[int, tuple] = {}
+        ordinary = [r for r, d in enumerate(deaths) if not d["revive"]]
+        held: set[int] = set()  # id() of events an ordinary death holds, this call only
+        picks = self._solve([deaths[r] for r in ordinary])
+        by_event: dict[int, list[tuple[int, float]]] = {}
+        events: dict[int, object] = {}
+        for k, (ev, off) in picks.items():
+            by_event.setdefault(id(ev), []).append((ordinary[k], off))
+            events[id(ev)] = ev
+        for key, rows in by_event.items():
+            ev = events[key]
+            held.add(key)
+            rows.sort(key=lambda x: (abs(x[1]), deaths[x[0]]["first_t"], x[0]))
+            fresh_left = not ev.fresh_used  # type: ignore[attr-defined]
+            for n, (r, off) in enumerate(rows):
+                out[r] = (ev, off, fresh_left and n == 0)
+        revives = [r for r, d in enumerate(deaths) if d["revive"]]
+        picks = self._solve([deaths[r] for r in revives], exclude=held)
+        for k, (ev, off) in picks.items():
+            out[revives[k]] = (ev, off, True)
+        return out
 
-        units: list[tuple] = []
+    def _solve(self, deaths: list[dict], exclude: set[int] | None = None) -> dict[int, tuple]:
+        """Maximum assignment of `deaths` to line units, then least total gap: by index,
+        (event, offset)."""
+        if not deaths:
+            return {}
+        units: list[tuple] = []  # (event, n-th unit of it)
         options: list[dict[int, float]] = []
         for d in deaths:
-            lo, hi = REVIVE_WITNESS_WINDOW_S if d["revive"] else WITNESS_WINDOW_S
             mine: dict[int, float] = {}
             seen: dict[int, int] = {}
-            for ev, off in self.extras.feed_units(d["faction"], d["first_t"], lo, hi, d["revive"]):
-                # The k-th unit of an event: units are shared between deaths by identity.
+            for ev, off, _ in self._units(d):
+                if exclude and id(ev) in exclude:
+                    continue
                 k = seen.get(id(ev), 0)
                 seen[id(ev)] = k + 1
-                key = next(
-                    (n for n, u in enumerate(units) if u[0] is ev and u[2] == k),
-                    None,
-                )
+                key = next((n for n, u in enumerate(units) if u[0] is ev and u[1] == k), None)
                 if key is None:
-                    units.append((ev, off, k))
+                    units.append((ev, k))
                     key = len(units) - 1
                 mine[key] = abs(off)
             options.append(mine)
         if not units:
             return {}
+        from scipy.optimize import linear_sum_assignment
+
         big = 1e6
         n, m = len(deaths), len(units)
         cost = [[big] * (m + n) for _ in range(n)]
@@ -918,17 +970,26 @@ class Engine:
         out = {}
         for r, c in zip(rows, cols, strict=True):
             if c < m and cost[r][c] < big:
-                ev, _, _ = units[c]
+                ev = units[c][0]
                 out[int(r)] = (ev, ev.first_seen - deaths[r]["first_t"])
         return out
+
+    def _use(self, d: dict, pick: tuple | None) -> int | None:
+        if pick is None:
+            return None
+        ev, _, fresh = pick
+        return self.extras.use_line(ev, fresh, d["first_t"], revive=d["revive"])
 
     def _resolve_witnesses(self, t: int) -> list[Event]:
         """Emit the deaths whose kill line is decided. An ordinary death takes a line that
         starts at most `NEAR_S` before it at once; an earlier one only after `NEAR_WAIT_S`
         (its own may not be confirmed yet); none after `WITNESS_WAIT_S`. A revive decides
-        after `WITNESS_WAIT_S`, once ordinary deaths found later have joined the assignment.
-        The assignment is made again on every frame, so a line stays reserved for the death
-        it suits best until that death is decided."""
+        after `WITNESS_WAIT_S`, and not before an ordinary death that could still use its
+        line would have been confirmed. While a line that could serve a waiting death of a
+        side is read but not yet confirmed, that side's deaths wait for it, up to
+        `PENDING_LINE_GRACE_S` past their deadline (Codex week-52 r3 #2). The assignment is
+        made again on every frame, so a line stays reserved for the death it suits best
+        until that death is decided."""
         out: list[Event] = []
         ready = [d for d in self._deferred if t >= d[0]["first_t"]]
         self._deferred = [d for d in self._deferred if t < d[0]["first_t"]]
@@ -939,53 +1000,89 @@ class Engine:
         live = [d for d in self._awaiting_witness if t >= d["first_t"]]
         later = [d for d in self._awaiting_witness if t < d["first_t"]]
         chosen = self._assign(live)
+        pending = {f: self.extras.pending_lines(f, after=NO_DEATH_BEFORE_S) for f in FACTIONS}
+
+        def serves(start: float, d: dict) -> bool:
+            lo, hi = REVIVE_WITNESS_WINDOW_S if d["revive"] else WITNESS_WINDOW_S
+            return lo <= start - d["first_t"] <= hi
+
+        held = {
+            f: any(serves(x, d) for x in pending[f] for d in live if d["faction"] == f)
+            for f in FACTIONS
+        }
         waiting = []
         for r, d in enumerate(live):
             age = t - d["first_t"]
             pick = chosen.get(r)
+            hold = held[d["faction"]]
+            deadline = WITNESS_WAIT_S + (PENDING_LINE_GRACE_S if hold else 0)
             if d["revive"]:
-                decide = age >= WITNESS_WAIT_S
-            elif pick is not None:
+                decide = age >= deadline
+                if pick is not None:
+                    # Its line could still go to an ordinary death starting up to
+                    # -WITNESS_WINDOW_S[0] after it, seen once that death is confirmed.
+                    free_at = pick[0].first_seen - WITNESS_WINDOW_S[0] + PORTRAIT_CONFIRM_LAG_S
+                    decide = decide and t >= free_at
+            elif pick is not None and not hold:
                 decide = pick[1] >= -NEAR_S or age >= NEAR_WAIT_S
             else:
-                decide = age >= WITNESS_WAIT_S
+                decide = age >= deadline
             if not decide:
                 waiting.append(d)
-            elif pick is not None:
-                w = self.extras.use_line(pick[0], d["first_t"])
-                out.append(self._emit_death(d, witness=w))
-            else:
-                out.append(self._emit_death(d, witness=None, unwitnessed=True))
+                continue
+            w = self._use(d, pick)
+            out.append(self._emit_death(d, witness=w, unwitnessed=w is None))
         self._awaiting_witness = waiting + later
         return out
 
     def _settle_pending(self, t: int | None = None) -> list[Event]:
         """Decide every death waiting for a kill line on the lines seen so far: at the match
         result, a coverage break, a change of match or the end of the recording. With `t`
-        (a coverage break), a death dated after it is decided now but published only once
-        the clock reaches it (Codex week-52 r2 E)."""
+        (the current or last accepted clock), a death dated after it is decided now but
+        published only once the clock reaches it (Codex week-52 r2 E, r3 #6); without, every
+        decided death is published."""
         out = []
         pending = self._awaiting_witness
         chosen = self._assign(pending)
         for r, d in enumerate(pending):
-            pick = chosen.get(r)
-            w = self.extras.use_line(pick[0], d["first_t"]) if pick is not None else None
+            w = self._use(d, chosen.get(r))
             if t is not None and t < d["first_t"]:
                 self._deferred.append((d, w, w is None))
             else:
                 out.append(self._emit_death(d, witness=w, unwitnessed=w is None))
         self._awaiting_witness = []
-        if t is None:
-            for d, w, unwitnessed in self._deferred:
+        keep = []
+        for d, w, unwitnessed in self._deferred:
+            if t is not None and t < d["first_t"]:
+                keep.append((d, w, unwitnessed))
+            else:
                 out.append(self._emit_death(d, witness=w, unwitnessed=unwitnessed))
-            self._deferred = []
+        self._deferred = keep
         return out
 
     def finish(self) -> list[Event]:
-        """The recording has ended: decide the deaths still waiting (Codex week-52 r2 E)."""
+        """The recording has ended: decide the deaths still waiting (Codex week-52 r2 E).
+        Those dated after the last accepted clock are published too, but by `finish_tick`
+        on a tick without a clock, never on a clocked one (Codex week-52 r3 #6)."""
         if self.match is None:
             return []
         return self._settle_pending()
+
+    def finish_tick(self) -> Tick | None:
+        """The end of the recording as its own tick, phase `finished` and no clock: the
+        deaths `finish` decides, and the state and features after them (Codex week-52 r3
+        #7). Earlier ticks are left as they were. None if nothing was ever processed."""
+        obs = self._last_obs
+        if obs is None:
+            return None
+        events = self.finish()
+        m = self.match
+        t_last = self._last_live[0] if self._last_live is not None else None
+        features = None
+        if m is not None and m.amber_screen is not None and t_last is not None:
+            # The model's inputs at the last accepted clock, counting every settled death.
+            features = self.features(t_last)
+        return self._tick(obs, "finished", ClockDecision("finished", None), events, None, features)
 
     def apply_structure_events(
         self, destroyed: list[tuple[str, float]], game_time_s: int | None
@@ -1040,6 +1137,13 @@ class Engine:
             for s, k in (pg.get("kills") or {}).items()
             if factions.get(s) in FACTIONS
         }
+        # Deaths still waiting, or deferred past a clock step back, are decided before the
+        # result records the engine's totals, up to the final game time when it is known
+        # (Codex week-52 r3 #5).
+        final_t = pg.get("game_time_s")
+        if final_t is None and self._last_live is not None:
+            final_t = self._last_live[0]
+        settled = self._settle_pending(final_t)
         e = self._emit(
             "match_end",
             "match",
@@ -1060,7 +1164,7 @@ class Engine:
         m.end_read = True
         if e.status != "voided":  # a voided result names no winner
             m.winner, m.final_game_time_s = winner, pg.get("game_time_s")
-        return [e]
+        return [*settled, e]
 
     # --- main entry -----------------------------------------------------------------------
 
@@ -1078,6 +1182,7 @@ class Engine:
         )
 
     def process(self, obs: HudObservation) -> Tick:
+        self._last_obs = obs
         if (obs.scene or {}).get("label") == "replay":
             # The replay banner is up (scene reader, banner score >= 0.6): a highlight. It
             # touches nothing: no draft, no result, no identity vote, no match start, no
@@ -1093,8 +1198,9 @@ class Engine:
             # break coverage (Codex week-40 r1 #8).
             last = self._last_live
             gone = last is not None and obs.video_time_s - last[1] >= GAP_BREAKS_KILLS_S
-            if self._awaiting_witness and (gone or (self.match and self.match.end_read)):
-                events = self._settle_pending() + events
+            if (self._awaiting_witness or self._deferred) and gone:
+                # Published only up to the last accepted clock (Codex week-52 r3 #6).
+                events = self._settle_pending(last[0]) + events
             phase = "post_game" if obs.postgame else "unknown"
             return self._tick(obs, phase, ClockDecision("no_reading", None), events)
 

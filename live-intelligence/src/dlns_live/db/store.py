@@ -168,6 +168,20 @@ class Store:
             ("run_id",),
         )
 
+    def mark_finished(self, source_id: str, video_time_s: float) -> None:
+        """The recording of `source_id` reached its end (not an interruption): a rebuild
+        settles it again (Codex week-52 r3 #7)."""
+        self.conn.execute(
+            "INSERT OR REPLACE INTO meta VALUES (?, ?)",
+            (f"finished:{source_id}", str(video_time_s)),
+        )
+
+    def finished(self, source_id: str) -> bool:
+        row = self.conn.execute(
+            "SELECT 1 FROM meta WHERE key=?", (f"finished:{source_id}",)
+        ).fetchone()
+        return row is not None
+
     def put_match(self, row: dict[str, Any]) -> None:
         row = dict(row)
         if isinstance(row.get("side_evidence"), dict | list):

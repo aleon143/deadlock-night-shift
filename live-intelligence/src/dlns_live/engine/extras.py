@@ -269,39 +269,73 @@ class ExtraTracker:
                 best = ev
         if best is None:
             return None
-        slot = best.witnessed
-        best.witnessed += 1
         # Only the first death an event witnesses can take its start time; later ones keep
         # their own (the event's start belongs to the first line).
-        return int(best.first_seen) if slot == 0 else t
+        return self.use_line(best, not best.fresh_used, t)
 
-    def feed_units(self, faction: str, t: int, lo: int, hi: int, fresh_only: bool = False):
+    def feed_units(
+        self,
+        faction: str,
+        t: int,
+        lo: int,
+        hi: int,
+        fresh_only: bool = False,
+        after: float | None = None,
+    ):
         """Unused witness capacity of the confirmed kill lines of a `faction` victim that
-        start within [t+lo, t+hi]: (event, start offset from `t`) once per unit left. With
-        `fresh_only`, a unit only of a line that has witnessed nothing (Codex week-52 r1 #1)."""
+        start within [t+lo, t+hi]: (event, start offset from `t`, fresh) once per unit left,
+        the event's own line (`fresh`) first, then the capacity its time on screen suggests.
+        With `fresh_only` (a revive), only the own line of an event nothing has used (Codex
+        week-52 r1 #1). A line starting at or before `after` is never a witness: no death can
+        happen then (D38, Codex week-52 r3 #4). An event a revive used gives nothing else."""
         out = []
         for ev in self.feed_tracker.closed + self.feed_tracker.open:
             if not (
                 ev.confirmed("kill", FEED_KILL_FRAMES)
                 and ev.victim_faction == faction
                 and lo <= ev.first_seen - t <= hi
+                and (after is None or ev.first_seen > after)
+                and not ev.revive_used
             ):
                 continue
+            off = ev.first_seen - t
             if fresh_only:
-                left = 1 if ev.witnessed == 0 else 0
-            else:
-                line_s = FEED_LINE_S_COMPACT if ev.compact else FEED_LINE_S
-                left = 1 + int((ev.last_seen - ev.first_seen) // line_s) - ev.witnessed
-            out += [(ev, ev.first_seen - t)] * max(0, left)
+                if ev.witnessed == 0:
+                    out.append((ev, off, True))
+                continue
+            line_s = FEED_LINE_S_COMPACT if ev.compact else FEED_LINE_S
+            capacity = 1 + int((ev.last_seen - ev.first_seen) // line_s)
+            if not ev.fresh_used:
+                out.append((ev, off, True))
+            spare_used = ev.witnessed - int(ev.fresh_used)
+            out += [(ev, off, False)] * max(0, capacity - 1 - spare_used)
         return out
 
+    def pending_lines(self, faction: str, after: float | None = None) -> list[float]:
+        """Start times of the lines of a `faction` victim on screen now that have been read as
+        a kill but are not confirmed yet: a death deciding now could lose its best line to
+        a decision taken one frame early (Codex week-52 r3 #2)."""
+        return [
+            ev.first_seen
+            for ev in self.feed_tracker.open
+            if ev.victim_faction == faction
+            and ev.kind_frames.get("kill", 0) >= 1
+            and not ev.confirmed("kill", FEED_KILL_FRAMES)
+            and (after is None or ev.first_seen > after)
+        ]
+
     @staticmethod
-    def use_line(ev, t: int) -> int:
-        """Record one witness use of line event `ev` by a death at `t`; the time that death
-        takes (the line's start for its first death, `t` itself otherwise)."""
-        slot = ev.witnessed
+    def use_line(ev, fresh: bool, t: int, revive: bool = False) -> int:
+        """Record one witness use of line event `ev` by a death at `t`: its own line
+        (`fresh`), whose start that death takes, or one unit of the capacity its time on
+        screen suggests, which keeps `t` (Codex week-52 r3 #1: the unit chosen is the unit
+        used, whatever order the deaths are decided in)."""
         ev.witnessed += 1
-        return int(ev.first_seen) if slot == 0 else t
+        ev.revive_used = ev.revive_used or revive
+        if fresh:
+            ev.fresh_used = True
+            return int(ev.first_seen)
+        return t
 
     def _portraits(self, portraits: dict, t: int, faction_of: dict[str, str]) -> list[str]:
         """Returns the screens whose credit icons were just confirmed as appearing."""

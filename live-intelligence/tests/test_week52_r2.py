@@ -94,18 +94,18 @@ def test_d_a_single_alive_reading_does_not_release_the_hold():
 
 
 def test_e_a_death_waiting_at_the_end_of_the_recording_is_decided():
-    from dlns_live.eval import cv_eval
-
+    # The integrations (cv_eval.run_engine, Pipeline.run) are tested in test_week52_r3.py.
     stream = revive_stream([(2, 300)], lines=[(301, 6)], n=310)
     engine, ticks = run(stream)
     assert engine.match.kills["sapphire"] == 0  # still waiting
     events = engine.finish()
     assert [e.evidence["counted_as_kill"] for e in events] == [True]
     assert engine.match.kills["sapphire"] == 1
-    assert hasattr(cv_eval, "run_engine")  # cv_eval calls finish() after the last frame
 
 
 def test_e_settlement_at_a_break_publishes_no_future_death():
+    # The clock goes 301 -> 299, past the tracker's tolerance, so this does not defer; the
+    # deferred case is test_week52_r3.py::test_5_the_scenario_defers_the_death.
     stream = revive_stream([(2, 300)], lines=[(300, 2)], n=302)
     stream += game(1315, 299, 10)  # a 13 s gap (break), then a clock one second back
     engine, ticks = run(stream)

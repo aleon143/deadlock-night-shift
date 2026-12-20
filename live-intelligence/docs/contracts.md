@@ -82,7 +82,7 @@ JSON object, one per engine tick:
 }
 ```
 
-- `phase`: `in_game`, `draft`, `desk`, `post_game`, `replay`, `paused`, `unknown`.
+- `phase`: `in_game`, `draft`, `desk`, `post_game`, `replay`, `paused`, `unknown`, `finished` (the end of a recording: one last state after the deaths decided only then, no game clock).
 - `health.status`: `live`, `stale` (no trusted frame for > 5 s; overlay must grey out and say
   so), `unreliable` (state failed consistency checks), `idle` (no game on screen).
 - Any field may be `null` when not observed. `win_probability` is `null` outside `in_game` or

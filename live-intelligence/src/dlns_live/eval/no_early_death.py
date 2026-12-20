@@ -20,6 +20,12 @@ from dlns_live.engine.engine import NO_DEATH_BEFORE_S
 
 EVAL_ID = "no_early_death"
 PLAYERS_PER_SIDE = 6  # DLNS is 6 against 6; all 548 archived matches have 12 players
+SLOTS = range(1, 2 * PLAYERS_PER_SIDE + 1)  # player_slot values of every archived payload
+
+
+def _is_int(value: object) -> bool:
+    """An int that is not a bool (`True` is an int in Python)."""
+    return isinstance(value, int) and not isinstance(value, bool)
 
 
 def check(assumed: bool, payload: dict) -> dict:
@@ -32,22 +38,29 @@ def check(assumed: bool, payload: dict) -> dict:
     sides = [sum(1 for pl in players if pl.get("team") == team) for team in (0, 1)]
     if sides != [PLAYERS_PER_SIDE, PLAYERS_PER_SIDE] or len(players) != 2 * PLAYERS_PER_SIDE:
         raise ValueError(f"roster incomplete: {sides[0]} and {sides[1]} players by team")
-    # Twelve distinct players: a duplicated row hides a missing one (Codex week-52 r2 G).
+    # Twelve distinct players: a duplicated row hides a missing one (Codex week-52 r2 G). All
+    # 548 archived payloads have integer slots exactly 1-12 and distinct integer account ids;
+    # types are checked before any set is built (Codex week-52 r3 #9).
     slots = [pl.get("player_slot") for pl in players]
-    if None in slots or len(set(slots)) != len(slots):
-        raise ValueError("roster has missing or repeated player slots")
-    accounts = [pl.get("account_id") for pl in players if pl.get("account_id") is not None]
+    if sorted(s if _is_int(s) else -1 for s in slots) != list(SLOTS):
+        raise ValueError("roster slots are not the integers 1-12")
+    accounts = [pl.get("account_id") for pl in players]
+    if not all(_is_int(a) for a in accounts):
+        raise ValueError("roster has a missing or non-integer account id")
     if len(set(accounts)) != len(accounts):
         raise ValueError("roster repeats a player")
-    times = []
+    times: list[int] = []
     for pl in players:
         details = pl.get("death_details")
         if not isinstance(details, list):
-            raise ValueError(f"player slot {pl.get('player_slot')}: death_details unavailable")
-        try:
-            times += [int(d["game_time_s"]) for d in details]
-        except (KeyError, TypeError, ValueError) as err:
-            raise ValueError(f"player slot {pl.get('player_slot')}: bad death record") from err
+            raise ValueError(f"player slot {pl['player_slot']}: death_details unavailable")
+        for d in details:
+            t = d.get("game_time_s") if isinstance(d, dict) else None
+            if isinstance(t, float) and t.is_integer():
+                t = int(t)  # 18.0 is 18; 18.5 is malformed, never truncated
+            if not isinstance(t, int) or isinstance(t, bool):
+                raise ValueError(f"player slot {pl['player_slot']}: bad death record {d!r}")
+            times.append(t)
     first = min(times) if times else None
     return {
         "assumed": assumed,

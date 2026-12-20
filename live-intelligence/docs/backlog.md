@@ -19,11 +19,15 @@ honest reason, not a plan.
    open: week-40 joins at 0:41 and 1:13 are past the floor. **False coverage breaks on week 52: fixed (D39, match-ID misreads).** Also left:
    objectives and Mid Boss lines from the compact feed.
    **Week-52 misses checked by eye** (docs/reports/week52-misses-by-eye.md): a portrait read
-   dead all game (8), long player names read as objective lines (5), portrait time kept over
+   dead all game (8), long player names read as objective lines (3), a victim panel under a chat
+   bubble (1), a kill-streak banner over the feed (1, cause not traced), portrait time kept over
    the feed time (3 + 3 extra), wrong line paired (1), late countdown (1). Fixed in D40 and
-   after Codex week-52 r1 and r2: 176 of 178. Left: 867 s of 100512229 (late portrait) and
-   1276 s of 100521177 (unconfirmed death, long-name line not read). The r2 fixes are
-   unreviewed.
+   after Codex week-52 r1 and r2: 176 of 178; after r3 (D40c) 175 of 178: 961 s of 100521177
+   no longer pairs (its own kill line was never read; it had paired only through a
+   duration-inferred unit of the revive's line). Left: 867 s of 100512229 (late portrait) and
+   1276 s of 100521177 (unconfirmed death; its line, LOMEIN kills BRAEDEN, is covered by a chat
+   bubble, not a long name: corrected after Codex week-52 r3). The r3 fixes are
+   unreviewed until Codex round 4.
 1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed
    by 7 px on week 40 (D34, fitted there); the 21 missed and 19 extra week-40 deaths are not
    looked at by eye yet.
