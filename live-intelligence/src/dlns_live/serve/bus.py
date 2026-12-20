@@ -20,7 +20,10 @@ from typing import Any
 
 SCHEMA_ID = "dlns-live/state/1"
 
-PHASES = frozenset({"in_game", "draft", "desk", "post_game", "replay", "paused", "unknown"})
+# `finished`: the last state of a recording, after the deaths decided at its end (D40c).
+PHASES = frozenset(
+    {"in_game", "draft", "desk", "post_game", "replay", "paused", "unknown", "finished"}
+)
 HEALTH_STATUSES = frozenset({"live", "stale", "unreliable", "idle"})
 
 

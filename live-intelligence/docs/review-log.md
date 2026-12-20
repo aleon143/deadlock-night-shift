@@ -300,7 +300,7 @@ and `tests/test_week52_r3_readers.py` (18). After: week 52 175 of 178, 1 extra (
 
 | # | Severity | Finding | Resolution | Status |
 |---|---|---|---|---|
-| 1 | P1 | `_assign` drops the capacity unit it chose; `use_line` takes the next unit, so one compact line can witness a revive and an ordinary death (2 kills) depending on whether frame 310 exists or the recording ends at 308 | Units carry identity (`fresh` own line vs duration-inferred) from `_assign` to `use_line`; ordinary deaths are assigned first, revives only on events no ordinary death holds; an event a revive used gives no other unit. Cost: 100521177 at 961 s no longer pairs (its death took the 948 line, which the revive had shared with it through an inferred unit; its own line was never read) | Fixed |
+| 1 | P1 | `_assign` drops the capacity unit it chose; `use_line` takes the next unit, so one compact line can witness a revive and an ordinary death (2 kills) depending on whether frame 310 exists or the recording ends at 308 | Units carry identity (`fresh` own line vs duration-inferred) from `_assign` to `use_line`; ordinary deaths are assigned first, revives only on events no ordinary death holds; an event a revive used gives no other unit. Cost: 100521177 at 961 s no longer pairs. First written as "its own line was never read"; Codex r4 B showed that wrong: the tracker merged the 958 line into the 948 event across a pause | Fixed |
 | 2 | P1 | Contested assignments committed before a visible competing line confirms (revive 300 / ordinary 305 / lines 302, 306; ordinary 380, 390 / lines 390, 391; revive 300 / line 302 / ordinary 311) | A side's deaths wait while a line that could serve one of them is read but unconfirmed, up to 2 s past the deadline (`PENDING_LINE_GRACE_S`); a revive decides no earlier than its line's start + 12 s + 2 s (`PORTRAIT_CONFIRM_LAG_S`) | Fixed |
 | 3 | P1 | `_hold_alive_run` survives unread readings and coverage breaks, so alive 31-32, unread 33-45, alive 46 releases the hold: false kill at 47 | `_hold_alive_run` reset on an unread reading, a debounce break and a coverage break | Fixed |
 | 4 | P1 | A line at or before 30 s can still confirm a kill (lines 29 and 31 give 2 deaths, line 31 alone 1) | `feed_units` and `pending_lines` skip lines starting at or before 30 s, so they confirm nothing and enter no reliability history | Fixed |
@@ -311,3 +311,25 @@ and `tests/test_week52_r3_readers.py` (18). After: week 52 175 of 178, 1 extra (
 | 9 | P2 | Roster accepts `"2"`, `-5`; `[]` raises an uncaught TypeError; booleans and fractional death times coerced | Slots must be the integers 1-12, account IDs distinct non-bool integers, death times integers (or integral floats), types checked before sets; fixture uses slots 1-12 (all 548 archived payloads do) | Fixed |
 | 10 | P2 | The 1276 miss is BRAEDEN (slot 3, hero 77) behind a chat bubble, not the long-name player; five-case grouping and finals dates (1753, 1744) need correcting | Report and backlog corrected from the frames: long names 3 (272, 947, 1681), chat bubble 1 (1276, LOMEIN kills BRAEDEN), kill-streak banner 1 (2278, cause not traced); finals dates 1744 -> 1753 and 1754 -> 1744 | Fixed |
 | 11 | P3 | EOF tests do not exercise `cv_eval.run_engine` / `Pipeline.run`; the clock reversal exceeds the 1.6 s tolerance | Integration tests drive `cv_eval.run_engine` from a written scan and `Pipeline.run`; the deferred case asserts the deferral; the misleading r2 test comments fixed | Fixed |
+
+## Week-52 work, round 4, owner-approved extra round ([report](reviews/live-intelligence-week52-r4.md))
+
+Range `8d69528..97f97c3`. Verdict "do not sign off". Codex reproduced every aggregate (finals 218
+of 219, week 40 169 of 172, week 52 175 of 178 with 1 extra; feed scores; panel measurements;
+548 rosters). Round-3 #4, #9, #10 resolved; #1, #2, #3, #5, #6, #7, #8, #11 partly. Two items
+were corrected at once because they were errors in what this branch had just stated or shipped
+(A: a crash; B: a false explanation); the rest are **open** pending the owner's decision.
+
+| # | Severity | Finding | Response | Status |
+|---|---|---|---|---|
+| A | P1 | `StateBus.PHASES` lacked `finished`: a recording ending with serving on raised `SchemaError` and subscribers kept the old state | `finished` added to the validator; regression runs `Pipeline.run` with the real `StateBus` | Fixed |
+| B | P1 | Ordinary-first assignment can drop a revive's only line on a tie (revive 300, ordinary 303, lines 302 and 304); the 961 explanation was wrong: the feed tracker merged the DMB line (958) into the 948 event across a pause; the BRAEDEN line was read and used | Explanation corrected in the report, backlog, decisions and this log after checking crop 7687. Code (tie-break for revive capacity; split replacement compact lines across a pause) | Docs fixed; code open |
+| C | P1 | Pending portrait runs are not reserved for (ordinary deaths 300/301, lines 288/300); `PORTRAIT_CONFIRM_LAG_S` is not enforced when readings are missing | Reserve for provisional runs with an explicit debounce bound | Open |
+| D | P1 | A short HUD loss (not an unread portrait) still joins alive runs: false kill at 37 | Reset the alive run on frames without the HUD | Open |
+| E | P1 | Result settlement compares the portrait time, but the death is dated by an earlier witness: a death dated 295 is left out of a result at 299 | Compute the effective date once for settlement and emission; a conflict past a result is uncertain | Open |
+| F | P1 | The finished marker survives continuation, `--fresh` and bounded `--duration` runs | Mark only a genuine end; clear on fresh; rebuild unfinalized before continuing | Open |
+| G | P2 | `take_feed_witness` bypasses the unit rules (no engine caller); an inferred unit stores the portrait time as `feed_witness_game_time_s` | Remove or route the helper; store line start, unit kind and death date separately | Open |
+| H | P2 | Published totals and recent events can show a death after the clock (features already exclude it); outgoing settlement rides an incoming match's clocked tick | Same clock cutoff for state; separate outgoing settlement | Open |
+| I | P2 | With sides unresolved but the clock advancing, waiting deaths are never resolved; EOF then shows kills where the last live tick had no features | Expire pending deaths independently of side evidence; keep feature guards at EOF | Open |
+| J | P2 | `None`/`[]` payloads raise `AttributeError` in the D38 check; an unusable recheck leaves an older "held" evaluation stored | Validate the payload type; invalidate older results | Open |
+| P3 | P3 | Tests: permissive bus, `None` allowed for a feature that is 1.0, no continuation test | Real bus added (A); rest open | Partly |

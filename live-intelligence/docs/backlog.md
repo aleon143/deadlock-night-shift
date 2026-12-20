@@ -23,8 +23,8 @@ honest reason, not a plan.
    bubble (1), a kill-streak banner over the feed (1, cause not traced), portrait time kept over
    the feed time (3 + 3 extra), wrong line paired (1), late countdown (1). Fixed in D40 and
    after Codex week-52 r1 and r2: 176 of 178; after r3 (D40c) 175 of 178: 961 s of 100521177
-   no longer pairs (its own kill line was never read; it had paired only through a
-   duration-inferred unit of the revive's line). Left: 867 s of 100512229 (late portrait) and
+   no longer pairs. Its line was read; the feed tracker merged the DMB line at 958 into the
+   948 line event across a pause (Codex week-52 r4 B), so deaths shift by one line. Left: 867 s of 100512229 (late portrait) and
    1276 s of 100521177 (unconfirmed death; its line, LOMEIN kills BRAEDEN, is covered by a chat
    bubble, not a long name: corrected after Codex week-52 r3). The r3 fixes are
    unreviewed until Codex round 4.

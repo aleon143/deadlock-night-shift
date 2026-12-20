@@ -306,3 +306,16 @@ def test_7_resume_keeps_the_finalization_of_an_ended_recording():
     p.resume()
     assert stored_deaths(p) == 1
     assert p.engine.match.kills["sapphire"] == 1
+
+
+def test_7_the_real_bus_accepts_the_finished_state():
+    # Codex week-52 r4 A: the service validator rejected the new phase.
+    from dlns_live.serve.bus import StateBus
+
+    p, frames = pipeline_with(eof_stream())
+    p.bus = StateBus()
+    p.run(frames)
+    latest = p.bus.latest()
+    assert latest["phase"] == "finished"
+    assert latest["sides"]["sapphire"]["kills"] == 1
+    assert latest["win_probability"] is None

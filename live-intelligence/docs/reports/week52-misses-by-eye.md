@@ -140,12 +140,18 @@ slots 5 and 1 were dated 1744 and 1754 before and 1753 and 1744 after): the tota
 
 175 of 178 deaths pair one-to-one, 1 extra, net kill error 2 (week 40 169 of 172 and finals
 218 of 219 unchanged; compact feed scores identical). The one fewer is 961 s of 100521177.
-The only amber kill line near it is the line of the 947 death (on screen 948-955 s, 7 s of a
-compact line, so its duration suggests a second unit). Before D40c the revive flagged at 948
-took the line and the 958 portrait death took the inferred second unit, so both counted. Codex
-round 3 ruled that out: one observed line cannot confirm a revive and an ordinary death. The
-ordinary death now takes the line (dated 948, pairing with the API's 947) and the revive is
-unconfirmed. The 961 death's own kill line was never read by the feed. Left: 867 s of
+Corrected after Codex week-52 r4: an earlier version of this paragraph said the 961 death's
+kill line was never read. That was wrong. The crop at video 7687 shows two separate amber
+victim lines, LEFAA kills DMB (API 958, slot 6) and LEAGUE kills BRAEDEN (API 961, slot 3),
+and the reader read both as kills. The feed tracker merged the DMB reading at game 958 into
+the line event that began at 948 (the 947 death's line; its last kill reading was at 955,
+with the clock paused in between). Before D40c the revive flagged at 948 took that event's
+start and the 958 portrait death a duration-inferred unit of it. After D40c the 958 death
+takes the event's start (dated 948, pairing with API 947), the 962 portrait death takes the
+BRAEDEN line (963) and pairs with API 958, and API 961 is left unpaired. Codex separated the
+merged event in a diagnostic replay and got 73 of 74 for this game with no extra (its
+measurement, not repeated here). The cause is the tracker merge, not a missing reading.
+Left: 867 s of
 100512229 (late portrait, extra at 880), 1276 s and 961 s of 100521177.
 
 ## Corrected after Codex week-52 r3 (2026-12-20)
