@@ -162,6 +162,16 @@ describe('matchTableRows', () => {
     expect(bare.cells.series).toBe('No series');
     expect(bare.cells.patch).toBe('Patch unknown');
   });
+  it('badges grand-final games and edges their row; other stages keep plain text (owner 2026-12-20)', () => {
+    const final = first(matchTableRows([{ ...first(rows), stage: 'finals' }]));
+    expect(final.cells.stage).toEqual({ text: 'Finals', badge: 'final' });
+    expect(final.highlight).toBe('final');
+    for (const stage of ['challenger', 'other', null] as const) {
+      const plain = first(matchTableRows([{ ...first(rows), stage }]));
+      expect(typeof plain.cells.stage).toBe('string');
+      expect(plain.highlight).toBeUndefined();
+    }
+  });
 });
 
 describe('dates', () => {

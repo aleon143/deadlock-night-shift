@@ -171,6 +171,8 @@ describe('events list', () => {
     expect(rich(week3?.cells.not_counted).text).toBe('2 without sides · 1 pending · 2 not in stats');
     expect(rich(week3?.cells.not_counted).sort).toBe(5);
     expect(rich(week3?.cells.event).href).toBe('/event/ns-week-03/');
+    expect(rich(week3?.cells.event).chips).toEqual(['EU', 'NA']);
+    expect(rich(rows[0]?.cells.event).chips).toEqual(['APAC']);
     expect(rich(rows[0]?.cells.event).href).toBeUndefined();
     expect(rows[0]?.cells.counted).toBeNull();
     expect(rows[0]?.cells.not_counted).toBeNull();
@@ -310,6 +312,13 @@ describe('event page', () => {
     expect(noResult.teamA).toMatchObject({ outcome: 'none', won: false });
     expect(noResult.awarded).toBe(false);
     expect(view.meta).toBe('Event · Finals · No region · BO3 · 11 Dec 2026');
+    expect(view.region).toBeNull();
+    expect(view.grandFinal).toBe(true);
+    // A known region is drawn as a chip, so the meta leaves it out (owner 2026-12-20).
+    const eu = seriesView({ ...series, region: 'EU', stage: 'challenger' });
+    expect(eu.meta).toBe('Event · Challenger · BO3 · 11 Dec 2026');
+    expect(eu.region).toBe('EU');
+    expect(eu.grandFinal).toBe(false);
     expect([view.scoreA, view.scoreB]).toEqual([2, 1]);
     expect(seriesView({ ...series, winner: null, result_source: 'none', status: 'in_progress' }).result).toBe('In progress');
     // The home card's result line says "won" only for a counted result (Codex winners r1).

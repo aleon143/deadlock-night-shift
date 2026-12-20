@@ -35,6 +35,7 @@ import { groupRows, summarizePlayerRows, LOW_SAMPLE_GAMES } from './metrics';
 import { moonPhase, type MoonInfo } from './moon';
 import { assetHref, href, teamLogoCell } from './nav';
 import { filterFacts, resolveScope, type ScopeFilter } from './scope';
+import { isGrandFinal, regionChips } from './stage-region';
 import type { Column, RichCell, TableRow } from './table-types';
 
 /** Lifted hero colours by hero id (data.ts `heroColours()`); heroes without one are absent. */
@@ -445,6 +446,7 @@ export function eventListRows(
             text: event.name,
             ...(hasPage(event.event_id) ? { href: eventHref(event.event_id) } : {}),
             sub: event.kind,
+            chips: regionChips(event.regions),
           },
           date: {
             text: formatDate(event.start_date),
@@ -588,7 +590,12 @@ export function seriesMoon(eventId: string, startDates: ReadonlyMap<string, stri
 export interface SeriesView {
   id: string;
   title: string;
+  /** Event · stage · format · date; the region is left out when known (it is drawn as a chip). */
   meta: string;
+  /** Region chip of the series; null = not stated (the meta says "No region"). */
+  region: Region | null;
+  /** The region's grand final (stage `finals`): gold card and a "Grand final" badge. */
+  grandFinal: boolean;
   teamA: { name: string; href: string; logo: string | null; won: boolean; outcome: Outcome };
   teamB: { name: string; href: string; logo: string | null; won: boolean; outcome: Outcome };
   /** True when the winner was awarded the series rather than playing it out. */
@@ -640,7 +647,7 @@ export function seriesView(series: SeriesSummary): SeriesView {
   const meta = [
     series.event.name,
     STAGE_LABEL[series.stage],
-    regionLabel(series.region),
+    series.region === null ? regionLabel(null) : null,
     series.format === 'unknown' ? null : series.format.toUpperCase(),
     series.first_start_time ? formatDate(series.first_start_time) : null,
   ]
@@ -650,6 +657,8 @@ export function seriesView(series: SeriesSummary): SeriesView {
     id: series.series_id,
     title: `${series.team_a.name} vs ${series.team_b.name}`,
     meta,
+    region: series.region,
+    grandFinal: isGrandFinal(series.stage),
     teamA: { name: series.team_a.name, href: teamHref(series.team_a.team_id), logo: assetHref(series.team_a.logo), won: outcome.a === 'won', outcome: outcome.a },
     teamB: { name: series.team_b.name, href: teamHref(series.team_b.team_id), logo: assetHref(series.team_b.logo), won: outcome.b === 'won', outcome: outcome.b },
     awarded: outcome.awarded,
