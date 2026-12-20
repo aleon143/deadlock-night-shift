@@ -2,6 +2,7 @@
 import AppShell from '../../layouts/AppShell.astro';
 import HeroBanner from '../../components/HeroBanner.astro';
 import DataTable from '../../components/DataTable.svelte';
+import Disclosure from '../../components/Disclosure.astro';
 import FormChart from '../../components/FormChart.svelte';
 import StatTile from '../../components/StatTile.svelte';
 import { heroIds, loadHero } from '../../lib/data';
@@ -113,17 +114,6 @@ const trends = [
       trends.map((t) => (
         <section aria-labelledby={`h-${t.id}`}>
           <h2 id={`h-${t.id}`}>{t.heading}</h2>
-          <DataTable
-            client:visible
-            id={`by-${t.id}`}
-            caption={`Pick and win rate by ${t.unit}`}
-            hideCaption
-            columns={TREND_COLUMNS(t.unit === 'patch' ? 'Patch' : 'Event')}
-            rows={trendRows(t.rows)}
-            pageSize={0}
-            emptyTitle={`No ${t.unit}s`}
-            emptyMessage="No counted games."
-          />
           <FormChart
             client:visible
             title={`Win rate by ${t.unit}`}
@@ -132,6 +122,19 @@ const trends = [
             points={trendPoints(t.rows)}
             footnote={`Win rate per ${t.unit} with its 95% Wilson interval; the dashed line is 50%. Oldest first.`}
           />
+          <Disclosure summary="Show the table">
+            <DataTable
+              client:visible
+              id={`by-${t.id}`}
+              caption={`Pick and win rate by ${t.unit}`}
+              hideCaption
+              columns={TREND_COLUMNS(t.unit === 'patch' ? 'Patch' : 'Event')}
+              rows={trendRows(t.rows)}
+              pageSize={0}
+              emptyTitle={`No ${t.unit}s`}
+              emptyMessage="No counted games."
+            />
+          </Disclosure>
         </section>
       ))
     }

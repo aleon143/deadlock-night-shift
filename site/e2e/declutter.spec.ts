@@ -75,3 +75,59 @@ test('gallery: disclosure opens with the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.locator('#disclosure-sample details')).toHaveAttribute('open', '');
 });
+
+test.describe('declutter: hero and match', () => {
+  const heroId = fixtureIds('hero')[0];
+
+  test('hero: each trend leads with its chart; the table is behind "Show the table"', async ({ page }) => {
+    await page.goto(`/hero/${heroId}/`);
+    for (const [id, unit] of [
+      ['h-patch', 'patch'],
+      ['h-event', 'event'],
+    ]) {
+      const section = page.locator(`section[aria-labelledby="${id}"]`);
+      const tags = await section.evaluate((el) => [...el.children].map((c) => c.tagName));
+      expect(tags.indexOf('DETAILS'), 'disclosure after heading and chart').toBeGreaterThan(1);
+      expect(tags.filter((t) => t === 'DETAILS')).toHaveLength(1);
+      const details = section.locator('details');
+      await expect(details).not.toHaveAttribute('open', '');
+      await expect(details.locator('summary')).toHaveText('Show the table');
+      const table = section.getByRole('table', { name: `Pick and win rate by ${unit}`, includeHidden: true });
+      await expect(table).toBeAttached();
+      await expect(table).toBeHidden();
+      await details.locator('summary').click();
+      await expect(table).toBeVisible();
+    }
+  });
+
+  test('match: objectives start collapsed behind "Show all N objectives"', async ({ page }) => {
+    const n = fixture<{ objectives: unknown[] }>('pages/match/40948993.json').objectives.length;
+    await page.goto('/match/40948993/');
+    const section = page.locator('section[aria-labelledby="objectives-title"]');
+    if (n === 0) {
+      await expect(section.locator('details')).toHaveCount(0);
+      await expect(section.getByText('No objectives')).toBeVisible();
+      return;
+    }
+    const details = section.locator('details');
+    await expect(details).not.toHaveAttribute('open', '');
+    await expect(details.locator('summary')).toHaveText(`Show all ${n} objectives`);
+    const table = section.getByRole('table', { name: 'Objectives', includeHidden: true });
+    await expect(table).toBeAttached();
+    await expect(table).toBeHidden();
+    await details.locator('summary').click();
+    await expect(table).toBeVisible();
+  });
+
+  test('match: the opened objectives table is hydrated (sorting works)', async ({ page }) => {
+    const n = fixture<{ objectives: unknown[] }>('pages/match/40948993.json').objectives.length;
+    test.skip(n === 0, 'fixture match has no objectives');
+    await page.goto('/match/40948993/');
+    const section = page.locator('section[aria-labelledby="objectives-title"]');
+    await section.locator('summary').click();
+    const header = section.getByRole('columnheader', { name: /^Objective/ });
+    await expect(header).toBeVisible();
+    await header.getByRole('button').click();
+    await expect(header).toHaveAttribute('aria-sort', 'ascending');
+  });
+});

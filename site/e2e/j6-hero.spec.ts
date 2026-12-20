@@ -41,7 +41,7 @@ test.describe('J6 match → hero → top player', () => {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }
     await expect(page.getByText('Pick rate', { exact: true }).first()).toBeVisible();
-    await expect(page.getByRole('table', { name: 'Pick and win rate by event' })).toBeAttached();
+    await expect(page.getByRole('table', { name: 'Pick and win rate by event', includeHidden: true })).toBeAttached();
     await expectNoSeriousViolations(page);
 
     const top = page.getByRole('table', { name: `Top ${heroName} players` }).getByRole('link', { name: topPlayer.player.name, exact: true });
