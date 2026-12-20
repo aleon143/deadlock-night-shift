@@ -478,7 +478,8 @@ def score(match_id: int, matcher="default", use_heroes: bool = False) -> dict:
         )
     out["mid_boss"] = mids
     # ---- kills
-    kills = [ev for ev in events if ev.kind == "kill"]
+    # Two frames read as a kill, not two frames of any kind (Codex week40 r1 #11).
+    kills = [ev for ev in events if ev.confirmed("kill", MIN_FRAMES)]
     deaths = truth["deaths"]
     pairs = match_kills(kills, deaths)
     observed = [j for j, d in enumerate(deaths) if _observed(times, d["t"], (0, 5))]
