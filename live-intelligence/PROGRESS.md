@@ -37,6 +37,7 @@ readers and the model work on their own branches; all four are merged here.
 | Soul total offset (D25) | in the engine | median soul error 602 -> 227 |
 | Kills one-to-one with the API (D33, D35, D36) | validated; week 40 fitted | a portrait death counts only once a kill-feed line confirms it; a countdown ticking with the clock also marks a portrait dead (D36). Four finals games: 218 of 219 deaths one-to-one, net kill error 1 (unchanged). Week 40 (three matches, fitted there): 167 of 172 one-to-one, 1 extra, 5 missed, net error 4 (was 20 with portraits alone). Win probability barely moves: two week-40 matches are joined late and run without kills; report `docs/reports/week40-before-after.md` |
 | Kill feed, compact style (week 40, D35) | validated; 2 of 3 games near-held-out | kill lines precision 1.00, recall 0.98 in each of the three games, sides all right; objectives and Mid Boss are not read from this style |
+| Clean test: week 52, used for no fit | measured | kills one-to-one 159 of 178 (0.89), 5 extra, 19 missed, net error 16; the model runs at tier 1 all game (late join or an early false dead portrait; old minimap switched off by D37). `docs/reports/week52-clean-test.md` |
 | Tier 3 on video with the minimap (D37) | validated on 4 finals games; guarded on week 40 | finals at tier 2 reach tier 3 on 14 of 14 snapshots, median distance to the API probability 0.014 -> 0.011 and 0.005 -> 0.002; minimap counts equal the API on 56 side-snapshots: guardians 51, walkers 53, base 56; every miss one structure late. Week 40's older map read base_lost 5 against 0; the guard switches structure state off there |
 | Respawn countdown on week 40 (D34) | fixed, fitted there | digits sit 7 px higher on that broadcast; read rate 0 -> 0.77 of API-dead portraits (finals 0.966), revives found 0 -> 7 |
 
@@ -228,6 +229,8 @@ Four reviews were run (reports in `docs/reviews/`, every finding in
   uses no team rating. r2 #3 was resolved by tuning Elo per fold; Elo was then not
   significant and was removed (D32). **The round-3
   fixes are unreviewed.** 
+- Week-40 work (D33-D36, pro adaptation): one round, 16 findings (7 P0, 6 P1, 3 P2), all
+  confirmed and fixed with tests; kill and feed scores unchanged. **Fixes unreviewed.**
 
 ## 12. Next steps
 

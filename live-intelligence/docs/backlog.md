@@ -19,6 +19,10 @@ honest reason, not a plan.
    0:41 and 1:13 of game time, so their kill counts are marked incomplete and the model never
    uses them (docs/reports/week40-before-after.md). Owner decision: whether to accept a
    stated risk (for example, no death possible before a minimum game time) to use the count.
+   Evidence (API, 548 DLNS matches): the earliest first death is at 36 s; none at or before
+   30 s, 17 by 60 s, 46 by 90 s. Week 52 (clean test) is hit too: matches joined at 0:19
+   and 0:29 run without kills all game, and the third (joined at 0:03) loses its count to a
+   portrait read dead at 0:14 on its first frame, earlier than any API death.
    Also left: objectives and Mid Boss lines from the compact feed, and a third broadcast used
    for no fit, to test D33-D36 cleanly.
 1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed

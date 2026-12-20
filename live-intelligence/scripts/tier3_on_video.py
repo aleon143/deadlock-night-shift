@@ -46,9 +46,10 @@ def main() -> None:
     ap.add_argument("--model", default=str(MODELS_ROOT / "current"))
     ap.add_argument("--extra", nargs="*", default=[], help="scan:match pairs")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--only-extra", action="store_true", help="skip the GAMES list")
     args = ap.parse_args()
     model = load_model(args.model)
-    games = [(scan, mid) for mid, (scan, _, _) in GAMES.items()]
+    games = [] if args.only_extra else [(scan, mid) for mid, (scan, _, _) in GAMES.items()]
     games += [(e.split(":")[0], int(e.split(":")[1])) for e in args.extra]
     result = []
     for scan, mid in games:

@@ -215,3 +215,27 @@ after the round, with tests `test_r3_*`, and **not reviewed again**:
 | 7 | P2 | A side-incompatible pair could be unambiguous | Exactly one compatible candidate each way, and the pair compatible | Fixed (held-out numbers unchanged) |
 | 8 | P2 | An interrupted crop dump could mix recordings | Written to a new folder, each write checked, swapped in whole | Fixed |
 | 9 | P2 | model.md said the report was still v3 | Updated; the report heading now follows the model name | Fixed |
+
+
+## Week-40 work (D33-D36, pro adaptation), round 1 ([report](reviews/live-intelligence-week40-r1.md))
+
+All 16 confirmed. Fixes on branches `fix/w40-feed` (1, 2, 11, 14), `fix/w40-deaths` (3, 4, 8, 9, 10, 12), `fix/w40-style` (13), the rest on the research branch. After all fixes: kills one-to-one unchanged (week 40 167 / 172, finals 218 / 219), feed scores unchanged. **The fixes are unreviewed.**
+
+| # | Severity | Finding | Resolution | Status |
+|---|---|---|---|---|
+| 1 | P0 | Witness use keyed by `id(ev)`; ids reused after expiry (non-deterministic) | Count kept on `FeedEvent.witnessed`; test of 60 create/consume/expire rounds | Fixed |
+| 2 | P0 | Compact feed gave Mid Boss coverage with no claim reader | `feed_compact` flag: once a compact line is seen, only credit boxes give coverage. Before the first compact line the style is unknown | Fixed |
+| 3 | P0 | A countdown lapse made a second death in one respawn; stale countdown started a death | Per-slot death episode with projected respawn; a confident 0 clears countdown evidence; reset on coverage break and side flip | Fixed |
+| 4 | P0 | A future-dated kill reached cumulative kills after a clock step back | Pending deaths held while the clock is behind them; `features()` leaves out deaths after `t` | Fixed |
+| 5 | P0 | Lambda prior calibrated on all DLNS train, tuning labels included | Prior recalibrated on the inner fit part only; rerun: lambda 0.1 -> 0.01 at tiers 1-2, refit +0.0036 / +0.0045, still rejected (model.md) | Fixed |
+| 6 | P0 | Report gave one match's log loss as the three-match result | Attributed to 85214988; pooled 26 snapshots added (API 0.418, video 0.429 / 0.429 / 0.427) | Fixed |
+| 7 | P0 | Countdown coverage 0.81 / 0.994 had no API-labelled denominator | Replaced by `tools.eval_portraits` (api): 0.768, 0.775 on week 40 (85225088 unmappable), finals 0.966; old figures withdrawn | Fixed |
+| 8 | P1 | One non-game frame or accepted jitter flushed pending deaths | Pending deaths settle only at match result, 12 s without HUD, coverage break or window expiry | Fixed |
+| 9 | P1 | Pre-gap lines witnessed post-gap deaths; match change dropped pending deaths | Coverage break settles then clears tracked lines; `_start_match` settles against the outgoing match and emits under its key | Fixed |
+| 10 | P1 | Line first seen at +10 s could not get its second frame | `WITNESS_WAIT_S` 10 -> 11; tests at +9 / +10 / +11 s | Fixed |
+| 11 | P1 | One kill frame plus one objective frame confirmed a death | Per-kind frame counts; `confirmed('kill', 2)` in the engine and the reader evaluation (scores unchanged) | Fixed |
+| 12 | P1 | Voided deaths took witnesses and reliability history | Event id resolved first; a voided death is emitted voided at once and takes nothing | Fixed |
+| 13 | P1 | Feed style misdetected both ways | Compact lines must sit on the line grid (y = 204 + 40k, ±2 px; fitted on 85214988 and the finals); `FeedStyle` confirms the style per broadcast after 3 kill frames; before that only kills pass. False compact entries on finals 3 -> 0, classic claims/objectives on week 40 26 / 10 -> 0, scores unchanged. The grid is a week-40 constant: another compact broadcast may need its own | Fixed |
+| 14 | P2 | Missing or short fingerprint crashed the engine | `_trackable` keeps malformed entries out of the tracker; claim lines still read | Fixed |
+| 15 | P2 | Compact evaluation said every death was observed | Observed denominators 54/54, 59/60, 58/58 in killfeed.md; near-held-out stated | Fixed |
+| 16 | P2 | One-to-one scorer had no label_source and took missing deaths as zero | `label_source: api`; a missing `death_details` list is refused; tests | Fixed |
