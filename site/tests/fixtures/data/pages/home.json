@@ -28,6 +28,36 @@
       }
     ]
   },
+  "current_events": [
+    {
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "standings": [
+        {
+          "region": "APAC",
+          "rows": [
+            {
+              "game_diff": 2,
+              "game_losses": 0,
+              "game_wins": 2,
+              "rank": 1,
+              "series_losses": 0,
+              "series_wins": 1,
+              "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+            },
+            {
+              "game_diff": -2,
+              "game_losses": 2,
+              "game_wins": 0,
+              "rank": 2,
+              "series_losses": 1,
+              "series_wins": 0,
+              "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "generated_at": "2026-12-17T00:00:00Z",
   "hero_pick_leaders": [
     {
@@ -458,7 +488,7 @@
     }
   ],
   "page": "home",
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_performers": [
     {

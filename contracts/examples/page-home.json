@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "page": "home",
   "scope": {
@@ -95,6 +95,47 @@
       }
     ]
   },
+  "current_events": [
+    {
+      "event": {
+        "event_id": "shift06",
+        "name": "Night Shift #06"
+      },
+      "standings": [
+        {
+          "region": "APAC",
+          "rows": [
+            {
+              "rank": 1,
+              "team": {
+                "team_id": "team-focus",
+                "name": "Team Focus",
+                "logo": null
+              },
+              "series_wins": 0,
+              "series_losses": 0,
+              "game_wins": 1,
+              "game_losses": 0,
+              "game_diff": 1
+            },
+            {
+              "rank": 2,
+              "team": {
+                "team_id": "auskr",
+                "name": "AUSKR",
+                "logo": null
+              },
+              "series_wins": 0,
+              "series_losses": 0,
+              "game_wins": 0,
+              "game_losses": 1,
+              "game_diff": -1
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "top_performers": [
     {
       "metric_id": "kda",

@@ -47,7 +47,7 @@ def test_every_document_requires_schema_version(contracts: Contracts, name: str)
 
 def test_contract_set_version_is_current() -> None:
     """docs/schema.md "Versions": SLMN.GG bans added required ban fields, a minor bump."""
-    assert SCHEMA_VERSION == "1.4.0"
+    assert SCHEMA_VERSION == "1.5.0"
 
 
 @pytest.mark.parametrize("name", DOCUMENT_NAMES)
