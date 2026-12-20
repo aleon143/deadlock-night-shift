@@ -198,7 +198,7 @@ def test_r9_a_long_name_is_a_kill_panel():
 
 
 def test_r9_a_wide_panel_without_text_is_not_a_kill():
-    assert kc.panel_text(panel(170)) == "unreadable"
+    assert kc.panel_text(panel(170)) == "blank"
     assert not kc.is_kill_panel(panel(170))
 
 

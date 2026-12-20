@@ -47,6 +47,10 @@ def run_engine(scan_dir: Path, registry=None, corrections=None, *, minimap=False
         if feed is not None:
             feed.apply(engine, obs, tick)
         ticks.append(tick)
+    # The recording has ended: deaths still waiting for a kill line are decided on what was
+    # seen (Codex week-52 r2 E). They join the last tick's events.
+    if ticks:
+        ticks[-1].new_events.extend(engine.finish())
     return engine, ticks
 
 

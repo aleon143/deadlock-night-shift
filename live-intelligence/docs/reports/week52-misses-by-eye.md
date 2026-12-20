@@ -26,7 +26,7 @@ grey art (seen alive and full colour at 14:20-14:46 while rated 0.998 dead). Bec
 never leaves "dead", no new death starts there. Each of the 8 misses has a countdown on that
 portrait within 8 s, and the feed read most of their kill lines (amber kills sapphire at
 1962, 2086, 2550 s video time). Those lines had no portrait death to pair with, so none counted.
-No other slot in the three games is rated dead more than 16 % of the time (on the finals one reaches 24.7 %).
+In this first count (classifier output over every frame) no other slot of the three games is rated dead more than 16 % of the time; the engine's own per-second tally puts 100521177 right 3 at 17.0 %, and one finals slot reaches 24.7 % (Codex week-52 r1 #11, r2 H).
 
 Would fix: a slot whose dead rate is far above its countdown rate is treated as unreadable by
 the classifier, and its deaths come from the countdown alone (start and end). The countdown
@@ -105,7 +105,11 @@ on video does not move measurably (D40). These numbers are fitted on week 52.
 
 Codex found 12 problems in D38-D40 (review log); all fixed. One of them was a real false kill
 in this footage: one compact line confirmed two revives at 948 and 951 s of 100521177. After
-the fixes, 176 of 178 deaths pair one-to-one, 1 extra, net kill error 1. Left: 867 s of
-100512229 (portrait 10 s late, its extra at 880) and 809 s of 100521177 (the death took
-the line of 802 s). Week 40 and the finals are unchanged.
+the fixes, 176 of 178 deaths pair one-to-one, 1 extra, net kill error 1. After round 2
+(joint line assignment, D40b) the totals are the same; left: 867 s of 100512229 (portrait
+10 s late, its extra at 880) and 1276 s of 100521177 (an amber death no kill line confirmed;
+the line is the long-name case and is not read as a kill). The 809 s death now pairs.
+Week 40 and the finals keep their totals, but Codex (round 2) found individual witness
+assignments there changed between ec4c12a and 4fcb6f9 (on 109111762 two deaths of right
+slots 5 and 1 swapped dates 1744 and 1754): the totals do not show event-level changes.
 

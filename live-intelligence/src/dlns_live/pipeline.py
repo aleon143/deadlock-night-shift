@@ -428,9 +428,17 @@ class Pipeline:
                 n += 1
                 if max_frames is not None and n >= max_frames:
                     break
+            else:
+                self.finish()  # the source ended
         finally:
             self.store.commit()
         return n
+
+    def finish(self) -> None:
+        """The recording has ended: store the deaths the engine decides only now, those still
+        waiting for a kill line (Codex week-52 r2 E)."""
+        for e in self.engine.finish():
+            self.store.put_event(_event_row(e, self.run_id))
 
 
 def _latest_only(source):

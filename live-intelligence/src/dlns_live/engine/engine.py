@@ -68,9 +68,9 @@ PORTRAIT_RECONFIRM_READS = (
 # STUCK_MIN_READS of them), while a ticking countdown backs fewer than STUCK_COUNTDOWN_SHARE
 # of those dead readings, is misread: week 52, 100502891, a pale hero rated dead on 97.9 % of
 # frames with a countdown on 10.7 %, which hid all 8 of its deaths. From then on, for the
-# rest of the match, that portrait is dead only while its countdown ticks. No other week-52
-# portrait is rated dead on more than 16 % of its readings; the highest on the other games is
-# 24.7 % (109111762, right 4; Codex week-52 r1 #11).
+# rest of the match, that portrait is dead only while its countdown ticks. In Codex's replay
+# of the engine's own tally (week-52 r1 #11, r2 H) the next highest portrait is at 17.0 % on
+# week 52 (100521177, right 3) and 24.7 % on the other games (109111762, right 4).
 STUCK_MIN_READS = 60
 STUCK_DEAD_SHARE = 0.5
 STUCK_COUNTDOWN_SHARE = 0.25
@@ -93,6 +93,11 @@ REVIVE_WITNESS_WINDOW_S = (-3, 3)
 # the line of 947 s one second before its own was confirmed).
 NEAR_S = 3
 NEAR_WAIT_S = 3
+# Assignment costs: leaving an ordinary death without a line costs more than any time gap
+# or any revive, so as many ordinary deaths as possible are witnessed first.
+MISREAD_RELEASE_READS = 3  # alive readings in a row that end a misread hold
+UNMATCHED_DEATH_COST = 1000.0
+UNMATCHED_REVIVE_COST = 100.0
 # The feed counts as a witness only while it is working: at least one of the last
 # WITNESS_HISTORY resolved deaths had a kill line and at least WITNESS_MIN_SHARE of them did.
 # Otherwise (another broadcast's feed style, week 40) unconfirmed deaths are counted as before.
@@ -279,11 +284,14 @@ class Engine:
         self._classifier_off: dict[str, list[bool]] = {s: [False] * 6 for s in SCREENS}
         self._slot_tally_t: dict[str, list[int | None]] = {s: [None] * 6 for s in SCREENS}
         self._misread_hold: dict[str, list[bool]] = {s: [False] * 6 for s in SCREENS}
+        self._hold_alive_run: dict[str, list[int]] = {s: [0] * 6 for s in SCREENS}
 
     def _reset_trackers(self) -> None:
         self._reset_screen_trackers()
         self.extras = ExtraTracker()
         self._awaiting_witness: list[dict] = []  # portrait deaths waiting for a kill line
+        # Decided at a coverage break but dated after its clock: (death, witness, unwitnessed).
+        self._deferred: list[tuple] = []
         self._witness_hist: deque[bool] = deque(maxlen=WITNESS_HISTORY)
         # A draft shown before this game, used once (Codex extras r1 #3).
         pending = getattr(self, "_last_draft", None)
@@ -639,7 +647,7 @@ class Engine:
         """Something may have gone unseen: the kill count is short by an unknown number, and
         a portrait found dead at its next reading died at an unknown time. Deaths waiting
         for a kill line are settled on what was seen before it (Codex week-40 r1 #9)."""
-        self._carry += self._settle_pending()
+        self._carry += self._settle_pending(game_time_s)
         if not self._rely_on_floor(m, game_time_s, "coverage_gap"):
             m.kills_complete = False
             self._window_gap_t = game_time_s
@@ -717,8 +725,12 @@ class Engine:
                 # A countdown ticking with the clock also shows a dead player (week 40, where
                 # the portrait classifier is unsure on some heroes).
                 ticking = self.extras.countdown_dead(s, i, t)
-                if p < DEAD_P:
-                    self._misread_hold[s][i] = False  # read alive: the classifier works here
+                # Read alive on `MISREAD_RELEASE_READS` frames in a row: the classifier works
+                # here (one stray reading is not enough, Codex week-52 r2 D).
+                run = self._hold_alive_run[s][i] + 1 if p < DEAD_P else 0
+                self._hold_alive_run[s][i] = run
+                if run >= MISREAD_RELEASE_READS:
+                    self._misread_hold[s][i] = False
                 stuck = self._classifier_stuck(s, i, t, p >= DEAD_P, ticking)
                 countdown_only = stuck or self._misread_hold[s][i]
                 dead_now = ticking if countdown_only else (p >= DEAD_P or ticking)
@@ -737,18 +749,20 @@ class Engine:
                     # Dead on the first frames ever seen of this slot: that death was never
                     # observed, so the count is short by at least one. Before
                     # `NO_DEATH_BEFORE_S` it is a misreading instead (D38).
-                    if self._rely_on_floor(m, t, "dead_at_first_sight", v):
+                    # Judged on the first dead reading, not the confirming one (r2 C).
+                    if change[1][1] <= NO_DEATH_BEFORE_S:
+                        self._rely_on_floor(m, change[1][1], "dead_at_first_sight", v)
                         self._misread(s, i)
                     else:
                         m.kills_complete = False
                         self._window_gap_t = t
                     continue
                 first_v, first_t = change[1]
-                if first_t <= NO_DEATH_BEFORE_S and self._rely_on_floor(
-                    m, first_t, "early_death", v
-                ):
-                    # A death this early is impossible under D38: a misreading, not a kill
-                    # (Codex week-52 r1 #3).
+                if first_t <= NO_DEATH_BEFORE_S:
+                    # A death this early is impossible under D38: a misreading, not a kill,
+                    # whatever the state of coverage (Codex week-52 r1 #3, r2 C). The
+                    # assumption is recorded when the count still relies on it.
+                    self._rely_on_floor(m, first_t, "early_death", v)
                     self._misread(s, i)
                     continue
                 # Dead at this portrait's first reading after a break: it died unseen.
@@ -829,7 +843,12 @@ class Engine:
         counted = witness is not None if d["revive"] else (not unwitnessed or blind)
         # The feed time replaces the portrait time only when the portrait was clearly late
         # (an overlay on the portrait, 109111762 at 1742-1757 s).
-        late = witness is not None and d["first_t"] - witness > WITNESS_LATE_S
+        # Never to a time D38 rules out (Codex week-52 r2 C).
+        late = (
+            witness is not None
+            and d["first_t"] - witness > WITNESS_LATE_S
+            and witness > NO_DEATH_BEFORE_S
+        )
         game_t = witness if late else d["first_t"]
         e = self._emit(
             "death",
@@ -860,53 +879,113 @@ class Engine:
             m.kills[other(d["faction"])] += 1
         return e
 
-    def _take_witness(self, d: dict) -> int | None:
-        if d["revive"]:
-            lo, hi = REVIVE_WITNESS_WINDOW_S
-            return self.extras.take_feed_witness(d["faction"], d["first_t"], lo, hi, True)
-        lo, hi = WITNESS_WINDOW_S
-        return self.extras.take_feed_witness(d["faction"], d["first_t"], lo, hi)
+    def _assign(self, deaths: list[dict]) -> dict[int, tuple]:
+        """One-to-one assignment of kill-line capacity to the deaths waiting for it, all at
+        once (Codex week-52 r2 A, B): as many ordinary deaths as possible get a line, then
+        as many revives (fresh lines only), then the smallest time gaps. Returns, by index
+        into `deaths`, the (line event, start offset) unit chosen; absent: none."""
+        from scipy.optimize import linear_sum_assignment
+
+        units: list[tuple] = []
+        options: list[dict[int, float]] = []
+        for d in deaths:
+            lo, hi = REVIVE_WITNESS_WINDOW_S if d["revive"] else WITNESS_WINDOW_S
+            mine: dict[int, float] = {}
+            seen: dict[int, int] = {}
+            for ev, off in self.extras.feed_units(d["faction"], d["first_t"], lo, hi, d["revive"]):
+                # The k-th unit of an event: units are shared between deaths by identity.
+                k = seen.get(id(ev), 0)
+                seen[id(ev)] = k + 1
+                key = next(
+                    (n for n, u in enumerate(units) if u[0] is ev and u[2] == k),
+                    None,
+                )
+                if key is None:
+                    units.append((ev, off, k))
+                    key = len(units) - 1
+                mine[key] = abs(off)
+            options.append(mine)
+        if not units:
+            return {}
+        big = 1e6
+        n, m = len(deaths), len(units)
+        cost = [[big] * (m + n) for _ in range(n)]
+        for r, d in enumerate(deaths):
+            for key, gap in options[r].items():
+                cost[r][key] = gap
+            cost[r][m + r] = UNMATCHED_REVIVE_COST if d["revive"] else UNMATCHED_DEATH_COST
+        rows, cols = linear_sum_assignment(cost)
+        out = {}
+        for r, c in zip(rows, cols, strict=True):
+            if c < m and cost[r][c] < big:
+                ev, _, _ = units[c]
+                out[int(r)] = (ev, ev.first_seen - deaths[r]["first_t"])
+        return out
 
     def _resolve_witnesses(self, t: int) -> list[Event]:
-        out, waiting = [], []
-        # Ordinary deaths pick their lines first; a revive takes one only once its wait is
-        # over, so a death found a little later keeps its own line (Codex week-52 r1 #2).
-        queue = sorted(self._awaiting_witness, key=lambda d: d["revive"])
-        for d in queue:
-            if t < d["first_t"]:
-                # The clock stepped back: wait until it reaches the death again, so no event
-                # is dated after the current time (Codex week-40 r1 #4, #8).
-                waiting.append(d)
-                continue
-            if d["revive"] and t - d["first_t"] < WITNESS_WAIT_S:
-                waiting.append(d)
-                continue
-            if not d["revive"] and t - d["first_t"] < NEAR_WAIT_S:
-                hi = WITNESS_WINDOW_S[1]
-                w = self.extras.take_feed_witness(d["faction"], d["first_t"], -NEAR_S, hi)
-                if w is None:
-                    waiting.append(d)
-                    continue
+        """Emit the deaths whose kill line is decided. An ordinary death takes a line that
+        starts at most `NEAR_S` before it at once; an earlier one only after `NEAR_WAIT_S`
+        (its own may not be confirmed yet); none after `WITNESS_WAIT_S`. A revive decides
+        after `WITNESS_WAIT_S`, once ordinary deaths found later have joined the assignment.
+        The assignment is made again on every frame, so a line stays reserved for the death
+        it suits best until that death is decided."""
+        out: list[Event] = []
+        ready = [d for d in self._deferred if t >= d[0]["first_t"]]
+        self._deferred = [d for d in self._deferred if t < d[0]["first_t"]]
+        for d, w, unwitnessed in ready:
+            out.append(self._emit_death(d, witness=w, unwitnessed=unwitnessed))
+        # The clock stepped back: wait until it reaches the death again, so no event is
+        # dated after the current time (Codex week-40 r1 #4, #8).
+        live = [d for d in self._awaiting_witness if t >= d["first_t"]]
+        later = [d for d in self._awaiting_witness if t < d["first_t"]]
+        chosen = self._assign(live)
+        waiting = []
+        for r, d in enumerate(live):
+            age = t - d["first_t"]
+            pick = chosen.get(r)
+            if d["revive"]:
+                decide = age >= WITNESS_WAIT_S
+            elif pick is not None:
+                decide = pick[1] >= -NEAR_S or age >= NEAR_WAIT_S
             else:
-                w = self._take_witness(d)
-            if w is not None:
+                decide = age >= WITNESS_WAIT_S
+            if not decide:
+                waiting.append(d)
+            elif pick is not None:
+                w = self.extras.use_line(pick[0], d["first_t"])
                 out.append(self._emit_death(d, witness=w))
-            elif t - d["first_t"] >= WITNESS_WAIT_S:
-                out.append(self._emit_death(d, witness=None, unwitnessed=True))
             else:
-                waiting.append(d)
-        self._awaiting_witness = waiting
+                out.append(self._emit_death(d, witness=None, unwitnessed=True))
+        self._awaiting_witness = waiting + later
         return out
 
-    def _settle_pending(self) -> list[Event]:
-        """Settle every death waiting for a kill line on the lines seen so far: at the match
-        result, a coverage break or a change of match."""
+    def _settle_pending(self, t: int | None = None) -> list[Event]:
+        """Decide every death waiting for a kill line on the lines seen so far: at the match
+        result, a coverage break, a change of match or the end of the recording. With `t`
+        (a coverage break), a death dated after it is decided now but published only once
+        the clock reaches it (Codex week-52 r2 E)."""
         out = []
-        for d in sorted(self._awaiting_witness, key=lambda d: d["revive"]):
-            w = self._take_witness(d)
-            out.append(self._emit_death(d, witness=w, unwitnessed=w is None))
+        pending = self._awaiting_witness
+        chosen = self._assign(pending)
+        for r, d in enumerate(pending):
+            pick = chosen.get(r)
+            w = self.extras.use_line(pick[0], d["first_t"]) if pick is not None else None
+            if t is not None and t < d["first_t"]:
+                self._deferred.append((d, w, w is None))
+            else:
+                out.append(self._emit_death(d, witness=w, unwitnessed=w is None))
         self._awaiting_witness = []
+        if t is None:
+            for d, w, unwitnessed in self._deferred:
+                out.append(self._emit_death(d, witness=w, unwitnessed=unwitnessed))
+            self._deferred = []
         return out
+
+    def finish(self) -> list[Event]:
+        """The recording has ended: decide the deaths still waiting (Codex week-52 r2 E)."""
+        if self.match is None:
+            return []
+        return self._settle_pending()
 
     def apply_structure_events(
         self, destroyed: list[tuple[str, float]], game_time_s: int | None

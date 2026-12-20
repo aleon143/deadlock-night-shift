@@ -27,15 +27,27 @@ def check(assumed: bool, payload: dict) -> dict:
     player without a `death_details` list, makes the payload unusable: no death cannot be
     told apart from no data (Codex week-52 r1 #10)."""
     players = payload.get("players") or []
+    if not isinstance(players, list) or not all(isinstance(pl, dict) for pl in players):
+        raise ValueError("roster unreadable")
     sides = [sum(1 for pl in players if pl.get("team") == team) for team in (0, 1)]
     if sides != [PLAYERS_PER_SIDE, PLAYERS_PER_SIDE] or len(players) != 2 * PLAYERS_PER_SIDE:
         raise ValueError(f"roster incomplete: {sides[0]} and {sides[1]} players by team")
+    # Twelve distinct players: a duplicated row hides a missing one (Codex week-52 r2 G).
+    slots = [pl.get("player_slot") for pl in players]
+    if None in slots or len(set(slots)) != len(slots):
+        raise ValueError("roster has missing or repeated player slots")
+    accounts = [pl.get("account_id") for pl in players if pl.get("account_id") is not None]
+    if len(set(accounts)) != len(accounts):
+        raise ValueError("roster repeats a player")
     times = []
     for pl in players:
         details = pl.get("death_details")
         if not isinstance(details, list):
             raise ValueError(f"player slot {pl.get('player_slot')}: death_details unavailable")
-        times += [int(d["game_time_s"]) for d in details]
+        try:
+            times += [int(d["game_time_s"]) for d in details]
+        except (KeyError, TypeError, ValueError) as err:
+            raise ValueError(f"player slot {pl.get('player_slot')}: bad death record") from err
     first = min(times) if times else None
     return {
         "assumed": assumed,

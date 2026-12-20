@@ -21,8 +21,9 @@ honest reason, not a plan.
    **Week-52 misses checked by eye** (docs/reports/week52-misses-by-eye.md): a portrait read
    dead all game (8), long player names read as objective lines (5), portrait time kept over
    the feed time (3 + 3 extra), wrong line paired (1), late countdown (1). Fixed in D40 and
-   after Codex week-52 r1: 176 of 178. Left: 867 s of 100512229 (late portrait) and 809 s of
-   100521177 (wrong line). The r1 fixes are unreviewed.
+   after Codex week-52 r1 and r2: 176 of 178. Left: 867 s of 100512229 (late portrait) and
+   1276 s of 100521177 (unconfirmed death, long-name line not read). The r2 fixes are
+   unreviewed.
 1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed
    by 7 px on week 40 (D34, fitted there); the 21 missed and 19 extra week-40 deaths are not
    looked at by eye yet.

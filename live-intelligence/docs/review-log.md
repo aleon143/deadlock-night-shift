@@ -265,3 +265,24 @@ are unreviewed.**
 | 11 | P2 | "No other portrait over 16 %" is false (24.7 % on 109111762, per Codex's replay); backlog residuals wrong | Comment scoped to week 52 with the higher finals figure; residuals restated from the new run | Fixed |
 | 12 | P3 | Two tests did not isolate their fix | Full-length unrelated ID at 0.5 added; panel tests now exercise `is_kill_panel`, which the reader calls. A full synthetic compact line through `read_killfeed_compact` is not built | Fixed (partly) |
 
+## Week-52 work, round 2 ([report](reviews/live-intelligence-week52-r2.md))
+
+Range `ec4c12a..4fcb6f9`. Verdict "do not sign off": round-1 #1, #4, #5, #6, #8 resolved; #2,
+#3, #7, #9, #10, #12 partly; #11 not. New findings A-H below. Regressions in
+`tests/test_week52_r2.py`: 9 of its 10 tests fail on the reviewed code (E's future-date case
+passes there too, so it does not reproduce Codex's exact sequence). After: totals unchanged
+(week 52 176 of 178, 1 extra; week 40 169 of 172; finals 218 of 219), compact feed scores
+unchanged in all six games. Remaining week-52 misses: 867 s of 100512229, 1276 s of
+100521177. **The fixes are unreviewed.**
+
+| # | Severity | Finding | Resolution | Status |
+|---|---|---|---|---|
+| A | P1 | A revive took a line an ordinary death was still waiting for (inside `NEAR_WAIT_S`) | Greedy per-death resolution replaced by a joint assignment, recomputed every frame over all waiting deaths (`Engine._assign`, scipy `linear_sum_assignment`): ordinary deaths first, then revives (fresh lines), then smallest gaps. A line stays reserved for the death it suits best until that death is decided | Fixed |
+| B | P1 | The near rule let a death take the only line of a second known death | Same joint assignment: the number of witnessed deaths is maximised before time gaps | Fixed |
+| C | P1 | Deaths dated at or before 30 s still possible (order-dependent completeness, an early witness, first sight judged on the confirming frame) | An onset at or before 30 s is a misreading regardless of completeness; a witness at or before 30 s never dates a death; first sight is judged on its first reading | Fixed |
+| D | P1 | One stray alive reading ended a misread hold | The hold ends after 3 alive readings in a row (`MISREAD_RELEASE_READS`) | Fixed |
+| E | P2 | Deaths still waiting at the end of a recording were lost; settlement at a break could publish a death dated after the clock | `Engine.finish()` decides them, called by `cv_eval.run_engine` and `Pipeline.run` at a genuine end; at a break a death dated after the clock is decided but published when the clock reaches it (`_deferred`) | Fixed |
+| F | P2 | A solid overlay on an objective panel still reads as a name | Partly disputed with evidence: blob size and fill ratio of the text mask were measured on every opposing panel of weeks 40 and 52 and overlap between names and blocks, so no reliable occlusion test was found. Taken: a short panel scoring between names and FRIENDLY ("ambiguous", what a partly hidden word gives) is no longer a kill; no real short panel of either week scores there. Residual documented in the reader | Partly fixed, residual documented |
+| G | P2 | A duplicated player row passed the roster check | Twelve distinct slots and distinct account IDs required; malformed death records are unusable | Fixed |
+| H | P2 | 16 % claim and residual list still wrong | Engine comment and report give 17.0 % (week 52) and 24.7 % (others) from Codex's tally; residuals from the current run; event-level assignment changes on other games noted | Fixed |
+

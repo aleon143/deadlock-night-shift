@@ -37,13 +37,15 @@ Every such objective panel starts with the word FRIENDLY, found as a fixed graph
 arrow: its white-text mask is matched against `killfeed_compact_friendly.png` (cut from week
 52 at 2757 s). Objective panels score 0.69-0.93 on weeks 40 and 52, player names at most 0.52
 (`FRIENDLY_MIN`). A panel wider than 140 px counts only when its text reads as a name; one
-with too little text, or a score between the two, stays unclassified. An objective panel
-whose word is partly hidden can still score as a name: a kill line only confirms a portrait
-death of that side, it never makes a kill alone. Every other line is reported as kind
-"other", detail "compact_unclassified": an objective, its owner or a Mid Boss is never
-inferred from this style. Hero icons are not read (the icon classifier was fitted on the
-other style's 40 px icons). Panels are measured on the line's top and bottom rows, above and
-below the icons and text.
+with too little text, or a score between the two, stays unclassified; a short one only with
+a score between the two. An objective panel whose word is hidden by a solid overlay (a chat
+bubble) can still read as a name: no feature of this text mask separates a solid block from
+bold text (fill and blob size measured on weeks 40 and 52 overlap). A kill line only
+confirms a portrait death of that side, it never makes a kill alone. Every other line is
+reported as kind "other", detail "compact_unclassified": an objective, its owner or a Mid
+Boss is never inferred from this style. Hero icons are not read (the icon classifier was
+fitted on the other style's 40 px icons). Panels are measured on the line's top and bottom
+rows, above and below the icons and text.
 """
 
 from __future__ import annotations
@@ -100,20 +102,22 @@ def _friendly() -> np.ndarray:
 
 
 def panel_text(panel: np.ndarray) -> str:
-    """What the start of a second panel (BGR, one line tall) reads: "friendly", "name", or
-    "unreadable" (too little white text, or a score between names and the word)."""
+    """What the start of a second panel (BGR, one line tall) reads: "friendly", "name",
+    "blank" (too little white text: short names often) or "ambiguous" (a score between names
+    and the word: what a partly hidden FRIENDLY gives; no real short panel of weeks 40 and
+    52 scores there)."""
     hsv = cv2.cvtColor(panel, cv2.COLOR_BGR2HSV)
     text = ((hsv[..., 2] > TEXT_V_MIN) & (hsv[..., 1] < TEXT_S_MAX)).astype(np.uint8) * 255
     region = text[:, FRIENDLY_X[0] : FRIENDLY_X[1]]
     t = _friendly()
     if region.shape[0] < t.shape[0] or region.shape[1] < t.shape[1]:
-        return "unreadable"
+        return "blank"
     if int((region > 0).sum()) < TEXT_MIN_INK:
-        return "unreadable"
+        return "blank"
     score = float(cv2.matchTemplate(region, t, cv2.TM_CCOEFF_NORMED).max())
     if score >= FRIENDLY_MIN:
         return "friendly"
-    return "name" if score < NAME_MAX_SCORE else "unreadable"
+    return "name" if score < NAME_MAX_SCORE else "ambiguous"
 
 
 def reads_friendly(panel: np.ndarray) -> bool:
@@ -123,14 +127,14 @@ def reads_friendly(panel: np.ndarray) -> bool:
 
 def is_kill_panel(panel: np.ndarray) -> bool:
     """A second panel already in the other side's colour: is it a player's? Up to
-    `KILL_MAX_W` (a short name; the week-40 rule) anything but FRIENDLY; wider, up to
+    `KILL_MAX_W` (a short name; the week-40 rule) a name or blank text; wider, up to
     `NAME_MAX_W`, only text that reads as a name: an objective panel with its word hidden
-    or missing stays unclassified (Codex week-52 r1 #9)."""
+    or missing stays unclassified (Codex week-52 r1 #9, r2 F)."""
     width = panel.shape[1]
     if width > NAME_MAX_W:
         return False
     text = panel_text(panel)
-    return text != "friendly" if width <= KILL_MAX_W else text == "name"
+    return text in ("name", "blank") if width <= KILL_MAX_W else text == "name"
 
 
 def _side_masks(hsv: np.ndarray) -> dict[str, np.ndarray]:

@@ -41,7 +41,8 @@ readers and the model work on their own branches; all four are merged here.
 | No death before 30 s (D38, owner decision) | in the engine, checked against the API | relied on in 4 of 10 scanned games, held in all 4; kills one-to-one unchanged; 109130915 tier 1 -> 2-3 on 6 of 7 snapshots, 100502891 tier 1 -> 2 on 6 of 7. Two week-52 games still lose kills to false coverage breaks (backlog 1b) |
 | Match-ID misreads hold nothing (D39) | in the engine | the two week-52 games that lost kills now run at tier 2 on 7 of 8 and 8 of 9 snapshots; other games unchanged |
 | Week-52 misses fixed (D40) | engine and compact feed reader | week 52 kills one-to-one 160 -> 175 of 178 (net error 0), week 40 167 -> 169 of 172, finals unchanged; win model on video unchanged within noise; fitted on week 52 |
-| Codex week-52 r1 fixed (D40a) | engine, compact reader, D38 check | 12 findings fixed with regression tests; week 52 176 of 178 (1 extra), others unchanged; fixes unreviewed |
+| Codex week-52 r1 fixed (D40a) | engine, compact reader, D38 check | 12 findings fixed with regression tests; week 52 176 of 178 (1 extra), others unchanged |
+| Codex week-52 r2 fixed (D40b) | joint kill-line assignment, D38 boundaries, end of recording | 8 findings (one partly, residual documented); totals unchanged; fixes unreviewed |
 | Tier 3 on video with the minimap (D37) | validated on 4 finals games; guarded on week 40 | finals at tier 2 reach tier 3 on 14 of 14 snapshots, median distance to the API probability 0.014 -> 0.011 and 0.005 -> 0.002; minimap counts equal the API on 56 side-snapshots: guardians 51, walkers 53, base 56; every miss one structure late. Week 40's older map read base_lost 5 against 0; the guard switches structure state off there |
 | Respawn countdown on week 40 (D34) | fixed, fitted there | digits sit 7 px higher on that broadcast; read rate 0 -> 0.77 of API-dead portraits (finals 0.966), revives found 0 -> 7 |
 

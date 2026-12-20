@@ -275,6 +275,34 @@ class ExtraTracker:
         # their own (the event's start belongs to the first line).
         return int(best.first_seen) if slot == 0 else t
 
+    def feed_units(self, faction: str, t: int, lo: int, hi: int, fresh_only: bool = False):
+        """Unused witness capacity of the confirmed kill lines of a `faction` victim that
+        start within [t+lo, t+hi]: (event, start offset from `t`) once per unit left. With
+        `fresh_only`, a unit only of a line that has witnessed nothing (Codex week-52 r1 #1)."""
+        out = []
+        for ev in self.feed_tracker.closed + self.feed_tracker.open:
+            if not (
+                ev.confirmed("kill", FEED_KILL_FRAMES)
+                and ev.victim_faction == faction
+                and lo <= ev.first_seen - t <= hi
+            ):
+                continue
+            if fresh_only:
+                left = 1 if ev.witnessed == 0 else 0
+            else:
+                line_s = FEED_LINE_S_COMPACT if ev.compact else FEED_LINE_S
+                left = 1 + int((ev.last_seen - ev.first_seen) // line_s) - ev.witnessed
+            out += [(ev, ev.first_seen - t)] * max(0, left)
+        return out
+
+    @staticmethod
+    def use_line(ev, t: int) -> int:
+        """Record one witness use of line event `ev` by a death at `t`; the time that death
+        takes (the line's start for its first death, `t` itself otherwise)."""
+        slot = ev.witnessed
+        ev.witnessed += 1
+        return int(ev.first_seen) if slot == 0 else t
+
     def _portraits(self, portraits: dict, t: int, faction_of: dict[str, str]) -> list[str]:
         """Returns the screens whose credit icons were just confirmed as appearing."""
         appeared = []
