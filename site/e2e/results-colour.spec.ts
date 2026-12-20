@@ -3,7 +3,7 @@ import { waitForIslands } from './journey-utils';
 
 // Clarity: green winner, red loser, everywhere a result is shown (computed colours).
 const WIN = 'rgb(90, 209, 154)'; // --win
-const LOSS = 'rgb(255, 107, 107)'; // --loss
+const LOSS = 'rgb(255, 123, 123)'; // --loss
 
 const prop = (l: Locator, p: string) => l.evaluate((el, name) => getComputedStyle(el).getPropertyValue(name), p);
 const rgb = (s: string) => s.match(/rgba?\([^)]*\)/g) ?? [];

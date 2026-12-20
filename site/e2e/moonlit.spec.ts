@@ -148,7 +148,7 @@ test.describe('moonlit week strip', () => {
       }
       expect(await field.evaluate((el) => getComputedStyle(el).maskImage)).toBe('none');
       expect(await field.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
-      expect(await page.locator('h1').first().evaluate((el) => getComputedStyle(el).color)).toBe('rgb(230, 238, 242)');
+      expect(await page.locator('h1').first().evaluate((el) => getComputedStyle(el).color)).toBe('rgb(243, 248, 251)');
       await expectNoSeriousA11yViolations(page);
     }
   });
@@ -265,7 +265,7 @@ test.describe('moonlit week strip', () => {
 
   test('moonlit: the halo uses the theme accent, never the hero accent', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    const theme = [110, 231, 224];
+    const theme = [94, 242, 234];
     let checked = 0;
     for (const path of ['/events/', '/teams/', '/event/ns-week-03/', '/event/ns-week-04/', '/event/shift06-apac/']) {
       await page.goto(path);

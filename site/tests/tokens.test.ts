@@ -26,20 +26,20 @@ function tok(name: string): string {
 
 describe('§13 token values', () => {
   it.each([
-    ['--bg', '#0a0f14'],
-    ['--surface-1', '#111a22'],
-    ['--surface-2', '#18232e'],
-    ['--surface-3', '#203040'],
-    ['--border', '#2a3b48'],
-    ['--border-strong', '#628097'],
-    ['--text', '#e6eef2'],
-    ['--text-muted', '#93a7b4'],
-    ['--accent', '#6ee7e0'],
-    ['--glow', 'rgb(110 231 224 / 0.35)'],
+    ['--bg', '#070b10'],
+    ['--surface-1', '#111d28'],
+    ['--surface-2', '#182a38'],
+    ['--surface-3', '#21384b'],
+    ['--border', '#30495c'],
+    ['--border-strong', '#6f93ab'],
+    ['--text', '#f3f8fb'],
+    ['--text-muted', '#a8bccb'],
+    ['--accent', '#5ef2ea'],
+    ['--glow', 'rgb(94 242 234 / 0.45)'],
     ['--amber', '#f29a3a'],
-    ['--sapphire', '#6b97ff'],
+    ['--sapphire', '#7aa2ff'],
     ['--positive', '#5ad19a'],
-    ['--negative', '#ff6b6b'],
+    ['--negative', '#ff7b7b'],
     ['--warning', '#e9d66b'],
   ])('%s is %s', (name, value) => {
     expect(tok(name)).toBe(value);
@@ -71,6 +71,6 @@ describe('WCAG AA contrast', () => {
   });
 
   it('fails a below-threshold pair (guards the test itself)', () => {
-    expect(contrastRatio('#58758a', '#203040')).toBeLessThan(4.5);
+    expect(contrastRatio('#58758a', '#21384b')).toBeLessThan(4.5);
   });
 });

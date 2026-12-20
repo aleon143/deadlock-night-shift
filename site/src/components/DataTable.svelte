@@ -267,7 +267,7 @@
           </tr>
         {:else}
           {#each visible as row (row.id)}
-            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}" style:--row-hue={row.hue}>
+            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}" class:hued={!!row.hue} style:--row-hue={row.hue}>
               {#each columns as col, ci (col.key)}
                 {@const cell = row.cells[col.key]}
                 {@const r = rich(cell)}
@@ -420,7 +420,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface-1);
-    box-shadow: var(--lit-edge);
+    box-shadow: var(--lit-edge), var(--depth);
     overscroll-behavior-x: contain;
     /* Keyboard focus scrolls a cell into view, not out from under the sticky header row
        (34 px + its 1 px rule); the sticky first column is handled by lib/sticky-focus.ts. */
@@ -451,13 +451,13 @@
     top: 0;
     z-index: 2;
     height: 34px;
-    background: var(--surface-2);
+    background: var(--th-tint), var(--surface-2);
     border-bottom: 1px solid var(--border-strong);
     font-size: var(--text-xs);
     font-weight: 600;
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    color: var(--text-muted);
+    color: var(--text);
   }
   thead th.sticky-col {
     z-index: 3;
@@ -517,8 +517,13 @@
   tbody tr {
     transition: background-color var(--duration-fast) var(--ease-out);
   }
+  /* Subtle zebra and a clear hover tint. */
+  tbody tr:nth-child(even) > td {
+    background-color: rgb(255 255 255 / 0.025);
+  }
   tbody tr:hover > * {
     background-color: var(--surface-2);
+    background-image: linear-gradient(var(--accent-tint), var(--accent-tint));
   }
   tbody tr:last-child > * {
     border-bottom: 0;
@@ -679,7 +684,7 @@
     box-shadow: inset -1px 0 0 var(--border);
   }
   thead .sticky-col {
-    background: var(--surface-2);
+    background: var(--th-tint), var(--surface-2);
   }
   thead th.sticky-col.sorted {
     box-shadow:
@@ -732,6 +737,14 @@
   tr.side-sapphire > .sticky-col {
     box-shadow:
       inset 2px 0 0 var(--sapphire),
+      inset -1px 0 0 var(--border);
+  }
+
+  /* Hero rows: a 3 px hero-colour edge and a faint wash on the first cell (fill only, never text). */
+  tr.hued > .sticky-col {
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--row-hue) 22%, transparent), transparent 70%);
+    box-shadow:
+      inset 3px 0 0 var(--row-hue),
       inset -1px 0 0 var(--border);
   }
 

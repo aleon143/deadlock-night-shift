@@ -1,7 +1,7 @@
 /** Hero accent colours lifted to be visible on --surface-1. Pure: safe for client code. */
 import { contrastRatio, parseColor } from './contrast';
 
-const SURFACE_1 = '#111a22';
+const SURFACE_1 = '#111d28';
 const MIN_CONTRAST = 3;
 
 function toHsl(r: number, g: number, b: number): [number, number, number] {

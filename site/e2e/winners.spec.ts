@@ -4,9 +4,9 @@ import { fixture, waitForIslands } from './journey-utils';
 
 // Clearer winners: a Win/Awarded tag, a dimmed loser, a bright winner score and game-line
 // winner text in normal colour, on the home cards, the series cards and the match Series strip.
-const MUTED = 'rgb(147, 167, 180)'; // --text-muted #93a7b4
+const MUTED = 'rgb(168, 188, 203)'; // --text-muted #a8bccb
 const WIN = 'rgb(90, 209, 154)'; // --win
-const LOSS = 'rgb(255, 107, 107)'; // --loss
+const LOSS = 'rgb(255, 123, 123)'; // --loss
 const TEXT_RE = /^rgb\(/;
 
 const colour = (l: Locator) => l.evaluate((el) => getComputedStyle(el).color);
