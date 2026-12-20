@@ -303,12 +303,14 @@ def game_heroes(match_id: int) -> dict[str, list[int]]:
 
 def read_events(match_id: int, matcher="default", keep_entries: bool = False, heroes=None):
     from dlns_live.vision.killfeed import FeedTracker, read_killfeed
+    from dlns_live.vision.killfeed_style import FeedStyle
 
     tracker = FeedTracker(keep_entries=keep_entries)
+    style = FeedStyle()  # one game of one broadcast
     times = []
     for t, img in cached_frames(match_id):
         times.append(t)
-        tracker.update(t, read_killfeed(img, None, matcher=matcher, heroes=heroes))
+        tracker.update(t, read_killfeed(img, None, matcher=matcher, heroes=heroes, style=style))
     return tracker.finish(), np.array(times)
 
 

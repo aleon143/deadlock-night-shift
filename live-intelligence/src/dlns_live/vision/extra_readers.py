@@ -37,10 +37,13 @@ def _portraits() -> Hook:
 
 def _killfeed() -> Hook:
     from dlns_live.vision.killfeed import read_banner, read_killfeed
+    from dlns_live.vision.killfeed_style import FeedStyle
+
+    style = FeedStyle()  # a hook serves one recording, so one broadcast
 
     def hook(image, layout, obs):
         if obs.in_game:
-            obs.killfeed = [_plain(e) for e in read_killfeed(image, layout)]
+            obs.killfeed = [_plain(e) for e in read_killfeed(image, layout, style=style)]
             banner = read_banner(image, layout)
             obs.banner = _plain(banner) if banner is not None else None
 

@@ -105,6 +105,9 @@ def enrich(
         import dataclasses as _dc
 
         from dlns_live.vision.killfeed import read_killfeed
+        from dlns_live.vision.killfeed_style import FeedStyle
+
+        style = FeedStyle()  # a scan is one recording, so one broadcast
     n = 0
     for o in rows:
         path = scan_dir / "top" / f"{o['video_time_s']:09.2f}.jpg"
@@ -123,7 +126,7 @@ def enrich(
             # Frames without a cached crop keep killfeed = None: not observed.
             (fx0, fy0, fx1, fy1), frame = hit[1], np.zeros((1080, 1920, 3), np.uint8)
             frame[fy0:fy1, fx0:fx1] = cv2.imread(str(hit[0]))
-            o["killfeed"] = [_dc.asdict(e) for e in read_killfeed(frame)]
+            o["killfeed"] = [_dc.asdict(e) for e in read_killfeed(frame, style=style)]
         n += 1
     if scanio.stamp(scan_dir) != made_from:
         raise SystemExit(f"{scan_dir / scanio.OBS} changed while it was being enriched; run again")

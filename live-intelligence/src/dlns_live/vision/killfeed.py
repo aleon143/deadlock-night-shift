@@ -27,10 +27,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from importlib import resources
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import cv2
 import numpy as np
+
+if TYPE_CHECKING:
+    from dlns_live.vision.killfeed_style import FeedStyle
 
 Box = tuple[int, int, int, int]
 Kind = Literal["kill", "mid_boss", "objective", "other"]
@@ -421,23 +424,48 @@ def read_killfeed(
     layout=None,
     matcher: HeroMatcher | str | None = "default",
     heroes: dict[str, list[int]] | None = None,
+    style: FeedStyle | None = None,
 ):
     """Entries visible on this frame, top to bottom (BGR frame at 1920x1080).
 
     `matcher`: the hero-icon classifier, "default" for the packaged one, None to skip hero
     reading. `heroes`: optional {faction: [hero_id x6]} of this game (draft or portrait
-    reader, contract §6.1); restricts each icon to the heroes of its panel's faction."""
+    reader, contract §6.1); restricts each icon to the heroes of its panel's faction.
+    `style`: the broadcast's `FeedStyle`, kept by the caller across frames (one per
+    broadcast). Without it each frame is read alone: compact lines if any, else this
+    module's reader."""
     if isinstance(matcher, str):
         matcher = _default_matcher()
-    x0, y0, x1, y1 = feed_box(layout)
+    box = feed_box(layout)
     # The compact style (week 40) is tried first: its lines are anchored on a fixed arrow
-    # graphic and a panel at x 71-79, which finals-style frames do not show, while this
-    # reader's rules misfire on compact lines (a claim or an objective read from a kill).
+    # graphic, a panel at x 71-79 and a fixed line grid, which finals-style frames do not
+    # show, while this reader's rules misfire on compact broadcasts (a claim or an objective
+    # read from a kill or from scenery).
     from dlns_live.vision.killfeed_compact import read_killfeed_compact
 
-    compact = read_killfeed_compact(image, (x0, y0, x1, y1))
-    if compact:
+    if style is not None and style.style == "full":
+        return _read_full(image, box, matcher, heroes)
+    compact = read_killfeed_compact(image, box)
+    if style is None:
+        return compact or _read_full(image, box, matcher, heroes)
+    if style.style == "compact" or compact:
+        style.observe(compact, [])
         return compact
+    full = _read_full(image, box, matcher, heroes)
+    if style.observe([], full) == "full":
+        return full
+    # Style not confirmed yet: only kills, the evidence `FeedStyle` counts (its docstring).
+    return [e for e in full if e.kind == "kill"]
+
+
+def _read_full(
+    image: np.ndarray,
+    region: Box,
+    matcher: HeroMatcher | None,
+    heroes: dict[str, list[int]] | None,
+) -> list[FeedEntry]:
+    """This module's reader (full-height panels from the frame edge) inside `region`."""
+    x0, y0, x1, y1 = region
     crop = image[y0:y1, x0:x1]
     hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
     amber, sapphire = faction_masks(hsv)
