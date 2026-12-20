@@ -54,7 +54,7 @@
   {
     "metric_id": "kda",
     "name": "KDA",
-    "definition": "Kills plus assists per death.",
+    "definition": "Kills plus assists per death. Under 10 games is flagged low sample.",
     "formula": "(Σ kills + Σ assists) / max(1, Σ deaths)",
     "unit": "ratio",
     "eligibility": [
@@ -66,14 +66,14 @@
       "player_match.assists",
       "player_match.deaths"
     ],
-    "low_sample_threshold": null,
+    "low_sample_threshold": 10,
     "available": true,
     "unavailable_reason": null
   },
   {
     "metric_id": "souls_per_min",
     "name": "Souls per minute",
-    "definition": "Top-level net worth per minute; abandoned rows excluded.",
+    "definition": "Top-level net worth per minute; abandoned rows excluded. Under 10 games is flagged low sample.",
     "formula": "Σ net_worth / (Σ duration_s / 60)",
     "unit": "souls_per_min",
     "eligibility": [
@@ -85,14 +85,14 @@
       "player_match.duration_s",
       "player_match.abandoned"
     ],
-    "low_sample_threshold": null,
+    "low_sample_threshold": 10,
     "available": true,
     "unavailable_reason": null
   },
   {
     "metric_id": "damage_per_min",
     "name": "Damage per minute",
-    "definition": "Hero damage from the last stats snapshot per minute; rows without damage excluded.",
+    "definition": "Hero damage from the last stats snapshot per minute; rows without damage excluded. Under 10 games is flagged low sample.",
     "formula": "Σ damage / (Σ duration_s / 60)",
     "unit": "per_min",
     "eligibility": [
@@ -103,14 +103,14 @@
       "player_match.damage",
       "player_match.duration_s"
     ],
-    "low_sample_threshold": null,
+    "low_sample_threshold": 10,
     "available": true,
     "unavailable_reason": null
   },
   {
     "metric_id": "healing_per_min",
     "name": "Healing per minute",
-    "definition": "Healing from the last stats snapshot per minute.",
+    "definition": "Healing from the last stats snapshot per minute. Under 10 games is flagged low sample.",
     "formula": "Σ healing / (Σ duration_s / 60)",
     "unit": "per_min",
     "eligibility": [
@@ -121,7 +121,7 @@
       "player_match.healing",
       "player_match.duration_s"
     ],
-    "low_sample_threshold": null,
+    "low_sample_threshold": 10,
     "available": true,
     "unavailable_reason": null
   },
@@ -297,7 +297,7 @@
   {
     "metric_id": "percentile",
     "name": "Percentile",
-    "definition": "Rank among the players of the scope with at least 10 games (the pool) and a value, counted from the bottom; tied values share the lower rank, so only an untied best value is guaranteed 100.",
+    "definition": "Rank among the players of the scope with at least the minimum number of games (the pool; 10 by default, adjustable with “Percentile pool”) and a value, counted from the bottom; tied values share the lower rank, so only an untied best value is guaranteed 100.",
     "formula": "100 * (1 + players below) / players",
     "unit": "percentile",
     "eligibility": [
@@ -308,6 +308,39 @@
       "player_match.*"
     ],
     "low_sample_threshold": 10,
+    "available": true,
+    "unavailable_reason": null
+  },
+  {
+    "metric_id": "leaderboard_total",
+    "name": "Leaderboard total",
+    "definition": "A total ranking sums the raw per-game values (wins, souls, damage, healing and so on) over the player's games in scope. It ranks every player with a recorded value, with no minimum-games requirement, and it is not a rate: win rate total is wins, souls per minute total is souls. A total from fewer than 10 games carries a Low sample badge.",
+    "formula": "Σ value per game, over the player's games in scope",
+    "unit": "count",
+    "eligibility": [
+      "eligible",
+      "eligible_no_sides"
+    ],
+    "facts_source": [
+      "player_match.*"
+    ],
+    "low_sample_threshold": 10,
+    "available": true,
+    "unavailable_reason": null
+  },
+  {
+    "metric_id": "standings",
+    "name": "Standings",
+    "definition": "Teams of an event region are ranked by series wins, then game difference (game wins minus game losses), then game wins. Teams equal on all three share a rank (1, 1, 3) and are listed by name. Series wins count only series with a result; game results count eligible games of the series.",
+    "formula": "rank by (series wins, game wins − game losses, game wins), descending",
+    "unit": "label",
+    "eligibility": [
+      "eligible"
+    ],
+    "facts_source": [
+      "team_match.wins"
+    ],
+    "low_sample_threshold": null,
     "available": true,
     "unavailable_reason": null
   },

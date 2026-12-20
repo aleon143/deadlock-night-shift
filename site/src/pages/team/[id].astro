@@ -22,6 +22,7 @@ import {
 } from '../../lib/entity-tables';
 import EntityChip from '../../components/EntityChip.svelte';
 import { assetHref, href } from '../../lib/nav';
+import type { TableRow } from '../../lib/table-types';
 import { PATCH_TREND_COLUMNS, teamPatchRows } from '../../lib/patch-trends';
 import { loadTeamFacts } from '../../lib/data';
 import { rosterCards } from '../../lib/roster-cards';
@@ -49,12 +50,22 @@ const sides = [
 const h2hPath = (a: string, b: string): string => (a <= b ? `${a}--${b}` : `${b}--${a}`);
 const h2hColumns = [...HEAD_TO_HEAD_COLUMNS, { key: 'details', label: 'Details', kind: 'entity' as const }];
 const opponentName = new Map(t.head_to_head.map((h) => [h.opponent.team_id, h.opponent.name]));
+const h2hByOpponent = new Map(t.head_to_head.map((h) => [h.opponent.team_id, h]));
+/** Green when this team leads the record, red when it trails, neutral when level (Clarity CLR-5). */
+const recordOutcome = (wins: number, losses: number): { outcome?: 'won' | 'lost' } =>
+  wins > losses ? { outcome: 'won' } : wins < losses ? { outcome: 'lost' } : {};
+const withOutcome = (cell: TableRow['cells'][string] | undefined, wins: number, losses: number) =>
+  typeof cell === 'object' && cell !== null ? { ...cell, ...recordOutcome(wins, losses) } : (cell ?? null);
 const h2hRows = headToHeadRows(t.head_to_head).map((row) => {
+  const rec = h2hByOpponent.get(row.id);
   const pair = h2hPath(t.team.team_id, row.id);
   const details = hasData(`pages/h2h/${pair}.json`)
     ? { text: `Head-to-head vs ${opponentName.get(row.id) ?? row.id}`, href: href(`h2h/${pair}/`) }
     : { text: 'No eligible game', sort: null };
-  return { ...row, cells: { ...row.cells, details } };
+  const cells = rec
+    ? { ...row.cells, series: withOutcome(row.cells.series, rec.series_wins, rec.series_losses), games: withOutcome(row.cells.games, rec.game_wins, rec.game_losses), details }
+    : { ...row.cells, details };
+  return { ...row, cells };
 });
 const teamFacts = loadTeamFacts();
 const byPatch = teamPatchRows(teamFacts.rows, teamFacts.dimensions, t.team.team_id);
@@ -82,7 +93,7 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
     <div class="top">
       <section aria-labelledby="h-record">
         <h2 id="h-record">Record</h2>
-        <p class="muted sample">Scope: {t.scope.label} · {t.record.games} games with both teams and sides known</p>
+        <p class="muted sample">{t.scope.label} · {t.record.games} games · Records count games with both sides known. <a href={`${href('glossary/')}#series_result`}>How it's counted</a></p>
         <div class="tiles">
           <StatTile label="Win rate" value={winRate.value} digits={1} unit="%" n={winRate.n} interval={winRate.interval} unavailableReason={winRate.unavailableReason} lowSample={winRate.lowSample} />
           {

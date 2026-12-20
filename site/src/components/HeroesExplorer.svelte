@@ -63,8 +63,7 @@
   const barMax = $derived(columnMaxima(heroTableRows(rows, colourMap), HERO_COLUMNS));
   const matches = $derived(query.isDefaultScope || facts === null ? scopeMatches : (scoped[0]?.pick_rate.denominator ?? 0));
   const note = $derived(
-    `${scoped.filter((r) => r.picks > 0).length} heroes picked in ${matches} matches · win rates under ${LOW_SAMPLE_GAMES} picks are flagged · ` +
-      `rates with 95% Wilson interval`,
+    `${scoped.filter((r) => r.picks > 0).length} heroes picked in ${matches} matches`,
   );
 
   const drafted = $derived(query.isDefaultScope || facts === null ? draftedMatches : draftedMatchCount(facts, query.filter));
@@ -102,7 +101,7 @@
 </script>
 
 <div class="explorer">
-  <FilterBar {filters} label={filterLabel} />
+  <FilterBar {filters} label={filterLabel} howTo="pick_rate" />
   {#if view === 'loading'}
     <LoadingState variant="table" rows={6} label="Recomputing heroes for this scope" />
   {:else if view === 'error'}

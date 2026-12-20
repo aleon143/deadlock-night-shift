@@ -19,8 +19,6 @@ import type { PageHome, Rate } from '../lib/contracts.gen';
 import { eventHeaderArt, hasData, heroColours, loadCoverage, loadEvent, loadGlossary, loadHome, loadMatches } from '../lib/data';
 import { eventStartDates, latestResultText, seriesMoon, seriesOutcome } from '../lib/entity-tables';
 import MoonPhase from '../components/MoonPhase.svelte';
-import WeekStrip from '../components/WeekStrip.astro';
-import { weekStripItems } from '../lib/week-strip';
 import { latestEventPanel } from '../lib/latest-event';
 import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
 import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/matches-list';
@@ -31,9 +29,6 @@ import type { Cell, Column, TableRow } from '../lib/table-types';
 
 const home: PageHome | null = hasData('pages/home.json') ? loadHome() : null;
 const startDates = hasData('pages/matches.json') ? eventStartDates(loadMatches().dimensions) : null;
-const weekItems = hasData('pages/matches.json')
-  ? weekStripItems(loadMatches().dimensions.events, (id) => hasData(`pages/event/${id}.json`), (id) => href(`event/${id}/`))
-  : [];
 const glossary = hasData('pages/glossary.json') ? loadGlossary() : null;
 const metric = new Map((glossary?.entries ?? []).map((e) => [e.metric_id, e]));
 
@@ -129,9 +124,8 @@ const counters: [string, number | null][] = home
 ---
 
 <AppShell title="Home" current="home">
-  <PageHeader compact={false} eyebrow="Deadlock Night Shift" title="Night Shift Stats" subtitle="Match, player, team and hero statistics for the Night Shift community tournaments." />
+  <PageHeader compact={false} eyebrow="Deadlock Night Shift" title="Night Shift Stats" subtitle="Stats for the Night Shift tournaments." />
   <div class="container home">
-    <WeekStrip items={weekItems} />
     {
       home ? (
         <>
@@ -291,10 +285,10 @@ const counters: [string, number | null][] = home
               pageSize={0}
               maxHeight="none"
               initialSort={{ key: 'pick', direction: 'descending' }}
-              note={`Ranges are 95% Wilson intervals; heroes under ${LOW_SAMPLE_GAMES} games are flagged.`}
               emptyTitle="No hero picks"
               emptyMessage="No games in scope yet."
             />
+            <p class="how"><a href={`${href('glossary/')}#pick_rate`}>How it's counted</a></p>
           </section>
         </>
       ) : (
@@ -359,6 +353,10 @@ const counters: [string, number | null][] = home
 </AppShell>
 
 <style>
+  .how {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+  }
   .home {
     display: flex;
     flex-direction: column;

@@ -12,6 +12,7 @@
     formatSigned,
     formatSouls,
   } from '../lib/format';
+  import { splitVisible } from '../lib/disclosure';
   import { barWidth, cellNumber, columnMaxima } from '../lib/table-bars';
   import EmptyState from './EmptyState.svelte';
   import LowSampleBadge from './LowSampleBadge.svelte';
@@ -172,7 +173,19 @@
   function goTo(p: number) {
     page = Math.max(1, Math.min(pages, p));
   }
+  /** A hero pool shows this many heroes; the rest sit behind "+N more". */
+  const POOL_VISIBLE = 5;
 </script>
+
+{#snippet poolItem(item: RichCell)}
+  <li class="first">
+    {#if item.portrait !== undefined}
+      {@render portraitBox(item)}
+    {/if}
+    {#if item.href}<a class="entity" href={item.href}>{item.text}</a>{:else}<span>{item.text}</span>{/if}
+    {#if item.sub}<span class="sub">{item.sub}</span>{/if}
+  </li>
+{/snippet}
 
 {#snippet portraitBox(c: RichCell, lg = false)}
   <span class="portrait" class:lg style:--ring={c.hue ?? 'var(--hero-fallback)'} aria-hidden="true">
@@ -254,12 +267,12 @@
           </tr>
         {:else}
           {#each visible as row (row.id)}
-            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}" style:--row-hue={row.hue}>
+            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}" class:hued={!!row.hue} style:--row-hue={row.hue}>
               {#each columns as col, ci (col.key)}
                 {@const cell = row.cells[col.key]}
                 {@const r = rich(cell)}
                 {#if ci === 0}
-                  <th scope="row" class="sticky-col a-{align(col)}">
+                  <th scope="row" class="sticky-col a-{align(col)}" class:out-won={r?.outcome === 'won'} class:out-lost={r?.outcome === 'lost'} class:out-team={r?.outcome !== undefined && col.kind === 'entity'}>
                     <span class="first">
                       {#if r?.portrait !== undefined}
                         {@render portraitBox(r, col.portraitSize === 'lg')}
@@ -279,19 +292,29 @@
                   <td
                     class="a-{align(col)} {signClass(cell, col.kind)}"
                     class:secondary={col.priority === 'secondary'}
+                    class:out-won={r?.outcome === 'won'}
+                    class:out-lost={r?.outcome === 'lost'}
+                    class:out-team={r?.outcome !== undefined && col.kind === 'entity'}
                     class:missing={cell === null || cell === undefined}
                   >
                     {#if r?.items}
+                      {@const pool = splitVisible(r.items, POOL_VISIBLE)}
                       <ul class="items">
-                        {#each r.items as item, i (item.href ?? `${i}:${item.text}`)}
-                          <li class="first">
-                            {#if item.portrait !== undefined}
-                              {@render portraitBox(item)}
-                            {/if}
-                            {#if item.href}<a class="entity" href={item.href}>{item.text}</a>{:else}<span>{item.text}</span>{/if}
-                            {#if item.sub}<span class="sub">{item.sub}</span>{/if}
-                          </li>
+                        {#each pool.shown as item, i (item.href ?? `${i}:${item.text}`)}
+                          {@render poolItem(item)}
                         {/each}
+                        {#if pool.rest.length > 0}
+                          <li class="more">
+                            <details class="pool-more">
+                              <summary>+{pool.rest.length} more</summary>
+                              <ul class="items">
+                                {#each pool.rest as item, i (item.href ?? `${i}:${item.text}`)}
+                                  {@render poolItem(item)}
+                                {/each}
+                              </ul>
+                            </details>
+                          </li>
+                        {/if}
                       </ul>
                     {:else if r?.portrait !== undefined}
                       <span class="first">
@@ -397,7 +420,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface-1);
-    box-shadow: var(--lit-edge);
+    box-shadow: var(--lit-edge), var(--depth);
     overscroll-behavior-x: contain;
     /* Keyboard focus scrolls a cell into view, not out from under the sticky header row
        (34 px + its 1 px rule); the sticky first column is handled by lib/sticky-focus.ts. */
@@ -428,13 +451,13 @@
     top: 0;
     z-index: 2;
     height: 34px;
-    background: var(--surface-2);
+    background: var(--th-tint), var(--surface-2);
     border-bottom: 1px solid var(--border-strong);
     font-size: var(--text-xs);
     font-weight: 600;
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    color: var(--text-muted);
+    color: var(--text);
   }
   thead th.sticky-col {
     z-index: 3;
@@ -494,8 +517,15 @@
   tbody tr {
     transition: background-color var(--duration-fast) var(--ease-out);
   }
+  /* Subtle zebra and a clear hover tint. */
+  tbody tr:nth-child(even) > td {
+    background-color: color-mix(in srgb, var(--text) 2.5%, transparent);
+  }
   tbody tr:hover > * {
-    background-color: var(--surface-2);
+    /* Base --surface-1 under the 12% accent tint keeps --loss and negative values at 4.5:1+
+       (tokens.test.ts checks the composite; --surface-2 under it measured 4.30:1). */
+    background-color: var(--surface-1);
+    background-image: linear-gradient(var(--accent-tint), var(--accent-tint));
   }
   tbody tr:last-child > * {
     border-bottom: 0;
@@ -539,6 +569,22 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .pool-more summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: var(--accent);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .pool-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .pool-more[open] > summary {
+    margin-bottom: var(--space-1);
   }
   .portrait {
     display: grid;
@@ -640,7 +686,7 @@
     box-shadow: inset -1px 0 0 var(--border);
   }
   thead .sticky-col {
-    background: var(--surface-2);
+    background: var(--th-tint), var(--surface-2);
   }
   thead th.sticky-col.sorted {
     box-shadow:
@@ -654,6 +700,36 @@
     gap: var(--space-1);
   }
 
+  /* Results: a cell with an outcome is green (won) or red (lost) text; a team cell (entity column)
+     also gets a tint gradient, a 3px inset edge and a green/red-tinted link. The cell text
+     ("Win", the team name) and the winner column carry the result without colour. */
+  td.out-won,
+  th.out-won {
+    color: var(--win);
+    font-weight: 600;
+  }
+  td.out-lost,
+  th.out-lost {
+    color: var(--loss);
+    font-weight: 600;
+  }
+  td.out-team.out-won,
+  th.out-team.out-won {
+    background: linear-gradient(90deg, var(--win-tint), transparent);
+    box-shadow: inset 3px 0 0 var(--win);
+  }
+  td.out-team.out-lost,
+  th.out-team.out-lost {
+    background: linear-gradient(90deg, var(--loss-tint), transparent);
+    box-shadow: inset 3px 0 0 var(--loss);
+  }
+  .out-won a.entity {
+    color: color-mix(in srgb, var(--win) 65%, var(--text));
+  }
+  .out-lost a.entity {
+    color: color-mix(in srgb, var(--loss) 55%, var(--text));
+  }
+
   /* Side rows (scoreboards): a 2 px side rule on the first cell. */
   tr.side-amber > .sticky-col {
     box-shadow:
@@ -663,6 +739,14 @@
   tr.side-sapphire > .sticky-col {
     box-shadow:
       inset 2px 0 0 var(--sapphire),
+      inset -1px 0 0 var(--border);
+  }
+
+  /* Hero rows: a 3 px hero-colour edge and a faint wash on the first cell (fill only, never text). */
+  tr.hued > .sticky-col {
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--row-hue) 22%, transparent), transparent 70%);
+    box-shadow:
+      inset 3px 0 0 var(--row-hue),
       inset -1px 0 0 var(--border);
   }
 

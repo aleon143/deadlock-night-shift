@@ -19,7 +19,7 @@ const colours = Object.fromEntries(heroColours());
     art={art}
     eyebrow="Directory"
     title="Heroes"
-    subtitle="Every hero picked or banned in a counted game. Pick rate is matches with the hero over matches in scope; ban rate is bans over games with a recorded draft (SLMN.GG). Under a side filter both count that side only."
+    subtitle="Every hero picked or banned."
   >
     {heroes && <p slot="meta">{heroes.rows.length} heroes · {heroes.scope_matches} matches</p>}
   </PageHeader>

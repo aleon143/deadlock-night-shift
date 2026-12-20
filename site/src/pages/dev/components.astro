@@ -41,9 +41,6 @@ import { liftHeroColour } from '../../lib/hero-colour';
 import { EVENT_COLUMNS, MATCH_HISTORY_COLUMNS, eventListRows, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
 import MoonPhase from '../../components/MoonPhase.svelte';
 import { moonPhase } from '../../lib/moon';
-import WeekStrip from '../../components/WeekStrip.astro';
-import { weekStripItems } from '../../lib/week-strip';
-import { hasData as hasGalleryData, loadMatches as loadGalleryMatches } from '../../lib/data';
 import { dataUrl } from '../../lib/nav';
 import { SAMPLE_NOTICE, heroes, match, playerSummaries, teams } from '../../fixtures/sample';
 import { playerColumns, playerRows } from '../../fixtures/tables';
@@ -347,6 +344,12 @@ const swatches = [
   ['--sapphire', 'Sapphire side'],
   ['--positive', 'Positive'],
   ['--negative', 'Negative'],
+  ['--win', 'Winner'],
+  ['--loss', 'Loser'],
+  ['--win-tint', 'Winner tint'],
+  ['--loss-tint', 'Loser tint'],
+  ['--wash-teal', 'Page wash, teal'],
+  ['--wash-violet', 'Page wash, violet'],
   ['--warning', 'Warning'],
 ] as const;
 
@@ -372,11 +375,7 @@ const moonSamples = ['2026-12-09', '2026-12-12', '2026-12-16', '2026-12-20', '20
   if (!m) throw new Error(`no moon phase for ${d}`);
   return m;
 });
-const weekSample = weekStripItems(
-  hasGalleryData('pages/matches.json') ? loadGalleryMatches().dimensions.events : [],
-  (id) => hasGalleryData(`pages/event/${id}.json`),
-  (id) => href(`event/${id}/`),
-);
+const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`, sub: `(${7 - i})`, portrait: null }));
 ---
 
 <AppShell
@@ -561,18 +560,35 @@ const weekSample = weekStripItems(
     <!-- ── Tables & filters ────────────────────────────────────── -->
     <section id="tables" class="block" aria-labelledby="h-tables">
       <h2 id="h-tables">Tables and filters</h2>
-      <FilterBar client:load filters={filters} label="Player filters" />
+      <FilterBar client:load filters={filters} label="Player filters" howTo="win_rate" />
       <div id="players-table">
         <DataTable
           client:load
           id="players"
           caption="Players · sample data"
-          note="Default scope · threshold 10 games for unflagged rates · win rate shown with 95% Wilson interval"
+          note="Default scope"
           columns={playerColumns}
           rows={rows}
           pageSize={10}
           initialSort={{ key: 'spm', direction: 'descending' }}
           maxHeight="480px"
+        />
+      </div>
+      <div id="hero-pool-sample">
+        <h3 class="sub-h">Hero pool cell · five heroes, then "+N more"</h3>
+        <DataTable
+          client:load
+          id="hero-pool-sample-table"
+          caption="Roster hero pools · sample"
+          columns={[
+            { key: 'player', label: 'Player', kind: 'entity' },
+            { key: 'heroes', label: 'Hero pool', kind: 'text' },
+          ]}
+          rows={[
+            { id: 'long', cells: { player: 'Seven heroes', heroes: { text: poolSample.map((h) => h.text).join(', '), items: poolSample } } },
+            { id: 'short', cells: { player: 'Three heroes', heroes: { text: 'Hero 1 (4), Hero 2 (3), Hero 3 (2)', items: poolSample.slice(0, 3) } } },
+          ]}
+          pageSize={0}
         />
       </div>
       <DataTable
@@ -682,7 +698,7 @@ const weekSample = weekStripItems(
         <FormChart client:visible title="Hero win rate by patch · empty" unit="patch" countLabel="Picks" points={[]} />
       </div>
       <div class="card pad stack">
-        <h3 class="sub-h">Series list · won, in progress, awarded 0–0, no counted result; AUSKR has a logo, Team Focus none</h3>
+        <h3 class="sub-h">Series list · green winner edge, tint and score against red loser; in progress, awarded 0–0 and no-result cards untinted; AUSKR has a logo, Team Focus none</h3>
         <SeriesList series={gallerySeries.series} label="Sample series" />
       </div>
       <div class="card pad stack" data-testid="ranked-tile">
@@ -978,10 +994,6 @@ const weekSample = weekStripItems(
               <figcaption aria-hidden="true">{m.name}</figcaption>
             </figure>
           ))}
-        </div>
-        <h3 class="sub-h">WeekStrip · the last weeks as moons, the newest lit and ringed</h3>
-        <div id="week-strip-sample">
-          <WeekStrip items={weekSample} label="Recent weeks (sample)" />
         </div>
         <h3 class="sub-h">MatchesExplorer · URL-bound filters, sample-size line with low-sample flag, table</h3>
         <MatchesExplorer client:visible payload={{ rows: exampleMatches.rows, dimensions: exampleMatches.dimensions }} filters={exampleFilters} />

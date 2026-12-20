@@ -765,7 +765,7 @@ export function matchHistoryRows(rows: PagePlayer['match_history']): FacetRow[] 
       date: { text: formatDate(row.start_time), href: matchHref(row.match_id), sort: row.start_time },
       event: { text: row.event.name, href: eventHref(row.event.event_id) },
       hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait) },
-      result: row.won ? 'Win' : 'Loss',
+      result: { text: row.won ? 'Win' : 'Loss', outcome: row.won ? 'won' : 'lost' },
       opponent: teamCellOr(row.opponent, 'Unknown'),
       k: row.kills,
       d: row.deaths,

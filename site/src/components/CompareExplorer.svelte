@@ -88,8 +88,7 @@
   const note = $derived(
     view === null
       ? ''
-      : `${view.scopePlayers} players with a game in this scope · percentiles among players with ${view.minGames}+ games · ` +
-          `rates under ${LOW_SAMPLE_GAMES} games are flagged · win rate with 95% Wilson interval`,
+      : `Percentiles need ${view.minGames}+ games`,
   );
 
   async function ensureFacts() {
@@ -135,7 +134,7 @@
 </script>
 
 <div class="compare">
-  {#if !gallery}<FilterBar {filters} label="Comparison scope" />{/if}
+  {#if !gallery}<FilterBar {filters} label="Comparison scope" howTo="percentile" />{/if}
 
   <div class="pickers">
     {#each SLOTS as slot (slot)}
@@ -173,7 +172,7 @@
       {#if side.status === 'unknown'}
         <EmptyState
           title="No player with account id {side.accountId}"
-          message="{SLOT_LABEL[slot]} is not in the data: the id may be mistyped or the player has no counted game. Pick a player with the search above."
+          message="{SLOT_LABEL[slot]} is not in the data. Pick a player with the search above."
         />
       {/if}
     {/each}
@@ -230,7 +229,7 @@
     {:else if view.a.status === 'empty' || view.b.status === 'empty'}
       <EmptyState
         title={view.a.status === 'empty' && view.b.status === 'empty' ? 'Choose two players' : 'Choose a second player'}
-        message="Search a player by handle or account id above. The comparison, the scope and the players are kept in the URL, so it can be shared."
+        message="Search two players above."
       />
     {/if}
   {/if}

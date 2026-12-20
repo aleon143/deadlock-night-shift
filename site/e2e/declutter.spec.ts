@@ -103,11 +103,11 @@ test.describe('declutter: long-list sections (gallery samples)', () => {
     await expect(details.locator('#by-patch-scroll tbody tr')).toHaveCount(8);
   });
 
-  test('patch trend: the preview note describes its own scope', async ({ page }) => {
+  test('patch trend: no method note under the tables', async ({ page }) => {
     await page.goto('/dev/components/');
     const root = page.locator('#patch-trend-sample');
     await expect(root.locator('#by-patch-recent-scroll')).toBeAttached();
-    await expect(root.getByText(/The five most recent patches/)).toHaveCount(1);
+    await expect(root.locator('.dt-note')).toHaveCount(0);
   });
 });
 
@@ -442,7 +442,7 @@ test.describe('vibrancy: tiles, marks, hover', () => {
     expect(['rgba(0, 0, 0, 0)', 'transparent']).toContain(cs.bg);
   });
 
-  test('vibrancy: hovering a result card adds a glow and keeps the winner edge', async ({ page }) => {
+  test('vibrancy: hovering a result card adds a glow and keeps the green and red edges', async ({ page }) => {
     await page.goto('/');
     const cards = page.locator('li.result-card[data-winner-side]');
     expect(await cards.count()).toBeGreaterThan(0);
@@ -458,20 +458,28 @@ test.describe('vibrancy: tiles, marks, hover', () => {
       await page.waitForTimeout(400);
       expect(await shadow()).toBe(before);
     }
-    // Computed form: "<colour> 3px 0px 0px 0px inset" (a) or "<colour> -3px 0px 0px 0px inset" (b).
-    const edge = side === 'a' ? /(^|\s)3px 0px 0px 0px inset/ : /-3px 0px 0px 0px inset/;
-    await expect.poll(shadow).toMatch(edge);
-    expect(before).toMatch(edge);
-    // The winner edge uses the accent colour.
-    const accent = await card.evaluate((el) => {
-      const probe = document.createElement('span');
-      probe.style.color = 'var(--accent)';
-      el.appendChild(probe);
-      const c = getComputedStyle(probe).color;
-      probe.remove();
-      return c;
+    // Computed form: "<colour> 4px 0px 0px 0px inset" (left edge) and "<colour> -4px 0px 0px 0px inset" (right).
+    for (const edge of [/(^|\s)4px 0px 0px 0px inset/, /-4px 0px 0px 0px inset/]) {
+      await expect.poll(shadow).toMatch(edge);
+      expect(before).toMatch(edge);
+    }
+    // The winner's edge is green (--win) and the loser's red (--loss).
+    const [win, loss] = await card.evaluate((el) => {
+      const colours = ['--win', '--loss'].map((v) => {
+        const probe = document.createElement('span');
+        probe.style.color = `var(${v})`;
+        el.appendChild(probe);
+        const c = getComputedStyle(probe).color;
+        probe.remove();
+        return c;
+      });
+      return colours;
     });
-    expect(await shadow()).toContain(accent);
+    const s = await shadow();
+    const leftEdge = s.match(/(rgba?\([^)]*\)) 4px 0px 0px 0px inset/)?.[1];
+    const rightEdge = s.match(/(rgba?\([^)]*\)) -4px 0px 0px 0px inset/)?.[1];
+    expect(leftEdge).toBe(side === 'a' ? win : loss);
+    expect(rightEdge).toBe(side === 'a' ? loss : win);
   });
 
   test('vibrancy: hovering a linked card that is not opted in does not glow', async ({ page }) => {

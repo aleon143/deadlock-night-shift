@@ -33,7 +33,7 @@
   const sideName = $derived(side === 'amber' ? 'Amber' : 'Sapphire');
 </script>
 
-<section class="board {side}" aria-labelledby="sb-{side}">
+<section class="board {side}" data-outcome={won ? 'won' : 'lost'} aria-labelledby="sb-{side}">
   <header class="head">
     <div class="who">
       <EntityChip kind="team" name={team.name} teamTag={team.tag} href={teamHref} />
@@ -103,6 +103,25 @@
   .sapphire {
     --c: var(--sapphire);
     --tint: var(--sapphire-tint);
+  }
+  /* The result: a 4px green (winner) or red (loser) top border, a matching header wash and team
+     name colour. The side tag and the "winner" caption stay, so colour is never the only cue. */
+  .board[data-outcome='won'] {
+    --r: var(--win);
+    --r-tint: var(--win-tint);
+  }
+  .board[data-outcome='lost'] {
+    --r: var(--loss);
+    --r-tint: var(--loss-tint);
+  }
+  .board[data-outcome] {
+    border-top: 4px solid var(--r);
+  }
+  .board[data-outcome] .head {
+    background: linear-gradient(180deg, var(--r-tint), transparent);
+  }
+  .board[data-outcome] .who :global(a) {
+    color: color-mix(in srgb, var(--r) 70%, var(--text));
   }
   .head {
     display: flex;

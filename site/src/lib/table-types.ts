@@ -27,6 +27,8 @@ export interface RichCell {
   /** Portrait for hero chips; text fallback is always rendered. */
   portrait?: string | null;
   side?: Side;
+  /** Result of this cell's team or entry: drives the green/red treatment (never text matching). */
+  outcome?: 'won' | 'lost';
   /** Team logo URL (`team_ref.logo`); drawn small before the name, absent = text only. */
   logo?: string;
   /** Ring colour for this cell's portrait: a lifted hero colour; the fallback ring when absent. */

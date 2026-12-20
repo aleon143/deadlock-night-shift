@@ -66,18 +66,9 @@ export function needsAllGames(side: PageSeries['team_a']): boolean {
 }
 
 /**
- * The series page's scope sentence. The cutoff covers head-to-head and recent form only; roster
- * stats follow each roster's own window, and a roster on the all-games fallback (`needsAllGames`)
- * includes this series and later games, so the sentence names those teams and points to the
- * roster captions instead of claiming a pre-series window for them.
+ * The series page's one-line scope: the cutoff covers head-to-head and recent form only. Each
+ * roster's own window is in its caption.
  */
-export function seriesScopeText(going: string, played: boolean, fallbackTeams: readonly string[]): string {
-  const base = `Head-to-head and recent form count only what started ${going}${played ? ' (the form these teams brought to it)' : ''}.`;
-  if (fallbackTeams.length === 0) return `${base} Roster stats use the window in each roster's caption.`;
-  const names = fallbackTeams.join(' and ');
-  const verb = fallbackTeams.length === 1 ? 'has' : 'have';
-  return (
-    `${base} Roster stats use the window in each roster's caption: ${names} ${verb} no earlier series, ` +
-    `so ${fallbackTeams.length === 1 ? 'its roster counts' : 'their rosters count'} all counted games, this series included.`
-  );
+export function seriesScopeText(going: string): string {
+  return `Head-to-head and form count only what started ${going}.`;
 }

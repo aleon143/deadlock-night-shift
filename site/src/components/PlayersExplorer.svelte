@@ -92,11 +92,10 @@
     complete
       ? `${shown.length} of ${scoped.length} players`
       : `Top ${shown.length} by games of ${initialCounts?.shown ?? shown.length} players` +
-          (rowsError === null ? ' (loading the rest; sorting starts when it arrives)' : ''),
+          (rowsError === null ? ' (loading the rest)' : ''),
   );
   const note = $derived(
-    `${counts} with ${query.minGames}+ games · ` +
-      `rates under ${LOW_SAMPLE_GAMES} games are flagged · win rate with 95% Wilson interval`,
+    `${counts} with ${query.minGames}+ games`,
   );
 
   async function ensureFacts() {
@@ -141,7 +140,7 @@
 </script>
 
 <div class="explorer">
-  <FilterBar {filters} label={filterLabel} />
+  <FilterBar {filters} label={filterLabel} howTo="win_rate" />
   {#if view === 'loading'}
     <LoadingState variant="table" rows={6} label={partial ? 'Loading all players' : 'Recomputing players for this scope'} />
   {:else if view === 'error'}

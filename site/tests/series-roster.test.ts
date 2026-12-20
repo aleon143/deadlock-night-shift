@@ -97,21 +97,9 @@ describe('rosterFromFacts', () => {
   });
 });
 
-describe('seriesScopeText (the intro agrees with the roster captions)', () => {
-  it('limits the cutoff to head-to-head and recent form and names fallback rosters', () => {
-    const text = seriesScopeText('before Dec 11, 2026', true, ['AUSKR', 'Team Focus']);
-    expect(text).toBe(
-      'Head-to-head and recent form count only what started before Dec 11, 2026 (the form these teams brought to it). ' +
-        "Roster stats use the window in each roster's caption: AUSKR and Team Focus have no earlier series, " +
-        'so their rosters count all counted games, this series included.',
-    );
-    expect(text).not.toMatch(/roster stats count only/i);
-  });
-
-  it('one fallback team, and none', () => {
-    expect(seriesScopeText('to date', false, ['AUSKR'])).toContain('AUSKR has no earlier series, so its roster counts');
-    expect(seriesScopeText('to date', false, [])).toBe(
-      "Head-to-head and recent form count only what started to date. Roster stats use the window in each roster's caption.",
-    );
+describe('seriesScopeText (one short line)', () => {
+  it('limits the cutoff to head-to-head and form', () => {
+    expect(seriesScopeText('before Dec 11, 2026')).toBe('Head-to-head and form count only what started before Dec 11, 2026.');
+    expect(seriesScopeText('to date')).toBe('Head-to-head and form count only what started to date.');
   });
 });

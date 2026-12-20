@@ -14,15 +14,12 @@ const art = latestEventHeaderArt();
 ---
 
 <AppShell title="Events" current="events" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Events' }]}>
-  <PageHeader liveMoon art={art} eyebrow="Tournaments" title="Events" subtitle="Every Night Shift event in the archive, newest first, with how many of its games count in the stats.">
+  <PageHeader liveMoon art={art} eyebrow="Tournaments" title="Events" subtitle="Every Night Shift event, newest first.">
     <p slot="meta">{dimensions.events.length} events · {counted} counted games</p>
   </PageHeader>
   <div class="container page">
-    <p class="muted sample">
-      See <a href={href('coverage/')}>coverage</a> for every game not in stats.
-    </p>
     <p class="muted sample" id="not-counted-note">
-      Not counted: games still pending at the match API, and games not in stats (forfeit, unavailable or rejected). Games without sides are already in Counted games: they count for players and heroes only, since their sides are unknown.
+      Games without sides count for players and heroes only. Pending, forfeit, unavailable and rejected games are not counted. <a href={href('coverage/')}>See coverage</a>.
     </p>
     <DataTable client:load id="events" caption="Events" columns={EVENT_COLUMNS} rows={rows} pageSize={0} emptyTitle="No events yet" emptyMessage="The archive has no events." />
   </div>

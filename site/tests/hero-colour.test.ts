@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '../src/lib/contrast';
 import { liftHeroColour } from '../src/lib/hero-colour';
 
-const SURFACE = '#111a22';
+const SURFACE = '#111d28';
 
 function hue(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [

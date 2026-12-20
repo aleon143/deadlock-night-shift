@@ -13,6 +13,7 @@ import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
 import EmptyState from '../../components/EmptyState.svelte';
 import SeriesList from '../../components/SeriesList.astro';
+import { isFirstMeeting } from '../../components/first-meeting';
 import type { PageSeries } from '../../lib/contracts.gen';
 import { dataDir, hasData, heroHeaderArt, loadHeroes, loadMatches, loadPlayerFacts } from '../../lib/data';
 import { mostPickedHero } from '../../lib/header-art';
@@ -50,7 +51,7 @@ const page = JSON.parse(
 const s = page.series;
 const view = seriesView(s, null);
 const games = gameLinks(s.games);
-const { eyebrow, going, played, emptyGames } = seriesFraming(s.games.length, page.cutoff, s.result_source);
+const { eyebrow, going, emptyGames } = seriesFraming(s.games.length, page.cutoff, s.result_source);
 const pair = s.team_a.team_id <= s.team_b.team_id ? `${s.team_a.team_id}--${s.team_b.team_id}` : `${s.team_b.team_id}--${s.team_a.team_id}`;
 const h2hHref = hasData(`pages/h2h/${pair}.json`) ? href(`h2h/${pair}/`) : null;
 const h2h = page.head_to_head.record;
@@ -84,7 +85,7 @@ const formRows = (side: PageSeries['team_a']): TableRow[] =>
       event: { text: f.event.name, href: eventHref(f.event.event_id), sub: STAGE_LABEL[f.stage] },
       opponent: { text: f.opponent.name, href: teamHref(f.opponent.team_id), ...teamLogoCell(f.opponent) },
       score: `${f.score.team}–${f.score.opponent}`,
-      result: RESULT_TEXT[f.result],
+      result: { text: RESULT_TEXT[f.result], ...(f.result === 'unresolved' ? {} : { outcome: f.result }) },
     },
   }));
 
@@ -135,22 +136,22 @@ const rosterRows = (side: PageSeries['team_a']): TableRow[] =>
   }));
 
 const ROSTER_SOURCE = {
-  series: 'Players of this series',
-  latest_game: "Players of the team's latest game before this series",
+  series: 'Series players',
+  latest_game: 'Latest game players',
   none: 'No eligible game yet',
 } as const;
 const windowText = (side: PageSeries['team_a']): string =>
   side.window.from === null
-    ? needsAllGames(side)
-      ? `${ROSTER_SOURCE[side.roster_source]}. No series before this one, so stats are over all their counted games (any team, this series and later games included), not a pre-series window.`
-      : `No series before this one, so no stats window (${ROSTER_SOURCE[side.roster_source].toLowerCase()}).`
-    : `${ROSTER_SOURCE[side.roster_source]}; stats from ${formatDate(side.window.from)} ${side.window.to === null ? 'to date' : `to before ${formatDate(side.window.to)}`}, every counted game.`;
+    ? `${ROSTER_SOURCE[side.roster_source]} · ${needsAllGames(side) ? 'all counted games' : 'no earlier series'}`
+    : `${ROSTER_SOURCE[side.roster_source]} · ${formatDate(side.window.from)} ${side.window.to === null ? 'to date' : `to before ${formatDate(side.window.to)}`}`;
 const sides = [page.team_a, page.team_b] as const;
-const scopeText = seriesScopeText(
-  going,
-  played,
-  sides.filter(needsAllGames).map((side) => side.team.name),
-);
+const scopeText = seriesScopeText(going);
+// First meeting and no earlier series for either team: one line instead of two empty sections.
+// Ungrouped eligible games are in the game record, so they count as a prior meeting too.
+const firstMeeting = isFirstMeeting(page.head_to_head.series, h2h.games);
+const noForm = sides.filter((side) => side.recent_form.length === 0);
+const withForm = sides.filter((side) => side.recent_form.length > 0);
+const goingIn = firstMeeting && noForm.length === sides.length;
 ---
 
 <AppShell
@@ -168,44 +169,72 @@ const scopeText = seriesScopeText(
     <Fragment slot="meta">
       <span class="score-line">
         <a href={view.teamA.href}>{view.teamA.name}</a>
-        <b class="num" data-testid="series-score" aria-label={`score ${view.score}`}>{view.score}</b>
+        <b class="num" data-testid="series-score" aria-label={`score ${view.score}`}><span class="score-num" data-outcome={view.teamA.outcome}>{view.scoreA}</span>–<span class="score-num" data-outcome={view.teamB.outcome}>{view.scoreB}</span></b>
         <a href={view.teamB.href}>{view.teamB.name}</a>
       </span>
       <span><span class="eyebrow">Result</span> {view.result}</span>
     </Fragment>
   </PageHeader>
   <div class="container page">
-    <p class="muted sample" data-testid="series-scope">{scopeText}</p>
+    <p class="muted sample" data-testid="series-scope">{scopeText} <a href={`${href('glossary/')}#series_result`}>How it's counted</a></p>
 
-    <section aria-labelledby="h-h2h">
-      <h2 id="h-h2h">Head-to-head</h2>
-      <p class="line">
-        Before this series: series <b class="num">{h2h.series.team_a}–{h2h.series.team_b}</b>{h2h.series.unresolved > 0 ? ` (${h2h.series.unresolved} without a result)` : ''},
-        eligible games <b class="num">{h2h.games.team_a}–{h2h.games.team_b}</b> ({s.team_a.name} first).{' '}
-        {h2hHref && <a href={h2hHref}>Full head-to-head</a>}
-      </p>
-      <SeriesList series={page.head_to_head.series} label={`Earlier series between ${view.title}`} emptyMessage="These teams had not met in a series before." />
-    </section>
+    {
+      goingIn ? (
+        <section aria-labelledby="h-h2h">
+          <h2 id="h-h2h">Going in</h2>
+          <p class="line">
+            <span data-testid="series-first-meeting">First meeting. Neither team had an earlier series.</span>{' '}
+            {h2hHref && <a href={h2hHref}>Full head-to-head</a>}
+          </p>
+        </section>
+      ) : (
+        <>
+          <section aria-labelledby="h-h2h">
+            <h2 id="h-h2h">Head-to-head</h2>
+            {firstMeeting ? (
+              <p class="line">
+                <span data-testid="series-first-meeting">First meeting.</span>{' '}
+                {h2hHref && <a href={h2hHref}>Full head-to-head</a>}
+              </p>
+            ) : (
+              <>
+                <p class="line">
+                  Series <b class="num">{h2h.series.team_a}–{h2h.series.team_b}</b>{h2h.series.unresolved > 0 ? ` (${h2h.series.unresolved} without a result)` : ''}
+                  · games <b class="num">{h2h.games.team_a}–{h2h.games.team_b}</b> ({s.team_a.name} first){' '}
+                  {h2hHref && <a href={h2hHref}>Full head-to-head</a>}
+                </p>
+                {page.head_to_head.series.length > 0 && <SeriesList series={page.head_to_head.series} label={`Earlier series between ${view.title}`} />}
+              </>
+            )}
+          </section>
 
-    <section aria-labelledby="h-form">
-      <h2 id="h-form">Recent form</h2>
-      <div class="two">
-        {
-          sides.map((side, i) => (
-            <DataTable
-              client:visible
-              id={`form-${i === 0 ? 'a' : 'b'}`}
-              caption={`${side.team.name}: last ${side.recent_form.length} series`}
-              columns={FORM_COLUMNS}
-              rows={formRows(side)}
-              pageSize={0}
-              emptyTitle="No earlier series"
-              emptyMessage={`${side.team.name} played no series ${going}.`}
-            />
-          ))
-        }
-      </div>
-    </section>
+          <section aria-labelledby="h-form">
+            <h2 id="h-form">Recent form</h2>
+            {noForm.length === sides.length ? (
+              <p class="line" data-testid="series-no-form">Neither team had an earlier series.</p>
+            ) : (
+              <>
+                <div class="two">
+                  {withForm.map((side) => (
+                    <DataTable
+                      client:visible
+                      id={`form-${side === page.team_a ? 'a' : 'b'}`}
+                      caption={`${side.team.name}: last ${side.recent_form.length} series`}
+                      columns={FORM_COLUMNS}
+                      rows={formRows(side)}
+                      pageSize={0}
+                    />
+                  ))}
+                </div>
+                {noForm.map((side) => (
+                  <p class="line" data-testid="series-no-form">{side.team.name} had no earlier series.</p>
+                ))}
+              </>
+            )}
+          </section>
+        </>
+      )
+    }
 
     <section aria-labelledby="h-rosters">
       <h2 id="h-rosters">Rosters</h2>
@@ -264,6 +293,12 @@ const scopeText = seriesScopeText(
     display: inline-flex;
     gap: var(--space-2);
     align-items: baseline;
+  }
+  .score-num[data-outcome='won'] {
+    color: var(--win);
+  }
+  .score-num[data-outcome='lost'] {
+    color: var(--loss);
   }
   .sample,
   .line {

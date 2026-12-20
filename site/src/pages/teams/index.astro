@@ -5,15 +5,14 @@ import DataTable from '../../components/DataTable.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import { hasData, latestEventHeaderArt, loadTeams } from '../../lib/data';
 import { TEAM_COLUMNS, teamTableRows } from '../../lib/entity-tables';
-import { LOW_SAMPLE_GAMES } from '../../lib/metrics';
 import { href } from '../../lib/nav';
 
 const teams = hasData('pages/teams.json') ? loadTeams() : null;
 ---
 
 <AppShell title="Teams" current="teams" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Teams' }]}>
-  <PageHeader liveMoon art={latestEventHeaderArt()} eyebrow="Directory" title="Teams" subtitle="Every team with a counted game. Team records use games where both teams and sides are known.">
-    {teams && <p slot="meta">{teams.rows.length} teams</p>}
+  <PageHeader liveMoon art={latestEventHeaderArt()} eyebrow="Directory" title="Teams" subtitle="Every team with a counted game.">
+    {teams && <p slot="meta">{teams.rows.length} teams · Records count games with both sides known. <a href={`${href('glossary/')}#series_result`}>How it's counted</a></p>}
   </PageHeader>
   <div class="container page">
     {
@@ -22,7 +21,6 @@ const teams = hasData('pages/teams.json') ? loadTeams() : null;
           client:load
           id="teams"
           caption="Teams"
-          note={`Scope: ${teams.scope.label} · ${teams.rows.length} teams · win rates under ${LOW_SAMPLE_GAMES} games are flagged`}
           columns={TEAM_COLUMNS}
           rows={teamTableRows(teams.rows)}
           initialSort={{ key: 'games', direction: 'descending' }}

@@ -427,19 +427,23 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 
 | Token | Value | Role | Contrast |
 |---|---|---|---|
-| `--bg` | `#0a0f14` | Hall darkness (page) | — |
-| `--surface-1` | `#111a22` | Stone: cards, tables | — |
-| `--surface-2` | `#18232e` | Raised: table header, hovered row | — |
-| `--surface-3` | `#203040` | Popover, tooltip, menus | — |
-| `--border` | `#2a3b48` | Hairline ribs (decorative) | — |
-| `--border-strong` | `#628097` | Input and control outlines | ≥ 3.2:1 on every surface (UI ≥ 3:1) |
-| `--text` | `#e6eef2` | Ice-white text | ≥ 11.5:1 |
-| `--text-muted` | `#93a7b4` | Labels, secondary | ≥ 5.4:1 |
-| `--accent` | `#6ee7e0` | Spectral teal: links, focus, selection, active tab | ≥ 9.1:1 |
-| `--glow` | `rgb(110 231 224 / 0.35)` | Focus and active-state glow | — |
+| `--bg` | `#070b10` | Hall darkness (page) | — |
+| `--surface-1` | `#111d28` | Stone: cards, tables | — |
+| `--surface-2` | `#182a38` | Raised: table header, hovered row | — |
+| `--surface-3` | `#21384b` | Popover, tooltip, menus | — |
+| `--border` | `#30495c` | Hairline ribs (decorative) | — |
+| `--border-strong` | `#6f93ab` | Input and control outlines | ≥ 3.2:1 on every surface (UI ≥ 3:1) |
+| `--text` | `#f3f8fb` | Ice-white text | ≥ 11.5:1 |
+| `--text-muted` | `#a8bccb` | Labels, secondary | ≥ 5.4:1 |
+| `--accent` | `#5ef2ea` | Spectral teal: links, focus, selection, active tab | ≥ 9.1:1 |
+| `--glow` | `rgb(94 242 234 / 0.45)` | Focus and active-state glow | — |
+| `--wash-teal` / `--wash-violet` | `rgb(94 242 234 / 0.10)` / `rgb(120 90 220 / 0.12)` | Fixed page-background wash, top-left and top-right (decorative, never text) | — |
+| `--depth` / `--th-tint` | card shadow / teal table-header gradient | Soft depth under cards and tables; teal-tinted header fill (decorative) | — |
 | `--amber` | `#f29a3a` | Amber side (Hidden King) | ≥ 6.1:1 |
-| `--sapphire` | `#6b97ff` | Sapphire side (Archmother) | ≥ 4.8:1 |
-| `--positive` / `--negative` | `#5ad19a` / `#ff6b6b` | Gains and losses (always with a sign or arrow) | ≥ 7.1 / ≥ 4.9:1 |
+| `--sapphire` | `#7aa2ff` | Sapphire side (Archmother) | ≥ 5.1:1 |
+| `--positive` / `--negative` | `#5ad19a` / `#ff7b7b` | Gains and losses (always with a sign or arrow) | ≥ 7.1 / ≥ 4.9:1 |
+| `--win` / `--loss` | `var(--positive)` / `var(--negative)` | Results: winner green, loser red on result cards, match tables, scoreboards, W/L columns (Win/Awarded tag, bold winner and "won"/"lost" text always stay) | ≥ 7.1 / ≥ 4.9:1 |
+| `--win-tint` / `--loss-tint` | `rgb(90 209 154 / 0.16)` / `rgb(255 107 107 / 0.12)` | Decorative result washes (never text) | — |
 | `--warning` | `#e9d66b` | Low-sample and partial-data notes (always with text) | ≥ 9.2:1 |
 
 **Hero colour** (owner decision, 2026-12-19). Each hero's colour comes from the official deadlock-api data (`art.accent` in the hero page JSON). It is used only as a fill: portrait rings, table bars and card top edges. It is never text and never stands for the amber/sapphire sides. Dark colours are lifted (HSL lightness, same hue) to at least 3:1 against `--surface-1`. When a hero has no colour, the ring uses `--border-strong` and bars and edges use `--accent`. Related non-colour tokens: `--portrait-size` 32 px (tables), `--portrait-lg` 40 px (Heroes list, home panel), `--hero-fallback` (`--border-strong`), `--bar-height` 3 px, `--bar-opacity` 0.7.

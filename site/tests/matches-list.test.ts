@@ -143,6 +143,10 @@ describe('matchTableRows', () => {
     expect(row.cells.event).toMatchObject({ href: '/event/shift06-apac/' });
     expect(row.cells.amber).toMatchObject({ text: 'AUSKR', href: '/team/auskr/', side: 'amber' });
   });
+  it('marks each side team cell won or lost from the winning side', () => {
+    expect(row.cells.sapphire).toMatchObject({ outcome: 'won' });
+    expect(row.cells.amber).toMatchObject({ outcome: 'lost' });
+  });
   it('names the winner by team and side, and shows the series score and game', () => {
     expect(row.cells.winner).toMatchObject({ text: 'Team Focus', sub: 'Sapphire' });
     expect(row.cells.series).toMatchObject({ text: '0–2', sub: 'G2' });

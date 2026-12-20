@@ -35,6 +35,17 @@ async function snapshot(page: Page) {
 }
 
 test.describe('J8 compare two players', () => {
+  test('the percentile glossary entry calls 10 games the adjustable default, not a fixed rule', async ({ page }) => {
+    await page.goto('/glossary/#percentile');
+    const entry = page.locator('#percentile').first();
+    await expect(entry).toContainText('10 by default, adjustable');
+    await expect(entry).not.toContainText('at least 10 games');
+    await page.goto('/compare/');
+    await waitForIslands(page);
+    await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#percentile$/);
+  });
+
+
   test('player → compare → second player → scope → shared URL reloads the same view', async ({ page, context }) => {
     await page.goto(`/player/${A.account_id}/`);
     await page.getByRole('link', { name: `Compare ${A.name} with another player` }).click();
@@ -54,6 +65,11 @@ test.describe('J8 compare two players', () => {
     // Default pool is 10 games: a player with fewer is not ranked yet (the fixture's players;
     // on a full export both players of the pair have more and are ranked).
     const fewest = Math.min(...[A, B].map((p) => players.find((r) => r.player.account_id === p.account_id)?.games ?? 0));
+    // The caption states the threshold only: no player count, since the scope total includes
+    // players under the pool (Clarity CLR-1, regression of P5-1).
+    const note = page.locator('#compare-stats-note');
+    await expect(note).toHaveText('Percentiles need 10+ games');
+    await expect(note).not.toContainText(/\d+ players/);
     const unranked = page.getByTestId('compare-percentiles').getByText('Under 10 games');
     if (fewest < 10) await expect(unranked.first()).toBeVisible();
     else await expect(unranked).toHaveCount(0);
