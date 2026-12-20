@@ -5,7 +5,8 @@
  * from `seriesView()` in entity-tables.ts.
  */
 import type { SeriesSummary } from '../lib/contracts.gen';
-import { seriesView } from '../lib/entity-tables';
+import { eventStartDates, seriesView } from '../lib/entity-tables';
+import { hasData, loadMatches } from '../lib/data';
 import MoonPhase from './MoonPhase.svelte';
 import EmptyState from './EmptyState.svelte';
 import ResultTag from './ResultTag.astro';
@@ -20,7 +21,8 @@ interface Props {
   emptyMessage?: string;
 }
 const { series, label, level = 3, emptyMessage = 'No series recorded yet.' } = Astro.props;
-const views = series.map(seriesView);
+const startDates = hasData('pages/matches.json') ? eventStartDates(loadMatches().dimensions) : undefined;
+const views = series.map((s) => seriesView(s, startDates));
 const Title = `h${level}` as 'h3' | 'h4';
 ---
 
@@ -128,9 +130,6 @@ const Title = `h${level}` as 'h3' | 'h4';
   .meta {
     margin: 0;
     font-size: var(--text-xs);
-  }
-  .meta-moon {
-    margin-inline-end: var(--space-1);
   }
   .details {
     font-size: var(--text-sm);

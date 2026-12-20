@@ -17,7 +17,7 @@
     <circle r="1" fill="var(--surface-3)" />
     <path d={lit} fill="var(--text)" />
   </svg>
-  <span class="visually-hidden">{phase.name}</span>
+  <span class="visually-hidden">{phase.name}, </span>
 </span>
 
 <style>

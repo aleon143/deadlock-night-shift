@@ -42,6 +42,14 @@ test.describe('moonlit', () => {
     await expectNoSeriousA11yViolations(page);
   });
 
+  test('moonlit: an events-list date cell reads "phase, date"', async ({ page }) => {
+    await page.goto('/events/');
+    await waitForIslands(page);
+    const row = page.locator('tbody tr', { has: page.getByText('Night Shift #03', { exact: true }) }).first();
+    const name = moonPhase('2025-08-27')?.name as string;
+    await expect(row.getByRole('cell', { name: new RegExp(`${name},? 27 Aug 2025`) })).toHaveCount(1);
+  });
+
   test('moonlit: event header shows its moon', async ({ page }) => {
     await page.goto('/event/ns-week-03/');
     const moon = page.locator('.page-header .moon');
@@ -52,11 +60,14 @@ test.describe('moonlit', () => {
 
   test('moonlit: result cards show the series moon', async ({ page }) => {
     const latest = fixture<PageHome>('pages/home.json').latest_series;
+    const starts = new Map(
+      fixture<EventsDimension>('facts/player_match.json').dimensions.events.map((e) => [e.event_id, e.start_date]),
+    );
     await page.goto('/');
     for (const s of latest) {
       const card = page.locator(`li.result-card[data-series="${s.series_id}"]`);
       const moon = card.locator('.series-meta .moon');
-      const phase = moonPhase(s.first_start_time);
+      const phase = moonPhase(starts.get(s.event.event_id));
       if (!phase) {
         await expect(moon).toHaveCount(0);
         continue;

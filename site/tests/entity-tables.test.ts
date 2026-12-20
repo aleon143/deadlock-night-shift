@@ -313,7 +313,7 @@ describe('event page', () => {
     expect(view.result).toBe('A won (awarded)');
     expect(view.teamA.won).toBe(true);
     expect(view.teamB.won).toBe(false);
-    expect(view.moon).toEqual(moonPhase('2026-12-11T10:00:00Z'));
+    expect(view.moon).toBeNull();
     expect(view.teamA.outcome).toBe('won');
     expect(view.teamB.outcome).toBe('lost');
     expect(view.awarded).toBe(true);
@@ -321,7 +321,13 @@ describe('event page', () => {
     const withLogo = seriesView({ ...series, team_a: { ...series.team_a, logo: 'data/teams/a/logo.webp' } });
     expect(withLogo.teamA.logo).toBe(href('data/teams/a/logo.webp'));
     expect(withLogo.teamB.logo).toBeNull();
-    expect(seriesView({ ...series, first_start_time: null }).moon).toBeNull();
+    // One week, one moon: the series gets its event's start_date moon, whatever its own timestamp says.
+    const starts = new Map([[series.event.event_id, '2026-12-11']]);
+    const late = { ...series, first_start_time: '2026-12-20T10:00:00Z' };
+    expect(moonPhase('2026-12-20T10:00:00Z')?.index).not.toBe(moonPhase('2026-12-11')?.index);
+    expect(seriesView(late, starts).moon).toEqual(moonPhase('2026-12-11'));
+    expect(seriesView({ ...late, first_start_time: null }, starts).moon).toEqual(moonPhase('2026-12-11'));
+    expect(seriesView(late, new Map()).moon).toBeNull();
     const awarded00 = seriesView({ ...series, score: { team_a: 0, team_b: 0 } });
     expect(awarded00.teamA.outcome).toBe('won');
     expect(awarded00.awarded).toBe(true);
