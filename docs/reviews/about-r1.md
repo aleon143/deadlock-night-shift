@@ -1,0 +1,5 @@
+- **P2 — `site/src/layouts/AppShell.astro:62`** — At 375px, “About the data” can wrap onto three lines inside the fixed 40px nav link, clipping its text. The mobile test checks only the tab strip. Add `white-space: nowrap` to `.nav a` and test the header link after scrolling it into view.
+- **P2 — `site/src/components/AboutTabs.astro:44`** — `overflow-x: auto` also clips vertical overflow, cutting off the top and bottom of the §13 focus ring. Add vertical padding or an inset focus ring and verify keyboard focus visually.
+- **P2 — `site/src/layouts/AppShell.astro:62`** — Coverage and Data mark the `/glossary/` link as `aria-current="page"`, incorrectly announcing it as the current page. Use `aria-current="true"` for the active parent section, retain `"page"` on the actual current tab, and update the active-state tests.
+
+Base-path handling, anchors, landmark labels and contrast look correct. Browser execution was blocked, so layout findings rely on CSS inspection and the existing build.

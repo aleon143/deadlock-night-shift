@@ -6,6 +6,7 @@
  */
 import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import AboutTabs from '../../components/AboutTabs.astro';
 import type { FactStatus, PageGlossary } from '../../lib/contracts.gen';
 import { loadGlossary } from '../../lib/data';
 import { REASON_LABELS } from '../../lib/matches-list';
@@ -35,12 +36,13 @@ const entries = glossary.entries.filter((e) => !isRatingTerm({ term: e.name, id:
 ---
 
 <AppShell
-  title="Glossary"
+  title="How it's counted"
   description="Definition, formula and sample rules of every Night Shift statistic."
   current="glossary"
-  breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Glossary' }]}
+  breadcrumbs={[{ label: 'Home', href: href() }, { label: "How it's counted" }]}
 >
-  <PageHeader eyebrow="Reference" title="Glossary" subtitle="How every number on this site is computed. Rates are ratios of sums over the games in scope, with a 95% Wilson interval." />
+  <PageHeader eyebrow="About the data" title="How it's counted" subtitle="The formula and sample rules behind every number." />
+  <AboutTabs current="glossary" />
   <div class="container glossary">
     <nav class="toc card" aria-label="Metrics">
       <ul>

@@ -5,6 +5,7 @@
  */
 import AppShell from '../../layouts/AppShell.astro';
 import Disclosure from '../../components/Disclosure.astro';
+import AboutTabs from '../../components/AboutTabs.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import MoonCity from '../../components/MoonCity.astro';
 import DataTable from '../../components/DataTable.svelte';
@@ -771,6 +772,12 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
             <EmptyState title="Series list arrives in phase 3" message="This panel shows how tab content keeps its own empty state." />
           </div>
         </Tabs>
+      </div>
+      <div id="about-tabs" class="card pad stack">
+        <h3 class="sub-h">About the data tabs · real links, one per page; each state marks its page with aria-current</h3>
+        <AboutTabs current="glossary" label="About the data · How it's counted current" />
+        <AboutTabs current="coverage" label="About the data · Coverage current" />
+        <AboutTabs current="data" label="About the data · Data current" />
       </div>
     </section>
 

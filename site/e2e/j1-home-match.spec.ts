@@ -77,13 +77,13 @@ test.describe('J1 home → match', () => {
 });
 
 test.describe('reference pages from the shell', () => {
-  test('glossary and coverage are reachable from the nav and render their payloads', async ({ page }) => {
+  test('glossary and coverage are reachable from the nav (About the data) and render their payloads', async ({ page }) => {
     const glossary = fixture<PageGlossary>('pages/glossary.json');
     const coverage = fixture<PageCoverage>('pages/coverage.json');
 
     await page.goto('/');
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Glossary' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Glossary' })).toBeVisible();
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About the data' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: "How it's counted" })).toBeVisible();
     await expect(page.locator('article.entry')).toHaveCount(
       glossary.entries.filter((e) => !isRatingTerm({ term: e.name, id: e.metric_id })).length,
     );
@@ -91,7 +91,7 @@ test.describe('reference pages from the shell', () => {
     if (unavailable) await expect(page.locator(`#${unavailable.metric_id}`)).toContainText('Unavailable');
     await expectNoSeriousA11yViolations(page);
 
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Coverage' }).click();
+    await page.getByRole('navigation', { name: 'About the data' }).getByRole('link', { name: 'Coverage' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Coverage' })).toBeVisible();
     await expect(page.getByRole('table', { name: 'Games per status, per event' }).locator('tbody tr')).toHaveCount(
       coverage.events.length,

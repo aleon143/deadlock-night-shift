@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { SourceNotes } from '../src/lib/contracts.gen';
-import { NAV } from '../src/lib/nav';
+import { mainNav } from '../src/components/about-nav';
 import { fixture, waitForIslands } from './journey-utils';
 
 // Codex phase 5 r1: the header must not overflow once Compare joined the nav
@@ -31,7 +31,7 @@ for (const width of [1024, 1280]) {
     expect(box?.width ?? 0).toBeGreaterThanOrEqual(200);
 
     const nav = header.getByRole('navigation', { name: 'Main' });
-    for (const item of NAV) {
+    for (const item of mainNav(undefined)) {
       await expect(nav.getByRole('link', { name: item.label, exact: true })).toBeInViewport({ ratio: 1 });
     }
   });
