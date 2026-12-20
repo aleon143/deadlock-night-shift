@@ -308,7 +308,7 @@ describe('event page', () => {
       first_start_time: '2026-12-11T10:00:00Z',
       games: [game({})],
     };
-    const view = seriesView(series);
+    const view = seriesView(series, null);
     expect(view.score).toBe('2–1');
     expect(view.result).toBe('A won (awarded)');
     expect(view.teamA.won).toBe(true);
@@ -318,7 +318,7 @@ describe('event page', () => {
     expect(view.teamB.outcome).toBe('lost');
     expect(view.awarded).toBe(true);
     expect(view.teamA.logo).toBeNull();
-    const withLogo = seriesView({ ...series, team_a: { ...series.team_a, logo: 'data/teams/a/logo.webp' } });
+    const withLogo = seriesView({ ...series, team_a: { ...series.team_a, logo: 'data/teams/a/logo.webp' } }, null);
     expect(withLogo.teamA.logo).toBe(href('data/teams/a/logo.webp'));
     expect(withLogo.teamB.logo).toBeNull();
     // One week, one moon: the series gets its event's start_date moon, whatever its own timestamp says.
@@ -328,15 +328,15 @@ describe('event page', () => {
     expect(seriesView(late, starts).moon).toEqual(moonPhase('2026-12-11'));
     expect(seriesView({ ...late, first_start_time: null }, starts).moon).toEqual(moonPhase('2026-12-11'));
     expect(seriesView(late, new Map()).moon).toBeNull();
-    const awarded00 = seriesView({ ...series, score: { team_a: 0, team_b: 0 } });
+    const awarded00 = seriesView({ ...series, score: { team_a: 0, team_b: 0 } }, null);
     expect(awarded00.teamA.outcome).toBe('won');
     expect(awarded00.awarded).toBe(true);
-    const noResult = seriesView({ ...series, result_source: 'none' });
+    const noResult = seriesView({ ...series, result_source: 'none' }, null);
     expect(noResult.teamA).toMatchObject({ outcome: 'none', won: false });
     expect(noResult.awarded).toBe(false);
     expect(view.meta).toBe('Event · Finals · No region · BO3 · 11 Dec 2026');
     expect([view.scoreA, view.scoreB]).toEqual([2, 1]);
-    expect(seriesView({ ...series, winner: null, result_source: 'none', status: 'in_progress' }).result).toBe('In progress');
+    expect(seriesView({ ...series, winner: null, result_source: 'none', status: 'in_progress' }, null).result).toBe('In progress');
     // The home card's result line says "won" only for a counted result (Codex winners r1).
     expect(latestResultText(series)).toBe('A won');
     expect(latestResultText({ ...series, result_source: 'inferred' })).toBe('A won');

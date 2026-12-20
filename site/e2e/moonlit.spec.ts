@@ -47,7 +47,7 @@ test.describe('moonlit', () => {
     await waitForIslands(page);
     const row = page.locator('tbody tr', { has: page.getByText('Night Shift #03', { exact: true }) }).first();
     const name = moonPhase('2025-08-27')?.name as string;
-    await expect(row.getByRole('cell', { name: new RegExp(`${name},? 27 Aug 2025`) })).toHaveCount(1);
+    await expect(row.getByRole('cell', { name: new RegExp(`${name}, 27 Aug 2025`) })).toHaveCount(1);
   });
 
   test('moonlit: event header shows its moon', async ({ page }) => {

@@ -21,7 +21,7 @@ interface Props {
   emptyMessage?: string;
 }
 const { series, label, level = 3, emptyMessage = 'No series recorded yet.' } = Astro.props;
-const startDates = hasData('pages/matches.json') ? eventStartDates(loadMatches().dimensions) : undefined;
+const startDates = hasData('pages/matches.json') ? eventStartDates(loadMatches().dimensions) : null;
 const views = series.map((s) => seriesView(s, startDates));
 const Title = `h${level}` as 'h3' | 'h4';
 ---

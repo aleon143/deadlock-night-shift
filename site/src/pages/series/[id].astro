@@ -46,7 +46,7 @@ const page = JSON.parse(
   readFileSync(join(dataDir(), 'pages', 'series', `${Astro.params.id}.json`), 'utf-8'),
 ) as PageSeries;
 const s = page.series;
-const view = seriesView(s);
+const view = seriesView(s, null);
 const games = gameLinks(s.games);
 const { eyebrow, going, played, emptyGames } = seriesFraming(s.games.length, page.cutoff, s.result_source);
 const pair = s.team_a.team_id <= s.team_b.team_id ? `${s.team_a.team_id}--${s.team_b.team_id}` : `${s.team_b.team_id}--${s.team_a.team_id}`;

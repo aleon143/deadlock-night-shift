@@ -587,7 +587,7 @@ export function eventStartDates(dimensions: { events: readonly { event_id: strin
 }
 
 /** The moon of a series' event week (null when the event has no start date). */
-export function seriesMoon(eventId: string, startDates: ReadonlyMap<string, string> | undefined): MoonInfo | null {
+export function seriesMoon(eventId: string, startDates: ReadonlyMap<string, string | null> | null | undefined): MoonInfo | null {
   return moonPhase(startDates?.get(eventId));
 }
 
@@ -640,7 +640,7 @@ export function latestResultText(series: SeriesSummary): string {
   return SERIES_STATUS[series.status];
 }
 
-export function seriesView(series: SeriesSummary, startDates?: ReadonlyMap<string, string>): SeriesView {
+export function seriesView(series: SeriesSummary, startDates: ReadonlyMap<string, string | null> | null): SeriesView {
   const outcome = seriesOutcome(series);
   const result =
     series.winner && series.result_source !== 'none'
