@@ -124,3 +124,10 @@ side's icons (`CREDIT_HOLD_S`). Still 8 of 8 claims, right side, 0 extra on the 
 the claim time is unchanged (8–14 s after the API kill) but the engine decides 18–24 s after
 it. The precision of manual icon presence on 109130915 is 1.000, not 0.997: the one false
 positive was a frame after the last labelled tile that the evaluator labelled 0 (r3 #4).
+
+**After installing the corrected kill-feed classifier** (objective 8 as a Walker; the four
+scans re-enriched with portraits and feed): deaths, kill counts, revives and Mid Boss are
+identical to the numbers above. Mid Boss from the feed alone (portrait state removed): 8 of 8,
+right side, 0 extra, evidence 6–10 s and decision 21–25 s after the API kill. The video
+comparison with v5 is unchanged (median |Δp| 0.005–0.023, largest 0.073; Mid Boss and
+Rejuvenator 56 of 56, alive and dead time 52 of 56).

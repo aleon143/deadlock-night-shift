@@ -251,3 +251,20 @@ pixel; then it writes the fingerprint into `data/killfeed/<match>/source.json` (
 not rewritten). All four passed: frame lists equal (3,159, 2,877, 3,250, 3,168 frames), mean
 absolute pixel difference at most 0.0023 grey levels per sampled crop, fingerprints
 `b5f24575d72140c5` (kSoLtekXbKk) and `a78159e3ba45cdcb` (qp0mpcj7qYs).
+
+## Corrected classifier installed (2026-12-19, review extras-r2 #13)
+
+`vision/killfeed_heroes.npz` is now the model retrained with objective 8 labelled as a Walker
+(23 icon crops relabelled, 7 in 112691800 and 16 in 112714806). Re-scored from the cached
+crops, label_source api (dev games with the corrected leave-one-game-out models):
+
+| Game | Kills matched | Sides right | Victim / killer hero (known, unambiguous) | Objective lines matched, owner right |
+|---|---|---|---|---|
+| 112691800 (dev) | 46 / 47 | 46 / 46 | 11/11, 13/13 | 9 / 10, 9 |
+| 112714806 (dev) | 50 / 53 | 50 / 50 | 10/10, 15/16 | 9 / 11, 9 |
+| 109111762 (held out) | 64 / 65 | 63 / 63 (+1 unscored) | 18/28, 22/25 | 8 / 8, 8 |
+| 109130915 (held out) | 53 / 54 | 53 / 53 | 23/25, 23/28 | 9 / 9, 9 |
+
+Changes from the previous model: objective lines 8 -> 9 of 10 and 8 -> 9 of 9 (112691800,
+109130915); held-out victim heroes 17 -> 18 of 28. Nothing else moved. The label error was
+found while looking at held-out results, so these held-out numbers are not a clean test.

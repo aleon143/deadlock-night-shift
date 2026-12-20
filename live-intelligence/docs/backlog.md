@@ -34,9 +34,6 @@ honest reason, not a plan.
    labelled frames from a recording that is not the held-out one.
 6. **Rerun mode** (decision D20). A game aired again in the same source is treated as a
    replay; a flag could process it as a game instead.
-6b. **Install the retrained kill-feed classifier** (`killfeed_heroes_obj8fix.npz`, Codex
-   extras r2 #13): the packaged one learned objective 8 with the wrong label. Swapping it
-   means re-enriching the cached scans and re-running the Mid Boss and kill checks.
 6a. **Clean latency numbers.** Every reader's timing was taken on a loaded machine.
 
 ## Later

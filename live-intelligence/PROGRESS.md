@@ -29,7 +29,7 @@ readers and the model work on their own branches; all four are merged here.
 | Revives | validated | a countdown of 4 s or less while the side holds (or just spent) the Rejuvenator is a revive, not a kill: net kill-count error over four games 14 -> 4; 10 of 16 extra detections are revives |
 | Respawn countdown, dead time | validated | ±1 s on 0.966 / 0.975 of held-out readings; dead time at 52 of 56 snapshots, largest error 37 s |
 | Hero icons on portraits | implemented, partial | 18 of 44 heroes learnable from the footage; held-out slots 17 of 19 right, 0 wrong (the rest abstain) |
-| Kill feed | validated, held out | kills precision 0.93 / 0.89, recall 0.86 / 0.91, sides all right; victim hero (known heroes, unambiguous pairs) 17 of 28 and 23 of 25 |
+| Kill feed | validated, held out | kills precision 0.93 / 0.89, recall 0.86 / 0.91, sides all right; victim hero (known heroes, unambiguous pairs) 18 of 28 and 23 of 25; objective lines 8 of 8 and 9 of 9 (corrected classifier, objective 8 relabelled) |
 | Draft screen | validated, held out (clean run 27 of 32 heroes) | the fix for mirrored panels was made after seeing held-out errors: 32 of 32 then, not a clean test. Fails on 2025 hero art and on week-20 bans |
 | Scene | validated, held out | 0.948 on 287 frames labelled by eye; misses a second replay-banner style. Used only through the banner rule (D27), which changed nothing on the scanned games |
 | Older layouts | validated, partial | two older HUDs (Aug 2025, Jan 2026), detected on about half the frames, never as the wrong layout; clock accepted on 0.98 to 0.99 of live frames (partial scans) |
