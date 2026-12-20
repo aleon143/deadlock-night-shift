@@ -16,12 +16,7 @@ honest reason, not a plan.
 1a. **Check the extra and missed deaths on the held-out broadcast by eye.** 11 extra and 2
    missed detections in B1 and B2 were never looked at.
 1b. **Kill counts for games joined late: decided (D38, 30 s floor plus API check).** Still
-   open: week-40 joins at 0:41 and 1:13 are past the floor. **False coverage breaks on week
-   52:** in 100512229 (at 1:16) and 100521177 (at 10:13) the on-screen clock ticks normally
-   for 20 s, but the scene reader calls it a replay, or the clock stays unconfirmed after a
-   one-frame hiccup (10:08 shown twice). Each counts as a gap of 12 s or more and switches
-   the kill count off for the rest of the match. Fix: do not break coverage when the shown
-   clock advanced in step with the video across the untrusted stretch. Also left:
+   open: week-40 joins at 0:41 and 1:13 are past the floor. **False coverage breaks on week 52: fixed (D39, match-ID misreads).** Also left:
    objectives and Mid Boss lines from the compact feed.
 1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed
    by 7 px on week 40 (D34, fitted there); the 21 missed and 19 extra week-40 deaths are not

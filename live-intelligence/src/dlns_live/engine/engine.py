@@ -38,6 +38,10 @@ GAP_BREAKS_KILLS_S = 12.0  # an unobserved stretch this long can hide a whole de
 # event, and `eval.no_early_death` checks it against the API once the match is archived.
 NO_DEATH_BEFORE_S = 30
 MATCH_ID_MIN_VOTES = 3
+# D39: a match-ID read below this confidence or with fewer digits is ignored. On 9 scans,
+# 2,836 of 2,842 reads have confidence 1.0; DLNS IDs have 8 or 9 digits.
+ID_MIN_CONFIDENCE = 1.0
+ID_MIN_DIGITS = 6
 MATCH_ID_MIN_SHARE = 0.6
 UNREGISTERED_MIN_VOTES = 5
 UNREGISTERED_MIN_SHARE = 0.8
@@ -364,6 +368,12 @@ class Engine:
                 self._hold, self._hold_since_v, self._hold_by_break = "pending", v, True
         self._last_hud_v = v
         read = obs.match_id.value if obs.match_id is not None else None
+        if read is not None and (
+            obs.match_id.confidence < ID_MIN_CONFIDENCE or len(str(read)) < ID_MIN_DIGITS
+        ):
+            # A weak or truncated read ("MATCHL 0092117" -> 92117 at 0.5 on week 52) is no
+            # evidence: it neither votes nor holds frames (D39).
+            read = None
         if read is None:
             if (
                 self._hold == "pending"
@@ -377,6 +387,15 @@ class Engine:
         # A finished game's ID, or a misread of one: a highlight or rerun. One read is
         # enough to stop; a wrong stop costs a frame or two, a highlight taken for live
         # play costs invented events. Not a vote for the current game.
+        if (
+            current is not None
+            and read not in self.finished_ids
+            and (read == current or _misread_of(read, current))
+            and any(_misread_of(read, f) for f in self.finished_ids)
+        ):
+            # A misread that fits the current game and a finished one (week 52: 10052029
+            # for 100512229 and for 100502891) says nothing either way (D39).
+            return
         if any(read == f or _misread_of(read, f) for f in self.finished_ids):
             self._hold, self._hold_ok, self._hold_by_break = "replay", 0, False
             return

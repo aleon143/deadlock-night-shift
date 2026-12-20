@@ -68,3 +68,15 @@ The other two still lose their kill count, at 1:16 and 10:13, to false coverage 
 on-screen clock ticks normally through both, but the engine distrusts it for 20 s: the scene
 reader calls one stretch a replay, and a one-frame clock hiccup leaves the other unconfirmed
 (backlog 1b).
+
+## After D39 (match-ID misreads, 2026-12-20)
+
+The two remaining breaks were match-ID misreads, not replays (D39). With them ignored:
+
+| Match | After D38 | After D39 |
+|---|---|---|
+| 100502891 | 2 on 6 of 7 | same |
+| 100512229 | 1 on 8 of 8 | **2 on 7 of 8** (median distance 0.029 -> 0.011) |
+| 100521177 | 2 on 2 of 9 | **2 on 8 of 9** (median 0.051 -> 0.061; video log loss 0.832 -> 0.808, API 0.688) |
+
+Kills one-to-one: 160 of 178, 6 extra, 18 missed.
