@@ -14,6 +14,8 @@ unresolved or claimant evidence conflicts.
 
 from __future__ import annotations
 
+from numbers import Integral
+
 from dlns_live.engine.filters import DebouncedFlag, Voter
 
 SCREENS = ("left", "right")
@@ -86,11 +88,13 @@ class ExtraTracker:
         from dlns_live.vision.killfeed import FeedTracker
 
         self.feed_tracker = FeedTracker()
-        self.feed_used: dict[int, int] = {}  # id() of feed event -> deaths it witnessed
         self.kill_sightings: list[int] = []  # frames showing a kill line, not yet a kill
         self.feed_first_t: int | None = None
         self.feed_last_t: int | None = None
         self.feed_complete = True
+        # Compact-style lines seen (week 40): that style never classifies Mid Boss lines, so
+        # the feed then says nothing about claims (Codex week40 r1 #2).
+        self.feed_compact = False
         # Credit-box coverage per faction (Codex extras r2 #7): the count is stated from the
         # credits only if both sides' boxes were watched.
         self.credit_first_t: dict[str, int | None] = {f: None for f in FACTIONS}
@@ -211,7 +215,7 @@ class ExtraTracker:
         return new
 
     def _feed_kill_lines(self, killfeed: list | None, t: int) -> None:
-        from dlns_live.vision.killfeed import FeedEntry
+        from dlns_live.vision.killfeed import FeedEntry, is_compact
 
         if killfeed is None:
             return
@@ -222,9 +226,14 @@ class ExtraTracker:
                 for k in ("box", "killer_icon", "victim_icon", "fingerprint"):
                     if d.get(k) is not None:
                         d[k] = tuple(d[k])
-                entries.append(FeedEntry(**d))
+                entry = FeedEntry(**d)
             except TypeError:
                 continue  # an entry from an older reader without line geometry
+            if not _trackable(entry):
+                continue  # the tracker cannot follow it; its claim data is still read
+            if is_compact(entry):
+                self.feed_compact = True
+            entries.append(entry)
         self.feed_tracker.update(float(t), entries)
         # Keep the closed list short: a witness is never looked for this far back.
         self.feed_tracker.closed = [
@@ -244,9 +253,8 @@ class ExtraTracker:
             line_s = FEED_LINE_S_COMPACT if ev.compact else FEED_LINE_S
             capacity = 1 + int((ev.last_seen - ev.first_seen) // line_s)
             ok = (
-                self.feed_used.get(id(ev), 0) < capacity
-                and ev.frames >= FEED_KILL_FRAMES
-                and ev.kind == "kill"
+                ev.witnessed < capacity
+                and ev.confirmed("kill", FEED_KILL_FRAMES)
                 and ev.victim_faction == faction
                 and lo <= ev.first_seen - t <= hi
             )
@@ -254,8 +262,8 @@ class ExtraTracker:
                 best = ev
         if best is None:
             return None
-        slot = self.feed_used.get(id(best), 0)
-        self.feed_used[id(best)] = slot + 1
+        slot = best.witnessed
+        best.witnessed += 1
         # Only the first death an event witnesses can take its start time; later ones keep
         # their own (the event's start belongs to the first line).
         return int(best.first_seen) if slot == 0 else t
@@ -372,6 +380,7 @@ class ExtraTracker:
         without a long gap."""
         feed = (
             self.feed_complete
+            and not self.feed_compact
             and self.feed_first_t is not None
             and self.feed_first_t <= FEED_KNOWN_FROM_S
             and self.feed_last_t is not None
@@ -427,6 +436,22 @@ class ExtraTracker:
             for f in FACTIONS:
                 ctx.pop(f"{f}_heroes", None)
         return ctx
+
+
+def _trackable(e) -> bool:
+    """Line geometry the feed tracker reads: a box, and a fingerprint carrying the panel
+    widths at 6 and 7. The contract does not require a fingerprint (Codex week40 r1 #14).
+    Readers may give numpy integers, hence `Integral`."""
+    fp, box = e.fingerprint, e.box
+    return (
+        isinstance(box, tuple)
+        and len(box) == 4
+        and all(isinstance(v, Integral) for v in box)
+        and isinstance(fp, tuple)
+        and len(fp) >= 8
+        and isinstance(fp[6], Integral)
+        and (fp[7] is None or isinstance(fp[7], Integral))
+    )
 
 
 def other_f(faction: str) -> str:

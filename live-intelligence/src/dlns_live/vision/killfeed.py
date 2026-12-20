@@ -520,12 +520,18 @@ class FeedEvent:
     last_seen: float
     frames: int = 0
     kind_votes: dict[tuple[str, str], float] = field(default_factory=dict)
+    # Frames per kind read: the weighted winner alone may rest on one frame (one kill frame
+    # and one objective frame vote "kill"; Codex week40 r1 #11).
+    kind_frames: dict[str, int] = field(default_factory=dict)
     killer_votes: dict[int, float] = field(default_factory=dict)
     victim_votes: dict[int, float] = field(default_factory=dict)
     widths: tuple[int, int | None] = (0, None)
     y0: int = 0
     entries: list[tuple[float, FeedEntry]] = field(default_factory=list)
     compact: bool = False  # a line of the compact style (`killfeed_compact.py`)
+    # Deaths this event has witnessed, set by the engine. Kept on the event, not keyed by
+    # id(), which Python reuses after an event is freed (Codex week40 r1 #1).
+    witnessed: int = 0
 
     @staticmethod
     def _top(votes: dict):
@@ -540,6 +546,10 @@ class FeedEvent:
     def detail(self) -> str:
         top = self._top(self.kind_votes)
         return top[1] if top else ""
+
+    def confirmed(self, kind: str, min_frames: int) -> bool:
+        """The line won the vote as `kind` and was read as `kind` on `min_frames` frames."""
+        return self.kind == kind and self.kind_frames.get(kind, 0) >= min_frames
 
     @property
     def killer_hero_id(self) -> int | None:
@@ -624,6 +634,7 @@ class FeedTracker:
             ev.y0 = e.box[1]
             key = (e.kind, e.detail)
             ev.kind_votes[key] = ev.kind_votes.get(key, 0.0) + e.confidence
+            ev.kind_frames[e.kind] = ev.kind_frames.get(e.kind, 0) + 1
             if e.killer_hero_id is not None:
                 k = e.killer_hero_id
                 ev.killer_votes[k] = ev.killer_votes.get(k, 0.0) + e.killer_hero_conf
