@@ -268,12 +268,14 @@ test.describe('vibrancy', () => {
     for (const s of home.latest_series) {
       const card = page.locator(`section[aria-labelledby="latest-title"] li.series[data-series="${s.series_id}"]`);
       for (const team of [s.team_a, s.team_b]) {
-        const cell = card.locator('.team-cell').filter({ hasText: team.name });
+        const cell = card.locator('.team-cell').filter({ has: page.getByRole('link', { name: team.name, exact: true }) });
         const imgs = cell.locator('img[alt=""]');
         if (team.logo) {
           withLogo += 1;
+          await expect(cell).toHaveCount(1);
           await expect(imgs).toHaveCount(1);
         } else {
+          await expect(cell).toHaveCount(1);
           await expect(imgs).toHaveCount(0);
         }
       }
@@ -293,6 +295,12 @@ test.describe('vibrancy', () => {
       expect(hue.trim()).not.toBe('');
     }
     await expect(table.locator('.bar.row-hue').first()).toBeAttached();
+    for (let i = 0; i < n; i++) {
+      const row = rows.nth(i);
+      const rowHue = (await row.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--row-hue'))).trim();
+      const ring = (await row.locator('.portrait').first().evaluate((el) => (el as HTMLElement).style.getPropertyValue('--ring'))).trim();
+      expect(ring).toBe(rowHue);
+    }
   });
 
   test('vibrancy: top performer tiles show ranks', async ({ page }) => {
@@ -306,7 +314,25 @@ test.describe('vibrancy', () => {
       expect(ranks).toEqual(['1', '2', '3'].slice(0, ranks.length));
       expect(ranks.length).toBeGreaterThan(0);
       await expect(tile.locator('.lead')).toBeVisible();
+      const bg = await tile.locator('.lead').evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(bg).not.toBe('rgba(0, 0, 0, 0)');
+      expect(bg).not.toBe('transparent');
     }
+  });
+
+  test('vibrancy: gallery series list shows logos only for teams that have one', async ({ page }) => {
+    await page.goto('/dev/components');
+    const cards = page.locator('ul[aria-label="Sample series"] > li');
+    const n = await cards.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      const card = cards.nth(i);
+      const auskr = card.locator('.team-cell').filter({ has: page.getByRole('link', { name: 'AUSKR', exact: true }) });
+      const focus = card.locator('.team-cell').filter({ has: page.getByRole('link', { name: 'Team Focus', exact: true }) });
+      await expect(auskr.locator('img[alt=""]')).toHaveCount(1);
+      await expect(focus.locator('img')).toHaveCount(0);
+    }
+    await expect(page.getByTestId('ranked-tile').locator('.lead')).toBeVisible();
   });
 
   test('vibrancy: no horizontal overflow at 375px', async ({ page }) => {

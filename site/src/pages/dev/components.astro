@@ -655,8 +655,19 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         <FormChart client:visible title="Hero win rate by patch · empty" unit="patch" countLabel="Picks" points={[]} />
       </div>
       <div class="card pad stack">
-        <h3 class="sub-h">Series list · won, in progress, awarded 0–0, no counted result</h3>
+        <h3 class="sub-h">Series list · won, in progress, awarded 0–0, no counted result; AUSKR has a logo, Team Focus none</h3>
         <SeriesList series={gallerySeries.series} label="Sample series" />
+      </div>
+      <div class="card pad stack" data-testid="ranked-tile">
+        <h3 class="sub-h">Ranked top-performer tile · leader block tinted, rank numbers, team logo</h3>
+        <div class="lead">
+          <p class="num" style="margin:0;font-size:var(--text-xl);font-weight:600"><span class="rank num">1</span> 2.45</p>
+          <p style="margin:0"><a class="entity" href={href('player/1/')}>Sample Player A</a> <span class="muted">· <span class="team-logo" aria-hidden="true"><img src={assetHref('data/teams/cloud9/logo.webp')} alt="" width="16" height="16" loading="lazy" /></span> Sample Team A</span></p>
+        </div>
+        <ol style="margin:0;padding:0;list-style:none">
+          <li><span class="rank num">2</span> Sample Player B <span class="num muted">2.10</span></li>
+          <li><span class="rank num">3</span> Sample Player C <span class="num muted">1.98</span></li>
+        </ol>
       </div>
       <div class="grid-2">
         <div class="card pad stack">
