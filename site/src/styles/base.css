@@ -213,7 +213,8 @@ kbd {
 
 /* Section heading mark: a small rotated accent square, centred on the first line. */
 main section > h2:not(.card h2, .visually-hidden)::before,
-.section-head > h2:not(.card h2, .visually-hidden)::before {
+.section-head > h2:not(.card h2, .visually-hidden)::before,
+.strip-head > h2::before {
   content: '';
   display: inline-block;
   width: 7px;

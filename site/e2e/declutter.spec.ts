@@ -423,6 +423,11 @@ test.describe('vibrancy: tiles, marks, hover', () => {
     expect(await cardTitles.count()).toBeGreaterThan(0);
     const cardMarks = await cardTitles.evaluateAll((els) => els.map((el) => getComputedStyle(el, '::before').content));
     for (const c of cardMarks) expect(c).toBe('none');
+    // The match page "Series" strip heading sits in its own head row and still gets the mark.
+    await page.goto('/dev/components/');
+    const strip = page.locator('.strip-head > h2').first();
+    await expect(strip).toBeAttached();
+    expect(await strip.evaluate((el) => getComputedStyle(el, '::before').content)).not.toBe('none');
   });
 
   test('vibrancy: the page header title block is not styled as a ranked tile', async ({ page }) => {
