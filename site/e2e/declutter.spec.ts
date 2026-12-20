@@ -178,7 +178,7 @@ test.describe('declutter: hero and match', () => {
   });
 });
 
-// Home: one tile per stat, one low-sample note, quiet "won" lines.
+// Home: one tile per stat, no low-sample note, quiet "won" lines.
 interface HomeFile {
   top_performers: { metric_id: string; player: { account_id: number }; stat: { n: number; value: number | null } }[];
   hero_pick_leaders: { hero: { name: string }; pick_rate: { value: number | null } }[];
@@ -186,7 +186,6 @@ interface HomeFile {
 }
 const home = fixture<HomeFile>('pages/home.json');
 const metricIds = [...new Set(home.top_performers.map((t) => t.metric_id))];
-const everyLow = home.top_performers.length > 0 && home.top_performers.every((t) => t.stat.n < 10);
 
 test.describe('declutter: home', () => {
   test('home: one tile per stat with up to 3 players', async ({ page }) => {
@@ -201,17 +200,13 @@ test.describe('declutter: home', () => {
     }
   });
 
-  test('home: one low-sample note when all are low', async ({ page }) => {
+  // Owner decision 2026-12-20: top performers cover one event, so a low-sample warning says nothing.
+  test('home: top performers show no low-sample note or badges', async ({ page }) => {
     await page.goto('/');
     const section = page.locator('section[aria-labelledby="top-title"]');
-    const badges = section.locator('[title^="Low sample"]');
-    if (everyLow) {
-      await expect(badges).toHaveCount(1);
-      await expect(section.locator('li.performer [title^="Low sample"]')).toHaveCount(0);
-      await expect(section.getByText(/Every player here has under 10 games/)).toBeVisible();
-    } else {
-      await expect(section.getByText(/Every player here has under/)).toHaveCount(0);
-    }
+    await expect(section.locator('[title^="Low sample"]')).toHaveCount(0);
+    await expect(section.getByText(/Every player here has under/)).toHaveCount(0);
+    await expect(section.getByText(/n = \d+ games/).first()).toBeVisible();
   });
 
   test('result cards: "X won" is visually hidden for counted winners but stays in the accessibility tree', async ({ page }) => {
