@@ -15,6 +15,8 @@
   import { barWidth, cellNumber, columnMaxima } from '../lib/table-bars';
   import EmptyState from './EmptyState.svelte';
   import LowSampleBadge from './LowSampleBadge.svelte';
+  import RegionChip from './RegionChip.svelte';
+  import FinalBadge from './FinalBadge.svelte';
 
   interface Props {
     /** Accessible name of the table; visible unless `hideCaption`. */
@@ -266,7 +268,7 @@
           </tr>
         {:else}
           {#each visible as row (row.id)}
-            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}" class:hued={!!row.hue} style:--row-hue={row.hue}>
+            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}" class:hued={!!row.hue} class:final={row.highlight === 'final'} style:--row-hue={row.hue}>
               {#each columns as col, ci (col.key)}
                 {@const cell = row.cells[col.key]}
                 {@const r = rich(cell)}
@@ -278,7 +280,10 @@
                       {:else if logoColumns.has(col.key)}
                         {@render logoBox(r ?? { text: '' })}
                       {/if}
-                      {#if r?.href}
+                      {#each r?.chips ?? [] as chip (chip)}<RegionChip region={chip} />{/each}
+                      {#if r?.badge === 'final'}
+                        <FinalBadge label="Final" />
+                      {:else if r?.href}
                         <a class="entity" href={r.href} title={r.text}>{r.text}</a>
                       {:else}
                         <span title={formatCell(cell, col.kind)}>{formatCell(cell, col.kind)}</span>
@@ -325,10 +330,12 @@
                         {@render logoBox(r ?? { text: '' })}
                         {#if r?.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r?.text ?? formatCell(cell, col.kind)}</span>{/if}
                       </span>
+                    {:else if r?.badge === 'final'}
+                      <FinalBadge label="Final" />
                     {:else if r?.href}
-                      <a class="entity" href={r.href}>{r.text}</a>
+                      {#each r.chips ?? [] as chip (chip)}<RegionChip region={chip} />{/each}<a class="entity" href={r.href}>{r.text}</a>
                     {:else}
-                      {formatCell(cell, col.kind)}
+                      {#each r?.chips ?? [] as chip (chip)}<RegionChip region={chip} />{/each}{formatCell(cell, col.kind)}
                     {/if}
                     {#if r?.sub && !r.items}<span class="sub">{r.sub}</span>{/if}
                     {#if col.bar}
@@ -555,6 +562,10 @@
     vertical-align: middle;
     gap: var(--space-2);
   }
+  /* Region chips before a name: the flex gap spaces them. */
+  .first :global(.region-chip) {
+    margin-right: 0;
+  }
   .first .sub {
     margin-left: 0;
   }
@@ -730,6 +741,13 @@
   tr.side-sapphire > .sticky-col {
     box-shadow:
       inset 2px 0 0 var(--sapphire),
+      inset -1px 0 0 var(--border);
+  }
+
+  /* Grand-final game (owner 2026-12-20): a gold edge replaces the side edge of the first cell. */
+  tr.final > .sticky-col {
+    box-shadow:
+      inset 3px 0 0 var(--warning),
       inset -1px 0 0 var(--border);
   }
 

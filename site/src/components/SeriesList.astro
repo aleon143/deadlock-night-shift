@@ -2,12 +2,15 @@
 /**
  * Series cards: teams, score and result, then each game linked to its match (or its status
  * when it has no counted match), and a link to the series page (preview and result). Fields come
- * from `seriesView()` in entity-tables.ts.
+ * from `seriesView()` in entity-tables.ts. A region's grand final (stage `finals`) gets a gold card and
+ * a "Grand final" badge; the series' region is a chip at the start of the meta line.
  */
 import type { SeriesSummary } from '../lib/contracts.gen';
 import { seriesView } from '../lib/entity-tables';
 import EmptyState from './EmptyState.svelte';
 import ResultTag from './ResultTag.astro';
+import RegionChip from './RegionChip.svelte';
+import FinalBadge from './FinalBadge.svelte';
 import { href } from '../lib/nav';
 
 interface Props {
@@ -29,7 +32,8 @@ const Title = `h${level}` as 'h3' | 'h4';
   ) : (
     <ul class="series-list" aria-label={label}>
       {views.map((s) => (
-        <li class="series card result-card" data-series={s.id} data-winner-side={s.teamA.outcome === 'won' ? 'a' : s.teamB.outcome === 'won' ? 'b' : undefined}>
+        <li class="series card result-card" data-series={s.id} data-winner-side={s.teamA.outcome === 'won' ? 'a' : s.teamB.outcome === 'won' ? 'b' : undefined} data-grand-final={s.grandFinal ? '' : undefined}>
+          {s.grandFinal && <FinalBadge />}
           <div class="head">
             <Title class="title">
               <span class="team-cell">
@@ -49,7 +53,7 @@ const Title = `h${level}` as 'h3' | 'h4';
             <p class:list={['result', s.teamA.outcome !== 'none' && 'visually-hidden']}>{s.result}</p>
           </div>
           <p class="meta muted">
-            {s.meta}
+            {s.region && <RegionChip region={s.region} />}{s.meta}
           </p>
           <a class="details" href={href(`series/${s.id}/`)} aria-label={`Series preview and result: ${s.title}`}>Series preview and result</a>
           {s.games.length > 0 && (

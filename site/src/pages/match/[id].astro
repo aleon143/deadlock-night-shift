@@ -5,6 +5,9 @@
  */
 import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import FinalBadge from '../../components/FinalBadge.svelte';
+import RegionChip from '../../components/RegionChip.svelte';
+import { isGrandFinal } from '../../lib/stage-region';
 import MatchScoreboard from '../../components/MatchScoreboard.astro';
 import DraftStrip from '../../components/DraftStrip.astro';
 import SeriesStrip from '../../components/SeriesStrip.astro';
@@ -126,7 +129,7 @@ const strip = m.series_strip;
 >
   <PageHeader cityMoon={cityMoon} art={art} eyebrow={h.event.name} title={title} subtitle={`${winnerName} won as ${SIDE_LABELS[h.winning_side]} in ${formatDuration(h.duration_s)}.`}>
     <dl class="meta-list" slot="meta">
-      <div><dt>Stage</dt><dd>{h.stage === null ? 'Ungrouped' : STAGE_LABELS[h.stage]}{h.region ? ` · ${h.region}` : ''}</dd></div>
+      <div><dt>Stage</dt><dd>{h.region && <RegionChip region={h.region} />}{isGrandFinal(h.stage) ? <FinalBadge /> : h.stage === null ? 'Ungrouped' : STAGE_LABELS[h.stage]}</dd></div>
       {h.game_number !== null && <div><dt>Series game</dt><dd>{h.series_id !== null ? <a href={href(`series/${h.series_id}/`)}>Game {h.game_number}</a> : `Game ${h.game_number}`}</dd></div>}
       <div><dt>Date</dt><dd><time datetime={h.start_time}>{formatDateTime(h.start_time)}</time></dd></div>
       <div><dt>Duration</dt><dd class="num">{formatDuration(h.duration_s)}</dd></div>

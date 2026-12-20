@@ -108,6 +108,10 @@ describe('WCAG AA contrast', () => {
     expect(contrastRatio(tok('--bg'), tok('--accent'))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('dark text on the warning fill (Grand final badge) >= 4.5:1', () => {
+    expect(contrastRatio(tok('--bg'), tok('--warning'))).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('accent stays distinguishable from sapphire (team neutrality)', () => {
     expect(contrastRatio(tok('--accent'), tok('--sapphire'))).toBeGreaterThanOrEqual(1.8);
   });
