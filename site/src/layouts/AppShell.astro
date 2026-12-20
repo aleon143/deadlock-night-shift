@@ -45,7 +45,9 @@ const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Sh
     <header class="topbar">
       <div class="container bar">
         <a class="brand" href={href()} aria-label="Night Shift Stats, home">
-          <span class="mark" aria-hidden="true"></span>
+          <span class="mark" aria-hidden="true">
+            <svg viewBox="0 0 22 22" width="22" height="22" focusable="false"><path d="M13.5 5.2a6 6 0 1 0 3.3 9.6A5 5 0 0 1 13.5 5.2z" fill="currentColor" /></svg>
+          </span>
           <span class="brand-text">Night Shift <span class="brand-sub">Stats</span></span>
         </a>
         <nav aria-label="Main">
@@ -178,20 +180,20 @@ const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Sh
     text-decoration: none;
     flex: none;
   }
-  /* CSS-only mark: a lozenge inside a thin ring (no logo artwork). */
+  /* Mark: an inline-SVG crescent in --text inside a thin ring. */
   .mark {
-    position: relative;
+    display: grid;
+    place-items: center;
     width: 22px;
     height: 22px;
+    box-sizing: border-box;
     border: 1px solid var(--border-strong);
     border-radius: 50%;
+    color: var(--text);
   }
-  .mark::after {
-    content: '';
-    position: absolute;
-    inset: 6px;
-    border: 1px solid var(--text);
-    transform: rotate(45deg);
+  .mark svg {
+    width: 14px;
+    height: 14px;
   }
   .brand-text {
     font-family: var(--font-display);

@@ -14,11 +14,13 @@ import DataTable from '../../components/DataTable.svelte';
 import EmptyState from '../../components/EmptyState.svelte';
 import SeriesList from '../../components/SeriesList.astro';
 import type { PageSeries } from '../../lib/contracts.gen';
-import { dataDir, hasData, heroHeaderArt, loadHeroes, loadPlayerFacts } from '../../lib/data';
+import { dataDir, hasData, heroHeaderArt, loadHeroes, loadMatches, loadPlayerFacts } from '../../lib/data';
 import { mostPickedHero } from '../../lib/header-art';
 import {
   STAGE_LABEL,
   eventHref,
+  eventStartDates,
+  seriesMoon,
   formatDate,
   gameLinks,
   heroHref,
@@ -46,7 +48,7 @@ const page = JSON.parse(
   readFileSync(join(dataDir(), 'pages', 'series', `${Astro.params.id}.json`), 'utf-8'),
 ) as PageSeries;
 const s = page.series;
-const view = seriesView(s);
+const view = seriesView(s, null);
 const games = gameLinks(s.games);
 const { eyebrow, going, played, emptyGames } = seriesFraming(s.games.length, page.cutoff, s.result_source);
 const pair = s.team_a.team_id <= s.team_b.team_id ? `${s.team_a.team_id}--${s.team_b.team_id}` : `${s.team_b.team_id}--${s.team_a.team_id}`;
@@ -63,6 +65,8 @@ for (const side of [page.team_a, page.team_b]) {
   }
 }
 const art = heroHeaderArt(mostPickedHero([...poolTotals.values()]));
+// One week, one moon: the event's start-date moon (none when the event has no date).
+const cityMoon = seriesMoon(s.event.event_id, hasData('pages/matches.json') ? eventStartDates(loadMatches().dimensions) : null);
 
 const RESULT_TEXT = { won: 'Won', lost: 'Lost', unresolved: 'No result' } as const;
 const FORM_COLUMNS: Column[] = [
@@ -160,7 +164,7 @@ const scopeText = seriesScopeText(
     { label: view.title },
   ]}
 >
-  <PageHeader art={art} eyebrow={eyebrow} title={view.title} subtitle={view.meta}>
+  <PageHeader cityMoon={cityMoon} art={art} eyebrow={eyebrow} title={view.title} subtitle={view.meta}>
     <Fragment slot="meta">
       <span class="score-line">
         <a href={view.teamA.href}>{view.teamA.name}</a>

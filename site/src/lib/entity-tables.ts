@@ -32,6 +32,7 @@ import type {
 import { DASH, formatDecimal, formatDuration, formatInt, formatPercent } from './format';
 import type { FilterDef } from './filters';
 import { groupRows, summarizePlayerRows, LOW_SAMPLE_GAMES } from './metrics';
+import { moonPhase, type MoonInfo } from './moon';
 import { assetHref, href, teamLogoCell } from './nav';
 import { filterFacts, resolveScope, type ScopeFilter } from './scope';
 import type { Column, RichCell, TableRow } from './table-types';
@@ -445,7 +446,11 @@ export function eventListRows(
             ...(hasPage(event.event_id) ? { href: eventHref(event.event_id) } : {}),
             sub: event.kind,
           },
-          date: { text: formatDate(event.start_date), sort: event.start_date ?? null },
+          date: {
+            text: formatDate(event.start_date),
+            sort: event.start_date ?? null,
+            ...moonOf(event.start_date),
+          },
           regions: event.regions.join(', ') || DASH,
           counted: c ? c.eligible + c.eligible_no_sides : null,
           not_counted: notCountedCell(c),
@@ -568,11 +573,31 @@ export function gameLinks(games: readonly GameSummary[]): GameLink[] {
   });
 }
 
+/** `{ moon }` for a dated value, `{}` when there is no date, ready to spread into a cell. */
+function moonOf(date: string | null | undefined): { moon?: MoonInfo } {
+  const moon = moonPhase(date);
+  return moon ? { moon } : {};
+}
+
+/** `event_id` → `start_date` from the scope dimensions, so every moon is the moon of its event's week. */
+export function eventStartDates(dimensions: { events: readonly { event_id: string; start_date: string | null }[] }): Map<string, string> {
+  const dates = new Map<string, string>();
+  for (const e of dimensions.events) if (e.start_date) dates.set(e.event_id, e.start_date);
+  return dates;
+}
+
+/** The moon of a series' event week (null when the event has no start date). */
+export function seriesMoon(eventId: string, startDates: ReadonlyMap<string, string | null> | null): MoonInfo | null {
+  return moonPhase(startDates?.get(eventId));
+}
+
 /** Display fields of one series card. */
 export interface SeriesView {
   id: string;
   title: string;
   meta: string;
+  /** Moon phase of the series' event start date, or null when unknown. */
+  moon: MoonInfo | null;
   teamA: { name: string; href: string; logo: string | null; won: boolean; outcome: Outcome };
   teamB: { name: string; href: string; logo: string | null; won: boolean; outcome: Outcome };
   /** True when the winner was awarded the series rather than playing it out. */
@@ -615,7 +640,7 @@ export function latestResultText(series: SeriesSummary): string {
   return SERIES_STATUS[series.status];
 }
 
-export function seriesView(series: SeriesSummary): SeriesView {
+export function seriesView(series: SeriesSummary, startDates: ReadonlyMap<string, string | null> | null): SeriesView {
   const outcome = seriesOutcome(series);
   const result =
     series.winner && series.result_source !== 'none'
@@ -634,6 +659,7 @@ export function seriesView(series: SeriesSummary): SeriesView {
     id: series.series_id,
     title: `${series.team_a.name} vs ${series.team_b.name}`,
     meta,
+    moon: seriesMoon(series.event.event_id, startDates),
     teamA: { name: series.team_a.name, href: teamHref(series.team_a.team_id), logo: assetHref(series.team_a.logo), won: outcome.a === 'won', outcome: outcome.a },
     teamB: { name: series.team_b.name, href: teamHref(series.team_b.team_id), logo: assetHref(series.team_b.logo), won: outcome.b === 'won', outcome: outcome.b },
     awarded: outcome.awarded,

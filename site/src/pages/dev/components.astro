@@ -6,6 +6,7 @@
 import AppShell from '../../layouts/AppShell.astro';
 import Disclosure from '../../components/Disclosure.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import MoonCity from '../../components/MoonCity.astro';
 import DataTable from '../../components/DataTable.svelte';
 import StatTile from '../../components/StatTile.svelte';
 import EntityChip from '../../components/EntityChip.svelte';
@@ -38,6 +39,11 @@ import { PATCH_TREND_COLUMNS } from '../../lib/patch-trends';
 import { galleryLongSeries, galleryPatchRows, gallerySeries, galleryStrip, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
 import { liftHeroColour } from '../../lib/hero-colour';
 import { EVENT_COLUMNS, MATCH_HISTORY_COLUMNS, eventListRows, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
+import MoonPhase from '../../components/MoonPhase.svelte';
+import { moonPhase } from '../../lib/moon';
+import WeekStrip from '../../components/WeekStrip.astro';
+import { weekStripItems } from '../../lib/week-strip';
+import { hasData as hasGalleryData, loadMatches as loadGalleryMatches } from '../../lib/data';
 import { dataUrl } from '../../lib/nav';
 import { SAMPLE_NOTICE, heroes, match, playerSummaries, teams } from '../../fixtures/sample';
 import { playerColumns, playerRows } from '../../fixtures/tables';
@@ -358,6 +364,19 @@ const sections = [
 ] as const;
 
 const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const firstQuarter = moonPhase('2026-12-16');
+if (!firstQuarter) throw new Error('no moon phase');
+// One date per phase, 2026-12-09 is a new moon.
+const moonSamples = ['2026-12-09', '2026-12-12', '2026-12-16', '2026-12-20', '2026-12-24', '2026-12-27', '2026-12-31', '2027-01-03'].map((d) => {
+  const m = moonPhase(d);
+  if (!m) throw new Error(`no moon phase for ${d}`);
+  return m;
+});
+const weekSample = weekStripItems(
+  hasGalleryData('pages/matches.json') ? loadGalleryMatches().dimensions.events : [],
+  (id) => hasGalleryData(`pages/event/${id}.json`),
+  (id) => href(`event/${id}/`),
+);
 ---
 
 <AppShell
@@ -877,11 +896,15 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
             </>
           ))
         }
-        <h3 class="sub-h">Page header · compact with hero card art (character on the right from 1024 px, left edge faded)</h3>
+        <h3 class="sub-h">Page header · compact with Moon over the city (from 1024 px; the hero card art is no longer shown)</h3>
         <div class="banner-frame" data-header="compact-card">
-          <PageHeader art={exampleHero.art.background ? { background: exampleHero.art.background, accent: exampleHero.art.accent, card: exampleHero.art.card } : null} eyebrow="Directory" title="Compact header" subtitle="Hero card art, head and shoulders, in the art zone the text never reaches.">
+          <PageHeader liveMoon art={exampleHero.art.background ? { background: exampleHero.art.background, accent: exampleHero.art.accent, card: exampleHero.art.card } : null} eyebrow="Directory" title="Compact header" subtitle="The moon behind a 1920s skyline fills the art zone the text never reaches.">
             <p slot="meta">12 heroes · 340 matches</p>
           </PageHeader>
+        </div>
+        <h3 class="sub-h">MoonCity · first quarter, fixed phase (decorative; list pages use today's moon)</h3>
+        <div class="banner-frame moon-city-sample" data-header="moon-city">
+          <MoonCity phase={firstQuarter} />
         </div>
         <h3 class="sub-h">Page header · compact with background but no card (art dimmed to 16 % behind text)</h3>
         <div class="banner-frame" data-header="compact-art">
@@ -912,7 +935,7 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         <div class="banner-frame" data-roster-cards>
           <RosterCardsView cards={galleryCards} team="Team Alpha" colours={galleryColours} />
         </div>
-        <h3 class="sub-h">Page header · compact without art (the beam)</h3>
+        <h3 class="sub-h">Page header · compact without art (the beam; every header carries the static starfield)</h3>
         <div class="banner-frame" data-header="compact-beam">
           <PageHeader eyebrow="Reference" title="Compact header" subtitle="Pages without a hero keep the beam." />
         </div>
@@ -947,6 +970,19 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         <Disclosure summary="Show roster history" open>
           <p>The same component, starting open.</p>
         </Disclosure>
+        <h3 class="sub-h">MoonPhase · the eight phases (real phase of a date, lit on the right while waxing)</h3>
+        <div id="moon-sample" class="moon-row">
+          {moonSamples.map((m) => (
+            <figure class="moon-fig">
+              <MoonPhase phase={m} size={32} />
+              <figcaption aria-hidden="true">{m.name}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <h3 class="sub-h">WeekStrip · the last weeks as moons, the newest lit and ringed</h3>
+        <div id="week-strip-sample">
+          <WeekStrip items={weekSample} label="Recent weeks (sample)" />
+        </div>
         <h3 class="sub-h">MatchesExplorer · URL-bound filters, sample-size line with low-sample flag, table</h3>
         <MatchesExplorer client:visible payload={{ rows: exampleMatches.rows, dimensions: exampleMatches.dimensions }} filters={exampleFilters} />
       </div>
@@ -956,6 +992,11 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
 
 <style>
   /* The banner is full-bleed on its page; here it sits in a frame. */
+  .moon-city-sample {
+    position: relative;
+    isolation: isolate;
+    height: 114px;
+  }
   .banner-frame {
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -1215,5 +1256,18 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
   }
   .rings {
     gap: var(--space-8);
+  }
+  .moon-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+  }
+  .moon-fig {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
   }
 </style>

@@ -14,7 +14,7 @@ const art = latestEventHeaderArt();
 ---
 
 <AppShell title="Events" current="events" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Events' }]}>
-  <PageHeader art={art} eyebrow="Tournaments" title="Events" subtitle="Every Night Shift event in the archive, newest first, with how many of its games count in the stats.">
+  <PageHeader liveMoon art={art} eyebrow="Tournaments" title="Events" subtitle="Every Night Shift event in the archive, newest first, with how many of its games count in the stats.">
     <p slot="meta">{dimensions.events.length} events · {counted} counted games</p>
   </PageHeader>
   <div class="container page">

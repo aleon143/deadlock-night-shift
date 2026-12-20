@@ -12,7 +12,7 @@ const teams = hasData('pages/teams.json') ? loadTeams() : null;
 ---
 
 <AppShell title="Teams" current="teams" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Teams' }]}>
-  <PageHeader art={latestEventHeaderArt()} eyebrow="Directory" title="Teams" subtitle="Every team with a counted game. Team records use games where both teams and sides are known.">
+  <PageHeader liveMoon art={latestEventHeaderArt()} eyebrow="Directory" title="Teams" subtitle="Every team with a counted game. Team records use games where both teams and sides are known.">
     {teams && <p slot="meta">{teams.rows.length} teams</p>}
   </PageHeader>
   <div class="container page">

@@ -201,13 +201,15 @@ kbd {
     box-shadow:
       inset 3px 0 0 var(--accent),
       var(--lit-edge),
-      0 0 16px var(--glow);
+      0 0 16px var(--glow),
+      0 0 24px -8px var(--glow);
   }
   .result-card[data-winner-side='b']:hover {
     box-shadow:
       inset -3px 0 0 var(--accent),
       var(--lit-edge),
-      0 0 16px var(--glow);
+      0 0 16px var(--glow),
+      0 0 24px -8px var(--glow);
   }
 }
 
@@ -311,12 +313,14 @@ main section > h2:not(.card h2, .visually-hidden)::before,
 .result-card[data-winner-side='a'] {
   box-shadow:
     inset 3px 0 0 var(--accent),
-    var(--lit-edge);
+    var(--lit-edge),
+    0 0 24px -8px var(--glow);
 }
 .result-card[data-winner-side='b'] {
   box-shadow:
     inset -3px 0 0 var(--accent),
-    var(--lit-edge);
+    var(--lit-edge),
+    0 0 24px -8px var(--glow);
 }
 .result-card .game-winner {
   color: var(--text);
@@ -378,3 +382,33 @@ main section > h2:not(.card h2, .visually-hidden)::before,
     font-weight: 500;
     color: var(--text-muted);
   }
+
+/* Moon icon at the start of a card meta line. */
+.meta-moon {
+  margin-inline-end: var(--space-1);
+  display: inline-flex;
+}
+
+/* ── Starfield ─────────────────────────────────────────────────── */
+/* Decorative night sky behind page titles: 12 static dots, all visible (--text at 15 % alpha, so
+   --text-muted stays above 4.5:1 on the brightest pixel), no animation. */
+.starfield {
+  --star: color-mix(in srgb, var(--text) 15%, transparent);
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 8% 12%, var(--star) 50%, transparent 100%),
+    radial-gradient(2px 2px at 17% 70%, var(--star) 50%, transparent 100%),
+    radial-gradient(2px 2px at 26% 28%, var(--star) 50%, transparent 100%),
+    radial-gradient(2px 2px at 37% 84%, var(--star) 50%, transparent 100%),
+    radial-gradient(2px 2px at 46% 16%, var(--star) 50%, transparent 100%),
+    radial-gradient(2px 2px at 58% 52%, var(--star) 50%, transparent 100%),
+    radial-gradient(2px 2px at 66% 22%, var(--star) 50%, transparent 100%),
+    radial-gradient(2px 2px at 73% 78%, var(--star) 50%, transparent 100%),
+    radial-gradient(2px 2px at 81% 36%, var(--star) 50%, transparent 100%),
+    radial-gradient(2px 2px at 88% 14%, var(--star) 50%, transparent 100%),
+    radial-gradient(2px 2px at 93% 62%, var(--star) 50%, transparent 100%),
+    radial-gradient(2px 2px at 97% 30%, var(--star) 50%, transparent 100%);
+}

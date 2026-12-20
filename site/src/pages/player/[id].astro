@@ -52,7 +52,7 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
   current="players"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Players', href: href('players/') }, { label: name }]}
 >
-  <PageHeader art={art} eyebrow="Player" title={name} subtitle={p.player.name_source === 'account_id' ? 'Shown by account id: no handle on record.' : undefined}>
+  <PageHeader liveMoon art={art} eyebrow="Player" title={name} subtitle={p.player.name_source === 'account_id' ? 'Shown by account id: no handle on record.' : undefined}>
     <Fragment slot="meta">
       <span>
         <span class="eyebrow">Current team</span>{' '}

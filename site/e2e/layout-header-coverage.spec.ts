@@ -131,33 +131,39 @@ test.describe('compact page header with hero art (visual refresh 4)', () => {
   });
 });
 
-test.describe('compact page header with hero card art (task 10)', () => {
-  test('at 1280 the card shows clear of the text and the header stays short', async ({ page }) => {
+test.describe('compact page header with Moon over the city', () => {
+  test('at 1280 the moon city shows, no hero head floats, and the header stays short', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/heroes/');
     const header = page.locator('main header.page-header');
-    const card = header.locator('img.card');
-    await expect(card).toHaveCount(1);
-    await expect(card).toBeVisible();
-    await expect(card).toHaveAttribute('alt', '');
-    await expect(card).toHaveAttribute('aria-hidden', 'true');
-    await expect(card).toHaveAttribute('loading', 'lazy');
-    const cardBox = await card.boundingBox();
-    if (!cardBox) throw new Error('card has no box');
-    for (const sel of ['h1', '.subtitle', '.meta']) {
-      const el = header.locator(sel);
-      if ((await el.count()) === 0) continue;
-      const box = await el.first().boundingBox();
-      if (!box) continue;
-      const apart = box.x + box.width <= cardBox.x + 1 || box.y + box.height <= cardBox.y || box.y >= cardBox.y + cardBox.height;
-      expect(apart, `${sel} clear of the card`).toBe(true);
-    }
+    await expect(header.locator('img.card')).toHaveCount(0);
+    const city = header.locator('.moon-city');
+    await expect(city).toHaveCount(1);
+    await expect(city).toHaveAttribute('aria-hidden', 'true');
+    await expect(city.locator('svg.sky')).toBeVisible();
     expect((await header.boundingBox())?.height ?? 999).toBeLessThanOrEqual(130);
   });
 
-  test('at 375 the card is hidden', async ({ page }) => {
+  for (const path of ['/heroes/', '/matches/', '/teams/']) {
+    test(`at 1024 the moon city box stays clear of the text box, meta line included (${path})`, async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height: 800 });
+      await page.goto(path);
+      const header = page.locator('main header.page-header');
+      const city = await header.locator('.moon-city').boundingBox();
+      const innerBox = await header.locator('.inner').boundingBox();
+      const padRight = await header.locator('.inner').evaluate((el) => parseFloat(getComputedStyle(el).paddingRight));
+      const inner = innerBox ? { ...innerBox, width: innerBox.width - padRight } : null;
+      const parts = await Promise.all(['h1', '.subtitle', '.meta'].map(async (sel) => (await header.locator(sel).count()) > 0 ? header.locator(sel).first().boundingBox() : null));
+      if (!city || !inner) throw new Error('missing box');
+      for (const box of [inner, ...parts]) {
+        if (box) expect(box.x + box.width, 'text box ends before the moon city').toBeLessThanOrEqual(city.x + 1);
+      }
+    });
+  }
+
+  test('at 375 the moon city is hidden', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto('/heroes/');
-    await expect(page.locator('main header.page-header img.card')).toBeHidden();
+    await expect(page.locator('main header.page-header .moon-city')).toBeHidden();
   });
 });
