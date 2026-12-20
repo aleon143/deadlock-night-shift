@@ -96,8 +96,7 @@ const rows: TableRow[] = METRICS.map(([key, label, digits]) => {
   </PageHeader>
   <div class="container page">
     <p class="muted sample">
-      Scope: {page.scope.label} · {page.comparison.team_a.games} eligible games against each other · series count only with a
-      counted result{seriesRecord.unresolved > 0 ? ` (${seriesRecord.unresolved} without one)` : ''}
+      {page.scope.label} · {page.comparison.team_a.games} games{seriesRecord.unresolved > 0 ? ` · ${seriesRecord.unresolved} series without a result` : ''} · <a href={`${href('glossary/')}#series_result`}>How it's counted</a>
     </p>
 
     <section aria-labelledby="h-series">
@@ -122,7 +121,6 @@ const rows: TableRow[] = METRICS.map(([key, label, digits]) => {
         client:visible
         id="h2h-compare"
         caption={`Stat comparison, ${title}`}
-        note="Each team's eligible games against the other; n is the sample behind each value."
         columns={columns}
         rows={rows}
         pageSize={0}

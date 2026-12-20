@@ -34,7 +34,7 @@ const firstRows = headRows(payload.rows, INITIAL_ROWS, (row) => row.start_time);
   current="matches"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Matches' }]}
 >
-  <PageHeader liveMoon art={latestEventHeaderArt()} eyebrow="Archive" title="Matches" subtitle="Every counted game. Filters live in the address bar, so a filtered list can be shared or reloaded.">
+  <PageHeader liveMoon art={latestEventHeaderArt()} eyebrow="Archive" title="Matches" subtitle="Every counted game.">
     <p slot="meta">{payload.rows.length} matches</p>
   </PageHeader>
   <div class="container">

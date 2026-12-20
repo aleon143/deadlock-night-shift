@@ -105,56 +105,16 @@ test.describe('moonlit', () => {
 });
 
 test.describe('moonlit week strip', () => {
-  const datedEvents = () =>
-    fixture<EventsDimension>('facts/player_match.json')
-      .dimensions.events.filter((e) => e.start_date)
-      .sort((a, b) => a.order - b.order);
-
-  test('moonlit: home week strip', async ({ page, request }) => {
-    const expected = Math.min(8, datedEvents().length);
-    const shown = datedEvents().slice(-expected);
-    const pages = new Set(fixtureIds('event'));
-    expect(shown.some((e) => pages.has(e.event_id))).toBe(true);
+  test('clarity: the home page has no week strip', async ({ page }) => {
     await page.goto('/');
-    const nav = page.getByRole('navigation', { name: 'Recent weeks' });
-    const items = nav.locator('li');
-    await expect(nav.locator('.caption')).toHaveText(
-      expected === 1 ? 'The latest week, with the moon on its date' : `The last ${expected} weeks, each with the moon on its date`,
-    );
-    await expect(items).toHaveCount(expected);
-    for (let i = 0; i < expected; i++) {
-      const item = items.nth(i);
-      await expect(item.locator('.moon')).toHaveCount(1);
-      const id = shown[i]?.event_id as string;
-      const link = item.locator('a');
-      if (pages.has(id)) {
-        await expect(link).toHaveCount(1);
-        const href = (await link.getAttribute('href')) as string;
-        expect(href.endsWith(`event/${id}/`), href).toBe(true);
-        expect((await request.get(href)).status()).toBe(200);
-      } else {
-        await expect(link).toHaveCount(0);
-      }
-    }
-    const current = nav.locator('[aria-current="true"]');
-    await expect(current).toHaveCount(1);
-    await expect(current).toContainText(datedEvents().at(-1)?.name.replace(/^Night Shift /, '') as string);
-    await expect(items.last().locator('[aria-current="true"]')).toHaveCount(1);
-    await expectNoSeriousA11yViolations(page);
+    await expect(page.getByRole('navigation', { name: 'Recent weeks' })).toHaveCount(0);
+    await expect(page.locator('.week-strip')).toHaveCount(0);
+    await expect(page.getByText('with the moon on its date')).toHaveCount(0);
   });
 
-  test('moonlit: week strip does not overflow at 375 px', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto('/');
-    await expect(page.getByRole('navigation', { name: 'Recent weeks' })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  });
-
-  test('moonlit: gallery shows the week strip', async ({ page }) => {
+  test('clarity: the gallery has no week strip', async ({ page }) => {
     await page.goto('/dev/components/');
-    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => d.setAttribute('open', '')));
-    await expect(page.locator('#week-strip-sample li')).not.toHaveCount(0);
-    await expect(page.locator('#week-strip-sample .caption')).toContainText('with the moon on its date');
+    await expect(page.locator('#week-strip-sample')).toHaveCount(0);
   });
   test('moonlit: page titles sit on a starfield', async ({ page }) => {
     for (const path of ['/', '/team/cloud9/']) {
@@ -268,8 +228,6 @@ test.describe('moonlit week strip', () => {
     await expect(list).toBeVisible();
     await expect(list).toHaveAttribute('data-phase', String(moonPhase(new Date().toISOString())?.index));
     expect((await page.locator('tbody td .moon svg').first().boundingBox())?.width).toBe(20);
-    await page.goto('/');
-    expect((await page.getByRole('navigation', { name: 'Recent weeks' }).locator('.moon svg').first().boundingBox())?.width).toBe(30);
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto('/events/');
     await expect(page.locator('main header.page-header .moon-city')).toBeHidden();

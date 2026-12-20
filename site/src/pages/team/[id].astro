@@ -82,7 +82,7 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
     <div class="top">
       <section aria-labelledby="h-record">
         <h2 id="h-record">Record</h2>
-        <p class="muted sample">Scope: {t.scope.label} · {t.record.games} games with both teams and sides known</p>
+        <p class="muted sample">{t.scope.label} · {t.record.games} games · <a href={`${href('glossary/')}#win_rate`}>How it's counted</a></p>
         <div class="tiles">
           <StatTile label="Win rate" value={winRate.value} digits={1} unit="%" n={winRate.n} interval={winRate.interval} unavailableReason={winRate.unavailableReason} lowSample={winRate.lowSample} />
           {

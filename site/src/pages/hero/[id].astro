@@ -51,7 +51,7 @@ const trends = [
     <section aria-labelledby="h-record">
       <h2 id="h-record">Pick, ban and win rate</h2>
       <p class="muted sample">
-        Scope: {h.scope.label} · picked in {h.record.picks} of {h.record.pick_rate.denominator} matches · {h.record.wins}–{h.record.losses}
+        {h.scope.label} · picked in {h.record.picks} of {h.record.pick_rate.denominator} matches · {h.record.wins}–{h.record.losses} · <a href={`${href('glossary/')}#pick_rate`}>How it's counted</a>
       </p>
       <div class="tiles" data-testid="record-tiles" style={hue ? `--tile-hue: ${hue}` : undefined}>
         <StatTile
@@ -121,7 +121,6 @@ const trends = [
             unit={t.unit}
             countLabel="Picks"
             points={trendPoints(t.rows)}
-            footnote={`Win rate per ${t.unit} with its 95% Wilson interval; the dashed line is 50%. Oldest first.`}
           />
           <Disclosure summary={`Show the table by ${t.unit}`}>
             <DataTable
@@ -142,7 +141,7 @@ const trends = [
 
     <section aria-labelledby="h-top">
       <h2 id="h-top">Top players</h2>
-      <p class="muted sample">Players with at least {h.top_players_min_games} games on {name}; win rates under 10 games are flagged.</p>
+      <p class="muted sample">Players with {h.top_players_min_games}+ games on {name}.</p>
       <DataTable
         client:visible
         id="top-players"

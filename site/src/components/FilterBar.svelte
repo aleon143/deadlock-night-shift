@@ -1,14 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { FILTER_EVENT, schemaFromFilters, type FilterDef } from '../lib/filters';
+  import { href } from '../lib/nav';
   import { defaults, mergeQuery, parseQuery } from '../lib/url-state';
 
   interface Props {
     filters: FilterDef[];
     /** Accessible name, e.g. "Match filters". */
     label?: string;
+    /** Glossary entry (`metric_id`) behind the "How it's counted" link at the end of the scope line. */
+    howTo?: string;
   }
-  let { filters, label = 'Filters' }: Props = $props();
+  let { filters, label = 'Filters', howTo }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const schema = schemaFromFilters(filters);
@@ -78,14 +81,13 @@
     <button type="button" class="btn reset" onclick={reset} disabled={active.length === 0}>Reset</button>
   </div>
   <p class="summary" aria-live="polite">
-    {#if active.length === 0}
-      <span class="muted">Scope: all eligible games</span>
-    {:else}
+    {#if active.length > 0}
       <span class="muted">Scope:</span>
       {#each active as { f, value } (f.key)}
         <span class="pill"><span class="muted">{f.label}</span> {optionLabel(f, value)}</span>
       {/each}
     {/if}
+    {#if howTo}<a class="how" href={`${href('glossary/')}#${howTo}`}>How it's counted</a>{/if}
   </p>
 </form>
 
@@ -165,6 +167,9 @@
     gap: var(--space-2);
     min-height: 22px;
     font-size: var(--text-xs);
+  }
+  .how {
+    margin-left: auto;
   }
   .pill {
     padding: 2px var(--space-2);

@@ -79,7 +79,7 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
 
     <section aria-labelledby="h-record">
       <h2 id="h-record">Record and averages</h2>
-      <p class="muted sample">Scope: {p.scope.label} · {p.record.games} games · {p.record.wins}–{p.record.losses}</p>
+      <p class="muted sample">{p.scope.label} · {p.record.games} games · {p.record.wins}–{p.record.losses} · <a href={`${href('glossary/')}#win_rate`}>How it's counted</a></p>
       <div class="tiles">
         <StatTile
           label="Win rate"
@@ -109,7 +109,6 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
         id="by-patch"
         caption="By patch"
         hideCaption
-        note="Every counted game, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample."
         columns={PATCH_TREND_COLUMNS}
         rows={byPatch}
         pageSize={0}
@@ -136,7 +135,7 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
 
     <section aria-labelledby="h-form">
       <h2 id="h-form">Form</h2>
-      <FormChart client:visible points={formPoints(p.form)} footnote="Win rate per event with its 95% Wilson interval; the dashed line is 50%." />
+      <FormChart client:visible points={formPoints(p.form)} />
     </section>
 
     <section aria-labelledby="h-mates">

@@ -113,7 +113,7 @@
 </script>
 
 <div class="explorer">
-  <FilterBar {filters} label="Match filters" />
+  <FilterBar {filters} label="Match filters" howTo="games" />
 
   <p class="sample" aria-live="polite" data-testid="sample-size">
     {#if partial && rowsError === null}

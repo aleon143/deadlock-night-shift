@@ -68,7 +68,7 @@ const diagnostics = coverage.events.filter((e) => e.diagnostics.length > 0);
   current="coverage"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Coverage' }]}
 >
-  <PageHeader eyebrow="Reference" title="Coverage" subtitle="Every registered game by status. Only counted games feed the stats; the rest are listed with the reason.">
+  <PageHeader eyebrow="Reference" title="Coverage" subtitle="Every registered game by status.">
     <p slot="meta">
       Last sync: {coverage.last_sync_utc ? <time datetime={coverage.last_sync_utc}>{formatDateTime(coverage.last_sync_utc)}</time> : 'Not recorded'}
     </p>

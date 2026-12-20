@@ -10,7 +10,6 @@
   import { matchHref, playerFilterDefs, playerHref, playerQuery, teamHref } from '../lib/entity-tables';
   import { FILTER_EVENT, schemaFromFilters, type FilterDef } from '../lib/filters';
   import { DASH, formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
-  import { LOW_SAMPLE_GAMES } from '../lib/metrics';
   import { assetHref, href, teamLogoCell } from '../lib/nav';
   import type { Column, RichCell, TableRow } from '../lib/table-types';
   import { parseQuery } from '../lib/url-state';
@@ -145,8 +144,6 @@
       mode === 'average' ? `Players with ${query.minGames}+ games` : 'Every player, no games threshold',
       `top ${payload.top_n}`,
       ranking && ranking.unranked > 0 ? `${ranking.unranked} without a recorded value not ranked` : null,
-      `samples under ${LOW_SAMPLE_GAMES} games are flagged`,
-      board.metric_id === 'win_rate' && mode === 'average' ? 'win rate with 95% Wilson interval' : null,
     ]
       .filter(Boolean)
       .join(' · '),
@@ -222,7 +219,7 @@
 </script>
 
 <div class="explorer">
-  <FilterBar {filters} label={filterLabel} />
+  <FilterBar {filters} label={filterLabel} howTo="win_rate" />
   {#if view === 'loading'}
     <LoadingState variant="table" rows={6} label="Recomputing leaderboards for this scope" />
   {:else if view === 'error'}

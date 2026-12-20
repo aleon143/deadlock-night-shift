@@ -16,20 +16,17 @@ interface Props {
 const { rows, columns } = Astro.props;
 const recent = latest(rows.filter((r) => r.id !== 'unknown'), 5);
 const common = { hideCaption: true, columns, pageSize: 0, emptyTitle: 'No games', emptyMessage: 'No counted games.' };
-const fullNote =
-  'Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample.';
-const recentNote = `The five most recent patches; open "Show all ${rows.length} patches" for every patch. Win rate with its 95% Wilson interval; under 10 games is flagged low sample.`;
 ---
 
 {
   rows.length > 5 ? (
     <>
-      <DataTable client:visible id="by-patch-recent" caption="By patch" rows={recent} note={recentNote} {...common} />
+      <DataTable client:visible id="by-patch-recent" caption="By patch" rows={recent} {...common} />
       <Disclosure summary={`Show all ${rows.length} patches`}>
-        <DataTable client:visible id="by-patch" caption="By patch, all patches" rows={rows} note={fullNote} {...common} />
+        <DataTable client:visible id="by-patch" caption="By patch, all patches" rows={rows} {...common} />
       </Disclosure>
     </>
   ) : (
-    <DataTable client:visible id="by-patch" caption="By patch" rows={rows} note={fullNote} {...common} />
+    <DataTable client:visible id="by-patch" caption="By patch" rows={rows} {...common} />
   )
 }

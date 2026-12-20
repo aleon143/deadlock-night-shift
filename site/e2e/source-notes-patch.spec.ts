@@ -73,19 +73,15 @@ test.describe('source notes and per-patch trends', () => {
     const roster = page.getByRole('table', { name: `${side.team.name} roster` });
     await expect(roster.locator('tbody tr')).toHaveCount(side.roster.length);
     await expect(roster).not.toContainText('No games in window');
-    await expect(page.getByText('stats are over all their counted games').first()).toBeVisible();
-    // The intro and the roster caption agree: the cutoff covers head-to-head and recent form
-    // only, and the intro points to the caption of each roster on the all-games fallback.
+    // The intro is one short line (the cutoff covers head-to-head and form only); each roster
+    // caption says "all counted games" for a roster on the all-games fallback.
     const intro = page.getByTestId('series-scope');
-    await expect(intro).toContainText('Head-to-head and recent form count only what started before');
+    await expect(intro).toContainText('Head-to-head and form count only what started before');
     await expect(intro).not.toContainText('roster stats count only');
+    await expect(intro.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#series_result$/);
     for (const s of [series.team_a, series.team_b]) {
-      await expect(intro).toContainText(s.team.name);
-      await expect(page.getByRole('table', { name: `${s.team.name} roster` })).toHaveAccessibleDescription(
-        /stats are over all their counted games/,
-      );
+      await expect(page.getByRole('table', { name: `${s.team.name} roster` })).toHaveAccessibleDescription(/all counted games/);
     }
-    await expect(intro).toContainText("roster's caption");
     await expectNoSeriousViolations(page);
   });
 });

@@ -12,6 +12,7 @@
     formatSigned,
     formatSouls,
   } from '../lib/format';
+  import { splitVisible } from '../lib/disclosure';
   import { barWidth, cellNumber, columnMaxima } from '../lib/table-bars';
   import EmptyState from './EmptyState.svelte';
   import LowSampleBadge from './LowSampleBadge.svelte';
@@ -172,7 +173,19 @@
   function goTo(p: number) {
     page = Math.max(1, Math.min(pages, p));
   }
+  /** A hero pool shows this many heroes; the rest sit behind "+N more". */
+  const POOL_VISIBLE = 5;
 </script>
+
+{#snippet poolItem(item: RichCell)}
+  <li class="first">
+    {#if item.portrait !== undefined}
+      {@render portraitBox(item)}
+    {/if}
+    {#if item.href}<a class="entity" href={item.href}>{item.text}</a>{:else}<span>{item.text}</span>{/if}
+    {#if item.sub}<span class="sub">{item.sub}</span>{/if}
+  </li>
+{/snippet}
 
 {#snippet portraitBox(c: RichCell, lg = false)}
   <span class="portrait" class:lg style:--ring={c.hue ?? 'var(--hero-fallback)'} aria-hidden="true">
@@ -285,16 +298,23 @@
                     class:missing={cell === null || cell === undefined}
                   >
                     {#if r?.items}
+                      {@const pool = splitVisible(r.items, POOL_VISIBLE)}
                       <ul class="items">
-                        {#each r.items as item, i (item.href ?? `${i}:${item.text}`)}
-                          <li class="first">
-                            {#if item.portrait !== undefined}
-                              {@render portraitBox(item)}
-                            {/if}
-                            {#if item.href}<a class="entity" href={item.href}>{item.text}</a>{:else}<span>{item.text}</span>{/if}
-                            {#if item.sub}<span class="sub">{item.sub}</span>{/if}
-                          </li>
+                        {#each pool.shown as item, i (item.href ?? `${i}:${item.text}`)}
+                          {@render poolItem(item)}
                         {/each}
+                        {#if pool.rest.length > 0}
+                          <li class="more">
+                            <details class="pool-more">
+                              <summary>+{pool.rest.length} more</summary>
+                              <ul class="items">
+                                {#each pool.rest as item, i (item.href ?? `${i}:${item.text}`)}
+                                  {@render poolItem(item)}
+                                {/each}
+                              </ul>
+                            </details>
+                          </li>
+                        {/if}
                       </ul>
                     {:else if r?.portrait !== undefined}
                       <span class="first">
@@ -542,6 +562,22 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .pool-more summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: var(--accent);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .pool-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .pool-more[open] > summary {
+    margin-bottom: var(--space-1);
   }
   .portrait {
     display: grid;

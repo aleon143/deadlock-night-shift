@@ -103,11 +103,11 @@ test.describe('declutter: long-list sections (gallery samples)', () => {
     await expect(details.locator('#by-patch-scroll tbody tr')).toHaveCount(8);
   });
 
-  test('patch trend: the preview note describes its own scope', async ({ page }) => {
+  test('patch trend: no method note under the tables', async ({ page }) => {
     await page.goto('/dev/components/');
     const root = page.locator('#patch-trend-sample');
     await expect(root.locator('#by-patch-recent-scroll')).toBeAttached();
-    await expect(root.getByText(/The five most recent patches/)).toHaveCount(1);
+    await expect(root.locator('.dt-note')).toHaveCount(0);
   });
 });
 
