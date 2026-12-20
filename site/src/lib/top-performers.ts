@@ -1,6 +1,5 @@
 /** Home top performers: one group per stat, the leaders first (the export already ranks). */
 import type { TopPerformer } from './contracts.gen';
-import { LOW_SAMPLE_GAMES, isLowSample } from './metrics';
 
 export interface PerformerGroup {
   metricId: string;
@@ -21,7 +20,3 @@ export function groupTopPerformers(rows: TopPerformer[], perMetric = 3): Perform
   return [...groups.values()];
 }
 
-/** True when every row is under the low-sample threshold; false for an empty list. */
-export function allLowSample(rows: TopPerformer[], threshold = LOW_SAMPLE_GAMES): boolean {
-  return rows.length > 0 && rows.every((r) => isLowSample(r.stat.n, threshold));
-}

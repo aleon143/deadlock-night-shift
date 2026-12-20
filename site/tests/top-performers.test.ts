@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TopPerformer } from '../src/lib/contracts.gen';
-import { allLowSample, groupTopPerformers } from '../src/lib/top-performers';
+import { groupTopPerformers } from '../src/lib/top-performers';
 
 const row = (metric: string, i: number, n = 2): TopPerformer =>
   ({
@@ -24,13 +24,5 @@ describe('groupTopPerformers', () => {
     const groups = groupTopPerformers([row('kda', 1)]);
     expect(groups).toHaveLength(1);
     expect(groups[0]?.rows).toHaveLength(1);
-  });
-});
-
-describe('allLowSample', () => {
-  it('is true only when every row is low', () => {
-    expect(allLowSample([row('kda', 1), row('kda', 2)])).toBe(true);
-    expect(allLowSample([row('kda', 1), row('kda', 2, 12)])).toBe(false);
-    expect(allLowSample([])).toBe(false);
   });
 });

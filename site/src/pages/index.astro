@@ -11,7 +11,6 @@ import PageHeader from '../components/PageHeader.astro';
 import RuneRing from '../components/RuneRing.svelte';
 import DataTable from '../components/DataTable.svelte';
 import EmptyState from '../components/EmptyState.svelte';
-import LowSampleBadge from '../components/LowSampleBadge.svelte';
 import LatestEventPanelView from '../components/LatestEventPanel.astro';
 import SideBadge from '../components/SideBadge.svelte';
 import ResultTag from '../components/ResultTag.astro';
@@ -23,8 +22,7 @@ import { latestResultText, seriesOutcome } from '../lib/entity-tables';
 import { latestEventPanel } from '../lib/latest-event';
 import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
 import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/matches-list';
-import { LOW_SAMPLE_GAMES, isLowSample } from '../lib/metrics';
-import { allLowSample, groupTopPerformers } from '../lib/top-performers';
+import { groupTopPerformers } from '../lib/top-performers';
 import { assetHref, href, teamLogoCell } from '../lib/nav';
 import { isGrandFinal } from '../lib/stage-region';
 import { weekStandingsBlocks } from '../lib/week-standings';
@@ -45,7 +43,6 @@ const performerGroups = groupTopPerformers(home?.top_performers ?? []).flatMap((
   const [lead, ...rest] = g.rows;
   return lead ? [{ metricId: g.metricId, lead, rest }] : [];
 });
-const performersAllLow = allLowSample(performerGroups.flatMap((g) => [g.lead, ...g.rest]));
 const statText = (t: NonNullable<PageHome>['top_performers'][number]) =>
   t.stat.value === null ? REASON_LABELS[t.stat.unavailable_reason] : formatDecimal(t.stat.value, metricDigits(t.metric_id));
 
@@ -227,12 +224,6 @@ const counters: [string, number | null][] = home
           <section aria-labelledby="top-title">
             <div class="section-head">
               <h2 id="top-title">Top performers<span class="muted">: last event</span></h2>
-              {performersAllLow && (
-                <p class="low-group">
-                  <LowSampleBadge />
-                  <span class="muted low-note">Every player here has under {LOW_SAMPLE_GAMES} games</span>
-                </p>
-              )}
             </div>
             {home.top_performers.length === 0 ? (
               <div class="card"><EmptyState title="No top performers" message="No player met the minimum games in the last event." /></div>
@@ -256,7 +247,7 @@ const counters: [string, number | null][] = home
                           )}
                         </p>
                         <p class="n muted num">
-                          n = {formatInt(lead.stat.n)} games {!performersAllLow && isLowSample(lead.stat.n) && <LowSampleBadge n={lead.stat.n} />}
+                          n = {formatInt(lead.stat.n)} games
                         </p>
                       </div>
                       {rest.length > 0 && (
@@ -267,7 +258,6 @@ const counters: [string, number | null][] = home
                                 <span class="performer-rank num" data-rank={i + 2} aria-hidden="true">{i + 2}</span><span class="visually-hidden">Rank {i + 2}: </span>
                                 <a class="entity" href={href(`player/${t.player.account_id}/`)}>{t.player.name}</a>
                                 {t.team && <span class="muted"> · <a href={href(`team/${t.team.team_id}/`)}>{t.team.name}</a></span>}
-                                {!performersAllLow && isLowSample(t.stat.n) && <LowSampleBadge n={t.stat.n} compact />}
                               </span>
                               <span class="runner-val">
                                 <span class={t.stat.value === null ? 'reason' : 'num'}>{statText(t)}</span>
@@ -489,16 +479,6 @@ const counters: [string, number | null][] = home
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    font-size: var(--text-xs);
-  }
-  .low-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-    margin: 0 0 0 auto;
-  }
-  .low-note {
     font-size: var(--text-xs);
   }
   .runner-val {
