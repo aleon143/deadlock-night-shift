@@ -92,6 +92,12 @@ test.describe('event page: links to details read as buttons', () => {
       expect(style.border).toBe(style.accentRgb);
       expect(style.width).toBe('1px');
     }
+    // Keyboard focus keeps the standard §13 ring (2px accent), not the hover glow.
+    for (const link of [details, game]) {
+      await link.focus();
+      const shadow = await link.evaluate((el) => getComputedStyle(el).boxShadow);
+      expect(shadow).toMatch(/0px 0px 0px 2px/);
+    }
     await expectNoSeriousA11yViolations(page);
   });
 });

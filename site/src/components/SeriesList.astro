@@ -163,6 +163,10 @@ const Title = `h${level}` as 'h3' | 'h4';
     background: color-mix(in srgb, var(--accent) 22%, transparent);
     box-shadow: 0 0 10px var(--glow);
   }
+  .details:focus-visible,
+  .game > a:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
   .games {
     display: flex;
     flex-direction: column;
