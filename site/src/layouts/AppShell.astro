@@ -9,7 +9,8 @@ import '@fontsource/cinzel/latin-800.css';
 import '@fontsource/cinzel/latin-900.css';
 import '../styles/base.css';
 import GlobalSearch from '../components/GlobalSearch.svelte';
-import { NAV, dataUrl, href, type NavKey } from '../lib/nav';
+import { dataUrl, href, type NavKey } from '../lib/nav';
+import { mainNav } from '../components/about-nav';
 
 export interface Crumb {
   label: string;
@@ -27,6 +28,7 @@ interface Props {
 }
 
 const { title, description = 'Deadlock Night Shift statistics: matches, players, teams and heroes.', current, breadcrumbs = [], noindex = false } = Astro.props;
+const navItems = mainNav(current);
 const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Shift Stats`;
 ---
 
@@ -55,9 +57,9 @@ const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Sh
         <nav aria-label="Main">
           <ul class="nav">
             {
-              NAV.map((item) => (
+              navItems.map((item) => (
                 <li>
-                  <a href={href(item.path)} aria-current={current === item.key ? 'page' : undefined}>
+                  <a href={href(item.path)} aria-current={item.active ? 'page' : undefined}>
                     {item.label}
                   </a>
                 </li>
@@ -157,7 +159,7 @@ const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Sh
   }
   /*
    * Two rows at every width: brand and search, then the navigation on its own row, which
-   * scrolls by itself if it ever outgrows the container. Eleven links, the brand and a usable
+   * scrolls by itself if it ever outgrows the container. Eleven links (eight since 2026-12-20), the brand and a usable
    * search box need about 1,480 px, more than the 1,280 px container, so a single row
    * overflowed the header (Codex phase 5 r1).
    */

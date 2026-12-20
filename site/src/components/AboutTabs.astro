@@ -1,0 +1,75 @@
+---
+/**
+ * Tab strip shared by the three "About the data" pages (owner decision 2026-12-20): real links,
+ * not JS tabs, so each page keeps its URL and anchors. The current page is marked with
+ * aria-current and the accent underline of the main nav's active link.
+ */
+import { href, type NavKey } from '../lib/nav';
+import { ABOUT_LABEL, ABOUT_TABS } from './about-nav';
+
+interface Props {
+  /** The page this strip sits on. */
+  current: NavKey;
+  /** Landmark name; only the gallery, which shows several strips, overrides it. */
+  label?: string;
+}
+const { current, label = ABOUT_LABEL } = Astro.props;
+---
+
+<nav class="about-tabs" aria-label={label}>
+  <ul class="container">
+    {
+      ABOUT_TABS.map((t) => (
+        <li>
+          <a href={href(t.path)} aria-current={t.key === current ? 'page' : undefined}>
+            {t.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .about-tabs {
+    margin-bottom: var(--space-6);
+    border-bottom: 1px solid var(--border);
+  }
+  ul {
+    display: flex;
+    gap: var(--space-1);
+    margin: 0 auto;
+    padding-block: 0;
+    list-style: none;
+    overflow-x: auto;
+  }
+  a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 var(--space-3);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  a:hover {
+    color: var(--text);
+  }
+  a[aria-current='page'] {
+    color: var(--text);
+  }
+  a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: 0;
+    height: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 8px 1px var(--glow);
+  }
+</style>

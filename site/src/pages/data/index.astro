@@ -7,6 +7,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import AboutTabs from '../../components/AboutTabs.astro';
 import DataTable from '../../components/DataTable.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import type { ExportsIndex } from '../../lib/contracts.gen';
@@ -71,7 +72,8 @@ const rows: TableRow[] = [...groups].sort(([a], [b]) => a.localeCompare(b)).map(
 ---
 
 <AppShell title="Data" current="data" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Data' }]}>
-  <PageHeader eyebrow="Open data" title="Data exports" subtitle="The JSON behind every number." />
+  <PageHeader eyebrow="About the data" title="Data exports" subtitle="The JSON behind every number." />
+  <AboutTabs current="data" />
   <div class="container page">
     <section class="block" aria-labelledby="h-files">
       <h2 id="h-files">Files</h2>
