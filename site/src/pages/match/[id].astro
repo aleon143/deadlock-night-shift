@@ -16,8 +16,7 @@ import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import SideBadge from '../../components/SideBadge.svelte';
 import type { Lane, ObjectiveKind, Side } from '../../lib/contracts.gen';
 import { hasData, heroHeaderArt, loadMatch, loadMatches, matchIds } from '../../lib/data';
-import { eventStartDates } from '../../lib/entity-tables';
-import { moonPhase } from '../../lib/moon';
+import { eventStartDates, seriesMoon } from '../../lib/entity-tables';
 import { winnerTopKillerHero } from '../../lib/header-art';
 import { formatDuration } from '../../lib/format';
 import { REASON_LABELS, SIDE_LABELS, STAGE_LABELS, formatDateTime } from '../../lib/matches-list';
@@ -52,7 +51,7 @@ const winnerName = teamName(h.winning_side);
 // Art: the hero of the winning side's top killer.
 const art = heroHeaderArt(winnerTopKillerHero(m.sides));
 // One week, one moon: the header's moon is the moon of the event's start date (none when unknown).
-const cityMoon = moonPhase((hasData('pages/matches.json') ? eventStartDates(loadMatches().dimensions) : new Map<string, string>()).get(h.event.event_id));
+const cityMoon = seriesMoon(h.event.event_id, hasData('pages/matches.json') ? eventStartDates(loadMatches().dimensions) : null);
 const sides = (['amber', 'sapphire'] as const).map(sideOf).filter((s) => s !== undefined);
 
 /** "12:34", or the contract's reason when the time is unavailable. */

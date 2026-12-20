@@ -273,20 +273,52 @@ test.describe('moonlit week strip', () => {
     await expect(page.locator('main header.page-header .moon-city')).toBeHidden();
   });
 
-  test('moonlit: a match header carries its event week moon, not today', async ({ page }) => {
+  test('moonlit: match and series headers carry their event week moon, exact path, not today', async ({ page }) => {
     const events = fixture<EventsDimension>('facts/player_match.json').dimensions.events;
     await page.setViewportSize({ width: 1280, height: 800 });
+    const cases: { path: string; eventId: string }[] = [
+      ...fixtureIds('match').map((id) => ({ path: `/match/${id}/`, eventId: fixture<{ header: { event: { event_id: string } } }>(`pages/match/${id}.json`).header.event.event_id })),
+      ...fixtureIds('series').map((id) => ({ path: `/series/${id}/`, eventId: fixture<{ series: { event: { event_id: string } } }>(`pages/series/${id}.json`).series.event.event_id })),
+    ];
     let checked = 0;
-    for (const id of fixtureIds('match')) {
-      await page.goto(`/match/${id}/`);
+    const kinds = new Set<string>();
+    for (const c of cases) {
+      await page.goto(c.path);
       const header = page.locator('main header.page-header');
       if ((await header.getAttribute('data-art')) !== 'yes') continue;
-      const eventName = ((await header.locator('.eyebrow').textContent()) ?? '').trim();
-      const ev = events.find((e) => eventName.includes(e.name));
+      const start = events.find((e) => e.event_id === c.eventId)?.start_date;
       const city = header.locator('.moon-city');
-      if (!ev?.start_date) throw new Error(`no dated event for ${id}: ${eventName}`);
-      await expect(city).toHaveAttribute('data-phase', String(moonPhase(ev.start_date)?.index));
-      await expect(city).not.toHaveAttribute('data-live', 'yes');
+      const phase = moonPhase(start);
+      if (!phase) {
+        await expect(city, c.path).toHaveCount(0);
+      } else {
+        await expect(city, c.path).toHaveAttribute('data-phase', String(phase.index));
+        await expect(city).not.toHaveAttribute('data-live', 'yes');
+        await expect(city.locator('path.lit'), c.path).toHaveAttribute('d', litPath(phase.fraction, 46, 50, 50));
+      }
+      kinds.add(c.path.split('/')[1] as string);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+    expect([...kinds].sort()).toEqual(['match', 'series']);
+  });
+
+  test('moonlit: the halo uses the theme accent, never the hero accent', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const theme = [110, 231, 224];
+    let checked = 0;
+    for (const path of ['/events/', '/teams/', '/event/ns-week-03/', '/event/ns-week-04/', '/event/shift06-apac/']) {
+      await page.goto(path);
+      const header = page.locator('main header.page-header');
+      if ((await header.getAttribute('data-art')) !== 'yes') continue;
+      const hex = (await header.evaluate((el) => getComputedStyle(el).getPropertyValue('--hero-accent'))).trim();
+      const m = /^#([0-9a-f]{6})$/i.exec(hex);
+      if (!m) continue;
+      const rgb = [0, 2, 4].map((i) => parseInt((m[1] as string).slice(i, i + 2), 16));
+      if (rgb.join() === theme.join()) continue;
+      const filter = await header.locator('.orb').evaluate((el) => getComputedStyle(el).filter);
+      expect(filter, path).toContain(`rgb(${theme.join(', ')})`);
+      expect(filter, path).not.toContain(`rgb(${rgb.join(', ')})`);
       checked++;
     }
     expect(checked).toBeGreaterThan(0);
@@ -304,7 +336,7 @@ test.describe('moonlit week strip', () => {
       if (!expected) throw new Error('no phase');
       const fresh = await page.context().newPage();
       await fresh.setViewportSize({ width: 1280, height: 800 });
-      await fresh.clock.install({ time: new Date(iso) });
+      await fresh.clock.setFixedTime(new Date(iso));
       await fresh.goto('/events/');
       const city = fresh.locator('main header.page-header .moon-city');
       await expect(city).toHaveAttribute('data-phase', String(expected.index));
