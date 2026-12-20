@@ -49,3 +49,24 @@ keep the rest one click away.
 - Whether "By patch" duplicates the 5 latest rows in the full table (acceptable) or shows only
   the older ones (also acceptable); pick the simpler.
 - The top-3 tile layout, within existing tile styles.
+
+## Addendum: more vibrant (owner, 2026-12-19: "Combine into one PR", "Yes, all five")
+
+Same PR. Reuse the site's own colour sources (hero colours from `heroColours()`, team logos
+from `team_ref.logo`, existing tokens); no new palette or tokens.
+
+1. **Team logos** on every result card (home Latest results and `SeriesList` cards), beside each
+   team name, and on the leader of each home top-performer tile. Teams without a logo stay text.
+2. **Home Hero pick leaders:** hero-colour rows and portrait rings plus a hero-colour bar under
+   pick rate, as the team page's hero pool does (`hue`, `bar: { hue: 'row' }`).
+3. **Hero page:** the record stat tiles are tinted with that hero's colour (a top edge in the hue
+   and a faint hue-mixed background); text contrast stays ≥ 4.5:1. A hero with no colour keeps
+   today's tiles.
+4. **Section headings:** a small accent lozenge before each page section's h2 (`main` sections
+   only; not card titles, not the footer). **Cards:** a soft glow and stronger border on hover
+   for cards that contain a link; it must keep the winner accent edge and the focus ring, and
+   respect `prefers-reduced-motion` (no transition then).
+5. **Top-performer tiles:** rank numbers 1–2–3, and the leader block lightly tinted
+   (`--accent-tint`).
+
+Anti-goals as above: no data removed, colour never the only cue, gallery shows any new pattern.

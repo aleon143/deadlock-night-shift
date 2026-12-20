@@ -97,3 +97,37 @@
 - [ ] **Step 6: Implement** the home tile: eyebrow (metric link, as today), the leader's value large plus name · team, then rows 2–3 as a compact list `name · team … value` (value `num`, muted team); per-row `LowSampleBadge` only when `!allLowSample(...)` and that row is low; when all low, one `LowSampleBadge`-style note in the section heading line (`Low sample: every player here has under 10 games`). Unavailable values keep `REASON_LABELS`. Add `visually-hidden` to the `.result` paragraph on home cards and `SeriesList` when the series has a counted winner. Update `winners.spec.ts` assertions that expected the "won" line visible to `toBeAttached()`.
 - [ ] **Step 7: Run** the full site checks: `npm run check && npm run lint && npm test && npm run test:e2e` — expect all PASS; restore `docs/gallery.png`.
 - [ ] **Step 8: Commit** with message `Declutter: home top performers per stat, one low-sample note, quiet won lines`.
+
+### Task 4: Vibrancy — logos, hero colours and ranks on home and result cards
+
+**Files:**
+- Modify: `site/src/lib/entity-tables.ts` (`SeriesView.teamA/teamB` gain `logo: string | null`, via `assetHref(team.logo)`)
+- Modify: `site/src/components/SeriesList.astro`, `site/src/pages/index.astro`
+- Test: `site/tests/entity-tables.test.ts`, `site/e2e/declutter.spec.ts`
+
+**Interfaces:**
+- Produces: `SeriesView.teamA.logo` / `teamB.logo: string | null`.
+- Consumes: `heroColours(): Map<number, string>` (`site/src/lib/data.ts`), `assetHref` (`site/src/lib/nav.ts`), DataTable row `hue` and column `bar: { hue: 'row' }` (see `teamHeroPoolRows`), the home top-performer grouping from Task 3.
+
+- [ ] **Step 1: Failing tests.** Unit: `seriesView` gives `teamA.logo === href(logo path)` when `team_a.logo` is set and `null` when not. E2e (`declutter.spec.ts`, append): `vibrancy: result cards show team logos` — for each home latest-series card whose fixture team has a logo, an `img` with `alt=""` sits inside that team's cell; a team without a logo has none. `vibrancy: hero pick leaders carry hero colours` — every row of table "Hero pick leaders" (find its caption/name in index.astro) has a non-empty inline `--row-hue` and the pick-rate cell renders a `.bar`. `vibrancy: top performer tiles show ranks 1–3` — each tile lists ranks "1", "2", "3" (or fewer for short groups) and the leader block has a class carrying the tint.
+- [ ] **Step 2: Run** them — expect FAIL.
+- [ ] **Step 3: Implement.** Logos: a small (16 px, `--radius-sm`) decorative `img` (`alt=""`, `loading="lazy"`, width/height set) before each team name on home cards and `SeriesList`; reuse the look of the existing team-logo cell in DataTable if there is one. Hero pick leaders: add `hue` to row and hero cell from `heroColours()`, and `bar: { hue: 'row' }` on the pick column. Top-performer tiles: visible rank numbers (muted, `num`) before each row, leader block background `--accent-tint`, leader's team logo beside the team name. Keep the 375 px layout free of overflow.
+- [ ] **Step 4: Run** `npm run check && npm run lint && npm test && npm run test:e2e` — all PASS (restore `docs/gallery.png` if Playwright changed it).
+- [ ] **Step 5: Commit** `Vibrancy: team logos on result cards, hero colours on pick leaders, ranked top-performer tiles`.
+
+### Task 5: Vibrancy — hero-tinted tiles, section marks, card hover glow
+
+**Files:**
+- Modify: `site/src/pages/hero/[id].astro`, `site/src/components/StatTile.svelte`
+- Modify: `site/src/styles/base.css` (section mark, card hover)
+- Modify: `site/src/pages/dev/components.astro` (gallery: a hue-tinted StatTile and a hoverable card)
+- Test: `site/e2e/declutter.spec.ts`
+
+**Interfaces:**
+- Produces: StatTile reads an optional CSS custom property `--tile-hue` from its container (no new prop needed); unset means today's look.
+
+- [ ] **Step 1: Failing tests** (append): `vibrancy: hero stat tiles use the hero colour` — on a fixture hero with a colour (`heroColours` source: the hero JSON `art.accent`), the record tiles' container has inline `--tile-hue` and a tile's computed `border-top-color` is not the default border colour. `vibrancy: section headings carry the accent mark` — `main section > h2` on the home page has a `::before` with non-`none` content and non-zero width; the footer's headings do not. `vibrancy: hovering a linked card adds a glow` — hover a home result card; its computed `box-shadow` changes and still contains the winner `inset` edge when it is a winner card.
+- [ ] **Step 2: Run** — expect FAIL.
+- [ ] **Step 3: Implement.** Hero page: set `style="--tile-hue: <colour>"` on the record tiles wrapper when `heroColours().get(id)` exists. StatTile: `border-top: 2px solid var(--tile-hue, transparent)` (or equivalent that keeps today's look when unset) and background `color-mix(in srgb, var(--tile-hue, transparent) 8%, var(--surface-1))`; check value/label contrast ≥ 4.5:1. base.css: a 6–8 px rotated-square accent mark (`--accent`) before `main section > h2` and `.section-head > h2` (skip h2 inside `.card`), aligned to the text; `.card:has(a):hover` gets `border-color: var(--border-strong)` and a glow (`0 0 16px var(--glow)`) appended to its existing shadows — for `.result-card[data-winner-side]` keep the inset winner edge in the hover shadow; transitions on border/box-shadow only, disabled under `prefers-reduced-motion`. Focus ring must win over hover (focus-visible rule after hover, or higher specificity). Gallery entries.
+- [ ] **Step 4: Run** the full site checks — all PASS.
+- [ ] **Step 5: Commit** `Vibrancy: hero-tinted stat tiles, section heading marks, card hover glow`.
