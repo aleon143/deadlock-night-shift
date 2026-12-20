@@ -24,6 +24,7 @@ import numpy as np
 
 from dlns_live.db.store import Store, now_iso
 from dlns_live.engine.engine import FACTIONS, Engine, Tick
+from dlns_live.engine.structures import StructureFeed
 from dlns_live.video.source import Frame
 from dlns_live.vision.hud import HudObservation, observation_from_dict, read_hud
 from dlns_live.vision.layout import LayoutProfile, crop
@@ -91,9 +92,9 @@ class Pipeline:
             f"run-{datetime.now(UTC).strftime('%Y%m%dT%H%M%S')}-{uuid.uuid4().hex[:8]}"
         )
         self.engine = Engine(source_id, store, store.corrections(source_id))
-        self._tracker = None
-        self._tracker_match: str | None = None
-        self._late_lost: set[str] = set()
+        self._structure_feed = (
+            StructureFeed(self.minimap[1], self.fps) if self.minimap is not None else None
+        )
         self._n = 0
         # The match last written and the key it was written under. The object is held, not
         # its id(): a finished match is freed and its id() can be handed to a later one.
@@ -124,7 +125,9 @@ class Pipeline:
         self.store.commit()
         # Start from nothing each time, so a second attempt after a failure is a clean one.
         self.engine = Engine(self.source_id, self.store, self.store.corrections(self.source_id))
-        self._tracker, self._tracker_match, self._stored, self._n = None, None, None, 0
+        self._stored, self._n = None, 0
+        if self._structure_feed is not None:
+            self._structure_feed.reset()
         self._last_trusted_v = self._last_in_game_v = None
         rows = self.store.conn.execute(
             "SELECT payload FROM observations WHERE source_id=? ORDER BY video_time_ms",
@@ -311,37 +314,8 @@ class Pipeline:
 
     def _structures(self, obs: HudObservation, tick: Tick) -> None:
         """Feed minimap readings to the structure tracker and record destructions."""
-        if self.minimap is None or tick.match is None or obs.structures is None:
-            return
-        if tick.clock.game_time_s is None:
-            return  # replay or untrusted clock: the minimap shown is not the live one
-        m = tick.match
-        if self._tracker_match != m.match_key:
-            self._tracker = self.minimap[1](fps=self.fps)
-            self._tracker_match, self._late_lost = m.match_key, set()
-        was_known = m.objectives_observed
-        destroyed = self._tracker.update(obs.structures, obs.video_time_s)
-        # Structures already gone when the tracker first saw the map: counted, but no event,
-        # since nobody saw them fall. Withdrawn if the icon shows up after all.
-        late = set(self._tracker.lost_before_join)
-        for key, step in [(k, 1) for k in late - self._late_lost] + [
-            (k, -1) for k in self._late_lost - late
-        ]:
-            owner, kind = key.split(":")[0], key.split(":")[1]
-            m.structures_lost[owner][kind] = m.structures_lost[owner].get(kind, 0) + step
-        changed = late != self._late_lost
-        self._late_lost = late
-        # Counts are stated only once every structure's state is known (late join).
-        m.objectives_observed = self._tracker.counts_known()
-        if destroyed:
-            events = self.engine.apply_structure_events(destroyed, tick.clock.game_time_s)
-            tick.new_events.extend(events)
-        if destroyed or changed or was_known != m.objectives_observed:
-            if tick.features is not None:  # the engine withheld them: stay withheld
-                tick.features = self.engine.features(tick.clock.game_time_s)
-            tick.state["sides"] = self.engine._state(obs, tick.phase, tick.clock.game_time_s)[
-                "sides"
-            ]
+        if self._structure_feed is not None:
+            self._structure_feed.apply(self.engine, obs, tick)
 
     def _persist_match(self, m) -> None:
         if self._stored is not None and self._stored[0] is m and self._stored[1] != m.match_key:

@@ -53,8 +53,8 @@ def _log_loss(p: float, label: int) -> float:
     return -math.log(p if label == 1 else 1 - p)
 
 
-def compare(scan_dir: Path, match_id: int, model) -> dict:
-    _, ticks = run_engine(scan_dir)
+def compare(scan_dir: Path, match_id: int, model, *, minimap: bool = False) -> dict:
+    _, ticks = run_engine(scan_dir, minimap=minimap)
     live = {
         t.clock.game_time_s: t
         for t in ticks
@@ -115,6 +115,7 @@ def compare(scan_dir: Path, match_id: int, model) -> dict:
     summary = {
         "match_id": match_id,
         "label_source": "api",
+        "minimap": minimap,
         "model_version": model.model_version,
         "snapshots": len(out_rows),
         "with_video_prediction": len(both),
@@ -150,8 +151,9 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--match", type=int, required=True)
     ap.add_argument("--model", default=str(MODELS_ROOT / "current"))
     ap.add_argument("--json", default=None)
+    ap.add_argument("--minimap", action="store_true", help="read the saved minimap crops (tier 3)")
     args = ap.parse_args(argv)
-    result = compare(Path(args.scan), args.match, load_model(args.model))
+    result = compare(Path(args.scan), args.match, load_model(args.model), minimap=args.minimap)
     print(json.dumps(result["summary"], indent=1))
     if args.json:
         writable_path(args.json).write_text(json.dumps(result, indent=1))

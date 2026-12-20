@@ -9,13 +9,16 @@ Nothing is hand-verified by this module; a manually checked subset is reported s
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from dlns_live.config import writable_path
 from dlns_live.engine.engine import Engine
+from dlns_live.engine.structures import StructureFeed
 from dlns_live.tools import scanio
 from dlns_live.tools.labels import load_match, slot_map
 from dlns_live.vision.hud import observation_from_dict
@@ -23,10 +26,38 @@ from dlns_live.vision.hud import observation_from_dict
 MATCH_TOL_S = 4  # a detected death counts if the API has that player dying within this
 
 
-def run_engine(scan_dir: Path, registry=None, corrections=None):
+def run_engine(scan_dir: Path, registry=None, corrections=None, *, minimap=False, fps=1.0):
+    """Replay a scan through the engine. With `minimap`, the saved minimap crops
+    (`map/<video time>.jpg`) are read as the live pipeline reads them, and the same
+    `StructureFeed` turns them into objective state (tier 3); otherwise the replay has no
+    structure readings at all."""
     engine = Engine(f"scan:{scan_dir.name}", registry, corrections)
-    ticks = [engine.process(observation_from_dict(row)) for row in scanio.observations(scan_dir)]
+    feed, reader = None, None
+    if minimap:
+        from dlns_live.vision.minimap import MinimapReader, StructureTracker
+
+        reader = MinimapReader.load_default()
+        feed = StructureFeed(StructureTracker, fps)
+    ticks = []
+    for row in scanio.observations(scan_dir):
+        obs = observation_from_dict(row)
+        if reader is not None and obs.structures is None:
+            obs.structures = _read_map(reader, scan_dir, obs.video_time_s)
+        tick = engine.process(obs)
+        if feed is not None:
+            feed.apply(engine, obs, tick)
+        ticks.append(tick)
     return engine, ticks
+
+
+def _read_map(reader, scan_dir: Path, video_time_s: float) -> list[dict] | None:
+    path = scan_dir / "map" / f"{video_time_s:09.2f}.jpg"
+    if not path.exists():
+        return None
+    img = cv2.imread(str(path))
+    if img is None or not reader.is_minimap_visible(img):
+        return None
+    return [dataclasses.asdict(s) for s in reader.read(img)]
 
 
 def _portraits_read(row: dict | None) -> bool:
