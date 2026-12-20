@@ -268,3 +268,57 @@ crops, label_source api (dev games with the corrected leave-one-game-out models)
 Changes from the previous model: objective lines 8 -> 9 of 10 and 8 -> 9 of 9 (112691800,
 109130915); held-out victim heroes 17 -> 18 of 28. Nothing else moved. The label error was
 found while looking at held-out results, so these held-out numbers are not a clean test.
+
+## Compact style: week 40 (`killfeed_compact.py`, D35, 2026-12-19)
+
+Week 40 (`dzTBAt8Ec7c`) draws a different feed, and the reader above found 1 kill line in
+three games there. Each line is a compact 32 px row starting at x ≈ 70, laid out as killer
+panel (name, then the killer icon), assist tiles, a white diamond-and-chevron arrow, then the
+victim panel (icon, then name) in the victim's colour. Objective and urn lines have the same
+shape, but their second panel (FRIENDLY GUARDIAN or WALKER, TEMPLE GUARDIAN, URN PICKED UP!)
+is wider and drawn in green, white, yellow, grey or a side colour.
+
+**Method:**
+- Lines are found by matching the arrow, a fixed graphic. The template is cut from one
+  frame; the match must score at least 0.72.
+- A line also needs the killer side's colour in the panel's left padding (x 71–79).
+- A line is a kill only when its second panel starts just after the arrow, is in the
+  other side's colour, and is at most 140 px wide (a name panel; objective panels are wider).
+- Every other line is `other / compact_unclassified`. Objectives, their owners and Mid Boss
+  lines are not read from this style, and no hero icons are read.
+- The tracker key is the arrow's x position. The killer panel's own end jumps when the
+  1–3 px gap to the first assist tile closes, which split lines into two events at first
+  (dev game: precision 0.74 before the change, 0.94 after).
+- `read_killfeed` tries this reader first and uses it whenever it returns a line. On week
+  40 the full-panel reader read some compact lines as a claim or an objective.
+
+**Style separation:**
+- On finals-style frames the arrow's best match is at most 0.754 (2,137 frames). Rescoring
+  the four finals games with this reader on and off gives the same numbers.
+- Compact kill lines stay 4–5 s (53 lines), against about 9 s on the finals. The engine's
+  witness capacity uses one death per 6 s for compact events (`FEED_LINE_S_COMPACT`).
+
+**Results:** 2 fps, every API death observed. 85214988 was used to tune the rules; the
+other two games were held out (scored after the last change to this reader).
+
+| Game | Split | Precision | Recall | Sides right | Median delay |
+|---|---|---|---|---|---|
+| 85214988 | dev | 1.00 | 0.98 | 53/53 | 1.0 s |
+| 85225088 | held out | 1.00 | 0.98 | 58/58 | 1.0 s |
+| 85234319 | held out | 1.00 | 0.98 | 56/56 | 1.0 s |
+
+The held-out games were scored several times while the rules changed, though no rule was
+written from looking at their frames. Treat them as near-held-out, not clean.
+
+**Tried and dropped:**
+- Requiring panel colour on both the top and bottom edge rows: recall fell to 0.88–0.93.
+- Letting a frame with no measurable victim join a kill event of the same killer: recall
+  0.94–0.97, engine extras 3 → 5.
+
+For comparison, today's scorer on the finals games with the current reader gives:
+- 112691800: precision 0.90, recall 0.98.
+- 112714806: precision 0.91, recall 0.94.
+- 109111762 (held out): precision 0.88, recall 0.98.
+- 109130915 (held out): precision 0.85, recall 0.98.
+
+The 0.93 / 0.89 in the held-out table above came from the reader frozen at `86693f1`.

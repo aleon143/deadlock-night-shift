@@ -1,0 +1,188 @@
+"""Kill feed in the compact style (DLNS week 40, `dzTBAt8Ec7c`).
+
+That broadcast draws the feed as short tiles, not the full-height panels `killfeed.py`
+reads:
+
+    [KILLER NAME  (killer icon)] [assist] [assist]  <>>  [(victim icon)  VICTIM NAME]
+
+- Each line is 32 px tall, lines about 40 px apart, the first starting near y 204.
+- The killer panel starts near x 70, not at the frame edge, in the killer side's colour.
+- Assist icons are small tiles after it, then a white diamond-and-chevron (the arrow).
+- The second panel is the victim's: icon then name, in the victim's side colour.
+- Objective and urn lines use the same shape. Their second panel reads FRIENDLY GUARDIAN,
+  FRIENDLY WALKER, TEMPLE GUARDIAN, URN PICKED UP!, ... It is wider and drawn in green,
+  white, yellow or grey, or in a side colour.
+
+Every line carries the arrow, a fixed graphic. Lines are found by matching it
+(`killfeed_compact_arrow.png`, cut from week 40 at 21:29 of 85214988):
+- It gives the line's rows.
+- It gives the split between the killer's group and the second panel.
+- Its x is the tracker key: the killer panel's own end is unstable, because the 1-3 px gap
+  to the first assist tile is bridged on some frames.
+A line also needs the killer side's colour at the panel's left padding (x 71-79). On
+finals-style frames the arrow's best match is at most 0.754 (2,137 frames), so the
+padding check keeps that style out.
+
+Only kills are classified. A line is a kill when its second panel is in the other side's
+colour and no wider than a player-name panel (`KILL_MAX_W`). Every other line is reported
+as kind "other", detail "compact_unclassified": an objective, its owner or a Mid Boss is
+never inferred from this style. Hero icons are not read (the icon classifier was fitted on
+the other style's 40 px icons). Panels are measured on the line's top and bottom rows,
+above and below the icons and text.
+"""
+
+from __future__ import annotations
+
+from functools import cache
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from dlns_live.vision.killfeed import FeedEntry, faction_masks
+
+Box = tuple[int, int, int, int]
+
+ARROW_FILE = Path(__file__).with_name("killfeed_compact_arrow.png")
+ARROW_MIN = 0.72  # template score; lines 0.76-0.99 on week 40, finals frames at most 0.754
+ARROW_X = (120, 460)  # columns searched for the arrow (frame coordinates)
+ARROW_DY = 3  # the template's top row sits this far below the line's top
+LINE_H = 32
+PAD_X = (71, 79)  # columns of the killer panel's left padding
+PAD_FRAC = 0.6  # share of the padding in the killer side's colour on the line's rows
+EDGE_ROWS = 3  # rows at the top and bottom of a line where panels are measured
+COL_FRAC = 0.5  # share of edge rows in a colour for a column to belong to a panel
+MAX_JOIN_GAP = 2  # columns of break bridged inside one panel
+VICTIM_START = (28, 50)  # second panel's first column, from the arrow template's left
+VICTIM_MIN_W = 40
+KILL_MAX_W = 140  # widest player-name panel; objective panels are wider (see docstring)
+
+
+@cache
+def _arrow() -> np.ndarray:
+    t = cv2.imread(str(ARROW_FILE), cv2.IMREAD_GRAYSCALE)
+    if t is None:
+        raise FileNotFoundError(ARROW_FILE)
+    return t
+
+
+def _side_masks(hsv: np.ndarray) -> dict[str, np.ndarray]:
+    amber, sapphire = faction_masks(hsv)
+    h, s, v = hsv[..., 0].astype(int), hsv[..., 1].astype(int), hsv[..., 2].astype(int)
+    # The darker shade behind the icons and the tan panel of some lines. Tan amber spreads to
+    # hue 25 at saturation ~130; objective yellow is hue 25-27 at ~240.
+    yellow = (h >= 24) & (s >= 200)
+    amber = amber | ((h >= 10) & (h <= 25) & (s >= 80) & (v >= 90) & ~yellow)
+    sapphire = sapphire | ((h >= 100) & (h <= 125) & (s >= 70) & (v >= 90))
+    return {"amber": amber, "sapphire": sapphire}
+
+
+def _runs(flags: np.ndarray, max_gap: int = 0) -> list[tuple[int, int]]:
+    out: list[tuple[int, int]] = []
+    start = None
+    gap = 0
+    for i, f in enumerate(flags):
+        if f:
+            if start is None:
+                start = i
+            gap = 0
+        elif start is not None:
+            gap += 1
+            if gap > max_gap:
+                out.append((start, i - gap + 1))
+                start, gap = None, 0
+    if start is not None:
+        out.append((start, len(flags) - gap))
+    return out
+
+
+def _panels(edge: np.ndarray) -> list[tuple[int, int]]:
+    return [r for r in _runs(edge.mean(0) >= COL_FRAC, MAX_JOIN_GAP) if r[1] - r[0] >= 4]
+
+
+def _arrows(gray: np.ndarray, x0: int) -> list[tuple[int, int]]:
+    """(x, y) of the arrow template's top-left on each line, in crop coordinates."""
+    t = _arrow()
+    a, b = max(0, ARROW_X[0] - x0), min(gray.shape[1], ARROW_X[1] - x0)
+    if b - a < t.shape[1] or gray.shape[0] < t.shape[0]:
+        return []
+    score = cv2.matchTemplate(gray[:, a:b], t, cv2.TM_CCOEFF_NORMED)
+    out = []
+    while True:
+        _, best, _, (x, y) = cv2.minMaxLoc(score)
+        if best < ARROW_MIN:
+            break
+        out.append((x + a, y))
+        score[max(0, y - LINE_H // 2) : y + LINE_H // 2, :] = -1  # one arrow per line
+    return sorted(out, key=lambda p: p[1])
+
+
+def read_killfeed_compact(image: np.ndarray, box: Box) -> list[FeedEntry]:
+    """Lines of the compact feed inside `box` (frame coordinates), top to bottom."""
+    x0, y0, x1, y1 = box
+    crop = image[y0:y1, x0:x1]
+    if crop.size == 0:
+        return []
+    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+    arrows = _arrows(gray, x0)
+    if not arrows:
+        return []
+    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+    sides = _side_masks(hsv)
+    pa, pb = PAD_X[0] - x0, PAD_X[1] - x0
+    out: list[FeedEntry] = []
+    for ax, ay in arrows:
+        r0 = ay - ARROW_DY
+        r1 = r0 + LINE_H
+        if r0 < 0 or r1 > crop.shape[0]:
+            continue
+        pad = {k: float(m[r0 + 2 : r1 - 2, pa:pb].mean()) for k, m in sides.items()}
+        side = max(pad, key=lambda k: pad[k])
+        if pad[side] < PAD_FRAC:
+            continue  # no killer panel at its place: not a compact feed line
+        rows = np.r_[r0 : r0 + EDGE_ROWS, r1 - EDGE_ROWS : r1]
+        kind, detail, conf = "other", "compact_unclassified", 0.5
+        victim_side = None
+        victim: tuple[int, int] | None = None
+        for vs in ("amber", "sapphire"):
+            run = next(
+                (
+                    g
+                    for g in _panels(sides[vs][rows])
+                    if VICTIM_START[0] <= g[0] - ax <= VICTIM_START[1]
+                ),
+                None,
+            )
+            if run is not None and run[1] - run[0] >= VICTIM_MIN_W:
+                victim = run
+                if vs != side and run[1] - run[0] <= KILL_MAX_W:
+                    kind, detail, conf, victim_side = "kill", "kill", 0.85, vs
+                break
+        kpanel = next(
+            (g for g in _panels(sides[side][rows]) if abs(g[0] - pa) <= 10 and g[1] <= ax), None
+        )
+        kbox = None
+        if kpanel is not None:
+            kbox = (x0 + kpanel[1] - LINE_H, y0 + r0, x0 + kpanel[1], y0 + r1)
+        vbox = None
+        if victim is not None:
+            vbox = (x0 + victim[0], y0 + r0, x0 + victim[0] + LINE_H, y0 + r1)
+        right = victim[1] if victim is not None else ax + _arrow().shape[1]
+        vw = None if victim is None else (victim[1] - victim[0]) // 6
+        out.append(
+            FeedEntry(
+                kind=kind,  # type: ignore[arg-type]
+                killer_faction=side,
+                killer_hero_id=None,
+                victim_faction=victim_side,
+                victim_hero_id=None,
+                confidence=conf,
+                box=(x0 + pa - 1, y0 + r0, x0 + right, y0 + r1),
+                detail=detail,
+                killer_icon=kbox,
+                victim_icon=vbox,
+                # The tracker keys a line on where its arrow is (see module docstring).
+                fingerprint=(kind, detail, side, victim_side, None, None, ax // 6, vw, "compact"),
+            )
+        )
+    return out

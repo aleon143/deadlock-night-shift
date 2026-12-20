@@ -430,6 +430,14 @@ def read_killfeed(
     if isinstance(matcher, str):
         matcher = _default_matcher()
     x0, y0, x1, y1 = feed_box(layout)
+    # The compact style (week 40) is tried first: its lines are anchored on a fixed arrow
+    # graphic and a panel at x 71-79, which finals-style frames do not show, while this
+    # reader's rules misfire on compact lines (a claim or an objective read from a kill).
+    from dlns_live.vision.killfeed_compact import read_killfeed_compact
+
+    compact = read_killfeed_compact(image, (x0, y0, x1, y1))
+    if compact:
+        return compact
     crop = image[y0:y1, x0:x1]
     hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
     amber, sapphire = faction_masks(hsv)
@@ -517,6 +525,7 @@ class FeedEvent:
     widths: tuple[int, int | None] = (0, None)
     y0: int = 0
     entries: list[tuple[float, FeedEntry]] = field(default_factory=list)
+    compact: bool = False  # a line of the compact style (`killfeed_compact.py`)
 
     @staticmethod
     def _top(votes: dict):
@@ -543,6 +552,10 @@ class FeedEvent:
 
 def _widths(e: FeedEntry) -> tuple[int, int | None]:
     return e.fingerprint[6], e.fingerprint[7]
+
+
+def is_compact(e: FeedEntry) -> bool:
+    return len(e.fingerprint) > 8 and e.fingerprint[8] == "compact"
 
 
 class FeedTracker:
@@ -595,7 +608,14 @@ class FeedTracker:
         for e in entries:
             ev = self._match(e, used)
             if ev is None:
-                ev = FeedEvent(e.killer_faction, e.victim_faction, t, t, widths=_widths(e))
+                ev = FeedEvent(
+                    e.killer_faction,
+                    e.victim_faction,
+                    t,
+                    t,
+                    widths=_widths(e),
+                    compact=is_compact(e),
+                )
                 self.open.append(ev)
                 used.add(len(self.open) - 1)
                 new.append(ev)

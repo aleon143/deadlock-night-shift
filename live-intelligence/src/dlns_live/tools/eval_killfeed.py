@@ -35,6 +35,11 @@ GAMES = {
     112714806: ("kSoLtekXbKk_g2", "kSoLtekXbKk", "dev"),
     109111762: ("qp0mpcj7qYs", "qp0mpcj7qYs", "held_out"),
     109130915: ("qp0mpcj7qYs", "qp0mpcj7qYs", "held_out"),
+    # Week 40 (compact feed style, `killfeed_compact.py`): the first game tunes that reader,
+    # the other two are held out from it.
+    85214988: ("dzTBAt8Ec7c", "dzTBAt8Ec7c", "dev"),
+    85225088: ("dzTBAt8Ec7c", "dzTBAt8Ec7c", "held_out"),
+    85234319: ("dzTBAt8Ec7c", "dzTBAt8Ec7c", "held_out"),
 }
 DUMP_FPS = 2.0
 CACHE = "killfeed"
@@ -562,8 +567,9 @@ def score(match_id: int, matcher="default", use_heroes: bool = False) -> dict:
         )
 
     engine_extras = []
-    ev_path = DATA_ROOT / "scans" / ENGINE_EVAL[match_id]
-    if ev_path.exists():
+    ev_name = ENGINE_EVAL.get(match_id)  # none for the week-40 games
+    ev_path = DATA_ROOT / "scans" / ev_name if ev_name else None
+    if ev_path is not None and ev_path.exists():
         eng = json.loads(ev_path.read_text())
         amber_screen = eng.get("amber_screen")
         for fp in (eng.get("deaths") or {}).get("false_positives", []):

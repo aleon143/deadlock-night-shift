@@ -57,6 +57,7 @@ FEED_KILL_FRAMES = 2
 # event (one of 21 frames covered deaths at 1398 and 1406 s in 112714806). A line stays 5-9 s,
 # so an event can witness one death per FEED_LINE_S it was on screen.
 FEED_LINE_S = 9
+FEED_LINE_S_COMPACT = 6  # compact-style lines (week 40) stay 4-5 s (53 kill lines, 85214988)
 CLOCK_JITTER_S = 2  # the accepted clock may step back this much; coverage still holds
 # A claim from credit icons waits this long: the other side's icons appearing in that time
 # make ownership unknown (109111762 at 2 fps: both boxes lit at 1893.5, Codex extras r3 on r2
@@ -228,7 +229,8 @@ class ExtraTracker:
         for its first death, `t` itself otherwise), or None."""
         best = None
         for ev in self.feed_tracker.closed + self.feed_tracker.open:
-            capacity = 1 + int((ev.last_seen - ev.first_seen) // FEED_LINE_S)
+            line_s = FEED_LINE_S_COMPACT if ev.compact else FEED_LINE_S
+            capacity = 1 + int((ev.last_seen - ev.first_seen) // line_s)
             ok = (
                 self.feed_used.get(id(ev), 0) < capacity
                 and ev.frames >= FEED_KILL_FRAMES

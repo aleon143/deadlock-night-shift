@@ -1,5 +1,6 @@
 """Engine use of the second-iteration readers (contract 6.3), label_source = synthetic."""
 
+import pytest
 from helpers import REGISTRY, game, obs
 
 from dlns_live.engine.engine import Engine
@@ -793,6 +794,22 @@ def test_d33_a_long_stacked_feed_event_confirms_one_death_per_line_lifetime():
         o.killfeed = [feed_kill("amber")]
     engine, _ = run(stream)
     assert engine.match.kills["sapphire"] == 2
+
+
+@pytest.mark.parametrize(("compact", "kills"), [(False, 1), (True, 2)])
+def test_d33_compact_lines_count_one_death_per_6_s(compact, kills):
+    # A line on screen 7 s: one finals-style line (they stay ~9 s), but two compact-style
+    # lines joined by the tracker (they stay 4-5 s, week 40).
+    stream = feed_stream(300) + game(1300, 300, 30, dead={("left", 2), ("left", 3)})
+    for o in stream[300:]:
+        o.killfeed = []
+    line = feed_kill("amber")
+    if compact:
+        line["fingerprint"] = [*line["fingerprint"], "compact"]
+    for o in stream[301:309]:
+        o.killfeed = [line]
+    engine, _ = run(stream)
+    assert engine.match.kills["sapphire"] == kills
 
 
 def test_d33_a_late_portrait_takes_the_kill_line_time():

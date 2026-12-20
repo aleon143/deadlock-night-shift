@@ -1,0 +1,81 @@
+"""Compact kill-feed style (week 40, dzTBAt8Ec7c) on real feed crops (x 0-480, from y 200).
+
+What each line shows was checked by eye on the full frames: video time in the file name.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+
+from dlns_live.vision.killfeed import FEED_BOX, read_killfeed
+from dlns_live.vision.killfeed_compact import read_killfeed_compact
+
+FIX = Path(__file__).parent / "fixtures"
+
+
+def frame(name: str) -> np.ndarray:
+    crop = cv2.imread(str(FIX / name))
+    assert crop is not None, name
+    full = np.zeros((1080, 1920, 3), np.uint8)
+    x0, y0 = FEED_BOX[:2]
+    full[y0 : y0 + crop.shape[0], x0 : x0 + crop.shape[1]] = crop
+    return full
+
+
+def summary(entries) -> list[tuple]:
+    return [(e.kind, e.killer_faction, e.victim_faction) for e in entries]
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        # FREEMOK (amber) -> FRIENDLY WALKER (green panel); OSES (amber) -> HOOT (sapphire).
+        ("feed_w40_1755.jpg", [("other", "amber", None), ("kill", "amber", "sapphire")]),
+        # LYSTIC (sapphire) URN PICKED UP!; VRAIC (sapphire, two assists) -> FREEMOK (tan amber).
+        ("feed_w40_1925.jpg", [("other", "sapphire", None), ("kill", "sapphire", "amber")]),
+        # FREEMOK (amber) -> FRIENDLY WALKER in a sapphire panel: wider than a name, not a kill.
+        ("feed_w40_2400.jpg", [("other", "amber", None)]),
+        # Two FRIENDLY BASE GUARDIAN lines, blue then saturated yellow panel.
+        ("feed_w40_2700.jpg", [("other", "amber", None), ("other", "amber", None)]),
+    ],
+)  # fmt: skip
+def test_compact_lines(name, expected):
+    entries = read_killfeed_compact(frame(name), FEED_BOX)
+    assert summary(entries) == expected
+    assert all(e.detail in ("kill", "compact_unclassified") for e in entries)
+    assert all(e.killer_hero_id is None and e.victim_hero_id is None for e in entries)
+
+
+def test_read_killfeed_falls_back_to_the_compact_style():
+    assert summary(read_killfeed(frame("feed_w40_1755.jpg"), matcher=None)) == [
+        ("other", "amber", None),
+        ("kill", "amber", "sapphire"),
+    ]
+
+
+def test_compact_tracker_key_is_the_arrow_past_the_assist_tiles():
+    # VRAIC's line has two assist tiles: the tracker key is the arrow, past the last one, not
+    # where the killer panel ends (that end jumps when a tile touches the panel).
+    e = read_killfeed_compact(frame("feed_w40_1925.jpg"), FEED_BOX)[1]
+    assert e.fingerprint[6] * 6 >= e.killer_icon[2] - FEED_BOX[0] + 12  # at least one tile
+
+
+def test_empty_frame_has_no_compact_lines():
+    assert read_killfeed_compact(np.zeros((1080, 1920, 3), np.uint8), FEED_BOX) == []
+
+
+def test_tracker_marks_compact_events():
+    from dlns_live.vision.killfeed import FeedTracker
+
+    tr = FeedTracker()
+    for t in (0.0, 0.5, 1.0):
+        tr.update(t, read_killfeed_compact(frame("feed_w40_1755.jpg"), FEED_BOX))
+    events = tr.finish()
+    assert [(e.kind, e.frames, e.compact) for e in events] == [
+        ("other", 3, True),
+        ("kill", 3, True),
+    ]
