@@ -182,6 +182,8 @@ context). The context rows were re-measured; no conclusion changes.
 | `dead_s` (alongside `alive`) | +0.0010 [-0.0013, +0.0036] | rejected |
 | `rejuv_active` (180 s window) | tier 2 +0.0001 [-0.0005, +0.0008]; tier 3 +0.0008 [-0.0001, +0.0019] | rejected |
 | all four §6.2 features | tier 2 +0.0013 [-0.0016, +0.0044]; tier 3 +0.0026 [+0.0000, +0.0054] | rejected |
+| pro-play adaptation: time-varying Platt slopes (early / late / mid weights), fitted on DLNS train (`ml/pro_adapt.py`, 2026-12-19) | tier 1 +0.0059 [-0.0000, +0.0117]; tier 2 +0.0045 [-0.0006, +0.0093]: worse on average (train slopes early 1.8, late 0.7-0.8 did not hold) | rejected (rule fixed before the run: interval below 0 at tiers 1 and 2) |
+| pro-play adaptation: every coefficient refitted on DLNS train, L2-pulled toward v5 (strength chosen on DLNS train) | tier 1 +0.0004 [-0.0013, +0.0020]; tier 2 +0.0003 [-0.0034, +0.0038]; tier 3 -0.0000 | rejected (same rule); the one Platt slope per tier already captures what 341 pro matches can teach |
 | LightGBM (monotone, mirrored) with all §6.2 features | tier 2 +0.0008 [-0.0025, +0.0042]; with v2 inputs -0.0003 [-0.0027, +0.0022] | rejected |
 
 The §6.2 features are computed in the datasets and supported by the code (optional extras per
@@ -203,9 +205,10 @@ superseded and is rejected by the loader (manifest schema 1).
   adds kills, kills in the last 180 s, players alive, souls gained per 180 s; tier 3 adds
   guardians, walkers, base objectives and mid boss. Tier 0 (clock only) returns 0.5.
   Inference uses the highest tier whose inputs are all present and says which one.
-- **The live engine currently supplies `<side>_mid_boss = None`, so tier 3 is never reached
-  live**: the broadcast model in practice is tier 2 (or tier 1 when kills or alive counts are
-  missing). Tier 3 numbers describe the model on API data only.
+- **Tier 3 live:** since the second iteration the engine supplies `<side>_mid_boss`, and the
+  live pipeline's minimap tracker supplies the structure counts, so tier 3 can be reached
+  live. The scan-replay evaluations (`eval.cv_eval`, `eval.model_on_video`) do not run the
+  minimap tracker, so they measure tiers 1-2 only; tier 3 on video is not measured yet.
 - **Every tier is an L2 logistic regression without intercept** on "advantage" features (log
   soul ratio, soul difference, kill difference, alive difference, objective differences).
   Each is multiplied by three non-negative time weights (`1 - v`, `v`, `4v(1 - v)` with
