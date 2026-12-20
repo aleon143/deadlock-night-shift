@@ -176,6 +176,8 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | AB-1 | About tabs Codex r1 | P2 | At 375 px "About the data" could wrap inside the 40 px nav link | Fix | `.nav a` gets `white-space: nowrap`; e2e checks the link is one line at 375 px | Yes (r2) |
 | AB-2 | About tabs Codex r1 | P2 | The tab strip's `overflow-x: auto` clipped the focus ring vertically | Fix | The strip's list gets `--space-1` vertical padding (underline kept on the border); e2e checks the room above and below the links | Yes (r2) |
 | AB-3 | About tabs Codex r1 | P2 | Coverage and Data marked the /glossary/ nav link `aria-current="page"` | Fix | `aria-current="true"` (current section) there, `"page"` only on /glossary/; nav CSS styles any `aria-current`; e2e updated | Yes (r2) |
+| WK-1 | Week standings Codex r1 | P2 | When every event of the week had empty standings, home said "No current event" and hid the event links | Fix | The empty state shows only when the week has no events; each event keeps its block, link and "No standings for this event yet."; Vitest covers it | Pending (r2) |
+| WK-2 | Week standings Codex r1 | P2 | The committed fixture has one event in the newest week, so CI would not catch a regression to first-event-only | Fix | Rendering goes through `weekStandingsBlocks()` (`site/src/lib/week-standings.ts`); Vitest pins two events in order with distinct heading and table ids. Adding a second real event to the fixture would change many counts, so the e2e keeps the single-event check | Pending (r2) |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

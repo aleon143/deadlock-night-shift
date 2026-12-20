@@ -1,0 +1,4 @@
+- **P2 — `site/src/pages/index.astro:194`** — When every current event has empty standings, the page incorrectly says “No current event” and hides all event links. Reproduced with the toy database by making `open1` the newest event. The exporter returns one event with `standings: []`. Change the guard to `home.current_events.length === 0` and retain the existing per-event empty state. Add a regression test.
+- **P2 — `site/e2e/week-standings.spec.ts:8`** — The committed fixture contains only `shift06-apac`, so CI would pass if rendering regressed to showing only the first event. Add a two-event fixture and assert both blocks appear in order with distinct IDs.
+
+ISO week selection, ordering, contract 1.5.0, and all 145 indexed fixtures checked out. The full export correctly shows #06 APAC followed by #68. 134 targeted tests passed. Browser tests were not rerun in the read-only sandbox.
