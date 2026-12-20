@@ -44,7 +44,7 @@ test.describe('identity: no small moon icons, heavy title', () => {
   });
 
   for (const width of [375, 768, 1280]) {
-    test(`the header fits at ${width}: brand and search on row one, no overflow`, async ({ page }) => {
+    test(`the header fits at ${width}: brand, search and nav in order, no overflow`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/');
       await waitForIslands(page);
@@ -52,9 +52,19 @@ test.describe('identity: no small moon icons, heavy title', () => {
       expect(over).toBeLessThanOrEqual(0);
       const brand = await page.locator('.topbar .brand').boundingBox();
       const nav = await page.locator('.topbar .nav').boundingBox();
-      if (!brand || !nav) throw new Error('no box');
+      const search = await page.locator('.topbar input').first().boundingBox();
+      if (!brand || !nav || !search) throw new Error('no box');
       expect(brand.x + brand.width).toBeLessThanOrEqual(width);
       expect(brand.y + brand.height).toBeLessThanOrEqual(nav.y + 1);
+      expect(search.y + search.height).toBeLessThanOrEqual(nav.y + 1);
+      if (width >= 768) {
+        // One row: brand and search share it (their boxes overlap vertically).
+        expect(search.y).toBeLessThan(brand.y + brand.height);
+        expect(brand.y).toBeLessThan(search.y + search.height);
+      } else {
+        // Phones keep the layout that predates the heavy title: search on its own row under the brand.
+        expect(search.y).toBeGreaterThanOrEqual(brand.y + brand.height - 1);
+      }
     });
   }
 });

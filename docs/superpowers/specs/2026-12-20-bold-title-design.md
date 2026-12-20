@@ -26,7 +26,8 @@ Mockups: /private/tmp/claude-501/s/820040405149/scratchpad/ident/t-A.png (title)
   weight 800.
 - `.mark`: 32 px, 2px `--accent` ring, `box-shadow: 0 0 12px var(--glow)`; crescent svg 20 px.
 - Home (non-compact) PageHeader h1: weight 900.
-- Must still fit: the two-row header at 375/768/1280 px (brand and search on row one) with no horizontal overflow;
+- Must still fit with no horizontal overflow at 375/768/1280 px. At 768 px and up brand and search share row one; on
+  phones (below 640 px) search already sits on its own row under the brand (layout predating this change, kept);
   scale the brand down below 640 px if needed (e.g. 1.25rem, mark 26 px). axe green.
 - Gallery/§13: note the brand treatment in §13 of docs/implementation-plan.md (typography) and the gallery header
   sample if there is one. e2e: computed font-weight 900 and colour of "Stats" = --accent; no overflow at 375.
