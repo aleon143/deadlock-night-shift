@@ -1,0 +1,112 @@
+{
+  "averages": {
+    "assists_per_game": {"n": 1, "value": 4.0},
+    "damage_per_min": {"n": 1, "value": 861.0015174506827},
+    "deaths_per_game": {"n": 1, "value": 2.0},
+    "healing_per_min": {"n": 1, "value": 379.3019726858877},
+    "kda": {"n": 1, "value": 3.0},
+    "kills_per_game": {"n": 1, "value": 2.0},
+    "last_hits_per_min": {"n": 1, "value": 6.8892261001517445},
+    "souls_per_min": {"n": 1, "value": 1071.95751138088}
+  },
+  "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+  "form": [
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "games": 1,
+      "kda": {"n": 1, "value": 3.0},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      }
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero_pool": [
+    {
+      "games": 1,
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+      "kda": {"n": 1, "value": 3.0},
+      "souls_per_min": {"n": 1, "value": 1071.95751138088},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "match_history": [
+    {
+      "assists": 4,
+      "deaths": 2,
+      "duration_s": 1977,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+      "kills": 2,
+      "match_id": 151593353,
+      "net_worth": 35321,
+      "opponent": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "side": "amber",
+      "start_time": "2026-12-10T00:44:01Z",
+      "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "won": false
+    }
+  ],
+  "page": "player",
+  "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+  "record": {
+    "games": 1,
+    "losses": 1,
+    "win_rate": {
+      "denominator": 1,
+      "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "wins": 0
+  },
+  "schema_version": "1.5.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "teammates": [
+    {
+      "games": 1,
+      "player": {"account_id": 80488228, "name": "NTMR Soÿer", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 238401462, "name": "i2i", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 322867138, "name": "NTMR 1Worst", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 1030320959, "name": "NTMR Kashi", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 1049109681, "name": "NTMR Bacas", "name_source": "steam"},
+      "wins": 0
+    }
+  ],
+  "teams": [
+    {
+      "first_start": "2026-12-10T00:44:01Z",
+      "games": 1,
+      "last_start": "2026-12-10T00:44:01Z",
+      "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"}
+    }
+  ]
+}

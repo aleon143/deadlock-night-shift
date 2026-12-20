@@ -56,8 +56,8 @@ describe('matchFilterDefs', () => {
     for (const d of defs) expect(d.options[0]?.value).toBe('');
   });
   it('lists events newest first and caps "last N events" below the event count', () => {
-    expect(byKey.event?.options.slice(1).map((o) => o.value)).toEqual(['shift06-apac', 'ns-week-04', 'ns-week-03']);
-    expect(byKey.last?.options.slice(1).map((o) => o.value)).toEqual(['1', '2']);
+    expect(byKey.event?.options.slice(1).map((o) => o.value)).toEqual(['shift06-apac', 'ns-week-68', 'ns-week-04', 'ns-week-03']);
+    expect(byKey.last?.options.slice(1).map((o) => o.value)).toEqual(['1', '2', '3']);
   });
   it('lists every team of the rows once, by name, and sorts players and heroes by name', () => {
     const teams = byKey.team?.options.slice(1) ?? [];
@@ -92,7 +92,7 @@ describe('readMatchFilter', () => {
 
 describe('filterMatches', () => {
   it('keeps everything without a filter', () => {
-    expect(filterMatches(rows, dimensions, none)).toHaveLength(15);
+    expect(filterMatches(rows, dimensions, none)).toHaveLength(21);
   });
   it('filters by event and team together (J2)', () => {
     const kept = filterMatches(rows, dimensions, { ...none, scope: { event_id: 'ns-week-04' }, team: 'lil-troops' });
@@ -103,16 +103,17 @@ describe('filterMatches', () => {
       'shift06-apac',
       'shift06-apac',
     ]);
-    const naLast2 = filterMatches(rows, dimensions, { ...none, scope: { last_n_events: 2, region: 'NA' } });
-    expect(ids(naLast2)).toEqual([40961317, 40968590, 40973442]);
+    // Last 3 events (shift06-apac, ns-week-68, ns-week-04) ∩ NA: shift06-apac has no NA games, week 3 is out.
+    const naLast3 = filterMatches(rows, dimensions, { ...none, scope: { last_n_events: 3, region: 'NA' } });
+    expect(ids(naLast3)).toEqual([40961317, 40968590, 40973442, 151593353, 151622057, 151652821]);
   });
   it('filters by stage and patch', () => {
     expect(filterMatches(rows, dimensions, { ...none, scope: { stage: 'challenger' } })).toHaveLength(4);
-    expect(filterMatches(rows, dimensions, { ...none, scope: { patch_id: '2026-11-30-6890' } })).toHaveLength(2);
+    expect(filterMatches(rows, dimensions, { ...none, scope: { patch_id: '2026-11-30-6890' } })).toHaveLength(8);
   });
   it('filters by hero on either side', () => {
     expect(ids(filterMatches(rows, dimensions, { ...none, hero: 67 }))).toEqual([
-      39955841, 40948993, 40968590, 152324662, 152343093,
+      39955841, 40948993, 40968590, 151593353, 151622057, 152324662, 152343093,
     ]);
   });
   it('filters by player through the player facts', () => {

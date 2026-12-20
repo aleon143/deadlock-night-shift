@@ -18,10 +18,18 @@
         "start_date": "2025-09-03"
       },
       {
+        "event_id": "ns-week-68",
+        "kind": "week",
+        "name": "Night Shift #68",
+        "order": 2,
+        "regions": ["EU", "NA"],
+        "start_date": "2026-12-09"
+      },
+      {
         "event_id": "shift06-apac",
         "kind": "shift",
         "name": "Night Shift #06 APAC",
-        "order": 2,
+        "order": 3,
         "regions": ["APAC"],
         "start_date": "2026-12-11"
       }
@@ -31,7 +39,7 @@
       {"effective_utc": "2026-11-30T15:16:39Z", "label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
     ],
     "regions": ["EU", "NA", "APAC"],
-    "stages": ["challenger", "finals"]
+    "stages": ["challenger", "finals", "other"]
   },
   "generated_at": "2026-12-17T00:00:00Z",
   "page": "matches",
@@ -87,6 +95,168 @@
       },
       "stage": "finals",
       "start_time": "2026-12-11T10:31:37Z",
+      "status": "eligible",
+      "winning_side": "sapphire"
+    },
+    {
+      "amber": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "duration_s": 2365,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "game_key": "ns-week-68-yfp-cloud9-g2",
+      "heroes": {
+        "amber": [52, 79, 6, 10, 4, 50],
+        "sapphire": [77, 80, 14, 11, 2, 25]
+      },
+      "match_id": 151652821,
+      "patch": {
+        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+      },
+      "region": "NA",
+      "sapphire": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "series": {
+        "game_number": 2,
+        "score": {"team_a": 2, "team_b": 0},
+        "series_id": "ns-week-68-yfp-cloud9",
+        "team_a": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+        "team_b": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
+      },
+      "stage": "other",
+      "start_time": "2026-12-10T03:00:15Z",
+      "status": "eligible",
+      "winning_side": "sapphire"
+    },
+    {
+      "amber": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "duration_s": 2351,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "game_key": "ns-week-68-yfp-cloud9-g1",
+      "heroes": {
+        "amber": [77, 85, 6, 14, 25, 2],
+        "sapphire": [65, 67, 69, 50, 27, 8]
+      },
+      "match_id": 151622057,
+      "patch": {
+        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+      },
+      "region": "NA",
+      "sapphire": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 2, "team_b": 0},
+        "series_id": "ns-week-68-yfp-cloud9",
+        "team_a": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+        "team_b": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
+      },
+      "stage": "other",
+      "start_time": "2026-12-10T01:51:28Z",
+      "status": "eligible",
+      "winning_side": "amber"
+    },
+    {
+      "amber": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "duration_s": 1977,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "game_key": "ns-week-68-ntmr-yfp-g1",
+      "heroes": {
+        "amber": [65, 31, 25, 86, 60, 1],
+        "sapphire": [19, 67, 52, 80, 4, 2]
+      },
+      "match_id": 151593353,
+      "patch": {
+        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+      },
+      "region": "NA",
+      "sapphire": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 0, "team_b": 1},
+        "series_id": "ns-week-68-ntmr-yfp",
+        "team_a": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+        "team_b": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
+      },
+      "stage": "other",
+      "start_time": "2026-12-10T00:44:01Z",
+      "status": "eligible",
+      "winning_side": "sapphire"
+    },
+    {
+      "amber": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "duration_s": 1586,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "game_key": "ns-week-68-buff-enjoyers-leviathan-g2",
+      "heroes": {
+        "amber": [31, 6, 7, 86, 17, 10],
+        "sapphire": [52, 50, 4, 79, 18, 15]
+      },
+      "match_id": 151564134,
+      "patch": {
+        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+      },
+      "region": "EU",
+      "sapphire": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "series": {
+        "game_number": 2,
+        "score": {"team_a": 0, "team_b": 2},
+        "series_id": "ns-week-68-buff-enjoyers-leviathan",
+        "team_a": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "team_b": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"}
+      },
+      "stage": "other",
+      "start_time": "2026-12-09T23:30:07Z",
+      "status": "eligible",
+      "winning_side": "sapphire"
+    },
+    {
+      "amber": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "duration_s": 1787,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "game_key": "ns-week-68-buff-enjoyers-leviathan-g1",
+      "heroes": {
+        "amber": [31, 6, 25, 17, 88, 86],
+        "sapphire": [52, 15, 50, 4, 79, 72]
+      },
+      "match_id": 151543724,
+      "patch": {
+        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+      },
+      "region": "EU",
+      "sapphire": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 0, "team_b": 2},
+        "series_id": "ns-week-68-buff-enjoyers-leviathan",
+        "team_a": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+        "team_b": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"}
+      },
+      "stage": "other",
+      "start_time": "2026-12-09T22:38:44Z",
+      "status": "eligible",
+      "winning_side": "sapphire"
+    },
+    {
+      "amber": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+      "duration_s": 2192,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "game_key": "ns-week-68-kastalia-buff-enjoyers-g1",
+      "heroes": {
+        "amber": [11, 80, 63, 14, 6, 10],
+        "sapphire": [4, 25, 69, 18, 79, 17]
+      },
+      "match_id": 151515556,
+      "patch": {
+        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+      },
+      "region": "EU",
+      "sapphire": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "series": {
+        "game_number": 1,
+        "score": {"team_a": 0, "team_b": 1},
+        "series_id": "ns-week-68-kastalia-buff-enjoyers",
+        "team_a": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+        "team_b": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+      },
+      "stage": "other",
+      "start_time": "2026-12-09T21:31:26Z",
       "status": "eligible",
       "winning_side": "sapphire"
     },

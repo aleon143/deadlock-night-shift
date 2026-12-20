@@ -1,15 +1,15 @@
 {
   "averages": {
-    "assists_per_game": {"n": 5, "value": 9.4},
-    "damage_per_min": {"n": 5, "value": 878.9015691868759},
-    "deaths_per_game": {"n": 5, "value": 3.0},
-    "healing_per_min": {"n": 5, "value": 113.45221112696149},
-    "kda": {"n": 5, "value": 5.333333333333333},
-    "kills_per_game": {"n": 5, "value": 6.6},
-    "last_hits_per_min": {"n": 5, "value": 3.142449561850418},
-    "souls_per_min": {"n": 5, "value": 1037.1734257183616}
+    "assists_per_game": {"n": 7, "value": 13.0},
+    "damage_per_min": {"n": 7, "value": 872.0542958974748},
+    "deaths_per_game": {"n": 7, "value": 2.2857142857142856},
+    "healing_per_min": {"n": 7, "value": 430.35110335936906},
+    "kda": {"n": 7, "value": 8.4375},
+    "kills_per_game": {"n": 7, "value": 6.285714285714286},
+    "last_hits_per_min": {"n": 7, "value": 3.385152043679381},
+    "souls_per_min": {"n": 7, "value": 1090.3602032304543}
   },
-  "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+  "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
   "form": [
     {
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -34,6 +34,18 @@
         "numerator": 1,
         "value": 0.3333333333333333
       }
+    },
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "games": 2,
+      "kda": {"n": 2, "value": 55.0},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      }
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
@@ -43,6 +55,20 @@
       "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
       "kda": {"n": 2, "value": 7.666666666666667},
       "souls_per_min": {"n": 2, "value": 1187.3919719236674},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"},
+      "kda": {"n": 2, "value": 55.0},
+      "souls_per_min": {"n": 2, "value": 1245.111176993774},
       "win_rate": {
         "denominator": 2,
         "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
@@ -82,6 +108,36 @@
     }
   ],
   "match_history": [
+    {
+      "assists": 24,
+      "deaths": 1,
+      "duration_s": 1586,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"},
+      "kills": 8,
+      "match_id": 151564134,
+      "net_worth": 32759,
+      "opponent": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "side": "sapphire",
+      "start_time": "2026-12-09T23:30:07Z",
+      "team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "won": true
+    },
+    {
+      "assists": 20,
+      "deaths": 0,
+      "duration_s": 1787,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"},
+      "kills": 3,
+      "match_id": 151543724,
+      "net_worth": 37237,
+      "opponent": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "side": "sapphire",
+      "start_time": "2026-12-09T22:38:44Z",
+      "team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "won": true
+    },
     {
       "assists": 0,
       "deaths": 6,
@@ -161,16 +217,16 @@
   "page": "player",
   "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
   "record": {
-    "games": 5,
+    "games": 7,
     "losses": 2,
     "win_rate": {
-      "denominator": 5,
-      "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
+      "denominator": 7,
+      "interval": {"high": 0.9177810759959434, "level": 0.95, "low": 0.35893445183261935},
       "low_sample": true,
-      "numerator": 3,
-      "value": 0.6
+      "numerator": 5,
+      "value": 0.7142857142857143
     },
-    "wins": 3
+    "wins": 5
   },
   "schema_version": "1.5.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
@@ -199,9 +255,40 @@
       "games": 5,
       "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
       "wins": 3
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 984254212, "name": "overseas", "name_source": "steam"},
+      "wins": 2
     }
   ],
   "teams": [
+    {
+      "first_start": "2026-12-09T22:38:44Z",
+      "games": 2,
+      "last_start": "2026-12-09T23:30:07Z",
+      "team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"}
+    },
     {
       "first_start": "2025-08-27T21:23:53Z",
       "games": 5,

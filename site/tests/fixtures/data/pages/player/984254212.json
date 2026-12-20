@@ -1,0 +1,141 @@
+{
+  "averages": {
+    "assists_per_game": {"n": 2, "value": 20.5},
+    "damage_per_min": {"n": 2, "value": 769.2914319596798},
+    "deaths_per_game": {"n": 2, "value": 1.5},
+    "healing_per_min": {"n": 2, "value": 317.2190927957308},
+    "kda": {"n": 2, "value": 18.333333333333332},
+    "kills_per_game": {"n": 2, "value": 7.0},
+    "last_hits_per_min": {"n": 2, "value": 4.393714793951971},
+    "souls_per_min": {"n": 2, "value": 1127.9573080343907}
+  },
+  "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+  "form": [
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "games": 2,
+      "kda": {"n": 2, "value": 18.333333333333332},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      }
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "hero_pool": [
+    {
+      "games": 1,
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
+      "kda": {"n": 1, "value": 16.5},
+      "souls_per_min": {"n": 1, "value": 1127.704918032787},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "games": 1,
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
+      "kda": {"n": 1, "value": 22.0},
+      "souls_per_min": {"n": 1, "value": 1128.1813094571908},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    }
+  ],
+  "match_history": [
+    {
+      "assists": 23,
+      "deaths": 2,
+      "duration_s": 1586,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
+      "kills": 10,
+      "match_id": 151564134,
+      "net_worth": 29809,
+      "opponent": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "side": "sapphire",
+      "start_time": "2026-12-09T23:30:07Z",
+      "team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "won": true
+    },
+    {
+      "assists": 18,
+      "deaths": 1,
+      "duration_s": 1787,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
+      "kills": 4,
+      "match_id": 151543724,
+      "net_worth": 33601,
+      "opponent": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "side": "sapphire",
+      "start_time": "2026-12-09T22:38:44Z",
+      "team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "won": true
+    }
+  ],
+  "page": "player",
+  "player": {"account_id": 984254212, "name": "overseas", "name_source": "steam"},
+  "record": {
+    "games": 2,
+    "losses": 0,
+    "win_rate": {
+      "denominator": 2,
+      "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+      "low_sample": true,
+      "numerator": 2,
+      "value": 1.0
+    },
+    "wins": 2
+  },
+  "schema_version": "1.5.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "teammates": [
+    {
+      "games": 2,
+      "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+      "wins": 2
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"},
+      "wins": 2
+    }
+  ],
+  "teams": [
+    {
+      "first_start": "2026-12-09T22:38:44Z",
+      "games": 2,
+      "last_start": "2026-12-09T23:30:07Z",
+      "team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"}
+    }
+  ]
+}

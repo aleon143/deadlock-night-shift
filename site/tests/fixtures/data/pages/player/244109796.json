@@ -1,13 +1,13 @@
 {
   "averages": {
-    "assists_per_game": {"n": 2, "value": 7.5},
-    "damage_per_min": {"n": 2, "value": 668.5205183585313},
-    "deaths_per_game": {"n": 2, "value": 5.0},
-    "healing_per_min": {"n": 2, "value": 418.3801295896328},
-    "kda": {"n": 2, "value": 1.9},
-    "kills_per_game": {"n": 2, "value": 2.0},
-    "last_hits_per_min": {"n": 2, "value": 4.973002159827214},
-    "souls_per_min": {"n": 2, "value": 1009.1792656587473}
+    "assists_per_game": {"n": 4, "value": 7.75},
+    "damage_per_min": {"n": 4, "value": 843.9049881235154},
+    "deaths_per_game": {"n": 4, "value": 5.0},
+    "healing_per_min": {"n": 4, "value": 453.1496437054632},
+    "kda": {"n": 4, "value": 1.9},
+    "kills_per_game": {"n": 4, "value": 1.75},
+    "last_hits_per_min": {"n": 4, "value": 6.4560570071258905},
+    "souls_per_min": {"n": 4, "value": 1030.3467933491686}
   },
   "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
   "form": [
@@ -34,15 +34,41 @@
         "numerator": 0,
         "value": 0.0
       }
+    },
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "games": 2,
+      "kda": {"n": 2, "value": 1.9},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      }
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
   "hero_pool": [
     {
-      "games": 1,
+      "games": 2,
       "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
-      "kda": {"n": 1, "value": 1.6666666666666667},
-      "souls_per_min": {"n": 1, "value": 1002.2559241706161},
+      "kda": {"n": 2, "value": 1.6666666666666667},
+      "souls_per_min": {"n": 2, "value": 996.8312849162012},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "hero": {"hero_id": 8, "name": "McGinnis", "portrait": "data/heroes/8/portrait.webp"},
+      "kda": {"n": 1, "value": 2.25},
+      "souls_per_min": {"n": 1, "value": 1102.279880901744},
       "win_rate": {
         "denominator": 1,
         "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
@@ -68,6 +94,36 @@
     }
   ],
   "match_history": [
+    {
+      "assists": 10,
+      "deaths": 6,
+      "duration_s": 2365,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+      "kills": 0,
+      "match_id": 151652821,
+      "net_worth": 39101,
+      "opponent": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "side": "amber",
+      "start_time": "2026-12-10T03:00:15Z",
+      "team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "won": false
+    },
+    {
+      "assists": 6,
+      "deaths": 4,
+      "duration_s": 2351,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 8, "name": "McGinnis", "portrait": "data/heroes/8/portrait.webp"},
+      "kills": 3,
+      "match_id": 151622057,
+      "net_worth": 43191,
+      "opponent": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "side": "sapphire",
+      "start_time": "2026-12-10T01:51:28Z",
+      "team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "won": false
+    },
     {
       "assists": 10,
       "deaths": 6,
@@ -102,11 +158,11 @@
   "page": "player",
   "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
   "record": {
-    "games": 2,
-    "losses": 2,
+    "games": 4,
+    "losses": 4,
     "win_rate": {
-      "denominator": 2,
-      "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+      "denominator": 4,
+      "interval": {"high": 0.4898908364545973, "level": 0.95, "low": 0},
       "low_sample": true,
       "numerator": 0,
       "value": 0.0
@@ -118,7 +174,32 @@
   "teammates": [
     {
       "games": 2,
+      "player": {"account_id": 25821887, "name": "C9 Saiah", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 1477660209, "name": "C9 League", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 2,
       "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 1730032433, "name": "C9 Zeno", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
       "wins": 0
     },
     {
@@ -165,8 +246,8 @@
   "teams": [
     {
       "first_start": "2025-09-04T00:19:57Z",
-      "games": 1,
-      "last_start": "2025-09-04T00:19:57Z",
+      "games": 3,
+      "last_start": "2026-12-10T03:00:15Z",
       "team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
     },
     {

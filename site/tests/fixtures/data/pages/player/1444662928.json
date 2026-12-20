@@ -1,15 +1,15 @@
 {
   "averages": {
-    "assists_per_game": {"n": 3, "value": 14.0},
-    "damage_per_min": {"n": 3, "value": 711.8526510480888},
-    "deaths_per_game": {"n": 3, "value": 4.0},
-    "healing_per_min": {"n": 3, "value": 112.98088779284834},
-    "kda": {"n": 3, "value": 4.916666666666667},
-    "kills_per_game": {"n": 3, "value": 5.666666666666667},
-    "last_hits_per_min": {"n": 3, "value": 3.227496917385943},
-    "souls_per_min": {"n": 3, "value": 953.5265104808877}
+    "assists_per_game": {"n": 4, "value": 12.0},
+    "damage_per_min": {"n": 4, "value": 787.2373271889402},
+    "deaths_per_game": {"n": 4, "value": 3.5},
+    "healing_per_min": {"n": 4, "value": 103.25115207373273},
+    "kda": {"n": 4, "value": 4.857142857142857},
+    "kills_per_game": {"n": 4, "value": 5.0},
+    "last_hits_per_min": {"n": 4, "value": 4.071428571428572},
+    "souls_per_min": {"n": 4, "value": 1004.447004608295}
   },
-  "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+  "current_team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
   "form": [
     {
       "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -22,10 +22,36 @@
         "numerator": 1,
         "value": 0.3333333333333333
       }
+    },
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "games": 1,
+      "kda": {"n": 1, "value": 4.5},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      }
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
   "hero_pool": [
+    {
+      "games": 2,
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+      "kda": {"n": 2, "value": 6.0},
+      "souls_per_min": {"n": 2, "value": 1048.4834616184733},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
     {
       "games": 1,
       "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
@@ -53,23 +79,24 @@
         "value": 0.0
       },
       "wins": 0
-    },
-    {
-      "games": 1,
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
-      "kda": {"n": 1, "value": 7.0},
-      "souls_per_min": {"n": 1, "value": 959.0592734225621},
-      "win_rate": {
-        "denominator": 1,
-        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
-        "low_sample": true,
-        "numerator": 0,
-        "value": 0.0
-      },
-      "wins": 0
     }
   ],
   "match_history": [
+    {
+      "assists": 6,
+      "deaths": 2,
+      "duration_s": 2192,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+      "kills": 3,
+      "match_id": 151515556,
+      "net_worth": 42202,
+      "opponent": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "side": "amber",
+      "start_time": "2026-12-09T21:31:26Z",
+      "team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+      "won": false
+    },
     {
       "assists": 14,
       "deaths": 6,
@@ -119,14 +146,14 @@
   "page": "player",
   "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
   "record": {
-    "games": 3,
-    "losses": 2,
+    "games": 4,
+    "losses": 3,
     "win_rate": {
-      "denominator": 3,
-      "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+      "denominator": 4,
+      "interval": {"high": 0.6993581574175981, "level": 0.95, "low": 0.045587260809700575},
       "low_sample": true,
       "numerator": 1,
-      "value": 0.3333333333333333
+      "value": 0.25
     },
     "wins": 1
   },
@@ -157,9 +184,40 @@
       "games": 3,
       "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
       "wins": 1
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 281768392, "name": "FISTS OF FURY", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 323142724, "name": "balaclava", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 1186801441, "name": "zxcbobi", "name_source": "steam"},
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 1840902834, "name": "oses/```````````````````````", "name_source": "steam"},
+      "wins": 0
     }
   ],
   "teams": [
+    {
+      "first_start": "2026-12-09T21:31:26Z",
+      "games": 1,
+      "last_start": "2026-12-09T21:31:26Z",
+      "team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"}
+    },
     {
       "first_start": "2025-08-27T20:21:00Z",
       "games": 3,

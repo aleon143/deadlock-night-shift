@@ -1,13 +1,13 @@
 {
   "averages": {
-    "assists_per_game": {"n": 5, "value": 10.2},
-    "damage_per_min": {"n": 5, "value": 901.8952516812717},
-    "deaths_per_game": {"n": 5, "value": 4.0},
-    "healing_per_min": {"n": 5, "value": 171.15956796413286},
-    "kda": {"n": 5, "value": 3.75},
-    "kills_per_game": {"n": 5, "value": 4.8},
-    "last_hits_per_min": {"n": 5, "value": 6.963521499898105},
-    "souls_per_min": {"n": 5, "value": 1339.3071122885674}
+    "assists_per_game": {"n": 8, "value": 9.125},
+    "damage_per_min": {"n": 8, "value": 879.5916509525977},
+    "deaths_per_game": {"n": 8, "value": 4.625},
+    "healing_per_min": {"n": 8, "value": 211.60933740815398},
+    "kda": {"n": 8, "value": 2.972972972972973},
+    "kills_per_game": {"n": 8, "value": 4.625},
+    "last_hits_per_min": {"n": 8, "value": 6.624617985564731},
+    "souls_per_min": {"n": 8, "value": 1217.09604005462}
   },
   "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
   "form": [
@@ -27,6 +27,18 @@
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "games": 3,
       "kda": {"n": 3, "value": 2.6666666666666665},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.3333333333333333
+      }
+    },
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "games": 3,
+      "kda": {"n": 3, "value": 2.0588235294117645},
       "win_rate": {
         "denominator": 3,
         "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
@@ -65,9 +77,82 @@
         "value": 0.5
       },
       "wins": 1
+    },
+    {
+      "games": 2,
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+      "kda": {"n": 2, "value": 1.0714285714285714},
+      "souls_per_min": {"n": 2, "value": 911.7225022235399},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "games": 1,
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
+      "kda": {"n": 1, "value": 6.666666666666667},
+      "souls_per_min": {"n": 1, "value": 1139.8357664233577},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
     }
   ],
   "match_history": [
+    {
+      "assists": 6,
+      "deaths": 6,
+      "duration_s": 1586,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+      "kills": 4,
+      "match_id": 151564134,
+      "net_worth": 26394,
+      "opponent": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "side": "amber",
+      "start_time": "2026-12-09T23:30:07Z",
+      "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "won": false
+    },
+    {
+      "assists": 4,
+      "deaths": 8,
+      "duration_s": 1787,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+      "kills": 1,
+      "match_id": 151543724,
+      "net_worth": 24860,
+      "opponent": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "side": "amber",
+      "start_time": "2026-12-09T22:38:44Z",
+      "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "won": false
+    },
+    {
+      "assists": 12,
+      "deaths": 3,
+      "duration_s": 2192,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
+      "kills": 8,
+      "match_id": 151515556,
+      "net_worth": 41642,
+      "opponent": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+      "side": "sapphire",
+      "start_time": "2026-12-09T21:31:26Z",
+      "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "won": true
+    },
     {
       "assists": 0,
       "deaths": 5,
@@ -147,33 +232,38 @@
   "page": "player",
   "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
   "record": {
-    "games": 5,
-    "losses": 2,
+    "games": 8,
+    "losses": 4,
     "win_rate": {
-      "denominator": 5,
-      "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
+      "denominator": 8,
+      "interval": {"high": 0.7847839377861224, "level": 0.95, "low": 0.2152160622138776},
       "low_sample": true,
-      "numerator": 3,
-      "value": 0.6
+      "numerator": 4,
+      "value": 0.5
     },
-    "wins": 3
+    "wins": 4
   },
   "schema_version": "1.5.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {
+      "games": 8,
+      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+      "wins": 4
+    },
+    {
+      "games": 8,
+      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+      "wins": 4
+    },
+    {
+      "games": 8,
+      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
+      "wins": 4
+    },
+    {
       "games": 5,
       "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
-      "wins": 3
-    },
-    {
-      "games": 5,
-      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
-      "wins": 3
-    },
-    {
-      "games": 5,
-      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
       "wins": 3
     },
     {
@@ -182,16 +272,21 @@
       "wins": 3
     },
     {
-      "games": 5,
-      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
-      "wins": 3
+      "games": 3,
+      "player": {"account_id": 344946432, "name": "vraic", "name_source": "steam"},
+      "wins": 1
+    },
+    {
+      "games": 3,
+      "player": {"account_id": 483770846, "name": "adofan12", "name_source": "steam"},
+      "wins": 1
     }
   ],
   "teams": [
     {
       "first_start": "2025-08-27T21:23:53Z",
-      "games": 5,
-      "last_start": "2025-09-03T23:05:39Z",
+      "games": 8,
+      "last_start": "2026-12-09T23:30:07Z",
       "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
     }
   ]

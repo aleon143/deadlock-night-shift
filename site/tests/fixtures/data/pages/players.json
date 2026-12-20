@@ -4,21 +4,140 @@
   "page": "players",
   "rows": [
     {
-      "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
-      "damage_per_min": {"n": 7, "value": 667.797976836241},
-      "games": 7,
-      "kda": {"n": 7, "value": 7.2105263157894735},
+      "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "damage_per_min": {"n": 9, "value": 720.5642080517191},
+      "games": 9,
+      "kda": {"n": 9, "value": 7.4},
       "low_sample": true,
       "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
-      "souls_per_min": {"n": 7, "value": 1054.3102184430436},
+      "souls_per_min": {"n": 9, "value": 1092.461945342345},
       "win_rate": {
-        "denominator": 7,
-        "interval": {"high": 0.8417801447485304, "level": 0.95, "low": 0.2504583645276572},
+        "denominator": 9,
+        "interval": {"high": 0.8794161816130891, "level": 0.95, "low": 0.35420213558039626},
+        "low_sample": true,
+        "numerator": 6,
+        "value": 0.6666666666666666
+      },
+      "wins": 6
+    },
+    {
+      "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "damage_per_min": {"n": 9, "value": 1089.2001175433443},
+      "games": 9,
+      "kda": {"n": 9, "value": 4.589743589743589},
+      "low_sample": true,
+      "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+      "souls_per_min": {"n": 9, "value": 1162.064061122539},
+      "win_rate": {
+        "denominator": 9,
+        "interval": {"high": 0.8794161816130891, "level": 0.95, "low": 0.35420213558039626},
+        "low_sample": true,
+        "numerator": 6,
+        "value": 0.6666666666666666
+      },
+      "wins": 6
+    },
+    {
+      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "damage_per_min": {"n": 8, "value": 879.5916509525977},
+      "games": 8,
+      "kda": {"n": 8, "value": 2.972972972972973},
+      "low_sample": true,
+      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+      "souls_per_min": {"n": 8, "value": 1217.09604005462},
+      "win_rate": {
+        "denominator": 8,
+        "interval": {"high": 0.7847839377861224, "level": 0.95, "low": 0.2152160622138776},
         "low_sample": true,
         "numerator": 4,
-        "value": 0.5714285714285714
+        "value": 0.5
       },
       "wins": 4
+    },
+    {
+      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "damage_per_min": {"n": 8, "value": 897.8191039729502},
+      "games": 8,
+      "kda": {"n": 8, "value": 3.121212121212121},
+      "low_sample": true,
+      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+      "souls_per_min": {"n": 8, "value": 1078.224852071006},
+      "win_rate": {
+        "denominator": 8,
+        "interval": {"high": 0.7847839377861224, "level": 0.95, "low": 0.2152160622138776},
+        "low_sample": true,
+        "numerator": 4,
+        "value": 0.5
+      },
+      "wins": 4
+    },
+    {
+      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "damage_per_min": {"n": 8, "value": 706.6571298523961},
+      "games": 8,
+      "kda": {"n": 8, "value": 2.22},
+      "low_sample": true,
+      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+      "souls_per_min": {"n": 8, "value": 1020.6320306912023},
+      "win_rate": {
+        "denominator": 8,
+        "interval": {"high": 0.7847839377861224, "level": 0.95, "low": 0.2152160622138776},
+        "low_sample": true,
+        "numerator": 4,
+        "value": 0.5
+      },
+      "wins": 4
+    },
+    {
+      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "damage_per_min": {"n": 8, "value": 640.0208075947721},
+      "games": 8,
+      "kda": {"n": 8, "value": 2.090909090909091},
+      "low_sample": true,
+      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
+      "souls_per_min": {"n": 8, "value": 926.5608947265753},
+      "win_rate": {
+        "denominator": 8,
+        "interval": {"high": 0.7847839377861224, "level": 0.95, "low": 0.2152160622138776},
+        "low_sample": true,
+        "numerator": 4,
+        "value": 0.5
+      },
+      "wins": 4
+    },
+    {
+      "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "damage_per_min": {"n": 7, "value": 996.1453943407586},
+      "games": 7,
+      "kda": {"n": 7, "value": 11.692307692307692},
+      "low_sample": true,
+      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+      "souls_per_min": {"n": 7, "value": 1425.6547260686334},
+      "win_rate": {
+        "denominator": 7,
+        "interval": {"high": 1, "level": 0.95, "low": 0.6456695649333126},
+        "low_sample": true,
+        "numerator": 7,
+        "value": 1.0
+      },
+      "wins": 7
+    },
+    {
+      "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "damage_per_min": {"n": 7, "value": 872.0542958974748},
+      "games": 7,
+      "kda": {"n": 7, "value": 8.4375},
+      "low_sample": true,
+      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+      "souls_per_min": {"n": 7, "value": 1090.3602032304543},
+      "win_rate": {
+        "denominator": 7,
+        "interval": {"high": 0.9177810759959434, "level": 0.95, "low": 0.35893445183261935},
+        "low_sample": true,
+        "numerator": 5,
+        "value": 0.7142857142857143
+      },
+      "wins": 5
     },
     {
       "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
@@ -28,23 +147,6 @@
       "low_sample": true,
       "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
       "souls_per_min": {"n": 7, "value": 1057.2570004398183},
-      "win_rate": {
-        "denominator": 7,
-        "interval": {"high": 0.8417801447485304, "level": 0.95, "low": 0.2504583645276572},
-        "low_sample": true,
-        "numerator": 4,
-        "value": 0.5714285714285714
-      },
-      "wins": 4
-    },
-    {
-      "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
-      "damage_per_min": {"n": 7, "value": 1093.9730244832135},
-      "games": 7,
-      "kda": {"n": 7, "value": 4.25},
-      "low_sample": true,
-      "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
-      "souls_per_min": {"n": 7, "value": 1190.117284855593},
       "win_rate": {
         "denominator": 7,
         "interval": {"high": 0.8417801447485304, "level": 0.95, "low": 0.2504583645276572},
@@ -85,6 +187,23 @@
         "low_sample": true,
         "numerator": 4,
         "value": 0.5714285714285714
+      },
+      "wins": 4
+    },
+    {
+      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "damage_per_min": {"n": 6, "value": 859.5367341525947},
+      "games": 6,
+      "kda": {"n": 6, "value": 6.157894736842105},
+      "low_sample": true,
+      "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
+      "souls_per_min": {"n": 6, "value": 1065.258597825126},
+      "win_rate": {
+        "denominator": 6,
+        "interval": {"high": 0.9032285888942195, "level": 0.95, "low": 0.299993315138392},
+        "low_sample": true,
+        "numerator": 4,
+        "value": 0.6666666666666666
       },
       "wins": 4
     },
@@ -192,97 +311,12 @@
     },
     {
       "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-      "damage_per_min": {"n": 5, "value": 901.8952516812717},
-      "games": 5,
-      "kda": {"n": 5, "value": 3.75},
-      "low_sample": true,
-      "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
-      "souls_per_min": {"n": 5, "value": 1339.3071122885674},
-      "win_rate": {
-        "denominator": 5,
-        "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
-        "low_sample": true,
-        "numerator": 3,
-        "value": 0.6
-      },
-      "wins": 3
-    },
-    {
-      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
       "damage_per_min": {"n": 5, "value": 531.9910332178521},
       "games": 5,
       "kda": {"n": 5, "value": 1.9393939393939394},
       "low_sample": true,
       "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
       "souls_per_min": {"n": 5, "value": 981.9115549215406},
-      "win_rate": {
-        "denominator": 5,
-        "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
-        "low_sample": true,
-        "numerator": 3,
-        "value": 0.6
-      },
-      "wins": 3
-    },
-    {
-      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-      "damage_per_min": {"n": 5, "value": 832.6146321581415},
-      "games": 5,
-      "kda": {"n": 5, "value": 3.25},
-      "low_sample": true,
-      "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
-      "souls_per_min": {"n": 5, "value": 1187.797024658651},
-      "win_rate": {
-        "denominator": 5,
-        "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
-        "low_sample": true,
-        "numerator": 3,
-        "value": 0.6
-      },
-      "wins": 3
-    },
-    {
-      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-      "damage_per_min": {"n": 5, "value": 701.5549215406562},
-      "games": 5,
-      "kda": {"n": 5, "value": 2.0555555555555554},
-      "low_sample": true,
-      "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
-      "souls_per_min": {"n": 5, "value": 1082.4882820460566},
-      "win_rate": {
-        "denominator": 5,
-        "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
-        "low_sample": true,
-        "numerator": 3,
-        "value": 0.6
-      },
-      "wins": 3
-    },
-    {
-      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-      "damage_per_min": {"n": 5, "value": 878.9015691868759},
-      "games": 5,
-      "kda": {"n": 5, "value": 5.333333333333333},
-      "low_sample": true,
-      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
-      "souls_per_min": {"n": 5, "value": 1037.1734257183616},
-      "win_rate": {
-        "denominator": 5,
-        "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
-        "low_sample": true,
-        "numerator": 3,
-        "value": 0.6
-      },
-      "wins": 3
-    },
-    {
-      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-      "damage_per_min": {"n": 5, "value": 585.2965151823926},
-      "games": 5,
-      "kda": {"n": 5, "value": 2.5714285714285716},
-      "low_sample": true,
-      "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
-      "souls_per_min": {"n": 5, "value": 984.1797432239658},
       "win_rate": {
         "denominator": 5,
         "interval": {"high": 0.8823792257673521, "level": 0.95, "low": 0.23072428127601285},
@@ -300,23 +334,6 @@
       "low_sample": true,
       "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
       "souls_per_min": {"n": 4, "value": 1174.4351781652767},
-      "win_rate": {
-        "denominator": 4,
-        "interval": {"high": 1, "level": 0.95, "low": 0.5101091635454027},
-        "low_sample": true,
-        "numerator": 4,
-        "value": 1.0
-      },
-      "wins": 4
-    },
-    {
-      "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
-      "damage_per_min": {"n": 4, "value": 948.3912054586808},
-      "games": 4,
-      "kda": {"n": 4, "value": 14.666666666666666},
-      "low_sample": true,
-      "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
-      "souls_per_min": {"n": 4, "value": 1462.6080363912054},
       "win_rate": {
         "denominator": 4,
         "interval": {"high": 1, "level": 0.95, "low": 0.5101091635454027},
@@ -361,21 +378,38 @@
       "wins": 4
     },
     {
-      "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
-      "damage_per_min": {"n": 4, "value": 939.7573919636087},
+      "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "damage_per_min": {"n": 4, "value": 560.290809951153},
       "games": 4,
-      "kda": {"n": 4, "value": 9.777777777777779},
+      "kda": {"n": 4, "value": 5.933333333333334},
       "low_sample": true,
-      "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
-      "souls_per_min": {"n": 4, "value": 1163.8544351781652},
+      "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"},
+      "souls_per_min": {"n": 4, "value": 1002.6536408042713},
       "win_rate": {
         "denominator": 4,
-        "interval": {"high": 1, "level": 0.95, "low": 0.5101091635454027},
+        "interval": {"high": 0.9544127391902995, "level": 0.95, "low": 0.3006418425824019},
         "low_sample": true,
-        "numerator": 4,
-        "value": 1.0
+        "numerator": 3,
+        "value": 0.75
       },
-      "wins": 4
+      "wins": 3
+    },
+    {
+      "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "damage_per_min": {"n": 4, "value": 895.4748401110172},
+      "games": 4,
+      "kda": {"n": 4, "value": 4.411764705882353},
+      "low_sample": true,
+      "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
+      "souls_per_min": {"n": 4, "value": 1142.664414142633},
+      "win_rate": {
+        "denominator": 4,
+        "interval": {"high": 0.9544127391902995, "level": 0.95, "low": 0.3006418425824019},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.75
+      },
+      "wins": 3
     },
     {
       "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
@@ -395,13 +429,132 @@
       "wins": 3
     },
     {
-      "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
-      "damage_per_min": {"n": 3, "value": 711.8526510480888},
-      "games": 3,
-      "kda": {"n": 3, "value": 4.916666666666667},
+      "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "damage_per_min": {"n": 4, "value": 943.883190539399},
+      "games": 4,
+      "kda": {"n": 4, "value": 4.55},
+      "low_sample": true,
+      "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
+      "souls_per_min": {"n": 4, "value": 1093.8506093881983},
+      "win_rate": {
+        "denominator": 4,
+        "interval": {"high": 0.9544127391902995, "level": 0.95, "low": 0.3006418425824019},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.75
+      },
+      "wins": 3
+    },
+    {
+      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "damage_per_min": {"n": 4, "value": 720.254114230397},
+      "games": 4,
+      "kda": {"n": 4, "value": 4.733333333333333},
+      "low_sample": true,
+      "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
+      "souls_per_min": {"n": 4, "value": 1159.7918683446273},
+      "win_rate": {
+        "denominator": 4,
+        "interval": {"high": 0.8499610108478506, "level": 0.95, "low": 0.15003898915214947},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 0.5
+      },
+      "wins": 2
+    },
+    {
+      "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "damage_per_min": {"n": 4, "value": 1037.5475628384947},
+      "games": 4,
+      "kda": {"n": 4, "value": 8.444444444444445},
+      "low_sample": true,
+      "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"},
+      "souls_per_min": {"n": 4, "value": 1130.9179280655464},
+      "win_rate": {
+        "denominator": 4,
+        "interval": {"high": 0.8499610108478506, "level": 0.95, "low": 0.15003898915214947},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 0.5
+      },
+      "wins": 2
+    },
+    {
+      "current_team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+      "damage_per_min": {"n": 4, "value": 787.2373271889402},
+      "games": 4,
+      "kda": {"n": 4, "value": 4.857142857142857},
       "low_sample": true,
       "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
-      "souls_per_min": {"n": 3, "value": 953.5265104808877},
+      "souls_per_min": {"n": 4, "value": 1004.447004608295},
+      "win_rate": {
+        "denominator": 4,
+        "interval": {"high": 0.6993581574175981, "level": 0.95, "low": 0.045587260809700575},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.25
+      },
+      "wins": 1
+    },
+    {
+      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "damage_per_min": {"n": 4, "value": 843.9049881235154},
+      "games": 4,
+      "kda": {"n": 4, "value": 1.9},
+      "low_sample": true,
+      "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
+      "souls_per_min": {"n": 4, "value": 1030.3467933491686},
+      "win_rate": {
+        "denominator": 4,
+        "interval": {"high": 0.4898908364545973, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "damage_per_min": {"n": 3, "value": 677.8933213805468},
+      "games": 3,
+      "kda": {"n": 3, "value": 9.25},
+      "low_sample": true,
+      "player": {"account_id": 296965803, "name": "abiggerfish2015", "name_source": "steam"},
+      "souls_per_min": {"n": 3, "value": 1183.361721201255},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 1, "level": 0.95, "low": 0.4385029682449545},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 1.0
+      },
+      "wins": 3
+    },
+    {
+      "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "damage_per_min": {"n": 3, "value": 1154.4329896907216},
+      "games": 3,
+      "kda": {"n": 3, "value": 5.583333333333333},
+      "low_sample": true,
+      "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
+      "souls_per_min": {"n": 3, "value": 1370.632003585836},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 1, "level": 0.95, "low": 0.4385029682449545},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 1.0
+      },
+      "wins": 3
+    },
+    {
+      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "damage_per_min": {"n": 3, "value": 852.6145552560647},
+      "games": 3,
+      "kda": {"n": 3, "value": 1.565217391304348},
+      "low_sample": true,
+      "player": {"account_id": 344946432, "name": "vraic", "name_source": "steam"},
+      "souls_per_min": {"n": 3, "value": 917.7142857142857},
       "win_rate": {
         "denominator": 3,
         "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
@@ -410,6 +563,57 @@
         "value": 0.3333333333333333
       },
       "wins": 1
+    },
+    {
+      "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "damage_per_min": {"n": 3, "value": 1033.466307277628},
+      "games": 3,
+      "kda": {"n": 3, "value": 1.9333333333333333},
+      "low_sample": true,
+      "player": {"account_id": 483770846, "name": "adofan12", "name_source": "steam"},
+      "souls_per_min": {"n": 3, "value": 1129.0026954177897},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.3333333333333333
+      },
+      "wins": 1
+    },
+    {
+      "current_team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+      "damage_per_min": {"n": 3, "value": 579.9468438538206},
+      "games": 3,
+      "kda": {"n": 3, "value": 1.5},
+      "low_sample": true,
+      "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"},
+      "souls_per_min": {"n": 3, "value": 910.0166112956811},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.5614970317550455, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "damage_per_min": {"n": 2, "value": 1329.872517047139},
+      "games": 2,
+      "kda": {"n": 2, "value": 25.5},
+      "low_sample": true,
+      "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"},
+      "souls_per_min": {"n": 2, "value": 1357.3021049510821},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
     },
     {
       "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
@@ -463,23 +667,6 @@
       "wins": 2
     },
     {
-      "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
-      "damage_per_min": {"n": 2, "value": 824.0698985343856},
-      "games": 2,
-      "kda": {"n": 2, "value": 10.75},
-      "low_sample": true,
-      "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
-      "souls_per_min": {"n": 2, "value": 1385.3776775648253},
-      "win_rate": {
-        "denominator": 2,
-        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
-        "low_sample": true,
-        "numerator": 2,
-        "value": 1.0
-      },
-      "wins": 2
-    },
-    {
       "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "damage_per_min": {"n": 2, "value": 850.7735522904062},
       "games": 2,
@@ -504,6 +691,23 @@
       "low_sample": true,
       "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
       "souls_per_min": {"n": 2, "value": 1287.3552290406221},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 1.0
+      },
+      "wins": 2
+    },
+    {
+      "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "damage_per_min": {"n": 2, "value": 769.2914319596798},
+      "games": 2,
+      "kda": {"n": 2, "value": 18.333333333333332},
+      "low_sample": true,
+      "player": {"account_id": 984254212, "name": "overseas", "name_source": "steam"},
+      "souls_per_min": {"n": 2, "value": 1127.9573080343907},
       "win_rate": {
         "denominator": 2,
         "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
@@ -565,6 +769,23 @@
       "wins": 0
     },
     {
+      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "damage_per_min": {"n": 2, "value": 439.58015267175574},
+      "games": 2,
+      "kda": {"n": 2, "value": 1.9090909090909092},
+      "low_sample": true,
+      "player": {"account_id": 25821887, "name": "C9 Saiah", "name_source": "steam"},
+      "souls_per_min": {"n": 2, "value": 940.4961832061069},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
       "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
       "damage_per_min": {"n": 2, "value": 540.626959247649},
       "games": 2,
@@ -616,40 +837,6 @@
       "wins": 0
     },
     {
-      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
-      "damage_per_min": {"n": 2, "value": 668.5205183585313},
-      "games": 2,
-      "kda": {"n": 2, "value": 1.9},
-      "low_sample": true,
-      "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
-      "souls_per_min": {"n": 2, "value": 1009.1792656587473},
-      "win_rate": {
-        "denominator": 2,
-        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
-        "low_sample": true,
-        "numerator": 0,
-        "value": 0.0
-      },
-      "wins": 0
-    },
-    {
-      "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
-      "damage_per_min": {"n": 2, "value": 490.2664576802508},
-      "games": 2,
-      "kda": {"n": 2, "value": 1.0769230769230769},
-      "low_sample": true,
-      "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"},
-      "souls_per_min": {"n": 2, "value": 947.2570532915361},
-      "win_rate": {
-        "denominator": 2,
-        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
-        "low_sample": true,
-        "numerator": 0,
-        "value": 0.0
-      },
-      "wins": 0
-    },
-    {
       "current_team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
       "damage_per_min": {"n": 2, "value": 911.1235955056179},
       "games": 2,
@@ -657,23 +844,6 @@
       "low_sample": true,
       "player": {"account_id": 446919781, "name": "Inspo", "name_source": "steam"},
       "souls_per_min": {"n": 2, "value": 982.143474503025},
-      "win_rate": {
-        "denominator": 2,
-        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
-        "low_sample": true,
-        "numerator": 0,
-        "value": 0.0
-      },
-      "wins": 0
-    },
-    {
-      "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
-      "damage_per_min": {"n": 2, "value": 791.8025078369907},
-      "games": 2,
-      "kda": {"n": 2, "value": 4.4},
-      "low_sample": true,
-      "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"},
-      "souls_per_min": {"n": 2, "value": 1039.2633228840125},
       "win_rate": {
         "denominator": 2,
         "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
@@ -736,12 +906,46 @@
     },
     {
       "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "damage_per_min": {"n": 2, "value": 1603.7022900763359},
+      "games": 2,
+      "kda": {"n": 2, "value": 4.6},
+      "low_sample": true,
+      "player": {"account_id": 1477660209, "name": "C9 League", "name_source": "steam"},
+      "souls_per_min": {"n": 2, "value": 1250.2162849872775},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
       "damage_per_min": {"n": 2, "value": 748.4125269978401},
       "games": 2,
       "kda": {"n": 2, "value": 2.0},
       "low_sample": true,
       "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"},
       "souls_per_min": {"n": 2, "value": 971.6306695464363},
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "damage_per_min": {"n": 2, "value": 807.4554707379135},
+      "games": 2,
+      "kda": {"n": 2, "value": 1.8235294117647058},
+      "low_sample": true,
+      "player": {"account_id": 1730032433, "name": "C9 Zeno", "name_source": "steam"},
+      "souls_per_min": {"n": 2, "value": 893.5496183206108},
       "win_rate": {
         "denominator": 2,
         "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
@@ -769,13 +973,13 @@
       "wins": 0
     },
     {
-      "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
-      "damage_per_min": {"n": 1, "value": 629.3175355450237},
+      "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "damage_per_min": {"n": 1, "value": 547.8300455235204},
       "games": 1,
-      "kda": {"n": 1, "value": 2.5},
+      "kda": {"n": 1, "value": 1.5},
       "low_sample": true,
-      "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"},
-      "souls_per_min": {"n": 1, "value": 893.744075829384},
+      "player": {"account_id": 80488228, "name": "NTMR Soÿer", "name_source": "steam"},
+      "souls_per_min": {"n": 1, "value": 870.2579666160849},
       "win_rate": {
         "denominator": 1,
         "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
@@ -854,13 +1058,13 @@
       "wins": 0
     },
     {
-      "current_team": {"logo": null, "name": "PKP", "team_id": "pkp"},
-      "damage_per_min": {"n": 1, "value": 531.6813048933501},
+      "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "damage_per_min": {"n": 1, "value": 688.8315629742033},
       "games": 1,
-      "kda": {"n": 1, "value": 0.5},
+      "kda": {"n": 1, "value": 1.25},
       "low_sample": true,
-      "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
-      "souls_per_min": {"n": 1, "value": 1025.5708908406525},
+      "player": {"account_id": 238401462, "name": "i2i", "name_source": "steam"},
+      "souls_per_min": {"n": 1, "value": 962.1547799696509},
       "win_rate": {
         "denominator": 1,
         "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
@@ -878,6 +1082,125 @@
       "low_sample": true,
       "player": {"account_id": 241312861, "name": "Scout", "name_source": "steam"},
       "souls_per_min": {"n": 1, "value": 821.6018957345972},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "current_team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+      "damage_per_min": {"n": 1, "value": 413.5675182481752},
+      "games": 1,
+      "kda": {"n": 1, "value": 1.3333333333333333},
+      "low_sample": true,
+      "player": {"account_id": 281768392, "name": "FISTS OF FURY", "name_source": "steam"},
+      "souls_per_min": {"n": 1, "value": 837.1259124087592},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "damage_per_min": {"n": 1, "value": 924.5827010622154},
+      "games": 1,
+      "kda": {"n": 1, "value": 1.8571428571428572},
+      "low_sample": true,
+      "player": {"account_id": 322867138, "name": "NTMR 1Worst", "name_source": "steam"},
+      "souls_per_min": {"n": 1, "value": 996.3581183611532},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "current_team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+      "damage_per_min": {"n": 1, "value": 488.8138686131387},
+      "games": 1,
+      "kda": {"n": 1, "value": 1.5},
+      "low_sample": true,
+      "player": {"account_id": 323142724, "name": "balaclava", "name_source": "steam"},
+      "souls_per_min": {"n": 1, "value": 832.6094890510949},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "damage_per_min": {"n": 1, "value": 861.0015174506827},
+      "games": 1,
+      "kda": {"n": 1, "value": 3.0},
+      "low_sample": true,
+      "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+      "souls_per_min": {"n": 1, "value": 1071.95751138088},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "damage_per_min": {"n": 1, "value": 722.8224582701062},
+      "games": 1,
+      "kda": {"n": 1, "value": 1.6666666666666667},
+      "low_sample": true,
+      "player": {"account_id": 1030320959, "name": "NTMR Kashi", "name_source": "steam"},
+      "souls_per_min": {"n": 1, "value": 916.9044006069802},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "damage_per_min": {"n": 1, "value": 852.5644916540211},
+      "games": 1,
+      "kda": {"n": 1, "value": 1.6666666666666667},
+      "low_sample": true,
+      "player": {"account_id": 1049109681, "name": "NTMR Bacas", "name_source": "steam"},
+      "souls_per_min": {"n": 1, "value": 907.7389984825493},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "current_team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+      "damage_per_min": {"n": 1, "value": 838.1386861313869},
+      "games": 1,
+      "kda": {"n": 1, "value": 1.2},
+      "low_sample": true,
+      "player": {"account_id": 1186801441, "name": "zxcbobi", "name_source": "steam"},
+      "souls_per_min": {"n": 1, "value": 826.0127737226278},
       "win_rate": {
         "denominator": 1,
         "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
@@ -906,12 +1229,12 @@
     },
     {
       "current_team": {"logo": null, "name": "PKP", "team_id": "pkp"},
-      "damage_per_min": {"n": 1, "value": 856.2233375156839},
+      "damage_per_min": {"n": 1, "value": 290.32622333751567},
       "games": 1,
-      "kda": {"n": 1, "value": 3.0},
+      "kda": {"n": 1, "value": 1.4},
       "low_sample": true,
-      "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
-      "souls_per_min": {"n": 1, "value": 928.1179422835634},
+      "player": {"account_id": 1395432137, "name": "acts", "name_source": "steam"},
+      "souls_per_min": {"n": 1, "value": 834.2785445420326},
       "win_rate": {
         "denominator": 1,
         "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
@@ -922,13 +1245,13 @@
       "wins": 0
     },
     {
-      "current_team": {"logo": null, "name": "PKP", "team_id": "pkp"},
-      "damage_per_min": {"n": 1, "value": 290.32622333751567},
+      "current_team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+      "damage_per_min": {"n": 1, "value": 1254.689781021898},
       "games": 1,
-      "kda": {"n": 1, "value": 1.4},
+      "kda": {"n": 1, "value": 5.0},
       "low_sample": true,
-      "player": {"account_id": 1395432137, "name": "acts", "name_source": "steam"},
-      "souls_per_min": {"n": 1, "value": 834.2785445420326},
+      "player": {"account_id": 1840902834, "name": "oses/```````````````````````", "name_source": "steam"},
+      "souls_per_min": {"n": 1, "value": 1244.6715328467153},
       "win_rate": {
         "denominator": 1,
         "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
