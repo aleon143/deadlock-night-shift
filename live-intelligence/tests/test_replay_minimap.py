@@ -9,8 +9,9 @@ import json
 import shutil
 from pathlib import Path
 
-from dlns_live.eval.cv_eval import run_engine
 from helpers import game
+
+from dlns_live.eval.cv_eval import run_engine
 
 MAP = Path(__file__).parent / "minimap" / "fixtures"
 
