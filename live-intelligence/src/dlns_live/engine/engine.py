@@ -59,7 +59,9 @@ KILL_WINDOW_S = 180
 # WITNESS_WINDOW_S of the portrait time; unpaired after WITNESS_WAIT_S it is recorded as
 # uncertain and not counted. Windows chosen on the four scanned games; week 40 is the test.
 WITNESS_WINDOW_S = (-12, 10)  # a portrait may confirm ~10 s late under an overlay
-WITNESS_WAIT_S = 10
+# One second past the window, so a line first seen at +10 s gets the second frame it needs
+# (Codex week-40 r1 #10).
+WITNESS_WAIT_S = 11
 WITNESS_LATE_S = 4
 # The feed counts as a witness only while it is working: at least one of the last
 # WITNESS_HISTORY resolved deaths had a kill line and at least WITNESS_MIN_SHARE of them did.
@@ -89,6 +91,16 @@ def _misread_of(read: int, current: int) -> bool:
     if distance(1) <= 2:
         return True
     return len(a) >= 6 and 0 < len(b) - len(a) <= 3 and distance(0) <= 1
+
+
+def _counted_kill(e: Event) -> bool:
+    """A death event that counts as a kill and has a game time."""
+    return (
+        e.type == "death"
+        and e.status != "voided"
+        and e.game_time_s is not None
+        and e.evidence.get("counted_as_kill", not e.evidence.get("rejuvenator_revive"))
+    )
 
 
 def _box_step(v: float) -> int:
@@ -198,6 +210,9 @@ class Engine:
         self._postgame_votes = Voter(4)
         self._faction_votes = {s: Voter(30) for s in SCREENS}
         self._name_votes = {s: Voter(30) for s in SCREENS}
+        # Events settled outside a frame's own updates (a match change, a coverage break),
+        # handed out with the next tick so they are stored.
+        self._carry: list[Event] = []
         self._reset_trackers()
 
     # --- per-match trackers ---------------------------------------------------------------
@@ -251,6 +266,10 @@ class Engine:
     ) -> None:
         if self.match is not None and self.match.match_id is not None:
             self.finished_ids.add(self.match.match_id)
+        if self.match is not None:
+            # Deaths still waiting for a kill line belong to the outgoing match (Codex
+            # week-40 r1 #9).
+            self._carry += self._settle_pending()
         self._reset_trackers()
         if not keep_clock:
             self.clock.reset()
@@ -515,6 +534,13 @@ class Engine:
 
     # --- events ---------------------------------------------------------------------------
 
+    def _event_id(self, type_: str, subject: str, video_time_s: float) -> str:
+        """The source, what happened, to what, and the video time it was first seen at.
+        None of these moves when a match ID is confirmed late or a correction shifts where a
+        game starts, so a correction that names an event keeps applying."""
+        raw = f"{self.source_id}|{type_}|{subject}|{round(video_time_s * 1000)}"
+        return hashlib.sha1(raw.encode()).hexdigest()[:16]
+
     def _emit(
         self,
         type_: str,
@@ -529,14 +555,11 @@ class Engine:
     ) -> Event:
         m = self.match
         assert m is not None
-        # The ID is the source, what happened, to what, and the video time it was first
-        # seen at. None of these moves when a match ID is confirmed late or a correction
-        # shifts where a game starts, so a correction that names an event keeps applying.
-        raw = f"{self.source_id}|{type_}|{subject}|{round(video_time_s * 1000)}"
+        event_id = self._event_id(type_, subject, video_time_s)
         if type_ == "match_end" and m.match_id is not None:
             # One per match, whichever scoreboard frame it was read on.
             raw = f"{self.source_id}|match_end|{m.match_id}"
-        event_id = hashlib.sha1(raw.encode()).hexdigest()[:16]
+            event_id = hashlib.sha1(raw.encode()).hexdigest()[:16]
         if event_id in self.voided:
             status = "voided"
         e = Event(
@@ -559,7 +582,9 @@ class Engine:
 
     def _coverage_break(self, m: MatchState, game_time_s: int) -> None:
         """Something may have gone unseen: the kill count is short by an unknown number, and
-        a portrait found dead at its next reading died at an unknown time."""
+        a portrait found dead at its next reading died at an unknown time. Deaths waiting
+        for a kill line are settled on what was seen before it (Codex week-40 r1 #9)."""
+        self._carry += self._settle_pending()
         m.kills_complete = False
         self._window_gap_t = game_time_s
         self.extras.coverage_break()
@@ -605,6 +630,10 @@ class Engine:
                 # the portrait classifier is unsure on some heroes).
                 dead_now = p >= DEAD_P or self.extras.countdown_dead(s, i, t)
                 change = self.dead[s][i].update(dead_now, (v, t))
+                if change is not None and change[0] and self.extras.continues_death(s, i, t):
+                    continue  # the countdown of a death already counted, read again
+                if self.dead[s][i].state:
+                    self.extras.note_dead(s, i, t, new=change is not None)
                 if self.dead[s][i].confirmed_now(PORTRAIT_RECONFIRM_READS):
                     # Seen again in its state on enough agreeing readings since the last
                     # break (Codex extras r2 #17): alive and dead time may use it.
@@ -634,7 +663,10 @@ class Engine:
                     "unseen": unseen,
                     "revive": revive,
                 }
-                if not revive and self.extras.feed_watching(t):
+                # A death voided by the operator is recorded at once: it takes no kill line
+                # and says nothing about the feed (Codex week-40 r1 #12).
+                voided = self._event_id("death", f"slot:{s}:{i}", first_v) in self.voided
+                if not revive and not voided and self.extras.feed_watching(t):
                     self._awaiting_witness.append(death)  # counted once a kill line pairs
                     continue
                 out.append(self._emit_death(death, witness=None))
@@ -697,14 +729,30 @@ class Engine:
         out, waiting = [], []
         lo, hi = WITNESS_WINDOW_S
         for d in self._awaiting_witness:
+            if t < d["first_t"]:
+                # The clock stepped back: wait until it reaches the death again, so no event
+                # is dated after the current time (Codex week-40 r1 #4, #8).
+                waiting.append(d)
+                continue
             w = self.extras.take_feed_witness(d["faction"], d["first_t"], lo, hi)
             if w is not None:
                 out.append(self._emit_death(d, witness=w))
-            elif t - d["first_t"] >= WITNESS_WAIT_S or t < d["first_t"]:
+            elif t - d["first_t"] >= WITNESS_WAIT_S:
                 out.append(self._emit_death(d, witness=None, unwitnessed=True))
             else:
                 waiting.append(d)
         self._awaiting_witness = waiting
+        return out
+
+    def _settle_pending(self) -> list[Event]:
+        """Settle every death waiting for a kill line on the lines seen so far: at the match
+        result, a coverage break or a change of match."""
+        lo, hi = WITNESS_WINDOW_S
+        out = []
+        for d in self._awaiting_witness:
+            w = self.extras.take_feed_witness(d["faction"], d["first_t"], lo, hi)
+            out.append(self._emit_death(d, witness=w, unwitnessed=w is None))
+        self._awaiting_witness = []
         return out
 
     def apply_structure_events(
@@ -785,6 +833,7 @@ class Engine:
     # --- main entry -----------------------------------------------------------------------
 
     def _tick(self, obs, phase, decision, events, t=None, features=None, new_match=False):
+        events, self._carry = self._carry + events, []
         return Tick(
             obs.video_time_s,
             phase,
@@ -806,12 +855,14 @@ class Engine:
             # Shown before a game: kept for the next match that starts, used once.
             self._last_draft = (obs.video_time_s, obs.draft)
         if not obs.in_game:
-            # The game's HUD is gone: deaths still waiting for a kill line get none.
-            events = [
-                self._emit_death(d, witness=None, unwitnessed=True) for d in self._awaiting_witness
-            ]
-            self._awaiting_witness = []
-            events += self._postgame(obs) if obs.postgame else []
+            events = self._postgame(obs) if obs.postgame else []
+            # Deaths waiting for a kill line wait through a frame or two without the HUD;
+            # they are settled at the result or once the HUD has been gone long enough to
+            # break coverage (Codex week-40 r1 #8).
+            last = self._last_live
+            gone = last is not None and obs.video_time_s - last[1] >= GAP_BREAKS_KILLS_S
+            if self._awaiting_witness and (gone or (self.match and self.match.end_read)):
+                events = self._settle_pending() + events
             phase = "post_game" if obs.postgame else "unknown"
             return self._tick(obs, phase, ClockDecision("no_reading", None), events)
 
@@ -1047,6 +1098,12 @@ class Engine:
         # Kills are stated only while every portrait is being read: before the first
         # reading and during a dropout the count could be missing a death.
         covered = all(self._alive(f) is not None for f in FACTIONS)
+        # A death dated after `t` (the clock stepped back) is not known at `t` (Codex week-40
+        # r1 #4).
+        future = {
+            fa: sum(1 for e in m.events if _counted_kill(e) and e.side == fa and e.game_time_s > t)
+            for fa in FACTIONS
+        }
         if not m.kills_complete and self._window_gap_t is None:
             self._window_gap_t = t  # e.g. after a side flip: recovery starts here
         window_ok = covered and (
@@ -1059,17 +1116,12 @@ class Engine:
                 float(self.souls[faction].value) + SOULS_SHOWN_FLOOR_MID if fresh else None
             )
             f[f"{faction}_kills"] = (
-                float(m.kills[faction]) if m.kills_complete and covered else None
+                float(m.kills[faction] - future[faction]) if m.kills_complete and covered else None
             )
             recent = sum(
                 1
                 for e in m.events
-                if e.type == "death"
-                and e.status != "voided"
-                and e.evidence.get("counted_as_kill", not e.evidence.get("rejuvenator_revive"))
-                and e.side == faction
-                and e.game_time_s is not None
-                and t - KILL_WINDOW_S < e.game_time_s <= t
+                if _counted_kill(e) and e.side == faction and t - KILL_WINDOW_S < e.game_time_s <= t  # type: ignore[operator]
             )
             f[f"{faction}_kills_180s"] = float(recent) if window_ok else None
             alive = self._alive(faction)

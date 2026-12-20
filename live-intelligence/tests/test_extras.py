@@ -864,3 +864,170 @@ def test_d33_deaths_waiting_for_a_line_are_settled_when_the_hud_goes():
     stream = death_stream(n_after=3) + [obs(1400, None, in_game=False)]
     engine, ticks = run(stream)
     assert any(e.type == "death" and e.evidence["no_feed_witness"] for e in ticks[-1].new_events)
+
+
+# --- Codex week-40 r1: countdown episodes and death resolution ----------------------------
+
+
+def test_w40_3_a_countdown_read_again_after_a_lapse_is_the_same_death():
+    # One timer, unread for six frames: the portrait classifier calls it alive meanwhile.
+    engine, _ = run(countdown_stream([30, 29, None, None, None, None, None, None, 22, 21, 20, 19]))
+    assert engine.match.kills["sapphire"] == 1
+
+
+def test_w40_3_a_zero_countdown_cancels_the_earlier_reading():
+    engine, _ = run(countdown_stream([6, 5, 0, 0, 0]))
+    assert engine.match.kills["sapphire"] == 0
+
+
+def test_w40_3_a_new_countdown_after_the_projected_respawn_is_a_new_death():
+    values = [10, 9, 8] + [None] * 12 + [20, 19, 18]
+    engine, _ = run(countdown_stream(values))
+    assert engine.match.kills["sapphire"] == 2
+
+
+def test_w40_3_the_episode_is_forgotten_at_a_coverage_break():
+    engine, _ = run(countdown_stream([30, 29]))
+    assert engine.extras.episode_end["left"][2] == 330
+    engine.extras.coverage_break()
+    assert engine.extras.episode_end["left"][2] is None
+
+
+def _reversal_stream(lines_at):
+    """Two witnessed deaths, then left slot 4 dies on a frame reading 380 and is confirmed
+    on the next, which reads 379 (an accepted one-second step back)."""
+    stream = trusted_feed_then(set())[:378]
+    tail = [obs(1378, 378), obs(1379, 379), obs(1380, 380, dead={("left", 4)})]
+    tail += [obs(1381, 379, dead={("left", 4)})]
+    tail += game(1382, 380, 15, dead={("left", 4)})
+    for o in tail:
+        line = o.clock.value in lines_at and o.video_time_s < 1383
+        o.killfeed = [feed_kill("amber")] if line else []
+    return stream + tail
+
+
+def test_w40_4_a_death_dated_after_the_accepted_clock_waits_for_it():
+    engine, ticks = run(_reversal_stream({379, 380}))
+    back = next(tk for tk in ticks if tk.video_time_s == 1381)
+    assert back.clock.game_time_s == 379
+    f = back.features
+    assert f["sapphire_kills"] == f["sapphire_kills_180s"] == 2
+    assert not any(e.type == "death" and e.game_time_s > 379 for e in back.new_events)
+    assert engine.match.kills["sapphire"] == 3
+    f = ticks[-1].features
+    assert f["sapphire_kills"] == f["sapphire_kills_180s"] == 3
+
+
+def test_w40_4_future_dated_deaths_are_left_out_of_the_cumulative_kills():
+    engine, _ = run(trusted_feed_then(set()))
+    assert engine.features(370)["sapphire_kills"] == 2  # both deaths happened before 370
+    deaths = [e for e in engine.match.events if e.type == "death"]
+    assert engine.features(deaths[1].game_time_s - 1)["sapphire_kills"] == 1
+
+
+def _line_stream(lines, dead_from=380, tweak=None):
+    """`trusted_feed_then` with left slot 4 dead from 380 and a kill line on `lines`."""
+    stream = trusted_feed_then({("left", 4)})
+    for o in stream:
+        if o.in_game and o.clock is not None and o.clock.value in lines:
+            o.killfeed = [feed_kill("amber")]
+    if tweak:
+        tweak(stream)
+    return stream
+
+
+def test_w40_8_one_frame_without_the_hud_keeps_waiting_deaths():
+    def hud_off(stream):
+        i = next(i for i, o in enumerate(stream) if o.clock.value == 382)
+        stream[i] = obs(stream[i].video_time_s, None, in_game=False)
+
+    engine, _ = run(_line_stream(range(384, 390)))
+    assert engine.match.kills["sapphire"] == 3
+    engine, _ = run(_line_stream(range(384, 390), tweak=hud_off))
+    assert engine.match.kills["sapphire"] == 3
+
+
+def test_w40_8_clock_jitter_below_the_death_time_keeps_it_waiting():
+    stream = trusted_feed_then(set())[:380]
+    tail = [obs(1380 + i, c, dead={("left", 4)}) for i, c in enumerate([380, 380, 379, 380, 381])]
+    tail += game(1385, 382, 15, dead={("left", 4)})
+    for o in tail:
+        o.killfeed = []
+    tail[3].killfeed = tail[4].killfeed = [feed_kill("amber")]
+    engine, _ = run(stream + tail)
+    assert engine.match.kills["sapphire"] == 3
+
+
+def test_w40_8_deaths_waiting_are_settled_at_the_match_result():
+    stream = death_stream(n_after=3)
+    end = obs(1304, None, in_game=False)
+    end.postgame = {
+        "winner_screen": "left",
+        "faction": {"left": "amber", "right": "sapphire"},
+        "match_id": 112691800,
+    }
+    end2 = obs(1305, None, in_game=False)
+    end2.postgame = dict(end.postgame)
+    engine, ticks = run([*stream, end, end2])
+    types = [e.type for e in ticks[-1].new_events]
+    assert types == ["death", "match_end"]
+
+
+def test_w40_9_a_kill_line_before_a_video_gap_does_not_witness_a_death_after_it():
+    stream = trusted_feed_then(set())[:376]
+    stream += game(1376, 376, 2) + game(1398, 380, 15, dead={("left", 4)})
+    for o in stream[376:]:
+        o.killfeed = []
+    stream[376].killfeed = stream[377].killfeed = [feed_kill("amber")]
+    engine, _ = run(stream)
+    d = [e for e in engine.match.events if e.type == "death"][-1]
+    assert d.evidence["feed_witness_game_time_s"] is None
+    assert engine.match.kills["sapphire"] == 2
+
+
+def test_w40_9_a_death_waiting_when_the_next_match_starts_is_settled_and_kept():
+    stream = death_stream(n_after=3) + game(1303, 0, 30, match_id=112714806)
+    engine, ticks = run(stream)
+    first = next(tk.match for tk in ticks if tk.match.match_id == 112691800)
+    assert any(e.type == "death" for e in first.events)
+    started = next(tk for tk in ticks if tk.new_match and tk.match.match_id == 112714806)
+    settled = [e for e in started.new_events if e.type == "death"]
+    assert settled and settled[0].match_key == first.match_key
+
+
+@pytest.mark.parametrize(("offset", "kills"), [(9, 3), (10, 3), (11, 2)])
+def test_w40_10_a_kill_line_first_seen_at_the_window_edge(offset, kills):
+    engine, _ = run(_line_stream(range(380 + offset, 386 + offset)))
+    assert engine.match.kills["sapphire"] == kills
+
+
+def test_w40_12_a_voided_death_leaves_the_kill_line_to_the_other_one():
+    def build():
+        stream = trusted_feed_then({("left", 2), ("left", 4)})
+        for o in stream:
+            if o.in_game and o.clock is not None and 381 <= o.clock.value <= 385:
+                o.killfeed = [feed_kill("amber")]
+        return stream
+
+    engine, _ = run(build())
+    deaths = {e.subject: e for e in engine.match.events if e.type == "death"}
+    void = [{"kind": "void_event", "payload": {"event_id": deaths["slot:left:2"].event_id}}]
+    engine, _ = run(build(), void)
+    deaths = {e.subject: e for e in engine.match.events if e.type == "death"}
+    assert deaths["slot:left:2"].status == "voided"
+    assert deaths["slot:left:4"].evidence["counted_as_kill"]
+    assert engine.match.kills["sapphire"] == 3
+    assert len(engine._witness_hist) == 3
+
+
+def test_w40_9_the_settled_death_of_the_outgoing_match_is_stored():
+    from dlns_live.db.store import Store
+    from dlns_live.pipeline import Pipeline
+    from dlns_live.vision.layout import DLNS_2026
+
+    p = Pipeline("src", Store(":memory:"), DLNS_2026, None)
+    p.engine = Engine("src", REGISTRY)
+    for o in death_stream(n_after=3) + game(1303, 0, 30, match_id=112714806):
+        p._advance(o, persist_obs=True, publish=False)
+    rows = p.store.conn.execute("SELECT match_key FROM events WHERE type='death'").fetchall()
+    assert [r[0] for r in rows] == ["src#112691800"]
