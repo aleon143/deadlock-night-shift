@@ -15,11 +15,12 @@ honest reason, not a plan.
    (a capture device blocked in a read cannot be cancelled).
 1a. **Check the extra and missed deaths on the held-out broadcast by eye.** 11 extra and 2
    missed detections in B1 and B2 were never looked at.
-1b. **Portrait deaths on week 40.** Since the compact feed reader (D35), the 22 week-40
-   misses are mostly portrait-side: 10 deaths with no portrait death and 9 counted more than
-   4 s off or paired with a neighbouring death in a cluster. Also left: objectives and Mid
-   Boss lines from the compact feed, and a third broadcast used for no fit, to test D33,
-   D34 and D35 cleanly.
+1b. **Kill counts for games joined late.** Two of the three week-40 matches are picked up at
+   0:41 and 1:13 of game time, so their kill counts are marked incomplete and the model never
+   uses them (docs/reports/week40-before-after.md). Owner decision: whether to accept a
+   stated risk (for example, no death possible before a minimum game time) to use the count.
+   Also left: objectives and Mid Boss lines from the compact feed, and a third broadcast used
+   for no fit, to test D33-D36 cleanly.
 1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed
    by 7 px on week 40 (D34, fitted there); the 21 missed and 19 extra week-40 deaths are not
    looked at by eye yet.
