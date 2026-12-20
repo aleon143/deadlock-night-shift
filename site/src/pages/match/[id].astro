@@ -15,7 +15,9 @@ import EmptyState from '../../components/EmptyState.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import SideBadge from '../../components/SideBadge.svelte';
 import type { Lane, ObjectiveKind, Side } from '../../lib/contracts.gen';
-import { heroHeaderArt, loadMatch, matchIds } from '../../lib/data';
+import { hasData, heroHeaderArt, loadMatch, loadMatches, matchIds } from '../../lib/data';
+import { eventStartDates } from '../../lib/entity-tables';
+import { moonPhase } from '../../lib/moon';
 import { winnerTopKillerHero } from '../../lib/header-art';
 import { formatDuration } from '../../lib/format';
 import { REASON_LABELS, SIDE_LABELS, STAGE_LABELS, formatDateTime } from '../../lib/matches-list';
@@ -49,6 +51,8 @@ const title = sideOf('amber')?.team && sideOf('sapphire')?.team ? `${amberName} 
 const winnerName = teamName(h.winning_side);
 // Art: the hero of the winning side's top killer.
 const art = heroHeaderArt(winnerTopKillerHero(m.sides));
+// One week, one moon: the header's moon is the moon of the event's start date (none when unknown).
+const cityMoon = moonPhase((hasData('pages/matches.json') ? eventStartDates(loadMatches().dimensions) : new Map<string, string>()).get(h.event.event_id));
 const sides = (['amber', 'sapphire'] as const).map(sideOf).filter((s) => s !== undefined);
 
 /** "12:34", or the contract's reason when the time is unavailable. */
@@ -121,7 +125,7 @@ const strip = m.series_strip;
     { label: `Match ${h.match_id}` },
   ]}
 >
-  <PageHeader art={art} eyebrow={h.event.name} title={title} subtitle={`${winnerName} won as ${SIDE_LABELS[h.winning_side]} in ${formatDuration(h.duration_s)}.`}>
+  <PageHeader cityMoon={cityMoon} art={art} eyebrow={h.event.name} title={title} subtitle={`${winnerName} won as ${SIDE_LABELS[h.winning_side]} in ${formatDuration(h.duration_s)}.`}>
     <dl class="meta-list" slot="meta">
       <div><dt>Stage</dt><dd>{h.stage === null ? 'Ungrouped' : STAGE_LABELS[h.stage]}{h.region ? ` · ${h.region}` : ''}</dd></div>
       {h.game_number !== null && <div><dt>Series game</dt><dd>{h.series_id !== null ? <a href={href(`series/${h.series_id}/`)}>Game {h.game_number}</a> : `Game ${h.game_number}`}</dd></div>}

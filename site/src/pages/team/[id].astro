@@ -72,7 +72,7 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
   current="teams"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Teams', href: href('teams/') }, { label: name }]}
 >
-  <PageHeader art={art} logo={t.team.logo} eyebrow="Team" title={name} subtitle={aliases.length > 0 ? `Also known as ${aliases.join(', ')}` : undefined}>
+  <PageHeader liveMoon art={art} logo={t.team.logo} eyebrow="Team" title={name} subtitle={aliases.length > 0 ? `Also known as ${aliases.join(', ')}` : undefined}>
     <Fragment slot="meta">
       <span><span class="eyebrow">Series</span> <b class="num">{t.record.series_wins}–{t.record.series_losses}</b></span>
       <span><span class="eyebrow">Games</span> <b class="num">{t.record.wins}–{t.record.losses}</b></span>

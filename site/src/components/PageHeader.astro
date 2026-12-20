@@ -26,12 +26,16 @@ interface Props {
   compact?: boolean;
   /** Moon phase of the page's date, drawn before the eyebrow text. */
   moon?: MoonInfo | null;
+  /** Moon over the city for a page tied to one week (match, series): that week's moon. Defaults to `moon`; null draws none. */
+  cityMoon?: MoonInfo | null;
+  /** List and directory pages: Moon over the city shows today's moon (the build date's, updated on load). Pages without it and without a date draw no moon. */
+  liveMoon?: boolean;
 }
-const { title, eyebrow, subtitle, art = null, logo = null, compact = true, moon = null } = Astro.props;
+const { title, eyebrow, subtitle, art = null, logo = null, compact = true, moon = null, cityMoon: cityMoonProp, liveMoon = false } = Astro.props;
 const logoSrc = assetHref(logo);
 const background = art ? assetHref(art.background) : null;
-/* The week's moon on pages that pass one; otherwise today's (the build date, updated on load). */
-const cityMoon = background ? (moon ?? moonPhase(new Date().toISOString())) : null;
+/* Live (list) pages: today's moon; dated pages: their week's moon; otherwise none. */
+const cityMoon = background ? (liveMoon ? moonPhase(new Date().toISOString()) : (cityMoonProp === undefined ? moon : cityMoonProp)) : null;
 const edge = liftHeroColour(art?.accent ?? null);
 ---
 
@@ -47,7 +51,7 @@ const edge = liftHeroColour(art?.accent ?? null);
       <>
         <img class="bg" src={background} alt="" width="1280" height="722" loading="lazy" decoding="async" fetchpriority="low" />
         <div class="scrim" aria-hidden="true" />
-        {cityMoon && <MoonCity phase={cityMoon} live={!moon} />}
+        {cityMoon && <MoonCity phase={cityMoon} live={liveMoon} />}
       </>
     ) : (
       <div class="beam" aria-hidden="true" />

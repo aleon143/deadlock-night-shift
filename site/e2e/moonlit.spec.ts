@@ -272,4 +272,74 @@ test.describe('moonlit week strip', () => {
     await page.goto('/events/');
     await expect(page.locator('main header.page-header .moon-city')).toBeHidden();
   });
+
+  test('moonlit: a match header carries its event week moon, not today', async ({ page }) => {
+    const events = fixture<EventsDimension>('facts/player_match.json').dimensions.events;
+    await page.setViewportSize({ width: 1280, height: 800 });
+    let checked = 0;
+    for (const id of fixtureIds('match')) {
+      await page.goto(`/match/${id}/`);
+      const header = page.locator('main header.page-header');
+      if ((await header.getAttribute('data-art')) !== 'yes') continue;
+      const eventName = ((await header.locator('.eyebrow').textContent()) ?? '').trim();
+      const ev = events.find((e) => eventName.includes(e.name));
+      const city = header.locator('.moon-city');
+      if (!ev?.start_date) throw new Error(`no dated event for ${id}: ${eventName}`);
+      await expect(city).toHaveAttribute('data-phase', String(moonPhase(ev.start_date)?.index));
+      await expect(city).not.toHaveAttribute('data-live', 'yes');
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  test('moonlit: the live moon updates to the browser date, path and phase, without moving the header', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const built = moonPhase(new Date().toISOString())?.index;
+    // Two dates a week apart: at least one differs from the build date's phase.
+    const dates = ['2026-01-03T12:00:00Z', '2026-01-10T12:00:00Z'];
+    const heights: number[] = [];
+    let differed = 0;
+    for (const iso of dates) {
+      const expected = moonPhase(iso);
+      if (!expected) throw new Error('no phase');
+      const fresh = await page.context().newPage();
+      await fresh.setViewportSize({ width: 1280, height: 800 });
+      await fresh.clock.install({ time: new Date(iso) });
+      await fresh.goto('/events/');
+      const city = fresh.locator('main header.page-header .moon-city');
+      await expect(city).toHaveAttribute('data-phase', String(expected.index));
+      await expect(city.locator('path.lit')).toHaveAttribute('d', litPath(expected.fraction, 46, 50, 50));
+      heights.push((await fresh.locator('main header.page-header').boundingBox())?.height ?? 0);
+      if (expected.index !== built) differed++;
+      await fresh.close();
+    }
+    expect(differed).toBeGreaterThan(0);
+    expect(heights[0]).toBe(heights[1]);
+    expect(heights[0]).toBeLessThanOrEqual(130);
+  });
+
+  test('moonlit: moon sizes on cards and in the header eyebrow', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    expect((await page.locator('.meta-moon svg').first().boundingBox())?.width).toBe(18);
+    await page.goto('/event/ns-week-03/');
+    expect((await page.locator('main header.page-header .eyebrow .moon svg').boundingBox())?.width).toBe(22);
+  });
+
+  test('moonlit: gallery MoonCity sample draws its orb inside its frame', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/dev/components/');
+    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => d.setAttribute('open', '')));
+    const frame = page.locator('.moon-city-sample');
+    const orb = frame.locator('.orb');
+    await expect(orb).toBeVisible();
+    const f = await frame.boundingBox();
+    const o = await orb.boundingBox();
+    if (!f || !o) throw new Error('no box');
+    expect(f.height).toBeGreaterThan(100);
+    expect(o.x).toBeGreaterThanOrEqual(f.x);
+    expect(o.y).toBeGreaterThanOrEqual(f.y);
+    expect(o.x + o.width).toBeLessThanOrEqual(f.x + f.width);
+    expect(o.y + o.height).toBeLessThanOrEqual(f.y + f.height);
+  });
 });

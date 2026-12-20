@@ -144,6 +144,23 @@ test.describe('compact page header with Moon over the city', () => {
     expect((await header.boundingBox())?.height ?? 999).toBeLessThanOrEqual(130);
   });
 
+  for (const path of ['/heroes/', '/matches/', '/teams/']) {
+    test(`at 1024 the moon city box stays clear of the text box, meta line included (${path})`, async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height: 800 });
+      await page.goto(path);
+      const header = page.locator('main header.page-header');
+      const city = await header.locator('.moon-city').boundingBox();
+      const innerBox = await header.locator('.inner').boundingBox();
+      const padRight = await header.locator('.inner').evaluate((el) => parseFloat(getComputedStyle(el).paddingRight));
+      const inner = innerBox ? { ...innerBox, width: innerBox.width - padRight } : null;
+      const parts = await Promise.all(['h1', '.subtitle', '.meta'].map(async (sel) => (await header.locator(sel).count()) > 0 ? header.locator(sel).first().boundingBox() : null));
+      if (!city || !inner) throw new Error('missing box');
+      for (const box of [inner, ...parts]) {
+        if (box) expect(box.x + box.width, 'text box ends before the moon city').toBeLessThanOrEqual(city.x + 1);
+      }
+    });
+  }
+
   test('at 375 the moon city is hidden', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto('/heroes/');

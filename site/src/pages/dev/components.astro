@@ -898,7 +898,7 @@ const weekSample = weekStripItems(
         }
         <h3 class="sub-h">Page header · compact with Moon over the city (from 1024 px; the hero card art is no longer shown)</h3>
         <div class="banner-frame" data-header="compact-card">
-          <PageHeader art={exampleHero.art.background ? { background: exampleHero.art.background, accent: exampleHero.art.accent, card: exampleHero.art.card } : null} eyebrow="Directory" title="Compact header" subtitle="The moon behind a 1920s skyline fills the art zone the text never reaches.">
+          <PageHeader liveMoon art={exampleHero.art.background ? { background: exampleHero.art.background, accent: exampleHero.art.accent, card: exampleHero.art.card } : null} eyebrow="Directory" title="Compact header" subtitle="The moon behind a 1920s skyline fills the art zone the text never reaches.">
             <p slot="meta">12 heroes · 340 matches</p>
           </PageHeader>
         </div>
@@ -992,6 +992,11 @@ const weekSample = weekStripItems(
 
 <style>
   /* The banner is full-bleed on its page; here it sits in a frame. */
+  .moon-city-sample {
+    position: relative;
+    isolation: isolate;
+    height: 114px;
+  }
   .banner-frame {
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
