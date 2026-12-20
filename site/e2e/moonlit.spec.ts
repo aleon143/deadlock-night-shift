@@ -18,7 +18,7 @@ test.describe('moonlit', () => {
       const moon = moons.nth(i);
       await expect(moon).toHaveAttribute('data-phase', String(i));
       await expect(moon.locator('svg')).toHaveAttribute('aria-hidden', 'true');
-      await expect(moon.locator('.visually-hidden')).toHaveText(MOON_NAMES[i] as string);
+      await expect(moon.locator('.visually-hidden')).toHaveText(`${MOON_NAMES[i]}, `);
       await expect(moon).toHaveAttribute('title', MOON_NAMES[i] as string);
     }
   });
