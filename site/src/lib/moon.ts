@@ -39,3 +39,22 @@ export function moonPhase(date: string | null | undefined): MoonInfo | null {
   const index = (Math.floor(fraction * 8 + 0.5) % 8) as MoonInfo['index'];
   return { age, fraction, index, name: MOON_NAMES[index] };
 }
+
+/**
+ * SVG path of the lit part of a moon drawn on a disc of radius `r` centred at (cx, cy). The lit
+ * part is the outer limb (right half while waxing, left while waning) closed by the terminator,
+ * an elliptical arc with x-radius r * |cos(2*pi*fraction)|.
+ */
+export function litPath(fraction: number, r: number, cx: number, cy: number): string {
+  const c = Math.cos(2 * Math.PI * fraction);
+  const rx = Math.abs(c) * r;
+  const waxing = fraction < 0.5;
+  const crescent = c >= 0;
+  // Limb runs top to bottom, then the terminator returns bottom to top.
+  // Waxing: limb clockwise (sweep 1). The terminator bulges right for a crescent (counter-clockwise,
+  // sweep 0) and left for a gibbous (clockwise, sweep 1). Waning mirrors both.
+  const limbSweep = waxing ? 1 : 0;
+  const termSweep = waxing === crescent ? 0 : 1;
+  const n = (v: number) => v.toFixed(4);
+  return `M${n(cx)} ${n(cy - r)}A${n(r)} ${n(r)} 0 0 ${limbSweep} ${n(cx)} ${n(cy + r)}A${n(rx)} ${n(r)} 0 0 ${termSweep} ${n(cx)} ${n(cy - r)}Z`;
+}

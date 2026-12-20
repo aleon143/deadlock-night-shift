@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOON_NAMES, SYNODIC_MONTH, moonPhase } from '../src/lib/moon';
+import { MOON_NAMES, SYNODIC_MONTH, litPath, moonPhase } from '../src/lib/moon';
 
 const must = (d: string) => {
   const m = moonPhase(d);
@@ -67,5 +67,42 @@ describe('moonPhase', () => {
     expect(MOON_NAMES).toHaveLength(8);
     expect(MOON_NAMES[0]).toBe('New moon');
     expect(MOON_NAMES[4]).toBe('Full moon');
+  });
+});
+
+describe('litPath', () => {
+  /** Arc sweep flags in path order: limb, terminator. */
+  const sweeps = (d: string) => [...d.matchAll(/A[\d.]+ [\d.]+ 0 0 ([01]) /g)].map((m) => Number(m[1]));
+
+  it('lights the right limb while waxing and the left while waning', () => {
+    for (const f of [0.1, 0.4]) expect(sweeps(litPath(f, 1, 0, 0))[0]).toBe(1);
+    for (const f of [0.6, 0.9]) expect(sweeps(litPath(f, 1, 0, 0))[0]).toBe(0);
+  });
+
+  it('keeps a waxing crescent on the right and a waning crescent on the left', () => {
+    // Crescent: the terminator bulges toward the lit side, so its sweep is opposite the limb's.
+    const right = sweeps(litPath(0.1, 1, 5, 5));
+    expect(right).toEqual([1, 0]);
+    const left = sweeps(litPath(0.9, 1, 5, 5));
+    expect(left).toEqual([0, 1]);
+    // Gibbous: the terminator bulges away from the lit side, so it shares the limb's sweep.
+    expect(sweeps(litPath(0.4, 1, 5, 5))).toEqual([1, 1]);
+    expect(sweeps(litPath(0.6, 1, 5, 5))).toEqual([0, 0]);
+  });
+
+  it('scales and offsets to the given disc', () => {
+    const d = litPath(0.1, 10, 20, 30);
+    expect(d.startsWith('M20.0000 20.0000A10.0000 10.0000')).toBe(true);
+    expect(d).toBe('M20.0000 20.0000A10.0000 10.0000 0 0 1 20.0000 40.0000A8.0902 10.0000 0 0 0 20.0000 20.0000Z');
+  });
+
+  it('never produces NaN at the quarter points', () => {
+    for (const f of [0, 0.25, 0.5, 0.75]) expect(litPath(f, 1, 0, 0)).not.toContain('NaN');
+  });
+});
+
+describe('moonPhase timezone rule', () => {
+  it('treats a bare date as 12:00 UTC exactly', () => {
+    expect(must('2026-12-11').age).toBe(must('2026-12-11T12:00:00Z').age);
   });
 });
