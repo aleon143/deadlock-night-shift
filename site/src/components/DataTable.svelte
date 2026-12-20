@@ -280,7 +280,7 @@
                       {:else if logoColumns.has(col.key)}
                         {@render logoBox(r ?? { text: '' })}
                       {/if}
-                      {#each r?.chips ?? [] as chip (chip)}<RegionChip region={chip} />{/each}
+                      {#if r?.chips?.length}<span class="chips">{#each r.chips as chip (chip)}<RegionChip region={chip} />{/each}</span>{/if}
                       {#if r?.badge === 'final'}
                         <FinalBadge label="Final" />
                       {:else if r?.href}
@@ -290,6 +290,7 @@
                       {/if}
                       {#if r?.sub}<span class="sub">{r.sub}</span>{/if}
                       {#if row.lowSample}<LowSampleBadge compact />{/if}
+                      {#if row.highlight === 'final'}<span class="row-final"><FinalBadge label="Final" /></span>{/if}
                     </span>
                   </th>
                 {:else}
@@ -563,8 +564,17 @@
     gap: var(--space-2);
   }
   /* Region chips before a name: the flex gap spaces them. */
+  .chips {
+    display: inline-flex;
+    gap: var(--space-1);
+  }
   .first :global(.region-chip) {
     margin-right: 0;
+  }
+  /* The grand-final badge in the first cell is for phones only, where the Stage column is hidden
+     (Codex finals r1): elsewhere, and once "More columns" shows Stage, the Stage cell carries it. */
+  .row-final {
+    display: none;
   }
   .first .sub {
     margin-left: 0;
@@ -841,6 +851,17 @@
     }
     tbody .sticky-col .first > .sub {
       flex-basis: 100%;
+    }
+    /* Chips sit on their own line above the name, which keeps the whole column width. */
+    tbody .sticky-col .first > .chips {
+      flex-basis: 100%;
+    }
+    tbody .sticky-col .first > .row-final {
+      display: inline-flex;
+      flex-basis: 100%;
+    }
+    .more tbody .sticky-col .first > .row-final {
+      display: none;
     }
     .more-toggle {
       display: inline-flex;
