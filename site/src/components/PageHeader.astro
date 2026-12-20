@@ -34,6 +34,8 @@ const background = art ? assetHref(art.background) : null;
 /* Live (list) pages: today's moon; dated pages: their week's moon; otherwise none. */
 const cityMoon = background ? (liveMoon ? moonPhase(new Date().toISOString()) : (cityMoonProp ?? null)) : null;
 const edge = liftHeroColour(art?.accent ?? null);
+/* Slot "eyebrow-lead": small pieces (region chips, a Grand final badge) before the eyebrow text. */
+const hasEyebrowLead = Astro.slots.has('eyebrow-lead');
 ---
 
 <header
@@ -62,7 +64,7 @@ const edge = liftHeroColour(art?.accent ?? null);
         </span>
       )}
       <div class="titles">
-        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        {(eyebrow || hasEyebrowLead) && <p class="eyebrow">{hasEyebrowLead && <slot name="eyebrow-lead" />}{eyebrow}</p>}
         <h1>{title}</h1>
         {subtitle && <p class="subtitle" title={compact ? subtitle : undefined}>{subtitle}</p>}
       </div>
@@ -132,6 +134,10 @@ const edge = liftHeroColour(art?.accent ?? null);
     display: flex;
     align-items: center;
     gap: var(--space-2);
+  }
+  /* The flex gap spaces region chips here; their inline margin would double it. */
+  .titles .eyebrow :global(.region-chip) {
+    margin-right: 0;
   }
   .subtitle {
     max-width: 70ch;

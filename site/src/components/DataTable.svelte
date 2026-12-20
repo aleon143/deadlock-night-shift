@@ -15,6 +15,8 @@
   import { barWidth, cellNumber, columnMaxima } from '../lib/table-bars';
   import EmptyState from './EmptyState.svelte';
   import LowSampleBadge from './LowSampleBadge.svelte';
+  import RegionChip from './RegionChip.svelte';
+  import FinalBadge from './FinalBadge.svelte';
 
   interface Props {
     /** Accessible name of the table; visible unless `hideCaption`. */
@@ -266,7 +268,7 @@
           </tr>
         {:else}
           {#each visible as row (row.id)}
-            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}" class:hued={!!row.hue} style:--row-hue={row.hue}>
+            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}" class:hued={!!row.hue} class:final={row.highlight === 'final'} style:--row-hue={row.hue}>
               {#each columns as col, ci (col.key)}
                 {@const cell = row.cells[col.key]}
                 {@const r = rich(cell)}
@@ -278,13 +280,17 @@
                       {:else if logoColumns.has(col.key)}
                         {@render logoBox(r ?? { text: '' })}
                       {/if}
-                      {#if r?.href}
+                      {#if r?.chips?.length}<span class="chips">{#each r.chips as chip (chip)}<RegionChip region={chip} />{/each}</span>{/if}
+                      {#if r?.badge === 'final'}
+                        <FinalBadge label="Final" />
+                      {:else if r?.href}
                         <a class="entity" href={r.href} title={r.text}>{r.text}</a>
                       {:else}
                         <span title={formatCell(cell, col.kind)}>{formatCell(cell, col.kind)}</span>
                       {/if}
                       {#if r?.sub}<span class="sub">{r.sub}</span>{/if}
                       {#if row.lowSample}<LowSampleBadge compact />{/if}
+                      {#if row.highlight === 'final'}<span class="row-final"><FinalBadge label="Final" /></span>{/if}
                     </span>
                   </th>
                 {:else}
@@ -325,10 +331,12 @@
                         {@render logoBox(r ?? { text: '' })}
                         {#if r?.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r?.text ?? formatCell(cell, col.kind)}</span>{/if}
                       </span>
+                    {:else if r?.badge === 'final'}
+                      <FinalBadge label="Final" />
                     {:else if r?.href}
-                      <a class="entity" href={r.href}>{r.text}</a>
+                      {#each r.chips ?? [] as chip (chip)}<RegionChip region={chip} />{/each}<a class="entity" href={r.href}>{r.text}</a>
                     {:else}
-                      {formatCell(cell, col.kind)}
+                      {#each r?.chips ?? [] as chip (chip)}<RegionChip region={chip} />{/each}{formatCell(cell, col.kind)}
                     {/if}
                     {#if r?.sub && !r.items}<span class="sub">{r.sub}</span>{/if}
                     {#if col.bar}
@@ -555,6 +563,19 @@
     vertical-align: middle;
     gap: var(--space-2);
   }
+  /* Region chips before a name: the flex gap spaces them. */
+  .chips {
+    display: inline-flex;
+    gap: var(--space-1);
+  }
+  .first :global(.region-chip) {
+    margin-right: 0;
+  }
+  /* The grand-final badge in the first cell is for phones only, where the Stage column is hidden
+     (Codex finals r1): elsewhere, and once "More columns" shows Stage, the Stage cell carries it. */
+  .row-final {
+    display: none;
+  }
   .first .sub {
     margin-left: 0;
   }
@@ -733,6 +754,13 @@
       inset -1px 0 0 var(--border);
   }
 
+  /* Grand-final game (owner 2026-12-20): a gold edge replaces the side edge of the first cell. */
+  tr.final > .sticky-col {
+    box-shadow:
+      inset 3px 0 0 var(--warning),
+      inset -1px 0 0 var(--border);
+  }
+
   /* Hero rows: a 3 px hero-colour edge and a faint wash on the first cell (fill only, never text). */
   tr.hued > .sticky-col {
     background-image: linear-gradient(90deg, color-mix(in srgb, var(--row-hue) 22%, transparent), transparent 70%);
@@ -823,6 +851,17 @@
     }
     tbody .sticky-col .first > .sub {
       flex-basis: 100%;
+    }
+    /* Chips sit on their own line above the name, which keeps the whole column width. */
+    tbody .sticky-col .first > .chips {
+      flex-basis: 100%;
+    }
+    tbody .sticky-col .first > .row-final {
+      display: inline-flex;
+      flex-basis: 100%;
+    }
+    .more tbody .sticky-col .first > .row-final {
+      display: none;
     }
     .more-toggle {
       display: inline-flex;

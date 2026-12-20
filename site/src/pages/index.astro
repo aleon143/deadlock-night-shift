@@ -15,6 +15,8 @@ import LowSampleBadge from '../components/LowSampleBadge.svelte';
 import LatestEventPanelView from '../components/LatestEventPanel.astro';
 import SideBadge from '../components/SideBadge.svelte';
 import ResultTag from '../components/ResultTag.astro';
+import RegionChip from '../components/RegionChip.svelte';
+import FinalBadge from '../components/FinalBadge.svelte';
 import type { PageHome, Rate } from '../lib/contracts.gen';
 import { eventHeaderArt, hasData, heroColours, loadCoverage, loadEvent, loadGlossary, loadHome, loadMatches } from '../lib/data';
 import { latestResultText, seriesOutcome } from '../lib/entity-tables';
@@ -24,6 +26,7 @@ import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/match
 import { LOW_SAMPLE_GAMES, isLowSample } from '../lib/metrics';
 import { allLowSample, groupTopPerformers } from '../lib/top-performers';
 import { assetHref, href, teamLogoCell } from '../lib/nav';
+import { isGrandFinal } from '../lib/stage-region';
 import type { Cell, Column, TableRow } from '../lib/table-types';
 
 const home: PageHome | null = hasData('pages/home.json') ? loadHome() : null;
@@ -141,10 +144,10 @@ const counters: [string, number | null][] = home
                 {home.latest_series.map((s) => {
                   const o = seriesOutcome(s);
                   return (
-                  <li class="series card result-card" data-series={s.series_id} data-winner-side={o.a === 'won' ? 'a' : o.b === 'won' ? 'b' : undefined}>
+                  <li class="series card result-card" data-series={s.series_id} data-winner-side={o.a === 'won' ? 'a' : o.b === 'won' ? 'b' : undefined} data-grand-final={isGrandFinal(s.stage) ? '' : undefined}>
+                    {isGrandFinal(s.stage) && <FinalBadge />}
                     <p class="series-meta eyebrow">
-                      <a href={href(`event/${s.event.event_id}/`)}>{s.event.name}</a>{stageSuffix(s.stage)}
-                      {s.region && ` · ${s.region}`}
+                      {s.region && <RegionChip region={s.region} />}<a href={href(`event/${s.event.event_id}/`)}>{s.event.name}</a>{stageSuffix(s.stage)}
                     </p>
                     <p class="score">
                       <span class="team-cell">
@@ -302,9 +305,8 @@ const counters: [string, number | null][] = home
                 return (
                   <li class="series card">
                     <p class="series-meta eyebrow">
-                      {r.event.name}
+                      {r.region && <RegionChip region={r.region} />}{r.event.name}
                       {stageSuffix(r.stage)}
-                      {r.region && ` · ${r.region}`}
                     </p>
                     <p class="score">
                       <span class="team">{r.amber?.name ?? SIDE_LABELS.amber}</span>

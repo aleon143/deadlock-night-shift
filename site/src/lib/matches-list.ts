@@ -27,6 +27,7 @@ import type {
 import type { FilterDef, FilterOption } from './filters';
 import { href, teamLogoCell } from './nav';
 import { resolveScope, rowInScope, type ScopeFilter, type ScopeKeys } from './scope';
+import { isGrandFinal } from './stage-region';
 import type { Column, TableRow } from './table-types';
 
 export type MatchRow = PageMatches['rows'][number];
@@ -291,10 +292,16 @@ export function matchTableRows(rows: readonly MatchRow[]): TableRow[] {
     return {
       id: String(row.match_id),
       side: row.winning_side,
+      ...(isGrandFinal(row.stage) ? { highlight: 'final' as const } : {}),
       cells: {
         date: { text: formatDay(row.start_time), href: href(`match/${row.match_id}/`), sort: row.start_time, sub: `#${row.match_id}` },
         event: { text: row.event.name, href: href(`event/${row.event.event_id}/`) },
-        stage: row.stage === null ? 'Ungrouped' : STAGE_LABELS[row.stage],
+        stage:
+          row.stage === null
+            ? 'Ungrouped'
+            : isGrandFinal(row.stage)
+              ? { text: STAGE_LABELS[row.stage], badge: 'final' as const }
+              : STAGE_LABELS[row.stage],
         amber: sideTeamCell(row.amber, 'amber', row.winning_side),
         sapphire: sideTeamCell(row.sapphire, 'sapphire', row.winning_side),
         winner: { text: winnerTeam ? winnerTeam.name : sideName, sub: winnerTeam ? sideName : undefined, side: row.winning_side },

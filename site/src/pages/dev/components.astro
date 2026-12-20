@@ -22,6 +22,8 @@ import LoadingState from '../../components/LoadingState.svelte';
 import ErrorState from '../../components/ErrorState.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import LowSampleBadge from '../../components/LowSampleBadge.svelte';
+import RegionChip from '../../components/RegionChip.svelte';
+import FinalBadge from '../../components/FinalBadge.svelte';
 import PlayersExplorer from '../../components/PlayersExplorer.svelte';
 import HeroesExplorer from '../../components/HeroesExplorer.svelte';
 import FilteredTable from '../../components/FilteredTable.svelte';
@@ -52,7 +54,7 @@ import DraftStrip from '../../components/DraftStrip.astro';
 import HeroBanner from '../../components/HeroBanner.astro';
 import MatchesExplorer from '../../components/MatchesExplorer.svelte';
 import type { PageCoverage, PageHero, PageHeroes, PageMatch, PageMatches, ScopeDimensions } from '../../lib/contracts.gen';
-import { matchFilterDefs } from '../../lib/matches-list';
+import { MATCH_COLUMNS, matchFilterDefs, matchTableRows } from '../../lib/matches-list';
 import exampleMatchJson from '../../../../contracts/examples/page-match.json';
 import exampleMatchesJson from '../../../../contracts/examples/page-matches.json';
 import exampleHeroesJson from '../../../../contracts/examples/page-heroes.json';
@@ -104,6 +106,11 @@ const unranked = { fill: null, text: 'Under 10 games', detail: 'not ranked · po
 // Phase 3 page components, rendered from the contract examples (contracts/examples/).
 const exampleMatch = exampleMatchJson as PageMatch;
 const exampleMatches = exampleMatchesJson as PageMatches;
+/* One grand-final row (gold edge, "Final" badge) beside the same game as a challenger (plain text). */
+const finalRows = exampleMatches.rows.slice(0, 1).flatMap((row) => [
+  ...matchTableRows([{ ...row, stage: 'finals' }]),
+  ...matchTableRows([{ ...row, stage: 'challenger' }]).map((r) => ({ ...r, id: `${r.id}-challenger` })),
+]);
 const exampleHeroes = exampleHeroesJson as PageHeroes;
 const exampleHero = exampleHeroJson as PageHero;
 // Hero banner states: each part of `art` can be missing on its own.
@@ -546,7 +553,25 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
             <LowSampleBadge compact />
           </div>
           <p class="caption">Sides differ by shape (diamond / circle) and label as well as hue.</p>
+          <h3 class="sub-h">Region chips</h3>
+          <div class="row-wrap" data-testid="region-chip-states">
+            <RegionChip region="EU" />
+            <RegionChip region="NA" />
+            <RegionChip region="APAC" />
+            <RegionChip region="SA" />
+            <RegionChip region="GLOBAL" />
+          </div>
+          <p class="caption">Set before an event name (events table, event header) and at the start of a series card's meta line. No chip when the registry states no region.</p>
+          <h3 class="sub-h">Grand final</h3>
+          <div class="row-wrap" data-testid="final-badge-states">
+            <FinalBadge />
+            <FinalBadge label="Final" />
+          </div>
+          <p class="caption">A region's grand final (stage Finals): the badge above a gold-bordered series card ("Grand final") or in the matches table's Stage column ("Final", with a gold edge on the row). The star is decorative. Weeks without stage data are never highlighted.</p>
         </div>
+      </div>
+      <div class="stack">
+        <DataTable client:visible id="g-final-rows" caption="Matches table · grand-final and challenger rows" columns={MATCH_COLUMNS} rows={finalRows} pageSize={0} maxHeight="none" />
       </div>
     </section>
 
