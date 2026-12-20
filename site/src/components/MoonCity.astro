@@ -1,0 +1,88 @@
+---
+import { litPath, type MoonInfo } from '../lib/moon';
+/**
+ * "Moon over the city": decorative header art. A large moon in the week's real phase behind a 1920s
+ * skyline silhouette (Deadlock's setting). Shown from 1024 px, in the art zone the text never reaches.
+ * `live` marks list pages: they render with the build date's moon and a small script updates it to
+ * today's moon on load (path and data-phase only, so nothing moves).
+ */
+interface Props {
+  phase: MoonInfo;
+  live?: boolean;
+}
+const { phase, live = false } = Astro.props;
+const lit = litPath(phase.fraction, 46, 50, 50);
+const windows = [[20,98],[44,86],[94,80],[100,96],[112,60],[160,96],[176,100],[200,74],[256,64],[262,84],[268,100],[306,92],[330,74],[338,100],[376,48],[380,70],[384,96],[410,88],[432,66],[446,96],[500,100],[524,80],[580,72],[584,96]];
+---
+
+<div class="moon-city" aria-hidden="true" data-phase={phase.index} data-live={live ? 'yes' : undefined}>
+  <svg class="orb" viewBox="0 0 100 100" focusable="false">
+    <defs>
+      <radialGradient id="moon-city-lit" cx="40%" cy="38%">
+        <stop offset="0" stop-color="var(--text)"></stop>
+        <stop offset="1" stop-color="color-mix(in srgb, var(--text) 70%, var(--text-muted))"></stop>
+      </radialGradient>
+    </defs>
+    <circle class="disc" cx="50" cy="50" r="46" fill="var(--surface-1)" stroke="var(--text-muted)" stroke-width="1.2"></circle>
+    <path class="lit" d={lit} fill="url(#moon-city-lit)"></path>
+  </svg>
+  <svg class="sky" viewBox="0 0 640 120" preserveAspectRatio="xMaxYMax meet" focusable="false">
+    <g fill="var(--bg)" stroke="var(--border)" stroke-width="1">
+      <path d="M0 120V92h26V78h12v14h20V62h8l5-12 5 12h8v58z"></path>
+      <path d="M86 120V66h16V40h6V24h4V10h2v14h4v16h6v26h16v54z"></path>
+      <path d="M150 120V86h34V68h14v-6h8v6h14v18h20v34z"></path>
+      <path d="M244 120V54l8-8h5V30l4-10 4 10v16h5l8 8v66z"></path>
+      <path d="M296 120V82h22V62h26v20h18v38z"></path>
+      <path d="M372 120V34h5V22h3V6h2v16h3v12h5v86z"></path>
+      <path d="M398 120V76h20V56h12l7-9 7 9h12v20h18v44z"></path>
+      <path d="M488 120V90h30V70h20v20h26v30z"></path>
+      <path d="M570 120V60h8V44h4l4-10 4 10h4v16h8v60h-32z"></path>
+    </g>
+    <g fill="color-mix(in srgb, var(--text) 35%, transparent)">
+      {windows.map(([x, y]) => <rect x={x} y={y} width="3" height="4"></rect>)}
+    </g>
+  </svg>
+</div>
+
+<style>
+  .moon-city {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .orb {
+    position: absolute;
+    right: 190px;
+    top: 50%;
+    width: 84px;
+    height: 84px;
+    transform: translateY(-58%);
+    filter: drop-shadow(0 0 18px var(--glow)) drop-shadow(0 0 40px var(--hero-accent, var(--accent)));
+  }
+  .sky {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: 78%;
+    width: auto;
+  }
+  @media (min-width: 1024px) {
+    .moon-city {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  import { litPath, moonPhase } from '../lib/moon';
+  // List pages: today's moon replaces the build date's. Path and data-phase only.
+  const today = moonPhase(new Date().toISOString());
+  if (today) {
+    document.querySelectorAll<HTMLElement>('.moon-city[data-live="yes"]').forEach((el) => {
+      el.dataset.phase = String(today.index);
+      el.querySelector('.lit')?.setAttribute('d', litPath(today.fraction, 46, 50, 50));
+    });
+  }
+</script>

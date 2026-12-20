@@ -15,7 +15,7 @@ test.describe('moonlit', () => {
     const moons = page.locator('#moon-sample .moon');
     await expect(moons).toHaveCount(8);
     const disc = moons.first().locator('circle.disc');
-    expect(await disc.getAttribute('stroke')).toBe('var(--border-strong)');
+    expect(await disc.getAttribute('stroke')).toBe('var(--text-muted)');
     expect(Number(await disc.getAttribute('stroke-width'))).toBeGreaterThan(0);
     for (let i = 0; i < 8; i++) {
       const moon = moons.nth(i);
@@ -244,5 +244,32 @@ test.describe('moonlit week strip', () => {
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(over, path).toBeLessThanOrEqual(0);
     }
+  });
+
+  test('moonlit: Moon over the city in compact headers, bigger moons', async ({ page }) => {
+    const events = fixture<EventsDimension>('facts/player_match.json').dimensions.events;
+    await page.setViewportSize({ width: 1280, height: 800 });
+    let checked = 0;
+    for (const e of events) {
+      if (!e.start_date || !fixtureIds('event').includes(e.event_id)) continue;
+      await page.goto(`/event/${e.event_id}/`);
+      const header = page.locator('main header.page-header');
+      await expect(header.locator('img.card')).toHaveCount(0);
+      if ((await header.getAttribute('data-art')) !== 'yes') continue;
+      await expect(header.locator('.moon-city')).toHaveAttribute('data-phase', String(moonPhase(e.start_date)?.index));
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+    await page.goto('/events/');
+    await waitForIslands(page);
+    const list = page.locator('main header.page-header .moon-city');
+    await expect(list).toBeVisible();
+    await expect(list).toHaveAttribute('data-phase', String(moonPhase(new Date().toISOString())?.index));
+    expect((await page.locator('tbody td .moon svg').first().boundingBox())?.width).toBe(20);
+    await page.goto('/');
+    expect((await page.getByRole('navigation', { name: 'Recent weeks' }).locator('.moon svg').first().boundingBox())?.width).toBe(30);
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/events/');
+    await expect(page.locator('main header.page-header .moon-city')).toBeHidden();
   });
 });

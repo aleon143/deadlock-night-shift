@@ -152,7 +152,7 @@ const counters: [string, number | null][] = home
                   return (
                   <li class="series card result-card" data-series={s.series_id} data-winner-side={o.a === 'won' ? 'a' : o.b === 'won' ? 'b' : undefined}>
                     <p class="series-meta eyebrow">
-                      {moon && <span class="meta-moon"><MoonPhase phase={moon} size={12} /></span>}
+                      {moon && <span class="meta-moon"><MoonPhase phase={moon} size={18} /></span>}
                       <a href={href(`event/${s.event.event_id}/`)}>{s.event.name}</a>{stageSuffix(s.stage)}
                       {s.region && ` · ${s.region}`}
                     </p>

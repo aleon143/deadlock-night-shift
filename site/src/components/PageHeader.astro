@@ -2,22 +2,24 @@
 import { liftHeroColour } from '../lib/hero-colour';
 import { assetHref } from '../lib/nav';
 import type { MoonInfo } from '../lib/moon';
+import { moonPhase } from '../lib/moon';
+import MoonCity from './MoonCity.astro';
 import MoonPhase from './MoonPhase.svelte';
 /**
  * Page header with "the beam": a narrow, soft shaft of accent light falling
  * from the top centre (~6% opacity). One per page, never behind data.
  *
- * Compact (default): short, with optional dimmed hero art on the right and, from 1024 px, the hero's
- * card art (head and shoulders) in the art zone, its left edge faded into the background. Like HeroBanner the art
- * shows at 50% in the art window and at 16% wherever text can sit (scrim), so text contrast
- * holds on any background. The hero colour is a hairline edge only, never text or meaning.
+ * Compact (default): short, with optional dimmed hero art on the right and, from 1024 px, "Moon over the
+ * city" (MoonCity) in the art zone. Like HeroBanner the art shows dimmed in the art window and
+ * at lower opacity wherever text can sit (scrim), so text contrast holds on any background. The hero colour
+ * is a hairline edge only, never text or meaning.
  */
 interface Props {
   title: string;
   eyebrow?: string;
   subtitle?: string;
   /** Dimmed hero art behind the right of the header: site-relative background path and the hero's raw accent. */
-  art?: { background: string; accent?: string | null; card?: string | null } | null;
+  art?: { background: string; accent?: string | null; card?: string | null } | null; // card is accepted and ignored: the hero's head no longer floats in headers
   /** Team logo beside the title: site-relative path (`team_ref.logo`); 64 px on --surface-2. */
   logo?: string | null;
   /** Short header (default). `false` keeps the tall header with the beam, for the home page. */
@@ -28,7 +30,8 @@ interface Props {
 const { title, eyebrow, subtitle, art = null, logo = null, compact = true, moon = null } = Astro.props;
 const logoSrc = assetHref(logo);
 const background = art ? assetHref(art.background) : null;
-const card = art?.card ? assetHref(art.card) : null;
+/* The week's moon on pages that pass one; otherwise today's (the build date, updated on load). */
+const cityMoon = background ? (moon ?? moonPhase(new Date().toISOString())) : null;
 const edge = liftHeroColour(art?.accent ?? null);
 ---
 
@@ -44,7 +47,7 @@ const edge = liftHeroColour(art?.accent ?? null);
       <>
         <img class="bg" src={background} alt="" width="1280" height="722" loading="lazy" decoding="async" fetchpriority="low" />
         <div class="scrim" aria-hidden="true" />
-        {card && <img class="card" src={card} alt="" aria-hidden="true" width="280" height="380" loading="lazy" decoding="async" fetchpriority="low" />}
+        {cityMoon && <MoonCity phase={cityMoon} live={!moon} />}
       </>
     ) : (
       <div class="beam" aria-hidden="true" />
@@ -60,7 +63,7 @@ const edge = liftHeroColour(art?.accent ?? null);
       <div class="titles">
         {(eyebrow || moon) && (
           <p class="eyebrow">
-            {moon && <MoonPhase phase={moon} size={16} />}
+            {moon && <MoonPhase phase={moon} size={22} />}
             {eyebrow}
           </p>
         )}
@@ -167,7 +170,7 @@ const edge = liftHeroColour(art?.accent ?? null);
     }
   }
   .compact {
-    --art-opacity: 0.5;
+    --art-opacity: 0.35;
     --scrim: 68%;
     --text-zone: 100%;
     --hero-accent: var(--accent);
@@ -215,26 +218,6 @@ const edge = liftHeroColour(art?.accent ?? null);
       transparent calc(var(--text-zone) + 16%)
     );
   }
-  /* Character art: hidden until the art zone is wide enough to keep it clear of the text. The
-     image is taller than the header (the header clips it); the head fills the top 60 % of a card,
-     so 150 % keeps the face whole in headers from 88 to 114 px. */
-  .card {
-    display: none;
-    position: absolute;
-    top: 0;
-    right: var(--space-4);
-    z-index: -1;
-    height: 150%;
-    width: auto;
-    aspect-ratio: 280 / 380;
-    max-width: none;
-    object-fit: cover;
-    object-position: 50% 15%;
-    opacity: 0.92;
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
-  }
   .edge {
     position: absolute;
     inset: auto 0 0;
@@ -262,9 +245,6 @@ const edge = liftHeroColour(art?.accent ?? null);
   @media (min-width: 1024px) {
     .has-art {
       --text-zone: 64%;
-    }
-    .card {
-      display: block;
     }
     .has-art .inner {
       padding-right: max(var(--space-6), calc(36vw - max(0px, (100vw - var(--content-max)) / 2)));

@@ -23,12 +23,12 @@ const { items, label = 'Recent weeks' } = Astro.props;
           <li class:list={['item', it.latest && 'latest']}>
             {it.href ? (
               <a href={it.href} aria-current={it.latest ? 'true' : undefined}>
-                <MoonPhase phase={it.moon} size={18} />
+                <MoonPhase phase={it.moon} size={30} />
                 <span class="label">{it.label}</span>
               </a>
             ) : (
               <span class="plain" aria-current={it.latest ? 'true' : undefined}>
-                <MoonPhase phase={it.moon} size={18} />
+                <MoonPhase phase={it.moon} size={30} />
                 <span class="label">{it.label}</span>
               </span>
             )}

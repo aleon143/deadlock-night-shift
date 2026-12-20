@@ -6,6 +6,7 @@
 import AppShell from '../../layouts/AppShell.astro';
 import Disclosure from '../../components/Disclosure.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import MoonCity from '../../components/MoonCity.astro';
 import DataTable from '../../components/DataTable.svelte';
 import StatTile from '../../components/StatTile.svelte';
 import EntityChip from '../../components/EntityChip.svelte';
@@ -363,6 +364,8 @@ const sections = [
 ] as const;
 
 const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const firstQuarter = moonPhase('2026-12-16');
+if (!firstQuarter) throw new Error('no moon phase');
 // One date per phase, 2026-12-09 is a new moon.
 const moonSamples = ['2026-12-09', '2026-12-12', '2026-12-16', '2026-12-20', '2026-12-24', '2026-12-27', '2026-12-31', '2027-01-03'].map((d) => {
   const m = moonPhase(d);
@@ -893,11 +896,15 @@ const weekSample = weekStripItems(
             </>
           ))
         }
-        <h3 class="sub-h">Page header · compact with hero card art (character on the right from 1024 px, left edge faded)</h3>
+        <h3 class="sub-h">Page header · compact with Moon over the city (from 1024 px; the hero card art is no longer shown)</h3>
         <div class="banner-frame" data-header="compact-card">
-          <PageHeader art={exampleHero.art.background ? { background: exampleHero.art.background, accent: exampleHero.art.accent, card: exampleHero.art.card } : null} eyebrow="Directory" title="Compact header" subtitle="Hero card art, head and shoulders, in the art zone the text never reaches.">
+          <PageHeader art={exampleHero.art.background ? { background: exampleHero.art.background, accent: exampleHero.art.accent, card: exampleHero.art.card } : null} eyebrow="Directory" title="Compact header" subtitle="The moon behind a 1920s skyline fills the art zone the text never reaches.">
             <p slot="meta">12 heroes · 340 matches</p>
           </PageHeader>
+        </div>
+        <h3 class="sub-h">MoonCity · first quarter, fixed phase (decorative; list pages use today's moon)</h3>
+        <div class="banner-frame moon-city-sample" data-header="moon-city">
+          <MoonCity phase={firstQuarter} />
         </div>
         <h3 class="sub-h">Page header · compact with background but no card (art dimmed to 16 % behind text)</h3>
         <div class="banner-frame" data-header="compact-art">

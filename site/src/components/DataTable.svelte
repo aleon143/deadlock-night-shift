@@ -304,9 +304,9 @@
                         {#if r?.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r?.text ?? formatCell(cell, col.kind)}</span>{/if}
                       </span>
                     {:else if r?.href}
-                      {#if r.moon}<span class="moon-cell"><MoonPhase phase={r.moon} size={14} /><a class="entity" href={r.href}>{r.text}</a></span>{:else}<a class="entity" href={r.href}>{r.text}</a>{/if}
+                      {#if r.moon}<span class="moon-cell"><MoonPhase phase={r.moon} size={20} /><a class="entity" href={r.href}>{r.text}</a></span>{:else}<a class="entity" href={r.href}>{r.text}</a>{/if}
                     {:else if r?.moon}
-                      <span class="moon-cell"><MoonPhase phase={r.moon} size={14} />{r.text}</span>
+                      <span class="moon-cell"><MoonPhase phase={r.moon} size={20} />{r.text}</span>
                     {:else}
                       {formatCell(cell, col.kind)}
                     {/if}
