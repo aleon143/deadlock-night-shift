@@ -30,9 +30,9 @@ import { assetHref, href, teamLogoCell } from '../lib/nav';
 import type { Cell, Column, TableRow } from '../lib/table-types';
 
 const home: PageHome | null = hasData('pages/home.json') ? loadHome() : null;
-const startDates = hasData('pages/matches.json') ? eventStartDates(loadMatches().dimensions) : undefined;
+const startDates = hasData('pages/matches.json') ? eventStartDates(loadMatches().dimensions) : null;
 const weekItems = hasData('pages/matches.json')
-  ? weekStripItems(loadMatches().dimensions.events, (id) => hasData(`pages/event/${id}.json`), 8, (id) => href(`event/${id}/`))
+  ? weekStripItems(loadMatches().dimensions.events, (id) => hasData(`pages/event/${id}.json`), (id) => href(`event/${id}/`))
   : [];
 const glossary = hasData('pages/glossary.json') ? loadGlossary() : null;
 const metric = new Map((glossary?.entries ?? []).map((e) => [e.metric_id, e]));

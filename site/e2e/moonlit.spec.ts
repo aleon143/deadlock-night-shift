@@ -89,6 +89,9 @@ test.describe('moonlit week strip', () => {
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Recent weeks' });
     const items = nav.locator('li');
+    await expect(nav.locator('.caption')).toHaveText(
+      expected === 1 ? 'The latest week, with the moon on its date' : `The last ${expected} weeks, each with the moon on its date`,
+    );
     await expect(items).toHaveCount(expected);
     for (let i = 0; i < expected; i++) {
       const item = items.nth(i);
@@ -117,5 +120,6 @@ test.describe('moonlit week strip', () => {
     await page.goto('/dev/components/');
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => d.setAttribute('open', '')));
     await expect(page.locator('#week-strip-sample li')).not.toHaveCount(0);
+    await expect(page.locator('#week-strip-sample .caption')).toContainText('with the moon on its date');
   });
 });

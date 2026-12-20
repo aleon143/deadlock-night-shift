@@ -587,7 +587,7 @@ export function eventStartDates(dimensions: { events: readonly { event_id: strin
 }
 
 /** The moon of a series' event week (null when the event has no start date). */
-export function seriesMoon(eventId: string, startDates: ReadonlyMap<string, string | null> | null | undefined): MoonInfo | null {
+export function seriesMoon(eventId: string, startDates: ReadonlyMap<string, string | null> | null): MoonInfo | null {
   return moonPhase(startDates?.get(eventId));
 }
 

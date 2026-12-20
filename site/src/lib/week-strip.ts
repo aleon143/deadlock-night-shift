@@ -22,8 +22,8 @@ export function shortEventLabel(name: string): string {
 export function weekStripItems(
   events: readonly { event_id: string; name: string; start_date: string | null; order: number }[],
   hasPage: (id: string) => boolean,
+  hrefOf: (id: string) => string,
   n = 8,
-  hrefOf: (id: string) => string = (id) => id,
 ): WeekStripItem[] {
   const dated = events
     .flatMap((e) => {
@@ -40,4 +40,11 @@ export function weekStripItems(
     href: hasPage(e.event_id) ? hrefOf(e.event_id) : null,
     latest: i === dated.length - 1,
   }));
+}
+
+/** The strip's caption: says what the moons are. */
+export function weekStripCaption(count: number): string {
+  if (count <= 0) return '';
+  if (count === 1) return 'The latest week, with the moon on its date';
+  return `The last ${count} weeks, each with the moon on its date`;
 }

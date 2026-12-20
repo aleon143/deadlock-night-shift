@@ -5,7 +5,7 @@
  * moon's visually hidden text.
  */
 import MoonPhase from './MoonPhase.svelte';
-import type { WeekStripItem } from '../lib/week-strip';
+import { weekStripCaption, type WeekStripItem } from '../lib/week-strip';
 
 interface Props {
   items: readonly WeekStripItem[];
@@ -17,6 +17,7 @@ const { items, label = 'Recent weeks' } = Astro.props;
 {
   items.length > 0 && (
     <nav class="week-strip" aria-label={label}>
+      <p class="caption">{weekStripCaption(items.length)}</p>
       <ul>
         {items.map((it) => (
           <li class:list={['item', it.latest && 'latest']}>
@@ -39,6 +40,11 @@ const { items, label = 'Recent weeks' } = Astro.props;
 }
 
 <style>
+  .caption {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
   .week-strip ul {
     display: flex;
     flex-wrap: wrap;
