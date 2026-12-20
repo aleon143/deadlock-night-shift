@@ -356,7 +356,7 @@ test.describe('vibrancy', () => {
         if (!runner) continue;
         const li = runners.nth(r - 1);
         await expect(li.locator('.performer-rank')).toHaveText(String(r + 1));
-        await expect(li.locator('.visually-hidden')).toHaveText(`Rank ${r + 1}:`);
+        await expect(li.locator('.runner-who > .performer-rank + .visually-hidden')).toHaveText(`Rank ${r + 1}:`);
         expect(await li.locator('a.entity').getAttribute('href')).toContain(`/player/${runner.player.account_id}/`);
       }
       const bg = await tile.locator('.performer-lead').evaluate((el) => getComputedStyle(el).backgroundColor);
