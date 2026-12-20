@@ -231,8 +231,8 @@ const counters: [string, number | null][] = home
                       </p>
                       <div class="performer-lead">
                         <p class="value num">
-                          <span class="performer-rank num" data-rank="1">1</span>
-                          {lead.stat.value === null ? <span class="reason">{statText(lead)}</span> : statText(lead)}
+                          <span class="performer-rank num" data-rank="1" aria-hidden="true">1</span><span class="visually-hidden">Rank 1: </span>
+                          <span class="stat-value">{lead.stat.value === null ? <span class="reason">{statText(lead)}</span> : statText(lead)}</span>
                         </p>
                         <p class="who">
                           <a class="entity" href={href(`player/${lead.player.account_id}/`)}>{lead.player.name}</a>
@@ -249,7 +249,7 @@ const counters: [string, number | null][] = home
                           {rest.map((t, i) => (
                             <li>
                               <span class="runner-who">
-                                <span class="performer-rank num" data-rank={i + 2}>{i + 2}</span>
+                                <span class="performer-rank num" data-rank={i + 2} aria-hidden="true">{i + 2}</span><span class="visually-hidden">Rank {i + 2}: </span>
                                 <a class="entity" href={href(`player/${t.player.account_id}/`)}>{t.player.name}</a>
                                 {t.team && <span class="muted"> · <a href={href(`team/${t.team.team_id}/`)}>{t.team.name}</a></span>}
                                 {!performersAllLow && isLowSample(t.stat.n) && <LowSampleBadge n={t.stat.n} compact />}

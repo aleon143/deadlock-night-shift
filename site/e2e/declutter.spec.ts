@@ -180,7 +180,8 @@ test.describe('declutter: hero and match', () => {
 
 // Home: one tile per stat, one low-sample note, quiet "won" lines.
 interface HomeFile {
-  top_performers: { metric_id: string; stat: { n: number } }[];
+  top_performers: { metric_id: string; player: { account_id: number }; stat: { n: number; value: number | null } }[];
+  hero_pick_leaders: { hero: { name: string }; pick_rate: { value: number | null } }[];
   latest_series: { series_id: string; winner: unknown; result_source: string }[];
 }
 const home = fixture<HomeFile>('pages/home.json');
@@ -294,26 +295,70 @@ test.describe('vibrancy', () => {
       const hue = await rows.nth(i).evaluate((el) => (el as HTMLElement).style.getPropertyValue('--row-hue'));
       expect(hue.trim()).not.toBe('');
     }
-    await expect(table.locator('.bar.row-hue').first()).toBeAttached();
+    const headers = await table.locator('thead th').allTextContents();
+    const pickCol = headers.findIndex((h) => h.includes('Pick rate'));
+    expect(pickCol).toBeGreaterThanOrEqual(0);
+    const pickRates = new Map(home.hero_pick_leaders.map((h) => [h.hero.name, h.pick_rate.value ?? 0]));
+    const maxPick = Math.max(...pickRates.values());
     for (let i = 0; i < n; i++) {
       const row = rows.nth(i);
       const rowHue = (await row.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--row-hue'))).trim();
       const ring = (await row.locator('.portrait').first().evaluate((el) => (el as HTMLElement).style.getPropertyValue('--ring'))).trim();
       expect(ring).toBe(rowHue);
+      const cell = row.locator('th, td').nth(pickCol);
+      const bar = cell.locator('.bar.row-hue');
+      await expect(bar).toHaveCount(1);
+      await expect(row.locator('td .bar')).toHaveCount(1);
+      const barHue = await bar.evaluate((el) => (el.closest('tr') as HTMLElement).style.getPropertyValue('--row-hue').trim());
+      expect(barHue).toBe(rowHue);
+      const heroName = (await row.locator('th, td').first().innerText()).trim().split('\n')[0]?.trim() ?? '';
+      const value = pickRates.get(heroName);
+      if (value !== undefined && maxPick > 0) {
+        const w = Number.parseFloat((await bar.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--w'))).replace('%', ''));
+        expect(w).toBeCloseTo((value / maxPick) * 100, 1);
+      }
     }
   });
 
   test('vibrancy: top performer tiles show ranks', async ({ page }) => {
     await page.goto('/');
+    // Expected groups come from the fixture: per metric, rows in file order, capped at three.
+    const groups = new Map<string, HomeFile['top_performers']>();
+    for (const t of home.top_performers) {
+      const g = groups.get(t.metric_id) ?? [];
+      if (g.length < 3) g.push(t);
+      groups.set(t.metric_id, g);
+    }
     const tiles = page.locator('li.performer');
-    const n = await tiles.count();
-    expect(n).toBeGreaterThan(0);
-    for (let i = 0; i < n; i++) {
-      const tile = tiles.nth(i);
-      const ranks = await tile.locator('.performer-rank').allTextContents();
-      expect(ranks).toEqual(['1', '2', '3'].slice(0, ranks.length));
-      expect(ranks.length).toBeGreaterThan(0);
-      await expect(tile.locator('.performer-lead')).toBeVisible();
+    await expect(tiles).toHaveCount(groups.size);
+    for (const [metricId, rows] of groups) {
+      const tile = page.locator(`li.performer[data-metric="${metricId}"]`);
+      await expect(tile).toHaveCount(1);
+      await expect(tile.locator('.performer-rank')).toHaveText(rows.map((_, i) => String(i + 1)));
+      await expect(tile.locator('.performer-lead .performer-rank')).toHaveText('1');
+      await expect(tile.locator('.performer-lead .visually-hidden')).toHaveText('Rank 1:');
+      // The leader's value is its own element, with no rank digit glued on.
+      const lead = rows[0];
+      if (!lead) continue;
+      const valueText = (await tile.locator('.performer-lead .stat-value').innerText()).trim();
+      if (lead.stat.value !== null) {
+        // Rendered with the metric's digits: the text must be exactly the fixture value rounded to them.
+        expect(valueText).toMatch(/^\d{1,3}(,\d{3})*(\.\d+)?$/);
+        const digits = valueText.includes('.') ? (valueText.split('.')[1] ?? '').length : 0;
+        expect(valueText.replace(/,/g, '')).toBe(lead.stat.value.toFixed(digits));
+      }
+      const leadHref = await tile.locator('.performer-lead a.entity').getAttribute('href');
+      expect(leadHref).toContain(`/player/${lead.player.account_id}/`);
+      const runners = tile.locator('.runners > li');
+      await expect(runners).toHaveCount(rows.length - 1);
+      for (let r = 1; r < rows.length; r++) {
+        const runner = rows[r];
+        if (!runner) continue;
+        const li = runners.nth(r - 1);
+        await expect(li.locator('.performer-rank')).toHaveText(String(r + 1));
+        await expect(li.locator('.visually-hidden')).toHaveText(`Rank ${r + 1}:`);
+        expect(await li.locator('a.entity').getAttribute('href')).toContain(`/player/${runner.player.account_id}/`);
+      }
       const bg = await tile.locator('.performer-lead').evaluate((el) => getComputedStyle(el).backgroundColor);
       expect(bg).not.toBe('rgba(0, 0, 0, 0)');
       expect(bg).not.toBe('transparent');
@@ -401,8 +446,13 @@ test.describe('vibrancy: tiles, marks, hover', () => {
     const side = await card.getAttribute('data-winner-side');
     const shadow = () => card.evaluate((el) => getComputedStyle(el).boxShadow);
     const before = await shadow();
+    const canHover = await page.evaluate(() => matchMedia('(hover: hover)').matches);
     await card.hover({ position: { x: 4, y: 4 } });
-    await expect.poll(shadow).not.toBe(before);
+    if (canHover) await expect.poll(shadow).not.toBe(before);
+    else {
+      await page.waitForTimeout(400);
+      expect(await shadow()).toBe(before);
+    }
     // Computed form: "<colour> 3px 0px 0px 0px inset" (a) or "<colour> -3px 0px 0px 0px inset" (b).
     const edge = side === 'a' ? /(^|\s)3px 0px 0px 0px inset/ : /-3px 0px 0px 0px inset/;
     await expect.poll(shadow).toMatch(edge);
@@ -436,7 +486,12 @@ test.describe('vibrancy: tiles, marks, hover', () => {
     await expect(page.getByTestId('hue-tiles').locator('.tile')).toHaveCount(1);
     const card = page.getByTestId('hover-card');
     const before = await card.evaluate((el) => getComputedStyle(el).boxShadow);
+    const canHover = await page.evaluate(() => matchMedia('(hover: hover)').matches);
     await card.hover({ position: { x: 4, y: 4 } });
-    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(before);
+    if (canHover) await expect.poll(() => card.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(before);
+    else {
+      await page.waitForTimeout(400);
+      expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).toBe(before);
+    }
   });
 });
