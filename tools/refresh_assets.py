@@ -19,10 +19,13 @@ never deletes a file: a failed download keeps the old copy and the tool exits no
 also exits non-zero when the manifest still lists an image the pin no longer calls for (a
 "retired" entry), which a person reconciles by hand (``docs/operations.md``).
 ``team-logos`` downloads the image of every row of ``data/nightshift/team_logos.csv`` (curated:
-each team's own mark, via dlns-stats, and AUSKR via Liquipedia), scales it to at most 128 px
-keeping transparency and writes ``data/assets/teams/<team_id>.webp`` and ``manifest.json``. An
-unchanged image is not fetched again (``--force`` does); a failed download keeps the old file
-and the tool exits non-zero.
+each team's own mark, via dlns-stats, Liquipedia or the team's X account), scales it to at most
+128 px keeping transparency and writes ``data/assets/teams/<team_id>.webp`` and
+``manifest.json``. An unchanged image is not fetched again (``--force`` does); a failed download
+keeps the old file and the tool exits non-zero. ``--local-dir DIR`` reads ``DIR/<team_id>.<ext>``
+instead of downloading (for a source that blocks plain fetches, such as Liquipedia); the manifest
+still records the row's ``source_url``, and a team with no file there is a failure. The files are
+untrusted image data and go through the same conversion.
 ``steam-names`` looks up the accounts of ``players.csv`` and of every archived match of the
 registry. Requests carry a generic User-Agent and no key or personal data.
 """
@@ -347,6 +350,7 @@ def refresh_team_logos(
     target: Path,
     *,
     force: bool = False,
+    local_dir: Path | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> tuple[str, list[str]]:
     """Pin the logo of every row of ``team_logos.csv`` into ``target/<team_id>.webp``.
@@ -354,7 +358,8 @@ def refresh_team_logos(
     Returns the summary line and the failures (``"<team_id>: <reason>"``). A failure leaves the
     file and its manifest entry as they were; the other logos are still fetched. The manifest
     (``{team_id: {source_url, page_url, credit, sha256, width, height}}``) lists the files that
-    exist; nothing is ever deleted.
+    exist; nothing is ever deleted. With ``local_dir`` the source bytes come from
+    ``local_dir/<team_id>.*`` instead of the network (no pause either).
     """
     manifest_path = target / MANIFEST_NAME
     manifest: dict[str, dict[str, Any]] = (
@@ -373,13 +378,22 @@ def refresh_team_logos(
             if entry is not None:  # credit and page may be corrected without a new download
                 entry.update(page_url=row["page_url"], credit=row["credit"])
             continue
-        if fetched or failures:
+        if local_dir is None and (fetched or failures):
             sleep(PAUSE_S)
         try:
-            response = client.get(url)
-            response.raise_for_status()
-            data, (width, height) = _team_logo(response.content)
-        except (httpx.HTTPError, httpx.InvalidURL, ImageError) as exc:
+            if local_dir is None:
+                response = client.get(url)
+                response.raise_for_status()
+                content = response.content
+            else:
+                found = sorted(f for f in local_dir.glob(f"{team_id}.*") if f.is_file())
+                if len(found) != 1:
+                    raise ImageError(
+                        f"expected exactly one file {team_id}.* in {local_dir}, found {len(found)}"
+                    )
+                content = found[0].read_bytes()
+            data, (width, height) = _team_logo(content)
+        except (httpx.HTTPError, httpx.InvalidURL, ImageError, OSError) as exc:
             failures.append(f"{team_id}: {exc}")
             continue
         _write_bytes(path, data)
@@ -486,6 +500,11 @@ def _parser() -> argparse.ArgumentParser:
         help="steam-names: drop pinned accounts that are no longer found",
     )
     parser.add_argument(
+        "--local-dir",
+        type=Path,
+        help="team-logos: read <team_id>.<ext> from this directory instead of downloading",
+    )
+    parser.add_argument(
         "--force",
         action="store_true",
         help="hero-images, team-logos: download again files whose pinned copy is current",
@@ -525,7 +544,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 return 1
         elif args.what == "team-logos":
             message, logo_failures = refresh_team_logos(
-                client, args.registry, args.assets / "teams", force=args.force
+                client,
+                args.registry,
+                args.assets / "teams",
+                force=args.force,
+                local_dir=args.local_dir,
             )
             if logo_failures:
                 print(message)

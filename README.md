@@ -221,7 +221,8 @@ hand in reviewed CSV files.
 - **[SLMN.GG](https://dlns.slmn.gg)**: the hero bans and drafts (which heroes each team banned and
   picked), kept in `data/nightshift/drafts.csv` and reviewed in pull requests.
 - **Team logos**: each team's own mark, via [dlns-stats](https://dlns-stats.co.uk) (22 teams,
-  the logos it hosts, scaled to 128 px) and Liquipedia (AUSKR, public domain). Sources are listed
+  the logos it hosts, scaled to 128 px), Liquipedia (AUSKR, Yfp, Ntmr, Pulsar Esports) and
+  Kastalia's X account. Sources are listed
   in `data/nightshift/team_logos.csv` and on the site's Data page.
 - **Valve**: the hero art is official Deadlock artwork, © Valve Corporation, shown unaltered
   apart from scaling and re-compressing the backgrounds. No AI-generated imagery is used.

@@ -339,8 +339,8 @@ The images follow no contract, so `index.json` lists the JSON documents only.
 
 ### Team logos
 
-Each team's own mark (22 via [dlns-stats](https://dlns-stats.co.uk), AUSKR via Liquipedia, public
-domain) is pinned in `data/assets/teams/<team_id>.webp` (at most 128 px, transparency kept) with a
+Each team's own mark (22 via [dlns-stats](https://dlns-stats.co.uk); AUSKR, Yfp, Ntmr and Pulsar Esports via
+Liquipedia; Kastalia via its X account) is pinned in `data/assets/teams/<team_id>.webp` (at most 128 px, transparency kept) with a
 `manifest.json` keyed by team id (`source_url`, `page_url`, `credit`, `sha256`, `width`,
 `height`). The curated source list is `data/nightshift/team_logos.csv`; `tools/refresh_assets.py
 team-logos` downloads it. The export copies the manifest-listed logos that documents refer to into
@@ -352,7 +352,7 @@ team-logos` downloads it. The export copies the manifest-listed logos that docum
 
 The path convention and `null` rule are those of hero art above: site-relative, written only when
 the file was copied in the same export. `null` means no logo (no rights or no confident match, e.g.
-Requiem and Pulsar Esports are skipped on purpose), and the site shows the team's letter badge.
+Requiem is skipped on purpose), and the site shows the team's letter badge.
 Marks are shown on `--surface-2` so white and grey ones stay visible on the dark theme.
 
 ### Examples
