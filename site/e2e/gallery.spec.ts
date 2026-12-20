@@ -6,8 +6,9 @@ const GALLERY = '/dev/components/';
 /** Wait until client:load islands have hydrated (Astro drops the `ssr` attribute). */
 async function waitForIslands(page: Page, all = false) {
   if (all) {
-    // client:visible islands hydrate once seen: walk the page first.
+    // client:visible islands hydrate once seen, and never inside a closed disclosure: open them all, then walk the page.
     await page.evaluate(async () => {
+      document.querySelectorAll('details').forEach((d) => d.setAttribute('open', ''));
       for (let y = 0; y < document.body.scrollHeight; y += 600) {
         window.scrollTo(0, y);
         await new Promise((r) => setTimeout(r, 50));

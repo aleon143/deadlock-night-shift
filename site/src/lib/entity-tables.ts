@@ -573,8 +573,8 @@ export interface SeriesView {
   id: string;
   title: string;
   meta: string;
-  teamA: { name: string; href: string; won: boolean; outcome: Outcome };
-  teamB: { name: string; href: string; won: boolean; outcome: Outcome };
+  teamA: { name: string; href: string; logo: string | null; won: boolean; outcome: Outcome };
+  teamB: { name: string; href: string; logo: string | null; won: boolean; outcome: Outcome };
   /** True when the winner was awarded the series rather than playing it out. */
   awarded: boolean;
   score: string;
@@ -634,8 +634,8 @@ export function seriesView(series: SeriesSummary): SeriesView {
     id: series.series_id,
     title: `${series.team_a.name} vs ${series.team_b.name}`,
     meta,
-    teamA: { name: series.team_a.name, href: teamHref(series.team_a.team_id), won: outcome.a === 'won', outcome: outcome.a },
-    teamB: { name: series.team_b.name, href: teamHref(series.team_b.team_id), won: outcome.b === 'won', outcome: outcome.b },
+    teamA: { name: series.team_a.name, href: teamHref(series.team_a.team_id), logo: assetHref(series.team_a.logo), won: outcome.a === 'won', outcome: outcome.a },
+    teamB: { name: series.team_b.name, href: teamHref(series.team_b.team_id), logo: assetHref(series.team_b.logo), won: outcome.b === 'won', outcome: outcome.b },
     awarded: outcome.awarded,
     score: `${series.score.team_a}–${series.score.team_b}`,
     scoreA: series.score.team_a,

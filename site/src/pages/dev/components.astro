@@ -4,6 +4,7 @@
  * noindex, and to be excluded from any sitemap integration.
  */
 import AppShell from '../../layouts/AppShell.astro';
+import Disclosure from '../../components/Disclosure.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
 import StatTile from '../../components/StatTile.svelte';
@@ -31,7 +32,10 @@ import type { LatestEventPanel } from '../../lib/latest-event';
 import SeriesList from '../../components/SeriesList.astro';
 import SeriesStrip from '../../components/SeriesStrip.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
-import { gallerySeries, galleryStrip, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
+import TeamSeriesSection from '../../components/TeamSeriesSection.astro';
+import PatchTrendSection from '../../components/PatchTrendSection.astro';
+import { PATCH_TREND_COLUMNS } from '../../lib/patch-trends';
+import { galleryLongSeries, galleryPatchRows, gallerySeries, galleryStrip, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
 import { liftHeroColour } from '../../lib/hero-colour';
 import { EVENT_COLUMNS, MATCH_HISTORY_COLUMNS, eventListRows, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
 import { dataUrl } from '../../lib/nav';
@@ -473,6 +477,14 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         <StatTile label="Damage per minute" value={1004.4} digits={1} n={38} delta={-61.5} deltaLabel="vs. role average" />
         <StatTile label="Win rate" value={71.4} display="71.4" unit="%" n={7} interval={wilson(5, 7)} lowSample />
       </div>
+      <div class="tiles" data-testid="hue-tiles" style="--tile-hue: #C93C26; margin-top: var(--space-3)">
+        <StatTile label="Win rate · hero-tinted" value={58.3} display="58.3" unit="%" n={24} interval={wilson(14, 24)} />
+      </div>
+      <p class="caption">Tiles inside a container that sets <code>--tile-hue</code> get a hue top edge and a faint tint (second row); without it they look plain (first row).</p>
+      <h3 class="sub-h">Hoverable linked card</h3>
+      <div class="card card-link pad" data-testid="hover-card" style="max-width: 360px">
+        <p style="margin:0"><a href={href('team/1/')}>Sample linked card</a>: hover for the border and glow.</p>
+      </div>
       <p class="caption">Zero (<em>Deaths</em>) renders as a value; unavailable (<em>Mid boss control</em>) renders as a dash with a reason. Changes carry a sign and arrow, never colour alone.</p>
     </section>
 
@@ -651,8 +663,19 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         <FormChart client:visible title="Hero win rate by patch · empty" unit="patch" countLabel="Picks" points={[]} />
       </div>
       <div class="card pad stack">
-        <h3 class="sub-h">Series list · won, in progress, awarded 0–0, no counted result</h3>
+        <h3 class="sub-h">Series list · won, in progress, awarded 0–0, no counted result; AUSKR has a logo, Team Focus none</h3>
         <SeriesList series={gallerySeries.series} label="Sample series" />
+      </div>
+      <div class="card pad stack" data-testid="ranked-tile">
+        <h3 class="sub-h">Ranked top-performer tile · leader block tinted, rank numbers, team logo</h3>
+        <div class="performer-lead">
+          <p class="num" style="margin:0;font-size:var(--text-xl);font-weight:600"><span class="performer-rank num">1</span> 2.45</p>
+          <p style="margin:0"><a class="entity" href={href('player/1/')}>Sample Player A</a> <span class="muted">· <span class="team-logo" aria-hidden="true"><img src={assetHref('data/teams/auskr/logo.webp')} alt="" width="16" height="16" loading="lazy" /></span> Sample Team A</span></p>
+        </div>
+        <ol style="margin:0;padding:0;list-style:none">
+          <li><span class="performer-rank num">2</span> Sample Player B <span class="num muted">2.10</span></li>
+          <li><span class="performer-rank num">3</span> Sample Player C <span class="num muted">1.98</span></li>
+        </ol>
       </div>
       <div class="grid-2">
         <div class="card pad stack">
@@ -907,6 +930,23 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         <DraftStrip draft={unorderedDraft} teams={exampleTeams} links={false} />
         <h3 class="sub-h">DraftStrip · no draft recorded</h3>
         <DraftStrip draft={null} teams={exampleTeams} links={false} />
+        <h3 class="sub-h">Disclosure · closed (native details; Enter or Space opens it) and open</h3>
+        <div id="disclosure-sample">
+          <Disclosure summary="Show all 12 series">
+            <p>Longer content that starts collapsed but stays in the page.</p>
+          </Disclosure>
+        </div>
+        <h3 class="sub-h">Team series section · 10 series: the first 6, the rest behind a disclosure</h3>
+        <div id="team-series-sample" class="stack">
+          <TeamSeriesSection series={galleryLongSeries} name="Team Focus" />
+        </div>
+        <h3 class="sub-h">Patch trend section · 8 rows: the latest 5 known patches, all behind a disclosure</h3>
+        <div id="patch-trend-sample" class="stack">
+          <PatchTrendSection rows={galleryPatchRows} columns={PATCH_TREND_COLUMNS} />
+        </div>
+        <Disclosure summary="Show roster history" open>
+          <p>The same component, starting open.</p>
+        </Disclosure>
         <h3 class="sub-h">MatchesExplorer · URL-bound filters, sample-size line with low-sample flag, table</h3>
         <MatchesExplorer client:visible payload={{ rows: exampleMatches.rows, dimensions: exampleMatches.dimensions }} filters={exampleFilters} />
       </div>

@@ -19,7 +19,8 @@ export function idsOf(kind: string): string[] {
     .sort();
 }
 
-/** Wait until every island on the page has hydrated (client:visible ones once scrolled to). */
+/** Wait until every island on the page has hydrated (client:visible ones once scrolled to).
+ *  Islands inside a closed disclosure are not visible and hydrate when it opens, so skip them. */
 export async function waitForIslands(page: Page) {
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 600) {
@@ -28,7 +29,7 @@ export async function waitForIslands(page: Page) {
     }
     window.scrollTo(0, 0);
   });
-  await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0, null, { timeout: 15_000 });
+  await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]:not(details:not([open]) astro-island)').length === 0, null, { timeout: 15_000 });
 }
 
 /** Fails on axe violations of serious or critical impact (WCAG 2.2 AA tags). */

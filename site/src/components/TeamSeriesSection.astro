@@ -1,0 +1,26 @@
+---
+/**
+ * A team's series: the 6 most recent as cards, the rest behind "Show all N series". Shared by the
+ * team page and the gallery (which exercises the long-list case).
+ */
+import type { SeriesSummary } from '../lib/contracts.gen';
+import { splitVisible } from '../lib/disclosure';
+import Disclosure from './Disclosure.astro';
+import SeriesList from './SeriesList.astro';
+
+interface Props {
+  series: SeriesSummary[];
+  name: string;
+}
+const { series, name } = Astro.props;
+const { shown, rest } = splitVisible(series, 6);
+---
+
+<SeriesList series={shown} label={`Series of ${name}`} />
+{
+  rest.length > 0 && (
+    <Disclosure summary={`Show all ${series.length} series`}>
+      <SeriesList series={rest} label={`Older series of ${name}`} />
+    </Disclosure>
+  )
+}

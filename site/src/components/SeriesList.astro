@@ -33,6 +33,7 @@ const Title = `h${level}` as 'h3' | 'h4';
           <div class="head">
             <Title class="title">
               <span class="team-cell">
+                {s.teamA.logo && <span class="team-logo" aria-hidden="true"><img src={s.teamA.logo} alt="" width="16" height="16" loading="lazy" /></span>}
                 <a href={s.teamA.href} class="team" data-outcome={s.teamA.outcome}>{s.teamA.name}</a>
                 {s.teamA.outcome === 'won' && <ResultTag awarded={s.awarded} />}
               </span>
@@ -40,11 +41,12 @@ const Title = `h${level}` as 'h3' | 'h4';
                 <span class="score-num" data-outcome={s.teamA.outcome}>{s.scoreA}</span>–<span class="score-num" data-outcome={s.teamB.outcome}>{s.scoreB}</span>
               </span>
               <span class="team-cell">
+                {s.teamB.logo && <span class="team-logo" aria-hidden="true"><img src={s.teamB.logo} alt="" width="16" height="16" loading="lazy" /></span>}
                 <a href={s.teamB.href} class="team" data-outcome={s.teamB.outcome}>{s.teamB.name}</a>
                 {s.teamB.outcome === 'won' && <ResultTag awarded={s.awarded} />}
               </span>
             </Title>
-            <p class="result">{s.result}</p>
+            <p class:list={['result', s.teamA.outcome !== 'none' && 'visually-hidden']}>{s.result}</p>
           </div>
           <p class="meta muted">{s.meta}</p>
           <a class="details" href={href(`series/${s.id}/`)} aria-label={`Series preview and result: ${s.title}`}>Series preview and result</a>

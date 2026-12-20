@@ -299,6 +299,10 @@ describe('event page', () => {
     expect(view.teamA.outcome).toBe('won');
     expect(view.teamB.outcome).toBe('lost');
     expect(view.awarded).toBe(true);
+    expect(view.teamA.logo).toBeNull();
+    const withLogo = seriesView({ ...series, team_a: { ...series.team_a, logo: 'data/teams/a/logo.webp' } });
+    expect(withLogo.teamA.logo).toBe(href('data/teams/a/logo.webp'));
+    expect(withLogo.teamB.logo).toBeNull();
     const awarded00 = seriesView({ ...series, score: { team_a: 0, team_b: 0 } });
     expect(awarded00.teamA.outcome).toBe('won');
     expect(awarded00.awarded).toBe(true);

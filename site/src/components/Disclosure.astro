@@ -1,0 +1,59 @@
+---
+/**
+ * A native <details>/<summary> disclosure: long or secondary content stays in the page (and in
+ * the DOM) but starts collapsed. Works without JavaScript; the summary is keyboard-focusable
+ * and takes the global focus ring.
+ */
+interface Props {
+  summary: string;
+  open?: boolean;
+}
+const { summary, open = false } = Astro.props;
+---
+
+<details class="disclosure" open={open}>
+  <summary>{summary}</summary>
+  <div class="disclosure-body"><slot /></div>
+</details>
+
+<style>
+  .disclosure {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--row-height);
+    padding: var(--space-2) var(--space-1);
+    color: var(--accent);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: '';
+    width: 0.5em;
+    height: 0.5em;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.15s ease;
+  }
+  .disclosure[open] > summary::before {
+    transform: rotate(45deg);
+  }
+  .disclosure-body {
+    padding: var(--space-4) 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    summary::before {
+      transition: none;
+    }
+  }
+</style>

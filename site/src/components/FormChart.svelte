@@ -6,6 +6,7 @@
    */
   import { onMount } from 'svelte';
   import type { FormPoint } from '../lib/entity-tables';
+  import { shortTicks, thinTicks } from '../lib/chart';
   import { formatInt, formatPercent } from '../lib/format';
   import ChartFrame from './ChartFrame.svelte';
   import EmptyState from './EmptyState.svelte';
@@ -62,10 +63,16 @@
     const css = getComputedStyle(document.documentElement);
     const v = (name: string) => css.getPropertyValue(name).trim();
     const data = plotted.map((p) => ({ ...p, wr: (p.winRate ?? 0) * 100, lo: (p.low ?? 0) * 100, hi: (p.high ?? 0) * 100 }));
+    const width = host.clientWidth || 640;
+    const domain = data.map((d) => d.label);
+    const margins = { marginLeft: 40, marginRight: 20 };
+    const ticks = thinTicks(domain, width, unit === 'patch' ? 90 : 130, { ...margins, padding: 0.4 });
+    const shorts = shortTicks(ticks);
     const svg = Plot.plot({
-      width: host.clientWidth || 640,
+      width,
       height,
-      marginLeft: 40,
+      marginLeft: margins.marginLeft,
+      marginRight: margins.marginRight,
       marginBottom: 36,
       style: {
         background: 'transparent',
@@ -74,7 +81,7 @@
         fontSize: '11px',
         fontVariantNumeric: 'tabular-nums',
       },
-      x: { label: null, domain: data.map((d) => d.label), tickSize: 0, type: 'band', padding: 0.4 },
+      x: { label: null, domain, ticks, tickFormat: (l: string) => (unit === 'patch' ? (shorts.get(l) ?? l) : l), tickSize: 0, type: 'band', padding: 0.4 },
       y: { label: null, domain: [0, 100], ticks: [0, 25, 50, 75, 100], tickFormat: (t: number) => `${t}%`, tickSize: 0 },
       marks: [
         Plot.gridY({ stroke: v('--border'), strokeOpacity: 1, ticks: [0, 25, 50, 75, 100] }),

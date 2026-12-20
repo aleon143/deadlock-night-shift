@@ -10,6 +10,7 @@ import DraftStrip from '../../components/DraftStrip.astro';
 import SeriesStrip from '../../components/SeriesStrip.astro';
 import SoulLeadChart from '../../components/SoulLeadChart.svelte';
 import DataTable from '../../components/DataTable.svelte';
+import Disclosure from '../../components/Disclosure.astro';
 import EmptyState from '../../components/EmptyState.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import SideBadge from '../../components/SideBadge.svelte';
@@ -205,19 +206,39 @@ const strip = m.series_strip;
 
     <section aria-labelledby="objectives-title">
       <h2 id="objectives-title" class="section-title">Objectives by lane</h2>
-      <DataTable
-        client:visible
-        id="objectives"
-        caption="Objectives"
-        hideCaption
-        columns={objectiveColumns}
-        rows={objectiveRows}
-        pageSize={0}
-        maxHeight="none"
-        initialSort={{ key: 'lane', direction: 'ascending' }}
-        emptyTitle="No objectives"
-        emptyMessage="No objective data for this match."
-      />
+      {
+        objectiveRows.length > 0 ? (
+          <Disclosure summary={`Show all ${objectiveRows.length} objectives`}>
+            <DataTable
+              client:visible
+              id="objectives"
+              caption="Objectives"
+              hideCaption
+              columns={objectiveColumns}
+              rows={objectiveRows}
+              pageSize={0}
+              maxHeight="none"
+              initialSort={{ key: 'lane', direction: 'ascending' }}
+              emptyTitle="No objectives"
+              emptyMessage="No objective data for this match."
+            />
+          </Disclosure>
+        ) : (
+          <DataTable
+            client:visible
+            id="objectives"
+            caption="Objectives"
+            hideCaption
+            columns={objectiveColumns}
+            rows={objectiveRows}
+            pageSize={0}
+            maxHeight="none"
+            initialSort={{ key: 'lane', direction: 'ascending' }}
+            emptyTitle="No objectives"
+            emptyMessage="No objective data for this match."
+          />
+        )
+      }
     </section>
 
     <div class="pair">

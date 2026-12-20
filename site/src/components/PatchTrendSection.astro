@@ -1,0 +1,35 @@
+---
+/**
+ * A team's "By patch" table: the latest 5 patches, with every patch behind "Show all N patches"
+ * when there are more. The unknown-patch row (id 'unknown', last) is not one of the latest
+ * patches; it stays in the full table. Shared by the team page and the gallery.
+ */
+import type { Column, TableRow } from '../lib/table-types';
+import { latest } from '../lib/disclosure';
+import DataTable from './DataTable.svelte';
+import Disclosure from './Disclosure.astro';
+
+interface Props {
+  rows: TableRow[];
+  columns: Column[];
+}
+const { rows, columns } = Astro.props;
+const recent = latest(rows.filter((r) => r.id !== 'unknown'), 5);
+const common = { hideCaption: true, columns, pageSize: 0, emptyTitle: 'No games', emptyMessage: 'No counted games.' };
+const fullNote =
+  'Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample.';
+const recentNote = `The five most recent patches; open "Show all ${rows.length} patches" for every patch. Win rate with its 95% Wilson interval; under 10 games is flagged low sample.`;
+---
+
+{
+  rows.length > 5 ? (
+    <>
+      <DataTable client:visible id="by-patch-recent" caption="By patch" rows={recent} note={recentNote} {...common} />
+      <Disclosure summary={`Show all ${rows.length} patches`}>
+        <DataTable client:visible id="by-patch" caption="By patch, all patches" rows={rows} note={fullNote} {...common} />
+      </Disclosure>
+    </>
+  ) : (
+    <DataTable client:visible id="by-patch" caption="By patch" rows={rows} note={fullNote} {...common} />
+  )
+}

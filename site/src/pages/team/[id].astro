@@ -2,10 +2,12 @@
 import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
+import PatchTrendSection from '../../components/PatchTrendSection.astro';
+import TeamSeriesSection from '../../components/TeamSeriesSection.astro';
 import EmptyState from '../../components/EmptyState.svelte';
 import RosterCards from '../../components/RosterCards.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
-import SeriesList from '../../components/SeriesList.astro';
+import Disclosure from '../../components/Disclosure.astro';
 import StatTile from '../../components/StatTile.svelte';
 import SideBadge from '../../components/SideBadge.svelte';
 import { hasData, heroColours, heroHeaderArt, loadHeroes, loadPlayerFacts, loadTeam, teamIds } from '../../lib/data';
@@ -108,23 +110,12 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 
     <section aria-labelledby="h-by-patch">
       <h2 id="h-by-patch">By patch</h2>
-      <DataTable
-        client:visible
-        id="by-patch"
-        caption="By patch"
-        hideCaption
-        note="Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample."
-        columns={PATCH_TREND_COLUMNS}
-        rows={byPatch}
-        pageSize={0}
-        emptyTitle="No games"
-        emptyMessage="No counted games."
-      />
+      <PatchTrendSection rows={byPatch} columns={PATCH_TREND_COLUMNS} />
     </section>
 
     <section aria-labelledby="h-series">
       <h2 id="h-series">Series</h2>
-      <SeriesList series={t.series} label={`Series of ${name}`} />
+      <TeamSeriesSection series={t.series} name={name} />
     </section>
 
     <section aria-labelledby="h-heroes">
@@ -202,7 +193,15 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 
     <section aria-labelledby="h-history">
       <h2 id="h-history">Roster history</h2>
-      <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
+      {
+        t.roster_history.length > 0 ? (
+          <Disclosure summary="Show roster history">
+            <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
+          </Disclosure>
+        ) : (
+          <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
+        )
+      }
     </section>
   </div>
 </AppShell>

@@ -100,6 +100,9 @@
     gap: var(--space-1);
     padding: var(--space-3) var(--space-4);
     min-width: 0;
+    /* Optional hero tint from the container: --tile-hue. Unset keeps the plain card look. */
+    border-top: 2px solid var(--tile-hue, var(--border));
+    background: color-mix(in srgb, var(--tile-hue, var(--surface-1)) 8%, var(--surface-1));
   }
   .value-row {
     display: flex;
