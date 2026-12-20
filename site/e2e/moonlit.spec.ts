@@ -14,6 +14,9 @@ test.describe('moonlit', () => {
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => d.setAttribute('open', '')));
     const moons = page.locator('#moon-sample .moon');
     await expect(moons).toHaveCount(8);
+    const disc = moons.first().locator('circle.disc');
+    expect(await disc.getAttribute('stroke')).toBe('var(--border-strong)');
+    expect(Number(await disc.getAttribute('stroke-width'))).toBeGreaterThan(0);
     for (let i = 0; i < 8; i++) {
       const moon = moons.nth(i);
       await expect(moon).toHaveAttribute('data-phase', String(i));
@@ -132,7 +135,13 @@ test.describe('moonlit week strip', () => {
       const gradients = bgImage.match(/radial-gradient/g) ?? [];
       expect(gradients.length).toBeGreaterThanOrEqual(8);
       expect(gradients.length).toBeLessThanOrEqual(14);
-      const alphas = [...bgImage.matchAll(/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*([\d.]+)\)/g)].map((m) => Number(m[1]));
+      // color-mix computes to rgba(...) or color(srgb r g b / a) depending on the engine.
+      const alphas = [
+        ...[...bgImage.matchAll(/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*([\d.]+)\)/g)].map((m) => Number(m[1])),
+        ...[...bgImage.matchAll(/color\(srgb [\d. ]+\/\s*([\d.]+)\)/g)].map((m) => Number(m[1])),
+      ];
+      expect(alphas.length).toBeGreaterThanOrEqual(12);
+      expect(await field.evaluate((el) => getComputedStyle(el).maskImage)).toBe('none');
       expect(alphas.length).toBeGreaterThan(0);
       for (const a of alphas) expect(a).toBeLessThanOrEqual(0.15);
       expect(await field.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');

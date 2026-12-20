@@ -14,7 +14,7 @@
 
 <span class="moon" data-phase={phase.index} title={phase.name}>
   <svg viewBox="-1 -1 2 2" width={size} height={size} aria-hidden="true" focusable="false">
-    <circle r="1" fill="var(--surface-3)" />
+    <circle class="disc" r="0.96" fill="var(--surface-3)" stroke="var(--border-strong)" stroke-width="0.08" />
     <path d={lit} fill="var(--text)" />
   </svg>
   <span class="visually-hidden">{phase.name}, </span>
