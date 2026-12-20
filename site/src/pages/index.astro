@@ -229,9 +229,9 @@ const counters: [string, number | null][] = home
                       <p class="eyebrow">
                         {metric.has(metricId) ? <a href={`${href('glossary/')}#${metricId}`}>{metricName(metricId)}</a> : metricName(metricId)}
                       </p>
-                      <div class="lead">
+                      <div class="performer-lead">
                         <p class="value num">
-                          <span class="rank num" data-rank="1">1</span>
+                          <span class="performer-rank num" data-rank="1">1</span>
                           {lead.stat.value === null ? <span class="reason">{statText(lead)}</span> : statText(lead)}
                         </p>
                         <p class="who">
@@ -249,7 +249,7 @@ const counters: [string, number | null][] = home
                           {rest.map((t, i) => (
                             <li>
                               <span class="runner-who">
-                                <span class="rank num" data-rank={i + 2}>{i + 2}</span>
+                                <span class="performer-rank num" data-rank={i + 2}>{i + 2}</span>
                                 <a class="entity" href={href(`player/${t.player.account_id}/`)}>{t.player.name}</a>
                                 {t.team && <span class="muted"> · <a href={href(`team/${t.team.team_id}/`)}>{t.team.name}</a></span>}
                                 {!performersAllLow && isLowSample(t.stat.n) && <LowSampleBadge n={t.stat.n} compact />}

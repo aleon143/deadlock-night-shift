@@ -186,24 +186,29 @@ kbd {
     box-shadow var(--duration-fast) var(--ease-out);
 }
 
-/* Linked cards glow on hover; the winner edge of result cards stays in the shadow. */
-.card:has(a):hover {
-  border-color: var(--border-strong);
-  box-shadow:
-    var(--lit-edge),
-    0 0 16px var(--glow);
-}
-.result-card[data-winner-side='a']:has(a):hover {
-  box-shadow:
-    inset 3px 0 0 var(--accent),
-    var(--lit-edge),
-    0 0 16px var(--glow);
-}
-.result-card[data-winner-side='b']:has(a):hover {
-  box-shadow:
-    inset -3px 0 0 var(--accent),
-    var(--lit-edge),
-    0 0 16px var(--glow);
+/* Opt-in hover glow: result cards and anything marked .card-link (not every card with a link in it).
+   Only for devices that really hover, so the glow does not stick after a tap. The winner edge of
+   result cards stays in the shadow. */
+@media (hover: hover) {
+  .result-card:hover,
+  .card-link:hover {
+    border-color: var(--border-strong);
+    box-shadow:
+      var(--lit-edge),
+      0 0 16px var(--glow);
+  }
+  .result-card[data-winner-side='a']:hover {
+    box-shadow:
+      inset 3px 0 0 var(--accent),
+      var(--lit-edge),
+      0 0 16px var(--glow);
+  }
+  .result-card[data-winner-side='b']:hover {
+    box-shadow:
+      inset -3px 0 0 var(--accent),
+      var(--lit-edge),
+      0 0 16px var(--glow);
+  }
 }
 
 /* Section heading mark: a small rotated accent square, centred on the first line. */
@@ -357,7 +362,7 @@ main section > h2:not(.card h2, .visually-hidden)::before,
 }
 
 /* Ranked top-performer tile: the leader block is tinted, rank numbers are muted. */
-  .lead {
+  .performer-lead {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -365,7 +370,7 @@ main section > h2:not(.card h2, .visually-hidden)::before,
     border-radius: var(--radius-sm);
     background: var(--accent-tint);
   }
-  .rank {
+  .performer-rank {
     display: inline-block;
     min-width: 1.25ch;
     font-size: var(--text-sm);

@@ -310,11 +310,11 @@ test.describe('vibrancy', () => {
     expect(n).toBeGreaterThan(0);
     for (let i = 0; i < n; i++) {
       const tile = tiles.nth(i);
-      const ranks = await tile.locator('.rank').allTextContents();
+      const ranks = await tile.locator('.performer-rank').allTextContents();
       expect(ranks).toEqual(['1', '2', '3'].slice(0, ranks.length));
       expect(ranks.length).toBeGreaterThan(0);
-      await expect(tile.locator('.lead')).toBeVisible();
-      const bg = await tile.locator('.lead').evaluate((el) => getComputedStyle(el).backgroundColor);
+      await expect(tile.locator('.performer-lead')).toBeVisible();
+      const bg = await tile.locator('.performer-lead').evaluate((el) => getComputedStyle(el).backgroundColor);
       expect(bg).not.toBe('rgba(0, 0, 0, 0)');
       expect(bg).not.toBe('transparent');
     }
@@ -332,7 +332,7 @@ test.describe('vibrancy', () => {
       await expect(auskr.locator('img[alt=""]')).toHaveCount(1);
       await expect(focus.locator('img')).toHaveCount(0);
     }
-    await expect(page.getByTestId('ranked-tile').locator('.lead')).toBeVisible();
+    await expect(page.getByTestId('ranked-tile').locator('.performer-lead')).toBeVisible();
   });
 
   test('vibrancy: no horizontal overflow at 375px', async ({ page }) => {
@@ -372,19 +372,63 @@ test.describe('vibrancy: tiles, marks, hover', () => {
       els.map((el) => getComputedStyle(el, '::before').content),
     );
     for (const c of foot) expect(c === 'none' || c === 'normal').toBe(true);
+    // Card titles (ChartFrame etc.) are not section headings and carry no mark.
+    await page.goto('/team/cloud9/');
+    const cardTitles = page.locator('.card :is(h2, h3)');
+    expect(await cardTitles.count()).toBeGreaterThan(0);
+    const cardMarks = await cardTitles.evaluateAll((els) => els.map((el) => getComputedStyle(el, '::before').content));
+    for (const c of cardMarks) expect(c).toBe('none');
   });
 
-  test('vibrancy: hovering a linked card adds a glow', async ({ page }) => {
+  test('vibrancy: the page header title block is not styled as a ranked tile', async ({ page }) => {
+    await page.goto('/team/cloud9/');
+    const lead = page.locator('.page-header .lead');
+    await expect(lead).toBeVisible();
+    const cs = await lead.evaluate((el) => {
+      const c = getComputedStyle(el);
+      return { dir: c.flexDirection, bg: c.backgroundColor };
+    });
+    expect(cs.dir).toBe('row');
+    expect(['rgba(0, 0, 0, 0)', 'transparent']).toContain(cs.bg);
+  });
+
+  test('vibrancy: hovering a result card adds a glow and keeps the winner edge', async ({ page }) => {
     await page.goto('/');
-    const card = page.locator('li.result-card').first();
+    const cards = page.locator('li.result-card[data-winner-side]');
+    expect(await cards.count()).toBeGreaterThan(0);
+    const card = cards.first();
     await card.scrollIntoViewIfNeeded();
+    const side = await card.getAttribute('data-winner-side');
     const shadow = () => card.evaluate((el) => getComputedStyle(el).boxShadow);
     const before = await shadow();
     await card.hover({ position: { x: 4, y: 4 } });
     await expect.poll(shadow).not.toBe(before);
-    if ((await card.getAttribute('data-winner-side')) !== null) {
-      expect(await shadow()).toContain('inset');
-    }
+    // Computed form: "<colour> 3px 0px 0px 0px inset" (a) or "<colour> -3px 0px 0px 0px inset" (b).
+    const edge = side === 'a' ? /(^|\s)3px 0px 0px 0px inset/ : /-3px 0px 0px 0px inset/;
+    await expect.poll(shadow).toMatch(edge);
+    expect(before).toMatch(edge);
+    // The winner edge uses the accent colour.
+    const accent = await card.evaluate((el) => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--accent)';
+      el.appendChild(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    });
+    expect(await shadow()).toContain(accent);
+  });
+
+  test('vibrancy: hovering a linked card that is not opted in does not glow', async ({ page }) => {
+    await page.goto('/');
+    // A linked card that is not opted in (top performer tile) must not glow.
+    const card = page.locator('li.performer.card:has(a)').first();
+    await card.scrollIntoViewIfNeeded();
+    const shadow = () => card.evaluate((el) => getComputedStyle(el).boxShadow);
+    const before = await shadow();
+    await card.hover({ position: { x: 4, y: 4 } });
+    await page.waitForTimeout(400);
+    expect(await shadow()).toBe(before);
   });
 
   test('vibrancy: gallery shows a hue-tinted tile and a hoverable card', async ({ page }) => {

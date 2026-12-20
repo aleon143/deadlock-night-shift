@@ -16,7 +16,7 @@ const dimensions: ScopeDimensions = {
 };
 
 const focus = { team_id: 'team-focus', name: 'Team Focus', logo: null };
-const auskr = { team_id: 'auskr', name: 'AUSKR', logo: 'data/teams/cloud9/logo.webp' };
+const auskr = { team_id: 'auskr', name: 'AUSKR', logo: 'data/teams/auskr/logo.webp' };
 
 const series: SeriesSummary[] = [
   {
