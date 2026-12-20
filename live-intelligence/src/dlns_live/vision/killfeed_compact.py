@@ -29,11 +29,17 @@ were scenery too). The style of a whole broadcast is decided across frames by
 `killfeed_style.FeedStyle`.
 
 Only kills are classified. A line is a kill when its second panel is in the other side's
-colour and no wider than a player-name panel (`KILL_MAX_W`). Every other line is reported
-as kind "other", detail "compact_unclassified": an objective, its owner or a Mid Boss is
-never inferred from this style. Hero icons are not read (the icon classifier was fitted on
-the other style's 40 px icons). Panels are measured on the line's top and bottom rows,
-above and below the icons and text.
+colour, no wider than `NAME_MAX_W`, and does not read FRIENDLY. Width alone does not separate
+names from objectives (week 52, `N1SiFHm7XiA`): the player name FEAKY MLC GOOBER makes a
+162-176 px panel, while FRIENDLY SHRINE / WALKER / PATRON / GUARDIAN / BASE GUARDIAN panels in
+the victim side's colour are 152-204 px, and one half covered by a chat bubble measured 137 px.
+Every such objective panel starts with the word FRIENDLY, found as a fixed graphic like the
+arrow: its white-text mask is matched against `killfeed_compact_friendly.png` (cut from week
+52 at 2757 s). Objective panels score 0.69-0.93 on weeks 40 and 52, player names at most 0.52
+(`FRIENDLY_MIN`). Every other line is reported as kind "other", detail "compact_unclassified":
+an objective, its owner or a Mid Boss is never inferred from this style. Hero icons are not
+read (the icon classifier was fitted on the other style's 40 px icons). Panels are measured on the
+line's top and bottom rows, above and below the icons and text.
 """
 
 from __future__ import annotations
@@ -49,6 +55,7 @@ from dlns_live.vision.killfeed import FeedEntry, faction_masks
 Box = tuple[int, int, int, int]
 
 ARROW_FILE = Path(__file__).with_name("killfeed_compact_arrow.png")
+FRIENDLY_FILE = Path(__file__).with_name("killfeed_compact_friendly.png")
 ARROW_MIN = 0.72  # template score; lines 0.76-0.99 on week 40, finals frames at most 0.754
 ARROW_X = (120, 460)  # columns searched for the arrow (frame coordinates)
 ARROW_DY = 3  # the template's top row sits this far below the line's top
@@ -63,7 +70,10 @@ COL_FRAC = 0.5  # share of edge rows in a colour for a column to belong to a pan
 MAX_JOIN_GAP = 2  # columns of break bridged inside one panel
 VICTIM_START = (28, 50)  # second panel's first column, from the arrow template's left
 VICTIM_MIN_W = 40
-KILL_MAX_W = 140  # widest player-name panel; objective panels are wider (see docstring)
+NAME_MAX_W = 240  # wider second panels have merged with the background or scenery
+FRIENDLY_MIN = 0.6  # template score of the word FRIENDLY (see docstring)
+FRIENDLY_X = (20, 120)  # panel columns searched for it
+TEXT_V_MIN, TEXT_S_MAX = 170, 90  # white panel text
 
 
 @cache
@@ -72,6 +82,25 @@ def _arrow() -> np.ndarray:
     if t is None:
         raise FileNotFoundError(ARROW_FILE)
     return t
+
+
+@cache
+def _friendly() -> np.ndarray:
+    t = cv2.imread(str(FRIENDLY_FILE), cv2.IMREAD_GRAYSCALE)
+    if t is None:
+        raise FileNotFoundError(FRIENDLY_FILE)
+    return t
+
+
+def reads_friendly(panel: np.ndarray) -> bool:
+    """Does this second panel (BGR, one line tall) start with the word FRIENDLY?"""
+    hsv = cv2.cvtColor(panel, cv2.COLOR_BGR2HSV)
+    text = ((hsv[..., 2] > TEXT_V_MIN) & (hsv[..., 1] < TEXT_S_MAX)).astype(np.uint8) * 255
+    region = text[:, FRIENDLY_X[0] : FRIENDLY_X[1]]
+    t = _friendly()
+    if region.shape[0] < t.shape[0] or region.shape[1] < t.shape[1] or not region.any():
+        return False
+    return float(cv2.matchTemplate(region, t, cv2.TM_CCOEFF_NORMED).max()) >= FRIENDLY_MIN
 
 
 def _side_masks(hsv: np.ndarray) -> dict[str, np.ndarray]:
@@ -169,7 +198,11 @@ def read_killfeed_compact(image: np.ndarray, box: Box) -> list[FeedEntry]:
             )
             if run is not None and run[1] - run[0] >= VICTIM_MIN_W:
                 victim = run
-                if vs != side and run[1] - run[0] <= KILL_MAX_W:
+                if (
+                    vs != side
+                    and run[1] - run[0] <= NAME_MAX_W
+                    and not reads_friendly(crop[r0:r1, run[0] : run[1]])
+                ):
                     kind, detail, conf, victim_side = "kill", "kill", 0.85, vs
                 break
         kpanel = next(

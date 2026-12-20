@@ -40,6 +40,11 @@ GAMES = {
     85214988: ("dzTBAt8Ec7c", "dzTBAt8Ec7c", "dev"),
     85225088: ("dzTBAt8Ec7c", "dzTBAt8Ec7c", "held_out"),
     85234319: ("dzTBAt8Ec7c", "dzTBAt8Ec7c", "held_out"),
+    # Week 52 (compact style): the FRIENDLY template and the misses checked by eye come from
+    # these games, so none is held out.
+    100502891: ("N1SiFHm7XiA", "N1SiFHm7XiA", "dev"),
+    100512229: ("N1SiFHm7XiA", "N1SiFHm7XiA", "dev"),
+    100521177: ("N1SiFHm7XiA", "N1SiFHm7XiA", "dev"),
 }
 DUMP_FPS = 2.0
 CACHE = "killfeed"

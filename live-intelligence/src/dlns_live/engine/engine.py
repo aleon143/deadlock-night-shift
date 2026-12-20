@@ -64,6 +64,15 @@ DRAFT_MAX_AGE_S = 1200  # a draft shown longer ago than this before a game is no
 PORTRAIT_RECONFIRM_READS = (
     3  # agreeing readings of a portrait after a break before its state counts
 )
+# A portrait the classifier holds dead on at least STUCK_DEAD_SHARE of its readings (after
+# STUCK_MIN_READS of them), while a ticking countdown backs fewer than STUCK_COUNTDOWN_SHARE
+# of those dead readings, is misread: week 52, 100502891, a pale hero rated dead on 97.9 % of
+# frames with a countdown on 10.7 %, which hid all 8 of its deaths. From then on, for the
+# rest of the match, that portrait is dead only while its countdown ticks. No other portrait
+# of the 10 scanned games is rated dead on more than 16 % of its readings.
+STUCK_MIN_READS = 60
+STUCK_DEAD_SHARE = 0.5
+STUCK_COUNTDOWN_SHARE = 0.25
 KILL_WINDOW_S = 180
 # Kill-feed witness (D33): with the feed being read, a portrait death counts as a kill only
 # once a kill line of the same victim side pairs with it, one line per death, within
@@ -73,7 +82,11 @@ WITNESS_WINDOW_S = (-12, 10)  # a portrait may confirm ~10 s late under an overl
 # One second past the window, so a line first seen at +10 s gets the second frame it needs
 # (Codex week-40 r1 #10).
 WITNESS_WAIT_S = 11
-WITNESS_LATE_S = 4
+WITNESS_LATE_S = 0
+# A Rejuvenator revive's countdown is read at once, so its own kill line is shown within a few
+# seconds of it; a wider window lets it take the next death's line (85214988 at 1259 s took
+# the line of the death at 1265 s).
+REVIVE_WITNESS_WINDOW_S = (-3, 3)
 # The feed counts as a witness only while it is working: at least one of the last
 # WITNESS_HISTORY resolved deaths had a kill line and at least WITNESS_MIN_SHARE of them did.
 # Otherwise (another broadcast's feed style, week 40) unconfirmed deaths are counted as before.
@@ -252,6 +265,12 @@ class Engine:
         self._slot_resume_v: dict[str, list[float | None]] = {s: [None] * 6 for s in SCREENS}
         # Readings of each portrait since its last break (Codex extras r1 #11).
         self._slot_reads: dict[str, list[int]] = {s: [0] * 6 for s in SCREENS}
+        # Per portrait: readings, readings rated dead, of those backed by a countdown, and
+        # whether the classifier is set aside for it (`STUCK_*`).
+        self._slot_tally: dict[str, list[list[int]]] = {
+            s: [[0, 0, 0] for _ in range(6)] for s in SCREENS
+        }
+        self._classifier_off: dict[str, list[bool]] = {s: [False] * 6 for s in SCREENS}
 
     def _reset_trackers(self) -> None:
         self._reset_screen_trackers()
@@ -687,7 +706,11 @@ class Engine:
                     self._slot_resume_v[s][i] = v
                 # A countdown ticking with the clock also shows a dead player (week 40, where
                 # the portrait classifier is unsure on some heroes).
-                dead_now = p >= DEAD_P or self.extras.countdown_dead(s, i, t)
+                ticking = self.extras.countdown_dead(s, i, t)
+                if self._classifier_stuck(s, i, p >= DEAD_P, ticking):
+                    dead_now = ticking
+                else:
+                    dead_now = p >= DEAD_P or ticking
                 change = self.dead[s][i].update(dead_now, (v, t))
                 if change is not None and change[0] and self.extras.continues_death(s, i, t):
                     continue  # the countdown of a death already counted, read again
@@ -723,11 +746,15 @@ class Engine:
                     "p": float(p),
                     "unseen": unseen,
                     "revive": revive,
+                    "classifier_off": self._classifier_off[s][i],
                 }
                 # A death voided by the operator is recorded at once: it takes no kill line
                 # and says nothing about the feed (Codex week-40 r1 #12).
                 voided = self._event_id("death", f"slot:{s}:{i}", first_v) in self.voided
-                if not revive and not voided and self.extras.feed_watching(t):
+                # A revive waits for a kill line too: one pairing with it makes it a death
+                # the API lists (week 52, 100521177 at 947 s: 2 s countdown, credit held,
+                # kill line shown).
+                if not voided and self.extras.feed_watching(t):
                     self._awaiting_witness.append(death)  # counted once a kill line pairs
                     continue
                 out.append(self._emit_death(death, witness=None))
@@ -741,6 +768,19 @@ class Engine:
             self._full_cover_v = v
         return out
 
+    def _classifier_stuck(self, s: str, i: int, rated_dead: bool, ticking: bool) -> bool:
+        """Count one reading of portrait `s`/`i`; True once its classifier is set aside
+        (`STUCK_*`), which lasts for the rest of the match."""
+        tally = self._slot_tally[s][i]
+        tally[0] += 1
+        tally[1] += rated_dead
+        tally[2] += rated_dead and ticking
+        if not self._classifier_off[s][i] and tally[0] >= STUCK_MIN_READS:
+            n, dead, backed = tally
+            if dead >= STUCK_DEAD_SHARE * n and backed < STUCK_COUNTDOWN_SHARE * dead:
+                self._classifier_off[s][i] = True
+        return self._classifier_off[s][i]
+
     def _feed_reliable(self) -> bool:
         h = self._witness_hist
         return any(h) and sum(h) / len(h) >= WITNESS_MIN_SHARE
@@ -753,7 +793,7 @@ class Engine:
         blind = unwitnessed and not self._feed_reliable()
         if witness is not None or unwitnessed:
             self._witness_hist.append(witness is not None)
-        counted = not d["revive"] and (not unwitnessed or blind)
+        counted = witness is not None if d["revive"] else (not unwitnessed or blind)
         # The feed time replaces the portrait time only when the portrait was clearly late
         # (an overlay on the portrait, 109111762 at 1742-1757 s).
         late = witness is not None and d["first_t"] - witness > WITNESS_LATE_S
@@ -775,6 +815,7 @@ class Engine:
                 "confirmed_frame_s": d["v"],
                 "time_is_upper_bound": d["unseen"],
                 "rejuvenator_revive": d["revive"],
+                "portrait_classifier_off": d.get("classifier_off", False),
                 "feed_witness_game_time_s": witness,
                 "no_feed_witness": unwitnessed,
                 "feed_not_reliable": blind,
@@ -788,8 +829,8 @@ class Engine:
 
     def _resolve_witnesses(self, t: int) -> list[Event]:
         out, waiting = [], []
-        lo, hi = WITNESS_WINDOW_S
         for d in self._awaiting_witness:
+            lo, hi = REVIVE_WITNESS_WINDOW_S if d["revive"] else WITNESS_WINDOW_S
             if t < d["first_t"]:
                 # The clock stepped back: wait until it reaches the death again, so no event
                 # is dated after the current time (Codex week-40 r1 #4, #8).
@@ -808,9 +849,9 @@ class Engine:
     def _settle_pending(self) -> list[Event]:
         """Settle every death waiting for a kill line on the lines seen so far: at the match
         result, a coverage break or a change of match."""
-        lo, hi = WITNESS_WINDOW_S
         out = []
         for d in self._awaiting_witness:
+            lo, hi = REVIVE_WITNESS_WINDOW_S if d["revive"] else WITNESS_WINDOW_S
             w = self.extras.take_feed_witness(d["faction"], d["first_t"], lo, hi)
             out.append(self._emit_death(d, witness=w, unwitnessed=w is None))
         self._awaiting_witness = []

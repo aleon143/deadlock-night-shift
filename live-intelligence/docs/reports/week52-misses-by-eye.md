@@ -84,3 +84,19 @@ happened in live play with the HUD on screen.
 
 - Frames and sheets: `data/eval/w52_eye/` (git-ignored).
 - Lists: `data/eval/w52_misses.json`, `data/eval/w52_deaths.json` (git-ignored).
+
+## After D40 (2026-12-20)
+
+Fixes 1, 2 (with the revive part, limited to a kill line within 3 s) and 3 are in. The week-52
+feed was re-read from crops (`tools.eval_killfeed dump`, then `tools.enrich --portraits
+--killfeed`), and so was week 40's.
+
+| | Before | After |
+|---|---|---|
+| Week 52, one-to-one (of 178) | 160 | **175** |
+| Week 52, extra / net kill error | 6 / 14 | 3 / 0 |
+| Week 40, one-to-one (of 172) | 167 | 169 |
+| Finals, one-to-one (of 219) | 218 | 218 |
+
+Left on week 52: 100512229 one missed and one extra, 100521177 two and two. The win model
+on video does not move measurably (D40). These numbers are fitted on week 52.

@@ -20,7 +20,8 @@ honest reason, not a plan.
    objectives and Mid Boss lines from the compact feed.
    **Week-52 misses checked by eye** (docs/reports/week52-misses-by-eye.md): a portrait read
    dead all game (8), long player names read as objective lines (5), portrait time kept over
-   the feed time (3 + 3 extra), wrong line paired (1), late countdown (1). Not fixed yet.
+   the feed time (3 + 3 extra), wrong line paired (1), late countdown (1). Fixed in D40 except
+   the wrong pairing and the late countdown (175 of 178 after).
 1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed
    by 7 px on week 40 (D34, fitted there); the 21 missed and 19 extra week-40 deaths are not
    looked at by eye yet.

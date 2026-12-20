@@ -283,7 +283,8 @@ is wider and drawn in green, white, yellow, grey or a side colour.
   frame; the match must score at least 0.72.
 - A line also needs the killer side's colour in the panel's left padding (x 71–79).
 - A line is a kill only when its second panel starts just after the arrow, is in the
-  other side's colour, and is at most 140 px wide (a name panel; objective panels are wider).
+  other side's colour, is at most 240 px wide, and does not start with the word FRIENDLY
+  (D40: long player names are as wide as objective panels, which all read FRIENDLY ...).
 - Every other line is `other / compact_unclassified`. Objectives, their owners and Mid Boss
   lines are not read from this style, and no hero icons are read.
 - The tracker key is the arrow's x position. The killer panel's own end jumps when the
