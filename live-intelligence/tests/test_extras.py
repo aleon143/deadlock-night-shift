@@ -42,6 +42,40 @@ def test_dead_time_unknown_when_a_dead_players_countdown_was_not_read():
     assert ticks[-1].features["sapphire_dead_s"] == 0.0
 
 
+def countdown_stream(values):
+    """Left (amber) slot 2 shows `values` as its countdown from game time 300, one a second,
+    while the portrait classifier calls it alive throughout; nobody else is dead."""
+    stream = game(1000, 0, 300) + game(1300, 300, len(values) + 10)
+    for o, value in zip(stream[300:], values, strict=False):
+        left = portraits()
+        left[2]["respawn_s"] = value
+        o.portraits = {"left": left, "right": portraits()}
+    return stream
+
+
+def test_a_countdown_ticking_with_the_clock_is_a_death():
+    engine, _ = run(countdown_stream([20, 19, 18, 17, 16, 15]))
+    assert engine.match.kills["sapphire"] == 1
+
+
+def test_a_countdown_with_gaps_in_its_readings_is_a_death():
+    engine, _ = run(countdown_stream([30, None, 28, 27, None, 25, 24]))
+    assert engine.match.kills["sapphire"] == 1
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        [5, 5, 5, 5, 5],  # a still number is a shape, not a timer
+        [20, 12, 30, 7, 25],  # numbers that do not follow the clock
+        [20],  # one reading
+    ],
+)
+def test_numbers_that_do_not_tick_are_not_a_death(values):
+    engine, _ = run(countdown_stream(values))
+    assert engine.match.kills["sapphire"] == 0
+
+
 def test_rejuvenator_glow_needs_three_frames_and_is_per_side():
     stream = game(1000, 0, 10)
     for o in stream[5:]:
@@ -625,7 +659,9 @@ def test_r3_2_one_unconfirmed_credit_reading_does_not_make_a_death_a_revive():
     for i, o in enumerate(stream):
         o.portraits = credits(i == 596)
     for o, cd in zip(stream[600:], (25, 3, 23, 22, 21, 20), strict=True):
-        o.portraits = {"left": portraits(respawn=cd, rejuv=False), "right": portraits(rejuv=False)}
+        left = portraits(rejuv=False)
+        left[2]["respawn_s"] = cd  # only the dead portrait shows a countdown
+        o.portraits = {"left": left, "right": portraits(rejuv=False)}
     engine, _ = run(stream)
     assert engine.match.kills["sapphire"] == 1
 

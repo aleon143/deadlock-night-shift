@@ -35,6 +35,14 @@ FEED_KNOWN_FROM_S = 300  # the count is stated only if the feed was watched from
 CREDIT_CLAIM_SEP_S = 240  # icons appearing again within this are the same claim
 CREDIT_GAP_S = 30  # credit boxes unread this long: a claim may have been missed
 REVIVE_COUNTDOWN_S = 4  # a countdown this short on a side holding a credit is a revive
+# A countdown that ticks down with the game clock over two readings shows a dead player even
+# when the portrait classifier is unsure (week 40: dead portraits at 0.1-0.5 while the timer
+# reads 15, 13, 12, 11). Readings more than COUNTDOWN_PAIR_S apart are not paired; the drop
+# must be at least 1 and match the game time between them within COUNTDOWN_TOL_S; the latest
+# consistent reading stays evidence for COUNTDOWN_FRESH_S.
+COUNTDOWN_PAIR_S = 4
+COUNTDOWN_TOL_S = 1
+COUNTDOWN_FRESH_S = 2
 # The revive spends the credit, so its icons may already be gone when the countdown is read
 # (112691800 at 1013: icons at 1012, countdown 3-2-1 with no icons). Icons seen this recently
 # still count as held (Codex extras r2 #5).
@@ -94,6 +102,10 @@ class ExtraTracker:
         """Everything read per screen side; reset when the side mapping flips."""
         self.hero = {s: [Voter(30) for _ in range(6)] for s in SCREENS}
         self.respawn: dict[str, list[tuple[int, int] | None]] = {s: [None] * 6 for s in SCREENS}
+        # Latest reading that agreed with the one before it (value, game time), per portrait.
+        self.countdown_ok: dict[str, list[tuple[int, int] | None]] = {
+            s: [None] * 6 for s in SCREENS
+        }
         self.rejuv = {s: DebouncedFlag(3, 3) for s in SCREENS}
         self.rejuv_seen_t: dict[str, int | None] = {s: None for s in SCREENS}
         self.rejuv_vote_t: dict[str, int | None] = {s: None for s in SCREENS}  # any reading
@@ -259,7 +271,15 @@ class ExtraTracker:
                 if p.get("hero_id") is not None and p.get("hero_conf", 0) >= MIN_CONF:
                     self.hero[s][i].add(int(p["hero_id"]))
                 if p.get("respawn_s") is not None and p.get("respawn_conf", 0) >= MIN_CONF:
-                    self.respawn[s][i] = (int(p["respawn_s"]), t)
+                    value = int(p["respawn_s"])
+                    prev = self.respawn[s][i]
+                    if prev is not None and 1 <= t - prev[1] <= COUNTDOWN_PAIR_S:
+                        drop = prev[0] - value
+                        # It must move: the same number twice is a still shape, not a timer
+                        # (a 5 read twice at 80 s of 112691800, nobody dead).
+                        if drop >= 1 and abs(drop - (t - prev[1])) <= COUNTDOWN_TOL_S:
+                            self.countdown_ok[s][i] = (value, t)
+                    self.respawn[s][i] = (value, t)
                 if p.get("rejuv") is not None and p.get("rejuv_conf", 0) >= MIN_CONF:
                     votes.append(bool(p["rejuv"]))
             if not votes:
@@ -306,6 +326,7 @@ class ExtraTracker:
         for s in SCREENS:
             self.rejuv[s].break_run()
             self.respawn[s] = [None] * 6
+            self.countdown_ok[s] = [None] * 6
 
     # --- derived -----------------------------------------------------------------------------
 
@@ -332,6 +353,11 @@ class ExtraTracker:
                 return None
             total += max(reading[0] - (t - reading[1]), 0)
         return total
+
+    def countdown_dead(self, screen: str, slot: int, t: int) -> bool:
+        """The portrait shows a respawn countdown that has ticked with the game clock."""
+        ok = self.countdown_ok[screen][slot]
+        return ok is not None and 0 <= t - ok[1] <= COUNTDOWN_FRESH_S and ok[0] - (t - ok[1]) > 0
 
     def rejuv_active(self, screen: str, t: int) -> float | None:
         seen = self.rejuv_seen_t[screen]

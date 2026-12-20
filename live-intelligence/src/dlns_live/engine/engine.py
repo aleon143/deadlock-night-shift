@@ -601,7 +601,10 @@ class Engine:
                 self._slot_seen_v[s][i] = v
                 if self._slot_resume_v[s][i] is None:
                     self._slot_resume_v[s][i] = v
-                change = self.dead[s][i].update(p >= DEAD_P, (v, t))
+                # A countdown ticking with the clock also shows a dead player (week 40, where
+                # the portrait classifier is unsure on some heroes).
+                dead_now = p >= DEAD_P or self.extras.countdown_dead(s, i, t)
+                change = self.dead[s][i].update(dead_now, (v, t))
                 if self.dead[s][i].confirmed_now(PORTRAIT_RECONFIRM_READS):
                     # Seen again in its state on enough agreeing readings since the last
                     # break (Codex extras r2 #17): alive and dead time may use it.
