@@ -48,6 +48,15 @@ FEED_VOTE_S = 15  # claim lines are counted for this long, then the majority dec
 KILL_MIN_FRAMES = 3  # a kill line seen on fewer frames than this is ignored
 CLAIM_MIN_FRAMES = 4  # claim lines on fewer distinct frames than this decide nothing
 KILL_FRAMES_WITHIN_S = 6
+# Kill lines as a second witness of deaths (D33): lines are followed across frames by the
+# kill feed's own tracker (position and panel width, never the hero reading, which flickers
+# and repeats), and a line voted "kill" on at least FEED_KILL_FRAMES frames is one kill, timed
+# by its first frame. The same minimum as the feed evaluation (docs/killfeed.md).
+FEED_KILL_FRAMES = 2
+# The tracker joins kill lines of the same sides that stack one after another into one long
+# event (one of 21 frames covered deaths at 1398 and 1406 s in 112714806). A line stays 5-9 s,
+# so an event can witness one death per FEED_LINE_S it was on screen.
+FEED_LINE_S = 9
 CLOCK_JITTER_S = 2  # the accepted clock may step back this much; coverage still holds
 # A claim from credit icons waits this long: the other side's icons appearing in that time
 # make ownership unknown (109111762 at 2 fps: both boxes lit at 1893.5, Codex extras r3 on r2
@@ -65,6 +74,10 @@ class ExtraTracker:
         self.claim_votes: list[tuple[str | None, int]] = []  # feed claim lines being counted
         self.claim_votes_done: list[tuple[str | None, int]] = []
         self.pending_credits: list[tuple[str | None, int]] = []  # icons waiting out the hold
+        from dlns_live.vision.killfeed import FeedTracker
+
+        self.feed_tracker = FeedTracker()
+        self.feed_used: dict[int, int] = {}  # id() of feed event -> deaths it witnessed
         self.kill_sightings: list[int] = []  # frames showing a kill line, not yet a kill
         self.feed_first_t: int | None = None
         self.feed_last_t: int | None = None
@@ -105,6 +118,7 @@ class ExtraTracker:
             elif self.feed_last_t is not None and t - self.feed_last_t >= FEED_GAP_S:
                 self.feed_complete = False
             self.feed_last_t = t if self.feed_last_t is None else max(t, self.feed_last_t)
+        self._feed_kill_lines(obs.killfeed, t)
         kill_seen = False
         for e in obs.killfeed or []:
             if e.get("kind") != "mid_boss" or e.get("confidence", 0) < MIN_CONF:
@@ -182,6 +196,55 @@ class ExtraTracker:
         if any(t - k >= PENDING_KILL_S for k in self.pending_kills):
             self.unresolved = True
         return new
+
+    def _feed_kill_lines(self, killfeed: list | None, t: int) -> None:
+        from dlns_live.vision.killfeed import FeedEntry
+
+        if killfeed is None:
+            return
+        entries = []
+        for e in killfeed:
+            try:
+                d = dict(e)
+                for k in ("box", "killer_icon", "victim_icon", "fingerprint"):
+                    if d.get(k) is not None:
+                        d[k] = tuple(d[k])
+                entries.append(FeedEntry(**d))
+            except TypeError:
+                continue  # an entry from an older reader without line geometry
+        self.feed_tracker.update(float(t), entries)
+        # Keep the closed list short: a witness is never looked for this far back.
+        self.feed_tracker.closed = [
+            ev for ev in self.feed_tracker.closed if t - ev.last_seen <= 120
+        ]
+
+    def feed_watching(self, t: int) -> bool:
+        """The kill feed is being read now, so a death without a kill line is suspect."""
+        return self.feed_last_t is not None and -CLOCK_JITTER_S <= t - self.feed_last_t < FEED_GAP_S
+
+    def take_feed_witness(self, faction: str, t: int, lo: int, hi: int) -> int | None:
+        """The closest kill line of a `faction` victim within [t+lo, t+hi] with witness capacity
+        left; its use is recorded. Returns the time the death should take from it (its start
+        for its first death, `t` itself otherwise), or None."""
+        best = None
+        for ev in self.feed_tracker.closed + self.feed_tracker.open:
+            capacity = 1 + int((ev.last_seen - ev.first_seen) // FEED_LINE_S)
+            ok = (
+                self.feed_used.get(id(ev), 0) < capacity
+                and ev.frames >= FEED_KILL_FRAMES
+                and ev.kind == "kill"
+                and ev.victim_faction == faction
+                and lo <= ev.first_seen - t <= hi
+            )
+            if ok and (best is None or abs(ev.first_seen - t) < abs(best.first_seen - t)):
+                best = ev
+        if best is None:
+            return None
+        slot = self.feed_used.get(id(best), 0)
+        self.feed_used[id(best)] = slot + 1
+        # Only the first death an event witnesses can take its start time; later ones keep
+        # their own (the event's start belongs to the first line).
+        return int(best.first_seen) if slot == 0 else t
 
     def _portraits(self, portraits: dict, t: int, faction_of: dict[str, str]) -> list[str]:
         """Returns the screens whose credit icons were just confirmed as appearing."""

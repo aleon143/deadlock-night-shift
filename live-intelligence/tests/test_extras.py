@@ -696,3 +696,95 @@ def test_r3_3_through_the_real_pipeline_late_identification_and_resume(monkeypat
     assert {
         c.get("match_start_utc") for c in p.model.contexts if c and c.get("match_start_utc")
     } == {kickoff}
+
+
+# --- Kill-feed witness (D33) ----------------------------------------------------------------
+
+
+def feed_kill(victim, y=224, width=30):
+    killer = "amber" if victim == "sapphire" else "sapphire"
+    return {
+        "kind": "kill",
+        "detail": "kill",
+        "killer_faction": killer,
+        "killer_hero_id": 7,
+        "victim_faction": victim,
+        "victim_hero_id": 9,
+        "confidence": 0.9,
+        "box": [0, y, 222, y + 42],
+        "killer_hero_conf": 0.9,
+        "victim_hero_conf": 0.9,
+        "killer_icon": None,
+        "victim_icon": None,
+        "fingerprint": [0, 0, 0, 0, 0, 0, width, 20],
+    }
+
+
+def death_stream(line_at=None, line_frames=6, n_after=20):
+    """Left (amber) slot 2 dies at game time 300; the feed is read on every frame."""
+    stream = feed_stream(300) + game(1300, 300, n_after, dead={("left", 2)})
+    for o in stream[300:]:
+        o.killfeed = []
+    if line_at is not None:
+        for o in stream[line_at : line_at + line_frames]:
+            o.killfeed = [feed_kill("amber")]
+    return stream
+
+
+def test_d33_a_death_with_a_kill_line_is_counted():
+    engine, _ = run(death_stream(line_at=301))
+    d = next(e for e in engine.match.events if e.type == "death")
+    assert d.evidence["counted_as_kill"] and engine.match.kills["sapphire"] == 1
+
+
+def test_d33_a_death_without_a_kill_line_is_not_counted_while_the_feed_is_read():
+    engine, ticks = run(death_stream())
+    d = next(e for e in engine.match.events if e.type == "death")
+    assert d.evidence["no_feed_witness"] and not d.evidence["counted_as_kill"]
+    assert engine.match.kills["sapphire"] == 0
+    assert all(e["type"] != "kill" for e in ticks[-1].state["recent_events"])
+
+
+def test_d33_without_the_feed_deaths_count_as_before():
+    stream = game(1000, 0, 300) + game(1300, 300, 20, dead={("left", 2)})
+    engine, _ = run(stream)
+    assert engine.match.kills["sapphire"] == 1
+
+
+def test_d33_one_kill_line_cannot_confirm_two_deaths():
+    stream = feed_stream(300) + game(1300, 300, 30, dead={("left", 2), ("left", 3)})
+    for o in stream[300:]:
+        o.killfeed = []
+    for o in stream[301:307]:
+        o.killfeed = [feed_kill("amber")]
+    engine, _ = run(stream)
+    assert engine.match.kills["sapphire"] == 1
+
+
+def test_d33_a_long_stacked_feed_event_confirms_one_death_per_line_lifetime():
+    stream = feed_stream(300) + game(1300, 300, 10, dead={("left", 2)})
+    stream += game(1310, 310, 20, dead={("left", 2), ("left", 3)})
+    for o in stream[300:]:
+        o.killfeed = []
+    for o in stream[300:320]:  # two lines the tracker joins into one 20 s event
+        o.killfeed = [feed_kill("amber")]
+    engine, _ = run(stream)
+    assert engine.match.kills["sapphire"] == 2
+
+
+def test_d33_a_late_portrait_takes_the_kill_line_time():
+    # The line shows at 300; the portrait confirms only at 309 (an overlay on it).
+    stream = feed_stream(300) + game(1300, 300, 9) + game(1309, 309, 20, dead={("left", 2)})
+    for o in stream[300:]:
+        o.killfeed = []
+    for o in stream[300:306]:
+        o.killfeed = [feed_kill("amber")]
+    engine, _ = run(stream)
+    d = next(e for e in engine.match.events if e.type == "death")
+    assert d.game_time_s == 300 and d.evidence["portrait_game_time_s"] == 309
+
+
+def test_d33_deaths_waiting_for_a_line_are_settled_when_the_hud_goes():
+    stream = death_stream(n_after=3) + [obs(1400, None, in_game=False)]
+    engine, ticks = run(stream)
+    assert any(e.type == "death" and e.evidence["no_feed_witness"] for e in ticks[-1].new_events)

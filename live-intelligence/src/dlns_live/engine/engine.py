@@ -53,6 +53,13 @@ PORTRAIT_RECONFIRM_READS = (
     3  # agreeing readings of a portrait after a break before its state counts
 )
 KILL_WINDOW_S = 180
+# Kill-feed witness (D33): with the feed being read, a portrait death counts as a kill only
+# once a kill line of the same victim side pairs with it, one line per death, within
+# WITNESS_WINDOW_S of the portrait time; unpaired after WITNESS_WAIT_S it is recorded as
+# uncertain and not counted. Windows chosen on the four scanned games; week 40 is the test.
+WITNESS_WINDOW_S = (-12, 10)  # a portrait may confirm ~10 s late under an overlay
+WITNESS_WAIT_S = 10
+WITNESS_LATE_S = 4
 
 
 def _misread_of(read: int, current: int) -> bool:
@@ -215,6 +222,7 @@ class Engine:
     def _reset_trackers(self) -> None:
         self._reset_screen_trackers()
         self.extras = ExtraTracker()
+        self._awaiting_witness: list[dict] = []  # portrait deaths waiting for a kill line
         # A draft shown before this game, used once (Codex extras r1 #3).
         pending = getattr(self, "_last_draft", None)
         self._last_draft = None
@@ -605,28 +613,22 @@ class Engine:
                 # A death undone at once by a Rejuvenator credit: recorded, not counted as
                 # a kill (the API, and so the model's training data, does not list them).
                 revive = self.extras.is_revive(s, i, t)
-                e = self._emit(
-                    "death",
-                    f"slot:{s}:{i}",
-                    first_v,
-                    first_t,
-                    other(faction),
-                    faction,
-                    confidence=round(float(p), 3),
-                    evidence={
-                        "screen": s,
-                        "slot": i,
-                        "p_dead": round(float(p), 3),
-                        "first_dead_frame_s": first_v,
-                        "confirmed_frame_s": v,
-                        "time_is_upper_bound": unseen,
-                        "rejuvenator_revive": revive,
-                    },
-                    status="uncertain" if unseen or revive else "confirmed",
-                )
-                if e.status != "voided" and not revive:
-                    m.kills[other(faction)] += 1
-                out.append(e)
+                death = {
+                    "screen": s,
+                    "slot": i,
+                    "faction": faction,
+                    "first_v": first_v,
+                    "first_t": first_t,
+                    "v": v,
+                    "p": float(p),
+                    "unseen": unseen,
+                    "revive": revive,
+                }
+                if not revive and self.extras.feed_watching(t):
+                    self._awaiting_witness.append(death)  # counted once a kill line pairs
+                    continue
+                out.append(self._emit_death(death, witness=None))
+        out += self._resolve_witnesses(t)
         if full:
             last = self._full_cover_v
             if last is None:
@@ -634,6 +636,57 @@ class Engine:
             elif v - last >= GAP_BREAKS_KILLS_S:
                 m.unobserved_s += v - last
             self._full_cover_v = v
+        return out
+
+    def _emit_death(self, d: dict, witness: int | None, unwitnessed: bool = False) -> Event:
+        """Record one portrait death. Counted as a kill unless it is a revive or no kill
+        line confirmed it while the feed was being read."""
+        m = self.match
+        assert m is not None
+        counted = not d["revive"] and not unwitnessed
+        # The feed time replaces the portrait time only when the portrait was clearly late
+        # (an overlay on the portrait, 109111762 at 1742-1757 s).
+        late = witness is not None and d["first_t"] - witness > WITNESS_LATE_S
+        game_t = witness if late else d["first_t"]
+        e = self._emit(
+            "death",
+            f"slot:{d['screen']}:{d['slot']}",
+            d["first_v"],
+            game_t,
+            other(d["faction"]),
+            d["faction"],
+            confidence=round(d["p"], 3),
+            evidence={
+                "screen": d["screen"],
+                "slot": d["slot"],
+                "p_dead": round(d["p"], 3),
+                "first_dead_frame_s": d["first_v"],
+                "portrait_game_time_s": d["first_t"],
+                "confirmed_frame_s": d["v"],
+                "time_is_upper_bound": d["unseen"],
+                "rejuvenator_revive": d["revive"],
+                "feed_witness_game_time_s": witness,
+                "no_feed_witness": unwitnessed,
+                "counted_as_kill": counted,
+            },
+            status="confirmed" if counted and not d["unseen"] else "uncertain",
+        )
+        if e.status != "voided" and counted:
+            m.kills[other(d["faction"])] += 1
+        return e
+
+    def _resolve_witnesses(self, t: int) -> list[Event]:
+        out, waiting = [], []
+        lo, hi = WITNESS_WINDOW_S
+        for d in self._awaiting_witness:
+            w = self.extras.take_feed_witness(d["faction"], d["first_t"], lo, hi)
+            if w is not None:
+                out.append(self._emit_death(d, witness=w))
+            elif t - d["first_t"] >= WITNESS_WAIT_S or t < d["first_t"]:
+                out.append(self._emit_death(d, witness=None, unwitnessed=True))
+            else:
+                waiting.append(d)
+        self._awaiting_witness = waiting
         return out
 
     def apply_structure_events(
@@ -735,7 +788,12 @@ class Engine:
             # Shown before a game: kept for the next match that starts, used once.
             self._last_draft = (obs.video_time_s, obs.draft)
         if not obs.in_game:
-            events = self._postgame(obs) if obs.postgame else []
+            # The game's HUD is gone: deaths still waiting for a kill line get none.
+            events = [
+                self._emit_death(d, witness=None, unwitnessed=True) for d in self._awaiting_witness
+            ]
+            self._awaiting_witness = []
+            events += self._postgame(obs) if obs.postgame else []
             phase = "post_game" if obs.postgame else "unknown"
             return self._tick(obs, phase, ClockDecision("no_reading", None), events)
 
@@ -990,7 +1048,7 @@ class Engine:
                 for e in m.events
                 if e.type == "death"
                 and e.status != "voided"
-                and not e.evidence.get("rejuvenator_revive")
+                and e.evidence.get("counted_as_kill", not e.evidence.get("rejuvenator_revive"))
                 and e.side == faction
                 and e.game_time_s is not None
                 and t - KILL_WINDOW_S < e.game_time_s <= t
@@ -1055,7 +1113,18 @@ class Engine:
             }
         recent = []
         if m is not None:
-            shown = [e for e in m.events if e.type in ("death", "objective")]
+            shown = [
+                e
+                for e in m.events
+                if e.type == "objective"
+                or (
+                    e.type == "death"
+                    and (
+                        e.evidence.get("counted_as_kill", True)
+                        or e.evidence.get("rejuvenator_revive")
+                    )
+                )
+            ]
             for e in [e for e in shown if e.status != "voided"][-5:]:
                 # A death undone by a Rejuvenator credit is published as a revive, never as
                 # a kill (Codex extras r2 #6); its side is the side that was revived.
