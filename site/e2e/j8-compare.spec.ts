@@ -35,6 +35,17 @@ async function snapshot(page: Page) {
 }
 
 test.describe('J8 compare two players', () => {
+  test('the percentile glossary entry calls 10 games the adjustable default, not a fixed rule', async ({ page }) => {
+    await page.goto('/glossary/#percentile');
+    const entry = page.locator('#percentile').first();
+    await expect(entry).toContainText('10 by default, adjustable');
+    await expect(entry).not.toContainText('at least 10 games');
+    await page.goto('/compare/');
+    await waitForIslands(page);
+    await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#percentile$/);
+  });
+
+
   test('player → compare → second player → scope → shared URL reloads the same view', async ({ page, context }) => {
     await page.goto(`/player/${A.account_id}/`);
     await page.getByRole('link', { name: `Compare ${A.name} with another player` }).click();

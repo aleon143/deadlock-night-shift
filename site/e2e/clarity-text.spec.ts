@@ -85,7 +85,7 @@ test.describe('clarity: less text', () => {
     await page.goto('/events/');
     const note = page.locator('#not-counted-note');
     await expect(note).toHaveText(
-      /^\s*Games without sides count for players and heroes only\. Pending, forfeit and rejected games are not counted\. See coverage\.\s*$/,
+      /^\s*Games without sides count for players and heroes only\. Pending, forfeit, unavailable and rejected games are not counted\. See coverage\.\s*$/,
     );
     await expect(note.getByRole('link', { name: 'See coverage' })).toHaveAttribute('href', /coverage\/$/);
   });

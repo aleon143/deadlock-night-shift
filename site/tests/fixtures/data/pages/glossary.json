@@ -206,7 +206,7 @@
     },
     {
       "available": true,
-      "definition": "Rank among the players of the scope with at least 10 games (the pool) and a value, counted from the bottom; tied values share the lower rank, so only an untied best value is guaranteed 100.",
+      "definition": "Rank among the players of the scope with at least the minimum number of games (the pool; 10 by default, adjustable with “Percentile pool”) and a value, counted from the bottom; tied values share the lower rank, so only an untied best value is guaranteed 100.",
       "eligibility": ["eligible", "eligible_no_sides"],
       "facts_source": ["player_match.*"],
       "formula": "100 * (1 + players below) / players",
