@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { PageHome } from '../src/lib/contracts.gen';
-import { MOON_NAMES, moonPhase } from '../src/lib/moon';
-import { expectNoSeriousA11yViolations, fixture, waitForIslands } from './journey-utils';
+import { MOON_NAMES, litPath, moonPhase } from '../src/lib/moon';
+import { expectNoSeriousA11yViolations, fixture, fixtureIds, waitForIslands } from './journey-utils';
 
 interface EventsDimension {
   dimensions: { events: { event_id: string; name: string; start_date: string | null; order: number }[] };
@@ -77,7 +77,30 @@ test.describe('moonlit', () => {
       }
       await expect(moon).toHaveCount(1);
       await expect(moon).toHaveAttribute('data-phase', String(phase.index));
+      expect(await moon.locator('path').getAttribute('d')).toBe(litPath(phase.fraction, 1, 0, 0));
     }
+  });
+
+  test('moonlit: SeriesList cards draw the moon of the event date', async ({ page }) => {
+    const starts = new Map(
+      fixture<EventsDimension>('facts/player_match.json').dimensions.events.map((e) => [e.event_id, e.start_date]),
+    );
+    const series = fixture<{ series: { series_id: string; event: { event_id: string } }[] }>('pages/team/cloud9.json').series;
+    expect(series.length).toBeGreaterThan(0);
+    await page.goto('/team/cloud9/');
+    let checked = 0;
+    for (const s of series) {
+      const phase = moonPhase(starts.get(s.event.event_id));
+      const moon = page.locator(`li.result-card[data-series="${s.series_id}"] .meta .moon`);
+      if (!phase) {
+        await expect(moon).toHaveCount(0);
+        continue;
+      }
+      await expect(moon).toHaveCount(1);
+      expect(await moon.locator('path').getAttribute('d'), s.series_id).toBe(litPath(phase.fraction, 1, 0, 0));
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 });
 
@@ -89,6 +112,9 @@ test.describe('moonlit week strip', () => {
 
   test('moonlit: home week strip', async ({ page, request }) => {
     const expected = Math.min(8, datedEvents().length);
+    const shown = datedEvents().slice(-expected);
+    const pages = new Set(fixtureIds('event'));
+    expect(shown.some((e) => pages.has(e.event_id))).toBe(true);
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Recent weeks' });
     const items = nav.locator('li');
@@ -99,10 +125,15 @@ test.describe('moonlit week strip', () => {
     for (let i = 0; i < expected; i++) {
       const item = items.nth(i);
       await expect(item.locator('.moon')).toHaveCount(1);
+      const id = shown[i]?.event_id as string;
       const link = item.locator('a');
-      if ((await link.count()) > 0) {
-        const res = await request.get((await link.getAttribute('href')) as string);
-        expect(res.status()).toBe(200);
+      if (pages.has(id)) {
+        await expect(link).toHaveCount(1);
+        const href = (await link.getAttribute('href')) as string;
+        expect(href.endsWith(`event/${id}/`), href).toBe(true);
+        expect((await request.get(href)).status()).toBe(200);
+      } else {
+        await expect(link).toHaveCount(0);
       }
     }
     const current = nav.locator('[aria-current="true"]');
@@ -135,42 +166,67 @@ test.describe('moonlit week strip', () => {
       const gradients = bgImage.match(/radial-gradient/g) ?? [];
       expect(gradients.length).toBeGreaterThanOrEqual(8);
       expect(gradients.length).toBeLessThanOrEqual(14);
-      // color-mix computes to rgba(...) or color(srgb r g b / a) depending on the engine.
-      const alphas = [
-        ...[...bgImage.matchAll(/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*([\d.]+)\)/g)].map((m) => Number(m[1])),
-        ...[...bgImage.matchAll(/color\(srgb [\d. ]+\/\s*([\d.]+)\)/g)].map((m) => Number(m[1])),
-      ];
-      expect(alphas.length).toBeGreaterThanOrEqual(12);
+      // Each gradient's centre (first) colour; color-mix computes to rgba(...) or color(srgb r g b / a),
+      // and an opaque colour serialises as rgb(...) with no alpha, which counts as 1.
+      const centres = bgImage
+        .split('radial-gradient(')
+        .slice(1)
+        .map((g) => {
+          const c = /(rgba?\([^)]*\)|color\([^)]*\))/.exec(g)?.[1] as string;
+          expect(c, g).toBeTruthy();
+          const rgba = /^rgba\(\s*[\d.]+,\s*[\d.]+,\s*[\d.]+,\s*([\d.]+)\)$/.exec(c);
+          if (rgba) return Number(rgba[1]);
+          const srgb = /\/\s*([\d.]+)\)$/.exec(c);
+          if (c.startsWith('color(')) return srgb ? Number(srgb[1]) : 1;
+          return 1;
+        });
+      expect(centres.length).toBeGreaterThanOrEqual(8);
+      expect(centres.length).toBeLessThanOrEqual(14);
+      for (const a of centres) {
+        expect(a).toBeGreaterThan(0);
+        expect(a).toBeLessThanOrEqual(0.15);
+      }
       expect(await field.evaluate((el) => getComputedStyle(el).maskImage)).toBe('none');
-      expect(alphas.length).toBeGreaterThan(0);
-      for (const a of alphas) expect(a).toBeLessThanOrEqual(0.15);
       expect(await field.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
       expect(await page.locator('h1').first().evaluate((el) => getComputedStyle(el).color)).toBe('rgb(230, 238, 242)');
       await expectNoSeriousA11yViolations(page);
     }
   });
 
-  test('moonlit: winning result cards glow', async ({ page }) => {
+  test('moonlit: winning result cards glow, on both sides', async ({ page }) => {
     await page.goto('/');
-    const shadow = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).boxShadow);
-    const winner = page.locator('li.result-card[data-winner-side]').first();
-    await expect(winner).toBeVisible();
-    const base = await shadow('li.result-card[data-winner-side]');
-    expect(base).toMatch(/inset/);
-    expect(base).toMatch(/rgba?\([^)]*\) 0px 0px 24px -8px/);
-    // The fixture's home cards all have winners; the gallery has a no-winner result card.
+    const glowColor = await page.evaluate(() => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--glow)';
+      document.body.append(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    });
+    expect(glowColor).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    const hovers = await page.evaluate(() => matchMedia('(hover: hover)').matches);
+    for (const side of ['a', 'b']) {
+      const card = page.locator(`li.result-card[data-winner-side='${side}']`).first();
+      await expect(card, `a fixture card won by side ${side}`).toBeVisible();
+      const shadow = () => card.evaluate((el) => getComputedStyle(el).boxShadow);
+      const base = await shadow();
+      expect(base).toMatch(/inset/);
+      expect(base).toContain(`${glowColor} 0px 0px 24px -8px`);
+      if (hovers) {
+        await card.hover();
+        await expect.poll(shadow).toContain(`${glowColor} 0px 0px 16px 0px`);
+        const hovered = await shadow();
+        expect(hovered).toMatch(/inset/);
+        expect(hovered).toContain(`${glowColor} 0px 0px 24px -8px`);
+        await page.mouse.move(0, 0);
+      }
+    }
+    // The gallery has a no-winner result card: no winner glow.
     await page.goto('/dev/components/');
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => d.setAttribute('open', '')));
-    await expect(page.locator('.result-card:not([data-winner-side])').first()).toBeAttached();
-    expect(await shadow('.result-card:not([data-winner-side])')).not.toMatch(/24px -8px/);
-    await page.goto('/');
-    if (await page.evaluate(() => matchMedia('(hover: hover)').matches)) {
-      await winner.hover();
-      await expect.poll(() => shadow('li.result-card[data-winner-side]')).toMatch(/ 0px 0px 16px 0px/);
-      const hovered = await shadow('li.result-card[data-winner-side]');
-      expect(hovered).toMatch(/inset/);
-      expect(hovered).toMatch(/24px -8px/);
-    }
+    const none = page.locator('.result-card:not([data-winner-side])').first();
+    await expect(none).toBeAttached();
+    expect(await none.evaluate((el) => getComputedStyle(el).boxShadow)).not.toMatch(/24px -8px/);
   });
 
   test('moonlit: crescent logo mark', async ({ page }) => {
