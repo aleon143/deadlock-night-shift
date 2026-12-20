@@ -218,15 +218,27 @@
     },
     {
       "available": true,
-      "definition": "A total ranking sums the raw per-game values (wins, souls, damage, healing and so on) over the player's games in scope. There is no games threshold, and it is not a rate: win rate total is wins, souls per minute total is souls.",
+      "definition": "A total ranking sums the raw per-game values (wins, souls, damage, healing and so on) over the player's games in scope. It ranks every player with no games threshold, and it is not a rate: win rate total is wins, souls per minute total is souls. A total from fewer than 10 games carries a Low sample badge.",
       "eligibility": ["eligible", "eligible_no_sides"],
       "facts_source": ["player_match.*"],
       "formula": "Σ value per game, over the player's games in scope",
-      "low_sample_threshold": null,
+      "low_sample_threshold": 10,
       "metric_id": "leaderboard_total",
       "name": "Leaderboard total",
       "unavailable_reason": null,
       "unit": "count"
+    },
+    {
+      "available": true,
+      "definition": "Teams of an event region are ranked by series wins, then game difference (game wins minus game losses), then game wins. Teams equal on all three share a rank (1, 1, 3) and are listed by name. Series wins count only series with a result; game results count eligible games of the series.",
+      "eligibility": ["eligible"],
+      "facts_source": ["team_match.wins"],
+      "formula": "rank by (series wins, game wins − game losses, game wins), descending",
+      "low_sample_threshold": null,
+      "metric_id": "standings",
+      "name": "Standings",
+      "unavailable_reason": null,
+      "unit": "label"
     },
     {
       "available": true,

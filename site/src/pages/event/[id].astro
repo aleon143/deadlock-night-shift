@@ -44,7 +44,7 @@ const ungrouped = gameLinks(event.ungrouped_games);
   <PageHeader moon={moonPhase(event.start_date)} art={eventHeaderArt(event)} eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={eventSubtitle(dates, event.regions)} />
   <div class="container page">
     <p class="muted sample">
-      {event.scope.label} · {event.series.length} series · {event.ungrouped_games.length} ungrouped games · <a href={`${href('glossary/')}#series_result`}>How it's counted</a>
+      {event.scope.label} · {event.series.length} series · {event.ungrouped_games.length} ungrouped games · <a href={`${href('glossary/')}#standings`}>How it's counted</a>
     </p>
 
     <section aria-labelledby="h-standings">

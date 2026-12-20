@@ -101,6 +101,10 @@ COVERAGE: dict[str, tuple[str, ...]] = {
     "leaderboard_total": (
         "tests/export/test_leaderboards_search.py::test_totals_rank_every_player",
     ),
+    "standings": (
+        "tests/export/test_entity_pages.py::test_event_standings_and_series",
+        "tests/export/test_entity_pages.py::test_tied_teams_share_a_rank",
+    ),
     "patch": (
         "tests/build/test_build_rules.py::test_patch_of_match_boundaries",
         "tests/build/test_build_rules.py::test_build_assigns_patches_across_a_boundary",

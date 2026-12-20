@@ -79,6 +79,26 @@ test.describe('clarity: less text', () => {
     await expect(page.locator('#leaderboard_total')).toHaveCount(1);
   });
 
+  test('event page: the link goes to the standings rule, which names the tiebreakers', async ({ page }) => {
+    await page.goto('/event/ns-week-04/');
+    await waitForIslands(page);
+    await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#standings$/);
+    await page.goto('/glossary/');
+    const entry = page.locator('#standings').first();
+    await expect(entry).toContainText('series wins, then game difference');
+    await expect(entry).toContainText('then game wins');
+    await expect(entry).toContainText('share a rank (1, 1, 3)');
+  });
+
+  test('glossary: the leaderboard total rule shows its low-sample threshold', async ({ page }) => {
+    await page.goto('/glossary/');
+    const entry = page.locator('#leaderboard_total').first();
+    await expect(entry).toContainText('no games threshold');
+    await expect(entry).toContainText('fewer than 10 games carries a Low sample badge');
+    await expect(entry).toContainText('Flagged under 10 games');
+    await expect(entry).not.toContainText('No threshold');
+  });
+
   for (const path of ['/teams/', '/team/cloud9/']) {
     test(`${path}: records name the known-sides rule and link to the series rule`, async ({ page }) => {
       await page.goto(path);
