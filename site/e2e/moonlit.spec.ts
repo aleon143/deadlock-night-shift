@@ -128,7 +128,13 @@ test.describe('moonlit week strip', () => {
       const field = page.locator('.page-header .starfield').first();
       await expect(field).toHaveCount(1);
       await expect(field).toHaveAttribute('aria-hidden', 'true');
-      expect(await field.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('radial-gradient');
+      const bgImage = await field.evaluate((el) => getComputedStyle(el).backgroundImage);
+      const gradients = bgImage.match(/radial-gradient/g) ?? [];
+      expect(gradients.length).toBeGreaterThanOrEqual(8);
+      expect(gradients.length).toBeLessThanOrEqual(14);
+      const alphas = [...bgImage.matchAll(/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*([\d.]+)\)/g)].map((m) => Number(m[1]));
+      expect(alphas.length).toBeGreaterThan(0);
+      for (const a of alphas) expect(a).toBeLessThanOrEqual(0.15);
       expect(await field.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
       expect(await page.locator('h1').first().evaluate((el) => getComputedStyle(el).color)).toBe('rgb(230, 238, 242)');
       await expectNoSeriousA11yViolations(page);
@@ -143,13 +149,15 @@ test.describe('moonlit week strip', () => {
     const base = await shadow('li.result-card[data-winner-side]');
     expect(base).toMatch(/inset/);
     expect(base).toMatch(/rgba?\([^)]*\) 0px 0px 24px -8px/);
-    const plain = page.locator('li.result-card:not([data-winner-side])');
-    if ((await plain.count()) > 0) {
-      expect(await shadow('li.result-card:not([data-winner-side])')).not.toMatch(/24px -8px/);
-    }
+    // The fixture's home cards all have winners; the gallery has a no-winner result card.
+    await page.goto('/dev/components/');
+    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => d.setAttribute('open', '')));
+    await expect(page.locator('.result-card:not([data-winner-side])').first()).toBeAttached();
+    expect(await shadow('.result-card:not([data-winner-side])')).not.toMatch(/24px -8px/);
+    await page.goto('/');
     if (await page.evaluate(() => matchMedia('(hover: hover)').matches)) {
       await winner.hover();
-      await expect.poll(() => shadow('li.result-card[data-winner-side]')).toMatch(/16px 0px, |0px 0px 16px/);
+      await expect.poll(() => shadow('li.result-card[data-winner-side]')).toMatch(/ 0px 0px 16px 0px/);
       const hovered = await shadow('li.result-card[data-winner-side]');
       expect(hovered).toMatch(/inset/);
       expect(hovered).toMatch(/24px -8px/);

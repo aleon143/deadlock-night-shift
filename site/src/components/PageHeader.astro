@@ -37,6 +37,7 @@ const edge = liftHeroColour(art?.accent ?? null);
   style={edge ? `--hero-accent: ${edge}` : undefined}
   data-art={background ? 'yes' : 'no'}
 >
+  {/* .starfield positioning and stacking live in base.css */}
   <span class="starfield" aria-hidden="true"></span>
   {
     background ? (
