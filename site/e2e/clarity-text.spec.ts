@@ -62,7 +62,21 @@ test.describe('clarity: less text', () => {
     await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#kda$/);
     await page.goto('/leaderboards/?metric=games');
     await waitForIslands(page);
-    await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#games$/);
+    await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#leaderboard_total$/); // Games only has a total ranking
+  });
+
+  test('leaderboards: total mode links to the total rule, average mode to the metric', async ({ page }) => {
+    const link = page.getByRole('link', { name: "How it's counted" });
+    for (const metric of ['win_rate', 'souls_per_min']) {
+      await page.goto(`/leaderboards/?metric=${metric}&mode=total`);
+      await waitForIslands(page);
+      await expect(link).toHaveAttribute('href', /glossary\/#leaderboard_total$/);
+      await page.goto(`/leaderboards/?metric=${metric}&mode=average`);
+      await waitForIslands(page);
+      await expect(link).toHaveAttribute('href', new RegExp(`glossary/#${metric}$`));
+    }
+    await page.goto('/glossary/#leaderboard_total');
+    await expect(page.locator('#leaderboard_total')).toHaveCount(1);
   });
 
   for (const path of ['/teams/', '/team/cloud9/']) {

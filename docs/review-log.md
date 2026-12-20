@@ -162,6 +162,7 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | CLR-8 | Clarity Codex r1 | P3 | Result-colour e2e could pass without the behaviour (row-wide name match, conditional assertions) | Fix | Winner column found by header and compared with the fixture winner and loser; recent form asserts 3 won and 1 lost unconditionally | Yes (r2) |
 | CLR-9 | Clarity Codex r2 | P2 | Compare links to #percentile, whose definition said players need 10 games; the pool minimum is adjustable | Fix | Glossary entry and fixture copy say 10 is the adjustable default ("Percentile pool"); J8 asserts the wording | Yes (r3) |
 | CLR-10 | Clarity Codex r2 | P2 | Events note omitted "unavailable" games from its exclusion list | Fix | Note reads "Pending, forfeit, unavailable and rejected games are not counted"; J4 and clarity-text e2e updated | Yes (r3) |
+| CLR-11 | Clarity Codex r3 | P2 | In total mode the leaderboard link pointed at the per-game metric formula (win rate, souls/min) | Fix | New glossary entry `leaderboard_total` (sum of raw per-game values, no games threshold; export and fixture); link is `#leaderboard_total` in total mode, `#metric_id` otherwise; e2e on win_rate and souls_per_min in both modes; coverage pinned to `test_totals_rank_every_player` | Yes (r4) |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

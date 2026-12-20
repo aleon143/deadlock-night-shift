@@ -219,7 +219,7 @@
 </script>
 
 <div class="explorer">
-  <FilterBar {filters} label={filterLabel} howTo={board.metric_id} />
+  <FilterBar {filters} label={filterLabel} howTo={mode === 'total' ? 'leaderboard_total' : board.metric_id} />
   {#if view === 'loading'}
     <LoadingState variant="table" rows={6} label="Recomputing leaderboards for this scope" />
   {:else if view === 'error'}

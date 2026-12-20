@@ -218,6 +218,18 @@
     },
     {
       "available": true,
+      "definition": "A total ranking sums the raw per-game values (wins, souls, damage, healing and so on) over the player's games in scope. There is no games threshold, and it is not a rate: win rate total is wins, souls per minute total is souls.",
+      "eligibility": ["eligible", "eligible_no_sides"],
+      "facts_source": ["player_match.*"],
+      "formula": "Σ value per game, over the player's games in scope",
+      "low_sample_threshold": null,
+      "metric_id": "leaderboard_total",
+      "name": "Leaderboard total",
+      "unavailable_reason": null,
+      "unit": "count"
+    },
+    {
+      "available": true,
       "definition": "Latest gameplay patch with effective_utc <= match start; earlier matches are unknown.",
       "eligibility": ["eligible", "eligible_no_sides"],
       "facts_source": ["player_match.patch_id"],
