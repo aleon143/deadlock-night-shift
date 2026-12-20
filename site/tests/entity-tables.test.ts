@@ -40,6 +40,7 @@ import {
 import { rate, summarizePlayerRows } from '../src/lib/metrics';
 import { href } from '../src/lib/nav';
 import { filterFacts, resolveScope } from '../src/lib/scope';
+import { moonPhase } from '../src/lib/moon';
 import type { RichCell } from '../src/lib/table-types';
 
 const facts = JSON.parse(
@@ -176,6 +177,22 @@ describe('events list', () => {
     expect(rows[0]?.cells.not_counted).toBeNull();
   });
 
+  it('gives each dated event the moon phase of its start date, and none when undated', () => {
+    const rows = eventListRows(facts.dimensions, coverage, () => true);
+    const dated = facts.dimensions.events.filter((e) => e.start_date);
+    expect(dated.length).toBeGreaterThan(0);
+    for (const e of dated) {
+      expect(rich(rows.find((r) => r.id === e.event_id)?.cells.date).moon).toEqual(moonPhase(e.start_date));
+    }
+    const undated = {
+      ...facts.dimensions,
+      events: facts.dimensions.events.map((e) => ({ ...e, start_date: null })),
+    };
+    for (const row of eventListRows(undated, coverage, () => true)) {
+      expect('moon' in rich(row.cells.date)).toBe(false);
+    }
+  });
+
   describe('"Not counted" cell', () => {
     const zero = { pending_api: 0, eligible: 0, eligible_no_sides: 0, forfeit: 0, unavailable: 0, rejected: 0 };
     it('is a dash without a link when every game is fully counted', () => {
@@ -296,6 +313,7 @@ describe('event page', () => {
     expect(view.result).toBe('A won (awarded)');
     expect(view.teamA.won).toBe(true);
     expect(view.teamB.won).toBe(false);
+    expect(view.moon).toEqual(moonPhase('2026-12-11T10:00:00Z'));
     expect(view.teamA.outcome).toBe('won');
     expect(view.teamB.outcome).toBe('lost');
     expect(view.awarded).toBe(true);
@@ -303,6 +321,7 @@ describe('event page', () => {
     const withLogo = seriesView({ ...series, team_a: { ...series.team_a, logo: 'data/teams/a/logo.webp' } });
     expect(withLogo.teamA.logo).toBe(href('data/teams/a/logo.webp'));
     expect(withLogo.teamB.logo).toBeNull();
+    expect(seriesView({ ...series, first_start_time: null }).moon).toBeNull();
     const awarded00 = seriesView({ ...series, score: { team_a: 0, team_b: 0 } });
     expect(awarded00.teamA.outcome).toBe('won');
     expect(awarded00.awarded).toBe(true);

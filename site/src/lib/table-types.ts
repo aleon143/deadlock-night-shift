@@ -3,6 +3,7 @@
  * JSON, so columns carry a formatting *kind* instead of a formatter function.
  */
 import type { Side } from '../fixtures/types';
+import type { MoonInfo } from './moon';
 
 export type CellKind =
   | 'text'
@@ -35,6 +36,8 @@ export interface RichCell {
    * linked name and `sub` (the count). `text` stays the plain-text form (sorting, fallback).
    */
   items?: RichCell[];
+  /** Moon phase of the cell's date, drawn as a small icon before the text. */
+  moon?: MoonInfo;
 }
 
 export type Cell = string | number | null | RichCell;

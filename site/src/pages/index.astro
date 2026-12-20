@@ -18,6 +18,8 @@ import ResultTag from '../components/ResultTag.astro';
 import type { PageHome, Rate } from '../lib/contracts.gen';
 import { eventHeaderArt, hasData, heroColours, loadCoverage, loadEvent, loadGlossary, loadHome, loadMatches } from '../lib/data';
 import { latestResultText, seriesOutcome } from '../lib/entity-tables';
+import MoonPhase from '../components/MoonPhase.svelte';
+import { moonPhase } from '../lib/moon';
 import { latestEventPanel } from '../lib/latest-event';
 import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
 import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/matches-list';
@@ -140,9 +142,11 @@ const counters: [string, number | null][] = home
               <ul class="series-list">
                 {home.latest_series.map((s) => {
                   const o = seriesOutcome(s);
+                  const moon = moonPhase(s.first_start_time);
                   return (
                   <li class="series card result-card" data-series={s.series_id} data-winner-side={o.a === 'won' ? 'a' : o.b === 'won' ? 'b' : undefined}>
                     <p class="series-meta eyebrow">
+                      {moon && <span class="meta-moon"><MoonPhase phase={moon} size={14} /></span>}
                       <a href={href(`event/${s.event.event_id}/`)}>{s.event.name}</a>{stageSuffix(s.stage)}
                       {s.region && ` · ${s.region}`}
                     </p>
@@ -349,6 +353,9 @@ const counters: [string, number | null][] = home
 </AppShell>
 
 <style>
+  .meta-moon {
+    margin-inline-end: var(--space-1);
+  }
   .home {
     display: flex;
     flex-direction: column;
