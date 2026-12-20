@@ -99,6 +99,20 @@ test.describe('clarity: less text', () => {
     await expect(entry).not.toContainText('No threshold');
   });
 
+  test('leaderboards: average boards at min=1 link to entries that state the 10-game flag', async ({ page }) => {
+    for (const metric of ['kda', 'souls_per_min', 'damage_per_min', 'healing_per_min']) {
+      await page.goto(`/leaderboards/?metric=${metric}&min=1`);
+      await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', new RegExp(`glossary/#${metric}$`));
+    }
+    await page.goto('/glossary/');
+    for (const metric of ['kda', 'souls_per_min', 'damage_per_min', 'healing_per_min']) {
+      const entry = page.locator(`#${metric}`).first();
+      await expect(entry).toContainText('Under 10 games is flagged low sample.');
+      await expect(entry).toContainText('Flagged under 10 games');
+      await expect(entry).not.toContainText('No threshold');
+    }
+  });
+
   for (const path of ['/teams/', '/team/cloud9/']) {
     test(`${path}: records name the known-sides rule and link to the series rule`, async ({ page }) => {
       await page.goto(path);

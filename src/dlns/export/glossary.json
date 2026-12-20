@@ -54,7 +54,7 @@
   {
     "metric_id": "kda",
     "name": "KDA",
-    "definition": "Kills plus assists per death.",
+    "definition": "Kills plus assists per death. Under 10 games is flagged low sample.",
     "formula": "(Σ kills + Σ assists) / max(1, Σ deaths)",
     "unit": "ratio",
     "eligibility": [
@@ -66,14 +66,14 @@
       "player_match.assists",
       "player_match.deaths"
     ],
-    "low_sample_threshold": null,
+    "low_sample_threshold": 10,
     "available": true,
     "unavailable_reason": null
   },
   {
     "metric_id": "souls_per_min",
     "name": "Souls per minute",
-    "definition": "Top-level net worth per minute; abandoned rows excluded.",
+    "definition": "Top-level net worth per minute; abandoned rows excluded. Under 10 games is flagged low sample.",
     "formula": "Σ net_worth / (Σ duration_s / 60)",
     "unit": "souls_per_min",
     "eligibility": [
@@ -85,14 +85,14 @@
       "player_match.duration_s",
       "player_match.abandoned"
     ],
-    "low_sample_threshold": null,
+    "low_sample_threshold": 10,
     "available": true,
     "unavailable_reason": null
   },
   {
     "metric_id": "damage_per_min",
     "name": "Damage per minute",
-    "definition": "Hero damage from the last stats snapshot per minute; rows without damage excluded.",
+    "definition": "Hero damage from the last stats snapshot per minute; rows without damage excluded. Under 10 games is flagged low sample.",
     "formula": "Σ damage / (Σ duration_s / 60)",
     "unit": "per_min",
     "eligibility": [
@@ -103,14 +103,14 @@
       "player_match.damage",
       "player_match.duration_s"
     ],
-    "low_sample_threshold": null,
+    "low_sample_threshold": 10,
     "available": true,
     "unavailable_reason": null
   },
   {
     "metric_id": "healing_per_min",
     "name": "Healing per minute",
-    "definition": "Healing from the last stats snapshot per minute.",
+    "definition": "Healing from the last stats snapshot per minute. Under 10 games is flagged low sample.",
     "formula": "Σ healing / (Σ duration_s / 60)",
     "unit": "per_min",
     "eligibility": [
@@ -121,7 +121,7 @@
       "player_match.healing",
       "player_match.duration_s"
     ],
-    "low_sample_threshold": null,
+    "low_sample_threshold": 10,
     "available": true,
     "unavailable_reason": null
   },
