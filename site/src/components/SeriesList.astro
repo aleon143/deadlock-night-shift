@@ -44,7 +44,7 @@ const Title = `h${level}` as 'h3' | 'h4';
                 {s.teamB.outcome === 'won' && <ResultTag awarded={s.awarded} />}
               </span>
             </Title>
-            <p class="result">{s.result}</p>
+            <p class:list={['result', s.teamA.outcome !== 'none' && 'visually-hidden']}>{s.result}</p>
           </div>
           <p class="meta muted">{s.meta}</p>
           <a class="details" href={href(`series/${s.id}/`)} aria-label={`Series preview and result: ${s.title}`}>Series preview and result</a>

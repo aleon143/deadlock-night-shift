@@ -22,6 +22,7 @@ import { latestEventPanel } from '../lib/latest-event';
 import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
 import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/matches-list';
 import { LOW_SAMPLE_GAMES, isLowSample } from '../lib/metrics';
+import { allLowSample, groupTopPerformers } from '../lib/top-performers';
 import { assetHref, href, teamLogoCell } from '../lib/nav';
 import type { Cell, Column, TableRow } from '../lib/table-types';
 
@@ -35,6 +36,14 @@ const metricDigits = (id: string) => {
   const unit = metric.get(id)?.unit;
   return unit === 'ratio' ? 2 : unit === 'per_min' || unit === 'souls_per_min' || unit === 'souls' ? 0 : 1;
 };
+
+const performerGroups = groupTopPerformers(home?.top_performers ?? []).flatMap((g) => {
+  const [lead, ...rest] = g.rows;
+  return lead ? [{ metricId: g.metricId, lead, rest }] : [];
+});
+const performersAllLow = allLowSample(home?.top_performers ?? []);
+const statText = (t: NonNullable<PageHome>['top_performers'][number]) =>
+  t.stat.value === null ? REASON_LABELS[t.stat.unavailable_reason] : formatDecimal(t.stat.value, metricDigits(t.metric_id));
 
 const standingsColumns: Column[] = [
   { key: 'rank', label: '#', title: 'Rank', kind: 'int', sortable: true, defaultDirection: 'ascending' },
@@ -144,7 +153,7 @@ const counters: [string, number | null][] = home
                         {o.b === 'won' && <ResultTag awarded={o.awarded} />}
                       </span>
                     </p>
-                    <p class="result muted">{latestResultText(s)}</p>
+                    <p class:list={['result', 'muted', o.a !== 'none' && 'visually-hidden']}>{latestResultText(s)}</p>
                     <ol class="games">
                       {s.games.map((g) =>
                         g.match_id !== null && g.status.startsWith('eligible') ? (
@@ -193,32 +202,49 @@ const counters: [string, number | null][] = home
           </section>
 
           <section aria-labelledby="top-title">
-            <h2 id="top-title">Top performers<span class="muted">: last event</span></h2>
+            <div class="section-head">
+              <h2 id="top-title">Top performers<span class="muted">: last event</span></h2>
+              {performersAllLow && <LowSampleBadge />}
+              {performersAllLow && <span class="muted low-note">Every player here has under {LOW_SAMPLE_GAMES} games</span>}
+            </div>
             {home.top_performers.length === 0 ? (
               <div class="card"><EmptyState title="No top performers" message="No player met the minimum games in the last event." /></div>
             ) : (
               <ul class="performers">
-                {home.top_performers.map((t) => (
-                  <li class="performer card">
-                    <p class="eyebrow">
-                      {metric.has(t.metric_id) ? <a href={`${href('glossary/')}#${t.metric_id}`}>{metricName(t.metric_id)}</a> : metricName(t.metric_id)}
-                    </p>
-                    <p class="value num">
-                      {t.stat.value === null ? (
-                        <span class="reason">{REASON_LABELS[t.stat.unavailable_reason]}</span>
-                      ) : (
-                        formatDecimal(t.stat.value, metricDigits(t.metric_id))
+                {performerGroups.map(({ metricId, lead, rest }) => {
+                  const g = { metricId };
+                  return (
+                    <li class="performer card" data-metric={g.metricId}>
+                      <p class="eyebrow">
+                        {metric.has(g.metricId) ? <a href={`${href('glossary/')}#${g.metricId}`}>{metricName(g.metricId)}</a> : metricName(g.metricId)}
+                      </p>
+                      <p class="value num">
+                        {lead.stat.value === null ? <span class="reason">{statText(lead)}</span> : statText(lead)}
+                      </p>
+                      <p class="who">
+                        <a class="entity" href={href(`player/${lead.player.account_id}/`)}>{lead.player.name}</a>
+                        {lead.team && <span class="muted"> · <a href={href(`team/${lead.team.team_id}/`)}>{lead.team.name}</a></span>}
+                      </p>
+                      <p class="n muted num">
+                        n = {formatInt(lead.stat.n)} games {!performersAllLow && isLowSample(lead.stat.n) && <LowSampleBadge n={lead.stat.n} />}
+                      </p>
+                      {rest.length > 0 && (
+                        <ol class="runners">
+                          {rest.map((t) => (
+                            <li>
+                              <span class="runner-who">
+                                <a class="entity" href={href(`player/${t.player.account_id}/`)}>{t.player.name}</a>
+                                {t.team && <span class="muted"> · <a href={href(`team/${t.team.team_id}/`)}>{t.team.name}</a></span>}
+                                {!performersAllLow && isLowSample(t.stat.n) && <LowSampleBadge n={t.stat.n} compact />}
+                              </span>
+                              <span class={t.stat.value === null ? 'reason' : 'num'}>{statText(t)}</span>
+                            </li>
+                          ))}
+                        </ol>
                       )}
-                    </p>
-                    <p class="who">
-                      <a class="entity" href={href(`player/${t.player.account_id}/`)}>{t.player.name}</a>
-                      {t.team && <span class="muted"> · <a href={href(`team/${t.team.team_id}/`)}>{t.team.name}</a></span>}
-                    </p>
-                    <p class="n muted num">
-                      n = {formatInt(t.stat.n)} games {isLowSample(t.stat.n) && <LowSampleBadge n={t.stat.n} />}
-                    </p>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
@@ -410,6 +436,33 @@ const counters: [string, number | null][] = home
     align-items: center;
     gap: var(--space-2);
     font-size: var(--text-xs);
+  }
+  .low-note {
+    font-size: var(--text-xs);
+  }
+  .runners {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: var(--space-1) 0 0;
+    padding: var(--space-2) 0 0;
+    border-top: 1px solid var(--border);
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+  .runners li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+  }
+  .runner-who {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
   }
   .counters {
     display: grid;

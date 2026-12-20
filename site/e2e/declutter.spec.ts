@@ -131,3 +131,61 @@ test.describe('declutter: hero and match', () => {
     await expect(header).toHaveAttribute('aria-sort', 'ascending');
   });
 });
+
+// Home: one tile per stat, one low-sample note, quiet "won" lines.
+interface HomeFile {
+  top_performers: { metric_id: string; stat: { n: number } }[];
+  latest_series: { series_id: string; winner: unknown; result_source: string }[];
+}
+const home = fixture<HomeFile>('pages/home.json');
+const metricIds = [...new Set(home.top_performers.map((t) => t.metric_id))];
+const everyLow = home.top_performers.length > 0 && home.top_performers.every((t) => t.stat.n < 10);
+
+test.describe('declutter: home', () => {
+  test('home: one tile per stat with up to 3 players', async ({ page }) => {
+    await page.goto('/');
+    const tiles = page.locator('section[aria-labelledby="top-title"] li.performer');
+    await expect(tiles).toHaveCount(metricIds.length);
+    for (let i = 0; i < metricIds.length; i++) {
+      const tile = tiles.nth(i);
+      expect(await tile.locator('a.entity').count()).toBeLessThanOrEqual(3);
+      await expect(tile.locator('.value')).toHaveCount(1);
+      await expect(tile.locator('.value')).toBeVisible();
+    }
+  });
+
+  test('home: one low-sample note when all are low', async ({ page }) => {
+    await page.goto('/');
+    const section = page.locator('section[aria-labelledby="top-title"]');
+    const badges = section.locator('[title^="Low sample"]');
+    if (everyLow) {
+      await expect(badges).toHaveCount(1);
+      await expect(section.locator('li.performer [title^="Low sample"]')).toHaveCount(0);
+      await expect(section.getByText(/Every player here has under 10 games/)).toBeVisible();
+    } else {
+      await expect(section.getByText(/Every player here has under/)).toHaveCount(0);
+    }
+  });
+
+  test('result cards: "X won" is visually hidden for counted winners but stays in the accessibility tree', async ({ page }) => {
+    await page.goto('/');
+    const section = page.locator('section[aria-labelledby="latest-title"]');
+    for (const s of home.latest_series) {
+      const result = section.locator(`li.series[data-series="${s.series_id}"] .result`);
+      if (s.winner && s.result_source !== 'none') {
+        await expect(result).toHaveClass(/visually-hidden/);
+        await expect(result).toHaveText(/ won$/);
+        await expect(result).toBeAttached();
+      } else {
+        await expect(result).not.toHaveClass(/visually-hidden/);
+        await expect(result).toBeVisible();
+      }
+    }
+  });
+
+  test('home: top performer tiles do not overflow at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+});

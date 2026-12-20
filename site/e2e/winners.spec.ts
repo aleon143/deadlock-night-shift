@@ -27,8 +27,9 @@ async function expectWinnerCard(card: Locator) {
   await expect(won.first()).toBeVisible();
   await expect(lost.first()).toBeVisible();
   await expect(card).toHaveAttribute('data-winner-side', /^[ab]$/);
-  // The result text stays in the accessibility tree.
-  await expect(card.getByText(/ won/).first()).toBeVisible();
+  // The result text is visually hidden but stays in the accessibility tree.
+  await expect(card.getByText(/ won/).first()).toBeAttached();
+  await expect(card.locator('.result').first()).toHaveClass(/visually-hidden/);
 }
 
 const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
