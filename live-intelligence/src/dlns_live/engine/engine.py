@@ -257,6 +257,8 @@ class Engine:
         # handed out with the next tick so they are stored.
         self._carry: list[Event] = []
         self._last_obs: HudObservation | None = None  # for the end-of-recording tick
+        self._frame_n = 0  # frames processed, of any kind
+        self._features_ok = False  # the last in-game tick offered features to the model
         self._reset_trackers()
 
     # --- per-match trackers ---------------------------------------------------------------
@@ -292,6 +294,9 @@ class Engine:
         self._slot_tally_t: dict[str, list[int | None]] = {s: [None] * 6 for s in SCREENS}
         self._misread_hold: dict[str, list[bool]] = {s: [False] * 6 for s in SCREENS}
         self._hold_alive_run: dict[str, list[int]] = {s: [0] * 6 for s in SCREENS}
+        # The frame number of each slot's last reading: alive readings count as "in a row"
+        # only on consecutive frames (Codex week-52 r4 D).
+        self._hold_last_n: dict[str, list[int | None]] = {s: [None] * 6 for s in SCREENS}
 
     def _reset_trackers(self) -> None:
         self._reset_screen_trackers()
@@ -739,7 +744,12 @@ class Engine:
                 ticking = self.extras.countdown_dead(s, i, t)
                 # Read alive on `MISREAD_RELEASE_READS` frames in a row: the classifier works
                 # here (one stray reading is not enough, Codex week-52 r2 D).
-                run = self._hold_alive_run[s][i] + 1 if p < DEAD_P else 0
+                # Any frame in between (no HUD, a replay, no clock, sides in doubt) breaks
+                # the run (Codex week-52 r4 D).
+                contiguous = self._hold_last_n[s][i] == self._frame_n - 1
+                self._hold_last_n[s][i] = self._frame_n
+                prev = self._hold_alive_run[s][i] if contiguous else 0
+                run = prev + 1 if p < DEAD_P else 0
                 self._hold_alive_run[s][i] = run
                 if run >= MISREAD_RELEASE_READS:
                     self._misread_hold[s][i] = False
@@ -847,6 +857,19 @@ class Engine:
         h = self._witness_hist
         return any(h) and sum(h) / len(h) >= WITNESS_MIN_SHARE
 
+    @staticmethod
+    def _death_date(d: dict, witness: int | None) -> int:
+        """The game time a death is dated: its kill line's start when the portrait was
+        clearly late (an overlay on the portrait, 109111762 at 1742-1757 s), else the portrait
+        time; never a time D38 rules out (Codex week-52 r2 C). One rule for settlement and
+        emission (Codex week-52 r4 E)."""
+        late = (
+            witness is not None
+            and d["first_t"] - witness > WITNESS_LATE_S
+            and witness > NO_DEATH_BEFORE_S
+        )
+        return witness if late and witness is not None else d["first_t"]
+
     def _emit_death(self, d: dict, witness: int | None, unwitnessed: bool = False) -> Event:
         """Record one portrait death. Counted as a kill unless it is a revive or no kill
         line confirmed it while the feed was being read."""
@@ -858,15 +881,13 @@ class Engine:
             # week-52 r1 #8).
             self._witness_hist.append(witness is not None)
         counted = witness is not None if d["revive"] else (not unwitnessed or blind)
-        # The feed time replaces the portrait time only when the portrait was clearly late
-        # (an overlay on the portrait, 109111762 at 1742-1757 s).
-        # Never to a time D38 rules out (Codex week-52 r2 C).
-        late = (
-            witness is not None
-            and d["first_t"] - witness > WITNESS_LATE_S
-            and witness > NO_DEATH_BEFORE_S
-        )
-        game_t = witness if late else d["first_t"]
+        game_t = self._death_date(d, witness)
+        # Decided after the result was recorded and dated after its final clock: it cannot
+        # change the result's totals, so it is kept as uncertain evidence, not counted (Codex
+        # week-52 r4 E).
+        final_t = m.final_game_time_s
+        after_result = m.end_read and (final_t is None or game_t > final_t)
+        counted = counted and not after_result
         e = self._emit(
             "death",
             f"slot:{d['screen']}:{d['slot']}",
@@ -889,6 +910,7 @@ class Engine:
                 "no_feed_witness": unwitnessed,
                 "feed_not_reliable": blind,
                 "counted_as_kill": counted,
+                "after_result": after_result,
             },
             status="confirmed" if counted and not d["unseen"] else "uncertain",
         )
@@ -991,8 +1013,8 @@ class Engine:
         made again on every frame, so a line stays reserved for the death it suits best
         until that death is decided."""
         out: list[Event] = []
-        ready = [d for d in self._deferred if t >= d[0]["first_t"]]
-        self._deferred = [d for d in self._deferred if t < d[0]["first_t"]]
+        ready = [d for d in self._deferred if t >= self._death_date(d[0], d[1])]
+        self._deferred = [d for d in self._deferred if t < self._death_date(d[0], d[1])]
         for d, w, unwitnessed in ready:
             out.append(self._emit_death(d, witness=w, unwitnessed=unwitnessed))
         # The clock stepped back: wait until it reaches the death again, so no event is
@@ -1046,14 +1068,14 @@ class Engine:
         chosen = self._assign(pending)
         for r, d in enumerate(pending):
             w = self._use(d, chosen.get(r))
-            if t is not None and t < d["first_t"]:
+            if t is not None and t < self._death_date(d, w):
                 self._deferred.append((d, w, w is None))
             else:
                 out.append(self._emit_death(d, witness=w, unwitnessed=w is None))
         self._awaiting_witness = []
         keep = []
         for d, w, unwitnessed in self._deferred:
-            if t is not None and t < d["first_t"]:
+            if t is not None and t < self._death_date(d, w):
                 keep.append((d, w, unwitnessed))
             else:
                 out.append(self._emit_death(d, witness=w, unwitnessed=unwitnessed))
@@ -1079,8 +1101,10 @@ class Engine:
         m = self.match
         t_last = self._last_live[0] if self._last_live is not None else None
         features = None
-        if m is not None and m.amber_screen is not None and t_last is not None:
-            # The model's inputs at the last accepted clock, counting every settled death.
+        sides_known = m is not None and m.amber_screen is not None and self._features_ok
+        if sides_known and t_last is not None:
+            # The model's inputs at the last accepted clock, counting every settled death;
+            # none if the last tick offered none (sides in doubt, Codex week-52 r4 I).
             features = self.features(t_last)
         return self._tick(obs, "finished", ClockDecision("finished", None), events, None, features)
 
@@ -1183,6 +1207,7 @@ class Engine:
 
     def process(self, obs: HudObservation) -> Tick:
         self._last_obs = obs
+        self._frame_n += 1
         if (obs.scene or {}).get("label") == "replay":
             # The replay banner is up (scene reader, banner score >= 0.6): a highlight. It
             # touches nothing: no draft, no result, no identity vote, no match start, no
@@ -1264,6 +1289,15 @@ class Engine:
             )
         if decision.game_time_s is None:
             phase = "replay" if decision.status == "replay" else "in_game"
+            last = self._last_live
+            if (
+                (self._awaiting_witness or self._deferred)
+                and last is not None
+                and obs.video_time_s - last[1] >= GAP_BREAKS_KILLS_S
+            ):
+                # No usable clock for long enough: waiting deaths are settled on what was
+                # seen, up to the last accepted clock (Codex week-52 r4 I).
+                events = self._settle_pending(last[0]) + events
             return self._tick(obs, phase, decision, events, new_match=new_match)
 
         t = decision.game_time_s
@@ -1312,8 +1346,13 @@ class Engine:
             features = self.features(t)
         else:
             # Which side is which is in doubt on this frame: nothing is offered to the model.
+            # Deaths already attributed still reach their deadlines on the advancing clock
+            # (Codex week-52 r4 I); no new reading is admitted.
             features = None
             self._conf["souls"] = 0.0
+            if self._awaiting_witness or self._deferred:
+                events += self._resolve_witnesses(t)
+        self._features_ok = features is not None
 
         phase = "paused" if decision.status == "paused" else "in_game"
         return self._tick(obs, phase, decision, events, t, features, new_match)
@@ -1502,6 +1541,18 @@ class Engine:
         pipeline adds."""
         m = self.match
         sides: dict[str, Any] = {}
+
+        def known(e: Event) -> bool:
+            # A death dated after the clock (it stepped back) is not shown yet, as in the
+            # features (Codex week-52 r4 H). With no clock (the end of a recording) all are.
+            return t is None or e.game_time_s is None or e.game_time_s <= t
+
+        future = {
+            fa: sum(1 for e in m.events if _counted_kill(e) and e.side == fa and not known(e))
+            if m is not None
+            else 0
+            for fa in FACTIONS
+        }
         for faction in FACTIONS:
             if m is None:
                 sides[faction] = None
@@ -1512,7 +1563,7 @@ class Engine:
                 "team_id": m.team_ids[faction],
                 "screen": self._screen_of(faction),
                 "souls": self.souls[faction].value if fresh or t is None else None,
-                "kills": m.kills[faction],
+                "kills": m.kills[faction] - future[faction],
                 "kills_complete": m.kills_complete,
                 "kills_assume_no_death_before_s": (
                     NO_DEATH_BEFORE_S if m.assumes_no_early_death else None
@@ -1536,7 +1587,7 @@ class Engine:
                     )
                 )
             ]
-            for e in [e for e in shown if e.status != "voided"][-5:]:
+            for e in [e for e in shown if e.status != "voided" and known(e)][-5:]:
                 # A death undone by a Rejuvenator credit is published as a revive, never as
                 # a kill (Codex extras r2 #6); its side is the side that was revived.
                 # A revive a kill line confirmed is counted, so it is published as the kill

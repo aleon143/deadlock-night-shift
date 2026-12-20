@@ -176,6 +176,10 @@ class Store:
             (f"finished:{source_id}", str(video_time_s)),
         )
 
+    def clear_finished(self, source_id: str) -> None:
+        """The source is being replaced or continued: it has not ended (Codex week-52 r4 F)."""
+        self.conn.execute("DELETE FROM meta WHERE key=?", (f"finished:{source_id}",))
+
     def finished(self, source_id: str) -> bool:
         row = self.conn.execute(
             "SELECT 1 FROM meta WHERE key=?", (f"finished:{source_id}",)

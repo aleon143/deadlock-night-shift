@@ -26,8 +26,10 @@ honest reason, not a plan.
    no longer pairs. Its line was read; the feed tracker merged the DMB line at 958 into the
    948 line event across a pause (Codex week-52 r4 B), so deaths shift by one line. Left: 867 s of 100512229 (late portrait) and
    1276 s of 100521177 (unconfirmed death; its line, LOMEIN kills BRAEDEN, is covered by a chat
-   bubble, not a long name: corrected after Codex week-52 r3). The r3 fixes are
-   unreviewed until Codex round 4.
+   bubble, not a long name: corrected after Codex week-52 r3). Codex round 4 left the revive
+   tie-break, provisional-portrait reservation and the tracker merge across a pause open
+   (about one kill a game; `docs/reports/kill-sensitivity.md` puts that well inside the
+   noise). Souls reading matters more for the win probability than kills.
 1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed
    by 7 px on week 40 (D34, fitted there); the 21 missed and 19 extra week-40 deaths are not
    looked at by eye yet.

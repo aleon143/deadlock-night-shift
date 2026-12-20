@@ -318,18 +318,24 @@ Range `8d69528..97f97c3`. Verdict "do not sign off". Codex reproduced every aggr
 of 219, week 40 169 of 172, week 52 175 of 178 with 1 extra; feed scores; panel measurements;
 548 rosters). Round-3 #4, #9, #10 resolved; #1, #2, #3, #5, #6, #7, #8, #11 partly. Two items
 were corrected at once because they were errors in what this branch had just stated or shipped
-(A: a crash; B: a false explanation); the rest are **open** pending the owner's decision.
+(A: a crash; B: a false explanation). The owner then chose (2026-12-20) to fix the findings that
+affect live running (D, E, F, H, I, J) without a fifth round, and to measure how much kill
+accuracy matters (`docs/reports/kill-sensitivity.md`: v5 moves by at most 0.7 points on the
+engine's real kill errors; a 3-kill error moves it at most 1.3 points at p90). Fixed as D40d with
+`tests/test_week52_r4.py` (14 tests, all fail on 47eba21); totals unchanged (week 52 175 of 178,
+week 40 169 of 172, finals 218 of 219). B (code), C and G stay open: about one kill a game, which
+the sensitivity measurement puts well inside the noise. **D40d is unreviewed.**
 
 | # | Severity | Finding | Response | Status |
 |---|---|---|---|---|
 | A | P1 | `StateBus.PHASES` lacked `finished`: a recording ending with serving on raised `SchemaError` and subscribers kept the old state | `finished` added to the validator; regression runs `Pipeline.run` with the real `StateBus` | Fixed |
 | B | P1 | Ordinary-first assignment can drop a revive's only line on a tie (revive 300, ordinary 303, lines 302 and 304); the 961 explanation was wrong: the feed tracker merged the DMB line (958) into the 948 event across a pause; the BRAEDEN line was read and used | Explanation corrected in the report, backlog, decisions and this log after checking crop 7687. Code (tie-break for revive capacity; split replacement compact lines across a pause) | Docs fixed; code open |
 | C | P1 | Pending portrait runs are not reserved for (ordinary deaths 300/301, lines 288/300); `PORTRAIT_CONFIRM_LAG_S` is not enforced when readings are missing | Reserve for provisional runs with an explicit debounce bound | Open |
-| D | P1 | A short HUD loss (not an unread portrait) still joins alive runs: false kill at 37 | Reset the alive run on frames without the HUD | Open |
-| E | P1 | Result settlement compares the portrait time, but the death is dated by an earlier witness: a death dated 295 is left out of a result at 299 | Compute the effective date once for settlement and emission; a conflict past a result is uncertain | Open |
-| F | P1 | The finished marker survives continuation, `--fresh` and bounded `--duration` runs | Mark only a genuine end; clear on fresh; rebuild unfinalized before continuing | Open |
+| D | P1 | A short HUD loss (not an unread portrait) still joins alive runs: false kill at 37 | Each slot's alive run counts only readings on consecutive frames (frame counter): a frame without the HUD, a replay, no clock or sides in doubt breaks it | Fixed |
+| E | P1 | Result settlement compares the portrait time, but the death is dated by an earlier witness: a death dated 295 is left out of a result at 299 | `Engine._death_date` dates a death once, used by settlement, deferral and emission; a death decided after the result and dated past its final clock is kept with `after_result`, uncertain and not counted, so the result's totals stand | Fixed |
+| F | P1 | The finished marker survives continuation, `--fresh` and bounded `--duration` runs | Only a genuine end marks a source finished: `Pipeline.run(ends_recording=False)` for `--duration`; `--fresh` clears the marker; `resume(continuing=True)` (the run script) clears it and leaves the engine unfinalized; a segmented run stores the same deaths as an uninterrupted one | Fixed |
 | G | P2 | `take_feed_witness` bypasses the unit rules (no engine caller); an inferred unit stores the portrait time as `feed_witness_game_time_s` | Remove or route the helper; store line start, unit kind and death date separately | Open |
-| H | P2 | Published totals and recent events can show a death after the clock (features already exclude it); outgoing settlement rides an incoming match's clocked tick | Same clock cutoff for state; separate outgoing settlement | Open |
-| I | P2 | With sides unresolved but the clock advancing, waiting deaths are never resolved; EOF then shows kills where the last live tick had no features | Expire pending deaths independently of side evidence; keep feature guards at EOF | Open |
-| J | P2 | `None`/`[]` payloads raise `AttributeError` in the D38 check; an unusable recheck leaves an older "held" evaluation stored | Validate the payload type; invalidate older results | Open |
+| H | P2 | Published totals and recent events can show a death after the clock (features already exclude it); outgoing settlement rides an incoming match's clocked tick | Published kill totals and recent events leave out deaths dated after the tick's clock, as the features do. Not changed: outgoing settlement at a clock-reset match change still rides the incoming match's first tick (its events keep the outgoing match key and totals) | Partly fixed |
+| I | P2 | With sides unresolved but the clock advancing, waiting deaths are never resolved; EOF then shows kills where the last live tick had no features | With sides in doubt, waiting deaths still reach their deadlines on the advancing clock; with no clock for 12 s they are settled up to the last clock; the end tick offers no features when the last tick had none | Fixed |
+| J | P2 | `None`/`[]` payloads raise `AttributeError` in the D38 check; an unusable recheck leaves an older "held" evaluation stored | A non-object payload is unusable; an unusable recheck deletes the earlier stored result | Fixed |
 | P3 | P3 | Tests: permissive bus, `None` allowed for a feature that is 1.0, no continuation test | Real bus added (A); rest open | Partly |

@@ -209,6 +209,7 @@ def main(argv: list[str] | None = None) -> None:
         store.conn.execute(  # live kickoffs belong to the session being discarded
             "DELETE FROM meta WHERE key LIKE ?", (f"kickoff_utc:{source_id}:%",)
         )
+        store.clear_finished(source_id)  # the replacement has not ended (Codex week-52 r4 F)
         store.commit()
 
     model = load_win_model(args.model)
@@ -248,7 +249,8 @@ def main(argv: list[str] | None = None) -> None:
 
     start = args.start
     if not args.fresh and kind == "file":
-        last = pipeline.resume()  # derived rows are rebuilt from the stored observations
+        # Derived rows are rebuilt from the stored observations; more frames follow.
+        last = pipeline.resume(continuing=True)
         if last is not None and last + 1.0 / args.fps > start:
             start = last + 1.0 / args.fps
             print(f"resuming {source_id} after {last:.1f}s of stored observations", flush=True)
@@ -269,7 +271,9 @@ def main(argv: list[str] | None = None) -> None:
     )
     began = time.time()
     try:
-        n = pipeline.run(source, realtime=args.realtime or live)
+        n = pipeline.run(
+            source, realtime=args.realtime or live, ends_recording=args.duration is None
+        )
     except KeyboardInterrupt:
         n = -1
     finally:

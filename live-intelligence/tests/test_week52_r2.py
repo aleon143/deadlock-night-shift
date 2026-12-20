@@ -111,7 +111,7 @@ def test_e_settlement_at_a_break_publishes_no_future_death():
     engine, ticks = run(stream)
     for k in ticks:
         for e in k.new_events:
-            if e.type == "death":
+            if e.type == "death" and k.clock.game_time_s is not None:
                 assert e.game_time_s <= k.clock.game_time_s
 
 

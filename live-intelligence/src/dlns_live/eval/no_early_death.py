@@ -32,6 +32,8 @@ def check(assumed: bool, payload: dict) -> dict:
     """The assumption against one match payload. A roster short of six players a side, or a
     player without a `death_details` list, makes the payload unusable: no death cannot be
     told apart from no data (Codex week-52 r1 #10)."""
+    if not isinstance(payload, dict):
+        raise ValueError("payload is not an object")  # None or [] (Codex week-52 r4 J)
     players = payload.get("players") or []
     if not isinstance(players, list) or not all(isinstance(pl, dict) for pl in players):
         raise ValueError("roster unreadable")
@@ -91,7 +93,12 @@ def check_store(store, load=None) -> list[dict]:
         try:
             r = check(True, payload) | {"match_key": match_key, "match_id": match_id}
         except ValueError as err:
-            # Not a check: nothing is stored as an API result (Codex week-52 r1 #10).
+            # Not a check: nothing is stored as an API result (Codex week-52 r1 #10), and an
+            # earlier result for this match no longer stands (Codex week-52 r4 J).
+            store.conn.execute(
+                "DELETE FROM evaluation_results WHERE eval_id=? AND scope=?",
+                (EVAL_ID, match_key),
+            )
             out.append(
                 {
                     "match_key": match_key,

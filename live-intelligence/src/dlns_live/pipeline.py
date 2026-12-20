@@ -119,9 +119,12 @@ class Pipeline:
 
     # --- recovery -------------------------------------------------------------------------
 
-    def resume(self) -> float | None:
+    def resume(self, *, continuing: bool = False) -> float | None:
         """Rebuild engine state and every derived row from the stored observations, in one
-        transaction: if it fails, the database is as it was. Returns the last video time."""
+        transaction: if it fails, the database is as it was. Returns the last video time.
+        A source whose recording had ended is settled again, unless `continuing`: more of it
+        follows, so the engine is left unfinalized and the source is no longer marked ended
+        (Codex week-52 r4 F)."""
         self.store.commit()
         # Start from nothing each time, so a second attempt after a failure is a clean one.
         self.engine = Engine(self.source_id, self.store, self.store.corrections(self.source_id))
@@ -142,7 +145,9 @@ class Pipeline:
                 self._advance(obs, persist_obs=False, publish=False)
                 self._n += 1  # keeps the static-field schedule of an uninterrupted run
                 last = obs.video_time_s
-            if self.store.finished(self.source_id):
+            if continuing:
+                self.store.clear_finished(self.source_id)
+            elif self.store.finished(self.source_id):
                 # A recording that had ended is settled again; an interrupted one is left
                 # waiting, so it can go on (Codex week-52 r3 #7).
                 self.finish(publish=False)
@@ -422,8 +427,17 @@ class Pipeline:
 
     # --- loops ----------------------------------------------------------------------------
 
-    def run(self, source, *, realtime: bool = False, max_frames: int | None = None) -> int:
-        """Process a source to its end. With `realtime`, only the newest frame is kept."""
+    def run(
+        self,
+        source,
+        *,
+        realtime: bool = False,
+        max_frames: int | None = None,
+        ends_recording: bool = True,
+    ) -> int:
+        """Process a source to its end. With `realtime`, only the newest frame is kept.
+        `ends_recording`: the source's end is the recording's end; False for a bounded
+        segment (`--duration`), which may be continued (Codex week-52 r4 F)."""
         n = 0
         frames = _latest_only(source) if realtime else iter(source)
         try:
@@ -433,7 +447,8 @@ class Pipeline:
                 if max_frames is not None and n >= max_frames:
                     break
             else:
-                self.finish()  # the source ended
+                if ends_recording:
+                    self.finish()  # the recording ended
         finally:
             self.store.commit()
         return n
