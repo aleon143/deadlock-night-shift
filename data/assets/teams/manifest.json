@@ -87,6 +87,14 @@
     "width": 128,
     "height": 119
   },
+  "kastalia": {
+    "source_url": "https://pbs.twimg.com/profile_images/2101224677980975104/Ol32qgRX_400x400.jpg",
+    "page_url": "https://x.com/KastaliaDL",
+    "credit": "Team's X account @KastaliaDL (the team's own mark)",
+    "sha256": "f7b2655aa9e86d572ba62e5e4dcee0c283cea42c5686a51cad6b09231be3f396",
+    "width": 128,
+    "height": 128
+  },
   "kawaii-crew": {
     "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/kawaiicrew.png",
     "page_url": "https://dlns-stats.co.uk/",
@@ -127,6 +135,14 @@
     "width": 103,
     "height": 128
   },
+  "ntmr": {
+    "source_url": "https://liquipedia.net/commons/images/d/d4/NTMR_2025_allmode.png",
+    "page_url": "https://liquipedia.net/commons/File:NTMR_2025_allmode.png",
+    "credit": "Liquipedia (the team's own mark)",
+    "sha256": "ba20e91c9eac308e231373190f43c3815e9aa7ebc8a2404c1a139365363324ce",
+    "width": 128,
+    "height": 110
+  },
   "oblivion": {
     "source_url": "https://cdn.dlns-stats.co.uk/public/images/teamLogos/oblivion.png",
     "page_url": "https://dlns-stats.co.uk/",
@@ -141,6 +157,14 @@
     "credit": "dlns-stats (the team's own mark)",
     "sha256": "989b777cc6fd99186ada1c6d349fc0536843c803c02eb5b4cb78e1d952e23744",
     "width": 86,
+    "height": 128
+  },
+  "pulsar-esports": {
+    "source_url": "https://liquipedia.net/commons/images/d/dc/Pulsar_Esports_2025_allmode.png",
+    "page_url": "https://liquipedia.net/commons/File:Pulsar_Esports_2025_allmode.png",
+    "credit": "Liquipedia (the team's own mark)",
+    "sha256": "543b9ddfaf6ceedb7a957d0b5eba8d66defc62c1299c608937cafd0b1780b8d5",
+    "width": 128,
     "height": 128
   },
   "slice-n-dice": {
@@ -180,6 +204,14 @@
     "page_url": "https://dlns-stats.co.uk/",
     "credit": "dlns-stats (the team's own mark)",
     "sha256": "8ae0f9d902bf6c1ba572d4c38d3fc6ba3730adf98f37617da4053afe08212acb",
+    "width": 128,
+    "height": 128
+  },
+  "yfp": {
+    "source_url": "https://liquipedia.net/commons/images/7/78/YFP_2025_blue_allmode.png",
+    "page_url": "https://liquipedia.net/commons/File:YFP_2025_blue_allmode.png",
+    "credit": "Liquipedia (the team's own mark)",
+    "sha256": "b82a5f48a1e4cd10f6bf78f4b750eb56dcae210469a8fca183428ae4a2869bea",
     "width": 128,
     "height": 128
   }
