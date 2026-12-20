@@ -37,7 +37,7 @@ readers and the model work on their own branches; all four are merged here.
 | Soul total offset (D25) | in the engine | median soul error 602 -> 227 |
 | Kills one-to-one with the API (D33, D35, D36) | validated; week 40 fitted | a portrait death counts only once a kill-feed line confirms it; a countdown ticking with the clock also marks a portrait dead (D36). Four finals games: 218 of 219 deaths one-to-one, net kill error 1 (unchanged). Week 40 (three matches, fitted there): 167 of 172 one-to-one, 1 extra, 5 missed, net error 4 (was 20 with portraits alone). Win probability barely moves: two week-40 matches are joined late and run without kills; report `docs/reports/week40-before-after.md` |
 | Kill feed, compact style (week 40, D35) | validated; 2 of 3 games near-held-out | kill lines precision 1.00, recall 0.98 in each of the three games, sides all right; objectives and Mid Boss are not read from this style |
-| Respawn countdown on week 40 (D34) | fixed, fitted there | digits sit 7 px higher on that broadcast; read rate 0 -> 0.81 of dead portraits (finals unchanged at 0.994), revives found 0 -> 7 |
+| Respawn countdown on week 40 (D34) | fixed, fitted there | digits sit 7 px higher on that broadcast; read rate 0 -> 0.77 of API-dead portraits (finals 0.966), revives found 0 -> 7 |
 
 Reports: `docs/reports/readers-on-footage.md`, `model-on-video.md`, `model-eval-ablation.md`;
 reader docs `docs/portraits.md`, `killfeed.md`, `draft.md`, `scene.md`, `layouts.md`.

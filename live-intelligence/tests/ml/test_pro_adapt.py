@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from dlns_live.ml.model import TierModel, fit_logistic
-from dlns_live.ml.pro_adapt import Refit, TimePlatt, paired_ci
+from dlns_live.ml.pro_adapt import Refit, TimePlatt, inner_prior, paired_ci
 
 
 def rows(n, seed):
@@ -49,3 +49,14 @@ def test_paired_ci_of_identical_losses_is_zero():
     loss = np.random.default_rng(0).uniform(size=40)
     ci = paired_ci(loss, loss, np.arange(40) // 4)
     assert ci["diff"] == 0 and ci["lo"] == 0 and ci["hi"] == 0
+
+
+def test_the_lambda_prior_is_calibrated_without_the_tuning_rows():
+    # Codex week-40 r1 #5: the prior must depend on the fit rows only, and leave the shipped
+    # model's calibration untouched.
+    m, fit = base_model(), rows(400, 4)
+    prior = inner_prior(m, fit)
+    assert m.cal_a == 1.3
+    assert prior.cal_a != 1.3
+    flipped = fit.assign(label=1 - fit["label"])
+    assert inner_prior(m, flipped).cal_a < prior.cal_a

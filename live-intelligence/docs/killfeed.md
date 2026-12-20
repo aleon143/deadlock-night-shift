@@ -298,8 +298,11 @@ is wider and drawn in green, white, yellow, grey or a side colour.
 - Compact kill lines stay 4–5 s (53 lines), against about 9 s on the finals. The engine's
   witness capacity uses one death per 6 s for compact events (`FEED_LINE_S_COMPACT`).
 
-**Results:** 2 fps, every API death observed. 85214988 was used to tune the rules; the
-other two games were held out (scored after the last change to this reader).
+**Results:** 2 fps. API deaths observed (feed box on screen at the death): 54 of 54, 59 of
+60 (the death at 2018 s of 85225088 is not) and 58 of 58. Recall below is over all API
+deaths; over observed deaths it is 1.00 on 85225088. 85214988 was used to tune the rules;
+the other two games are near-held-out (scored after the last change to this reader, see
+below), and the scorer exports them as `held_out` only to keep them out of any fit.
 
 | Game | Split | Precision | Recall | Sides right | Median delay |
 |---|---|---|---|---|---|

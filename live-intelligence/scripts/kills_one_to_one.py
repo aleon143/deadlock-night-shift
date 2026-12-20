@@ -19,17 +19,24 @@ from dlns_live.tools.labels import load_match
 SIDE = {0: "amber", 1: "sapphire"}
 
 
+def api_deaths(payload: dict) -> list[tuple[int, str]]:
+    """(game time, side that died) for every API death. A player without a `death_details`
+    list makes the payload unusable: counting them as deathless would shrink the truth."""
+    team = {pl["player_slot"]: SIDE[pl["team"]] for pl in payload["players"]}
+    out = []
+    for pl in payload["players"]:
+        details = pl.get("death_details")
+        if not isinstance(details, list):
+            raise ValueError(f"player slot {pl.get('player_slot')}: death_details unavailable")
+        out += [(int(d["game_time_s"]), team[pl["player_slot"]]) for d in details]
+    return sorted(out)
+
+
 def score(ticks, match_id: int, tol: int) -> dict:
     m = next(
         t.match for t in reversed(ticks) if t.match is not None and t.match.match_id == match_id
     )
-    payload = load_match(match_id)
-    team = {pl["player_slot"]: SIDE[pl["team"]] for pl in payload["players"]}
-    api = sorted(
-        (d["game_time_s"], team[pl["player_slot"]])
-        for pl in payload["players"]
-        for d in pl.get("death_details") or []
-    )
+    api = api_deaths(load_match(match_id))
     counted = sorted(
         (e.game_time_s, e.affected_side)
         for e in m.events
@@ -52,6 +59,7 @@ def score(ticks, match_id: int, tol: int) -> dict:
     api_kills = {f: sum(1 for _, s in api if s != f) for f in ("amber", "sapphire")}
     return {
         "match_id": match_id,
+        "label_source": "api",
         "api_deaths": len(api),
         "counted": len(counted),
         "matched": matched,

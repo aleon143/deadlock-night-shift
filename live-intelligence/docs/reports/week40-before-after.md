@@ -57,8 +57,14 @@ The finals are identical in all three states.
 | | Before | After |
 |---|---|---|
 | Kill-feed kill lines found | 1 in three games | precision 1.00, recall 0.98 per game (D35) |
-| Respawn countdown read on dead portraits | 0 of 2,083 | 0.81 (D34); finals unchanged at 0.994 |
+| Respawn countdown read on dead portraits | none (old digit gate) | 0.768 (1,439 / 1,874) and 0.775 (1,483 / 1,913); finals 0.966 (6,055 / 6,269) |
 | Revives found (engine) | 0 | 10 |
+
+Countdown coverage is `label_source = api`: dead portraits are the HUD slots whose player
+the API has dead with more than 1 s left at the frame's game clock
+(`tools.eval_portraits`, respawn block). 85225088 is left out: its HUD slots could not be
+mapped to players. An earlier draft gave 0.81 and 0.994 over portraits the classifier
+called dead (a weak label); those figures are withdrawn (Codex week-40 r1 #7).
 
 ## Win probability (model v5, video against API inputs)
 
@@ -83,9 +89,11 @@ Median / largest absolute difference in p(amber) at the API snapshots:
   - Even S0, which fed the model 0 kills for both sides all game, was only 2.8 points off
     at the median.
   - Once souls are known, v5 moves little with the kill count.
-- **Eight snapshots per match measure agreement, not accuracy.** Log loss on them is 0.474
-  with API inputs, and 0.470 / 0.469 / 0.463 with video inputs in S0 / S1 / S2: too few to
-  read anything into.
+- **Eight or nine snapshots per match measure agreement, not accuracy.** On 85214988 alone
+  (8 snapshots) log loss is 0.474 with API inputs and 0.470 / 0.469 / 0.463 with video
+  inputs in S0 / S1 / S2. Pooled over the three matches (26 snapshots) it is 0.418 with API
+  inputs and 0.429 / 0.429 / 0.427 with video inputs: the direction flips, and either way
+  the sample is too small to read anything into.
 
 ## Verdict
 

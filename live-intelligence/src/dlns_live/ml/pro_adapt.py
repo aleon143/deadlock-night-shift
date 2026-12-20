@@ -25,6 +25,7 @@ scored once, after the decision, and reported as exploratory.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 from pathlib import Path
 
@@ -41,7 +42,7 @@ from dlns_live.ml.model import (
     _monotone,
     _sigmoid,
 )
-from dlns_live.ml.train import dlns_fit_cal, load_data
+from dlns_live.ml.train import calibrate, dlns_fit_cal, load_data
 
 LAMBDAS = (1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0)
 N_BOOT = 1000
@@ -140,11 +141,19 @@ def paired_ci(
     }
 
 
+def inner_prior(model: TierModel, fit: pd.DataFrame) -> TierModel:
+    """A copy of the ranked model recalibrated on the inner fit groups only, so the prior used
+    while choosing lambda has seen none of the tuning labels (Codex week-40 r1 #5). The final
+    refit keeps the calibration fitted on all DLNS training matches."""
+    return calibrate(copy.copy(model), fit, side_prior=model.cal_b != 0.0)
+
+
 def choose_lambda(model: TierModel, train: pd.DataFrame) -> tuple[float, dict[str, float]]:
     fit, tune = dlns_fit_cal(train)
+    prior = inner_prior(model, fit)
     y = tune["label"].to_numpy(dtype=float)
     scores = {
-        str(lam): float(_losses(y, Refit(model, lam).fit(fit).predict(tune)).mean())
+        str(lam): float(_losses(y, Refit(prior, lam).fit(fit).predict(tune)).mean())
         for lam in LAMBDAS
     }
     best = min(LAMBDAS, key=lambda lam: scores[str(lam)])
