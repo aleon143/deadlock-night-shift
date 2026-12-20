@@ -75,15 +75,21 @@ const rateCell = (r: Rate): Cell =>
       };
 const heroColumns: Column[] = [
   { key: 'hero', label: 'Hero', kind: 'entity', sortable: true },
-  { key: 'pick', label: 'Pick rate', title: 'Pick rate with 95% interval', kind: 'pct', sortable: true },
+  { key: 'pick', label: 'Pick rate', title: 'Pick rate with 95% interval', kind: 'pct', sortable: true, bar: { hue: 'row' } },
   { key: 'win', label: 'Win rate', title: 'Win rate with 95% interval', kind: 'pct', sortable: true },
   { key: 'games', label: 'Games', title: 'Games picked', kind: 'int', sortable: true },
 ];
+const colours = heroColours();
+const hueOf = (heroId: number): { hue?: string } => {
+  const hue = colours.get(heroId);
+  return hue ? { hue } : {};
+};
 const heroRows: TableRow[] = (home?.hero_pick_leaders ?? []).map((h) => ({
   id: String(h.hero.hero_id),
   lowSample: h.pick_rate.low_sample || h.win_rate.low_sample,
+  ...hueOf(h.hero.hero_id),
   cells: {
-    hero: { text: h.hero.name, portrait: assetHref(h.hero.portrait) },
+    hero: { text: h.hero.name, portrait: assetHref(h.hero.portrait), ...hueOf(h.hero.hero_id) },
     pick: rateCell(h.pick_rate),
     win: rateCell(h.win_rate),
     games: h.win_rate.denominator,
@@ -142,6 +148,7 @@ const counters: [string, number | null][] = home
                     </p>
                     <p class="score">
                       <span class="team-cell">
+                        {s.team_a.logo && <span class="team-logo" aria-hidden="true"><img src={assetHref(s.team_a.logo)} alt="" width="16" height="16" loading="lazy" /></span>}
                         <a class="team" data-outcome={o.a} href={href(`team/${s.team_a.team_id}/`)}>{s.team_a.name}</a>
                         {o.a === 'won' && <ResultTag awarded={o.awarded} />}
                       </span>
@@ -149,6 +156,7 @@ const counters: [string, number | null][] = home
                         <span class="num score-num" data-outcome={o.a}>{s.score.team_a}</span>–<span class="num score-num" data-outcome={o.b}>{s.score.team_b}</span>
                       </span>
                       <span class="team-cell b">
+                        {s.team_b.logo && <span class="team-logo" aria-hidden="true"><img src={assetHref(s.team_b.logo)} alt="" width="16" height="16" loading="lazy" /></span>}
                         <a class="team" data-outcome={o.b} href={href(`team/${s.team_b.team_id}/`)}>{s.team_b.name}</a>
                         {o.b === 'won' && <ResultTag awarded={o.awarded} />}
                       </span>
@@ -221,21 +229,27 @@ const counters: [string, number | null][] = home
                       <p class="eyebrow">
                         {metric.has(metricId) ? <a href={`${href('glossary/')}#${metricId}`}>{metricName(metricId)}</a> : metricName(metricId)}
                       </p>
-                      <p class="value num">
-                        {lead.stat.value === null ? <span class="reason">{statText(lead)}</span> : statText(lead)}
-                      </p>
-                      <p class="who">
-                        <a class="entity" href={href(`player/${lead.player.account_id}/`)}>{lead.player.name}</a>
-                        {lead.team && <span class="muted"> · <a href={href(`team/${lead.team.team_id}/`)}>{lead.team.name}</a></span>}
-                      </p>
-                      <p class="n muted num">
-                        n = {formatInt(lead.stat.n)} games {!performersAllLow && isLowSample(lead.stat.n) && <LowSampleBadge n={lead.stat.n} />}
-                      </p>
+                      <div class="lead">
+                        <p class="value num">
+                          <span class="rank num" data-rank="1">1</span>
+                          {lead.stat.value === null ? <span class="reason">{statText(lead)}</span> : statText(lead)}
+                        </p>
+                        <p class="who">
+                          <a class="entity" href={href(`player/${lead.player.account_id}/`)}>{lead.player.name}</a>
+                          {lead.team && (
+                            <span class="muted team-ref"> · {lead.team.logo && <span class="team-logo" aria-hidden="true"><img src={assetHref(lead.team.logo)} alt="" width="16" height="16" loading="lazy" /></span>}<a href={href(`team/${lead.team.team_id}/`)}>{lead.team.name}</a></span>
+                          )}
+                        </p>
+                        <p class="n muted num">
+                          n = {formatInt(lead.stat.n)} games {!performersAllLow && isLowSample(lead.stat.n) && <LowSampleBadge n={lead.stat.n} />}
+                        </p>
+                      </div>
                       {rest.length > 0 && (
                         <ol class="runners">
-                          {rest.map((t) => (
+                          {rest.map((t, i) => (
                             <li>
                               <span class="runner-who">
+                                <span class="rank num" data-rank={i + 2}>{i + 2}</span>
                                 <a class="entity" href={href(`player/${t.player.account_id}/`)}>{t.player.name}</a>
                                 {t.team && <span class="muted"> · <a href={href(`team/${t.team.team_id}/`)}>{t.team.name}</a></span>}
                                 {!performersAllLow && isLowSample(t.stat.n) && <LowSampleBadge n={t.stat.n} compact />}
@@ -427,6 +441,26 @@ const counters: [string, number | null][] = home
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
     gap: var(--space-4);
+  }
+  .lead {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--accent-tint);
+  }
+  .rank {
+    display: inline-block;
+    min-width: 1.25ch;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .team-ref {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
   }
   .performer .value {
     font-size: var(--text-xl);

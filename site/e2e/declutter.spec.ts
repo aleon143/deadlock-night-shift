@@ -255,3 +255,63 @@ test.describe('declutter: axe with every disclosure open', () => {
     });
   }
 });
+
+// Vibrancy: logos, hero colours and ranks reuse the site's own assets.
+interface HomeLogoFile {
+  latest_series: { series_id: string; team_a: { name: string; logo: string | null }; team_b: { name: string; logo: string | null } }[];
+}
+test.describe('vibrancy', () => {
+  test('vibrancy: result cards show team logos', async ({ page }) => {
+    const home = fixture<HomeLogoFile>('pages/home.json');
+    await page.goto('/');
+    let withLogo = 0;
+    for (const s of home.latest_series) {
+      const card = page.locator(`section[aria-labelledby="latest-title"] li.series[data-series="${s.series_id}"]`);
+      for (const team of [s.team_a, s.team_b]) {
+        const cell = card.locator('.team-cell').filter({ hasText: team.name });
+        const imgs = cell.locator('img[alt=""]');
+        if (team.logo) {
+          withLogo += 1;
+          await expect(imgs).toHaveCount(1);
+        } else {
+          await expect(imgs).toHaveCount(0);
+        }
+      }
+    }
+    expect(withLogo).toBeGreaterThan(0);
+  });
+
+  test('vibrancy: hero pick leaders carry hero colours', async ({ page }) => {
+    await page.goto('/');
+    const table = page.locator('#hero-leaders-scroll table');
+    await waitForIslands(page);
+    const rows = table.locator('tbody tr');
+    const n = await rows.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      const hue = await rows.nth(i).evaluate((el) => (el as HTMLElement).style.getPropertyValue('--row-hue'));
+      expect(hue.trim()).not.toBe('');
+    }
+    await expect(table.locator('.bar.row-hue').first()).toBeAttached();
+  });
+
+  test('vibrancy: top performer tiles show ranks', async ({ page }) => {
+    await page.goto('/');
+    const tiles = page.locator('li.performer');
+    const n = await tiles.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      const tile = tiles.nth(i);
+      const ranks = await tile.locator('.rank').allTextContents();
+      expect(ranks).toEqual(['1', '2', '3'].slice(0, ranks.length));
+      expect(ranks.length).toBeGreaterThan(0);
+      await expect(tile.locator('.lead')).toBeVisible();
+    }
+  });
+
+  test('vibrancy: no horizontal overflow at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+});
