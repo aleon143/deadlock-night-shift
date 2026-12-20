@@ -38,7 +38,8 @@ test.describe('declutter: team page', () => {
     let withMore: string | null = null;
     for (const t of teams) {
       await page.goto(`/team/${t.id}/`);
-      total = await page.locator('#by-patch tbody tr').count();
+      await expect(page.locator('#by-patch-scroll')).toHaveCount(1); // the full table is always present
+      total = await page.locator('#by-patch-scroll tbody tr').count();
       if (total > 5) {
         withMore = t.id;
         break;
@@ -48,14 +49,14 @@ test.describe('declutter: team page', () => {
       // No fixture team has more than 5 patches: one table, no disclosure.
       await page.goto(`/team/${longest.id}/`);
       await expect(page.locator('section[aria-labelledby="h-by-patch"] details')).toHaveCount(0);
-      await expect(page.locator('#by-patch-recent')).toHaveCount(0);
+      await expect(page.locator('#by-patch-recent-scroll')).toHaveCount(0);
       test.skip(true, 'fixture has no team with more than 5 patches');
       return;
     }
     const section = page.locator('section[aria-labelledby="h-by-patch"]');
-    await expect(section.locator('#by-patch-recent tbody tr')).toHaveCount(5);
+    await expect(section.locator('#by-patch-recent-scroll tbody tr')).toHaveCount(5);
     await expect(section.locator('summary')).toHaveText(`Show all ${total} patches`);
-    await expect(section.locator('details #by-patch tbody tr')).toHaveCount(total);
+    await expect(section.locator('details #by-patch-scroll tbody tr')).toHaveCount(total);
   });
 
   test('team: roster history starts collapsed', async ({ page }) => {
