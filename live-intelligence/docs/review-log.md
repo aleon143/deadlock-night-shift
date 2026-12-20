@@ -286,3 +286,24 @@ unchanged in all six games. Remaining week-52 misses: 867 s of 100512229, 1276 s
 | G | P2 | A duplicated player row passed the roster check | Twelve distinct slots and distinct account IDs required; malformed death records are unusable | Fixed |
 | H | P2 | 16 % claim and residual list still wrong | Engine comment and report give 17.0 % (week 52) and 24.7 % (others) from Codex's tally; residuals from the current run; event-level assignment changes on other games noted | Fixed |
 
+
+## Week-52 work, round 3, the last allowed ([report](reviews/live-intelligence-week52-r3.md))
+
+Range `4fcb6f9..8d69528`. Verdict "do not sign off". Codex reproduced every aggregate (finals
+218 of 219, week 40 169 of 172, week 52 176 of 178 with 1 extra; compact feed scores; 17.0 % /
+24.7 %; residuals 867 and 1276). Round-2 B and C resolved; A, D, E, F, G, H partly. New findings
+below are **open**: three rounds are spent, so the next step is the owner's decision.
+
+| # | Severity | Finding | Proposed fix | Status |
+|---|---|---|---|---|
+| 1 | P1 | `_assign` drops the capacity unit it chose; `use_line` takes the next unit, so one compact line can witness a revive and an ordinary death (2 kills) depending on whether frame 310 exists or the recording ends at 308 | Carry unit identity through allocation and consumption; an inferred duplicate unit cannot enable a revive override | Open |
+| 2 | P1 | Contested assignments committed before a visible competing line confirms (revive 300 / ordinary 305 / lines 302, 306; ordinary 380, 390 / lines 390, 391; revive 300 / line 302 / ordinary 311) | Wait, bounded, for pending portrait runs and unconfirmed lines; a revive's deadline covers its witness's ordinary eligibility window plus confirmation latency | Open |
+| 3 | P1 | `_hold_alive_run` survives unread readings and coverage breaks, so alive 31-32, unread 33-45, alive 46 releases the hold: false kill at 47 | Reset the run on an unread portrait, a debounce break and a coverage break | Open |
+| 4 | P1 | A line at or before 30 s can still confirm a kill (lines 29 and 31 give 2 deaths, line 31 alone 1) | Exclude such lines from witness eligibility and reliability history; keep raw observations | Open |
+| 5 | P1 | Deferred deaths are skipped at a confirmed match result; `_postgame()` takes kill totals before settlement | Settle both queues before recording result totals, using the final game time | Open |
+| 6 | P2 | `finish()` drains `_deferred` past the last clock; with no watched feed a death dated 36 is published on the tick at 35 | One publication-time guard for every death path; final settlement separate from a clocked tick | Open |
+| 7 | P2 | EOF settlement leaves the final evaluation tick, its features and `Pipeline.last_snapshot` stale; `resume()` loses finalization | Refresh final state consistently; keep completion status across a rebuild | Open |
+| 8 | P2 | Occlusion: a whole-mask solid rectangle on a short panel still reads as a kill; "no feature separates" is too broad (Codex: 0 of 4,179 accepted real panels are a whole-mask rectangle) | Reject the whole-mask rectangle; narrow the claim; complete-reader regressions | Open |
+| 9 | P2 | Roster accepts `"2"`, `-5`; `[]` raises an uncaught TypeError; booleans and fractional death times coerced | Validate integer slots 1-12 and account ID types; reject malformed death times; fixture slots 1-12 | Open |
+| 10 | P2 | The 1276 miss is BRAEDEN (slot 3, hero 77) behind a chat bubble, not the long-name player; five-case grouping and finals dates (1753, 1744) need correcting | Correct the report and backlog after checking the saved frames | Open |
+| 11 | P3 | EOF tests do not exercise `cv_eval.run_engine` / `Pipeline.run`; the clock reversal exceeds the 1.6 s tolerance | Integration tests with equal confirming clocks and an asserted deferral | Open |
