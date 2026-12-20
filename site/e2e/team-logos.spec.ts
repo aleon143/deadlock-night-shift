@@ -48,7 +48,7 @@ test.describe('team logos', () => {
 
   test('footer and Data page credit the logos', async ({ page }) => {
     await page.goto('/data/');
-    await expect(page.locator('footer')).toContainText("Team logos: each team's own mark, via dlns-stats (AUSKR via Liquipedia)");
+    await expect(page.locator('footer')).toContainText("Team logos: each team's own mark, via dlns-stats (AUSKR, Yfp, Ntmr and Pulsar Esports via Liquipedia; Kastalia via its X account)");
     const sources = page.getByTestId('logo-sources').locator('li');
     expect(await sources.count()).toBeGreaterThan(0);
     await expect(page.getByTestId('logo-sources').getByRole('link').first()).toHaveAttribute('href', /^https:\/\//);

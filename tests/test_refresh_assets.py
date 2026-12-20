@@ -720,3 +720,20 @@ def test_main_team_logos_exits_nonzero_on_a_failure(
     fake.answers[LOGO_A] = _png(80, 80)
     assert ra.main(argv) == 0
     assert (tmp_path / "assets/teams/alpha.webp").is_file()
+
+
+def test_team_logos_can_come_from_a_local_directory_without_network(tmp_path: Path) -> None:
+    registry = _logo_registry(tmp_path, {"alpha": LOGO_A, "beta": LOGO_B})
+    local = tmp_path / "local"
+    local.mkdir()
+    (local / "alpha.png").write_bytes(_png(400, 200))
+    client = _FakeAssets({})
+    target = tmp_path / "teams"
+    summary, failures = ra.refresh_team_logos(client, registry, target, local_dir=local)
+    assert client.calls == []
+    assert [f.split(":")[0] for f in failures] == ["beta"]  # no file for beta
+    assert "1 fetched" in summary
+    assert Image.open(target / "alpha.webp").size == (128, 64)
+    manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["alpha"]["source_url"] == LOGO_A
+    assert "beta" not in manifest

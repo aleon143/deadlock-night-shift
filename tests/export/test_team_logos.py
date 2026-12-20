@@ -95,9 +95,9 @@ def test_the_pinned_set_is_the_curated_csv() -> None:
     }
     manifest = json.loads((root / "assets/teams/manifest.json").read_text(encoding="utf-8"))
     ids = [r["team_id"] for r in rows]
-    assert len(ids) == len(set(ids)) == 23
+    assert len(ids) == len(set(ids)) == 27
     assert set(ids) <= teams
     assert set(manifest) == set(ids)
-    assert not {"requiem", "pulsar-esports"} & set(ids)
+    assert "requiem" not in ids
     for team_id in ids:
         assert (root / f"assets/teams/{team_id}.webp").is_file()
