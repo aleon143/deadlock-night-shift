@@ -93,7 +93,10 @@ def test_one_assumption_event_per_match():
 
 
 def payload(times):
-    return {"players": [{"player_slot": 1, "death_details": [{"game_time_s": t} for t in times]}]}
+    """Twelve players, six a side; the first one died at `times`."""
+    players = [{"player_slot": k, "team": k % 2, "death_details": []} for k in range(12)]
+    players[0]["death_details"] = [{"game_time_s": t} for t in times]
+    return {"players": players}
 
 
 def test_check_passes_when_the_api_has_no_early_death():
@@ -117,8 +120,29 @@ def test_check_is_silent_for_matches_that_did_not_assume():
 
 
 def test_check_refuses_unavailable_death_data():
+    p = payload([300])
+    del p["players"][3]["death_details"]
     with pytest.raises(ValueError):
-        check(True, {"players": [{"player_slot": 1}]})
+        check(True, p)
+
+
+@pytest.mark.parametrize("players", [[], None, "eleven"])
+def test_check_refuses_an_incomplete_roster(players):
+    # Codex week-52 r1 #10: `{}` was reported as a held API check.
+    p = payload([300])
+    p["players"] = p["players"][:11] if players == "eleven" else players
+    with pytest.raises(ValueError):
+        check(True, p)
+
+
+def test_the_store_check_stores_nothing_for_an_unusable_payload():
+    from dlns_live.eval.no_early_death import check_store
+
+    store = _stored(game(1000, 25, 40))
+    (r,) = check_store(store, load=lambda _mid: {})
+    assert r["status"] == "unusable"
+    n = store.conn.execute("SELECT COUNT(*) FROM evaluation_results").fetchone()[0]
+    assert n == 0
 
 
 def _stored(stream):

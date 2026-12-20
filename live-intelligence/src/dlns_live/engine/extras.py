@@ -247,14 +247,18 @@ class ExtraTracker:
         """The kill feed is being read now, so a death without a kill line is suspect."""
         return self.feed_last_t is not None and -CLOCK_JITTER_S <= t - self.feed_last_t < FEED_GAP_S
 
-    def take_feed_witness(self, faction: str, t: int, lo: int, hi: int) -> int | None:
+    def take_feed_witness(
+        self, faction: str, t: int, lo: int, hi: int, fresh_only: bool = False
+    ) -> int | None:
         """The closest kill line of a `faction` victim within [t+lo, t+hi] with witness capacity
         left; its use is recorded. Returns the time the death should take from it (its start
-        for its first death, `t` itself otherwise), or None."""
+        for its first death, `t` itself otherwise), or None. With `fresh_only`, only a line
+        that has witnessed nothing yet: the capacity a long-lived line gains on screen is a
+        guess about merged lines, too weak to override a revive (Codex week-52 r1 #1)."""
         best = None
         for ev in self.feed_tracker.closed + self.feed_tracker.open:
             line_s = FEED_LINE_S_COMPACT if ev.compact else FEED_LINE_S
-            capacity = 1 + int((ev.last_seen - ev.first_seen) // line_s)
+            capacity = 1 if fresh_only else 1 + int((ev.last_seen - ev.first_seen) // line_s)
             ok = (
                 ev.witnessed < capacity
                 and ev.confirmed("kill", FEED_KILL_FRAMES)
@@ -342,7 +346,8 @@ class ExtraTracker:
             self.rejuv[s].break_run()
             self.respawn[s] = [None] * 6
             self.countdown_ok[s] = [None] * 6
-            self.episode_end[s] = [None] * 6
+            # The projected respawn of a death already counted stays: a countdown read again
+            # after the break is that death, not a second one (Codex week-52 r1 #5).
         # Witness boundary (Codex week-40 r1 #9): a kill line seen before the break cannot
         # witness a death found after it. The engine settles deaths waiting for a line first.
         self.feed_tracker.open = []

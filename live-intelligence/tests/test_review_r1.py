@@ -125,10 +125,10 @@ def test_r1_10_voided_event_stays_voided_when_the_match_id_arrives_late(tmp_path
     from helpers import game
     from test_engine_review import deaths, run
 
-    stream = game(1000, 5, 5) + game(1005, 10, 8, dead={("left", 3)})
+    stream = game(1000, 35, 5) + game(1005, 40, 8, dead={("left", 3)})
     engine, _ = run(stream)
     void = [{"kind": "void_event", "payload": {"event_id": deaths(engine)[0].event_id}}]
-    late = game(1000, 5, 5, static=False) + game(1005, 10, 8, dead={("left", 3)})
+    late = game(1000, 35, 5, static=False) + game(1005, 40, 8, dead={("left", 3)})
     engine, _ = run(late, corrections=void)
     assert [e.status for e in deaths(engine)] == ["voided"]
     assert engine.match.kills == {"amber": 0, "sapphire": 0}

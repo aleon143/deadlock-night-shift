@@ -106,11 +106,11 @@ def test_r1_7_recent_kills_recover_after_180_observed_seconds():
 
 
 def test_r1_8_death_time_is_the_clock_of_the_first_dead_frame():
-    # The game pauses at 8 on the frame the portrait turns grey.
-    stream = game(1000, 0, 8) + [obs(1008 + i, 8, dead={("left", 0)}) for i in range(4)]
+    # The game pauses at 38 on the frame the portrait turns grey.
+    stream = game(1000, 0, 38) + [obs(1038 + i, 38, dead={("left", 0)}) for i in range(4)]
     engine, _ = run(stream)
     (d,) = deaths(engine)
-    assert d.game_time_s == 8 and d.video_time_s == 1008.0 and d.status == "confirmed"
+    assert d.game_time_s == 38 and d.video_time_s == 1038.0 and d.status == "confirmed"
 
 
 def test_r1_8_death_first_seen_after_a_forward_cut_is_uncertain():

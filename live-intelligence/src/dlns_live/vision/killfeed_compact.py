@@ -36,10 +36,14 @@ the victim side's colour are 152-204 px, and one half covered by a chat bubble m
 Every such objective panel starts with the word FRIENDLY, found as a fixed graphic like the
 arrow: its white-text mask is matched against `killfeed_compact_friendly.png` (cut from week
 52 at 2757 s). Objective panels score 0.69-0.93 on weeks 40 and 52, player names at most 0.52
-(`FRIENDLY_MIN`). Every other line is reported as kind "other", detail "compact_unclassified":
-an objective, its owner or a Mid Boss is never inferred from this style. Hero icons are not
-read (the icon classifier was fitted on the other style's 40 px icons). Panels are measured on the
-line's top and bottom rows, above and below the icons and text.
+(`FRIENDLY_MIN`). A panel wider than 140 px counts only when its text reads as a name; one
+with too little text, or a score between the two, stays unclassified. An objective panel
+whose word is partly hidden can still score as a name: a kill line only confirms a portrait
+death of that side, it never makes a kill alone. Every other line is reported as kind
+"other", detail "compact_unclassified": an objective, its owner or a Mid Boss is never
+inferred from this style. Hero icons are not read (the icon classifier was fitted on the
+other style's 40 px icons). Panels are measured on the line's top and bottom rows, above and
+below the icons and text.
 """
 
 from __future__ import annotations
@@ -70,8 +74,11 @@ COL_FRAC = 0.5  # share of edge rows in a colour for a column to belong to a pan
 MAX_JOIN_GAP = 2  # columns of break bridged inside one panel
 VICTIM_START = (28, 50)  # second panel's first column, from the arrow template's left
 VICTIM_MIN_W = 40
+KILL_MAX_W = 140  # short-name panels (week 40): kills unless they read FRIENDLY
 NAME_MAX_W = 240  # wider second panels have merged with the background or scenery
 FRIENDLY_MIN = 0.6  # template score of the word FRIENDLY (see docstring)
+NAME_MAX_SCORE = 0.53  # names score at most 0.52; between this and FRIENDLY_MIN: unreadable
+TEXT_MIN_INK = 150  # white-text pixels in the searched columns (the word alone has 438)
 FRIENDLY_X = (20, 120)  # panel columns searched for it
 TEXT_V_MIN, TEXT_S_MAX = 170, 90  # white panel text
 
@@ -92,15 +99,38 @@ def _friendly() -> np.ndarray:
     return t
 
 
-def reads_friendly(panel: np.ndarray) -> bool:
-    """Does this second panel (BGR, one line tall) start with the word FRIENDLY?"""
+def panel_text(panel: np.ndarray) -> str:
+    """What the start of a second panel (BGR, one line tall) reads: "friendly", "name", or
+    "unreadable" (too little white text, or a score between names and the word)."""
     hsv = cv2.cvtColor(panel, cv2.COLOR_BGR2HSV)
     text = ((hsv[..., 2] > TEXT_V_MIN) & (hsv[..., 1] < TEXT_S_MAX)).astype(np.uint8) * 255
     region = text[:, FRIENDLY_X[0] : FRIENDLY_X[1]]
     t = _friendly()
-    if region.shape[0] < t.shape[0] or region.shape[1] < t.shape[1] or not region.any():
+    if region.shape[0] < t.shape[0] or region.shape[1] < t.shape[1]:
+        return "unreadable"
+    if int((region > 0).sum()) < TEXT_MIN_INK:
+        return "unreadable"
+    score = float(cv2.matchTemplate(region, t, cv2.TM_CCOEFF_NORMED).max())
+    if score >= FRIENDLY_MIN:
+        return "friendly"
+    return "name" if score < NAME_MAX_SCORE else "unreadable"
+
+
+def reads_friendly(panel: np.ndarray) -> bool:
+    """Does this second panel start with the word FRIENDLY?"""
+    return panel_text(panel) == "friendly"
+
+
+def is_kill_panel(panel: np.ndarray) -> bool:
+    """A second panel already in the other side's colour: is it a player's? Up to
+    `KILL_MAX_W` (a short name; the week-40 rule) anything but FRIENDLY; wider, up to
+    `NAME_MAX_W`, only text that reads as a name: an objective panel with its word hidden
+    or missing stays unclassified (Codex week-52 r1 #9)."""
+    width = panel.shape[1]
+    if width > NAME_MAX_W:
         return False
-    return float(cv2.matchTemplate(region, t, cv2.TM_CCOEFF_NORMED).max()) >= FRIENDLY_MIN
+    text = panel_text(panel)
+    return text != "friendly" if width <= KILL_MAX_W else text == "name"
 
 
 def _side_masks(hsv: np.ndarray) -> dict[str, np.ndarray]:
@@ -198,11 +228,7 @@ def read_killfeed_compact(image: np.ndarray, box: Box) -> list[FeedEntry]:
             )
             if run is not None and run[1] - run[0] >= VICTIM_MIN_W:
                 victim = run
-                if (
-                    vs != side
-                    and run[1] - run[0] <= NAME_MAX_W
-                    and not reads_friendly(crop[r0:r1, run[0] : run[1]])
-                ):
+                if vs != side and is_kill_panel(crop[r0:r1, run[0] : run[1]]):
                     kind, detail, conf, victim_side = "kill", "kill", 0.85, vs
                 break
         kpanel = next(

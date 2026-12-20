@@ -19,13 +19,19 @@ from dlns_live.config import DATA_ROOT, writable_path
 from dlns_live.engine.engine import NO_DEATH_BEFORE_S
 
 EVAL_ID = "no_early_death"
+PLAYERS_PER_SIDE = 6  # DLNS is 6 against 6; all 548 archived matches have 12 players
 
 
 def check(assumed: bool, payload: dict) -> dict:
-    """The assumption against one match payload. A player without a `death_details` list
-    makes the payload unusable: no death cannot be told apart from no data."""
+    """The assumption against one match payload. A roster short of six players a side, or a
+    player without a `death_details` list, makes the payload unusable: no death cannot be
+    told apart from no data (Codex week-52 r1 #10)."""
+    players = payload.get("players") or []
+    sides = [sum(1 for pl in players if pl.get("team") == team) for team in (0, 1)]
+    if sides != [PLAYERS_PER_SIDE, PLAYERS_PER_SIDE] or len(players) != 2 * PLAYERS_PER_SIDE:
+        raise ValueError(f"roster incomplete: {sides[0]} and {sides[1]} players by team")
     times = []
-    for pl in payload.get("players") or []:
+    for pl in players:
         details = pl.get("death_details")
         if not isinstance(details, list):
             raise ValueError(f"player slot {pl.get('player_slot')}: death_details unavailable")
@@ -57,7 +63,19 @@ def check_store(store, load=None) -> list[dict]:
         except FileNotFoundError:
             out.append({"match_key": match_key, "match_id": match_id, "status": "not_archived"})
             continue
-        r = check(True, payload) | {"match_key": match_key, "match_id": match_id}
+        try:
+            r = check(True, payload) | {"match_key": match_key, "match_id": match_id}
+        except ValueError as err:
+            # Not a check: nothing is stored as an API result (Codex week-52 r1 #10).
+            out.append(
+                {
+                    "match_key": match_key,
+                    "match_id": match_id,
+                    "status": "unusable",
+                    "reason": str(err),
+                }
+            )
+            continue
         r["status"] = "violated" if r["violated"] else "held"
         store.put_evaluation(
             EVAL_ID, match_key, "violated", float(r["violated"]), 1, "api", details=r
@@ -86,7 +104,7 @@ def main(argv: list[str] | None = None) -> None:
         json.dumps(
             {
                 s: sum(r["status"] == s for r in results)
-                for s in ("held", "violated", "not_archived")
+                for s in ("held", "violated", "not_archived", "unusable")
             }
         )
     )

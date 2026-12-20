@@ -239,3 +239,29 @@ All 16 confirmed. Fixes on branches `fix/w40-feed` (1, 2, 11, 14), `fix/w40-deat
 | 14 | P2 | Missing or short fingerprint crashed the engine | `_trackable` keeps malformed entries out of the tracker; claim lines still read | Fixed |
 | 15 | P2 | Compact evaluation said every death was observed | Observed denominators 54/54, 59/60, 58/58 in killfeed.md; near-held-out stated | Fixed |
 | 16 | P2 | One-to-one scorer had no label_source and took missing deaths as zero | `label_source: api`; a missing `death_details` list is refused; tests | Fixed |
+
+## Week-52 work (D38-D40), round 1 ([report](reviews/live-intelligence-week52-r1.md))
+
+Range `20294b5..ec4c12a`. Verdict "do not sign off". All 12 confirmed: each scenario is now a
+regression test (`tests/test_week52_r1.py`, `tests/test_id_misreads.py`): 14 of the 15 new
+tests fail on the reviewed code (#12's added ID test isolates a rule that already held). Fixing #2
+exposed a related pairing error (a death taking an earlier line before its own was
+confirmed); fixed in the same pass. After: kills one-to-one week 52 175 -> 176 of 178 (extra
+3 -> 1, net error 0 -> 1), week 40 169 of 172 and finals 218 of 219 unchanged. **The fixes
+are unreviewed.**
+
+| # | Severity | Finding | Resolution | Status |
+|---|---|---|---|---|
+| 1 | P1 | One compact kill line confirmed two Rejuvenator revives (capacity gained on screen) | A revive takes only a line that has witnessed nothing (`take_feed_witness(fresh_only)`) | Fixed |
+| 2 | P1 | A revive could take an ordinary death's only line inside its 3 s window | Ordinary deaths pick lines first; a revive resolves only after `WITNESS_WAIT_S`, also at settlement. Follow-up: for its first 3 s a death takes only a line from 3 s before it on (`NEAR_S`, `NEAR_WAIT_S`) | Fixed |
+| 3 | P1 | D38 kept readings either side of a gap combining, so a death could be dated 9 s | A lapse always breaks the portrait's run; the floor only spares completeness. A death whose onset is at or before 30 s is a misreading (relies on the floor, recorded) | Fixed |
+| 4 | P1 | A pause (frozen countdown) could set a healthy classifier aside and double-count a death | The stuck tally counts one reading per second of game time | Fixed |
+| 5 | P1 | A coverage break erased the counted death's projected respawn, so the same countdown made a second death | `episode_end` survives a coverage break (a new match makes a new tracker) | Fixed |
+| 6 | P1 | A counted revive was published as a confirmed revive of the victim side | Published as the kill; the revive guess stays in evidence | Fixed |
+| 7 | P2 | A dead-at-first-sight misreading left the portrait dead (alive counts wrong, an early countdown death lost) | The portrait is set alive and held: until the classifier reads it alive once, only a ticking countdown makes it dead | Fixed |
+| 8 | P2 | Unwitnessed revives lowered the feed's witness share | Revives are left out of the witness history | Fixed |
+| 9 | P2 | A wide objective panel with its word hidden or missing became a kill | `panel_text` gives friendly / name / unreadable (too little text, or a score between 0.53 and 0.6); over 140 px only "name" is a kill. Residual: a partly hidden word can still score as a name; a kill line only confirms a portrait death, never makes one | Fixed (residual documented) |
+| 10 | P2 | `{}` from the archive was stored as a held API check | Roster must be 6 a side with `death_details`, else status `unusable` and nothing stored | Fixed |
+| 11 | P2 | "No other portrait over 16 %" is false (24.7 % on 109111762, per Codex's replay); backlog residuals wrong | Comment scoped to week 52 with the higher finals figure; residuals restated from the new run | Fixed |
+| 12 | P3 | Two tests did not isolate their fix | Full-length unrelated ID at 0.5 added; panel tests now exercise `is_kill_panel`, which the reader calls. A full synthetic compact line through `read_killfeed_compact` is not built | Fixed (partly) |
+

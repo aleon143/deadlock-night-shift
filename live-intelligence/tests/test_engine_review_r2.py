@@ -110,10 +110,11 @@ def test_r2_4_misreads_of_the_current_id_never_hold_frames_back():
 
 def test_r2_5_a_void_survives_a_correction_that_moves_the_start_of_the_game():
     def stream():
-        s = game(0, 5, 10)
-        s += game(100, 5, 4, static=False, left="sapphire")  # ID not readable yet
-        s += game(104, 9, 6, match_id=B, left="sapphire")
-        s += game(110, 15, 8, match_id=B, left="sapphire", dead={("left", 3)})
+        # Clock past `NO_DEATH_BEFORE_S`: an earlier death is a misreading (D38).
+        s = game(0, 35, 10)
+        s += game(100, 35, 4, static=False, left="sapphire")  # ID not readable yet
+        s += game(104, 39, 6, match_id=B, left="sapphire")
+        s += game(110, 45, 8, match_id=B, left="sapphire", dead={("left", 3)})
         return s
 
     engine, _ = run(stream())

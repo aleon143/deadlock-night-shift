@@ -27,15 +27,16 @@ def test_identifies_match_sides_and_teams():
 
 
 def test_death_is_attributed_to_the_other_faction_once():
-    stream = game(1000, 5, 5) + game(1005, 10, 12, dead={("left", 3)}) + game(1017, 22, 5)
+    # Past `NO_DEATH_BEFORE_S` (D38): an earlier death is a misreading.
+    stream = game(1000, 3, 37) + game(1037, 40, 12, dead={("left", 3)}) + game(1049, 52, 5)
     engine, ticks = run(stream)
     d = deaths(engine)
     assert len(d) == 1  # twelve dead frames, one event
     assert d[0].affected_side == "amber" and d[0].side == "sapphire"
     assert d[0].affected_team_id == "new-legacy" and d[0].team_id == "cloud9"
-    assert d[0].game_time_s == 10 and d[0].subject == "slot:left:3"
+    assert d[0].game_time_s == 40 and d[0].subject == "slot:left:3"
     assert engine.match.kills == {"amber": 0, "sapphire": 1}
-    assert ticks[10].features["amber_alive"] == 5.0
+    assert ticks[42].features["amber_alive"] == 5.0
     assert ticks[-1].features["amber_alive"] == 6.0
     assert ticks[-1].features["sapphire_kills"] == 1.0
     assert ticks[-1].features["sapphire_kills_180s"] == 1.0
@@ -83,7 +84,7 @@ def test_teams_swap_sides_between_games():
     g1 = game(1000, 100, 8)
     desk = [obs(1008 + i, None, in_game=False) for i in range(30)]
     swapped = {"match_id": 112714806, "names": ("MELEE CREEPS", "NEW LEGACY")}
-    g2 = game(1038, 5, 8, **swapped) + game(1046, 13, 6, dead={("left", 0)}, **swapped)
+    g2 = game(1038, 35, 8, **swapped) + game(1046, 43, 6, dead={("left", 0)}, **swapped)
     engine, ticks = run(g1 + desk + g2)
     m = engine.match
     assert m.match_id == 112714806

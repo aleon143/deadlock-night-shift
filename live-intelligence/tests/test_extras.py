@@ -27,7 +27,7 @@ def portraits(hero=None, respawn=None, rejuv=None):
 
 
 def test_dead_time_sums_the_countdowns_of_dead_players_only():
-    stream = game(1000, 0, 10) + game(1010, 10, 10, dead={("left", 2)})
+    stream = game(1000, 30, 10) + game(1010, 40, 10, dead={("left", 2)})
     for o in stream[10:]:
         o.portraits = {"left": portraits(respawn=20), "right": portraits()}
     _, ticks = run(stream)
@@ -36,7 +36,7 @@ def test_dead_time_sums_the_countdowns_of_dead_players_only():
 
 
 def test_dead_time_unknown_when_a_dead_players_countdown_was_not_read():
-    stream = game(1000, 0, 10) + game(1010, 10, 10, dead={("left", 2)})
+    stream = game(1000, 30, 10) + game(1010, 40, 10, dead={("left", 2)})
     _, ticks = run(stream)
     assert ticks[-1].features["amber_dead_s"] is None
     assert ticks[-1].features["sapphire_dead_s"] == 0.0
@@ -444,7 +444,7 @@ def test_credit_icons_flickering_are_one_claim():
 
 
 def test_a_short_countdown_while_holding_a_credit_is_a_revive_not_a_kill():
-    stream = game(1000, 0, 30) + game(1030, 30, 10, dead={("left", 2)})
+    stream = game(1000, 10, 30) + game(1030, 40, 10, dead={("left", 2)})
     for o in stream:
         o.portraits = {"left": portraits(respawn=3, rejuv=True), "right": portraits(rejuv=False)}
     engine, ticks = run(stream)
@@ -455,7 +455,7 @@ def test_a_short_countdown_while_holding_a_credit_is_a_revive_not_a_kill():
 
 
 def test_a_long_countdown_is_a_death_even_with_a_credit():
-    stream = game(1000, 0, 30) + game(1030, 30, 10, dead={("left", 2)})
+    stream = game(1000, 10, 30) + game(1030, 40, 10, dead={("left", 2)})
     for o in stream:
         o.portraits = {"left": portraits(respawn=25, rejuv=True), "right": portraits(rejuv=False)}
     engine, _ = run(stream)
@@ -523,7 +523,7 @@ def test_r2_5_the_last_credit_spent_on_the_revive_still_makes_it_a_revive():
 
 
 def test_r2_6_a_revive_is_published_as_a_revive_not_a_kill():
-    stream = game(1000, 0, 30) + game(1030, 30, 10, dead={("left", 2)})
+    stream = game(1000, 10, 30) + game(1030, 40, 10, dead={("left", 2)})
     for o in stream:
         o.portraits = {"left": portraits(respawn=3, rejuv=True), "right": portraits(rejuv=False)}
     _, ticks = run(stream)
@@ -886,11 +886,13 @@ def test_w40_3_a_new_countdown_after_the_projected_respawn_is_a_new_death():
     assert engine.match.kills["sapphire"] == 2
 
 
-def test_w40_3_the_episode_is_forgotten_at_a_coverage_break():
+def test_w52_5_the_episode_survives_a_coverage_break():
+    # Was forgotten (week-40 r1 #3); kept since Codex week-52 r1 #5, so the same countdown
+    # read again after a break is not a second death. A new match makes a new tracker.
     engine, _ = run(countdown_stream([30, 29]))
     assert engine.extras.episode_end["left"][2] == 330
     engine.extras.coverage_break()
-    assert engine.extras.episode_end["left"][2] is None
+    assert engine.extras.episode_end["left"][2] == 330
 
 
 def _reversal_stream(lines_at):
