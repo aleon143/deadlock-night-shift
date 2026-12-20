@@ -477,6 +477,14 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         <StatTile label="Damage per minute" value={1004.4} digits={1} n={38} delta={-61.5} deltaLabel="vs. role average" />
         <StatTile label="Win rate" value={71.4} display="71.4" unit="%" n={7} interval={wilson(5, 7)} lowSample />
       </div>
+      <div class="tiles" data-testid="hue-tiles" style="--tile-hue: #C93C26; margin-top: var(--space-3)">
+        <StatTile label="Win rate · hero-tinted" value={58.3} display="58.3" unit="%" n={24} interval={wilson(14, 24)} />
+      </div>
+      <p class="caption">Tiles inside a container that sets <code>--tile-hue</code> get a hue top edge and a faint tint (second row); without it they look plain (first row).</p>
+      <h3 class="sub-h">Hoverable linked card</h3>
+      <div class="card pad" data-testid="hover-card" style="max-width: 360px">
+        <p style="margin:0"><a href={href('team/1/')}>Sample linked card</a>: hover for the border and glow.</p>
+      </div>
       <p class="caption">Zero (<em>Deaths</em>) renders as a value; unavailable (<em>Mid boss control</em>) renders as a dash with a reason. Changes carry a sign and arrow, never colour alone.</p>
     </section>
 

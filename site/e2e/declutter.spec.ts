@@ -341,3 +341,58 @@ test.describe('vibrancy', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 });
+
+test.describe('vibrancy: tiles, marks, hover', () => {
+  test('vibrancy: hero stat tiles use the hero colour', async ({ page }) => {
+    const id = fixtureIds('hero').find((i) => fixture<{ art?: { accent?: string } }>(`pages/hero/${i}.json`).art?.accent);
+    test.skip(id === undefined, 'no fixture hero with art.accent');
+    await page.goto(`/hero/${id}/`);
+    const wrap = page.getByTestId('record-tiles');
+    expect(await wrap.getAttribute('style')).toContain('--tile-hue');
+    const tile = wrap.locator('.tile').first();
+    const top = await tile.evaluate((el) => getComputedStyle(el).borderTopColor);
+    const side = await tile.evaluate((el) => getComputedStyle(el).borderLeftColor);
+    expect(top).not.toBe(side);
+  });
+
+  test('vibrancy: section headings carry the accent mark', async ({ page }) => {
+    await page.goto('/');
+    const headings = page.locator('main section > h2:not(.visually-hidden)');
+    const n = await headings.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      const m = await headings.nth(i).evaluate((el) => {
+        const cs = getComputedStyle(el, '::before');
+        return { content: cs.content, width: cs.width };
+      });
+      expect(m.content).not.toBe('none');
+      expect(parseFloat(m.width)).toBeGreaterThan(0);
+    }
+    const foot = await page.locator('footer h2, footer h3').evaluateAll((els) =>
+      els.map((el) => getComputedStyle(el, '::before').content),
+    );
+    for (const c of foot) expect(c === 'none' || c === 'normal').toBe(true);
+  });
+
+  test('vibrancy: hovering a linked card adds a glow', async ({ page }) => {
+    await page.goto('/');
+    const card = page.locator('li.result-card').first();
+    await card.scrollIntoViewIfNeeded();
+    const shadow = () => card.evaluate((el) => getComputedStyle(el).boxShadow);
+    const before = await shadow();
+    await card.hover({ position: { x: 4, y: 4 } });
+    await expect.poll(shadow).not.toBe(before);
+    if ((await card.getAttribute('data-winner-side')) !== null) {
+      expect(await shadow()).toContain('inset');
+    }
+  });
+
+  test('vibrancy: gallery shows a hue-tinted tile and a hoverable card', async ({ page }) => {
+    await page.goto('/dev/components');
+    await expect(page.getByTestId('hue-tiles').locator('.tile')).toHaveCount(1);
+    const card = page.getByTestId('hover-card');
+    const before = await card.evaluate((el) => getComputedStyle(el).boxShadow);
+    await card.hover({ position: { x: 4, y: 4 } });
+    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(before);
+  });
+});

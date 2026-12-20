@@ -5,7 +5,7 @@ import DataTable from '../../components/DataTable.svelte';
 import Disclosure from '../../components/Disclosure.astro';
 import FormChart from '../../components/FormChart.svelte';
 import StatTile from '../../components/StatTile.svelte';
-import { heroIds, loadHero } from '../../lib/data';
+import { heroColours, heroIds, loadHero } from '../../lib/data';
 import { rateTile, statTile } from '../../lib/entity-tables';
 import {
   RECENT_MATCH_COLUMNS,
@@ -25,6 +25,7 @@ export function getStaticPaths() {
 
 const h = loadHero(Number(Astro.params.id));
 const name = h.hero.name;
+const hue = heroColours().get(Number(Astro.params.id));
 const pickRate = rateTile(h.record.pick_rate);
 const winRate = rateTile(h.record.win_rate);
 const banRate = rateTile(h.record.ban_rate);
@@ -52,7 +53,7 @@ const trends = [
       <p class="muted sample">
         Scope: {h.scope.label} · picked in {h.record.picks} of {h.record.pick_rate.denominator} matches · {h.record.wins}–{h.record.losses}
       </p>
-      <div class="tiles">
+      <div class="tiles" data-testid="record-tiles" style={hue ? `--tile-hue: ${hue}` : undefined}>
         <StatTile
           label="Pick rate"
           value={pickRate.value}

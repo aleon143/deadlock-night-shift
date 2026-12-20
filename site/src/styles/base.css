@@ -181,6 +181,44 @@ kbd {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--lit-edge);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+/* Linked cards glow on hover; the winner edge of result cards stays in the shadow. */
+.card:has(a):hover {
+  border-color: var(--border-strong);
+  box-shadow:
+    var(--lit-edge),
+    0 0 16px var(--glow);
+}
+.result-card[data-winner-side='a']:has(a):hover {
+  box-shadow:
+    inset 3px 0 0 var(--accent),
+    var(--lit-edge),
+    0 0 16px var(--glow);
+}
+.result-card[data-winner-side='b']:has(a):hover {
+  box-shadow:
+    inset -3px 0 0 var(--accent),
+    var(--lit-edge),
+    0 0 16px var(--glow);
+}
+
+/* Section heading mark: a small rotated accent square, centred on the first line. */
+main section > h2:not(.card h2, .visually-hidden)::before,
+.section-head > h2:not(.card h2, .visually-hidden)::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.6em;
+  background: var(--accent);
+  transform: rotate(45deg);
+  vertical-align: middle;
+  position: relative;
+  top: -0.08em;
 }
 
 .container {
@@ -280,6 +318,9 @@ kbd {
 
 /* ── Motion ────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
   *,
   *::before,
   *::after {
