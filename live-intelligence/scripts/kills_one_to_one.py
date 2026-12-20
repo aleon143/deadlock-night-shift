@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 
 from dlns_live.eval import cv_eval
+from dlns_live.eval.no_early_death import check
 from dlns_live.tools.labels import load_match
 
 SIDE = {0: "amber", 1: "sapphire"}
@@ -36,7 +37,8 @@ def score(ticks, match_id: int, tol: int) -> dict:
     m = next(
         t.match for t in reversed(ticks) if t.match is not None and t.match.match_id == match_id
     )
-    api = api_deaths(load_match(match_id))
+    payload = load_match(match_id)
+    api = api_deaths(payload)
     counted = sorted(
         (e.game_time_s, e.affected_side)
         for e in m.events
@@ -68,6 +70,7 @@ def score(ticks, match_id: int, tol: int) -> dict:
         "kill_error": sum(abs(m.kills[f] - api_kills[f]) for f in api_kills),
         "kills": dict(m.kills),
         "api_kills": api_kills,
+        "no_early_death": check(m.assumes_no_early_death, payload),
     }
 
 

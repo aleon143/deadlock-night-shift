@@ -52,3 +52,19 @@ snapshot runs at tier 1 (souls and clock):
 
 Reproduce: `uv run python scripts/tier3_on_video.py --only-extra --extra
 N1SiFHm7XiA:100502891 N1SiFHm7XiA:100512229 N1SiFHm7XiA:100521177`.
+
+## After D38 (30 s floor plus API check, 2026-12-20)
+
+The floor applies to all three matches, and the API check holds for each (first deaths at
+150, 239 and 274 s). Kills one-to-one is unchanged (159 of 178). Tiers on video:
+
+| Match | Before | After D38 |
+|---|---|---|
+| 100502891 | 1 on 7 of 7 | **2 on 6 of 7** (median distance 0.032 -> 0.024) |
+| 100512229 | 1 on 8 of 8 | 1 on 8 of 8 |
+| 100521177 | 1 on 9 of 9 | 2 on 2 of 9 |
+
+The other two still lose their kill count, at 1:16 and 10:13, to false coverage breaks. The
+on-screen clock ticks normally through both, but the engine distrusts it for 20 s: the scene
+reader calls one stretch a replay, and a one-frame clock hiccup leaves the other unconfirmed
+(backlog 1b).

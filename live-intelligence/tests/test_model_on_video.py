@@ -24,7 +24,7 @@ class _Model:
 
 
 def _tick(t, features):
-    match = SimpleNamespace(match_id=7)
+    match = SimpleNamespace(match_id=7, assumes_no_early_death=False)
     clock = SimpleNamespace(game_time_s=t)
     return SimpleNamespace(
         match=match, clock=clock, phase="in_game", features=features, video_time_s=t

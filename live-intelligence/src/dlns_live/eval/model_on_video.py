@@ -20,6 +20,7 @@ from pathlib import Path
 
 from dlns_live.config import MODELS_ROOT, writable_path
 from dlns_live.eval.cv_eval import run_engine
+from dlns_live.eval.no_early_death import check
 from dlns_live.ml.features import (
     ALL_FEATURE_KEYS,
     extra_state_at,
@@ -65,6 +66,10 @@ def compare(scan_dir: Path, match_id: int, model, *, minimap: bool = False) -> d
         and t.features is not None  # usable frames only (Codex extras r1 #12)
     }
     payload = load_match(match_id)
+    state = next(
+        (t.match for t in reversed(ticks) if t.match is not None and t.match.match_id == match_id),
+        None,
+    )
     rows = snapshot_rows(payload)
     norm = normalize_match(payload)
     extra = {int(norm.snapshot_times[i]): extra_state_at(norm, i) for i in snapshot_indices(norm)}
@@ -116,6 +121,7 @@ def compare(scan_dir: Path, match_id: int, model, *, minimap: bool = False) -> d
         "match_id": match_id,
         "label_source": "api",
         "minimap": minimap,
+        "no_early_death": check(bool(state and state.assumes_no_early_death), payload),
         "model_version": model.model_version,
         "snapshots": len(out_rows),
         "with_video_prediction": len(both),

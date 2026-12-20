@@ -30,6 +30,13 @@ from dlns_live.vision.parse import normalize_name
 FACTIONS = ("amber", "sapphire")
 DEAD_P = 0.5
 GAP_BREAKS_KILLS_S = 12.0  # an unobserved stretch this long can hide a whole death
+# Owner decision D38 (2026-12-20): nobody dies before this game time. Over all 548 DLNS
+# matches (label_source = api) the earliest first death is at 36 s and none is at or before
+# 30 s. A stretch the engine did not see that ends by then hid no death, so a game picked up
+# by then keeps a complete kill count, and a portrait read dead by then is a misreading. It
+# is an assumption, not an observation: each match that relies on it gets an `assumption`
+# event, and `eval.no_early_death` checks it against the API once the match is archived.
+NO_DEATH_BEFORE_S = 30
 MATCH_ID_MIN_VOTES = 3
 MATCH_ID_MIN_SHARE = 0.6
 UNREGISTERED_MIN_VOTES = 5
@@ -156,6 +163,8 @@ class MatchState:
     last_video_time_s: float = 0.0
     kills: dict[str, int] = field(default_factory=lambda: {"amber": 0, "sapphire": 0})
     kills_complete: bool = True
+    # The kill count is complete only because of `NO_DEATH_BEFORE_S` (D38): set on first use.
+    assumes_no_early_death: bool = False
     unobserved_s: float = 0.0
     events: list[Event] = field(default_factory=list)
     structures_lost: dict[str, dict[str, int]] = field(
@@ -585,8 +594,9 @@ class Engine:
         a portrait found dead at its next reading died at an unknown time. Deaths waiting
         for a kill line are settled on what was seen before it (Codex week-40 r1 #9)."""
         self._carry += self._settle_pending()
-        m.kills_complete = False
-        self._window_gap_t = game_time_s
+        if not self._rely_on_floor(m, game_time_s, "coverage_gap"):
+            m.kills_complete = False
+            self._window_gap_t = game_time_s
         self.extras.coverage_break()
         for s in SCREENS:
             for i in range(6):
@@ -594,6 +604,34 @@ class Engine:
                 self._slot_resume_v[s][i] = None
                 self._slot_seen_v[s][i] = None  # its state is unknown until read again
                 self._slot_reads[s][i] = 0
+
+    def _rely_on_floor(
+        self, m: MatchState, game_time_s: int, reason: str, video_time_s: float | None = None
+    ) -> bool:
+        """True if nothing unseen up to `game_time_s` can be a death (D38). The first time a
+        match relies on it, an `assumption` event records it (label_source weak)."""
+        if not m.kills_complete or game_time_s > NO_DEATH_BEFORE_S:
+            return False
+        if not m.assumes_no_early_death:
+            m.assumes_no_early_death = True
+            v = video_time_s if video_time_s is not None else m.last_video_time_s
+            self._carry.append(
+                self._emit(
+                    "assumption",
+                    "no_death_before",
+                    v,
+                    game_time_s,
+                    None,
+                    None,
+                    1.0,
+                    {
+                        "no_death_before_s": NO_DEATH_BEFORE_S,
+                        "reason": reason,
+                        "label_source": "weak",
+                    },
+                )
+            )
+        return True
 
     def _update_deaths(self, obs: HudObservation, game_time_s: int) -> list[Event]:
         """Runs on every trusted frame, with or without portrait readings: a portrait that
@@ -612,6 +650,8 @@ class Engine:
                 seen = self._slot_seen_v[s][i]
                 never = seen is None and (t > GAP_BREAKS_KILLS_S or not m.kills_complete)
                 lapsed = seen is not None and v - seen >= GAP_BREAKS_KILLS_S
+                if (never or lapsed) and self._rely_on_floor(m, t, "unread_portrait", v):
+                    never = lapsed = False  # unread only while nobody can have died (D38)
                 if never or lapsed:
                     # Unread for too long (or the game was joined late): a death here may
                     # have been missed. While it lasts the 180 s window keeps restarting.
@@ -642,9 +682,11 @@ class Engine:
                     continue
                 if change[2]:
                     # Dead on the first frames ever seen of this slot: that death was never
-                    # observed, so the count is short by at least one.
-                    m.kills_complete = False
-                    self._window_gap_t = t
+                    # observed, so the count is short by at least one. Before
+                    # `NO_DEATH_BEFORE_S` it is a misreading instead (D38).
+                    if not self._rely_on_floor(m, t, "dead_at_first_sight", v):
+                        m.kills_complete = False
+                        self._window_gap_t = t
                     continue
                 first_v, first_t = change[1]
                 # Dead at this portrait's first reading after a break: it died unseen.
@@ -1176,6 +1218,9 @@ class Engine:
                 "souls": self.souls[faction].value if fresh or t is None else None,
                 "kills": m.kills[faction],
                 "kills_complete": m.kills_complete,
+                "kills_assume_no_death_before_s": (
+                    NO_DEATH_BEFORE_S if m.assumes_no_early_death else None
+                ),
                 "alive": self._alive(faction),
                 "structures_lost": dict(m.structures_lost[faction])
                 if m.objectives_observed

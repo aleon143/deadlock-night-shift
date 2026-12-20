@@ -79,14 +79,15 @@ def test_r1_6_mapping_flip_resets_what_was_tracked_per_screen():
 
 
 def test_r1_7_unread_portraits_are_unknown_not_zero_kills():
-    stream = game(1000, 0, 24)
+    stream = game(1000, 0, 40)
     for o in stream:
         o.player_dead_p = {}
     engine, ticks = run(stream)
     f = ticks[-1].features
     assert f["amber_alive"] is None and f["sapphire_alive"] is None
-    # Portraits appear 24 s into the game: deaths before that were never observed.
-    more = [engine.process(o) for o in game(1024, 24, 5)]
+    # Portraits appear 40 s into the game, past `NO_DEATH_BEFORE_S` (D38): deaths before
+    # that were never observed.
+    more = [engine.process(o) for o in game(1040, 40, 5)]
     assert engine.match.kills_complete is False
     assert more[-1].features["amber_kills"] is None
     assert more[-1].features["amber_kills_180s"] is None
@@ -94,11 +95,11 @@ def test_r1_7_unread_portraits_are_unknown_not_zero_kills():
 
 
 def test_r1_7_recent_kills_recover_after_180_observed_seconds():
-    stream = game(1000, 0, 24)
+    stream = game(1000, 0, 40)
     for o in stream:
         o.player_dead_p = {}
     engine, _ = run(stream)
-    ticks = [engine.process(o) for o in game(1024, 24, 200, static=False)]
+    ticks = [engine.process(o) for o in game(1040, 40, 200, static=False)]
     assert ticks[100].features["amber_kills_180s"] is None
     assert ticks[-1].features["amber_kills_180s"] == 0.0
     assert ticks[-1].features["amber_kills"] is None  # the total stays unknown
