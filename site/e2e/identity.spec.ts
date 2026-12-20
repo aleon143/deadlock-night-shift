@@ -68,3 +68,30 @@ test.describe('identity: no small moon icons, heavy title', () => {
     });
   }
 });
+
+test.describe('event page: links to details read as buttons', () => {
+  test('the series link and each game link are bold, teal and boxed', async ({ page }) => {
+    await page.goto('/event/ns-week-03/');
+    await waitForIslands(page);
+    const details = page.locator('.series .details').first();
+    const game = page.locator('.series .game > a').first();
+    for (const link of [details, game]) {
+      await expect(link).toBeVisible();
+      const style = await link.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+        const probe = document.createElement('span');
+        probe.style.color = accent;
+        document.body.append(probe);
+        const accentRgb = getComputedStyle(probe).color;
+        probe.remove();
+        return { weight: cs.fontWeight, color: cs.color, border: cs.borderTopColor, width: cs.borderTopWidth, accentRgb };
+      });
+      expect(style.weight).toBe('700');
+      expect(style.color).toBe(style.accentRgb);
+      expect(style.border).toBe(style.accentRgb);
+      expect(style.width).toBe('1px');
+    }
+    await expectNoSeriousA11yViolations(page);
+  });
+});
