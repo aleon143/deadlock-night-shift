@@ -62,3 +62,45 @@ only (no context, as above). Median |Δp| per match 0.014 / 0.023 / 0.005 / 0.02
 `data/eval/mov_v4_<match>.json` (not in Git).
 
 v5 (no context, D32) has the same tier models as v4: re-run on 109130915, every video probability equal to v4's.
+
+## Tier 3 with the minimap (2026-12-20)
+
+The replay above has no minimap, so it can never reach tier 3. `--minimap` reads the saved
+minimap crop of each frame (`map/<video time>.jpg`, the crop the live pipeline reads) through
+the same `StructureFeed` and guards (D37) the live pipeline uses. Model v5, all seven scanned
+games, `uv run python scripts/tier3_on_video.py --out data/eval/tier3_on_video.json`.
+
+| Match | Tier on video, without / with minimap | Median / largest distance to API p, without | with | Log loss API / video without / with |
+|---|---|---|---|---|
+| 112691800 | 2 / **3** on 7 of 7 | 0.014 / 0.057 | 0.011 / 0.057 | 0.248 / 0.257 / 0.268 |
+| 109111762 | 2 / **3** on 7 of 7 | 0.005 / 0.055 | 0.002 / 0.056 | 0.300 / 0.295 / 0.288 |
+| 112714806 | 1 / 1 | 0.023 / 0.035 | same | 0.478 / 0.497 / same |
+| 109130915 | 1 / 1 | 0.020 / 0.073 | same | 0.233 / 0.255 / same |
+| 85214988 | 2 / 2 (guard: map mismatch) | 0.020 / 0.083 | same | 0.474 / 0.463 / same |
+| 85225088 | 1 / 1 (guard) | 0.009 / 0.056 | same | 0.431 / 0.418 / same |
+| 85234319 | 1 / 1 (guard) | 0.024 / 0.125 | same | 0.354 / 0.403 / same |
+
+Objective counts read off the minimap against the API at the same snapshots (finals games;
+one value per side per snapshot, 14 per match):
+
+| Match | Guardians lost | Walkers lost | Base lost | Mid Boss |
+|---|---|---|---|---|
+| 112691800 | 12 / 14 | 12 / 14 | 14 / 14 | 14 / 14 |
+| 112714806 | 13 / 14 | 14 / 14 | 14 / 14 | 14 / 14 |
+| 109111762 | 13 / 14 | 14 / 14 | 14 / 14 | 14 / 14 |
+| 109130915 | 13 / 14 | 13 / 14 | 14 / 14 | 14 / 14 |
+
+- **Every miss is one structure short, never one too many:** the tracker declares a
+  destruction after a sustained absence, so a structure that fell just before a snapshot is
+  not counted yet.
+- **Tier 3 is reached only where tier 2 is.** Tier 3 needs every lower input, and two finals
+  games run at tier 1 because the broadcast joined late, so their kill counts are marked
+  incomplete.
+- **On the two tier-3 games the probability moves closer to the API's** (median 0.014 ->
+  0.011 and 0.005 -> 0.002). Log loss moves one way on each, on 7 snapshots apiece: too few to
+  call.
+- **Week 40 (before the guard):** the older map put the base icons off their expected spots,
+  so `base_lost` read 5 against an API 0. That fed tier 3 on 4 of 8 snapshots of 85214988 and
+  moved it further from the API (median 0.020 -> 0.028). With the guard (D37), structure
+  state switches off as soon as the impossible early loss shows, and week 40 is unchanged by
+  the minimap.

@@ -207,8 +207,12 @@ superseded and is rejected by the loader (manifest schema 1).
   Inference uses the highest tier whose inputs are all present and says which one.
 - **Tier 3 live:** since the second iteration the engine supplies `<side>_mid_boss`, and the
   live pipeline's minimap tracker supplies the structure counts, so tier 3 can be reached
-  live. The scan-replay evaluations (`eval.cv_eval`, `eval.model_on_video`) do not run the
-  minimap tracker, so they measure tiers 1-2 only; tier 3 on video is not measured yet.
+  live. The scan replay runs the same `engine.structures.StructureFeed` on the saved
+  minimap crops with `--minimap` (`eval.model_on_video`, `scripts/tier3_on_video.py`).
+  Measured on 7 broadcast games: the two finals games at tier 2 reach tier 3 on all 14
+  snapshots, median distance to the API probability 0.014 -> 0.011 and 0.005 -> 0.002
+  (`reports/model-on-video.md`). Week 40 uses an older map the minimap geometry does not
+  fit; the D37 guard switches structure state off there.
 - **Every tier is an L2 logistic regression without intercept** on "advantage" features (log
   soul ratio, soul difference, kill difference, alive difference, objective differences).
   Each is multiplied by three non-negative time weights (`1 - v`, `v`, `4v(1 - v)` with

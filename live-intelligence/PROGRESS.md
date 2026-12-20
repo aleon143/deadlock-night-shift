@@ -37,6 +37,7 @@ readers and the model work on their own branches; all four are merged here.
 | Soul total offset (D25) | in the engine | median soul error 602 -> 227 |
 | Kills one-to-one with the API (D33, D35, D36) | validated; week 40 fitted | a portrait death counts only once a kill-feed line confirms it; a countdown ticking with the clock also marks a portrait dead (D36). Four finals games: 218 of 219 deaths one-to-one, net kill error 1 (unchanged). Week 40 (three matches, fitted there): 167 of 172 one-to-one, 1 extra, 5 missed, net error 4 (was 20 with portraits alone). Win probability barely moves: two week-40 matches are joined late and run without kills; report `docs/reports/week40-before-after.md` |
 | Kill feed, compact style (week 40, D35) | validated; 2 of 3 games near-held-out | kill lines precision 1.00, recall 0.98 in each of the three games, sides all right; objectives and Mid Boss are not read from this style |
+| Tier 3 on video with the minimap (D37) | validated on 4 finals games; guarded on week 40 | finals at tier 2 reach tier 3 on 14 of 14 snapshots, median distance to the API probability 0.014 -> 0.011 and 0.005 -> 0.002; minimap counts equal the API on 53-56 of 56 side-snapshots per kind, every miss one structure late. Week 40's older map read base_lost 5 against 0; the guard switches structure state off there |
 | Respawn countdown on week 40 (D34) | fixed, fitted there | digits sit 7 px higher on that broadcast; read rate 0 -> 0.77 of API-dead portraits (finals 0.966), revives found 0 -> 7 |
 
 Reports: `docs/reports/readers-on-footage.md`, `model-on-video.md`, `model-eval-ablation.md`;
@@ -130,8 +131,10 @@ difference and game time, tier 2 adds kills and players alive, tier 3 adds objec
 Boss. Fitted on 13,664 ranked matches whose lobby average is Eternus, then a Platt slope per
 tier from 341 DLNS matches. Chosen because the live inputs are few and often partly missing,
 because it is monotone by construction (a bigger lead never lowers the probability), and
-because on the DLNS hold-out the larger models did not beat it. Live never supplies Mid Boss,
-so **tier 3 is not reached live**; tier 2 is what ran in section 2.
+because on the DLNS hold-out the larger models did not beat it. The engine now supplies Mid
+Boss and the minimap tracker the structure counts, so **tier 3 is reached on video**: on the
+two finals games that run at tier 2, all 14 snapshots move to tier 3 with the minimap
+replayed (D37, `docs/reports/model-on-video.md`).
 
 ## 6. Measured accuracy, calibration, latency
 
