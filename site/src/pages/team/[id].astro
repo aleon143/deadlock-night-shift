@@ -23,6 +23,7 @@ import EntityChip from '../../components/EntityChip.svelte';
 import { assetHref, href } from '../../lib/nav';
 import { PATCH_TREND_COLUMNS, teamPatchRows } from '../../lib/patch-trends';
 import { loadTeamFacts } from '../../lib/data';
+import { latest, splitVisible } from '../../lib/disclosure';
 import { rosterCards } from '../../lib/roster-cards';
 
 export function getStaticPaths() {
@@ -58,9 +59,16 @@ const h2hRows = headToHeadRows(t.head_to_head).map((row) => {
 const teamFacts = loadTeamFacts();
 const byPatch = teamPatchRows(teamFacts.rows, teamFacts.dimensions, t.team.team_id);
 const heroRefs = new Map(loadHeroes().rows.map((r) => [r.hero.hero_id, { name: r.hero.name, portrait: r.hero.portrait }]));
-const recentPatches = byPatch.slice(-5);
-const recentSeries = t.series.slice(0, 6);
-const olderSeries = t.series.slice(6);
+const recentPatches = latest(byPatch, 5);
+const { shown: recentSeries, rest: olderSeries } = splitVisible(t.series, 6);
+const patchTable = {
+  hideCaption: true,
+  note: 'Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample.',
+  columns: PATCH_TREND_COLUMNS,
+  pageSize: 0,
+  emptyTitle: 'No games',
+  emptyMessage: 'No counted games.',
+};
 const cards = rosterCards(t.current_roster, loadPlayerFacts().rows, t.team.team_id, heroRefs);
 const banLists = [
   { id: 'made', heading: `Bans by ${name}`, rows: t.bans.made },
@@ -115,46 +123,13 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
       {
         byPatch.length > 5 ? (
           <>
-          <DataTable
-            client:visible
-            id="by-patch-recent"
-            caption="By patch"
-            hideCaption
-            note="Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample."
-            columns={PATCH_TREND_COLUMNS}
-            rows={recentPatches}
-            pageSize={0}
-            emptyTitle="No games"
-            emptyMessage="No counted games."
-          />
+            <DataTable client:visible id="by-patch-recent" caption="By patch" rows={recentPatches} {...patchTable} />
             <Disclosure summary={`Show all ${byPatch.length} patches`}>
-            <DataTable
-              client:visible
-              id="by-patch"
-              caption="By patch"
-              hideCaption
-              note="Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample."
-              columns={PATCH_TREND_COLUMNS}
-              rows={byPatch}
-              pageSize={0}
-              emptyTitle="No games"
-              emptyMessage="No counted games."
-            />
+              <DataTable client:visible id="by-patch" caption="By patch, all patches" rows={byPatch} {...patchTable} />
             </Disclosure>
           </>
         ) : (
-        <DataTable
-          client:visible
-          id="by-patch"
-          caption="By patch"
-          hideCaption
-          note="Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample."
-          columns={PATCH_TREND_COLUMNS}
-          rows={byPatch}
-          pageSize={0}
-          emptyTitle="No games"
-          emptyMessage="No counted games."
-        />
+          <DataTable client:visible id="by-patch" caption="By patch" rows={byPatch} {...patchTable} />
         )
       }
     </section>
@@ -246,9 +221,15 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 
     <section aria-labelledby="h-history">
       <h2 id="h-history">Roster history</h2>
-      <Disclosure summary="Show roster history">
-        <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
-      </Disclosure>
+      {
+        t.roster_history.length > 0 ? (
+          <Disclosure summary="Show roster history">
+            <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
+          </Disclosure>
+        ) : (
+          <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
+        )
+      }
     </section>
   </div>
 </AppShell>

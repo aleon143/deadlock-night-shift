@@ -64,7 +64,7 @@ test.describe('declutter: team page', () => {
     await expect(details).toHaveCount(1);
     await expect(details).not.toHaveAttribute('open', '');
     await expect(details.locator('summary')).toHaveText('Show roster history');
-    await expect(details.locator('.timeline, [role="status"], .empty').first()).toBeAttached();
+    await expect(details.locator('ul.timeline')).toBeAttached();
   });
 });
 
