@@ -59,7 +59,8 @@ const h2hRows = headToHeadRows(t.head_to_head).map((row) => {
 const teamFacts = loadTeamFacts();
 const byPatch = teamPatchRows(teamFacts.rows, teamFacts.dimensions, t.team.team_id);
 const heroRefs = new Map(loadHeroes().rows.map((r) => [r.hero.hero_id, { name: r.hero.name, portrait: r.hero.portrait }]));
-const recentPatches = latest(byPatch, 5);
+// The unknown-patch row (id 'unknown', sorted last) is not one of the latest patches; it stays in the full table.
+const recentPatches = latest(byPatch.filter((r) => r.id !== 'unknown'), 5);
 const { shown: recentSeries, rest: olderSeries } = splitVisible(t.series, 6);
 const patchTable = {
   hideCaption: true,

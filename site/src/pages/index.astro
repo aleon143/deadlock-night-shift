@@ -41,7 +41,7 @@ const performerGroups = groupTopPerformers(home?.top_performers ?? []).flatMap((
   const [lead, ...rest] = g.rows;
   return lead ? [{ metricId: g.metricId, lead, rest }] : [];
 });
-const performersAllLow = allLowSample(home?.top_performers ?? []);
+const performersAllLow = allLowSample(performerGroups.flatMap((g) => [g.lead, ...g.rest]));
 const statText = (t: NonNullable<PageHome>['top_performers'][number]) =>
   t.stat.value === null ? REASON_LABELS[t.stat.unavailable_reason] : formatDecimal(t.stat.value, metricDigits(t.metric_id));
 
@@ -204,19 +204,22 @@ const counters: [string, number | null][] = home
           <section aria-labelledby="top-title">
             <div class="section-head">
               <h2 id="top-title">Top performers<span class="muted">: last event</span></h2>
-              {performersAllLow && <LowSampleBadge />}
-              {performersAllLow && <span class="muted low-note">Every player here has under {LOW_SAMPLE_GAMES} games</span>}
+              {performersAllLow && (
+                <p class="low-group">
+                  <LowSampleBadge />
+                  <span class="muted low-note">Every player here has under {LOW_SAMPLE_GAMES} games</span>
+                </p>
+              )}
             </div>
             {home.top_performers.length === 0 ? (
               <div class="card"><EmptyState title="No top performers" message="No player met the minimum games in the last event." /></div>
             ) : (
               <ul class="performers">
                 {performerGroups.map(({ metricId, lead, rest }) => {
-                  const g = { metricId };
                   return (
-                    <li class="performer card" data-metric={g.metricId}>
+                    <li class="performer card" data-metric={metricId}>
                       <p class="eyebrow">
-                        {metric.has(g.metricId) ? <a href={`${href('glossary/')}#${g.metricId}`}>{metricName(g.metricId)}</a> : metricName(g.metricId)}
+                        {metric.has(metricId) ? <a href={`${href('glossary/')}#${metricId}`}>{metricName(metricId)}</a> : metricName(metricId)}
                       </p>
                       <p class="value num">
                         {lead.stat.value === null ? <span class="reason">{statText(lead)}</span> : statText(lead)}
@@ -237,7 +240,10 @@ const counters: [string, number | null][] = home
                                 {t.team && <span class="muted"> · <a href={href(`team/${t.team.team_id}/`)}>{t.team.name}</a></span>}
                                 {!performersAllLow && isLowSample(t.stat.n) && <LowSampleBadge n={t.stat.n} compact />}
                               </span>
-                              <span class={t.stat.value === null ? 'reason' : 'num'}>{statText(t)}</span>
+                              <span class="runner-val">
+                                <span class={t.stat.value === null ? 'reason' : 'num'}>{statText(t)}</span>
+                                <span class="muted num runner-n">n = {formatInt(t.stat.n)}</span>
+                              </span>
                             </li>
                           ))}
                         </ol>
@@ -437,7 +443,22 @@ const counters: [string, number | null][] = home
     gap: var(--space-2);
     font-size: var(--text-xs);
   }
+  .low-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin: 0 0 0 auto;
+  }
   .low-note {
+    font-size: var(--text-xs);
+  }
+  .runner-val {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+  .runner-n {
     font-size: var(--text-xs);
   }
   .runners {

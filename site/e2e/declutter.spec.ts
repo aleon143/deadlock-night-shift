@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { fixture, fixtureIds } from './journey-utils';
+import { expect, test, type Page } from '@playwright/test';
+import { expectNoSeriousA11yViolations, fixture, fixtureIds, waitForIslands } from './journey-utils';
 
 // Declutter: long team lists show their latest items, the rest sits behind a disclosure.
 interface TeamFile {
@@ -80,7 +80,7 @@ test('gallery: disclosure opens with the keyboard', async ({ page }) => {
 test.describe('declutter: hero and match', () => {
   const heroId = fixtureIds('hero')[0];
 
-  test('hero: each trend leads with its chart; the table is behind "Show the table"', async ({ page }) => {
+  test('hero: each trend leads with its chart; the table is behind "Show the table by <unit>"', async ({ page }) => {
     await page.goto(`/hero/${heroId}/`);
     for (const [id, unit] of [
       ['h-patch', 'patch'],
@@ -92,7 +92,7 @@ test.describe('declutter: hero and match', () => {
       expect(tags.filter((t) => t === 'DETAILS')).toHaveLength(1);
       const details = section.locator('details');
       await expect(details).not.toHaveAttribute('open', '');
-      await expect(details.locator('summary')).toHaveText('Show the table');
+      await expect(details.locator('summary')).toHaveText(`Show the table by ${unit}`);
       const table = section.getByRole('table', { name: `Pick and win rate by ${unit}`, includeHidden: true });
       await expect(table).toBeAttached();
       await expect(table).toBeHidden();
@@ -189,4 +189,24 @@ test.describe('declutter: home', () => {
     await page.goto('/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
+});
+
+// Closed disclosures are skipped by waitForIslands, so axe never sees their content; open them all first.
+test.describe('declutter: axe with every disclosure open', () => {
+  const open = async (page: Page) => {
+    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => d.setAttribute('open', '')));
+    await waitForIslands(page);
+  };
+  for (const [name, path] of [
+    ['team', `/team/${longest.id}/`],
+    ['hero', `/hero/${fixtureIds('hero')[0]}/`],
+    ['match', '/match/40948993/'],
+  ] as const) {
+    test(`${name}: no serious axe violations with all details open`, async ({ page }) => {
+      await page.goto(path);
+      await waitForIslands(page);
+      await open(page);
+      await expectNoSeriousA11yViolations(page);
+    });
+  }
 });

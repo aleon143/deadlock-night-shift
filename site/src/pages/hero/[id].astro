@@ -122,7 +122,7 @@ const trends = [
             points={trendPoints(t.rows)}
             footnote={`Win rate per ${t.unit} with its 95% Wilson interval; the dashed line is 50%. Oldest first.`}
           />
-          <Disclosure summary="Show the table">
+          <Disclosure summary={`Show the table by ${t.unit}`}>
             <DataTable
               client:visible
               id={`by-${t.id}`}
