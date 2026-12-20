@@ -18,6 +18,9 @@ honest reason, not a plan.
 1b. **Kill counts for games joined late: decided (D38, 30 s floor plus API check).** Still
    open: week-40 joins at 0:41 and 1:13 are past the floor. **False coverage breaks on week 52: fixed (D39, match-ID misreads).** Also left:
    objectives and Mid Boss lines from the compact feed.
+   **Week-52 misses checked by eye** (docs/reports/week52-misses-by-eye.md): a portrait read
+   dead all game (8), long player names read as objective lines (5), portrait time kept over
+   the feed time (3 + 3 extra), wrong line paired (1), late countdown (1). Not fixed yet.
 1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed
    by 7 px on week 40 (D34, fitted there); the 21 missed and 19 extra week-40 deaths are not
    looked at by eye yet.
