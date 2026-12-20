@@ -4,6 +4,7 @@
  * noindex, and to be excluded from any sitemap integration.
  */
 import AppShell from '../../layouts/AppShell.astro';
+import Disclosure from '../../components/Disclosure.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
 import StatTile from '../../components/StatTile.svelte';
@@ -907,6 +908,15 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
         <DraftStrip draft={unorderedDraft} teams={exampleTeams} links={false} />
         <h3 class="sub-h">DraftStrip · no draft recorded</h3>
         <DraftStrip draft={null} teams={exampleTeams} links={false} />
+        <h3 class="sub-h">Disclosure · closed (native details; Enter or Space opens it) and open</h3>
+        <div id="disclosure-sample">
+          <Disclosure summary="Show all 12 series">
+            <p>Longer content that starts collapsed but stays in the page.</p>
+          </Disclosure>
+        </div>
+        <Disclosure summary="Show roster history" open>
+          <p>The same component, starting open.</p>
+        </Disclosure>
         <h3 class="sub-h">MatchesExplorer · URL-bound filters, sample-size line with low-sample flag, table</h3>
         <MatchesExplorer client:visible payload={{ rows: exampleMatches.rows, dimensions: exampleMatches.dimensions }} filters={exampleFilters} />
       </div>

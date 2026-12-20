@@ -5,6 +5,7 @@ import DataTable from '../../components/DataTable.svelte';
 import EmptyState from '../../components/EmptyState.svelte';
 import RosterCards from '../../components/RosterCards.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
+import Disclosure from '../../components/Disclosure.astro';
 import SeriesList from '../../components/SeriesList.astro';
 import StatTile from '../../components/StatTile.svelte';
 import SideBadge from '../../components/SideBadge.svelte';
@@ -57,6 +58,9 @@ const h2hRows = headToHeadRows(t.head_to_head).map((row) => {
 const teamFacts = loadTeamFacts();
 const byPatch = teamPatchRows(teamFacts.rows, teamFacts.dimensions, t.team.team_id);
 const heroRefs = new Map(loadHeroes().rows.map((r) => [r.hero.hero_id, { name: r.hero.name, portrait: r.hero.portrait }]));
+const recentPatches = byPatch.slice(-5);
+const recentSeries = t.series.slice(0, 6);
+const olderSeries = t.series.slice(6);
 const cards = rosterCards(t.current_roster, loadPlayerFacts().rows, t.team.team_id, heroRefs);
 const banLists = [
   { id: 'made', heading: `Bans by ${name}`, rows: t.bans.made },
@@ -108,23 +112,63 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 
     <section aria-labelledby="h-by-patch">
       <h2 id="h-by-patch">By patch</h2>
-      <DataTable
-        client:visible
-        id="by-patch"
-        caption="By patch"
-        hideCaption
-        note="Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample."
-        columns={PATCH_TREND_COLUMNS}
-        rows={byPatch}
-        pageSize={0}
-        emptyTitle="No games"
-        emptyMessage="No counted games."
-      />
+      {
+        byPatch.length > 5 ? (
+          <>
+          <DataTable
+            client:visible
+            id="by-patch-recent"
+            caption="By patch"
+            hideCaption
+            note="Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample."
+            columns={PATCH_TREND_COLUMNS}
+            rows={recentPatches}
+            pageSize={0}
+            emptyTitle="No games"
+            emptyMessage="No counted games."
+          />
+            <Disclosure summary={`Show all ${byPatch.length} patches`}>
+            <DataTable
+              client:visible
+              id="by-patch"
+              caption="By patch"
+              hideCaption
+              note="Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample."
+              columns={PATCH_TREND_COLUMNS}
+              rows={byPatch}
+              pageSize={0}
+              emptyTitle="No games"
+              emptyMessage="No counted games."
+            />
+            </Disclosure>
+          </>
+        ) : (
+        <DataTable
+          client:visible
+          id="by-patch"
+          caption="By patch"
+          hideCaption
+          note="Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample."
+          columns={PATCH_TREND_COLUMNS}
+          rows={byPatch}
+          pageSize={0}
+          emptyTitle="No games"
+          emptyMessage="No counted games."
+        />
+        )
+      }
     </section>
 
     <section aria-labelledby="h-series">
       <h2 id="h-series">Series</h2>
-      <SeriesList series={t.series} label={`Series of ${name}`} />
+      <SeriesList series={recentSeries} label={`Series of ${name}`} />
+      {
+        olderSeries.length > 0 && (
+          <Disclosure summary={`Show all ${t.series.length} series`}>
+            <SeriesList series={olderSeries} label={`Older series of ${name}`} />
+          </Disclosure>
+        )
+      }
     </section>
 
     <section aria-labelledby="h-heroes">
@@ -202,7 +246,9 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 
     <section aria-labelledby="h-history">
       <h2 id="h-history">Roster history</h2>
-      <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
+      <Disclosure summary="Show roster history">
+        <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
+      </Disclosure>
     </section>
   </div>
 </AppShell>
