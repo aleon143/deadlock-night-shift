@@ -32,7 +32,10 @@ import type { LatestEventPanel } from '../../lib/latest-event';
 import SeriesList from '../../components/SeriesList.astro';
 import SeriesStrip from '../../components/SeriesStrip.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
-import { gallerySeries, galleryStrip, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
+import TeamSeriesSection from '../../components/TeamSeriesSection.astro';
+import PatchTrendSection from '../../components/PatchTrendSection.astro';
+import { PATCH_TREND_COLUMNS } from '../../lib/patch-trends';
+import { galleryLongSeries, galleryPatchRows, gallerySeries, galleryStrip, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
 import { liftHeroColour } from '../../lib/hero-colour';
 import { EVENT_COLUMNS, MATCH_HISTORY_COLUMNS, eventListRows, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
 import { dataUrl } from '../../lib/nav';
@@ -913,6 +916,14 @@ const date = new Date(match.startTime).toLocaleDateString('en-GB', { day: 'numer
           <Disclosure summary="Show all 12 series">
             <p>Longer content that starts collapsed but stays in the page.</p>
           </Disclosure>
+        </div>
+        <h3 class="sub-h">Team series section · 10 series: the first 6, the rest behind a disclosure</h3>
+        <div id="team-series-sample" class="stack">
+          <TeamSeriesSection series={galleryLongSeries} name="Team Focus" />
+        </div>
+        <h3 class="sub-h">Patch trend section · 8 rows: the latest 5 known patches, all behind a disclosure</h3>
+        <div id="patch-trend-sample" class="stack">
+          <PatchTrendSection rows={galleryPatchRows} columns={PATCH_TREND_COLUMNS} />
         </div>
         <Disclosure summary="Show roster history" open>
           <p>The same component, starting open.</p>

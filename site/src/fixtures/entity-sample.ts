@@ -2,6 +2,7 @@
 import type { GameSummary, PagePlayer, PageTeam, ScopeDimensions, SeriesSummary } from '../lib/contracts.gen';
 import { formPoints, type PlayerListRow } from '../lib/entity-tables';
 import { kda, rate } from '../lib/metrics';
+import type { TableRow } from '../lib/table-types';
 
 const dimensions: ScopeDimensions = {
   events: [
@@ -126,3 +127,25 @@ export const galleryRoster: PageTeam['roster_history'] = [
   { player: { account_id: 2, name: 'Kestrel', name_source: 'curated' }, first_start: '2025-09-03T19:02:00Z', last_start: '2026-12-11T10:31:37Z', games: 6 },
   { player: { account_id: 3, name: 'Ash', name_source: 'curated' }, first_start: '2025-08-27T19:40:00Z', last_start: '2025-09-03T19:02:00Z', games: 3 },
 ];
+
+/** Ten sample series: the cases above cloned with distinct ids (the gallery shows the originals too), newest first. */
+export const galleryLongSeries: SeriesSummary[] = Array.from({ length: 10 }, (_, i) => ({
+  ...series[i % series.length],
+  series_id: `sample-series-${String(i + 1).padStart(2, '0')}`,
+})) as SeriesSummary[];
+
+/** Eight sample "By patch" rows, oldest first, the last one the unknown patch. */
+export const galleryPatchRows: TableRow[] = Array.from({ length: 8 }, (_, i) => {
+  const unknown = i === 7;
+  const games = 12 + i;
+  return {
+    id: unknown ? 'unknown' : `sample-patch-${i + 1}`,
+    cells: {
+      patch: { text: unknown ? 'Unknown patch' : `Sample patch ${i + 1}`, sort: i },
+      games,
+      win_rate: 0.4 + i * 0.03,
+      kda: 2 + i * 0.1,
+      spm: 900 + i * 10,
+    },
+  };
+});

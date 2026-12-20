@@ -2,11 +2,12 @@
 import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
+import PatchTrendSection from '../../components/PatchTrendSection.astro';
+import TeamSeriesSection from '../../components/TeamSeriesSection.astro';
 import EmptyState from '../../components/EmptyState.svelte';
 import RosterCards from '../../components/RosterCards.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
 import Disclosure from '../../components/Disclosure.astro';
-import SeriesList from '../../components/SeriesList.astro';
 import StatTile from '../../components/StatTile.svelte';
 import SideBadge from '../../components/SideBadge.svelte';
 import { hasData, heroColours, heroHeaderArt, loadHeroes, loadPlayerFacts, loadTeam, teamIds } from '../../lib/data';
@@ -23,7 +24,6 @@ import EntityChip from '../../components/EntityChip.svelte';
 import { assetHref, href } from '../../lib/nav';
 import { PATCH_TREND_COLUMNS, teamPatchRows } from '../../lib/patch-trends';
 import { loadTeamFacts } from '../../lib/data';
-import { latest, splitVisible } from '../../lib/disclosure';
 import { rosterCards } from '../../lib/roster-cards';
 
 export function getStaticPaths() {
@@ -59,17 +59,6 @@ const h2hRows = headToHeadRows(t.head_to_head).map((row) => {
 const teamFacts = loadTeamFacts();
 const byPatch = teamPatchRows(teamFacts.rows, teamFacts.dimensions, t.team.team_id);
 const heroRefs = new Map(loadHeroes().rows.map((r) => [r.hero.hero_id, { name: r.hero.name, portrait: r.hero.portrait }]));
-// The unknown-patch row (id 'unknown', sorted last) is not one of the latest patches; it stays in the full table.
-const recentPatches = latest(byPatch.filter((r) => r.id !== 'unknown'), 5);
-const { shown: recentSeries, rest: olderSeries } = splitVisible(t.series, 6);
-const patchTable = {
-  hideCaption: true,
-  note: 'Every game with both teams and sides known, grouped by the patch it was played on (oldest first; unknown patch last). Win rate with its 95% Wilson interval; under 10 games is flagged low sample.',
-  columns: PATCH_TREND_COLUMNS,
-  pageSize: 0,
-  emptyTitle: 'No games',
-  emptyMessage: 'No counted games.',
-};
 const cards = rosterCards(t.current_roster, loadPlayerFacts().rows, t.team.team_id, heroRefs);
 const banLists = [
   { id: 'made', heading: `Bans by ${name}`, rows: t.bans.made },
@@ -121,30 +110,12 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 
     <section aria-labelledby="h-by-patch">
       <h2 id="h-by-patch">By patch</h2>
-      {
-        byPatch.length > 5 ? (
-          <>
-            <DataTable client:visible id="by-patch-recent" caption="By patch" rows={recentPatches} {...patchTable} />
-            <Disclosure summary={`Show all ${byPatch.length} patches`}>
-              <DataTable client:visible id="by-patch" caption="By patch, all patches" rows={byPatch} {...patchTable} />
-            </Disclosure>
-          </>
-        ) : (
-          <DataTable client:visible id="by-patch" caption="By patch" rows={byPatch} {...patchTable} />
-        )
-      }
+      <PatchTrendSection rows={byPatch} columns={PATCH_TREND_COLUMNS} />
     </section>
 
     <section aria-labelledby="h-series">
       <h2 id="h-series">Series</h2>
-      <SeriesList series={recentSeries} label={`Series of ${name}`} />
-      {
-        olderSeries.length > 0 && (
-          <Disclosure summary={`Show all ${t.series.length} series`}>
-            <SeriesList series={olderSeries} label={`Older series of ${name}`} />
-          </Disclosure>
-        )
-      }
+      <TeamSeriesSection series={t.series} name={name} />
     </section>
 
     <section aria-labelledby="h-heroes">

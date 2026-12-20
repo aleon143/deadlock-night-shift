@@ -69,6 +69,48 @@ test.describe('declutter: team page', () => {
   });
 });
 
+// The committed fixture has no team with more than 6 series or 5 patches, so the long-list
+// disclosures are exercised through gallery samples (10 series, 8 patch rows, the last unknown).
+test.describe('declutter: long-list sections (gallery samples)', () => {
+  const sampleIds = Array.from({ length: 10 }, (_, i) => `sample-series-${String(i + 1).padStart(2, '0')}`);
+
+  test('team series: 6 visible in order, the rest behind "Show all 10 series"', async ({ page }) => {
+    await page.goto('/dev/components/');
+    const root = page.locator('#team-series-sample');
+    const visible = root.locator('> ul.series-list > li.series');
+    await expect(visible).toHaveCount(6);
+    expect(await visible.evaluateAll((els) => els.map((e) => e.getAttribute('data-series')))).toEqual(sampleIds.slice(0, 6));
+    const details = root.locator('details');
+    await expect(details.locator('summary')).toHaveText('Show all 10 series');
+    await expect(details).not.toHaveAttribute('open', '');
+    await details.locator('summary').click();
+    const all = root.locator('li.series');
+    await expect(all).toHaveCount(10);
+    expect(await all.evaluateAll((els) => els.map((e) => e.getAttribute('data-series')))).toEqual(sampleIds);
+  });
+
+  test('patch trend: the last 5 known patches, the full table behind "Show all 8 patches"', async ({ page }) => {
+    await page.goto('/dev/components/');
+    const root = page.locator('#patch-trend-sample');
+    const recent = root.locator('#by-patch-recent-scroll tbody tr');
+    await expect(recent).toHaveCount(5);
+    const firstCells = async (rows: typeof recent) => rows.evaluateAll((els) => els.map((e) => e.querySelector('th, td')?.textContent?.trim()));
+    expect(await firstCells(recent)).toEqual([3, 4, 5, 6, 7].map((n) => expect.stringContaining(`Sample patch ${n}`)));
+    const details = root.locator('details');
+    await expect(details.locator('summary')).toHaveText('Show all 8 patches');
+    await expect(details).not.toHaveAttribute('open', '');
+    await details.locator('summary').click();
+    await expect(details.locator('#by-patch-scroll tbody tr')).toHaveCount(8);
+  });
+
+  test('patch trend: the preview note describes its own scope', async ({ page }) => {
+    await page.goto('/dev/components/');
+    const root = page.locator('#patch-trend-sample');
+    await expect(root.locator('#by-patch-recent-scroll')).toBeAttached();
+    await expect(root.getByText(/The five most recent patches/)).toHaveCount(1);
+  });
+});
+
 test('gallery: disclosure opens with the keyboard', async ({ page }) => {
   await page.goto('/dev/components/');
   const summary = page.locator('#disclosure-sample summary');
@@ -128,8 +170,11 @@ test.describe('declutter: hero and match', () => {
     await section.locator('summary').click();
     const header = section.getByRole('columnheader', { name: /^Objective/ });
     await expect(header).toBeVisible();
-    await header.getByRole('button').click();
-    await expect(header).toHaveAttribute('aria-sort', 'ascending');
+    // The table hydrates once it is shown; a click before that does nothing, so retry it.
+    await expect(async () => {
+      await header.getByRole('button').click();
+      await expect(header).toHaveAttribute('aria-sort', 'ascending', { timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
   });
 });
 
