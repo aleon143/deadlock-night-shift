@@ -395,12 +395,6 @@ main section > h2:not(.card h2, .visually-hidden)::before,
     color: var(--text-muted);
   }
 
-/* Moon icon at the start of a card meta line. */
-.meta-moon {
-  margin-inline-end: var(--space-1);
-  display: inline-flex;
-}
-
 /* ── Starfield ─────────────────────────────────────────────────── */
 /* Decorative night sky behind page titles: 12 static dots, all visible (--text at 15 % alpha, so
    --text-muted stays above 4.5:1 on the brightest pixel), no animation. */
