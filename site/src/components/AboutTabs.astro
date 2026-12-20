@@ -39,7 +39,8 @@ const { current, label = ABOUT_LABEL } = Astro.props;
     display: flex;
     gap: var(--space-1);
     margin: 0 auto;
-    padding-block: 0;
+    /* Room for the 2px focus ring: overflow-x: auto also clips vertically. */
+    padding-block: var(--space-1);
     list-style: none;
     overflow-x: auto;
   }
@@ -67,7 +68,7 @@ const { current, label = ABOUT_LABEL } = Astro.props;
     position: absolute;
     left: var(--space-3);
     right: var(--space-3);
-    bottom: 0;
+    bottom: calc(-1 * var(--space-1));
     height: 2px;
     background: var(--accent);
     box-shadow: 0 0 8px 1px var(--glow);

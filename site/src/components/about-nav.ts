@@ -26,12 +26,22 @@ export interface MainNavItem {
   label: string;
   path: string;
   active: boolean;
+  /** `page` on the link to the page shown; `true` on the About link from Coverage or Data (its section, not its page). */
+  ariaCurrent: 'page' | 'true' | undefined;
 }
 
 /** Main nav items: `NAV` with the three About pages folded into one "About the data" link at the end. */
 export function mainNav(current: NavKey | undefined): MainNavItem[] {
   return [
-    ...NAV.filter((item) => !ABOUT_KEYS.has(item.key)).map((item) => ({ label: item.label, path: item.path, active: current === item.key })),
-    { label: ABOUT_LABEL, path: 'glossary/', active: current !== undefined && ABOUT_KEYS.has(current) },
+    ...NAV.filter((item) => !ABOUT_KEYS.has(item.key)).map((item) => {
+      const active = current === item.key;
+      return { label: item.label, path: item.path, active, ariaCurrent: active ? ('page' as const) : undefined };
+    }),
+    {
+      label: ABOUT_LABEL,
+      path: 'glossary/',
+      active: current !== undefined && ABOUT_KEYS.has(current),
+      ariaCurrent: current === 'glossary' ? 'page' : current !== undefined && ABOUT_KEYS.has(current) ? 'true' : undefined,
+    },
   ];
 }

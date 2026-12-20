@@ -29,17 +29,45 @@ for (const p of PAGES) {
     await expect(page.getByRole('heading', { level: 1, name: p.h1 })).toBeVisible();
 
     const main = page.getByRole('navigation', { name: 'Main' });
-    await expect(main.getByRole('link', { name: 'About the data', exact: true })).toHaveAttribute('aria-current', 'page');
-    await expect(main.locator('[aria-current="page"]')).toHaveCount(1);
+    // The About link leads to /glossary/: "page" there, "true" (current section) on Coverage and Data.
+    const aboutCurrent = p.path === '/glossary/' ? 'page' : 'true';
+    await expect(main.getByRole('link', { name: 'About the data', exact: true })).toHaveAttribute('aria-current', aboutCurrent);
+    await expect(main.locator('[aria-current]')).toHaveCount(1);
 
     const tabs = page.getByRole('navigation', { name: 'About the data' });
     await expect(tabs.getByRole('link')).toHaveText(PAGES.map((x) => x.tab));
     await expect(tabs.locator('[aria-current="page"]')).toHaveCount(1);
     await expect(tabs.getByRole('link', { name: p.tab, exact: true })).toHaveAttribute('aria-current', 'page');
 
+    // The focus ring is not clipped by the scrolling strip: the ul leaves room above and below the links.
+    const room = await tabs.evaluate((nav) => {
+      const ul = nav.querySelector('ul')?.getBoundingClientRect();
+      const a = nav.querySelector('a')?.getBoundingClientRect();
+      if (!ul || !a) return { top: -1, bottom: -1 };
+      return { top: a.top - ul.top, bottom: ul.bottom - a.bottom };
+    });
+    expect(room.top).toBeGreaterThanOrEqual(2);
+    expect(room.bottom).toBeGreaterThanOrEqual(2);
+
     await expectNoSeriousA11yViolations(page);
   });
 }
+
+test('at 375px the About the data nav link stays on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/coverage/');
+  const link = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About the data', exact: true });
+  await link.scrollIntoViewIfNeeded();
+  // One line of text: the label's line boxes all share one top.
+  const fits = await link.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+    return { white: getComputedStyle(el).whiteSpace, lines: tops.size };
+  });
+  expect(fits.white).toBe('nowrap');
+  expect(fits.lines).toBe(1);
+});
 
 test('the tabs navigate between the three pages, by click and by keyboard', async ({ page }) => {
   await page.goto('/');

@@ -169,6 +169,9 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | CLR-15 | Clarity Codex r6 | P2 | `leaderboard_total` said every player is ranked; players with no recorded value are not | Fix | Both glossary copies: "ranks every player with a recorded value, with no minimum-games requirement"; the missing-value e2e checks the linked entry | Yes (r7) |
 | ID-1 | Bold title Codex r1 | P2 | Phone header wraps onto three rows at 375 px (search under the brand) | Dispute | Pre-existing: the live site before this branch measures brand 8–30, search 34–66, nav 70–110 at 375 px, the same three rows; the spec line claiming "brand and search on row one" at every width was wrong and is corrected. The header e2e now pins brand, search and nav order at 375/768/1280 (one row from 768) | Yes (r2) |
 | ID-2 | Bold title Codex r2 | P2 | Series and game button links replaced the §13 2px focus ring with the hover glow | Fix | A later `:focus-visible` rule restores `var(--focus-ring)` on both links; the e2e focuses each link and asserts the 2px ring | Yes (r3) |
+| AB-1 | About tabs Codex r1 | P2 | At 375 px "About the data" could wrap inside the 40 px nav link | Fix | `.nav a` gets `white-space: nowrap`; e2e checks the link is one line at 375 px | Pending (r2) |
+| AB-2 | About tabs Codex r1 | P2 | The tab strip's `overflow-x: auto` clipped the focus ring vertically | Fix | The strip's list gets `--space-1` vertical padding (underline kept on the border); e2e checks the room above and below the links | Pending (r2) |
+| AB-3 | About tabs Codex r1 | P2 | Coverage and Data marked the /glossary/ nav link `aria-current="page"` | Fix | `aria-current="true"` (current section) there, `"page"` only on /glossary/; nav CSS styles any `aria-current`; e2e updated | Pending (r2) |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

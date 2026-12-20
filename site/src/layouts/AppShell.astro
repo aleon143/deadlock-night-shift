@@ -59,7 +59,7 @@ const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Sh
             {
               navItems.map((item) => (
                 <li>
-                  <a href={href(item.path)} aria-current={item.active ? 'page' : undefined}>
+                  <a href={href(item.path)} aria-current={item.ariaCurrent}>
                     {item.label}
                   </a>
                 </li>
@@ -241,16 +241,17 @@ const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Sh
     color: var(--text-muted);
     font-size: var(--text-sm);
     font-weight: 500;
+    white-space: nowrap;
     text-decoration: none;
     transition: color var(--duration-fast) var(--ease-out);
   }
   .nav a:hover {
     color: var(--text);
   }
-  .nav a[aria-current='page'] {
+  .nav a[aria-current] {
     color: var(--text);
   }
-  .nav a[aria-current='page']::after {
+  .nav a[aria-current]::after {
     content: '';
     position: absolute;
     left: var(--space-3);
