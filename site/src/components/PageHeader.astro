@@ -4,7 +4,6 @@ import { assetHref } from '../lib/nav';
 import type { MoonInfo } from '../lib/moon';
 import { moonPhase } from '../lib/moon';
 import MoonCity from './MoonCity.astro';
-import MoonPhase from './MoonPhase.svelte';
 /**
  * Page header with "the beam": a narrow, soft shaft of accent light falling
  * from the top centre (~6% opacity). One per page, never behind data.
@@ -24,18 +23,16 @@ interface Props {
   logo?: string | null;
   /** Short header (default). `false` keeps the tall header with the beam, for the home page. */
   compact?: boolean;
-  /** Moon phase of the page's date, drawn before the eyebrow text. */
-  moon?: MoonInfo | null;
-  /** Moon over the city for a page tied to one week (match, series): that week's moon. Defaults to `moon`; null draws none. */
+  /** Moon over the city for a page tied to one week (match, series): that week's moon. Undefined or null draws none. */
   cityMoon?: MoonInfo | null;
   /** List and directory pages: Moon over the city shows today's moon (the build date's, updated on load). Pages without it and without a date draw no moon. */
   liveMoon?: boolean;
 }
-const { title, eyebrow, subtitle, art = null, logo = null, compact = true, moon = null, cityMoon: cityMoonProp, liveMoon = false } = Astro.props;
+const { title, eyebrow, subtitle, art = null, logo = null, compact = true, cityMoon: cityMoonProp, liveMoon = false } = Astro.props;
 const logoSrc = assetHref(logo);
 const background = art ? assetHref(art.background) : null;
 /* Live (list) pages: today's moon; dated pages: their week's moon; otherwise none. */
-const cityMoon = background ? (liveMoon ? moonPhase(new Date().toISOString()) : (cityMoonProp === undefined ? moon : cityMoonProp)) : null;
+const cityMoon = background ? (liveMoon ? moonPhase(new Date().toISOString()) : (cityMoonProp ?? null)) : null;
 const edge = liftHeroColour(art?.accent ?? null);
 ---
 
@@ -65,12 +62,7 @@ const edge = liftHeroColour(art?.accent ?? null);
         </span>
       )}
       <div class="titles">
-        {(eyebrow || moon) && (
-          <p class="eyebrow">
-            {moon && <MoonPhase phase={moon} size={22} />}
-            {eyebrow}
-          </p>
-        )}
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
         <h1>{title}</h1>
         {subtitle && <p class="subtitle" title={compact ? subtitle : undefined}>{subtitle}</p>}
       </div>
@@ -183,6 +175,10 @@ const edge = liftHeroColour(art?.accent ?? null);
   }
   .compact h1 {
     font-size: var(--text-xl);
+  }
+  /* The home title (non-compact) is the heaviest Cinzel. */
+  .page-header:not(.compact) h1 {
+    font-weight: 900;
   }
   .compact .inner {
     padding-bottom: var(--space-4);

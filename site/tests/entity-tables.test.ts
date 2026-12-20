@@ -40,7 +40,6 @@ import {
 import { rate, summarizePlayerRows } from '../src/lib/metrics';
 import { href } from '../src/lib/nav';
 import { filterFacts, resolveScope } from '../src/lib/scope';
-import { moonPhase } from '../src/lib/moon';
 import type { RichCell } from '../src/lib/table-types';
 
 const facts = JSON.parse(
@@ -177,22 +176,6 @@ describe('events list', () => {
     expect(rows[0]?.cells.not_counted).toBeNull();
   });
 
-  it('gives each dated event the moon phase of its start date, and none when undated', () => {
-    const rows = eventListRows(facts.dimensions, coverage, () => true);
-    const dated = facts.dimensions.events.filter((e) => e.start_date);
-    expect(dated.length).toBeGreaterThan(0);
-    for (const e of dated) {
-      expect(rich(rows.find((r) => r.id === e.event_id)?.cells.date).moon).toEqual(moonPhase(e.start_date));
-    }
-    const undated = {
-      ...facts.dimensions,
-      events: facts.dimensions.events.map((e) => ({ ...e, start_date: null })),
-    };
-    for (const row of eventListRows(undated, coverage, () => true)) {
-      expect('moon' in rich(row.cells.date)).toBe(false);
-    }
-  });
-
   describe('"Not counted" cell', () => {
     const zero = { pending_api: 0, eligible: 0, eligible_no_sides: 0, forfeit: 0, unavailable: 0, rejected: 0 };
     it('is a dash without a link when every game is fully counted', () => {
@@ -308,35 +291,27 @@ describe('event page', () => {
       first_start_time: '2026-12-11T10:00:00Z',
       games: [game({})],
     };
-    const view = seriesView(series, null);
+    const view = seriesView(series);
     expect(view.score).toBe('2–1');
     expect(view.result).toBe('A won (awarded)');
     expect(view.teamA.won).toBe(true);
     expect(view.teamB.won).toBe(false);
-    expect(view.moon).toBeNull();
     expect(view.teamA.outcome).toBe('won');
     expect(view.teamB.outcome).toBe('lost');
     expect(view.awarded).toBe(true);
     expect(view.teamA.logo).toBeNull();
-    const withLogo = seriesView({ ...series, team_a: { ...series.team_a, logo: 'data/teams/a/logo.webp' } }, null);
+    const withLogo = seriesView({ ...series, team_a: { ...series.team_a, logo: 'data/teams/a/logo.webp' } });
     expect(withLogo.teamA.logo).toBe(href('data/teams/a/logo.webp'));
     expect(withLogo.teamB.logo).toBeNull();
-    // One week, one moon: the series gets its event's start_date moon, whatever its own timestamp says.
-    const starts = new Map([[series.event.event_id, '2026-12-11']]);
-    const late = { ...series, first_start_time: '2026-12-20T10:00:00Z' };
-    expect(moonPhase('2026-12-20T10:00:00Z')?.index).not.toBe(moonPhase('2026-12-11')?.index);
-    expect(seriesView(late, starts).moon).toEqual(moonPhase('2026-12-11'));
-    expect(seriesView({ ...late, first_start_time: null }, starts).moon).toEqual(moonPhase('2026-12-11'));
-    expect(seriesView(late, new Map()).moon).toBeNull();
-    const awarded00 = seriesView({ ...series, score: { team_a: 0, team_b: 0 } }, null);
+    const awarded00 = seriesView({ ...series, score: { team_a: 0, team_b: 0 } });
     expect(awarded00.teamA.outcome).toBe('won');
     expect(awarded00.awarded).toBe(true);
-    const noResult = seriesView({ ...series, result_source: 'none' }, null);
+    const noResult = seriesView({ ...series, result_source: 'none' });
     expect(noResult.teamA).toMatchObject({ outcome: 'none', won: false });
     expect(noResult.awarded).toBe(false);
     expect(view.meta).toBe('Event · Finals · No region · BO3 · 11 Dec 2026');
     expect([view.scoreA, view.scoreB]).toEqual([2, 1]);
-    expect(seriesView({ ...series, winner: null, result_source: 'none', status: 'in_progress' }, null).result).toBe('In progress');
+    expect(seriesView({ ...series, winner: null, result_source: 'none', status: 'in_progress' }).result).toBe('In progress');
     // The home card's result line says "won" only for a counted result (Codex winners r1).
     expect(latestResultText(series)).toBe('A won');
     expect(latestResultText({ ...series, result_source: 'inferred' })).toBe('A won');

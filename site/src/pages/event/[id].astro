@@ -41,7 +41,7 @@ const ungrouped = gameLinks(event.ungrouped_games);
   current="events"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Events', href: href('events/') }, { label: event.event.name }]}
 >
-  <PageHeader moon={moonPhase(event.start_date)} art={eventHeaderArt(event)} eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={eventSubtitle(dates, event.regions)} />
+  <PageHeader cityMoon={moonPhase(event.start_date)} art={eventHeaderArt(event)} eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={eventSubtitle(dates, event.regions)} />
   <div class="container page">
     <p class="muted sample">
       {event.scope.label} · {event.series.length} series · {event.ungrouped_games.length} ungrouped games · <a href={`${href('glossary/')}#standings`}>How it's counted</a>

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import MoonPhase from './MoonPhase.svelte';
   import type { Cell, CellKind, Column, RichCell, TableRow } from '../lib/table-types';
   import { nextSort, sortRows, type SortState } from '../lib/sort';
   import { pageInfo, pageItems, pagerItems } from '../lib/paginate';
@@ -327,9 +326,7 @@
                         {#if r?.href}<a class="entity" href={r.href}>{r.text}</a>{:else}<span>{r?.text ?? formatCell(cell, col.kind)}</span>{/if}
                       </span>
                     {:else if r?.href}
-                      {#if r.moon}<span class="moon-cell"><MoonPhase phase={r.moon} size={20} /><a class="entity" href={r.href}>{r.text}</a></span>{:else}<a class="entity" href={r.href}>{r.text}</a>{/if}
-                    {:else if r?.moon}
-                      <span class="moon-cell"><MoonPhase phase={r.moon} size={20} />{r.text}</span>
+                      <a class="entity" href={r.href}>{r.text}</a>
                     {:else}
                       {formatCell(cell, col.kind)}
                     {/if}
@@ -692,12 +689,6 @@
     box-shadow:
       inset -1px 0 0 var(--border),
       inset 0 -2px 0 var(--accent);
-  }
-
-  .moon-cell {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
   }
 
   /* Results: a cell with an outcome is green (won) or red (lost) text; a team cell (entity column)

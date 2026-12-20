@@ -5,9 +5,7 @@
  * from `seriesView()` in entity-tables.ts.
  */
 import type { SeriesSummary } from '../lib/contracts.gen';
-import { eventStartDates, seriesView } from '../lib/entity-tables';
-import { hasData, loadMatches } from '../lib/data';
-import MoonPhase from './MoonPhase.svelte';
+import { seriesView } from '../lib/entity-tables';
 import EmptyState from './EmptyState.svelte';
 import ResultTag from './ResultTag.astro';
 import { href } from '../lib/nav';
@@ -21,8 +19,7 @@ interface Props {
   emptyMessage?: string;
 }
 const { series, label, level = 3, emptyMessage = 'No series recorded yet.' } = Astro.props;
-const startDates = hasData('pages/matches.json') ? eventStartDates(loadMatches().dimensions) : null;
-const views = series.map((s) => seriesView(s, startDates));
+const views = series.map((s) => seriesView(s));
 const Title = `h${level}` as 'h3' | 'h4';
 ---
 
@@ -52,7 +49,6 @@ const Title = `h${level}` as 'h3' | 'h4';
             <p class:list={['result', s.teamA.outcome !== 'none' && 'visually-hidden']}>{s.result}</p>
           </div>
           <p class="meta muted">
-            {s.moon && <span class="meta-moon"><MoonPhase phase={s.moon} size={18} /></span>}
             {s.meta}
           </p>
           <a class="details" href={href(`series/${s.id}/`)} aria-label={`Series preview and result: ${s.title}`}>Series preview and result</a>
