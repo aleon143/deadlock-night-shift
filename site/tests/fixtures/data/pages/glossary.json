@@ -218,7 +218,7 @@
     },
     {
       "available": true,
-      "definition": "A total ranking sums the raw per-game values (wins, souls, damage, healing and so on) over the player's games in scope. It ranks every player with no games threshold, and it is not a rate: win rate total is wins, souls per minute total is souls. A total from fewer than 10 games carries a Low sample badge.",
+      "definition": "A total ranking sums the raw per-game values (wins, souls, damage, healing and so on) over the player's games in scope. It ranks every player with a recorded value, with no minimum-games requirement, and it is not a rate: win rate total is wins, souls per minute total is souls. A total from fewer than 10 games carries a Low sample badge.",
       "eligibility": ["eligible", "eligible_no_sides"],
       "facts_source": ["player_match.*"],
       "formula": "Σ value per game, over the player's games in scope",

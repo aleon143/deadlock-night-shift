@@ -314,7 +314,7 @@
   {
     "metric_id": "leaderboard_total",
     "name": "Leaderboard total",
-    "definition": "A total ranking sums the raw per-game values (wins, souls, damage, healing and so on) over the player's games in scope. It ranks every player with no games threshold, and it is not a rate: win rate total is wins, souls per minute total is souls. A total from fewer than 10 games carries a Low sample badge.",
+    "definition": "A total ranking sums the raw per-game values (wins, souls, damage, healing and so on) over the player's games in scope. It ranks every player with a recorded value, with no minimum-games requirement, and it is not a rate: win rate total is wins, souls per minute total is souls. A total from fewer than 10 games carries a Low sample badge.",
     "formula": "Σ value per game, over the player's games in scope",
     "unit": "count",
     "eligibility": [

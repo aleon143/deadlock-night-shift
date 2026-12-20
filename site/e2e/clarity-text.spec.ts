@@ -93,7 +93,7 @@ test.describe('clarity: less text', () => {
   test('glossary: the leaderboard total rule shows its low-sample threshold', async ({ page }) => {
     await page.goto('/glossary/');
     const entry = page.locator('#leaderboard_total').first();
-    await expect(entry).toContainText('no games threshold');
+    await expect(entry).toContainText('every player with a recorded value, with no minimum-games requirement');
     await expect(entry).toContainText('fewer than 10 games carries a Low sample badge');
     await expect(entry).toContainText('Flagged under 10 games');
     await expect(entry).not.toContainText('No threshold');
