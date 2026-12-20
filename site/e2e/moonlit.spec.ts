@@ -155,8 +155,9 @@ test.describe('moonlit week strip', () => {
 
   test('moonlit: winning result cards glow green, on both sides', async ({ page }) => {
     await page.goto('/');
-    const glowColor = 'rgba(90, 209, 154, 0.4)';
-    const hoverGlow = 'rgba(90, 209, 154, 0.3)';
+    // color-mix() over --win (90 209 154) serialises as color(srgb ...) in computed styles.
+    const glowColor = 'color(srgb 0.352941 0.819608 0.603922 / 0.4)';
+    const hoverGlow = 'color(srgb 0.352941 0.819608 0.603922 / 0.3)';
     const unusedGlow = await page.evaluate(() => {
       const probe = document.createElement('i');
       probe.style.color = 'var(--glow)';

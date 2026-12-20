@@ -519,10 +519,12 @@
   }
   /* Subtle zebra and a clear hover tint. */
   tbody tr:nth-child(even) > td {
-    background-color: rgb(255 255 255 / 0.025);
+    background-color: color-mix(in srgb, var(--text) 2.5%, transparent);
   }
   tbody tr:hover > * {
-    background-color: var(--surface-2);
+    /* Base --surface-1 under the 12% accent tint keeps --loss and negative values at 4.5:1+
+       (tokens.test.ts checks the composite; --surface-2 under it measured 4.30:1). */
+    background-color: var(--surface-1);
     background-image: linear-gradient(var(--accent-tint), var(--accent-tint));
   }
   tbody tr:last-child > * {

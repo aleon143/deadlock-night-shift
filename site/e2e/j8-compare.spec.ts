@@ -54,6 +54,11 @@ test.describe('J8 compare two players', () => {
     // Default pool is 10 games: a player with fewer is not ranked yet (the fixture's players;
     // on a full export both players of the pair have more and are ranked).
     const fewest = Math.min(...[A, B].map((p) => players.find((r) => r.player.account_id === p.account_id)?.games ?? 0));
+    // The caption states the threshold only: no player count, since the scope total includes
+    // players under the pool (Clarity CLR-1, regression of P5-1).
+    const note = page.locator('#compare-stats-note');
+    await expect(note).toHaveText('Percentiles need 10+ games');
+    await expect(note).not.toContainText(/\d+ players/);
     const unranked = page.getByTestId('compare-percentiles').getByText('Under 10 games');
     if (fewest < 10) await expect(unranked.first()).toBeVisible();
     else await expect(unranked).toHaveCount(0);

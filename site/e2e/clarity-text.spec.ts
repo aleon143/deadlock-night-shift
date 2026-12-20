@@ -56,6 +56,24 @@ test.describe('clarity: less text', () => {
     });
   }
 
+  test('leaderboards: the link follows the selected board', async ({ page }) => {
+    await page.goto('/leaderboards/?metric=kda');
+    await waitForIslands(page);
+    await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#kda$/);
+    await page.goto('/leaderboards/?metric=games');
+    await waitForIslands(page);
+    await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#games$/);
+  });
+
+  for (const path of ['/teams/', '/team/cloud9/']) {
+    test(`${path}: records name the known-sides rule and link to the series rule`, async ({ page }) => {
+      await page.goto(path);
+      await waitForIslands(page);
+      await expect(page.getByText('Records count games with both sides known.')).toHaveCount(1);
+      await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#series_result$/);
+    });
+  }
+
   test('the glossary anchors exist', async ({ page }) => {
     await page.goto('/glossary/');
     for (const id of ['win_rate', 'pick_rate', 'series_result', 'percentile', 'games']) {
@@ -66,7 +84,9 @@ test.describe('clarity: less text', () => {
   test('events: one line with a link to coverage', async ({ page }) => {
     await page.goto('/events/');
     const note = page.locator('#not-counted-note');
-    await expect(note).toHaveText(/^\s*Pending, forfeit and rejected games are not counted\. See coverage\.\s*$/);
+    await expect(note).toHaveText(
+      /^\s*Games without sides count for players and heroes only\. Pending, forfeit and rejected games are not counted\. See coverage\.\s*$/,
+    );
     await expect(note.getByRole('link', { name: 'See coverage' })).toHaveAttribute('href', /coverage\/$/);
   });
 });

@@ -88,7 +88,7 @@
   const note = $derived(
     view === null
       ? ''
-      : `Percentiles among ${view.scopePlayers} players with ${view.minGames}+ games`,
+      : `Percentiles need ${view.minGames}+ games`,
   );
 
   async function ensureFacts() {

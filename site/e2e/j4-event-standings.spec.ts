@@ -58,6 +58,7 @@ test.describe('J4 event standings → series → match', () => {
     const header = table.getByRole('columnheader', { name: /^Not counted/ });
     // Visible on touch screens too (the header title is a tooltip): games without sides are inside Counted games.
     const note = page.locator('#not-counted-note');
+    await expect(note).toContainText('Games without sides count for players and heroes only.');
     await expect(note).toContainText('Pending, forfeit and rejected games are not counted.');
     await expect(note.getByRole('link', { name: 'See coverage' })).toHaveAttribute('href', /coverage\/$/);
     // The header explains the three parts to screen readers and in its tooltip.

@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { waitForIslands } from './journey-utils';
+import type { PageMatches } from '../src/lib/contracts.gen';
+import { fixture, waitForIslands } from './journey-utils';
 
 // Clarity: green winner, red loser, everywhere a result is shown (computed colours).
 const WIN = 'rgb(90, 209, 154)'; // --win
@@ -58,9 +59,21 @@ test.describe('result colours', () => {
     expect(await lost.evaluate((el) => getComputedStyle(el).boxShadow)).toContain(`${LOSS} 3px 0px 0px 0px inset`);
     expect(await won.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('rgba(90, 209, 154, 0.16)');
     expect(await lost.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('rgba(255, 107, 107, 0.12)');
-    // The Winner column still names the winning team in text.
-    const winnerName = (await won.locator('a.entity').innerText()).trim();
-    await expect(row.getByText(winnerName).first()).toBeVisible();
+    // The Winner column (found by its header) names the fixture's winning side, in text.
+    const headers = await page.locator('thead th').allInnerTexts();
+    const winnerCol = headers.findIndex((h) => h.trim().toLowerCase().startsWith('winner'));
+    expect(winnerCol).toBeGreaterThanOrEqual(0);
+    const matchId = Number((await row.locator('a[href*="/match/"]').first().getAttribute('href'))?.match(/\/match\/(\d+)/)?.[1]);
+    const fx = fixture<PageMatches>('pages/matches.json').rows.find((r) => r.match_id === matchId);
+    if (!fx || !fx.winning_side) throw new Error(`fixture match ${matchId} has no winning side`);
+    const winnerTeam = fx.winning_side === 'amber' ? fx.amber : fx.sapphire;
+    const loserTeam = fx.winning_side === 'amber' ? fx.sapphire : fx.amber;
+    if (!winnerTeam || !loserTeam) throw new Error('fixture match has an unknown side');
+    const winnerCell = row.locator('td, th').nth(winnerCol);
+    await expect(winnerCell).toContainText(winnerTeam.name);
+    await expect(winnerCell).not.toContainText(loserTeam.name);
+    expect((await won.locator('a.entity').innerText()).trim()).toBe(winnerTeam.name);
+    expect((await lost.locator('a.entity').innerText()).trim()).toBe(loserTeam.name);
   });
 
   test('match page: winning board green, losing board red, side tags stay', async ({ page }) => {
@@ -82,12 +95,67 @@ test.describe('result colours', () => {
     expect(await prop(page.locator('nav.strip .wname').first(), 'color')).toBe(WIN);
   });
 
-  test('series page recent form: Won is green, Lost is red', async ({ page }) => {
+  test('series page: recent form has three wins in green and one loss in red', async ({ page }) => {
+    // Fixture: Buff Enjoyers 1 win; Abrahams won, lost, won.
     await page.goto('/series/ns-week-04-eu-finals/');
     await waitForIslands(page);
     const won = page.locator('td.out-won');
     const lost = page.locator('td.out-lost');
-    if ((await won.count()) > 0) expect(await prop(won.first(), 'color')).toBe(WIN);
-    if ((await lost.count()) > 0) expect(await prop(lost.first(), 'color')).toBe(LOSS);
+    await expect(won).toHaveCount(3);
+    await expect(lost).toHaveCount(1);
+    for (let i = 0; i < 3; i++) expect(await prop(won.nth(i), 'color')).toBe(WIN);
+    expect(await prop(lost.first(), 'color')).toBe(LOSS);
+    await expect(won.first()).toHaveText('Won');
+    await expect(lost.first()).toHaveText('Lost');
+  });
+
+  test('series page: the decided score is green for the winner and red for the loser', async ({ page }) => {
+    // Fixture: Buff Enjoyers 1, Abrahams 2 (Abrahams, team B, won).
+    await page.goto('/series/ns-week-04-eu-finals/');
+    const score = page.getByTestId('series-score');
+    await expect(score).toHaveText('1–2');
+    expect(await prop(score.locator('[data-outcome="lost"]'), 'color')).toBe(LOSS);
+    expect(await prop(score.locator('[data-outcome="won"]'), 'color')).toBe(WIN);
+    await expect(score.locator('[data-outcome="lost"]')).toHaveText('1');
+    await expect(score.locator('[data-outcome="won"]')).toHaveText('2');
+  });
+
+  test('home latest-event final: winner green, loser red', async ({ page }) => {
+    await page.goto('/');
+    const finals = page.getByTestId('latest-event').locator('.final');
+    const n = await finals.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      const final = finals.nth(i);
+      expect(await prop(final.locator('strong.won'), 'color')).toBe(WIN);
+      expect(await prop(final.locator('.lost').last(), 'color')).toBe(LOSS);
+    }
+  });
+
+  test('team page head-to-head: a leading record is green, a trailing one red, level neutral', async ({ page }) => {
+    await page.goto('/team/cloud9/');
+    await waitForIslands(page);
+    const table = page.getByRole('table', { name: /head-to-head/i }).first();
+    await expect(table).toBeVisible();
+    const cells = table.locator('tbody td.out-won, tbody td.out-lost');
+    const count = await cells.count();
+    expect(count).toBeGreaterThan(0);
+    for (let i = 0; i < count; i++) {
+      const cell = cells.nth(i);
+      const text = (await cell.innerText()).trim();
+      const [w, l] = text.split('–').map(Number) as [number, number];
+      const cls = (await cell.getAttribute('class')) ?? '';
+      expect(cls.includes('out-won')).toBe(w > l);
+      expect(cls.includes('out-lost')).toBe(w < l);
+      expect(await prop(cell, 'color')).toBe(w > l ? WIN : LOSS);
+    }
+  });
+
+  test('event standings W–L records stay neutral (season records), Diff carries the colour', async ({ page }) => {
+    await page.goto('/event/ns-week-04/');
+    await waitForIslands(page);
+    const standings = page.locator('table').filter({ has: page.getByRole('columnheader', { name: 'Series W–L' }) }).first();
+    await expect(standings).toBeVisible();
+    await expect(standings.locator('td.out-won, td.out-lost')).toHaveCount(0);
   });
 });
