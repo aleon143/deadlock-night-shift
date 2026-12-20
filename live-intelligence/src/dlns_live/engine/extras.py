@@ -106,6 +106,9 @@ class ExtraTracker:
         self.countdown_ok: dict[str, list[tuple[int, int] | None]] = {
             s: [None] * 6 for s in SCREENS
         }
+        # Projected respawn (game time) of the last death counted per portrait, from its
+        # countdown; a countdown that ends there is the same death read again.
+        self.episode_end: dict[str, list[int | None]] = {s: [None] * 6 for s in SCREENS}
         self.rejuv = {s: DebouncedFlag(3, 3) for s in SCREENS}
         self.rejuv_seen_t: dict[str, int | None] = {s: None for s in SCREENS}
         self.rejuv_vote_t: dict[str, int | None] = {s: None for s in SCREENS}  # any reading
@@ -279,6 +282,10 @@ class ExtraTracker:
                         # (a 5 read twice at 80 s of 112691800, nobody dead).
                         if drop >= 1 and abs(drop - (t - prev[1])) <= COUNTDOWN_TOL_S:
                             self.countdown_ok[s][i] = (value, t)
+                    if value <= 0:
+                        # The timer has run out: an earlier reading no longer shows a dead
+                        # player (Codex week-40 r1 #3).
+                        self.countdown_ok[s][i] = None
                     self.respawn[s][i] = (value, t)
                 if p.get("rejuv") is not None and p.get("rejuv_conf", 0) >= MIN_CONF:
                     votes.append(bool(p["rejuv"]))
@@ -327,6 +334,11 @@ class ExtraTracker:
             self.rejuv[s].break_run()
             self.respawn[s] = [None] * 6
             self.countdown_ok[s] = [None] * 6
+            self.episode_end[s] = [None] * 6
+        # Witness boundary (Codex week-40 r1 #9): a kill line seen before the break cannot
+        # witness a death found after it. The engine settles deaths waiting for a line first.
+        self.feed_tracker.open = []
+        self.feed_tracker.closed = []
 
     # --- derived -----------------------------------------------------------------------------
 
@@ -358,6 +370,29 @@ class ExtraTracker:
         """The portrait shows a respawn countdown that has ticked with the game clock."""
         ok = self.countdown_ok[screen][slot]
         return ok is not None and 0 <= t - ok[1] <= COUNTDOWN_FRESH_S and ok[0] - (t - ok[1]) > 0
+
+    def countdown_end(self, screen: str, slot: int, t: int) -> int | None:
+        """Game time the countdown in evidence now runs out at, or None."""
+        ok = self.countdown_ok[screen][slot]
+        if ok is None or not 0 <= t - ok[1] <= COUNTDOWN_FRESH_S:
+            return None
+        return ok[1] + ok[0]
+
+    def note_dead(self, screen: str, slot: int, t: int, new: bool = False) -> None:
+        """The engine holds this portrait dead (`new`: a death it has just counted). The
+        death's projected respawn comes from its countdown, as soon as one is read."""
+        end = self.countdown_end(screen, slot, t)
+        if new or end is not None:
+            self.episode_end[screen][slot] = end
+
+    def continues_death(self, screen: str, slot: int, t: int) -> bool:
+        """A countdown that ends where the last counted death of this portrait ends, read
+        before then: the same respawn seen again after its evidence lapsed (Codex week-40
+        r1 #3), not a second death."""
+        end, now = self.episode_end[screen][slot], self.countdown_end(screen, slot, t)
+        if end is None or now is None:
+            return False
+        return t < end and abs(now - end) <= 2 * COUNTDOWN_TOL_S
 
     def rejuv_active(self, screen: str, t: int) -> float | None:
         seen = self.rejuv_seen_t[screen]
