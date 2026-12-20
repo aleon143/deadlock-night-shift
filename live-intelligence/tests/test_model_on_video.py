@@ -32,7 +32,7 @@ def _tick(t, features):
 
 
 def _setup(monkeypatch, ticks, ts=600):
-    monkeypatch.setattr(mov, "run_engine", lambda scan: (None, ticks))
+    monkeypatch.setattr(mov, "run_engine", lambda scan, **kw: (None, ticks))
     monkeypatch.setattr(mov, "load_match", lambda mid: {})
     monkeypatch.setattr(mov, "snapshot_rows", lambda p: [{"game_time_s": ts, "label": 1}])
     monkeypatch.setattr(mov, "normalize_match", lambda p: SimpleNamespace(snapshot_times=[ts]))
