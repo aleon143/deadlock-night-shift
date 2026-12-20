@@ -122,4 +122,54 @@ test.describe('moonlit week strip', () => {
     await expect(page.locator('#week-strip-sample li')).not.toHaveCount(0);
     await expect(page.locator('#week-strip-sample .caption')).toContainText('with the moon on its date');
   });
+  test('moonlit: page titles sit on a starfield', async ({ page }) => {
+    for (const path of ['/', '/team/cloud9/']) {
+      await page.goto(path);
+      const field = page.locator('.page-header .starfield').first();
+      await expect(field).toHaveCount(1);
+      await expect(field).toHaveAttribute('aria-hidden', 'true');
+      expect(await field.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('radial-gradient');
+      expect(await field.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+      expect(await page.locator('h1').first().evaluate((el) => getComputedStyle(el).color)).toBe('rgb(230, 238, 242)');
+      await expectNoSeriousA11yViolations(page);
+    }
+  });
+
+  test('moonlit: winning result cards glow', async ({ page }) => {
+    await page.goto('/');
+    const shadow = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).boxShadow);
+    const winner = page.locator('li.result-card[data-winner-side]').first();
+    await expect(winner).toBeVisible();
+    const base = await shadow('li.result-card[data-winner-side]');
+    expect(base).toMatch(/inset/);
+    expect(base).toMatch(/rgba?\([^)]*\) 0px 0px 24px -8px/);
+    const plain = page.locator('li.result-card:not([data-winner-side])');
+    if ((await plain.count()) > 0) {
+      expect(await shadow('li.result-card:not([data-winner-side])')).not.toMatch(/24px -8px/);
+    }
+    if (await page.evaluate(() => matchMedia('(hover: hover)').matches)) {
+      await winner.hover();
+      await expect.poll(() => shadow('li.result-card[data-winner-side]')).toMatch(/16px 0px, |0px 0px 16px/);
+      const hovered = await shadow('li.result-card[data-winner-side]');
+      expect(hovered).toMatch(/inset/);
+      expect(hovered).toMatch(/24px -8px/);
+    }
+  });
+
+  test('moonlit: crescent logo mark', async ({ page }) => {
+    await page.goto('/');
+    const mark = page.locator('.topbar .brand .mark');
+    await expect(mark.locator('svg path')).toHaveCount(1);
+    expect(await mark.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none');
+  });
+
+  test('moonlit: no horizontal overflow at 375', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    for (const path of ['/', '/events/', '/event/ns-week-03/']) {
+      await page.goto(path);
+      await waitForIslands(page);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(over, path).toBeLessThanOrEqual(0);
+    }
+  });
 });

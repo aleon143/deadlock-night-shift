@@ -201,13 +201,15 @@ kbd {
     box-shadow:
       inset 3px 0 0 var(--accent),
       var(--lit-edge),
-      0 0 16px var(--glow);
+      0 0 16px var(--glow),
+      0 0 24px -8px var(--glow);
   }
   .result-card[data-winner-side='b']:hover {
     box-shadow:
       inset -3px 0 0 var(--accent),
       var(--lit-edge),
-      0 0 16px var(--glow);
+      0 0 16px var(--glow),
+      0 0 24px -8px var(--glow);
   }
 }
 
@@ -311,12 +313,14 @@ main section > h2:not(.card h2, .visually-hidden)::before,
 .result-card[data-winner-side='a'] {
   box-shadow:
     inset 3px 0 0 var(--accent),
-    var(--lit-edge);
+    var(--lit-edge),
+    0 0 24px -8px var(--glow);
 }
 .result-card[data-winner-side='b'] {
   box-shadow:
     inset -3px 0 0 var(--accent),
-    var(--lit-edge);
+    var(--lit-edge),
+    0 0 24px -8px var(--glow);
 }
 .result-card .game-winner {
   color: var(--text);
@@ -382,4 +386,29 @@ main section > h2:not(.card h2, .visually-hidden)::before,
 /* Moon icon at the start of a card meta line. */
 .meta-moon {
   margin-inline-end: var(--space-1);
+}
+
+/* ── Starfield ─────────────────────────────────────────────────── */
+/* Decorative night sky behind page titles: 12 static dots (--text at 45 %), no animation. The
+   left half fades out so dots stay clear of the title and eyebrow text. */
+.starfield {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 12%, rgb(230 238 242 / 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 17% 70%, rgb(230 238 242 / 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 26% 28%, rgb(230 238 242 / 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 37% 84%, rgb(230 238 242 / 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 46% 16%, rgb(230 238 242 / 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 58% 52%, rgb(230 238 242 / 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 66% 22%, rgb(230 238 242 / 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 73% 78%, rgb(230 238 242 / 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 81% 36%, rgb(230 238 242 / 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 88% 14%, rgb(230 238 242 / 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 93% 62%, rgb(230 238 242 / 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 97% 30%, rgb(230 238 242 / 0.45) 50%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 40%, #000 60%);
+  mask-image: linear-gradient(90deg, transparent 0%, transparent 40%, #000 60%);
 }
