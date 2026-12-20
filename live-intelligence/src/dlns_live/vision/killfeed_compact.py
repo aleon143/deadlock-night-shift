@@ -19,9 +19,14 @@ Every line carries the arrow, a fixed graphic. Lines are found by matching it
 - It gives the split between the killer's group and the second panel.
 - Its x is the tracker key: the killer panel's own end is unstable, because the 1-3 px gap
   to the first assist tile is bridged on some frames.
-A line also needs the killer side's colour at the panel's left padding (x 71-79). On
-finals-style frames the arrow's best match is at most 0.754 (2,137 frames), so the
-padding check keeps that style out.
+A line also needs the killer side's colour at the panel's left padding (x 71-79), and its
+top on the line grid (y 204 + 40 k, within `GRID_TOL`). On finals-style frames the arrow's
+best match is at most 0.754 (2,137 frames), and scenery can pass that score and the padding
+check together: two lines on finals 112691800 at 22:44.5 (tan ceiling, tops y 251 and 272)
+and one on 112714806 at 51:26.5 (blue glow, y 660). None of them sits on the grid; 878 of
+the 881 lines the reader found on week-40 game 85214988 do (the other three, score <= 0.738,
+were scenery too). The style of a whole broadcast is decided across frames by
+`killfeed_style.FeedStyle`.
 
 Only kills are classified. A line is a kill when its second panel is in the other side's
 colour and no wider than a player-name panel (`KILL_MAX_W`). Every other line is reported
@@ -48,6 +53,9 @@ ARROW_MIN = 0.72  # template score; lines 0.76-0.99 on week 40, finals frames at
 ARROW_X = (120, 460)  # columns searched for the arrow (frame coordinates)
 ARROW_DY = 3  # the template's top row sits this far below the line's top
 LINE_H = 32
+LINE_Y0 = 204  # top of the first line (frame y)
+LINE_PITCH = 40  # lines sit at LINE_Y0 + LINE_PITCH * k
+GRID_TOL = 2  # px a line's top may sit off the grid
 PAD_X = (71, 79)  # columns of the killer panel's left padding
 PAD_FRAC = 0.6  # share of the padding in the killer side's colour on the line's rows
 EDGE_ROWS = 3  # rows at the top and bottom of a line where panels are measured
@@ -117,6 +125,12 @@ def _arrows(gray: np.ndarray, x0: int) -> list[tuple[int, int]]:
     return sorted(out, key=lambda p: p[1])
 
 
+def on_grid(y: int) -> bool:
+    """Is frame row `y` the top of a compact line slot?"""
+    d = (y - LINE_Y0) % LINE_PITCH
+    return y >= LINE_Y0 - GRID_TOL and min(d, LINE_PITCH - d) <= GRID_TOL
+
+
 def read_killfeed_compact(image: np.ndarray, box: Box) -> list[FeedEntry]:
     """Lines of the compact feed inside `box` (frame coordinates), top to bottom."""
     x0, y0, x1, y1 = box
@@ -134,7 +148,7 @@ def read_killfeed_compact(image: np.ndarray, box: Box) -> list[FeedEntry]:
     for ax, ay in arrows:
         r0 = ay - ARROW_DY
         r1 = r0 + LINE_H
-        if r0 < 0 or r1 > crop.shape[0]:
+        if r0 < 0 or r1 > crop.shape[0] or not on_grid(y0 + r0):
             continue
         pad = {k: float(m[r0 + 2 : r1 - 2, pa:pb].mean()) for k, m in sides.items()}
         side = max(pad, key=lambda k: pad[k])
