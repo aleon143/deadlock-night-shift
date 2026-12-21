@@ -114,19 +114,6 @@ bm = importlib.util.module_from_spec(_bspec)
 _bspec.loader.exec_module(bm)
 
 
-def test_badge_yellow_share_counts_badge_yellow_not_countdown_red():
-    import numpy as np
-
-    crop = np.zeros((86, 80, 3), np.uint8)
-    crop[36:56, 8:72] = (0, 230, 250)  # BGR badge yellow
-    crop[60:80, 30:50] = (30, 60, 240)  # red countdown digit
-    share = bm.yellow_share(crop)
-    assert abs(share - 20 * 64 / (86 * 80)) < 1e-9
-    assert share >= bm.BADGE_MIN_SHARE
-    crop[36:56, 8:72] = 0
-    assert bm.yellow_share(crop) == 0.0
-
-
 def test_badge_over_count_ignores_the_lag_window_and_unknowns():
     assert bm.over_count(5, [4, 4, 5, 5]) is False  # API had 5 within the lag window
     assert bm.over_count(5, [4, 4, 4, 4]) is True

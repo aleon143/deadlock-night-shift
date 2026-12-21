@@ -312,5 +312,26 @@ after lag and the titan window. Each run is 1 or 2 players too many for 2 to 6 s
 the game, where an alive error weighs most (9 points a player at 40 min, tier 3). That is
 below the 5 s target in every case but one (85214988, 6 s).
 
-A fix would treat a badged portrait as unreadable and keep its last state, as the engine
-already does for other misreads, instead of letting it flip to alive.
+### Fix (D43)
+
+In every run the engine had read the badged portrait dead, then lost it when the classifier's
+reading under the bar dropped (in 109111762 the dead probability swings 0.1 to 0.8 under the
+badge and the countdown is unread). The portrait reader now flags the badge
+(`PortraitState.badge`), and the engine keeps a portrait it holds dead from turning alive
+while the badge covers it: for at most `BADGE_HOLD_MAX_S` = 30 s, and not past the end of a
+countdown in evidence. A badged portrait can still turn dead. The saved scans got the flag
+with `tools.enrich --badges-only`, which leaves every other reading as it was.
+
+| Ten games | Before | After |
+|---|---|---|
+| Badge misses (side-seconds / runs) | 20 / 5 | 0 / 0 |
+| Over-count side-seconds (beyond lag, outside titan window) | 211 | 191 |
+| Exact, API as is | 93.15 % | 93.20 % |
+| Exact / within ±1, titan window left out | 93.61 % / 99.78 % | 93.66 % / 99.79 % |
+| Runs of 2+ off, titan window left out (runs / side-seconds) | 53 / 80 | 50 / 74 |
+| Engine one too low (side-seconds) | 1,195 | 1,198 |
+| Kills one-to-one: finals / week 40 / week 52 | 218/219, 169/172, 175/178 | unchanged |
+
+The longest run left with the titan window out is 4 s (100521177, an ordinary misread with
+no badge). The rule was found on these ten games and is measured on them, so the gain is not
+held out.

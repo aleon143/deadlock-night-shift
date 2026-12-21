@@ -4,6 +4,10 @@ credits): the strips cover the portraits and the credit boxes.
 
 uv run python -m dlns_live.tools.enrich data/scans/kSoLtekXbKk [--portraits] [--killfeed]
     [--allow-unfingerprinted-feed]
+uv run python -m dlns_live.tools.enrich data/scans/kSoLtekXbKk --badges-only
+
+`--badges-only` adds the status-badge flag to the portrait state already in the enriched copy,
+leaving every other reading as it is (no model is run again).
 """
 
 from __future__ import annotations
@@ -135,8 +139,43 @@ def enrich(
     return n
 
 
+def add_badges(scan_dir: Path, layout_name: str = "dlns_2026") -> int:
+    """Set `badge` on every portrait of the enriched copy from the top-bar strips; returns the
+    number of frames updated. Rows without portrait state are left alone."""
+    from dlns_live.tools.labels import STRIP_ORIGIN
+    from dlns_live.vision.portrait_state import has_badge
+
+    full_layout = PROFILES[layout_name]
+    ox, oy = STRIP_ORIGIN
+    scan_dir = writable_path(scan_dir)
+    made_from = scanio.stamp(scan_dir)
+    if not scanio.enrichment_is_current(scan_dir):
+        raise SystemExit(f"{scan_dir / scanio.ENRICHED} is stale; enrich it in full first")
+    rows = scanio.read_rows(scan_dir / scanio.ENRICHED)
+    n = 0
+    for o in rows:
+        ports = o.get("portraits")
+        path = scan_dir / "top" / f"{o['video_time_s']:09.2f}.jpg"
+        if not ports or not path.exists():
+            continue
+        image = cv2.imread(str(path))
+        for screen, states in ports.items():
+            for slot, state in enumerate(states[:6]):
+                x0, y0, x1, y1 = full_layout.portrait_box(screen, slot)
+                state["badge"] = has_badge(image[y0 - oy : y1 - oy, x0 - ox : x1 - ox])
+        n += 1
+    if scanio.stamp(scan_dir) != made_from:
+        raise SystemExit(f"{scan_dir / scanio.OBS} changed while it was being enriched; run again")
+    scanio.write_rows(scan_dir / scanio.ENRICHED, rows)
+    scanio.mark_enriched(scan_dir, made_from)
+    return n
+
+
 if __name__ == "__main__":
     flags = sys.argv[2:]
+    if "--badges-only" in flags:
+        print(add_badges(Path(sys.argv[1])))
+        raise SystemExit(0)
     print(
         enrich(
             Path(sys.argv[1]),

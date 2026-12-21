@@ -145,7 +145,8 @@ Each reader is its own module and returns plain data; the engine decides what to
 # vision/portrait_state.py
 read_portrait_state(image, layout) -> {screen: [PortraitState] * 6}
 PortraitState(hero_id: int | None, hero_conf: float, respawn_s: int | None,
-              respawn_conf: float, rejuv: bool | None, rejuv_conf: float)
+              respawn_conf: float, rejuv: bool | None, rejuv_conf: float,
+              badge: bool = False)   # status badge across the portrait (engine BADGE_HOLD_MAX_S)
 
 # vision/killfeed.py
 read_killfeed(image, layout) -> list[FeedEntry]   # entries visible on this frame, top to bottom

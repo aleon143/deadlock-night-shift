@@ -4,10 +4,10 @@ A status effect draws a bright yellow bar across the upper half of a portrait (s
 109111762 at video 2749-2774, `docs/reports/alive-accuracy.md`). Under it the dead/alive
 classifier and the respawn countdown can fail, so a dead player is read alive.
 
-For every in-game second of the ten scanned games this script finds the badged portraits (yellow
-share of the portrait box >= `BADGE_MIN_SHARE`) and compares the engine's alive count with the
-API's (`label_source = api`, from the payload's `death_details`; DLNS match data originates
-from the dlns-stats community project). A second is a **badge miss** when:
+For every in-game second of the ten scanned games this script finds the badged portraits
+(`vision.portrait_state.has_badge`) and compares the engine's alive count with the API's
+(`label_source = api`, from the payload's `death_details`; DLNS match data originates from the
+dlns-stats community project). A second is a **badge miss** when:
 
 - the engine counts more players alive than the API did at any time in the last
   `LAG_S` seconds (the normal confirm lag is not counted),
@@ -34,10 +34,8 @@ from typing import Any
 import cv2
 import numpy as np
 
-BADGE_HUE = (22, 34)  # OpenCV hue of the badge yellow; the countdown digits are red (< 10)
-BADGE_MIN_SAT = 150
-BADGE_MIN_VAL = 180
-BADGE_MIN_SHARE = 0.08  # badged portraits measure 0.150-0.158, clean ones 0.000
+from dlns_live.vision.portrait_state import BADGE_MIN_SHARE, has_badge
+
 LAG_S = 3
 RUN_GAP_S = 2  # over-count seconds this close are one run
 
@@ -46,20 +44,6 @@ _spec = importlib.util.spec_from_file_location(
 )
 aa = importlib.util.module_from_spec(_spec)  # type: ignore[arg-type]
 _spec.loader.exec_module(aa)  # type: ignore[union-attr]
-
-
-def yellow_share(crop: np.ndarray) -> float:
-    """Share of a BGR crop's pixels in the badge's yellow."""
-    if crop.size == 0:
-        return 0.0
-    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
-    mask = (
-        (hsv[..., 0] >= BADGE_HUE[0])
-        & (hsv[..., 0] <= BADGE_HUE[1])
-        & (hsv[..., 1] >= BADGE_MIN_SAT)
-        & (hsv[..., 2] >= BADGE_MIN_VAL)
-    )
-    return float(mask.mean())
 
 
 def badges(strip: np.ndarray, layout, origin: tuple[int, int]) -> dict[str, list[bool]]:
@@ -71,7 +55,7 @@ def badges(strip: np.ndarray, layout, origin: tuple[int, int]) -> dict[str, list
         for slot in range(6):
             x0, y0, x1, y1 = layout.portrait_box(screen, slot)
             crop = strip[y0 - oy : y1 - oy, x0 - ox : x1 - ox]
-            flags.append(yellow_share(crop) >= BADGE_MIN_SHARE)
+            flags.append(has_badge(crop))
         out[screen] = flags
     return out
 

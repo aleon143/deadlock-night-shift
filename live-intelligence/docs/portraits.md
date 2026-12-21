@@ -6,7 +6,8 @@
 read_portrait_state(image, layout, model=None) -> {"left": [PortraitState] * 6, "right": [...]}
 PortraitState(hero_id: int | None, hero_conf: float,
               respawn_s: int | None, respawn_conf: float,
-              rejuv: bool | None, rejuv_conf: float)
+              rejuv: bool | None, rejuv_conf: float,
+              badge: bool = False)  # a status effect's yellow bar across the portrait
 read_rejuv_credits(image, layout) -> {"left": (credits 0-3 | None, conf), "right": (...)}
 ```
 

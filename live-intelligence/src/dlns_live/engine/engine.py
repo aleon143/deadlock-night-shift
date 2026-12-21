@@ -96,6 +96,11 @@ NEAR_WAIT_S = 3
 # Assignment costs: leaving an ordinary death without a line costs more than any time gap
 # or any revive, so as many ordinary deaths as possible are witnessed first.
 MISREAD_RELEASE_READS = 3  # alive readings in a row that end a misread hold
+# A portrait under a status badge (a yellow bar across it) reads alive while dead: the bar
+# breaks the classifier and covers the countdown (five runs in ten games,
+# docs/reports/alive-accuracy.md). A portrait held dead keeps that state under the badge
+# for up to this long, unless its countdown in evidence has run out.
+BADGE_HOLD_MAX_S = 30
 UNMATCHED_DEATH_COST = 1000.0
 UNMATCHED_REVIVE_COST = 100.0
 # Decisions wait for evidence about to arrive (Codex week-52 r3 #2). A portrait death is
@@ -293,6 +298,8 @@ class Engine:
         self._classifier_off: dict[str, list[bool]] = {s: [False] * 6 for s in SCREENS}
         self._slot_tally_t: dict[str, list[int | None]] = {s: [None] * 6 for s in SCREENS}
         self._misread_hold: dict[str, list[bool]] = {s: [False] * 6 for s in SCREENS}
+        # Game time a badged portrait began to be held dead (`BADGE_HOLD_MAX_S`).
+        self._badge_since: dict[str, list[int | None]] = {s: [None] * 6 for s in SCREENS}
         self._hold_alive_run: dict[str, list[int]] = {s: [0] * 6 for s in SCREENS}
         # The frame number of each slot's last reading: alive readings count as "in a row"
         # only on consecutive frames (Codex week-52 r4 D).
@@ -756,6 +763,7 @@ class Engine:
                 stuck = self._classifier_stuck(s, i, t, p >= DEAD_P, ticking)
                 countdown_only = stuck or self._misread_hold[s][i]
                 dead_now = ticking if countdown_only else (p >= DEAD_P or ticking)
+                dead_now = self._badge_hold(obs, s, i, t, dead_now)
                 change = self.dead[s][i].update(dead_now, (v, t))
                 if change is not None and change[0] and self.extras.continues_death(s, i, t):
                     continue  # the countdown of a death already counted, read again
@@ -828,6 +836,22 @@ class Engine:
                 m.unobserved_s += v - last
             self._full_cover_v = v
         return out
+
+    def _badge_hold(self, obs: HudObservation, s: str, i: int, t: int, dead_now: bool) -> bool:
+        """`dead_now`, except that a portrait held dead stays dead while a status badge covers
+        it, for at most `BADGE_HOLD_MAX_S` and not past the end of its countdown in evidence.
+        A badged portrait can still turn dead: only the flip to alive is held."""
+        ports = (obs.portraits or {}).get(s) or []
+        state = ports[i] if i < len(ports) else None
+        badged = bool(state and state.get("badge"))
+        if dead_now or not badged or not self.dead[s][i].state:
+            self._badge_since[s][i] = None
+            return dead_now
+        since = self._badge_since[s][i]
+        if since is None:
+            since = self._badge_since[s][i] = t
+        end = self.extras.episode_end[s][i]
+        return t - since < BADGE_HOLD_MAX_S and (end is None or t < end)
 
     def _misread(self, s: str, i: int) -> None:
         """A dead reading D38 rules out: the portrait is alive, and until the classifier reads

@@ -92,6 +92,35 @@ class PortraitState:
     respawn_conf: float
     rejuv: bool | None
     rejuv_conf: float
+    # A status effect's yellow bar drawn across the portrait: under it the dead/alive classifier
+    # and the countdown can fail (docs/reports/alive-accuracy.md, status badge).
+    badge: bool = False
+
+
+# ---------------------------------------------------------------- status badge
+
+BADGE_HUE = (22, 34)  # OpenCV hue of the badge yellow; the countdown digits are red (< 10)
+BADGE_MIN_SAT = 150
+BADGE_MIN_VAL = 180
+BADGE_MIN_SHARE = 0.08  # badged portraits measure 0.150-0.158 of the box, clean ones 0.000
+
+
+def badge_share(crop: np.ndarray) -> float:
+    """Share of a BGR portrait crop's pixels in the status badge's yellow."""
+    if crop.size == 0:
+        return 0.0
+    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+    mask = (
+        (hsv[..., 0] >= BADGE_HUE[0])
+        & (hsv[..., 0] <= BADGE_HUE[1])
+        & (hsv[..., 1] >= BADGE_MIN_SAT)
+        & (hsv[..., 2] >= BADGE_MIN_VAL)
+    )
+    return float(mask.mean())
+
+
+def has_badge(crop: np.ndarray) -> bool:
+    return badge_share(crop) >= BADGE_MIN_SHARE
 
 
 # ---------------------------------------------------------------- hero identity
@@ -456,6 +485,8 @@ def read_portrait_state(
             k = si * 6 + slot
             respawn, sconf = model.read_respawn(crops[k], masks[k])
             hero, hconf = heroes[k]
-            states.append(PortraitState(hero, hconf, respawn, sconf, rejuv, rconf))
+            states.append(
+                PortraitState(hero, hconf, respawn, sconf, rejuv, rconf, has_badge(crops[k]))
+            )
         out[screen] = states
     return out
