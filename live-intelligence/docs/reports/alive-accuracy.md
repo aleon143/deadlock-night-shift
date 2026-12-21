@@ -106,6 +106,48 @@ to 5 s. Three runs last 10 s or more, all after 20 minutes:
   together. The cause is not established: it could be a portrait misread, or the API's
   `death_duration_s` not matching the actual respawn. The API is the truth here by contract.
 
+### The three late runs, checked by eye (added 2026-12-20)
+
+**Most of the error is in the API truth, not the engine.** When a side loses its titan, the
+broadcast cuts the respawn countdowns of all its dead players in the same second. The API's
+`death_duration_s` keeps the timer as it was at death, so its respawn times are late.
+
+- In all three runs the dead side (sapphire) had just lost its titan: 109111762 at 1735 s,
+  85225088 at 1950 s, 85234319 at 1929 s (objective 9 in the payload).
+- On the 109111762 strip, the countdowns of the three dead sapphire players read 26, 27 and
+  20 at video 2749 and 9, 9 and 9 at video 2750. The two week-40 games show the same cut
+  (1950 to 1952 s, 1928 to 1930 s). At video 9057 (85234319) all six sapphire portraits are
+  alive while the API still has four dead.
+- On-screen respawn against API respawn over 525 paired deaths (scratch script, not kept):
+  the median gap is 0 s. Fourteen deaths have the API respawn 9 to 20 s after the screen.
+  All 14 died after 26 min, with timers of 59 to 73 s, and in all 14 the player's side lost its
+  titan while they were dead.
+
+**One real engine error remains, in 109111762.** Two sapphire deaths (API 1742 and 1746 s)
+are hidden behind a yellow status badge drawn across their portraits (video 2762 to 2774;
+the countdowns 62, 59, 56 and 54 show through it). The classifier and the countdown reader
+miss them for about 10 to 15 s, so the engine is 2 too high at 1761 to 1765 s. The same
+badge also appears over living players. How often it hides a death in the ten scans is not
+measured yet.
+
+**Corrected truth.** The script now also scores with the API truth left out for a side, from
+its titan's fall until the last API respawn of the players dead at that moment
+(`titan_uncertain`, `engine_vs_api_titan_cut` in the output). This removes 314 of 35,980
+side-seconds:
+
+| | Exact | Within ±1 | Runs of 2+ off | Their side-seconds | Longest |
+|---|---|---|---|---|---|
+| API truth as is | 93.2 % | 99.6 % | 62 | 147 | 23 s |
+| Titan-cut window left out | 93.6 % | 99.8 % | 53 | 80 | 4 s |
+
+The badge error in 109111762 falls inside the left-out window, so the corrected numbers do
+not count it. It is a real error of 2 players for about 5 s.
+
+The model's training features take alive counts from the same `death_details`, so they
+carry the same late bias: a side that just lost its titan counts players dead up to 20 s
+longer than on screen. This touches only the seconds after a titan falls, which is late in
+the game and usually decided by then. It is logged as a follow-up, not fixed.
+
 ### Alive known while kills are unknown
 
 In 5,451 of the 17,990 game seconds (30 %), the engine reports alive counts while it marks
@@ -196,9 +238,9 @@ so the per-second measurement above is the better guide.
 - **Ten games, three broadcasts.** The portrait classifier was trained on 112691800, and week
   52 was tuned during the r1–r4 fixes, so only part of this is held out. Week 52 has the lowest
   exact share (91.6 %) and the most false short changes.
-- **The API is the truth, by contract.** Where the engine and the API disagree by many seconds
-  around a respawn (the two week-40 runs), the frames were not checked by eye, so a mismatch
-  between the API's `death_duration_s` and the actual respawn cannot be ruled out.
+- **The API is the truth, by contract, with one known fault.** After a titan falls, the API's
+  respawn times are up to 20 s late (see the by-eye check above). The headline numbers use
+  the API as it is; the titan-cut table shows the effect of leaving those seconds out.
 - **Per-second cost is partly synthetic.** Souls stay at the last snapshot's value for up to
   180 s. Only alive differs between the two runs, so the result is the probability change
   from the alive error at a realistic, slightly stale state, not a full replay.
@@ -223,10 +265,13 @@ engine-like error has no measurable effect on log loss. The reader saw all 3 tea
 The risk is sustained gross errors late in the game, not lag. By simulation, a count off by 2
 after 30 min moves tier 3 by 12.5 points at the 90th percentile, and a missed late fight by 24
 points (max 44). The three runs of 14 to 23 s with 4 or 5 players off, all after 20 minutes,
-are of that kind.
+looked like that kind, but by eye they are mostly API respawn times that ignore the titan
+cut. With those seconds left out, the longest run of 2 or more off is 4 s. The one real late
+error found is a status badge hiding two dead portraits for about 5 s in 109111762.
 
 A target supported by these numbers: **within ±1 on at least 99 % of seconds (now 99.6 %),
 deaths and respawns shown within 5 s (now 98 % and 97 %), and no error of 2 or more lasting
-over 5 s after 20 minutes (now 3 runs in 10 games).** The first two are met. The third is
-where work on the alive reader would pay off: the early-respawn reads at roughly 72 s timers,
-and the 18 s misread in 109111762.
+over 5 s after 20 minutes (3 runs against the API as is; none with the titan-cut window left
+out).** The first two are met. The third is met once the API's titan fault is allowed for.
+What is left for the alive reader is the status badge over portraits: count how often it
+hides a death before deciding on a fix.

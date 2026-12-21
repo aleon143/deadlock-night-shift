@@ -85,6 +85,20 @@ def api_alive_at(deaths: Iterable[Death], t: int) -> int:
     return 6 - len({slot for dt, dur, slot in deaths if dt <= t < dt + dur})
 
 
+def titan_uncertain(deaths: Iterable[Death], titan_lost_s: Iterable[int]) -> set[int]:
+    """Game seconds at which the API's alive count for one team is unreliable: from the fall of
+    the team's titan to the API respawn of each player dead at that moment. On the broadcast
+    the respawn countdowns of a side's dead players are cut when its titan falls (seen frame
+    by frame in 109111762 at 1735 s, 85225088 at 1950 s and 85234319 at 1929 s), but
+    `death_duration_s` keeps the timer as it was at death (docs/reports/alive-accuracy.md)."""
+    out: set[int] = set()
+    for lost in titan_lost_s:
+        for dt, dur, _slot in deaths:
+            if dt <= lost < dt + dur:
+                out.update(range(lost, dt + dur))
+    return out
+
+
 def error_bin(err: int) -> str:
     """Engine minus API, with -3 and +3 standing for 'that far or further'."""
     return str(max(-3, min(3, err)))
@@ -266,11 +280,15 @@ def _engine_series(ticks, match_id: int) -> dict[int, Any]:
     return out
 
 
-def engine_vs_api(match_id: int, ticks) -> dict[str, Any]:
+def engine_vs_api(match_id: int, ticks, titan_cut: bool = False) -> dict[str, Any]:
     from dlns_live.ml.features import normalize_match
     from dlns_live.tools.labels import load_match
 
     norm = normalize_match(load_match(match_id))
+    titan_lost = {
+        team: [t for owner, kind, t in norm.objectives if owner == team and kind == "titan"]
+        for team in (0, 1)
+    }
     live = _engine_series(ticks, match_id)
     secs = sorted(live)
     duplicates = sum(
@@ -293,8 +311,13 @@ def engine_vs_api(match_id: int, ticks) -> dict[str, Any]:
             f.get(f"{s}_kills") is None for s in SIDES
         ):
             alive_without_kills += 1
+    all_secs = secs
+    excluded: dict[str, int] = {}
     for team, side in enumerate(SIDES):
         deaths = norm.deaths[team]
+        unreliable = titan_uncertain(deaths, titan_lost[team]) if titan_cut else set()
+        secs = [t for t in all_secs if t not in unreliable]
+        excluded[side] = len(all_secs) - len(secs)
         eng = {
             t: (int(v) if (v := live[t].features.get(f"{side}_alive")) is not None else None)
             for t in secs
@@ -335,7 +358,7 @@ def engine_vs_api(match_id: int, ticks) -> dict[str, Any]:
         # Fights: >= 3 deaths of this side within 15 s.
         fight_rows = []
         for a, b, n in fights(deaths):
-            span = [t for t in range(a, b + FIGHT_TAIL_S + 1) if t in live]
+            span = [t for t in range(a, b + FIGHT_TAIL_S + 1) if t in eng]
             fp = [(eng[t], api[t]) for t in span]
             api_min = min(api_alive_at(deaths, t) for t in range(a, b + FIGHT_TAIL_S + 1))
             eng_known = [eng[t] for t in span if eng[t] is not None]
@@ -374,6 +397,7 @@ def engine_vs_api(match_id: int, ticks) -> dict[str, Any]:
                 sum(lagged) / max(sum(e is not None for e, _ in pairs), 1), 4
             ),
             "gross_runs": gross,
+            "titan_cut_excluded_seconds": excluded[side],
             "drops": lag_summary(drops[0], len(drops[1]), len(drops[2])),
             "rises": lag_summary(rises[0], len(rises[1]), len(rises[2])),
             "api_events_unobservable": len(api_ev) - len(api_obs),
@@ -385,10 +409,11 @@ def engine_vs_api(match_id: int, ticks) -> dict[str, Any]:
     return {
         "match_id": match_id,
         "label_source": "api",
-        "game_seconds": len(secs),
+        "titan_cut": titan_cut,
+        "game_seconds": len(all_secs),
         "duplicate_game_seconds": duplicates,
-        "first_s": secs[0] if secs else None,
-        "last_s": secs[-1] if secs else None,
+        "first_s": all_secs[0] if all_secs else None,
+        "last_s": all_secs[-1] if all_secs else None,
         "duration_s": norm.duration_s,
         "alive_known_kills_unknown_seconds": alive_without_kills,
         "pooled": accuracy(all_pairs),
@@ -730,6 +755,25 @@ def main(argv: list[str] | None = None) -> None:
             },
             "all": _pool(list(games.values())),
         }
+        # Same comparison with the API truth left out where a titan loss cut the respawn
+        # timers on screen (titan_uncertain).
+        cut = {m: engine_vs_api(m, ticks_by_scan[s], titan_cut=True) for m, s in SCANS.items()}
+        result["engine_vs_api_titan_cut"] = {
+            "per_game": {
+                str(m): {
+                    "pooled": g["pooled"],
+                    "sides": {
+                        side: {
+                            k: g["sides"][side][k]
+                            for k in ("gross_runs", "titan_cut_excluded_seconds")
+                        }
+                        for side in SIDES
+                    },
+                }
+                for m, g in cut.items()
+            },
+            "all": _pool(list(cut.values())),
+        }
         result["engine_alive_cost"] = engine_alive_cost(model.bundle, SCANS, ticks_by_scan)
         result["per_second_cost"] = per_second_cost(model.bundle, SCANS, ticks_by_scan)
         errors = result["engine_vs_api"]["all"]["pooled"]["error"]
@@ -741,6 +785,7 @@ def main(argv: list[str] | None = None) -> None:
     print(json.dumps(result["perturbation"]["groups"], indent=1))
     if "engine_vs_api" in result:
         print(json.dumps(result["engine_vs_api"]["all"], indent=1))
+        print(json.dumps(result["engine_vs_api_titan_cut"]["all"], indent=1))
         print(json.dumps(result["engine_alive_cost"]["pooled"], indent=1))
     print(f"wrote {path}")
 

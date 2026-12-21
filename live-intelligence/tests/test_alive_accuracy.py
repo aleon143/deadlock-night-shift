@@ -94,3 +94,14 @@ def test_phase_bins():
         "20-30",
         "30+",
     ]
+
+
+def test_titan_uncertain_covers_titan_fall_to_api_respawn_of_the_dead_only():
+    # slot 1 dead 1700-1770 spans the titan fall at 1735; slot 2 (1600-1650) is back before
+    # it, slot 3 dies after it (its timer is already the post-cut one).
+    deaths = [(1700, 70, 1), (1600, 50, 2), (1740, 60, 3)]
+    out = aa.titan_uncertain(deaths, [1735])
+    assert out == set(range(1735, 1770))
+    assert aa.titan_uncertain(deaths, []) == set()
+    # two dead at the fall: the window runs to the later API respawn
+    assert max(aa.titan_uncertain([(1700, 70, 1), (1720, 65, 2)], [1735])) == 1784

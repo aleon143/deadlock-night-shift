@@ -30,9 +30,14 @@ honest reason, not a plan.
    tie-break, provisional-portrait reservation and the tracker merge across a pause open
    (about one kill a game; `docs/reports/kill-sensitivity.md` puts that well inside the
    noise). Souls reading matters more for the win probability than kills.
-   **Alive reader, late errors** (`docs/reports/alive-accuracy.md`): three runs of 14-23 s
-   after 20 min with 4-5 players read alive too early (109111762 at 29:06, 85234319 at 32:21,
-   85225088 at 32:43), not yet checked by eye; by simulation the costliest live error left.
+   **Alive reader, late errors** (`docs/reports/alive-accuracy.md`): the three long late runs
+   were checked by eye. They are mostly API truth errors: a titan loss cuts the dead side's
+   respawn timers on screen, which `death_duration_s` ignores. With those seconds left out,
+   no run of 2+ off lasts over 4 s. Left: (a) a yellow status badge hid two dead portraits for
+   about 5 s in 109111762; count how often it hides a death in the ten scans, then fix if it
+   recurs. (b) The training features take alive from the same `death_details`, so after a
+   titan falls they count players dead up to 20 s too long; apply the titan cut in
+   `ml/features.py`, refit and compare.
 1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed
    by 7 px on week 40 (D34, fitted there); the 21 missed and 19 extra week-40 deaths are not
    looked at by eye yet.
