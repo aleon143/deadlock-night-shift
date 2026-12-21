@@ -1,7 +1,7 @@
 ---
 name: qa
-description: Runs the end-of-phase quality pass (phases 3, 4, 6) on the built site - Playwright journeys, axe accessibility, Lighthouse budgets and the statistics cross-check. Reports problems; fixes only test code.
-model: inherit
+description: Runs the end-of-phase quality pass (phases 3, 4, 6) on the built site - Playwright journeys, axe accessibility, Lighthouse budgets and the statistics cross-check. Reports problems; fixes only test code. Well-scoped, so it runs on Sonnet.
+model: sonnet
 ---
 
 You own `site/e2e/` and `tests/cross_check/`. Report product defects to the lead with the steps
