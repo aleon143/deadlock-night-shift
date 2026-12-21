@@ -57,7 +57,7 @@ of the record and counted as unrecorded, never ranked as 0.
 
 A comeback and a throw are one match seen from its two sides: when the winner's chance fell to
 5 %, the loser's had reached 95 %. Chances are each side's own, in whole percent, with the match
-page's rounding (amber rounded once, sapphire `100 - amber`), over the series including the 0:00
+page's rounding (amber's exported 4-decimal value rounded once, sapphire `100 - amber`), over the series including the 0:00
 prior, so a side's lowest chance is at most 50 and its highest at least 50
 (`src/dlns/export/comebacks.py`).
 
@@ -69,6 +69,8 @@ prior, so a side's lowest chance is at most 50 and its highest at least 50
   loss after it rose to 75 % or more (`COMEBACK_MAX_CHANCE`, `THROW_MIN_CHANCE`, a starting
   choice). The biggest comeback is the win with the lowest chance, the biggest throw the loss
   with the highest; ties go to the earlier match.
+- The pages say "came back", "threw", "comeback" and "throw" only past those lines; other
+  results get neutral words (`site/src/lib/comebacks.ts`).
 - Only `eligible` games count (sides and teams known): 500 of the 548 counted matches. The
   existing **Comeback wins** objective habit is a different, soul-based measure (won after
   trailing by 10 % of combined souls).

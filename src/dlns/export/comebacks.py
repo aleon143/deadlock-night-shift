@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 
 from dlns.export.common import JsonObject
+from dlns.export.winprob import DIGITS
 from dlns.winprob.moments import Point
 
 #: A win after the team's chance fell to this or lower is a comeback (whole percent) [A, tune].
@@ -27,8 +28,12 @@ SIDES = ("amber", "sapphire")
 
 
 def amber_percent(p_amber: float) -> int:
-    """Amber's chance in whole percent, halves up: the match page's rounding."""
-    return int(p_amber * 100 + 0.5)
+    """Amber's chance in whole percent, as the match page shows it.
+
+    The page rounds the exported probability (:data:`~dlns.export.winprob.DIGITS` decimals),
+    halves up, so the export's rounding comes first: 0.79495 -> 0.795 -> 80, not 79.
+    """
+    return int(round(p_amber, DIGITS) * 100 + 0.5)
 
 
 @dataclass(frozen=True)

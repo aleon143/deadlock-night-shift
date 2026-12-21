@@ -8,6 +8,7 @@
   import { onMount } from 'svelte';
   import type { FactsPlayerMatch, PageLeaderboards } from '../lib/contracts.gen';
   import { matchHref, playerFilterDefs, playerHref, playerQuery, teamHref } from '../lib/entity-tables';
+  import { comebackLabels } from '../lib/comebacks';
   import { FILTER_EVENT, schemaFromFilters, type FilterDef } from '../lib/filters';
   import { DASH, formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
   import { assetHref, href, teamLogoCell } from '../lib/nav';
@@ -162,9 +163,10 @@
       kind: 'int',
       align: 'end',
       priority: 'primary',
-      bar: {},
+      // The number is the winner's chance, the sort value the loser's: a bar would contradict it.
+      ...(isComeback ? {} : { bar: {} }),
     },
-    { key: 'player', label: isComeback ? 'Came back · threw' : 'Player', kind: 'entity', priority: 'primary' },
+    { key: 'player', label: isComeback ? 'Winner · loser' : 'Player', kind: 'entity', priority: 'primary' },
     { key: 'hero', label: 'Hero', kind: 'entity', priority: 'secondary' },
     { key: 'match', label: 'Match', kind: 'entity', priority: 'primary' },
     { key: 'event', label: 'Event', kind: 'entity', priority: 'secondary' },
@@ -191,8 +193,8 @@
             ? {
                 text: `${entry.teams.came_back.name} over ${entry.teams.threw.name}`,
                 items: [
-                  { text: entry.teams.came_back.name, href: teamHref(entry.teams.came_back.team_id), sub: 'came back' },
-                  { text: entry.teams.threw.name, href: teamHref(entry.teams.threw.team_id), sub: 'threw' },
+                  { text: entry.teams.came_back.name, href: teamHref(entry.teams.came_back.team_id), sub: comebackLabels(entry.value).winner },
+                  { text: entry.teams.threw.name, href: teamHref(entry.teams.threw.team_id), sub: comebackLabels(entry.value).loser },
                 ],
               }
             : { text: 'Whole match', sort: null },

@@ -191,6 +191,11 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | MC-1 | match-charts Codex r1 | P2 | Renaming Owner to "Lost by" said a team lost objectives that are still standing (187 of 546 fixture rows) | Fix | Heading back to Owner ("Team the objective belongs to"); test asserts there is no Lost by column | Yes (r2) |
 | MC-2 | match-charts Codex r1 | P2 | The Taken by test sorted the column on its own, so a taker on the wrong row still passed | Fix | Test compares whole rows (objective name, owner, taker) with the fixture | Yes (r2) |
 | MC-3 | match-charts Codex r1 | P2 | Taken by team names had no team-page link (§13: every entity name is a link) | Fix | Taken by and Owner cells link to the team page when the side has a team; test checks the link | Yes (r2) |
+| CB-1 | comebacks Codex r1 | P1 | Comeback chances were rounded from the raw probability, the match page from the exported 4 decimals: 3 of 500 matches disagreed by a point | Fix | `amber_percent` rounds to `DIGITS` first; boundary test from match 117083573; all 500 matches compared with their payloads, 0 differ | Pending |
+| CB-2 | comebacks Codex r1 | P2 | Filtered records said "came back" and "threw" for matches the winner never trailed in | Fix | Those words only from the 75% line, otherwise "won" and "lost" (`comebackLabels`); heading "Winner · loser"; unit and e2e tests | Pending |
+| CB-3 | comebacks Codex r1 | P2 | Team pages named a "biggest comeback" or "throw" next to a count of 0 | Fix | Neutral labels ("Lowest chance in a win", "Highest chance in a loss") when the count is 0; test | Pending |
+| CB-4 | comebacks Codex r1 | P2 | The Won from bar drew the loser's chance beside the winner's number | Fix | No bar on that column; e2e assertion | Pending |
+| CB-5 | comebacks Codex r1 | P2 | "No win yet" and "No loss yet" ignored results without a win probability | Fix | "No win with a win probability", "No loss with a win probability"; test | Pending |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

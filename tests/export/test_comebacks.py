@@ -37,6 +37,12 @@ def test_side_ranges_round_amber_once_and_mirror_sapphire() -> None:
     assert ranges == {"amber": Range(24, 88), "sapphire": Range(12, 76)}
 
 
+def test_percent_rounds_the_exported_probability_like_the_match_page() -> None:
+    # Match 117083573 (Codex r1 F1): the payload has 0.795, which the page shows as 80 / 20.
+    ranges = side_ranges(_series(0.5, 0.7949535196096218))
+    assert ranges == {"amber": Range(50, 80), "sapphire": Range(20, 50)}
+
+
 def test_side_ranges_include_the_prior() -> None:
     # A side that led all game still has the 0:00 point at 50 %.
     assert side_ranges(_series(0.5, 0.7, 0.9))["amber"] == Range(50, 90)

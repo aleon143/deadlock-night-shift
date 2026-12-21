@@ -26,6 +26,7 @@ import type { TableRow } from '../../lib/table-types';
 import { PATCH_TREND_COLUMNS, teamPatchRows } from '../../lib/patch-trends';
 import { loadTeamFacts } from '../../lib/data';
 import { rosterCards } from '../../lib/roster-cards';
+import { extremeLines } from '../../lib/comebacks';
 
 export function getStaticPaths() {
   return teamIds().map((id) => ({ params: { id } }));
@@ -44,15 +45,7 @@ const habits = [
 ] as const;
 /** Comebacks and throws read from the win probability (glossary: comeback, throw). */
 const ct = t.comebacks_and_throws;
-const opponentLink = (o: { team_id: string; name: string }) => ({ name: o.name, href: href(`team/${o.team_id}/`) });
-const biggest = [
-  ct.biggest_comeback && ct.biggest_comeback.chance < 50
-    ? { id: 'comeback', label: 'Biggest comeback', text: `Won from ${ct.biggest_comeback.chance}% vs`, opponent: opponentLink(ct.biggest_comeback.opponent), match: ct.biggest_comeback.match_id }
-    : { id: 'comeback', label: 'Biggest comeback', text: ct.biggest_comeback ? 'Never behind in a win' : 'No win yet' },
-  ct.biggest_throw && ct.biggest_throw.chance > 50
-    ? { id: 'throw', label: 'Biggest throw', text: `Lost from ${ct.biggest_throw.chance}% vs`, opponent: opponentLink(ct.biggest_throw.opponent), match: ct.biggest_throw.match_id }
-    : { id: 'throw', label: 'Biggest throw', text: ct.biggest_throw ? 'Never ahead in a loss' : 'No loss yet' },
-];
+const extremes = extremeLines(ct);
 const sides = [
   ['amber', rateTile(t.side_split.amber)],
   ['sapphire', rateTile(t.side_split.sapphire)],
@@ -179,13 +172,13 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
               <StatTile label="Throws" value={ct.throws} n={ct.games} nLabel="games" />
             </div>
             <ul class="biggest">
-              {biggest.map((b) => (
+              {extremes.map((b) => (
                 <li data-testid={`biggest-${b.id}`}>
                   <span class="muted">{b.label}:</span>{' '}
                   {b.text}
-                  {b.opponent && (
+                  {b.result && (
                     <>
-                      {' '}<a href={b.opponent.href}>{b.opponent.name}</a> (<a href={href(`match/${b.match}/`)}>match {b.match}</a>)
+                      {' '}<a href={href(`team/${b.result.opponent.team_id}/`)}>{b.result.opponent.name}</a> (<a href={href(`match/${b.result.match_id}/`)}>match {b.result.match_id}</a>)
                     </>
                   )}
                 </li>
