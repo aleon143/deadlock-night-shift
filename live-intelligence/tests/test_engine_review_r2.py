@@ -313,7 +313,8 @@ def test_r3_9_small_totals_far_from_the_boxes_are_refused():
             stream.append(o)
         return run(stream)[1][-1].features["amber_souls"]
 
-    assert total(4000) == 4500.0 and total(5000) == 5500.0
+    # Six exact boxes of 800 make 4800, inside "4k" (D44); outside "5k", so its middle.
+    assert total(4000) == 4800.0 and total(5000) == 5500.0
     assert total(2000) is None and total(6000) is None and total(9000) is None
 
 
@@ -341,7 +342,15 @@ def test_r3_8_names_read_before_the_mapping_exists_are_not_counted():
 def test_model_gets_the_middle_of_the_rounded_team_total_and_the_overlay_the_shown_one():
     _, ticks = run(game(1000, 0, 20))
     shown = ticks[-1].state["sides"]["amber"]["souls"]
-    assert ticks[-1].features["amber_souls"] == shown + 500
+    assert shown == 10000
+    # Boxes of 1666 overlap the total's range in 10000-10596 (D44)
+    assert ticks[-1].features["amber_souls"] == 10298.0
+    # Without the six boxes (after a first trusted total), the middle of the rounded total
+    stream = game(1000, 0, 20)
+    for o in stream[10:]:
+        o.player_souls["left"][0] = FieldObs(None, "", 0.0)
+    _, ticks = run(stream)
+    assert ticks[-1].features["amber_souls"] == ticks[-1].state["sides"]["amber"]["souls"] + 500
 
 
 def test_soul_distribution_from_the_player_boxes():

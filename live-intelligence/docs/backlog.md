@@ -30,6 +30,10 @@ honest reason, not a plan.
    tie-break, provisional-portrait reservation and the tracker merge across a pause open
    (about one kill a game; `docs/reports/kill-sensitivity.md` puts that well inside the
    noise). Souls reading matters more for the win probability than kills.
+   **Souls** (`docs/reports/souls.md`, D44): the reader is at the rounding limit; what is left
+   is the HUD's ~3 s delay (a lump of souls reaches the screen late) and whole-thousand
+   rounding after the early game. A refitted model would now get a souls gain that matches its
+   training; v5 ignores it.
    **Alive reader, late errors** (`docs/reports/alive-accuracy.md`): the three long late runs
    were checked by eye. They are mostly API truth errors: a titan loss cuts the dead side's
    respawn timers on screen, which `death_duration_s` ignores. With those seconds left out,

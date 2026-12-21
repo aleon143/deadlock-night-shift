@@ -27,12 +27,13 @@ def test_r1_3_total_contradicted_by_player_boxes_never_becomes_the_souls():
         stream.append(o)
     engine, ticks = run(stream)
     assert all(t.state["sides"]["amber"]["souls"] in (42000, None) for t in ticks)
-    assert ticks[12].features["amber_souls"] == 42500.0
+    # 42k shown, boxes of 7000 (sum 42000-42600): the middle of the overlap (D44)
+    assert ticks[12].features["amber_souls"] == 42300.0
     # No trusted total for more than 15 s: unknown, not the old value and not the misread.
     assert ticks[-1].features["amber_souls"] is None
     assert ticks[-1].state["sides"]["amber"]["souls"] is None
     assert ticks[-1].state["confidence"]["souls"] == 0.0
-    assert ticks[-1].features["sapphire_souls"] == 40500.0
+    assert ticks[-1].features["sapphire_souls"] == 40298.0  # boxes of 6666 (D44)
 
 
 def test_r1_4_highlight_of_a_finished_game_touches_nothing():
@@ -146,7 +147,8 @@ def test_r1_12_souls_180_does_not_depend_on_how_long_a_pause_lasted():
         assert ticks[-1].state["game_time_s"] == 194
         return ticks[-1].features["amber_souls_180s"]
 
-    assert feature(0) == feature(30) == 4000.0
+    # 10298 -> 14299, the souls estimates of the two box sets (D44)
+    assert feature(0) == feature(30) == 4001.0
 
 
 def test_r1_15_clock_reset_keeps_the_track_it_was_accepted_on():

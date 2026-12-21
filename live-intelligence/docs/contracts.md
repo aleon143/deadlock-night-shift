@@ -28,7 +28,7 @@ may use information from later in the game.
 | `<side>_kills` | count | 2 | opposing `death_details` with `game_time_s <= t` | opposing deaths seen on portraits |
 | `<side>_kills_180s` | count | 2 | same, within `(t-180, t]` | same |
 | `<side>_alive` | 0–6 | 2 | players not inside a death interval at `t` | portraits without a respawn timer |
-| `<side>_souls_180s` | souls | 2 | souls gained since the previous snapshot scaled to 180 s | engine history |
+| `<side>_souls_180s` | souls | 2 | souls gained since the previous snapshot scaled to 180 s | engine history, over the snapshots' span: 180 s to 15 min, 300 s after (D44) |
 | `<side>_guardians_lost` | 0–3 | 3 | own Tier1 objectives destroyed by `t` | minimap |
 | `<side>_walkers_lost` | 0–3 | 3 | own Tier2 objectives destroyed by `t` | minimap |
 | `<side>_base_lost` | count | 3 | own base guardians + shrines destroyed by `t` | minimap / announcements |

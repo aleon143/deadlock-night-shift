@@ -60,6 +60,12 @@ SOULS_ABOVE_BOXES = 500
 # snapshots of four matches (49 readings, all at least 10k): median error 602 for the shown
 # value, 227 with this offset; the player boxes did worse (D25).
 SOULS_SHOWN_FLOOR_MID = 500
+# The API's stats snapshots, which the model was trained on, come every 180 s up to 15 min and
+# every 300 s after (DLNS and high-rank datasets alike), and `*_souls_180s` is the gain since
+# the previous snapshot scaled to 180 s (contract section 2). The engine measures its gain over
+# the same span: 180 s up to `SOULS_RATE_LONG_AFTER_S`, 300 s after (docs/reports/souls.md).
+SOULS_RATE_LONG_AFTER_S = 900
+SOULS_RATE_SPANS = (180, 300)
 DRAFT_MAX_AGE_S = 1200  # a draft shown longer ago than this before a game is not its draft
 PORTRAIT_RECONFIRM_READS = (
     3  # agreeing readings of a portrait after a break before its state counts
@@ -284,6 +290,7 @@ class Engine:
         # portrait must not end a death and start a second one.
         self.dead = {s: [DebouncedFlag(2, 3) for _ in range(6)] for s in SCREENS}
         self._souls_hist: dict[str, dict[int, float]] = {f: {} for f in FACTIONS}
+        self._souls_est: dict[str, float | None] = {f: None for f in FACTIONS}
         self._souls_checked = {f: False for f in FACTIONS}
         # Per portrait: when it was last read, and the first reading after a break.
         self._slot_seen_v: dict[str, list[float | None]] = {s: [None] * 6 for s in SCREENS}
@@ -1399,8 +1406,31 @@ class Engine:
         # Without all six boxes there is nothing to check the total against: it is taken
         # only as an ordinary step from the last trusted value, never on repetition alone.
         if self.souls[faction].update(ts.value, t, allow_repeat=checked):
-            self._souls_hist[faction][t] = float(ts.value)
+            est = self._souls_estimate(screen, faction, t)
+            self._souls_est[faction] = est
+            self._souls_hist[faction][t] = est
             self._souls_checked[faction] = checked
+
+    def _souls_estimate(self, screen: str, faction: str, t: int) -> float:
+        """The team's souls from its accepted total and, when they are finer, its six player
+        boxes accepted on this frame. The total is drawn in whole thousands at every size
+        ("5k", "41k"), rounded down, so the true value lies in [shown, shown + 1000). A box
+        is exact under 1000, rounded down to 100 up to 10k ("4.8k") and to 1000 above, so the
+        six give [sum, sum of shown + step]. Where both hold, the middle of their overlap;
+        otherwise the measured shown + 500 (`SOULS_SHOWN_FLOOR_MID`). Early in a game, while
+        every player is under 10k, the boxes narrow the range from 1000 to at most 600
+        (docs/reports/souls.md)."""
+        shown = float(self.souls[faction].value)  # type: ignore[arg-type]
+        own = shown + SOULS_SHOWN_FLOOR_MID
+        boxes = [b.value for b in self.player_souls[screen] if b.time == t]
+        if len(boxes) != 6 or any(v is None for v in boxes):
+            return own
+        lo = sum(boxes)  # type: ignore[arg-type]
+        hi = sum(v + _box_step(v) for v in boxes)  # type: ignore[operator]
+        if hi - lo >= 1000:
+            return own  # the boxes are no finer than the total
+        a, b = max(lo, shown), min(hi, shown + 1000)
+        return (a + b) / 2 if a <= b and a < shown + 1000 else own
 
     # --- derived values -------------------------------------------------------------------
 
@@ -1481,13 +1511,15 @@ class Engine:
         return round(max(values) / total, 4), round(spread, 1)
 
     def _souls_180(self, faction: str, t: int) -> float | None:
-        """Souls gained over the last 180 s of game time, scaled to exactly 180 s."""
+        """Souls gained over the span the training snapshots use at this time (180 s, or
+        300 s after `SOULS_RATE_LONG_AFTER_S`), scaled to exactly 180 s."""
         hist = self._souls_hist[faction]
         if not hist or not self._souls_fresh(faction, t):
             return None
         now_t = max(hist)
-        base_t = min(hist, key=lambda ht: abs(ht - (now_t - 180)))
-        if abs(base_t - (now_t - 180)) > 15:
+        span = SOULS_RATE_SPANS[now_t > SOULS_RATE_LONG_AFTER_S]
+        base_t = min(hist, key=lambda ht: abs(ht - (now_t - span)))
+        if abs(base_t - (now_t - span)) > 15:
             return None
         return (hist[now_t] - hist[base_t]) * 180.0 / (now_t - base_t)
 
@@ -1513,9 +1545,7 @@ class Engine:
         )
         for faction in FACTIONS:
             fresh = self._souls_fresh(faction, t)
-            f[f"{faction}_souls"] = (
-                float(self.souls[faction].value) + SOULS_SHOWN_FLOOR_MID if fresh else None
-            )
+            f[f"{faction}_souls"] = self._souls_est[faction] if fresh else None
             f[f"{faction}_kills"] = (
                 float(m.kills[faction] - future[faction]) if m.kills_complete and covered else None
             )
