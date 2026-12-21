@@ -49,6 +49,21 @@
       }
     ]
   },
+  "comebacks_and_throws": {
+    "biggest_comeback": {
+      "chance": 2,
+      "match_id": 40961317,
+      "opponent": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
+    },
+    "biggest_throw": {
+      "chance": 56,
+      "match_id": 39950076,
+      "opponent": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
+    },
+    "comebacks": 1,
+    "games": 6,
+    "throws": 0
+  },
   "current_roster": [
     {
       "games": 6,
@@ -371,7 +386,7 @@
       "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.6.0",
+  "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

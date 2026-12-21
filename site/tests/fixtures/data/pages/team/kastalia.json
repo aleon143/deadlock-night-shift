@@ -33,6 +33,17 @@
       }
     ]
   },
+  "comebacks_and_throws": {
+    "biggest_comeback": null,
+    "biggest_throw": {
+      "chance": 50,
+      "match_id": 151515556,
+      "opponent": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+    },
+    "comebacks": 0,
+    "games": 1,
+    "throws": 0
+  },
   "current_roster": [
     {
       "games": 1,
@@ -209,7 +220,7 @@
       "player": {"account_id": 1840902834, "name": "oses/```````````````````````", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.6.0",
+  "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

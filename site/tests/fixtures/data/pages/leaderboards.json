@@ -1372,6 +1372,134 @@
     {"hero_id": 86, "name": "Violet", "portrait": "data/heroes/86/portrait.webp"},
     {"hero_id": 88, "name": "Baba", "portrait": "data/heroes/88/portrait.webp"}
   ],
+  "match_comebacks": [
+    {
+      "came_back": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "match_id": 39915107,
+      "threw": {"logo": null, "name": "Lotos", "team_id": "lotos"},
+      "value": 50
+    },
+    {
+      "came_back": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "match_id": 39923394,
+      "threw": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "value": 91
+    },
+    {
+      "came_back": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "match_id": 39933352,
+      "threw": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "value": 86
+    },
+    {
+      "came_back": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "match_id": 39943414,
+      "threw": {"logo": null, "name": "PKP", "team_id": "pkp"},
+      "value": 50
+    },
+    {
+      "came_back": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+      "match_id": 39950076,
+      "threw": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "value": 56
+    },
+    {
+      "came_back": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+      "match_id": 39955841,
+      "threw": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "value": 52
+    },
+    {
+      "came_back": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "match_id": 40937186,
+      "threw": {"logo": null, "name": "Lotos", "team_id": "lotos"},
+      "value": 72
+    },
+    {
+      "came_back": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "match_id": 40943703,
+      "threw": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "value": 65
+    },
+    {
+      "came_back": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "match_id": 40948993,
+      "threw": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "value": 57
+    },
+    {
+      "came_back": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "match_id": 40953951,
+      "threw": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "value": 68
+    },
+    {
+      "came_back": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "match_id": 40961317,
+      "threw": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "value": 98
+    },
+    {
+      "came_back": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+      "match_id": 40968590,
+      "threw": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "value": 50
+    },
+    {
+      "came_back": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+      "match_id": 40973442,
+      "threw": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+      "value": 50
+    },
+    {
+      "came_back": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "match_id": 151515556,
+      "threw": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+      "value": 50
+    },
+    {
+      "came_back": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "match_id": 151543724,
+      "threw": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "value": 59
+    },
+    {
+      "came_back": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+      "match_id": 151564134,
+      "threw": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+      "value": 50
+    },
+    {
+      "came_back": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "match_id": 151593353,
+      "threw": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "value": 50
+    },
+    {
+      "came_back": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "match_id": 151622057,
+      "threw": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "value": 84
+    },
+    {
+      "came_back": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+      "match_id": 151652821,
+      "threw": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "value": 95
+    },
+    {
+      "came_back": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+      "match_id": 152324662,
+      "threw": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
+      "value": 95
+    },
+    {
+      "came_back": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+      "match_id": 152343093,
+      "threw": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
+      "value": 60
+    }
+  ],
   "match_swings": [
     {"match_id": 39915107, "value": 15},
     {"match_id": 39923394, "value": 39},
@@ -1704,6 +1832,7 @@
           "match_id": 40961317,
           "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
           "rank": 1,
+          "teams": null,
           "value": 16
         },
         {
@@ -1712,6 +1841,7 @@
           "match_id": 40973442,
           "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
           "rank": 2,
+          "teams": null,
           "value": 14
         },
         {
@@ -1720,6 +1850,7 @@
           "match_id": 39933352,
           "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
           "rank": 3,
+          "teams": null,
           "value": 12
         },
         {
@@ -1728,6 +1859,7 @@
           "match_id": 39955841,
           "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
           "rank": 3,
+          "teams": null,
           "value": 12
         },
         {
@@ -1736,6 +1868,7 @@
           "match_id": 40943703,
           "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
           "rank": 3,
+          "teams": null,
           "value": 12
         },
         {
@@ -1744,6 +1877,7 @@
           "match_id": 39950076,
           "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
           "rank": 6,
+          "teams": null,
           "value": 11
         },
         {
@@ -1752,6 +1886,7 @@
           "match_id": 40953951,
           "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
           "rank": 6,
+          "teams": null,
           "value": 11
         },
         {
@@ -1760,6 +1895,7 @@
           "match_id": 151515556,
           "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
           "rank": 6,
+          "teams": null,
           "value": 11
         },
         {
@@ -1768,6 +1904,7 @@
           "match_id": 151564134,
           "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"},
           "rank": 6,
+          "teams": null,
           "value": 11
         },
         {
@@ -1776,6 +1913,7 @@
           "match_id": 152324662,
           "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
           "rank": 6,
+          "teams": null,
           "value": 11
         }
       ],
@@ -1792,6 +1930,7 @@
           "match_id": 151564134,
           "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
           "rank": 1,
+          "teams": null,
           "value": 13
         },
         {
@@ -1800,6 +1939,7 @@
           "match_id": 40948993,
           "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
           "rank": 2,
+          "teams": null,
           "value": 11
         },
         {
@@ -1808,6 +1948,7 @@
           "match_id": 151622057,
           "player": {"account_id": 1730032433, "name": "C9 Zeno", "name_source": "steam"},
           "rank": 2,
+          "teams": null,
           "value": 11
         },
         {
@@ -1816,6 +1957,7 @@
           "match_id": 39955841,
           "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 10
         },
         {
@@ -1824,6 +1966,7 @@
           "match_id": 40973442,
           "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 10
         },
         {
@@ -1832,6 +1975,7 @@
           "match_id": 151515556,
           "player": {"account_id": 1186801441, "name": "zxcbobi", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 10
         },
         {
@@ -1840,6 +1984,7 @@
           "match_id": 151593353,
           "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 10
         },
         {
@@ -1848,6 +1993,7 @@
           "match_id": 152343093,
           "player": {"account_id": 24362522, "name": "Bischu", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 10
         },
         {
@@ -1856,6 +2002,7 @@
           "match_id": 39915107,
           "player": {"account_id": 1045169707, "name": "sai", "name_source": "steam"},
           "rank": 9,
+          "teams": null,
           "value": 9
         },
         {
@@ -1864,6 +2011,7 @@
           "match_id": 39923394,
           "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
           "rank": 9,
+          "teams": null,
           "value": 9
         }
       ],
@@ -1880,6 +2028,7 @@
           "match_id": 40973442,
           "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
           "rank": 1,
+          "teams": null,
           "value": 27
         },
         {
@@ -1888,6 +2037,7 @@
           "match_id": 151593353,
           "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"},
           "rank": 2,
+          "teams": null,
           "value": 26
         },
         {
@@ -1896,6 +2046,7 @@
           "match_id": 40961317,
           "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
           "rank": 3,
+          "teams": null,
           "value": 25
         },
         {
@@ -1904,6 +2055,7 @@
           "match_id": 151564134,
           "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 24
         },
         {
@@ -1912,6 +2064,7 @@
           "match_id": 39933352,
           "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
           "rank": 5,
+          "teams": null,
           "value": 23
         },
         {
@@ -1920,6 +2073,7 @@
           "match_id": 39950076,
           "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
           "rank": 5,
+          "teams": null,
           "value": 23
         },
         {
@@ -1928,6 +2082,7 @@
           "match_id": 40961317,
           "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
           "rank": 5,
+          "teams": null,
           "value": 23
         },
         {
@@ -1936,6 +2091,7 @@
           "match_id": 151564134,
           "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
           "rank": 5,
+          "teams": null,
           "value": 23
         },
         {
@@ -1944,6 +2100,7 @@
           "match_id": 151564134,
           "player": {"account_id": 984254212, "name": "overseas", "name_source": "steam"},
           "rank": 5,
+          "teams": null,
           "value": 23
         },
         {
@@ -1952,6 +2109,7 @@
           "match_id": 151515556,
           "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
           "rank": 10,
+          "teams": null,
           "value": 22
         }
       ],
@@ -1968,6 +2126,7 @@
           "match_id": 152324662,
           "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
           "rank": 1,
+          "teams": null,
           "value": 64405
         },
         {
@@ -1976,6 +2135,7 @@
           "match_id": 39923394,
           "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
           "rank": 2,
+          "teams": null,
           "value": 63282
         },
         {
@@ -1984,6 +2144,7 @@
           "match_id": 39923394,
           "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
           "rank": 3,
+          "teams": null,
           "value": 58591
         },
         {
@@ -1992,6 +2153,7 @@
           "match_id": 151622057,
           "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 55006
         },
         {
@@ -2000,6 +2162,7 @@
           "match_id": 152324662,
           "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
           "rank": 5,
+          "teams": null,
           "value": 54711
         },
         {
@@ -2008,6 +2171,7 @@
           "match_id": 152324662,
           "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
           "rank": 6,
+          "teams": null,
           "value": 54646
         },
         {
@@ -2016,6 +2180,7 @@
           "match_id": 151622057,
           "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
           "rank": 7,
+          "teams": null,
           "value": 53345
         },
         {
@@ -2024,6 +2189,7 @@
           "match_id": 39923394,
           "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
           "rank": 8,
+          "teams": null,
           "value": 52720
         },
         {
@@ -2032,6 +2198,7 @@
           "match_id": 39923394,
           "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
           "rank": 9,
+          "teams": null,
           "value": 51357
         },
         {
@@ -2040,6 +2207,7 @@
           "match_id": 151652821,
           "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
           "rank": 10,
+          "teams": null,
           "value": 51279
         }
       ],
@@ -2056,6 +2224,7 @@
           "match_id": 152324662,
           "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
           "rank": 1,
+          "teams": null,
           "value": 91775
         },
         {
@@ -2064,6 +2233,7 @@
           "match_id": 151652821,
           "player": {"account_id": 1477660209, "name": "C9 League", "name_source": "steam"},
           "rank": 2,
+          "teams": null,
           "value": 67780
         },
         {
@@ -2072,6 +2242,7 @@
           "match_id": 151622057,
           "player": {"account_id": 1477660209, "name": "C9 League", "name_source": "steam"},
           "rank": 3,
+          "teams": null,
           "value": 58271
         },
         {
@@ -2080,6 +2251,7 @@
           "match_id": 152324662,
           "player": {"account_id": 446919781, "name": "Inspo", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 50707
         },
         {
@@ -2088,6 +2260,7 @@
           "match_id": 151515556,
           "player": {"account_id": 483770846, "name": "adofan12", "name_source": "steam"},
           "rank": 5,
+          "teams": null,
           "value": 50132
         },
         {
@@ -2096,6 +2269,7 @@
           "match_id": 39923394,
           "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
           "rank": 6,
+          "teams": null,
           "value": 48902
         },
         {
@@ -2104,6 +2278,7 @@
           "match_id": 151593353,
           "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
           "rank": 7,
+          "teams": null,
           "value": 47601
         },
         {
@@ -2112,6 +2287,7 @@
           "match_id": 151515556,
           "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
           "rank": 8,
+          "teams": null,
           "value": 47234
         },
         {
@@ -2120,6 +2296,7 @@
           "match_id": 151593353,
           "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
           "rank": 9,
+          "teams": null,
           "value": 46819
         },
         {
@@ -2128,6 +2305,7 @@
           "match_id": 151622057,
           "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
           "rank": 10,
+          "teams": null,
           "value": 46060
         }
       ],
@@ -2144,6 +2322,7 @@
           "match_id": 151543724,
           "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
           "rank": 1,
+          "teams": null,
           "value": 39850
         },
         {
@@ -2152,6 +2331,7 @@
           "match_id": 151515556,
           "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
           "rank": 2,
+          "teams": null,
           "value": 37713
         },
         {
@@ -2160,6 +2340,7 @@
           "match_id": 151564134,
           "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
           "rank": 3,
+          "teams": null,
           "value": 36177
         },
         {
@@ -2168,6 +2349,7 @@
           "match_id": 40953951,
           "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 34873
         },
         {
@@ -2176,6 +2358,7 @@
           "match_id": 151593353,
           "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
           "rank": 5,
+          "teams": null,
           "value": 34460
         },
         {
@@ -2184,6 +2367,7 @@
           "match_id": 151515556,
           "player": {"account_id": 483770846, "name": "adofan12", "name_source": "steam"},
           "rank": 6,
+          "teams": null,
           "value": 33471
         },
         {
@@ -2192,6 +2376,7 @@
           "match_id": 40961317,
           "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
           "rank": 7,
+          "teams": null,
           "value": 33314
         },
         {
@@ -2200,6 +2385,7 @@
           "match_id": 40973442,
           "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"},
           "rank": 8,
+          "teams": null,
           "value": 32616
         },
         {
@@ -2208,6 +2394,7 @@
           "match_id": 39923394,
           "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
           "rank": 9,
+          "teams": null,
           "value": 30647
         },
         {
@@ -2216,6 +2403,7 @@
           "match_id": 151564134,
           "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"},
           "rank": 10,
+          "teams": null,
           "value": 29421
         }
       ],
@@ -2232,6 +2420,7 @@
           "match_id": 151515556,
           "player": {"account_id": 483770846, "name": "adofan12", "name_source": "steam"},
           "rank": 1,
+          "teams": null,
           "value": 327
         },
         {
@@ -2240,6 +2429,7 @@
           "match_id": 152324662,
           "player": {"account_id": 1834819806, "name": "birdring", "name_source": "steam"},
           "rank": 2,
+          "teams": null,
           "value": 315
         },
         {
@@ -2248,6 +2438,7 @@
           "match_id": 39923394,
           "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
           "rank": 3,
+          "teams": null,
           "value": 312
         },
         {
@@ -2256,6 +2447,7 @@
           "match_id": 151652821,
           "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 310
         },
         {
@@ -2264,6 +2456,7 @@
           "match_id": 152324662,
           "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
           "rank": 5,
+          "teams": null,
           "value": 304
         },
         {
@@ -2272,6 +2465,7 @@
           "match_id": 151652821,
           "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
           "rank": 6,
+          "teams": null,
           "value": 300
         },
         {
@@ -2280,6 +2474,7 @@
           "match_id": 151652821,
           "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
           "rank": 7,
+          "teams": null,
           "value": 299
         },
         {
@@ -2288,6 +2483,7 @@
           "match_id": 151622057,
           "player": {"account_id": 1477660209, "name": "C9 League", "name_source": "steam"},
           "rank": 8,
+          "teams": null,
           "value": 298
         },
         {
@@ -2296,6 +2492,7 @@
           "match_id": 151622057,
           "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
           "rank": 9,
+          "teams": null,
           "value": 291
         },
         {
@@ -2304,6 +2501,7 @@
           "match_id": 151622057,
           "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
           "rank": 10,
+          "teams": null,
           "value": 289
         }
       ],
@@ -2320,6 +2518,7 @@
           "match_id": 151652821,
           "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
           "rank": 1,
+          "teams": null,
           "value": 13
         },
         {
@@ -2328,6 +2527,7 @@
           "match_id": 151652821,
           "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
           "rank": 1,
+          "teams": null,
           "value": 13
         },
         {
@@ -2336,6 +2536,7 @@
           "match_id": 152343093,
           "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
           "rank": 3,
+          "teams": null,
           "value": 12
         },
         {
@@ -2344,6 +2545,7 @@
           "match_id": 39933352,
           "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 11
         },
         {
@@ -2352,6 +2554,7 @@
           "match_id": 40961317,
           "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 11
         },
         {
@@ -2360,6 +2563,7 @@
           "match_id": 151543724,
           "player": {"account_id": 483770846, "name": "adofan12", "name_source": "steam"},
           "rank": 4,
+          "teams": null,
           "value": 11
         },
         {
@@ -2368,6 +2572,7 @@
           "match_id": 39950076,
           "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
           "rank": 7,
+          "teams": null,
           "value": 10
         },
         {
@@ -2376,6 +2581,7 @@
           "match_id": 40937186,
           "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
           "rank": 7,
+          "teams": null,
           "value": 10
         },
         {
@@ -2384,6 +2590,7 @@
           "match_id": 151622057,
           "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
           "rank": 7,
+          "teams": null,
           "value": 10
         },
         {
@@ -2392,6 +2599,7 @@
           "match_id": 39915107,
           "player": {"account_id": 1045169707, "name": "sai", "name_source": "steam"},
           "rank": 10,
+          "teams": null,
           "value": 9
         }
       ],
@@ -2408,6 +2616,7 @@
           "match_id": 39923394,
           "player": null,
           "rank": 1,
+          "teams": null,
           "value": 2615
         },
         {
@@ -2416,6 +2625,7 @@
           "match_id": 152324662,
           "player": null,
           "rank": 2,
+          "teams": null,
           "value": 2591
         },
         {
@@ -2424,6 +2634,7 @@
           "match_id": 151652821,
           "player": null,
           "rank": 3,
+          "teams": null,
           "value": 2365
         },
         {
@@ -2432,6 +2643,7 @@
           "match_id": 151622057,
           "player": null,
           "rank": 4,
+          "teams": null,
           "value": 2351
         },
         {
@@ -2440,6 +2652,7 @@
           "match_id": 151515556,
           "player": null,
           "rank": 5,
+          "teams": null,
           "value": 2192
         },
         {
@@ -2448,6 +2661,7 @@
           "match_id": 40961317,
           "player": null,
           "rank": 6,
+          "teams": null,
           "value": 2110
         },
         {
@@ -2456,6 +2670,7 @@
           "match_id": 152343093,
           "player": null,
           "rank": 7,
+          "teams": null,
           "value": 2037
         },
         {
@@ -2464,6 +2679,7 @@
           "match_id": 151593353,
           "player": null,
           "rank": 8,
+          "teams": null,
           "value": 1977
         },
         {
@@ -2472,6 +2688,7 @@
           "match_id": 39955841,
           "player": null,
           "rank": 9,
+          "teams": null,
           "value": 1954
         },
         {
@@ -2480,6 +2697,7 @@
           "match_id": 39933352,
           "player": null,
           "rank": 10,
+          "teams": null,
           "value": 1944
         }
       ],
@@ -2496,6 +2714,7 @@
           "match_id": 152324662,
           "player": null,
           "rank": 1,
+          "teams": null,
           "value": 87
         },
         {
@@ -2504,6 +2723,7 @@
           "match_id": 151652821,
           "player": null,
           "rank": 2,
+          "teams": null,
           "value": 73
         },
         {
@@ -2512,6 +2732,7 @@
           "match_id": 151622057,
           "player": null,
           "rank": 3,
+          "teams": null,
           "value": 41
         },
         {
@@ -2520,6 +2741,7 @@
           "match_id": 40948993,
           "player": null,
           "rank": 4,
+          "teams": null,
           "value": 40
         },
         {
@@ -2528,6 +2750,7 @@
           "match_id": 39923394,
           "player": null,
           "rank": 5,
+          "teams": null,
           "value": 39
         },
         {
@@ -2536,6 +2759,7 @@
           "match_id": 40953951,
           "player": null,
           "rank": 6,
+          "teams": null,
           "value": 36
         },
         {
@@ -2544,6 +2768,7 @@
           "match_id": 151593353,
           "player": null,
           "rank": 7,
+          "teams": null,
           "value": 34
         },
         {
@@ -2552,6 +2777,7 @@
           "match_id": 39950076,
           "player": null,
           "rank": 8,
+          "teams": null,
           "value": 33
         },
         {
@@ -2560,6 +2786,7 @@
           "match_id": 40943703,
           "player": null,
           "rank": 8,
+          "teams": null,
           "value": 33
         },
         {
@@ -2568,6 +2795,7 @@
           "match_id": 40961317,
           "player": null,
           "rank": 8,
+          "teams": null,
           "value": 33
         }
       ],
@@ -2575,10 +2803,138 @@
       "record_id": "biggest_swing",
       "unit": "percentage_points",
       "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": null,
+          "match_id": 40961317,
+          "player": null,
+          "rank": 1,
+          "teams": {
+            "came_back": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "threw": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
+          },
+          "value": 98
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": null,
+          "match_id": 151652821,
+          "player": null,
+          "rank": 2,
+          "teams": {
+            "came_back": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "threw": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
+          },
+          "value": 95
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": null,
+          "match_id": 152324662,
+          "player": null,
+          "rank": 2,
+          "teams": {
+            "came_back": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "threw": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
+          },
+          "value": 95
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": null,
+          "match_id": 39923394,
+          "player": null,
+          "rank": 4,
+          "teams": {
+            "came_back": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "threw": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+          },
+          "value": 91
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": null,
+          "match_id": 39933352,
+          "player": null,
+          "rank": 5,
+          "teams": {
+            "came_back": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "threw": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+          },
+          "value": 86
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": null,
+          "match_id": 151622057,
+          "player": null,
+          "rank": 6,
+          "teams": {
+            "came_back": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "threw": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
+          },
+          "value": 84
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": null,
+          "match_id": 40937186,
+          "player": null,
+          "rank": 7,
+          "teams": {
+            "came_back": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "threw": {"logo": null, "name": "Lotos", "team_id": "lotos"}
+          },
+          "value": 72
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": null,
+          "match_id": 40953951,
+          "player": null,
+          "rank": 8,
+          "teams": {
+            "came_back": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "threw": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+          },
+          "value": 68
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": null,
+          "match_id": 40943703,
+          "player": null,
+          "rank": 9,
+          "teams": {
+            "came_back": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "threw": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+          },
+          "value": 65
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": null,
+          "match_id": 152343093,
+          "player": null,
+          "rank": 10,
+          "teams": {
+            "came_back": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "threw": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
+          },
+          "value": 60
+        }
+      ],
+      "name": "Biggest comeback",
+      "record_id": "biggest_comeback",
+      "unit": "percent",
+      "unrecorded": 0
     }
   ],
   "records_top_n": 10,
-  "schema_version": "1.6.0",
+  "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_n": 25
 }

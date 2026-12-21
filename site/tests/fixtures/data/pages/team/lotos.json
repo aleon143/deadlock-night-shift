@@ -37,6 +37,17 @@
       }
     ]
   },
+  "comebacks_and_throws": {
+    "biggest_comeback": null,
+    "biggest_throw": {
+      "chance": 72,
+      "match_id": 40937186,
+      "opponent": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+    },
+    "comebacks": 0,
+    "games": 2,
+    "throws": 0
+  },
   "current_roster": [
     {
       "games": 2,
@@ -267,7 +278,7 @@
       "player": {"account_id": 1255354474, "name": "xist", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.6.0",
+  "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

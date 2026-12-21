@@ -42,7 +42,8 @@
               "rating",
               "percentile",
               "label",
-              "percentage_points"
+              "percentage_points",
+              "percent"
             ]
           },
           "eligibility": {

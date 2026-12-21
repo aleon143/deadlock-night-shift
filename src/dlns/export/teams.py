@@ -9,15 +9,17 @@ the banning side's team is known.
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 
 import duckdb
 
+from dlns.export.comebacks import team_games, team_summary
 from dlns.export.common import JsonObject, fetch_dicts, payload_base
 from dlns.export.context import PageContext
 from dlns.export.metrics import LOW_SAMPLE_GAMES, rate, summarize_team_rows
 from dlns.export.series import SeriesRecord
 from dlns.export.standings import Record, records, series_winner_loser
+from dlns.winprob.moments import Point
 
 #: Heroes listed per team ban list.
 BANS_LISTED = 5
@@ -26,8 +28,15 @@ BANS_LISTED = 5
 class TeamPages:
     """Teams list and team profiles, for every team with an eligible game or a series."""
 
-    def __init__(self, con: duckdb.DuckDBPyConnection, ctx: PageContext) -> None:
+    def __init__(
+        self,
+        con: duckdb.DuckDBPyConnection,
+        ctx: PageContext,
+        win_series: Mapping[int, tuple[Point, ...]] | None = None,
+    ) -> None:
+        """``win_series`` is every match's win-probability series (``comebacks_and_throws``)."""
         self.ctx = ctx
+        self.win_series = win_series or {}
         self.aliases: dict[str, list[JsonObject]] = defaultdict(list)
         for row in fetch_dicts(
             con,
@@ -45,6 +54,13 @@ class TeamPages:
         self.series_records = records(ctx.series.values())
         teams = set(self.rows) | set(self.series_records)
         self.team_ids = sorted(teams, key=lambda t: (ctx.refs.team_name(t).casefold(), t))
+
+    def _team_ref(self, team_id: str) -> JsonObject:
+        """A known team's ref (team facts rows always name both teams)."""
+        ref = self.ctx.refs.team(team_id)
+        if ref is None:
+            raise ValueError(f"no team ref for {team_id}")
+        return ref
 
     def _record(self, team_id: str) -> JsonObject:
         summary = summarize_team_rows(self.rows[team_id])
@@ -107,6 +123,9 @@ class TeamPages:
                             "comeback_rate",
                         )
                     },
+                    "comebacks_and_throws": team_summary(
+                        self.win_series, team_games(rows), self._team_ref
+                    ),
                     "side_split": summary["side_split"],
                     "head_to_head": self._head_to_head(team_id, rows, series),
                 },

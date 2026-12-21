@@ -30,7 +30,7 @@ describe('leaderboards model', () => {
   });
 
   it('reproduces the exported records for the default scope', () => {
-    const records = recordsFromRows(facts.rows, page.records, page.players, page.heroes, events, page.records_top_n, page.match_swings);
+    const records = recordsFromRows(facts.rows, page.records, page.players, page.heroes, events, page.records_top_n, page.match_swings, page.match_comebacks);
     expect(records).toEqual(page.records);
   });
 
@@ -71,7 +71,7 @@ describe('leaderboards model', () => {
   it('filters records to the scope', () => {
     const event = must(events[0]);
     const rows = scopedRows(facts.rows, facts.dimensions, { event_id: event.event_id });
-    const records = recordsFromRows(rows, page.records, page.players, page.heroes, events, 10, page.match_swings);
+    const records = recordsFromRows(rows, page.records, page.players, page.heroes, events, 10, page.match_swings, page.match_comebacks);
     for (const record of records) for (const entry of record.entries) expect(entry.event).toEqual(event);
   });
 
@@ -90,6 +90,32 @@ describe('leaderboards model', () => {
     const none = must(recordsFromRows(rows, page.records, page.players, page.heroes, events, 10).find((r) => r.record_id === 'biggest_swing'));
     expect(none.entries).toEqual([]);
     expect(none.unrecorded).toBe(scopedMatches.length);
+  });
+
+  it('recomputes the biggest comeback from match_comebacks for a scope, naming both teams', () => {
+    const event = must(events[0]);
+    const rows = scopedRows(facts.rows, facts.dimensions, { event_id: event.event_id });
+    const comeback = must(
+      recordsFromRows(rows, page.records, page.players, page.heroes, events, 10, page.match_swings, page.match_comebacks).find(
+        (r) => r.record_id === 'biggest_comeback',
+      ),
+    );
+    const byMatch = new Map(page.match_comebacks.map((c) => [c.match_id, c]));
+    const scopedMatches = [...new Set(rows.map((r) => r.match_id))];
+    const expected = scopedMatches
+      .filter((m) => byMatch.has(m))
+      .sort((a, b) => (byMatch.get(b)?.value ?? 0) - (byMatch.get(a)?.value ?? 0) || a - b);
+    expect(comeback.entries.map((e) => e.match_id)).toEqual(expected.slice(0, 10));
+    for (const entry of comeback.entries) {
+      const c = must(byMatch.get(entry.match_id));
+      expect(entry.value).toBe(c.value);
+      expect(entry.teams).toEqual({ came_back: c.came_back, threw: c.threw });
+    }
+    expect(comeback.unrecorded).toBe(scopedMatches.length - expected.length);
+    // Every other record has no teams.
+    const others = recordsFromRows(rows, page.records, page.players, page.heroes, events, 10, page.match_swings, page.match_comebacks);
+    for (const r of others) if (r.record_id !== 'biggest_comeback') expect(r.entries.every((e) => e.teams === null)).toBe(true);
+    expect(unrecordedNote('biggest_comeback', 2)).toBe('2 matches without this stat are left out, not counted as 0');
   });
 });
 

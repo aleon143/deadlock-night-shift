@@ -390,5 +390,33 @@
     "low_sample_threshold": null,
     "available": true,
     "unavailable_reason": null
+  },
+  {
+    "metric_id": "comeback",
+    "name": "Comeback",
+    "definition": "A win after the team's win probability fell to 25% or less at some point (its own chance, in whole percent, the match page's rounding). The records rank every match by the losing team's highest chance, naming the team that came back and the team that threw: a comeback and a throw are one match seen from its two sides. Only games whose sides and teams are known count.",
+    "formula": "won and min over the match of the team's chance ≤ 25%",
+    "unit": "percent",
+    "eligibility": [
+      "eligible"
+    ],
+    "facts_source": [],
+    "low_sample_threshold": null,
+    "available": true,
+    "unavailable_reason": null
+  },
+  {
+    "metric_id": "throw",
+    "name": "Throw",
+    "definition": "A loss after the team's win probability rose to 75% or more at some point. Team pages count a team's throws and show its biggest one, the loss where its chance was highest. The 25% and 75% lines are a starting choice, not a standard.",
+    "formula": "lost and max over the match of the team's chance ≥ 75%",
+    "unit": "percent",
+    "eligibility": [
+      "eligible"
+    ],
+    "facts_source": [],
+    "low_sample_threshold": null,
+    "available": true,
+    "unavailable_reason": null
   }
 ]

@@ -79,6 +79,11 @@ class WinProbabilities:
         """The ``key_moments`` section (empty without a series or a large enough swing)."""
         return [_moment(m) for m in self._moments.get(match_id, [])]
 
+    @property
+    def series_by_match(self) -> dict[int, tuple[Point, ...]]:
+        """Every match's series (prior and snapshots), by match id."""
+        return self._series
+
     def largest_swing_pp(self, match_id: int) -> int | None:
         """The match's largest swing in percentage points, or ``None`` without a series."""
         points = self._series.get(match_id)

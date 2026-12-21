@@ -49,6 +49,21 @@
       }
     ]
   },
+  "comebacks_and_throws": {
+    "biggest_comeback": {
+      "chance": 9,
+      "match_id": 39923394,
+      "opponent": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+    },
+    "biggest_throw": {
+      "chance": 68,
+      "match_id": 40953951,
+      "opponent": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+    },
+    "comebacks": 2,
+    "games": 8,
+    "throws": 0
+  },
   "current_roster": [
     {
       "games": 8,
@@ -449,7 +464,7 @@
       "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.6.0",
+  "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

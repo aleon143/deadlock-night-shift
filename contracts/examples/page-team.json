@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.6.0",
+  "schema_version": "1.7.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "page": "team",
   "scope": {
@@ -417,6 +417,21 @@
       },
       "low_sample": true
     }
+  },
+  "comebacks_and_throws": {
+    "games": 1,
+    "comebacks": 1,
+    "throws": 0,
+    "biggest_comeback": {
+      "match_id": 152324662,
+      "chance": 5,
+      "opponent": {
+        "name": "AUSKR",
+        "team_id": "auskr",
+        "logo": null
+      }
+    },
+    "biggest_throw": null
   },
   "side_split": {
     "amber": {

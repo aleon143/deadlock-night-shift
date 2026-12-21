@@ -250,7 +250,8 @@
               "last_hits",
               "denies",
               "duration",
-              "biggest_swing"
+              "biggest_swing",
+              "biggest_comeback"
             ]
           },
           "name": {
@@ -264,14 +265,15 @@
               "souls",
               "damage",
               "seconds",
-              "percentage_points"
+              "percentage_points",
+              "percent"
             ]
           },
           "entries": {
             "type": "array",
             "items": {
               "type": "object",
-              "description": "One single-game value. player and hero are null for match records (duration).",
+              "description": "One single-game value. player and hero are null for match records (duration, biggest_swing, biggest_comeback); teams is set only for biggest_comeback.",
               "properties": {
                 "rank": {
                   "type": "integer",
@@ -306,6 +308,30 @@
                       "type": "null"
                     }
                   ]
+                },
+                "teams": {
+                  "description": "biggest_comeback only: the team that won from behind and the team that lost from ahead; null for every other record.",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "came_back": {
+                          "$ref": "defs.schema.json#/$defs/team_ref"
+                        },
+                        "threw": {
+                          "$ref": "defs.schema.json#/$defs/team_ref"
+                        }
+                      },
+                      "required": [
+                        "came_back",
+                        "threw"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -314,7 +340,8 @@
                 "match_id",
                 "event",
                 "player",
-                "hero"
+                "hero",
+                "teams"
               ],
               "additionalProperties": false
             }
@@ -353,6 +380,36 @@
         "required": [
           "match_id",
           "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "match_comebacks": {
+      "type": "array",
+      "description": "Each eligible match with a win probability (both sides known): value is the losing team's highest win chance in percent (record biggest_comeback; the winner's lowest was 100 - value), with both teams. By match id; lets the site recompute the record for any scope.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "match_id": {
+            "$ref": "defs.schema.json#/$defs/match_id"
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 100
+          },
+          "came_back": {
+            "$ref": "defs.schema.json#/$defs/team_ref"
+          },
+          "threw": {
+            "$ref": "defs.schema.json#/$defs/team_ref"
+          }
+        },
+        "required": [
+          "match_id",
+          "value",
+          "came_back",
+          "threw"
         ],
         "additionalProperties": false
       }
@@ -399,6 +456,7 @@
     "boards",
     "records",
     "match_swings",
+    "match_comebacks",
     "players",
     "heroes"
   ],

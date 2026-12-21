@@ -26,6 +26,7 @@ import type { TableRow } from '../../lib/table-types';
 import { PATCH_TREND_COLUMNS, teamPatchRows } from '../../lib/patch-trends';
 import { loadTeamFacts } from '../../lib/data';
 import { rosterCards } from '../../lib/roster-cards';
+import { extremeLines } from '../../lib/comebacks';
 
 export function getStaticPaths() {
   return teamIds().map((id) => ({ params: { id } }));
@@ -42,6 +43,9 @@ const habits = [
   ['Soul lead at 12:00', statTile(t.objective_habits.soul_lead_720), 0, 'souls', 'games'],
   ['Objective damage', statTile(t.objective_habits.objective_damage_per_game), 0, 'per game', 'games'],
 ] as const;
+/** Comebacks and throws read from the win probability (glossary: comeback, throw). */
+const ct = t.comebacks_and_throws;
+const extremes = extremeLines(ct);
 const sides = [
   ['amber', rateTile(t.side_split.amber)],
   ['sapphire', rateTile(t.side_split.sapphire)],
@@ -156,6 +160,39 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
       </div>
     </section>
 
+    <section aria-labelledby="h-comebacks" data-testid="comebacks-and-throws">
+      <h2 id="h-comebacks">Comebacks and throws</h2>
+      {
+        ct.games === 0 ? (
+          <EmptyState title="No win probability yet" message="None of this team's games with known sides has a win probability." />
+        ) : (
+          <>
+            <div class="tiles">
+              <StatTile label="Comebacks" value={ct.comebacks} n={ct.games} nLabel="games" />
+              <StatTile label="Throws" value={ct.throws} n={ct.games} nLabel="games" />
+            </div>
+            <ul class="biggest">
+              {extremes.map((b) => (
+                <li data-testid={`biggest-${b.id}`}>
+                  <span class="muted">{b.label}:</span>{' '}
+                  {b.text}
+                  {b.result && (
+                    <>
+                      {' '}<a href={href(`team/${b.result.opponent.team_id}/`)}>{b.result.opponent.name}</a> (<a href={href(`match/${b.result.match_id}/`)}>match {b.result.match_id}</a>)
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p class="muted sample">
+              From the win probability of games with known sides: a comeback is a win after the team's chance fell to 25% or
+              less, a throw a loss after it rose to 75% or more. See <a href={href('glossary/#comeback')}>the glossary</a>.
+            </p>
+          </>
+        )
+      }
+    </section>
+
     <section aria-labelledby="h-bans">
       <h2 id="h-bans">Bans</h2>
       {
@@ -232,6 +269,14 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: var(--space-3);
+  }
+  .biggest {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
   }
   .side {
     display: flex;

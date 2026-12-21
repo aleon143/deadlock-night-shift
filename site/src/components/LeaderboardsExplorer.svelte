@@ -8,6 +8,7 @@
   import { onMount } from 'svelte';
   import type { FactsPlayerMatch, PageLeaderboards } from '../lib/contracts.gen';
   import { matchHref, playerFilterDefs, playerHref, playerQuery, teamHref } from '../lib/entity-tables';
+  import { comebackLabels } from '../lib/comebacks';
   import { FILTER_EVENT, schemaFromFilters, type FilterDef } from '../lib/filters';
   import { DASH, formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
   import { assetHref, href, teamLogoCell } from '../lib/nav';
@@ -29,7 +30,7 @@
   } from '../lib/leaderboards-model';
 
   interface Props {
-    payload: Pick<PageLeaderboards, 'boards' | 'records' | 'players' | 'heroes' | 'min_games_default' | 'top_n' | 'records_top_n' | 'match_swings'>;
+    payload: Pick<PageLeaderboards, 'boards' | 'records' | 'players' | 'heroes' | 'min_games_default' | 'top_n' | 'records_top_n' | 'match_swings' | 'match_comebacks'>;
     dimensions: FactsPlayerMatch['dimensions'];
     /** URL of facts/player_match.json. */
     factsUrl: string;
@@ -94,6 +95,7 @@
           dimensions.events.map((e) => ({ event_id: e.event_id, name: e.name })),
           payload.records_top_n,
           payload.match_swings,
+          payload.match_comebacks,
         ),
   );
 
@@ -150,14 +152,25 @@
       .join(' · '),
   );
 
-  const recordColumns: Column[] = [
+  // A comeback names the two teams in the player column; its value is the loser's highest chance.
+  const isComeback = $derived(record.record_id === 'biggest_comeback');
+  const recordColumns: Column[] = $derived([
     { key: 'rank', label: 'Rank', kind: 'int', priority: 'primary' },
-    { key: 'value', label: 'Value', kind: 'int', align: 'end', priority: 'primary', bar: {} },
-    { key: 'player', label: 'Player', kind: 'entity', priority: 'primary' },
+    {
+      key: 'value',
+      label: isComeback ? 'Won from' : 'Value',
+      title: isComeback ? "The winner's lowest win chance (the loser's highest was 100 minus it)" : undefined,
+      kind: 'int',
+      align: 'end',
+      priority: 'primary',
+      // The number is the winner's chance, the sort value the loser's: a bar would contradict it.
+      ...(isComeback ? {} : { bar: {} }),
+    },
+    { key: 'player', label: isComeback ? 'Winner · loser' : 'Player', kind: 'entity', priority: 'primary' },
     { key: 'hero', label: 'Hero', kind: 'entity', priority: 'secondary' },
     { key: 'match', label: 'Match', kind: 'entity', priority: 'primary' },
     { key: 'event', label: 'Event', kind: 'entity', priority: 'secondary' },
-  ];
+  ]);
   const recordRows = $derived<TableRow[]>(
     record.entries.map((entry, i) => ({
       id: `${entry.match_id}-${entry.player?.account_id ?? 'match'}-${i}`,
@@ -169,10 +182,22 @@
               ? formatDuration(entry.value)
               : record.unit === 'percentage_points'
                 ? `${formatInt(entry.value)} pts`
-                : formatInt(entry.value),
+                : record.unit === 'percent'
+                  ? `${100 - entry.value}%`
+                  : formatInt(entry.value),
           sort: entry.value,
         },
-        player: entry.player ? { text: entry.player.name, href: playerHref(entry.player.account_id) } : { text: 'Whole match', sort: null },
+        player: entry.player
+          ? { text: entry.player.name, href: playerHref(entry.player.account_id) }
+          : entry.teams
+            ? {
+                text: `${entry.teams.came_back.name} over ${entry.teams.threw.name}`,
+                items: [
+                  { text: entry.teams.came_back.name, href: teamHref(entry.teams.came_back.team_id), sub: comebackLabels(entry.value).winner },
+                  { text: entry.teams.threw.name, href: teamHref(entry.teams.threw.team_id), sub: comebackLabels(entry.value).loser },
+                ],
+              }
+            : { text: 'Whole match', sort: null },
         hero: entry.hero ? { text: entry.hero.name, href: href(`hero/${entry.hero.hero_id}/`), portrait: assetHref(entry.hero.portrait) } : { text: DASH, sort: null },
         match: { text: String(entry.match_id), href: matchHref(entry.match_id) },
         event: { text: entry.event.name, href: href(`event/${entry.event.event_id}/`) },

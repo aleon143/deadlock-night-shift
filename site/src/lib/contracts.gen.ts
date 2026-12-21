@@ -509,7 +509,7 @@ export type PageGlossary = PayloadBase & {
     name: string;
     definition: string;
     formula: string;
-    unit: 'count' | 'ratio' | 'proportion' | 'souls' | 'souls_per_min' | 'damage' | 'per_min' | 'seconds' | 'rating' | 'percentile' | 'label' | 'percentage_points';
+    unit: 'count' | 'ratio' | 'proportion' | 'souls' | 'souls_per_min' | 'damage' | 'per_min' | 'seconds' | 'rating' | 'percentile' | 'label' | 'percentage_points' | 'percent';
     eligibility: FactStatus[];
     /** facts file and columns, e.g. team_match.wins. */
     facts_source: string[];
@@ -752,9 +752,9 @@ export type PageLeaderboards = PayloadBase & {
     } | null;
   })[];
   records: ({
-    record_id: 'kills' | 'deaths' | 'assists' | 'souls' | 'damage' | 'healing' | 'last_hits' | 'denies' | 'duration' | 'biggest_swing';
+    record_id: 'kills' | 'deaths' | 'assists' | 'souls' | 'damage' | 'healing' | 'last_hits' | 'denies' | 'duration' | 'biggest_swing' | 'biggest_comeback';
     name: string;
-    unit: 'count' | 'souls' | 'damage' | 'seconds' | 'percentage_points';
+    unit: 'count' | 'souls' | 'damage' | 'seconds' | 'percentage_points' | 'percent';
     entries: ({
       rank: number;
       value: number;
@@ -762,6 +762,11 @@ export type PageLeaderboards = PayloadBase & {
       event: EventRef;
       player: PlayerRef | null;
       hero: HeroRef | null;
+      /** biggest_comeback only: the team that won from behind and the team that lost from ahead; null for every other record. */
+      teams: {
+        came_back: TeamRef;
+        threw: TeamRef;
+      } | null;
     })[];
     /** Rows in scope without this stat (e.g. no stats snapshot); they hold no record and are never read as 0. */
     unrecorded: number;
@@ -770,6 +775,13 @@ export type PageLeaderboards = PayloadBase & {
   match_swings: ({
     match_id: MatchId;
     value: number;
+  })[];
+  /** Each eligible match with a win probability (both sides known): value is the losing team's highest win chance in percent (record biggest_comeback; the winner's lowest was 100 - value), with both teams. By match id; lets the site recompute the record for any scope. */
+  match_comebacks: ({
+    match_id: MatchId;
+    value: number;
+    came_back: TeamRef;
+    threw: TeamRef;
   })[];
   /** Every player with a counted game: names and current team for recomputed rows. */
   players: ({
@@ -1263,6 +1275,25 @@ export type PageTeam = PayloadBase & {
     soul_lead_720: Stat;
     objective_damage_per_game: Stat;
     comeback_rate: Rate;
+  };
+  /** From the win probability (model in docs/winprob.md) of the team's eligible games: a comeback is a win after the team's chance fell to 25% or less, a throw a loss after it rose to 75% or more. Chances are the team's own, in whole percent. */
+  comebacks_and_throws: {
+    /** Eligible games with a win probability. */
+    games: number;
+    comebacks: number;
+    throws: number;
+    /** The win with the team's lowest chance; null without a win. */
+    biggest_comeback: {
+      match_id: MatchId;
+      chance: number;
+      opponent: TeamRef;
+    } | null;
+    /** The loss with the team's highest chance; null without a loss. */
+    biggest_throw: {
+      match_id: MatchId;
+      chance: number;
+      opponent: TeamRef;
+    } | null;
   };
   side_split: {
     amber: Rate;

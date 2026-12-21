@@ -206,6 +206,93 @@
       ],
       "additionalProperties": false
     },
+    "comebacks_and_throws": {
+      "type": "object",
+      "description": "From the win probability (model in docs/winprob.md) of the team's eligible games: a comeback is a win after the team's chance fell to 25% or less, a throw a loss after it rose to 75% or more. Chances are the team's own, in whole percent.",
+      "properties": {
+        "games": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Eligible games with a win probability."
+        },
+        "comebacks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "throws": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "biggest_comeback": {
+          "description": "The win with the team's lowest chance; null without a win.",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "match_id": {
+                  "$ref": "defs.schema.json#/$defs/match_id"
+                },
+                "chance": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 50
+                },
+                "opponent": {
+                  "$ref": "defs.schema.json#/$defs/team_ref"
+                }
+              },
+              "required": [
+                "match_id",
+                "chance",
+                "opponent"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "biggest_throw": {
+          "description": "The loss with the team's highest chance; null without a loss.",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "match_id": {
+                  "$ref": "defs.schema.json#/$defs/match_id"
+                },
+                "chance": {
+                  "type": "integer",
+                  "minimum": 50,
+                  "maximum": 100
+                },
+                "opponent": {
+                  "$ref": "defs.schema.json#/$defs/team_ref"
+                }
+              },
+              "required": [
+                "match_id",
+                "chance",
+                "opponent"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "games",
+        "comebacks",
+        "throws",
+        "biggest_comeback",
+        "biggest_throw"
+      ],
+      "additionalProperties": false
+    },
     "side_split": {
       "type": "object",
       "properties": {
@@ -326,6 +413,7 @@
     "hero_pool",
     "bans",
     "objective_habits",
+    "comebacks_and_throws",
     "side_split",
     "head_to_head"
   ],
