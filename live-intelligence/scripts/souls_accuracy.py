@@ -183,7 +183,16 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--model", default=str(MODELS_ROOT / "current"))
     ap.add_argument("--out", default=str(DATA_ROOT / "eval" / "souls_accuracy.json"))
+    ap.add_argument(
+        "--games",
+        nargs="*",
+        metavar="SCAN:MATCH",
+        help="score these games instead of the ten scanned ones (e.g. an unseen broadcast)",
+    )
     args = ap.parse_args(argv)
+    if args.games:
+        SCANS.clear()
+        SCANS.update({int(g.split(":")[1]): g.split(":")[0] for g in args.games})
 
     from dlns_live.eval.cv_eval import run_engine
     from dlns_live.ml.inference import load_model

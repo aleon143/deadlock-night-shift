@@ -163,7 +163,16 @@ def main(argv: list[str] | None = None) -> None:
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--out", default=str(DATA_ROOT / "eval" / "badge_misses.json"))
+    ap.add_argument(
+        "--games",
+        nargs="*",
+        metavar="SCAN:MATCH",
+        help="score these games instead of the ten scanned ones (e.g. an unseen broadcast)",
+    )
     args = ap.parse_args(argv)
+    if args.games:
+        aa.SCANS.clear()
+        aa.SCANS.update({int(g.split(":")[1]): g.split(":")[0] for g in args.games})
     root = DATA_ROOT / "scans"
     games = [scan_game(m, s, root) for m, s in aa.SCANS.items()]
     total: dict[str, Any] = {

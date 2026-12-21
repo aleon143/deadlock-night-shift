@@ -722,7 +722,18 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--out", default=str(DATA_ROOT / "eval" / "alive_accuracy.json"))
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--no-engine", action="store_true", help="skip the scan replays")
+    ap.add_argument(
+        "--games",
+        nargs="*",
+        metavar="SCAN:MATCH",
+        help="score these games instead of the ten scanned ones (e.g. an unseen broadcast)",
+    )
     args = ap.parse_args(argv)
+    if args.games:
+        SCANS.clear()
+        SCANS.update({int(g.split(":")[1]): g.split(":")[0] for g in args.games})
+        BROADCASTS.clear()
+        BROADCASTS.update({s: s for s in SCANS.values()})
 
     from dlns_live.ml.inference import load_model
     from dlns_live.ml.train import load_data
