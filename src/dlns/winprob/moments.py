@@ -40,7 +40,7 @@ class Moment:
     rank: int
     start: Point
     end: Point
-    kills: dict[str, int]  # side -> kills it made in the stretch
+    kills: dict[str, int]  # side -> kills its players made in the stretch (not non-hero units)
     structures: tuple[Structure, ...]
     mid_boss: tuple[MidBossClaim, ...]  # claims credited in the stretch
 
@@ -65,18 +65,25 @@ def series(model: FrozenModel, timeline: Timeline) -> tuple[Point, ...]:
     return tuple(points)
 
 
+#: Digits a swing is rounded to before it is compared, so float noise (0.6 - 0.5 is
+#: 0.09999999999999998) neither drops an exact 10-point swing nor reorders equal ones.
+SWING_DIGITS = 9
+
+
+def _swing(a: Point, b: Point) -> float:
+    return round(abs(b.p_amber - a.p_amber), SWING_DIGITS)
+
+
 def largest_swing(points: tuple[Point, ...]) -> float | None:
     """The largest absolute swing between consecutive points, or ``None`` with one point."""
-    swings = [abs(b.p_amber - a.p_amber) for a, b in pairwise(points)]
+    swings = [_swing(a, b) for a, b in pairwise(points)]
     return max(swings) if swings else None
 
 
 def key_moments(points: tuple[Point, ...], timeline: Timeline) -> list[Moment]:
     """The largest swings of at least :data:`MIN_SWING`, largest first (ties: earlier first)."""
     stretches = [
-        (abs(b.p_amber - a.p_amber), a.t_s, a, b)
-        for a, b in pairwise(points)
-        if abs(b.p_amber - a.p_amber) >= MIN_SWING
+        (_swing(a, b), a.t_s, a, b) for a, b in pairwise(points) if _swing(a, b) >= MIN_SWING
     ]
     stretches.sort(key=lambda s: (-s[0], s[1]))
     moments = []
@@ -90,7 +97,7 @@ def key_moments(points: tuple[Point, ...], timeline: Timeline) -> list[Moment]:
                     side: sum(
                         1
                         for d in timeline.deaths
-                        if d.side != side and start.t_s < d.t_s <= end.t_s
+                        if d.killer_side == side != d.side and start.t_s < d.t_s <= end.t_s
                     )
                     for side in ("amber", "sapphire")
                 },

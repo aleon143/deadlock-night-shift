@@ -21,7 +21,7 @@ player skill stays out; Elo stays hidden).
 | Training data | Weights fitted on 13,664 ranked public matches (Eternus lobbies, 2026-09-21 to 2026-11-03, deadlock-api), tuned on 2,928 later ones; the Platt slope fitted on the 341 matches of the Night Shift training split. The Night Shift validation (105) and test (102) matches were not used for fitting. The site shows all 548, so most charts are of matches the slope saw (one number, not per-match fitting) |
 | Evaluation (Night Shift test, 102 matches, 817 snapshots) | log loss 0.494, Brier 0.164, ECE 0.035, AUC 0.839 |
 | Evaluation (high-rank test, 2,929 matches) | log loss 0.596, AUC 0.755 |
-| Credit | Match timelines come from deadlock-api; the Night Shift match list builds on dlns-stats |
+| Credit | Match timelines and results come from deadlock-api; the Night Shift match list builds on dlns-stats |
 
 ### Inputs at each snapshot
 
@@ -40,7 +40,7 @@ Each advantage is multiplied by three time weights (`v = min(minutes, 40) / 40`:
 gives exactly `1 − p`: there is no side bias. The first point is the prior, 50 % at 0:00.
 
 A match gets no win probability (`not_recorded`) if a side does not have six players, a
-snapshot is missing players, a death has no respawn time, or there is no usable snapshot. All
+snapshot is missing players, a death has no respawn time, or there is no usable snapshot. It also has none when the match has no objective rows (structure losses unknown). All
 548 counted matches in the current archive have one.
 
 ### Key moments
@@ -48,7 +48,8 @@ snapshot is missing players, a death has no respawn time, or there is no usable 
 A swing is the change in amber's chance between two consecutive points. Key moments are the
 three largest swings of at least 10 percentage points, largest first; ties go to the earlier
 stretch. Each lists the kills, destroyed structures and Mid Boss claims in the stretch
-`(start, end]`. It lists what happened, not what caused the swing. **Biggest swing** is a
+`(start, end]`: kills by players (not by non-hero units), and Mid Boss claims at the time they
+count (kill + 10 s). It lists what happened, not what caused the swing. **Biggest swing** is a
 match's largest swing, rounded to whole points. A match without a win probability is left out
 of the record and counted as unrecorded, never ranked as 0.
 

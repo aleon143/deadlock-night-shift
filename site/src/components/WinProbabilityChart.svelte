@@ -4,6 +4,7 @@
   import {
     chanceOf,
     chartPoints,
+    minuteTicks,
     pointText,
     seriesSummary,
     type KeyMoment,
@@ -93,7 +94,7 @@
       x: {
         label: null,
         domain: [0, mMax],
-        ticks: Array.from({ length: Math.floor(mMax / 5) + 1 }, (_, i) => i * 5),
+        ticks: minuteTicks(mMax, width - 40 - 12),
         tickFormat: (m: number) => `${m}:00`,
         tickSize: 0,
       },
@@ -123,7 +124,7 @@
           x: 'm',
           y: 'pct',
           z: null,
-          stroke: (d: { pct: number }) => (d.pct >= 50 ? 'amber' : 'sapphire'),
+          stroke: 'side',
           strokeWidth: 2,
         }),
         Plot.dot(

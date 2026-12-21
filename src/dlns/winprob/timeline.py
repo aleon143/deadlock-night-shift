@@ -64,11 +64,17 @@ ORDER BY sn.match_id, sn.t_s
 """
 
 DEATHS_SQL = """
-SELECT d.match_id, pm.side, pm.player_slot, d.t_s, d.death_duration_s
+SELECT d.match_id, pm.side, pm.player_slot, d.t_s, d.death_duration_s, killer.side
 FROM death AS d
 JOIN player_match AS pm ON pm.match_id = d.match_id AND pm.account_id = d.account_id
+LEFT JOIN player_match AS killer
+    ON killer.match_id = d.match_id AND killer.player_slot = d.killer_slot
 WHERE d.match_id IN (SELECT match_id FROM v_match_scope)
 ORDER BY d.match_id, d.t_s, pm.player_slot
+"""
+
+OBJECTIVES_RECORDED_SQL = """
+SELECT DISTINCT match_id FROM objective WHERE match_id IN (SELECT match_id FROM v_match_scope)
 """
 
 OBJECTIVES_SQL = """
@@ -92,6 +98,10 @@ class Death:
     slot: int
     t_s: int
     duration_s: int
+    #: The killing player's side; ``None`` for a non-hero unit (``killer_slot`` 0) or none
+    #: recorded. The model counts every death of the other side (research parity); key moments
+    #: count only kills by a player of the other side.
+    killer_side: str | None = None
 
 
 @dataclass(frozen=True)
@@ -188,8 +198,13 @@ def load_timelines(con: duckdb.DuckDBPyConnection) -> dict[int, Timeline | Unava
     deaths = _grouped(con, DEATHS_SQL)
     structures = _grouped(con, OBJECTIVES_SQL)
     mid_boss = _grouped(con, MID_BOSS_SQL)
+    recorded = {int(m) for (m,) in con.execute(OBJECTIVES_RECORDED_SQL).fetchall()}
     out: dict[int, Timeline | Unavailable] = {}
     for match_id, duration_s in con.execute(MATCHES_SQL).fetchall():
+        if int(match_id) not in recorded:
+            # No objective rows at all: structure losses are unknown, not zero (research parity).
+            out[int(match_id)] = Unavailable("no objective data")
+            continue
         out[int(match_id)] = _timeline(
             int(match_id),
             int(duration_s),
@@ -226,7 +241,8 @@ def _timeline(
             "sapphire": tuple(int(row[2]) for row in snapshots),
         },
         deaths=tuple(
-            Death(str(side), int(slot), int(t), int(dur)) for side, slot, t, dur in deaths
+            Death(str(side), int(slot), int(t), int(dur), None if killer is None else str(killer))
+            for side, slot, t, dur, killer in deaths
         ),
         structures=tuple(
             Structure(str(lost), str(taken), str(kind), None if lane is None else str(lane), int(t))

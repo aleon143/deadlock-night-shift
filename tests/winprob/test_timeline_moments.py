@@ -113,12 +113,21 @@ def test_smaller_swings_are_not_moments_and_ties_keep_the_earlier() -> None:
     assert largest_swing(_points((0, 0.5))) is None
 
 
+def test_swings_are_compared_without_float_noise() -> None:
+    # Codex F4: 0.6 - 0.5 is 0.09999999999999998, still an exact 10-point swing;
+    # equal swings keep the earlier first.
+    assert [m.start.t_s for m in key_moments(_points((0, 0.5), (180, 0.6)), _timeline())] == [0]
+    rising = _points((0, 0.5), (180, 0.7), (360, 0.9))
+    assert [m.start.t_s for m in key_moments(rising, _timeline())] == [0, 180]
+
+
 def test_a_moment_lists_what_happened_in_its_stretch_only() -> None:
     timeline = _timeline(
         deaths=(
-            Death("sapphire", 7, 180, 10),  # at the start: belongs to the stretch before
-            Death("sapphire", 8, 200, 10),
-            Death("amber", 1, 360, 10),  # at the end: inside
+            Death("sapphire", 7, 180, 10, "amber"),  # at the start: the stretch before
+            Death("sapphire", 8, 200, 10, "amber"),
+            Death("sapphire", 9, 210, 10, None),  # a non-hero unit's kill: no one's (Codex F2)
+            Death("amber", 1, 360, 10, "sapphire"),  # at the end: inside
         ),
         structures=(Structure("sapphire", "amber", "guardian", "left", 250),),
         mid_boss=(MidBossClaim("amber", 345), MidBossClaim("sapphire", 355)),  # 355 counts at 365
@@ -145,6 +154,16 @@ def test_toy_database_timelines() -> None:
     assert isinstance(timelines[M3], Unavailable)
     points = series(FrozenModel.load(), m1)
     assert [p.t_s for p in points] == [0, 720, 1800]
+
+
+def test_a_match_without_objective_rows_is_unavailable() -> None:
+    # Codex F3: no objective data means structure losses are unknown, not zero.
+    con = create_database()
+    populate_toy(con)
+    con.execute("DELETE FROM objective WHERE match_id = ?", [M1])
+    timelines = load_timelines(con)
+    con.close()
+    assert timelines[M1] == Unavailable("no objective data")
 
 
 def test_a_snapshot_missing_a_player_makes_the_match_unavailable() -> None:
