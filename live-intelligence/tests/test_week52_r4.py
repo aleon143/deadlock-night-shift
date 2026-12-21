@@ -267,3 +267,43 @@ def test_f_an_empty_continuation_publishes_the_restored_final_state():
     latest = p.bus.latest()
     assert latest is not None and latest["phase"] == "finished"
     assert latest["sides"]["sapphire"]["kills"] == 1
+
+
+def test_f_a_failed_continuation_commit_republishes_the_restored_state():
+    # Codex late r4 #1: the first new frame is published, then its commit fails.
+    import sqlite3
+
+    from test_week52_r3 import revive_stream
+
+    from dlns_live.serve.bus import StateBus
+
+    stream = revive_stream([(2, 310)], lines=[(311, 6)], n=320)
+    p, frames = pipeline_with(stream)
+    p.run(frames)
+    p.bus = StateBus()
+    p.resume(continuing=True)
+    real = p.store.conn
+
+    class FailingCommit:
+        """The store's connection, except that its first commit fails."""
+
+        failed = False
+
+        def __getattr__(self, name):
+            return getattr(real, name)
+
+        def commit(self):
+            if not FailingCommit.failed:
+                FailingCommit.failed = True
+                raise sqlite3.OperationalError("disk I/O error")
+            real.commit()
+
+    p.store.conn = FailingCommit()
+    more = dataclasses.replace(stream[-1], video_time_s=stream[-1].video_time_s + 1.0)
+    with pytest.raises(sqlite3.OperationalError):
+        p.run(iter([more]), ends_recording=False)
+    p.store.conn = real
+    assert p.store.finished("src") and stored_deaths(p) == 1
+    latest = p.bus.latest()
+    assert latest["phase"] == "finished" and latest["sides"]["sapphire"]["kills"] == 1
+    assert p.last_snapshot["phase"] == "finished"

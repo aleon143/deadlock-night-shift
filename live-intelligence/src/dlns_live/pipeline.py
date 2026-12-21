@@ -170,15 +170,21 @@ class Pipeline:
         # rolls it back (`_restore_finished`, Codex late r2 #3).
         return last
 
-    def _restore_finished(self, *, publish: bool = False) -> None:
+    def _restore_finished(self, *, publish: bool = False, quiet: bool = False) -> None:
         """Undo an unconfirmed continuation of a finished recording: the database returns to
         the settled recording, and the engine is rebuilt and settled from it. With
-        `publish`, its final state is published again (Codex late r3 #3)."""
+        `publish`, its final state is published again (Codex late r3 #3), so subscribers do
+        not keep a frame that was rolled back (Codex late r4 #1). With `quiet`, a failure to
+        publish is ignored: the caller is already raising the error that matters."""
         self._continuing_finished = False
         self.store.conn.rollback()
         self.resume()
         if publish and self.bus is not None and self.last_snapshot is not None:
-            self.bus.publish(self.last_snapshot)
+            try:
+                self.bus.publish(self.last_snapshot)
+            except Exception:
+                if not quiet:
+                    raise
 
     # --- one frame ------------------------------------------------------------------------
 
@@ -491,7 +497,9 @@ class Pipeline:
                     self.finish()  # the recording ended
         except BaseException:
             if self._continuing_finished:
-                self._restore_finished()  # failed before any new frame was accepted
+                # Failed before any new frame was accepted; the frame may already have been
+                # published, so the restored final state is published over it.
+                self._restore_finished(publish=True, quiet=True)
             raise
         finally:
             self.store.commit()

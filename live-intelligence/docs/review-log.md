@@ -404,3 +404,14 @@ fills, so their resume guarantee needs reprocessing.
 | 6 | P2 | Rounding hid a second Brier interval that excludes 0 | Zero exclusion decided before rounding, three significant figures; both ±1 Brier intervals stated | Fixed |
 
 **Owner decision (2026-12-21):** run three more Codex rounds (4 to 6) on the late decisions after round 3.
+
+## Late decisions, round 4, owner-approved ([report](reviews/live-intelligence-late-r4.md))
+
+Range `961a31c..ea7693e`. Verdict "do not sign off", on one new P2. Every round-3 finding (1-6)
+resolved, and every earlier one still open (r2 #2, #3, #6, #8, #10; r1 #8, #9) resolved. Codex
+reproduced every figure in `data/eval/r11/kill_sensitivity.json` and the replay measurements.
+
+| # | Severity | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P2 | The first continuation frame is published before its commit; if the commit fails, the database and engine are restored but the overlay keeps the rolled-back live frame | On any failure before the continuation is confirmed, the restored final state is published again (a publish failure there does not mask the original error); test with a failing first commit (D45d) | Fixed |
+
