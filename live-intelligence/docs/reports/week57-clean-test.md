@@ -46,6 +46,34 @@ the readers.
 - **Mid Boss.** 4 of 14 side-snapshots differ from the API by one (a claim counted for the
   wrong side, or early or late). Not yet looked at by eye.
 
+## The two weak spots, checked by eye (2026-12-21)
+
+**Mid Boss (10 of 14): one stolen Rejuvenator, read for the side that lost it.** Both Mid
+Boss kills were found (10 and 12 s after the API time). The first (game second 1029) was
+contested. Sapphire killed it (the kill line "STRYDE -> TEMPLE GUARDIAN" is in sapphire's
+colour, and the API's `team_killed` is sapphire). Then sapphire's Stryde and Konr captured
+the Rejuvenator, and its icons showed under the clock on sapphire's side for 8 s (1037-1044).
+Sapphire was then wiped and amber's Birdee captured it: the API's `team_claimed` is amber. The
+engine claims for a side 10 s after its icons appear (`CREDIT_HOLD_S`), so it committed
+sapphire. The three "CAPTURED REJUVENATOR" lines that would have shown the handover were not
+read: in this compact feed style they carry no arrow graphic, and the compact reader finds
+lines only by their arrow (`vision/killfeed_compact.py`). One wrong side makes all 4 off
+side-snapshots. The API is right here; the reader is wrong.
+
+In the archive, 188 of 1,111 Mid Boss entries have a different killer and claimer. The only
+other one in a scanned game (finals 112691800 at 974, full-style feed) was read right: there
+the feed's claim lines were read. Icon runs are no safe signal alone: a held Rejuvenator shows
+icons for 120-240 s, but runs of 8-30 s also occur on the other games.
+
+**Souls difference (median 495): the HUD's resolution, not a misreading.** Past the first
+minutes the HUD shows team souls in thousands ("56", "61k"), so each total is known to about
+±500 and the difference to about ±1,000. Errors stay inside that (max 803). The bias of -305
+"as live" is the HUD's 1-3 s delay: read 3 s later (`engine_aligned`), the bias is +17 and the
+median difference error 373 (97 in the first 10 minutes, while totals are small and shown in
+full). What it costs: the souls error alone moves the tier-3 probability by 1.4 points median,
+4.0 at most, the same as the delay and rounding cost elsewhere (`souls.md`). No reading fix
+is possible from this HUD.
+
 ## Conclusion
 
 On a second broadcast never tuned on, and this time held out from the model as well, the
