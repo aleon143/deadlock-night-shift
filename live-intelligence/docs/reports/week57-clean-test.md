@@ -1,0 +1,64 @@
+# Week 57 NA Challenger: a second broadcast used for no fit (2026-12-21)
+
+Night Shift #57 NA Challenger VOD (`mALd-gdHnHQ`, 54 min), one game: match 107374334, Melee
+Creeps vs Pulsar Esports. This broadcast was never scanned before, and nothing in the readers,
+the engine or the model was changed for it. Truth is `label_source = api`. DLNS match data
+originates from the dlns-stats community project.
+
+**Unlike week 55, this match is in the DLNS test split** (start 2026-09-23, after the test cut
+2026-09-17): it was used for no fit, no setting and no calibration, so its outcome scores are
+held out as well as its readings. **One game is still a small sample.**
+
+How it was run: `tools.scan` at 1 fps with strips and the portrait, kill-feed and scene
+extras, then `tools.enrich` with no flags, as for weeks 52 and 55, on the code at `ab9941f`
+(D45g). Then every measurement script with `--games mALd-gdHnHQ:107374334`. Outputs:
+`data/eval/w57/`.
+
+## Results
+
+| Measure | Week 57 (unseen, test split) | Week 55 (unseen) | Ten scanned games |
+|---|---|---|---|
+| Kills one to one | **54 of 54**, 0 extra, 0 missed | 47 of 51, 1 extra | 562 of 569, 1 extra |
+| Alive: exact / within ±1 | 91.7 % / 99.3 % | 93.4 % / 99.5 % | 93.3 % / 99.6 % |
+| Alive, titan-loss window left out | 92.1 % / 99.7 % | 94.1 % / 99.7 % | 93.7 % / 99.8 % |
+| Alive: runs of 2+ off, longest | 10 runs, **14 s** | 6 runs, 4 s | 50 runs, 4 s |
+| Multi-death fights, depth exact | 4 of 4 | 3 of 3 | 34 of 42 |
+| Badge misses (before the API's end) | 0 | 0 | 0 |
+| Souls difference: median / max | **495 / 803** | 227 / 770 | 301 / 4,382 |
+| Structures (guardians, walkers, base) equal to API | 42 of 42 side-snapshots | 54 of 54 | |
+| Mid Boss equal to API | **10 of 14** | 17 of 18 | |
+| Tier on video | 3 on 7 of 7 | 3 on 9 of 9 | |
+| Win probability, video vs API: median / max | 1.4 / 4.1 points | 0.64 / 2.2 points | 1.6 / 24.4 points |
+| Same, without the minimap (tier 2) | 2.2 / 7.8 points | 1.57 / 5.6 points | |
+
+Log loss at the 7 API snapshots: API inputs 0.954, video inputs 1.006 (0.986 at tier 2). Both
+are above 0.693: on this game the model leaned towards the team that lost, from the API's own
+values as much as from the video's. That is a statement about the model on one game, not about
+the readers.
+
+- **Kills.** Every API death matched one to one, the first unseen broadcast with none missed.
+- **Structures.** The round-map geometry (D45, fitted on week 52 only) read every guardian,
+  walker and base count equal to the API at all 7 snapshots, so tier 3 held throughout.
+- **Alive.** About as on the other games, except one run 14 s long (the others are at most
+  4 s). Not yet looked at by eye.
+- **Souls.** The difference between teams is further off than on week 55 or the ten games
+  (median 495, the video side lower by 305 on average). Not yet explained.
+- **Mid Boss.** 4 of 14 side-snapshots differ from the API by one (a claim counted for the
+  wrong side, or early or late). Not yet looked at by eye.
+
+## Conclusion
+
+On a second broadcast never tuned on, and this time held out from the model as well, the
+readers carry over: kills were perfect, structures complete and the video side reached tier 3
+at every snapshot, within 1.4 points (median) of the probability the API's own values give.
+The new weak spots are Mid Boss attribution (10 of 14), the souls difference (median 495) and
+one 14 s alive run; they are the follow-ups. The model itself scored poorly on this game
+(log loss 0.95 from API inputs), which one game cannot judge.
+
+Reproduce (after `tools.scan` and `tools.enrich` as above):
+
+    uv run python scripts/kills_one_to_one.py data/scans/mALd-gdHnHQ 107374334
+    uv run python scripts/alive_accuracy.py --games mALd-gdHnHQ:107374334
+    uv run python scripts/souls_accuracy.py --games mALd-gdHnHQ:107374334
+    uv run python scripts/badge_misses.py --games mALd-gdHnHQ:107374334
+    uv run python scripts/tier3_on_video.py --only-extra --extra mALd-gdHnHQ:107374334
