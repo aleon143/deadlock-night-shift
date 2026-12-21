@@ -335,6 +335,28 @@
         "additionalProperties": false
       }
     },
+    "match_swings": {
+      "type": "array",
+      "description": "Each counted match's largest win-probability swing in percentage points (record biggest_swing), by match id; a match without a win probability is absent. Lets the site recompute the record for any scope.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "match_id": {
+            "$ref": "defs.schema.json#/$defs/match_id"
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "match_id",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
     "players": {
       "type": "array",
       "description": "Every player with a counted game: names and current team for recomputed rows.",
@@ -376,6 +398,7 @@
     "records_top_n",
     "boards",
     "records",
+    "match_swings",
     "players",
     "heroes"
   ],

@@ -222,6 +222,11 @@ def leaderboards_page(
         "records_top_n": RECORDS_TOP_N,
         "boards": boards,
         "records": records,
+        "match_swings": [
+            {"match_id": m, "value": swing}
+            for m in sorted(matches)
+            if (swing := (swings or {}).get(m)) is not None
+        ],
         "players": [
             {"player": ctx.refs.player(a), "current_team": ctx.current_team(a)}
             for a in sorted(rows_by_player)

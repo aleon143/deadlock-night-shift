@@ -1,0 +1,89 @@
+---
+/**
+ * The match's key moments (page-match `key_moments`): the largest win-probability swings,
+ * largest first, each with its stretch, the favoured side's chance before and after, and what
+ * happened in it. Static: no island.
+ */
+import SideBadge from './SideBadge.svelte';
+import { momentChange, momentEvents, momentWindow, type KeyMoment, type TeamNames } from '../lib/win-probability';
+
+interface Props {
+  moments: KeyMoment[];
+  teams: TeamNames;
+}
+const { moments, teams } = Astro.props;
+---
+
+<ol class="moments" data-testid="key-moments">
+  {
+    moments.map((m) => (
+      <li class:list={['moment', m.side]} data-testid="key-moment">
+        <div class="head">
+          <span class="rank num">#{m.rank}</span>
+          <strong class="team">{teams[m.side]}</strong>
+          <SideBadge side={m.side} size="sm" />
+          <span class="swing num">+{m.swing_pp} pts</span>
+        </div>
+        <p class="when num">
+          {momentWindow(m)} · {momentChange(m)}
+        </p>
+        <ul class="events">
+          {momentEvents(m, teams).map((e) => (
+            <li class="num">{e}</li>
+          ))}
+        </ul>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .moments {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+  .moment {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+  }
+  .moment.amber {
+    border-left-color: var(--amber);
+  }
+  .moment.sapphire {
+    border-left-color: var(--sapphire);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .rank {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .swing {
+    margin-left: auto;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .when {
+    margin: var(--space-1) 0 var(--space-2);
+    color: var(--text-muted);
+  }
+  .events {
+    margin: 0;
+    padding-left: var(--space-4);
+    color: var(--text);
+  }
+  .events li + li {
+    margin-top: 2px;
+  }
+</style>

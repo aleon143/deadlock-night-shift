@@ -12,12 +12,15 @@ import MatchScoreboard from '../../components/MatchScoreboard.astro';
 import DraftStrip from '../../components/DraftStrip.astro';
 import SeriesStrip from '../../components/SeriesStrip.astro';
 import SoulLeadChart from '../../components/SoulLeadChart.svelte';
+import WinProbabilityChart from '../../components/WinProbabilityChart.svelte';
+import KeyMoments from '../../components/KeyMoments.astro';
 import DataTable from '../../components/DataTable.svelte';
 import Disclosure from '../../components/Disclosure.astro';
 import EmptyState from '../../components/EmptyState.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import SideBadge from '../../components/SideBadge.svelte';
-import type { Lane, ObjectiveKind, Side } from '../../lib/contracts.gen';
+import type { Side } from '../../lib/contracts.gen';
+import { LANE_LABELS, OBJECTIVE_LABELS } from '../../lib/win-probability';
 import { hasData, heroHeaderArt, loadMatch, loadMatches, matchIds } from '../../lib/data';
 import { eventStartDates, seriesMoon } from '../../lib/entity-tables';
 import { winnerTopKillerHero } from '../../lib/header-art';
@@ -36,15 +39,6 @@ const id = Number(Astro.params.id);
 const m = loadMatch(id);
 const h = m.header;
 
-const OBJECTIVE_LABELS: Record<ObjectiveKind, string> = {
-  guardian: 'Guardian',
-  walker: 'Walker',
-  base_guardian: 'Base guardian',
-  shrine: 'Shrine',
-  patron_phase: 'Patron (first phase)',
-  patron: 'Patron',
-};
-const LANE_LABELS: Record<Lane, string> = { left: 'Left', center: 'Center', right: 'Right' };
 const sideOf = (side: Side) => m.sides.find((s) => s.side === side);
 const teamName = (side: Side) => sideOf(side)?.team?.name ?? SIDE_LABELS[side];
 const amberName = teamName('amber');
@@ -65,6 +59,8 @@ const laneText = (lane: (typeof m.objectives)[number]['lane']) =>
 
 // Souls lead chart: snapshots, and markers for destroyed objectives and mid boss claims.
 const leadPoints = m.souls_lead.points.map((p) => ({ t: p.t_s, lead: p.lead }));
+const win = m.win_probability.value;
+const teamNames = { amber: amberName, sapphire: sapphireName };
 const markers = [
   ...m.objectives.flatMap((o) =>
     o.destroyed_s.value === null
@@ -209,6 +205,32 @@ const strip = m.series_strip;
         }
       </p>
     </section>
+
+    <section aria-labelledby="win-title" class="win" data-testid="win-probability">
+      <h2 id="win-title" class="visually-hidden">Win probability</h2>
+      {
+        win ? (
+          <WinProbabilityChart
+            client:visible
+            data={win.points}
+            moments={m.key_moments}
+            teams={teamNames}
+            footnote={`Estimate, not a prediction: model ${win.model.name}, from souls, kills, structures and mid boss. See the glossary.`}
+          />
+        ) : (
+          <div class="card"><EmptyState title="No win probability" message={`${REASON_LABELS[m.win_probability.unavailable_reason ?? 'not_recorded']}: this match's timeline is incomplete.`} /></div>
+        )
+      }
+    </section>
+
+    {
+      m.key_moments.length > 0 && (
+        <section aria-labelledby="moments-title">
+          <h2 id="moments-title" class="section-title">Key moments</h2>
+          <KeyMoments moments={m.key_moments} teams={teamNames} />
+        </section>
+      )
+    }
 
     <section aria-labelledby="objectives-title">
       <h2 id="objectives-title" class="section-title">Objectives by lane</h2>

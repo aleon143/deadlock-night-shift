@@ -17,6 +17,8 @@ import FilterBar from '../../components/FilterBar.svelte';
 import Tabs from '../../components/Tabs.svelte';
 import Tooltip from '../../components/Tooltip.svelte';
 import SoulLeadChart from '../../components/SoulLeadChart.svelte';
+import WinProbabilityChart from '../../components/WinProbabilityChart.svelte';
+import KeyMoments from '../../components/KeyMoments.astro';
 import RuneRing from '../../components/RuneRing.svelte';
 import EmptyState from '../../components/EmptyState.svelte';
 import LoadingState from '../../components/LoadingState.svelte';
@@ -479,6 +481,18 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
         title="Souls lead · match 152324662"
         footnote="Sample data. Lead = Amber net worth − Sapphire net worth, sampled per minute."
       />
+
+      <div id="win-probability-sample">
+        <WinProbabilityChart
+          client:visible
+          data={exampleMatch.win_probability.value?.points ?? []}
+          moments={exampleMatch.key_moments}
+          teams={{ amber: 'AUSKR', sapphire: 'Team Focus' }}
+          title="Win probability · match 152324662"
+          footnote="Real data: model v5 on match 152324662 (contract example)."
+        />
+        <KeyMoments moments={exampleMatch.key_moments} teams={{ amber: 'AUSKR', sapphire: 'Team Focus' }} />
+      </div>
 
       <div id="strip-sample">
         <SeriesStrip games={galleryStrip} currentMatchId={152324662} seriesId={null} />

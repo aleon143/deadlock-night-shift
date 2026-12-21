@@ -73,3 +73,5 @@ def test_biggest_swing_record(load: Loader, toy_db: duckdb.DuckDBPyConnection) -
     ]
     # Counted matches without a series (M2, M3) are unrecorded, never ranked as 0.
     assert record["unrecorded"] == 2
+    page = load("pages/leaderboards.json")
+    assert page["match_swings"] == [{"match_id": M1, "value": swing}]

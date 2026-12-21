@@ -29,7 +29,7 @@
   } from '../lib/leaderboards-model';
 
   interface Props {
-    payload: Pick<PageLeaderboards, 'boards' | 'records' | 'players' | 'heroes' | 'min_games_default' | 'top_n' | 'records_top_n'>;
+    payload: Pick<PageLeaderboards, 'boards' | 'records' | 'players' | 'heroes' | 'min_games_default' | 'top_n' | 'records_top_n' | 'match_swings'>;
     dimensions: FactsPlayerMatch['dimensions'];
     /** URL of facts/player_match.json. */
     factsUrl: string;
@@ -93,6 +93,7 @@
           payload.heroes,
           dimensions.events.map((e) => ({ event_id: e.event_id, name: e.name })),
           payload.records_top_n,
+          payload.match_swings,
         ),
   );
 
@@ -163,7 +164,12 @@
       cells: {
         rank: entry.rank,
         value: {
-          text: record.unit === 'seconds' ? formatDuration(entry.value) : formatInt(entry.value),
+          text:
+            record.unit === 'seconds'
+              ? formatDuration(entry.value)
+              : record.unit === 'percentage_points'
+                ? `${formatInt(entry.value)} pts`
+                : formatInt(entry.value),
           sort: entry.value,
         },
         player: entry.player ? { text: entry.player.name, href: playerHref(entry.player.account_id) } : { text: 'Whole match', sort: null },

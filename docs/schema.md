@@ -245,7 +245,7 @@ head-to-head).
 | `facts-hero-match` | `facts/hero_match.json` | one row per hero per counted match, plus `scope_matches` |
 | `page-home` | `pages/home.json` | latest series; `current_events`: standings of every event in the newest event's ISO week (by `start_date`), newest first (only the newest event when it has no `start_date`); `current_event`: the newest event (the first of `current_events`), kept for compatibility; top performers (newest event), hero pick leaders, coverage line |
 | `page-matches` | `pages/matches.json` | every counted match: date, event, stage, series score, teams, winner, duration, patch, heroes |
-| `page-match` | `pages/match/{match_id}.json` | header, series strip, two sides with scoreboards and totals, souls lead points (amber − sapphire), objectives (sorted by destruction time), first guardian, mid boss, pauses |
+| `page-match` | `pages/match/{match_id}.json` | header, series strip, two sides with scoreboards and totals, souls lead points (amber − sapphire), win probability (frozen model, amber's chance at 0:00 and each snapshot before the end) and up to 3 key moments (largest swings ≥ 10 points, with the kills, structures and mid boss claims in each stretch), objectives (sorted by destruction time), first guardian, mid boss, pauses |
 | `page-players` | `pages/players.json` | per player: record, win rate, KDA, souls/min, damage/min, low-sample flag |
 | `page-player` | `pages/player/{account_id}.json` | teams history, record, averages, hero pool, form by event, teammates, match history |
 | `page-heroes` | `pages/heroes.json` | per hero picked: picks, pick rate, win rate, KDA, souls/min, damage/min, low-sample flag, plus the pick-rate denominator |
@@ -258,7 +258,7 @@ head-to-head).
 | `page-glossary` | `pages/glossary.json` | per metric: definition, formula, unit, eligible statuses, facts columns, threshold, availability (ban rate: available, from SLMN.GG drafts) |
 | `page-coverage` | `pages/coverage.json` | counts per status overall and per event, diagnostics, every game not in stats with its reason |
 | `source-notes` | `pages/source_notes.json` | matches where an outside source (dlns-stats) disagrees with the registry (`data/nightshift/source_notes.csv`): source, link to the match there, the note, and the game's event, series, teams per side and start; `in_stats` says whether the match page exists |
-| `page-leaderboards` | `pages/leaderboards.json` | per glossary player metric: top players by average (games threshold) and by total; top single-game records linking to their match; player and hero directories for recomputed scopes |
+| `page-leaderboards` | `pages/leaderboards.json` | per glossary player metric: top players by average (games threshold) and by total; top single-game records linking to their match (match-level: duration, biggest win-probability swing); `match_swings` (each match's biggest swing) and player and hero directories for recomputed scopes |
 | `page-ratings` | `pages/ratings.json` | team Elo ratings (illustrative, not predictive): method (start 1500, K = 32, eligible games replayed), per team rank, current rating, games, wins, peak, last change, last played and the full history (match, start, event, series, opponent, result, before, after, opponent's rating before), highest rating first |
 | `search-index` | `search/index.json` | every searchable entity with a page: kind, id, name, aliases (Steam name and account id for players, every `team_aliases.csv` name for teams), detail line |
 | `exports-index` | `index.json` | every other exported file: path, contract, `schema_version`, schema URL (the contract's `$id`) |
@@ -269,7 +269,7 @@ scopes are recomputed in the browser from the facts files.
 ### Versions
 
 Every exported file carries `schema_version` (`defs.schema.json#/$defs/schema_version`), the
-semantic version of the contract set, currently `1.5.0` (`SCHEMA_VERSION` in
+semantic version of the contract set, currently `1.6.0` (`SCHEMA_VERSION` in
 `src/dlns/export/common.py`). The site publishes every schema at its `$id`
 (`/contracts/<name>.schema.json`) and lists the files in `index.json`.
 
@@ -294,7 +294,11 @@ adds the required `team_ref.logo` (string or `null`) to every document that name
 (`drafted_games`, `made`, `against`, top 5 heroes each) on `page-team`; `totals.drafted` on
 `page-coverage`; `1.5.0` (week standings) adds the required `current_events` to `page-home`
 (every event in the newest event's ISO week, newest first) and keeps `current_event` unchanged
-for compatibility.
+for compatibility; `1.6.0` (F18 win probability) adds the required `win_probability`
+(maybe object: model name and version, points `{t_s, amber, lead}`) and `key_moments` (at most 3)
+to `page-match`, the `biggest_swing` record and its `match_swings` (per match, for scoped
+recomputation) to `page-leaderboards`, and the unit `percentage_points` to records and glossary
+entries. See [winprob.md](winprob.md).
 
 ### Bans and drafts
 

@@ -238,6 +238,7 @@
     {"hero_id": 14, "name": "Holliday", "portrait": null},
     {"hero_id": 16, "name": "Calico", "portrait": null}
   ],
+  "match_swings": [{"match_id": 152324662, "value": 87}],
   "min_games_default": 10,
   "page": "leaderboards",
   "players": [
