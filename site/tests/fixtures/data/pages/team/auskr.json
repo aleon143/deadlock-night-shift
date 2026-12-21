@@ -43,6 +43,17 @@
       }
     ]
   },
+  "comebacks_and_throws": {
+    "biggest_comeback": null,
+    "biggest_throw": {
+      "chance": 95,
+      "match_id": 152324662,
+      "opponent": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+    },
+    "comebacks": 0,
+    "games": 2,
+    "throws": 1
+  },
   "current_roster": [
     {
       "games": 2,
@@ -279,7 +290,7 @@
       "player": {"account_id": 1834819806, "name": "birdring", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.6.0",
+  "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

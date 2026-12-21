@@ -53,6 +53,28 @@ count (kill + 10 s). It lists what happened, not what caused the swing. **Bigges
 match's largest swing, rounded to whole points. A match without a win probability is left out
 of the record and counted as unrecorded, never ranked as 0.
 
+### Comebacks and throws
+
+A comeback and a throw are one match seen from its two sides: when the winner's chance fell to
+5 %, the loser's had reached 95 %. Chances are each side's own, in whole percent, with the match
+page's rounding (amber rounded once, sapphire `100 - amber`), over the series including the 0:00
+prior, so a side's lowest chance is at most 50 and its highest at least 50
+(`src/dlns/export/comebacks.py`).
+
+- **Biggest comeback** (records): every eligible match with a win probability, ranked by the
+  losing team's highest chance; the page shows the winner's lowest ("won from 5 %") and names
+  the team that came back and the team that threw. One record, not two: a separate "biggest
+  throw" list would rank the same matches in the same order.
+- **Team pages**: a comeback is a win after the team's chance fell to 25 % or less, a throw a
+  loss after it rose to 75 % or more (`COMEBACK_MAX_CHANCE`, `THROW_MIN_CHANCE`, a starting
+  choice). The biggest comeback is the win with the lowest chance, the biggest throw the loss
+  with the highest; ties go to the earlier match.
+- Only `eligible` games count (sides and teams known): 500 of the 548 counted matches. The
+  existing **Comeback wins** objective habit is a different, soul-based measure (won after
+  trailing by 10 % of combined souls).
+
+Like the swing, these depend on the model; swapping it (below) changes them on the next export.
+
 ## Checks
 
 - `tests/winprob/test_model.py`: a hand-computed score, side-swap symmetry, monotone in souls,

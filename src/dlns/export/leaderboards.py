@@ -59,7 +59,11 @@ RECORDS: tuple[tuple[str, str, str, str], ...] = (
     ("denies", "Most denies", "count", "denies"),
     ("duration", "Longest match", "seconds", "duration_s"),
     ("biggest_swing", "Biggest swing", "percentage_points", "swing_pp"),
+    ("biggest_comeback", "Biggest comeback", "percent", "comeback"),
 )
+
+#: Records with one value per match (no player or hero).
+MATCH_RECORDS = ("duration", "biggest_swing", "biggest_comeback")
 
 
 def _ranked(
@@ -155,14 +159,20 @@ def _record(
 
 
 def leaderboards_page(
-    ctx: PageContext, generated_at: str, swings: Mapping[int, int | None] | None = None
+    ctx: PageContext,
+    generated_at: str,
+    swings: Mapping[int, int | None] | None = None,
+    comebacks: Sequence[JsonObject] = (),
 ) -> JsonObject:
     """Every board and record for the default scope, with the directories the site needs.
 
     ``swings`` maps a match to its largest win-probability swing in percentage points
     (:meth:`dlns.export.winprob.WinProbabilities.largest_swing_pp`); a match without one is
-    unrecorded for ``biggest_swing``.
+    unrecorded for ``biggest_swing``. ``comebacks`` are
+    :func:`dlns.export.comebacks.match_comebacks` (team ids); a match without one (no win
+    probability, or sides unknown) is unrecorded for ``biggest_comeback``.
     """
+    comeback_by_match = {c["match_id"]: c for c in comebacks}
     rows_by_player = ctx.player_rows()
     summaries = {account: summarize_player_rows(rows) for account, rows in rows_by_player.items()}
     boards = []
@@ -188,22 +198,33 @@ def leaderboards_page(
     by_player: Callable[[JsonObject], JsonObject] = lambda row: {  # noqa: E731
         "player": ctx.refs.player(row["account_id"]),
         "hero": ctx.refs.hero(row["hero_id"]),
+        "teams": None,
     }
+
+    def by_match(record_id: str) -> Callable[[JsonObject], JsonObject]:
+        def describe(row: JsonObject) -> JsonObject:
+            c = comeback_by_match.get(row["match_id"]) if record_id == "biggest_comeback" else None
+            return {"player": None, "hero": None, "teams": None if c is None else teams_of(c)}
+
+        return describe
+
+    def teams_of(c: JsonObject) -> JsonObject:
+        return {"came_back": ctx.refs.team(c["came_back"]), "threw": ctx.refs.team(c["threw"])}
+
     records = []
     for record_id, name, unit, column in RECORDS:
-        if record_id in ("duration", "biggest_swing"):
+        if record_id in MATCH_RECORDS:
             source: list[Any] = [
                 {
                     "match_id": m,
                     "event_id": r["event_id"],
                     "duration_s": r["duration_s"],
                     "swing_pp": (swings or {}).get(m),
+                    "comeback": comeback_by_match[m]["value"] if m in comeback_by_match else None,
                 }
                 for m, r in matches.items()
             ]
-            entries, unrecorded = _record(
-                source, column, ctx, lambda _: {"player": None, "hero": None}, RECORDS_TOP_N
-            )
+            entries, unrecorded = _record(source, column, ctx, by_match(record_id), RECORDS_TOP_N)
         else:
             entries, unrecorded = _record(players, column, ctx, by_player, RECORDS_TOP_N)
         records.append(
@@ -226,6 +247,11 @@ def leaderboards_page(
             {"match_id": m, "value": swing}
             for m in sorted(matches)
             if (swing := (swings or {}).get(m)) is not None
+        ],
+        "match_comebacks": [
+            {"match_id": c["match_id"], "value": c["value"]} | teams_of(c)
+            for c in sorted(comebacks, key=lambda c: c["match_id"])
+            if c["match_id"] in matches
         ],
         "players": [
             {"player": ctx.refs.player(a), "current_team": ctx.current_team(a)}

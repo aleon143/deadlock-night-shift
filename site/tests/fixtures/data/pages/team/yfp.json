@@ -49,6 +49,17 @@
       }
     ]
   },
+  "comebacks_and_throws": {
+    "biggest_comeback": {
+      "chance": 5,
+      "match_id": 151652821,
+      "opponent": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
+    },
+    "biggest_throw": null,
+    "comebacks": 2,
+    "games": 3,
+    "throws": 0
+  },
   "current_roster": [
     {
       "games": 3,
@@ -310,7 +321,7 @@
       "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.6.0",
+  "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

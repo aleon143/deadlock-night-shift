@@ -49,6 +49,21 @@
       }
     ]
   },
+  "comebacks_and_throws": {
+    "biggest_comeback": {
+      "chance": 28,
+      "match_id": 40937186,
+      "opponent": {"logo": null, "name": "Lotos", "team_id": "lotos"}
+    },
+    "biggest_throw": {
+      "chance": 91,
+      "match_id": 39923394,
+      "opponent": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+    },
+    "comebacks": 0,
+    "games": 7,
+    "throws": 2
+  },
   "current_roster": [
     {
       "games": 7,
@@ -424,7 +439,7 @@
       "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.6.0",
+  "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

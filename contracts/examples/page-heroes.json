@@ -452,7 +452,7 @@
       "wins": 0
     }
   ],
-  "schema_version": "1.6.0",
+  "schema_version": "1.7.0",
   "scope": {
     "event_id": null,
     "label": "All events",

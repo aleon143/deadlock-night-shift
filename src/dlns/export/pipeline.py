@@ -14,6 +14,7 @@ import duckdb
 
 from dlns.contracts import Contracts
 from dlns.export.catalog import exports_index
+from dlns.export.comebacks import match_comebacks, team_games
 from dlns.export.common import JsonObject
 from dlns.export.context import PageContext
 from dlns.export.coverage import coverage_page
@@ -88,7 +89,7 @@ def build_documents(
     yield Document("page-heroes", heroes_page(ctx, generated_at))
     for hero_id, page in hero_pages(ctx, generated_at):
         yield Document("page-hero", page, {"hero_id": hero_id})
-    teams = TeamPages(con, ctx)
+    teams = TeamPages(con, ctx, win.series_by_match)
     yield Document("page-teams", teams.list_page(generated_at))
     for team_id, page in teams.pages(generated_at):
         yield Document("page-team", page, {"team_id": team_id})
@@ -97,7 +98,13 @@ def build_documents(
     for series_id, page in series_pages(ctx, generated_at):
         yield Document("page-series", page, {"series_id": series_id})
     yield Document(
-        "page-leaderboards", leaderboards_page(ctx, generated_at, win.largest_swings_pp())
+        "page-leaderboards",
+        leaderboards_page(
+            ctx,
+            generated_at,
+            win.largest_swings_pp(),
+            match_comebacks(win.series_by_match, team_games(facts.team)),
+        ),
     )
     yield Document("page-ratings", ratings_page(ctx, generated_at))
     yield Document("search-index", search_index(con, ctx, teams, steam_names, generated_at))

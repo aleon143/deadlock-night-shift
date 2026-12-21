@@ -128,6 +128,18 @@ COVERAGE: dict[str, tuple[str, ...]] = {
         "tests/export/test_winprob.py::test_percentage_points_round_half_up",
         "tests/export/test_winprob.py::test_biggest_swing_record",
     ),
+    "comeback": (
+        "tests/export/test_comebacks.py::test_side_ranges_round_amber_once_and_mirror_sapphire",
+        "tests/export/test_comebacks.py::test_comeback_and_throw_lines_are_inclusive",
+        "tests/export/test_comebacks.py::"
+        "test_match_comebacks_rank_by_the_losers_peak_and_name_both_teams",
+        "tests/export/test_comebacks.py::test_biggest_comeback_record",
+    ),
+    "throw": (
+        "tests/export/test_comebacks.py::test_comeback_and_throw_lines_are_inclusive",
+        "tests/export/test_comebacks.py::test_team_summary_picks_the_lowest_win_and_the_highest_loss",
+        "tests/export/test_comebacks.py::test_team_pages_carry_comebacks_and_throws",
+    ),
 }
 
 

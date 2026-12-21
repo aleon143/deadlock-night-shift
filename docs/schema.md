@@ -251,14 +251,14 @@ head-to-head).
 | `page-heroes` | `pages/heroes.json` | per hero picked: picks, pick rate, win rate, KDA, souls/min, damage/min, low-sample flag, plus the pick-rate denominator |
 | `page-hero` | `pages/hero/{hero_id}.json` | record (picks, pick rate, win rate), averages, trend by patch and by event, top players (minimum games), recent matches, and `art` (card, background, accent colour; see "Hero art") |
 | `page-teams` | `pages/teams.json` | per team: aliases, record, series record, last played |
-| `page-team` | `pages/team/{team_id}.json` | aliases, record, roster and roster history, series, hero pool, objective habits, side split, head-to-head |
+| `page-team` | `pages/team/{team_id}.json` | aliases, record, roster and roster history, series, hero pool, objective habits, comebacks and throws (win probability), side split, head-to-head |
 | `page-event` | `pages/event/{event_id}.json` | standings per region, series, ungrouped games, top performers, hero picks |
 | `page-head-to-head` | `pages/h2h/{team_a}--{team_b}.json` | one page per pair of teams that met in an `eligible` game, ids in sorted order: series record (counted results), game record, every series between them, stat comparison over their eligible games against each other |
 | `page-series` | `pages/series/{series_id}.json` | one page per registered series: summary and games, `cutoff` (first game start; `null` only when upcoming; else the event's start boundary), head-to-head before the cutoff (earlier series cut at it), per team recent form (last 5 series before the cutoff), stats window, roster with hero pool and per-minute stats in that window |
 | `page-glossary` | `pages/glossary.json` | per metric: definition, formula, unit, eligible statuses, facts columns, threshold, availability (ban rate: available, from SLMN.GG drafts) |
 | `page-coverage` | `pages/coverage.json` | counts per status overall and per event, diagnostics, every game not in stats with its reason |
 | `source-notes` | `pages/source_notes.json` | matches where an outside source (dlns-stats) disagrees with the registry (`data/nightshift/source_notes.csv`): source, link to the match there, the note, and the game's event, series, teams per side and start; `in_stats` says whether the match page exists |
-| `page-leaderboards` | `pages/leaderboards.json` | per glossary player metric: top players by average (games threshold) and by total; top single-game records linking to their match (match-level: duration, biggest win-probability swing); `match_swings` (each match's biggest swing) and player and hero directories for recomputed scopes |
+| `page-leaderboards` | `pages/leaderboards.json` | per glossary player metric: top players by average (games threshold) and by total; top single-game records linking to their match (match-level: duration, biggest win-probability swing, biggest comeback with both teams); `match_swings` (each match's biggest swing), `match_comebacks` (each eligible match's comeback value and teams) and player and hero directories for recomputed scopes |
 | `page-ratings` | `pages/ratings.json` | team Elo ratings (illustrative, not predictive): method (start 1500, K = 32, eligible games replayed), per team rank, current rating, games, wins, peak, last change, last played and the full history (match, start, event, series, opponent, result, before, after, opponent's rating before), highest rating first |
 | `search-index` | `search/index.json` | every searchable entity with a page: kind, id, name, aliases (Steam name and account id for players, every `team_aliases.csv` name for teams), detail line |
 | `exports-index` | `index.json` | every other exported file: path, contract, `schema_version`, schema URL (the contract's `$id`) |
@@ -269,7 +269,7 @@ scopes are recomputed in the browser from the facts files.
 ### Versions
 
 Every exported file carries `schema_version` (`defs.schema.json#/$defs/schema_version`), the
-semantic version of the contract set, currently `1.6.0` (`SCHEMA_VERSION` in
+semantic version of the contract set, currently `1.7.0` (`SCHEMA_VERSION` in
 `src/dlns/export/common.py`). The site publishes every schema at its `$id`
 (`/contracts/<name>.schema.json`) and lists the files in `index.json`.
 
@@ -298,7 +298,14 @@ for compatibility; `1.6.0` (F18 win probability) adds the required `win_probabil
 (maybe object: model name and version, points `{t_s, amber, lead}`) and `key_moments` (at most 3)
 to `page-match`, the `biggest_swing` record and its `match_swings` (per match, for scoped
 recomputation) to `page-leaderboards`, and the unit `percentage_points` to records and glossary
-entries. See [winprob.md](winprob.md).
+entries. See [winprob.md](winprob.md). `1.7.0` (comebacks and throws) adds the
+`biggest_comeback` record (unit `percent`: the losing team's highest win chance; the winner's
+lowest is `100 - value`), a required `teams` on every record entry (`{came_back, threw}` team
+refs for `biggest_comeback`, `null` otherwise), `match_comebacks` (per eligible match with a win
+probability, for scoped recomputation) to `page-leaderboards`; the required
+`comebacks_and_throws` (`games`, `comebacks`, `throws`, `biggest_comeback` and `biggest_throw`
+as `{match_id, chance, opponent}` or `null`) to `page-team`; and the unit `percent` to glossary
+entries.
 
 ### Bans and drafts
 

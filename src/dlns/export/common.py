@@ -11,7 +11,7 @@ import duckdb
 JsonObject = dict[str, Any]
 
 #: Version of the contracts these documents follow (``defs.schema.json#/$defs/schema_version``).
-SCHEMA_VERSION = "1.6.0"
+SCHEMA_VERSION = "1.7.0"
 
 #: Page payloads are computed for the unfiltered scope; other scopes are the browser's job.
 DEFAULT_SCOPE: JsonObject = {

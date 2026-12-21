@@ -15,6 +15,7 @@
  * - records: single player-match values (match duration for `duration`), highest first, ties
  *   by match id then account id; rows without the stat are counted in `unrecorded`;
  *   `biggest_swing` is a match value read from `match_swings` (a match without one is unrecorded).
+ *   `biggest_comeback` is read from `match_comebacks`, with the two teams (same rule).
  */
 import type { EventRef, HeroRef, PageLeaderboards, ScopeDimensions } from './contracts.gen';
 import { groupRows, isLowSample, summarizePlayerRows, type PlayerMatchRow, type PlayerSummary } from './metrics';
@@ -42,8 +43,11 @@ export const BOARD_SOURCES: Record<MetricId, { average: keyof PlayerSummary | nu
   healing_per_min: { average: 'healing_per_min', total: 'healing' },
 };
 
-/** Every record but `biggest_swing`, which is a match value from the payload's `match_swings`. */
-export const RECORD_COLUMNS: Record<Exclude<RecordId, 'biggest_swing'>, RecordColumn> = {
+/** Records with one value per match: no player or hero. */
+export const MATCH_RECORDS: ReadonlySet<RecordId> = new Set<RecordId>(['duration', 'biggest_swing', 'biggest_comeback']);
+
+/** Every record but the win-probability ones, which are match values from the payload. */
+export const RECORD_COLUMNS: Record<Exclude<RecordId, 'biggest_swing' | 'biggest_comeback'>, RecordColumn> = {
   kills: 'kills',
   deaths: 'deaths',
   assists: 'assists',
@@ -190,17 +194,23 @@ export function recordsFromRows(
   events: readonly EventRef[],
   limit: number,
   swings: PageLeaderboards['match_swings'] = [],
+  comebacks: PageLeaderboards['match_comebacks'] = [],
 ): BoardRecord[] {
   const names = new Map(directory.map((d) => [d.player.account_id, d.player]));
   const heroById = new Map(heroes.map((h) => [h.hero_id, h]));
   const eventById = new Map(events.map((e) => [e.event_id, e]));
   const swingByMatch = new Map(swings.map((s) => [s.match_id, s.value]));
+  const comebackByMatch = new Map(comebacks.map((c) => [c.match_id, c]));
   const firstOfMatch = [...groupRows(rows, (row) => row.match_id).values()].map((group) => group[0] as PlayerMatchRow);
   return template.map((record) => {
     const id = record.record_id;
-    const isMatch = id === 'duration' || id === 'biggest_swing';
+    const isMatch = MATCH_RECORDS.has(id);
     const valueOf = (row: PlayerMatchRow): number | null =>
-      id === 'biggest_swing' ? (swingByMatch.get(row.match_id) ?? null) : row[RECORD_COLUMNS[id]];
+      id === 'biggest_swing'
+        ? (swingByMatch.get(row.match_id) ?? null)
+        : id === 'biggest_comeback'
+          ? (comebackByMatch.get(row.match_id)?.value ?? null)
+          : row[RECORD_COLUMNS[id]];
     const source = isMatch ? firstOfMatch : rows;
     const recorded = source.flatMap((row) => {
       const value = valueOf(row);
@@ -220,10 +230,16 @@ export function recordsFromRows(
         event: eventById.get(row.event_id) ?? { event_id: row.event_id, name: row.event_id },
         player: isMatch ? null : (names.get(row.account_id) ?? { account_id: row.account_id, name: String(row.account_id), name_source: 'account_id' }),
         hero: isMatch ? null : (heroById.get(row.hero_id) ?? { hero_id: row.hero_id, name: `Hero ${row.hero_id}`, portrait: null }),
+        teams: teamsOf(id, comebackByMatch.get(row.match_id)),
       });
     });
     return { ...record, entries, unrecorded: source.length - recorded.length };
   });
+}
+
+/** The two teams of a `biggest_comeback` entry; null for every other record. */
+function teamsOf(id: RecordId, comeback: PageLeaderboards['match_comebacks'][number] | undefined): RecordEntry['teams'] {
+  return id === 'biggest_comeback' && comeback ? { came_back: comeback.came_back, threw: comeback.threw } : null;
 }
 
 /**
@@ -232,7 +248,7 @@ export function recordsFromRows(
  */
 export function unrecordedNote(recordId: string, unrecorded: number): string | null {
   if (unrecorded <= 0) return null;
-  const perMatch = recordId === 'duration' || recordId === 'biggest_swing';
+  const perMatch = MATCH_RECORDS.has(recordId as RecordId);
   const unit = perMatch ? (unrecorded === 1 ? 'match' : 'matches') : unrecorded === 1 ? 'player performance' : 'player performances';
   return `${unrecorded} ${unit} without this stat ${unrecorded === 1 ? 'is' : 'are'} left out, not counted as 0`;
 }

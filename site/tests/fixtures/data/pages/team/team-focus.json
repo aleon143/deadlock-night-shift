@@ -43,6 +43,17 @@
       }
     ]
   },
+  "comebacks_and_throws": {
+    "biggest_comeback": {
+      "chance": 5,
+      "match_id": 152324662,
+      "opponent": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
+    },
+    "biggest_throw": null,
+    "comebacks": 1,
+    "games": 2,
+    "throws": 0
+  },
   "current_roster": [
     {
       "games": 2,
@@ -297,7 +308,7 @@
       "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.6.0",
+  "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

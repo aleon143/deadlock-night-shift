@@ -25,6 +25,17 @@
       }
     ]
   },
+  "comebacks_and_throws": {
+    "biggest_comeback": null,
+    "biggest_throw": {
+      "chance": 50,
+      "match_id": 39943414,
+      "opponent": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
+    },
+    "comebacks": 0,
+    "games": 1,
+    "throws": 0
+  },
   "current_roster": [
     {
       "games": 1,
@@ -201,7 +212,7 @@
       "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.6.0",
+  "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
