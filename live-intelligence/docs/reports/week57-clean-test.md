@@ -71,8 +71,9 @@ minutes the HUD shows team souls in thousands ("56", "61k"), so each total is kn
 "as live" is the HUD's 1-3 s delay: read 3 s later (`engine_aligned`), the bias is +17 and the
 median difference error 373 (97 in the first 10 minutes, while totals are small and shown in
 full). What it costs: the souls error alone moves the tier-3 probability by 1.4 points median,
-4.0 at most, the same as the delay and rounding cost elsewhere (`souls.md`). No reading fix
-is possible from this HUD.
+4.0 at most, against 0.71 median and 8.0 at most on the ten games (`souls.md`): about twice
+the usual median on this one game, with a smaller maximum. No reading fix is possible from
+this HUD; reading the souls 3 s later would remove the bias but delay everything shown.
 
 ## Conclusion
 
