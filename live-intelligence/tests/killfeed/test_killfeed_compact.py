@@ -112,3 +112,18 @@ def test_an_urn_returned_line_is_not_a_capture():
 @pytest.mark.parametrize("name", ["feed_w40_1755.jpg", "feed_w40_1925.jpg", "feed_w40_2700.jpg"])
 def test_other_compact_lines_are_not_captures(name):
     assert captures(name) == []
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "feed_w40_85225088_v5733_urn.png",
+        "feed_w40_85234319_v8221_urn.png",
+        "feed_w40_85234319_v8761_urn.png",
+        "feed_w40_85234319_v8925_urn_picked.png",
+    ],
+)
+def test_an_urn_line_without_a_readable_arrow_is_not_a_capture(name):
+    # Codex late r8 #6: SOUL URN RETURNED! / URN PICKED UP! lines whose arrow was not found
+    # were read as captures; their grey panel is narrower than CAPTURED REJUVENATOR's.
+    assert captures(name) == []

@@ -50,6 +50,13 @@ class ClockTracker:
         reset is accepted, where the restarted clock began."""
         return self._cand_first_v
 
+    def on_candidate(self, video_time_s: float, decision: ClockDecision) -> bool:
+        """The frame just decided at `video_time_s` was read on the candidate track (pending,
+        replay, or the frame that turns it into a reset), not on the live or return track."""
+        if decision.discontinuity == "reset":
+            return True
+        return self._cand is not None and self._cand[1] == video_time_s
+
     @property
     def last(self) -> tuple[int, float] | None:
         return self._main

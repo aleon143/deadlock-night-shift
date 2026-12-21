@@ -383,3 +383,52 @@ def test_r7_3_a_void_stored_under_the_old_result_id_still_applies():
     end = next(e for e in engine.match.events if e.type == "match_end")
     assert end.status == "voided" and engine.match.winner is None
     assert ticks[-1].phase == "in_game"
+
+
+# --- Codex late r8 -------------------------------------------------------------------------
+
+
+def test_r8_1_a_rerun_keeps_its_id_evidence_across_a_hud_gap():
+    # The ID is read only on the restarted track's first frame; the HUD is then gone for 30 s
+    # (frames 1050-1079), and the same track resumes.
+    rerun = [obs(1030, 0)] + game(1031, 1, 19, match_id=None) + game(1080, 50, 120, match_id=None)
+    engine, ticks = run([*finished_game(), *rerun])
+    t = next(t for t in ticks if t.video_time_s == 1180)
+    assert t.phase == "replay" and engine.match.match_id == 112691800
+    assert all(t.features is None for t in ticks if t.video_time_s >= 1030)
+
+
+def test_r8_1_an_old_track_read_inside_a_new_game_is_no_rerun():
+    # One frame of the old game's track (clock 1800, its ID) inside an unnamed new game.
+    new = game(1030, 0, 170, match_id=None)
+    new[10] = obs(1040, 1800)
+    engine, ticks = run([*finished_game(), *new])
+    t = next(t for t in ticks if t.video_time_s == 1180)
+    assert t.phase == "in_game" and engine.match.match_id is None
+
+
+def test_r8_2_an_unnamed_rerun_finishes_the_scoreboards_id():
+    rerun = [obs(1030, 0)] + game(1031, 1, 169, match_id=None)
+    stream = [*provisional_result(), *rerun, *game(1200, 170, 12)]  # its ID shown again
+    engine, ticks = run(stream)
+    assert 112691800 in engine.finished_ids and None not in engine.finished_ids
+    assert all(t.features is None for t in ticks if t.video_time_s >= 1030)
+
+
+@pytest.mark.parametrize("which", ["legacy", "canonical"])
+def test_r8_3_a_repeated_scoreboard_never_replaces_a_voided_result(which):
+    stream = [*provisional_result(), *game(1030, 0, 170, match_id=None)]
+    stream += [postgame(1202 + i, 1800) for i in range(2)]
+    probe = Engine("test", REGISTRY)
+    for o in provisional_result():
+        probe.process(o)
+    event_id = {
+        "legacy": probe._event_id("match_end", "match", 1022.0),
+        "canonical": next(e.event_id for e in probe.match.events if e.type == "match_end"),
+    }[which]
+    void = [{"kind": "void_event", "payload": {"event_id": event_id}}]
+    engine, ticks = run(stream, corrections=void)
+    ends = [e for t in ticks for e in t.new_events if e.type == "match_end"]
+    assert len(ends) == 1 and ends[0].status == "voided"
+    assert ends[0].match_key != engine.match.match_key  # still the first game's
+    assert engine.match.winner is None

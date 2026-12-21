@@ -75,31 +75,46 @@ CLOCK_JITTER_S = 2  # the accepted clock may step back this much; coverage still
 CREDIT_HOLD_S = 10
 
 
-def _last_capturer(votes: list[tuple]) -> str | None:
-    """The side whose capture line appeared last in a vote window. Votes are (side, frame
-    time) or (side, frame time, line top). New lines join the feed at the bottom (weeks 40,
-    52, 57), so on a frame where a side shows more lines than on its previous frame, the
-    bottom-most capture line is the newest (two can appear between two frames: 100521177 at
-    945). Only sides with lines on at least `CLAIM_MIN_FRAMES` frames count, so a line
-    misread on a frame or two decides nothing (D46)."""
-    frames: dict[int, list[tuple[str, float]]] = {}
+# Compact capture lines (D46) form a session that ends once none has shown for this long; the
+# session is then decided alone by its last capture (lines stay 4-5 s; Codex late r8 #5).
+CAPTURE_QUIET_S = 10
+
+
+def _capture_arrival(votes: list[tuple]) -> tuple[str, float] | None:
+    """The newest capture in a session of compact capture lines, as (side, frame time). Votes
+    are (side, frame time) or (side, frame time, line top). New lines join the feed at the
+    bottom (weeks 40, 52, 57), so a capture arrives on a frame whose bottom-most line is lower
+    than on the frame before, of the other side, or where there are more lines than before
+    (a line replacing an expired one of the same side counts: Codex late r8 #7). Only sides
+    with lines on at least `CLAIM_MIN_FRAMES` frames count, so a line misread on a frame or
+    two decides nothing; None if no side qualifies (D46)."""
+    frames: dict[float, list[tuple[str, float]]] = {}
     for i, v in enumerate(votes):
         f, vt = v[0], v[1]
         y = v[2] if len(v) > 2 and v[2] is not None else float(i)  # else in reading order
         if f in FACTIONS:
             frames.setdefault(vt, []).append((f, y))
     seen = {f: sum(1 for c in frames.values() if any(g == f for g, _ in c)) for f in FACTIONS}
-    sides = [f for f in FACTIONS if seen[f] >= CLAIM_MIN_FRAMES]
+    sides = {f for f in FACTIONS if seen[f] >= CLAIM_MIN_FRAMES}
     if not sides:
         return None
-    last, prev = None, {f: 0 for f in FACTIONS}
+    last: tuple[str, float] | None = None
+    prev: tuple[int, str, float] | None = None  # (lines, bottom side, bottom top)
     for vt in sorted(frames):
         lines = [(f, y) for f, y in frames[vt] if f in sides]
-        counts = {f: sum(1 for g, _ in lines if g == f) for f in sides}
-        if any(counts[f] > prev[f] for f in sides):
-            last = max(lines, key=lambda ly: ly[1])[0]
-        prev.update(counts)
+        if not lines:
+            continue
+        side, y = max(lines, key=lambda ly: ly[1])
+        if prev is None or len(lines) > prev[0] or side != prev[1] or y > prev[2]:
+            last = (side, vt)
+        prev = (len(lines), side, y)
     return last
+
+
+def _last_capturer(votes: list[tuple]) -> str | None:
+    """The side of the newest capture (`_capture_arrival`), or None."""
+    a = _capture_arrival(votes)
+    return a[0] if a else None
 
 
 class ExtraTracker:
@@ -111,8 +126,9 @@ class ExtraTracker:
         self.unresolved = False  # a claim that could not be attributed: count unknown
         self.claim_votes: list[tuple[str | None, int]] = []  # feed claim lines being counted
         self.claim_votes_done: list[tuple[str | None, int]] = []
-        # The kill feed's claim lines alone, for the handover rule (D46): a banner is not a
-        # capture line.
+        # The compact feed's capture lines of the session being watched (D46). They are
+        # decided apart from the majority vote of banners and full-style claim lines, by the
+        # last capture alone (Codex late r8 #4).
         self.capture_votes: list[tuple[str | None, int, float | None]] = []
         self.pending_credits: list[tuple[str | None, int]] = []  # icons waiting out the hold
         from dlns_live.vision.killfeed import FeedTracker
@@ -160,6 +176,14 @@ class ExtraTracker:
         self.claim_votes = [v for v in self.claim_votes if v[1] <= t]
         self.capture_votes = [v for v in self.capture_votes if v[1] <= t]
         self.pending_credits = [c for c in self.pending_credits if c[1] <= t]
+        # A capture session whose lines have stopped is decided before this frame's lines join
+        # (Codex late r8 #5: a stray line or an old session never joins a later one).
+        captured: list[tuple[str | None, int]] = []
+        if self.capture_votes and t - max(v[1] for v in self.capture_votes) >= CAPTURE_QUIET_S:
+            arrival = _capture_arrival(self.capture_votes)
+            self.capture_votes = []
+            if arrival is not None:
+                captured.append((arrival[0], int(arrival[1])))
         credits_on: list[str] = []
         if obs.portraits:
             credits_on = self._portraits(obs.portraits, t, faction_of or {})
@@ -177,10 +201,12 @@ class ExtraTracker:
             if e.get("detail") == "killed":
                 kill_seen = True
             elif e.get("detail") == "rejuv_claimed":
-                self.claim_votes.append((e.get("killer_faction"), t))
-                box = e.get("box")
-                top = box[1] if box else None
-                self.capture_votes.append((e.get("killer_faction"), t, top))
+                fp = e.get("fingerprint") or ()
+                if len(fp) > 8 and fp[8] == "compact":
+                    box = e.get("box")
+                    self.capture_votes.append((e.get("killer_faction"), t, box[1] if box else None))
+                else:
+                    self.claim_votes.append((e.get("killer_faction"), t))
         b = obs.banner  # this broadcast shows none; kept for layouts that do
         if b and b.get("confidence", 0) >= MIN_CONF:
             if b.get("kind") == "mid_boss":
@@ -205,44 +231,48 @@ class ExtraTracker:
             if any(f == faction and 0 <= t - ct < CREDIT_CLAIM_SEP_S for f, ct in self.claims):
                 continue  # the icons of a claim already counted, back after a flicker
             self.pending_credits.append((faction, t))
+        if captured:
+            # The last capture names the holder; the first holder's icons are not a claim.
+            self.pending_credits = []
         held = {f for f, _ in self.pending_credits}
         if len(held) > 1:
             self.unresolved = True  # both sides' icons appeared together: whose is unknown
             self.pending_credits = []
-        elif self.pending_credits and self.claim_votes:
-            # Capture lines are still being counted: they name the capturers, the icons only
-            # the first holder, so the icons wait for them (D46: week 57, the Rejuvenator
-            # changed hands while the first side's icons showed).
+        elif self.pending_credits and self.capture_votes:
+            # Capture lines are being watched: they name the capturers, the icons only the
+            # first holder, so the icons wait for the session (D46: week 57, the Rejuvenator
+            # changed hands while the first side's icons showed). Banners and full-style claim
+            # lines do not hold the icons (Codex late r8 #8).
             pass
         elif self.pending_credits and t - self.pending_credits[0][1] >= CREDIT_HOLD_S:
             decided.append(self.pending_credits[0])
             self.pending_credits = []
         # Feed claim lines: majority once the voting window has passed.
         if self.claim_votes and t - self.claim_votes[0][1] >= FEED_VOTE_S:
-            counts = {f: sum(v == f for v, _ in self.claim_votes) for f in FACTIONS}
-            unreadable = sum(v not in FACTIONS for v, _ in self.claim_votes)
-            frames = len({vt for _, vt in self.claim_votes})
-            self.claim_votes_done, self.claim_votes = self.claim_votes, []
-            captures, self.capture_votes = self.capture_votes, []
+            # Only the window's own lines vote; later ones (after a gap, or this frame's) open
+            # the next window (Codex late r8 #5).
+            start = self.claim_votes[0][1]
+            window = [v for v in self.claim_votes if v[1] - start < FEED_VOTE_S]
+            self.claim_votes = [v for v in self.claim_votes if v[1] - start >= FEED_VOTE_S]
+            counts = {f: sum(v == f for v, _ in window) for f in FACTIONS}
+            unreadable = sum(v not in FACTIONS for v, _ in window)
+            self.claim_votes_done = window
             top = max(FACTIONS, key=lambda f: counts[f])
-            last = _last_capturer(captures)
-            if frames >= CLAIM_MIN_FRAMES and last is not None and last != top:
-                # Both sides captured: the Rejuvenator is the side's that captured last (D46),
-                # and the icons of the earlier holder are not a claim.
-                top = last
-                self.pending_credits = [c for c in self.pending_credits if c[0] == last]
-                votes = self.claim_votes_done
-                decided.append((top, min(vt for v, vt in votes if v == top)))
-            elif frames < CLAIM_MIN_FRAMES:
+            if len({vt for _, vt in window}) < CLAIM_MIN_FRAMES:
                 pass  # a stray line: no claim, and no doubt either
-            elif counts[top] > max(counts[other_f(top)], unreadable):
+            elif len({vt for v, vt in window if v == top}) >= CLAIM_MIN_FRAMES and counts[
+                top
+            ] > max(counts[other_f(top)], unreadable):
                 # Timed by the winner's own first line, not a stray line of the other side
                 # (Codex extras r2 #11).
                 votes = self.claim_votes_done
                 decided.append((top, min(vt for v, vt in votes if v == top)))
             else:
+                # A claim was shown, but no side on enough frames of its own (Codex late r8
+                # #5: three frames of one side and two of the other decided before).
                 self.unresolved = True
 
+        decided += captured
         new: list[tuple[str, int]] = []
         if len({f for f, _ in decided if f in FACTIONS}) > 1:
             # Both sides' evidence on one frame: ownership unknown, nothing is committed
@@ -545,7 +575,12 @@ class ExtraTracker:
             for f in FACTIONS
         )
         # Claim lines still being counted may become a claim (Codex extras r2 #11).
-        pending = bool(self.claim_votes) or bool(self.pending_kills) or bool(self.pending_credits)
+        pending = (
+            bool(self.claim_votes)
+            or bool(self.capture_votes)
+            or bool(self.pending_kills)
+            or bool(self.pending_credits)
+        )
         return not self.unresolved and not pending and (feed or credits)
 
     def is_revive(self, screen: str, slot: int, t: int) -> bool:

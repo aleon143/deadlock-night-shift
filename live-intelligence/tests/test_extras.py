@@ -181,6 +181,29 @@ def claim_line(faction):
     }
 
 
+def capture_line(faction, slot=0):
+    """A compact-feed capture line (D46) in line slot `slot` from the top."""
+    top = 204 + 40 * slot
+    return {
+        "kind": "mid_boss",
+        "detail": "rejuv_claimed",
+        "killer_faction": faction,
+        "confidence": 0.85,
+        "box": (70, top, 380, top + 32),
+        "fingerprint": (
+            "mid_boss",
+            "rejuv_claimed",
+            faction,
+            None,
+            None,
+            None,
+            40,
+            None,
+            "compact",
+        ),
+    }
+
+
 def feed_stream(n=400):
     stream = game(1000, 0, n)
     for o in stream:
@@ -1040,16 +1063,17 @@ def test_w40_9_the_settled_death_of_the_outgoing_match_is_stored():
 
 def handover_stream(icons=False):
     """Sapphire kills the Mid Boss at 200; two sapphire players capture the Rejuvenator from
-    208, then an amber player from 212; the feed lines stay 8 s each."""
+    208, then an amber player from 212; the feed lines stay 8 s each, newest at the bottom."""
     stream = feed_stream()
     for i in range(200, 206):
         stream[i].killfeed = [kill_line("sapphire")]
     for i in range(208, 224):
         lines = []
         if i < 216:
-            lines += [claim_line("sapphire")] + ([claim_line("sapphire")] if i >= 209 else [])
+            lines += [capture_line("sapphire", 0)]
+            lines += [capture_line("sapphire", 1)] if i >= 209 else []
         if 212 <= i < 220:
-            lines.append(claim_line("amber"))
+            lines.append(capture_line("amber", 2 if i < 216 else 0))
         stream[i].killfeed = lines
     if icons:  # the first holder's credit icons show for 8 s
         for i in range(209, 217):
@@ -1074,9 +1098,9 @@ def test_d46_the_first_holders_icons_wait_for_the_capture_lines():
 def test_d46_a_capture_seen_on_too_few_frames_decides_nothing():
     stream = feed_stream()
     for i in range(200, 210):
-        stream[i].killfeed = [claim_line("amber")]
+        stream[i].killfeed = [capture_line("amber", 0)]
     for i in range(210, 212):
-        stream[i].killfeed = [claim_line("amber"), claim_line("sapphire")]
+        stream[i].killfeed = [capture_line("amber", 0), capture_line("sapphire", 1)]
     engine, _ = run(stream)
     assert [e.side for e in engine.match.events if e.type == "mid_boss"] == ["amber"]
 
@@ -1101,3 +1125,108 @@ def test_d46_two_new_lines_on_one_frame_the_bottom_one_is_newest():
     for t in range(945, 951):
         votes += [("sapphire", t, 286), ("amber", t, 326)]
     assert _last_capturer(votes) == "amber"
+
+
+def mb_sides(stream):
+    engine, ticks = run(stream)
+    return [(e.side, e.game_time_s) for e in engine.match.events if e.type == "mid_boss"], ticks
+
+
+def two_captures(first, last, icons_first=False):
+    """`first` captures at 200 (lines to 207), `last` at 204 (lines to 211), below it."""
+    stream = feed_stream()
+    for i in range(200, 212):
+        lines = [capture_line(first, 0)] if i < 208 else []
+        if i >= 204:
+            lines.append(capture_line(last, 1 if i < 208 else 0))
+        stream[i].killfeed = lines
+    if icons_first:
+        side = "left" if first == "amber" else "right"
+        for o in stream:
+            o.portraits = {"left": portraits(rejuv=False), "right": portraits(rejuv=False)}
+        for i in range(200, 205):
+            stream[i].portraits[side] = portraits(rejuv=True)
+    return stream
+
+
+def test_r8_4_the_last_capture_decides_whichever_side_leads():
+    # Codex late r8 #4: the rule ran only when the last capturer was not the majority leader.
+    assert mb_sides(two_captures("sapphire", "amber"))[0] == [("amber", 204)]
+    assert mb_sides(two_captures("amber", "sapphire"))[0] == [("sapphire", 204)]
+
+
+def test_r8_4_the_first_holders_icons_do_not_leave_the_count_unknown():
+    events, ticks = mb_sides(two_captures("sapphire", "amber", icons_first=True))
+    assert events == [("amber", 204)]
+    assert ticks[-1].features["amber_mid_boss"] == 1.0
+    assert ticks[-1].features["sapphire_mid_boss"] == 0.0
+
+
+def test_r8_5_an_old_window_never_joins_a_later_one():
+    # Three stray lines, a gap, then a real capture: one claim, dated by the real one.
+    stream = feed_stream(1200)
+    for i in range(900, 903):
+        stream[i].killfeed = [capture_line("amber")]
+    for i in range(1100, 1108):
+        stream[i].killfeed = [capture_line("amber")]
+    stream = stream[:903] + stream[1100:]  # nothing seen in between
+    assert mb_sides(stream)[0] == [("amber", 1100)]
+
+
+def test_r8_5_a_stray_before_the_kill_does_not_date_the_claim():
+    stream = feed_stream()
+    stream[194].killfeed = [capture_line("amber")]
+    for i in range(200, 206):
+        stream[i].killfeed = [kill_line("amber")]
+    for i in range(206, 214):
+        stream[i].killfeed = [capture_line("amber")]
+    events, ticks = mb_sides(stream)
+    assert events == [("amber", 206)]
+    assert ticks[-1].features["amber_mid_boss"] == 1.0
+
+
+def test_r8_5_a_majority_needs_the_leaders_own_frames():
+    # Banners: sapphire on three frames, amber on two. No side qualifies: unknown, no claim.
+    stream = feed_stream()
+    for i, f in zip(range(200, 205), ["sapphire"] * 3 + ["amber"] * 2, strict=True):
+        stream[i].banner = {"kind": "rejuvenator", "faction": f, "confidence": 0.9}
+    events, ticks = mb_sides(stream)
+    assert events == []
+    assert ticks[-1].features["amber_mid_boss"] is None
+
+
+def test_r8_7_a_capture_replacing_an_expired_line_is_new():
+    # Amber 200-204, sapphire 202-209 below it, then a new amber line at 205 (the old amber
+    # line gone, sapphire moved up): amber holds it, from 205.
+    stream = feed_stream()
+    for i in range(200, 211):
+        lines = []
+        if i <= 204:
+            lines.append(capture_line("amber", 0))
+        if 202 <= i <= 209:
+            lines.append(capture_line("sapphire", 1 if i <= 204 else 0))
+        if i >= 205:
+            lines.append(capture_line("amber", 1))
+        stream[i].killfeed = lines
+    assert mb_sides(stream)[0] == [("amber", 205)]
+
+
+def test_r8_8_a_banner_does_not_hold_the_icons():
+    # Confirmed sapphire icons from 202 are a claim 10 s later (D31), even with one stray
+    # banner meanwhile.
+    def stream(banner):
+        s = feed_stream()
+        for o in s:
+            o.portraits = {"left": portraits(rejuv=False), "right": portraits(rejuv=False)}
+        for i in range(200, 230):
+            s[i].portraits["right"] = portraits(rejuv=True)
+        if banner:
+            s[206].banner = {"kind": "rejuvenator", "faction": "amber", "confidence": 0.9}
+        engine, _ = run(s)
+        return [
+            (e.side, e.game_time_s, e.video_time_s - 1000)
+            for e in engine.match.events
+            if e.type == "mid_boss"
+        ]
+
+    assert stream(True) == stream(False)

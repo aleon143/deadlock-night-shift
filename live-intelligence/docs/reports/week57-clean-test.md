@@ -21,15 +21,16 @@ extras, then `tools.enrich` with no flags, as for weeks 52 and 55, on the code a
 | Kills one to one | **54 of 54**, 0 extra, 0 missed | 47 of 51, 1 extra | 562 of 569, 1 extra |
 | Alive: exact / within ±1 | 91.7 % / 99.3 % | 93.4 % / 99.5 % | 93.3 % / 99.6 % |
 | Alive, titan-loss window left out | 92.1 % / 99.7 % | 94.1 % / 99.7 % | 93.7 % / 99.8 % |
-| Alive: runs of 2+ off, longest | 10 runs, **14 s** | 6 runs, 4 s | 50 runs, 4 s |
+| Alive: runs of 2+ off, longest | 10 runs, **14 s** | 7 runs, 7 s | 60 runs, 23 s |
+| Same, titan-loss window left out | 9 runs, 3 s | 6 runs, 4 s | 50 runs, 4 s |
 | Multi-death fights, depth exact | 4 of 4 | 3 of 3 | 34 of 42 |
 | Badge misses (before the API's end) | 0 | 0 | 0 |
 | Souls difference: median / max | **495 / 803** | 227 / 770 | 301 / 4,382 |
 | Structures (guardians, walkers, base) equal to API | 42 of 42 side-snapshots | 54 of 54 | |
 | Mid Boss equal to API | **10 of 14** (14 of 14 after D46) | 17 of 18 | |
 | Tier on video | 3 on 7 of 7 | 3 on 9 of 9 | |
-| Win probability, video vs API: median / max | 1.4 / 4.1 points | 0.64 / 2.2 points | 1.6 / 24.4 points |
-| Same, without the minimap (tier 2) | 2.2 / 7.8 points | 1.57 / 5.6 points | |
+| Win probability, video vs API, with the minimap: median / max | 1.4 / 4.1 points | 0.64 / 2.2 points | 1.1 / 21.6 points |
+| Same, without the minimap | 2.2 / 7.8 points | 1.57 / 5.6 points | 1.6 / 24.4 points |
 
 Log loss at the 7 API snapshots: API inputs 0.954, video inputs 1.006 (0.986 at tier 2). Both
 are above 0.693: on this game the model leaned towards the team that lost, from the API's own
@@ -39,8 +40,8 @@ the readers.
 - **Kills.** Every API death matched one to one, the first unseen broadcast with none missed.
 - **Structures.** The round-map geometry (D45, fitted on week 52 only) read every guardian,
   walker and base count equal to the API at all 7 snapshots, so tier 3 held throughout.
-- **Alive.** About as on the other games, except one run 14 s long (the others are at most
-  4 s). Not yet looked at by eye.
+- **Alive.** About as on the other games. The one 14 s run falls in a titan-loss window: with
+  those windows left out, as for the other columns' second row, the longest run is 3 s.
 - **Souls.** The difference between teams is further off than on week 55 or the ten games
   (median 495, the video side lower by 305 on average). Not yet explained.
 - **Mid Boss.** 4 of 14 side-snapshots differ from the API by one (a claim counted for the
@@ -48,16 +49,20 @@ the readers.
 
 ## The two weak spots, checked by eye (2026-12-21)
 
-**Mid Boss (10 of 14): one stolen Rejuvenator, read for the side that lost it.** Both Mid
-Boss kills were found (10 and 12 s after the API time). The first (game second 1029) was
-contested. Sapphire killed it (the kill line "STRYDE -> TEMPLE GUARDIAN" is in sapphire's
-colour, and the API's `team_killed` is sapphire). Then sapphire's Stryde and Konr captured
-the Rejuvenator, and its icons showed under the clock on sapphire's side for 8 s (1037-1044).
-Sapphire was then wiped and amber's Birdee captured it: the API's `team_claimed` is amber. The
-engine claims for a side 10 s after its icons appear (`CREDIT_HOLD_S`), so it committed
-sapphire. The three "CAPTURED REJUVENATOR" lines that would have shown the handover were not
-read: in this compact feed style they carry no arrow graphic, and the compact reader finds
-lines only by their arrow (`vision/killfeed_compact.py`). One wrong side makes all 4 off
+**Mid Boss (10 of 14): one stolen Rejuvenator, read for the side that lost it.** Kinds of
+evidence are kept apart here (corrected after Codex late r8 #10). The first scan read no Mid
+Boss line from the feed at all: both of its claims came from the Rejuvenator credit icons
+alone, dated at game seconds 1039 and 1471 and published 10 s later (1049, 1481); the API's
+times are 1029 and 1459. By eye, the first was contested: sapphire killed it (the kill line
+"STRYDE -> TEMPLE GUARDIAN" is in sapphire's colour; the API's `team_killed` is sapphire),
+sapphire's Stryde and Konr captured the Rejuvenator, and its icons showed on sapphire's side
+for 8 s (1037-1044). Amber's Birdee then captured it, from game second 1039 in the feed; the
+API's `team_claimed` is amber. (A wipe before that capture, written here at first, is not in
+the API: one sapphire player was dead at 1039.) The engine claims for a side 10 s after its
+icons appear (`CREDIT_HOLD_S`), so it committed sapphire. The three "CAPTURED REJUVENATOR"
+lines that show the handover were not read: in this compact feed style they carry no arrow
+graphic, and the compact reader then found lines only by their arrow
+(`vision/killfeed_compact.py`). One wrong side makes all 4 off
 side-snapshots. The API is right here; the reader is wrong.
 
 In the archive, 188 of 1,111 Mid Boss entries have a different killer and claimer. The only
@@ -84,6 +89,15 @@ side-snapshots, tier-3 median gap 1.4 points, max 4.1 -> 4.0, video log loss 1.0
 kills 54 of 54. The reader was written after this miss (on week-40/52 crops), so week 57 is no
 longer a clean test of Mid Boss attribution. The other numbers above are from the first scan
 and still stand.
+
+After Codex late r8 (D46a): capture lines form a session decided by its last capture alone,
+the reader checks the grey panel's width (so urn lines are no captures), and week-57 frames
+added two width rules (panel measured past the feed box, each edge alone). On the same
+scan the engine still gives 14 of 14, both claims right, now decided 28 and 29 s after the
+API times (23 and 25 s before: a session waits 10 s without lines). The stored scan holds the
+D46 reader's lines; regrabbed from the video, the D46a reader reads the same lines on 33 of
+34 capture frames (one amber line fewer at video 2546, the same side), so the replay was not
+rerun.
 
 ## Conclusion
 

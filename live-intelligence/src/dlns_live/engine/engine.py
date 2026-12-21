@@ -261,6 +261,15 @@ class Engine:
         self._hold_ok = 0
         self._last_read: int | None = None
         self._last_read_v: float | None = None
+        self._frame_read: tuple[float, int] | None = None  # this frame's valid ID read
+        # IDs read on frames of the clock's candidate track, keyed by the track's first video
+        # time: the only evidence that a restarted clock is a rerun of the same game. Kept
+        # across a HUD gap while the track continues; reads on another track never count
+        # (Codex late r8 #1).
+        self._cand_ids: tuple[float, set[int]] | None = None
+        # Scoreboard IDs whose result was read, voided or not: never read again (Codex late
+        # r8 #3).
+        self.ended_scoreboards: set[int] = set()
         self._hold_since_v = 0.0
         self._hold_by_break = False
         self._last_hud_v: float | None = None
@@ -427,6 +436,7 @@ class Engine:
 
     def _read_identity(self, obs: HudObservation) -> None:
         v = obs.video_time_s
+        self._frame_read = None
         current = self.match.match_id if self.match is not None else None
         if self._last_hud_v is not None and v - self._last_hud_v > HUD_GAP_RESETS_ID_VOTES_S:
             self._id_votes.reset()  # votes from before the break say nothing about this game
@@ -471,6 +481,7 @@ class Engine:
         if current is not None and read != current and _misread_of(read, current):
             return  # the current ID read badly: no vote, no evidence either way
         self._last_read, self._last_read_v = read, v
+        self._frame_read = (v, read)
         self._id_votes.add(read)
         if current is None:
             return
@@ -702,7 +713,12 @@ class Engine:
         result of an unnamed match had before D45f (its video time), so a void stored then
         still applies (Codex late r7 #3)."""
         legacy = self._event_id("match_end", "match", video_time_s)
-        return self._end_event_id(video_time_s) in self.voided or legacy in self.voided
+        canonical = self._end_event_id(video_time_s)
+        if legacy in self.voided:
+            # The void stays with the result for the rest of the run, whatever video time
+            # its scoreboard is shown at again (Codex late r8 #3).
+            self.voided.add(canonical)
+        return canonical in self.voided
 
     def _coverage_break(self, m: MatchState, game_time_s: int) -> None:
         """Something may have gone unseen: the kill count is short by an unknown number, and
@@ -1217,8 +1233,10 @@ class Engine:
             return []
         if m.match_id is not None and pg["match_id"] != m.match_id:
             return []  # the scoreboard of another game
-        if pg["match_id"] in self.finished_ids:
-            return []  # a finished game's scoreboard shown again (Codex late r7 #2)
+        if pg["match_id"] in self.finished_ids or pg["match_id"] in self.ended_scoreboards:
+            # A finished game's scoreboard shown again (Codex late r7 #2), or one whose result
+            # was read and voided: it never replaces that result's evidence (r8 #3).
+            return []
         self._postgame_votes.add((pg["match_id"], winner))
         lead = self._postgame_votes.leader()
         if lead is None or lead[1] < 2 or lead[0] != (pg["match_id"], winner):
@@ -1264,6 +1282,7 @@ class Engine:
             status="confirmed" if agrees is not False else "uncertain",
         )
         m.end_read = True
+        self.ended_scoreboards.add(pg["match_id"])
         if e.status != "voided":  # a voided result names no winner
             m.winner, m.final_game_time_s = winner, pg.get("game_time_s")
             # Its final clock also bounds kills counted earlier (Codex late r1 #2); a voided
@@ -1327,22 +1346,36 @@ class Engine:
         m = self.match
         assert m is not None
         decision = self.clock.update(obs.video_time_s, obs.clock.value if obs.clock else None)
+        read = self._frame_read
+        if (
+            read is not None
+            and read[0] == obs.video_time_s
+            and self.clock.on_candidate(obs.video_time_s, decision)
+        ):
+            key = self.clock.candidate_first_v
+            if self._cand_ids is None or self._cand_ids[0] != key:
+                self._cand_ids = (key, set())
+            self._cand_ids[1].add(read[1])
         if decision.discontinuity == "reset" and not new_match and self._last_live is not None:
             # The game's ID, or for an unnamed game the ID its accepted scoreboard read. Only
             # an ID read on the restarted clock track itself, from its first frame, says the
             # same game is airing again: one read on the old track, or on a highlight before
             # the restart, does not (Codex late r6 #2, r7 #1).
-            own = m.match_id if m.match_id is not None else m.scoreboard_match_id
-            if (
-                own is not None
-                and self._last_read == own
-                and self._last_read_v is not None
-                and self._last_read_v >= self.clock.candidate_first_v
-            ):
+            # An unnamed game's scoreboard ID counts only once its result is accepted (Codex
+            # late r8 #2). The evidence is every ID read on the restarted track, across HUD
+            # gaps, and only there: all of them must be this game's (r8 #1).
+            own = m.match_id
+            if own is None and m.winner is not None:
+                own = m.scoreboard_match_id
+            ids = self._cand_ids
+            on_track = (
+                ids[1] if ids is not None and ids[0] == self.clock.candidate_first_v else set()
+            )
+            if own is not None and on_track == {own}:
                 # The clock started over while the screen kept showing this game's own ID:
                 # the same game is being aired again. It is finished; what follows is a
                 # replay until another ID appears.
-                self.finished_ids.add(m.match_id)
+                self.finished_ids.add(own)
                 self._id_votes.reset()
                 self._hold, self._hold_ok = "replay", 0
                 return self._tick(obs, "replay", ClockDecision("replay", None), [])

@@ -469,3 +469,25 @@ Replays after D45g: kills one-to-one (562 of 569), tier-3 snapshots and week 55 
 
 **Owner decision (2026-12-21):** a Codex review (late round 8) of everything since round 7
 (D45g, the week-57 report, D46) before the live OBS trial or a third unseen broadcast.
+
+## Late decisions, round 8, owner-approved ([report](reviews/live-intelligence-late-r8.md))
+
+Range `55d49a4..4ec80fa` (D45g, the week-57 report, D46). Do not sign off: four P1, six P2.
+Round-7 verdicts: #1 partly, #2 resolved, #3 partly (findings 1 and 3 below). Every finding
+was confirmed; each code fix has a regression test that fails before it (D46a).
+
+| # | Sev | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P1 | A HUD gap cleared the only ID read on a rerun's restarted track, so the rerun went live; one old-track read inside a new game held it as a rerun | Confirmed. IDs are recorded per clock candidate, only on frames of that track, and kept across HUD gaps; a rerun needs them all to be the game's own. Tests: Codex's gap stream is a replay; a clock-1800 read inside a new game is not a rerun | Fixed |
+| 2 | P1 | An unnamed rerun registered `None` as finished | Confirmed. The finished ID is the one the rerun was recognised by; an unnamed game's scoreboard ID counts only once its result is accepted. Test: 112691800 finished, `None` not, no features afterwards | Fixed |
+| 3 | P2 | A repeated scoreboard could undo a legacy void and move the result to another match | Confirmed. A scoreboard whose result was read (voided or not) is never read again, and a legacy void also voids the canonical ID. Test with either void: one voided result, still the first game's | Fixed |
+| 4 | P1 | The last-capturer rule ran only when the last capturer was not the majority leader; swapped faction names gave different results; the first holder's icons left the count unknown | Confirmed. Compact capture lines are a session of their own, decided only by its last capture, and the pending icons are dropped. Tests: both orders, and with icons | Fixed |
+| 5 | P1 | Too few frames or old votes made or doubled claims, a stray line dated one | Confirmed. A capture session ends 10 s after its last line and is decided before later lines join; the majority vote counts only its own window and needs the leader's own frames (else unknown). Tests: a gap, a stray before the kill, three plus two banners | Fixed |
+| 6 | P2 | Urn lines without a readable arrow were read as captures (4 crops) | Confirmed by eye. The grey panel must be 164-180 px (capture 168-169, urn 147-161), each edge measured alone and past the feed box (both needed on week 57: a long name, an occluded edge). The four crops are negative fixtures; cached crops: 0 outside claim windows, all 13 claims kept. An up-chevron check was not added | Fixed |
+| 7 | P2 | A line replacing an expired line of the same side was not seen as new | Confirmed. An arrival is a lower bottom line, a bottom line of the other side, or more lines; the claim is dated by the arrival. Test: Codex's stream, amber at 205 | Fixed |
+| 8 | P2 | A banner held the icons as capture voting did | Confirmed. Icons wait only for capture lines. Test: a stray banner leaves the D31 claim as it was. The session's 10 s wait still bounds a decision near a recording's end; no end-of-recording settlement was added | Fixed (end of recording: open) |
+| 9 | P2 | The week-57 comparison mixed settings (titan cut, minimap) | Confirmed. Both alive rows and both probability rows are given for all three columns; the 14 s run falls in a titan window | Fixed |
+| 10 | P2 | The report said both kills were found and that sapphire was wiped; strays miscounted | Confirmed. The first scan read no Mid Boss line; its claims were icon estimates. The wipe is removed (one sapphire player dead in the API). D46 and killfeed.md corrected | Fixed |
+
+Kills one-to-one, tier 3 on the ten games, week 55 and week 57 identical to before; week 57
+Mid Boss still 14 of 14, weeks 40/52 13 of 13 claims right.

@@ -62,9 +62,17 @@ saturated yellow 26-28 px wide and 28 tall whose top sits 2 px below a line slot
 followed at once by a light grey panel, with the capturer's side colour at the padding
 (`capture_lines`). A "SOUL URN RETURNED!" line has the same square and panel but the arrow of
 the other lines in place of the capture line's up-chevron (week 40, 138 such frames), so a
-square on a line that has an arrow is not a capture. Built on the 13 Mid Boss claims of weeks
-40 and 52 (one with a handover: 100521177 at 934, amber, sapphire, then amber again, claimed
-by amber in the API); week 57 was not used to build it. They are reported as kind
+square on a line that has an arrow is not a capture. Urn lines without a readable arrow (Codex
+late r8 #6: "SOUL URN RETURNED!", "URN PICKED UP!") are told apart by the grey panel's width,
+measured on its top and bottom edges separately (the longer counts, since an icon or chat
+bubble over one edge cuts it short) and past the feed box when the frame allows (a long name
+pushes the panel beyond it): "CAPTURED REJUVENATOR" edges measure 168-169 px, both edges
+together 166-175 px on 540 of 552 readings in the claim windows of weeks 40 and 52; urn
+panels 147-154 px, one urn edge running into a light background 161 px. So 164-180 px. The
+edge and box rules were added after week-57 frames showed both cases (D46a), so week 57 is no
+clean test of them. The square and panel rules were built on the 13 Mid Boss claims of
+weeks 40 and 52 (one with a handover: 100521177 at 934, amber, sapphire, then amber again,
+claimed by amber in the API). They are reported as kind
 "mid_boss", detail "rejuv_claimed", in the capturer's side, as the full style's claim lines
 are.
 """
@@ -117,7 +125,8 @@ CAPTURE_DY = (0, 5)  # its top below the line slot's top
 CAPTURE_FILL = 0.85
 CAPTURE_X = (120, 520)  # columns where the square may start (frame coordinates)
 CAPTURE_GREY_GAP = 6  # columns between the square and the grey panel
-CAPTURE_GREY_W = 120  # the grey panel's minimum width
+CAPTURE_GREY_W = (164, 180)  # "CAPTURED REJUVENATOR" panel edges 166-175; urn edges up to 161
+CAPTURE_GREY_SPAN = 260  # columns searched for the panel's end
 
 
 @cache
@@ -257,12 +266,16 @@ def capture_lines(
     box: Box,
     sides: dict[str, np.ndarray],
     arrow_tops: set[int] | frozenset[int] = frozenset(),
+    panel_hsv: np.ndarray | None = None,
 ) -> list[FeedEntry]:
     """Rejuvenator capture lines (see docstring) in a compact feed crop (`hsv` of `box`).
-    `arrow_tops`: crop rows where a line with the arrow starts (an urn line, not a capture)."""
+    `arrow_tops`: crop rows where a line with the arrow starts (an urn line, not a capture).
+    `panel_hsv`: the same rows from `box`'s left edge but wider, where the frame allows: a
+    long capturer name pushes the grey panel past the feed box, and a panel cut at the box's
+    edge cannot be measured (week 57, "FORGIVING MLC GOOBER": 150 px inside the box)."""
     x0, y0, _, _ = box
     yellow = _yellow(hsv).astype(np.uint8)
-    grey = _grey(hsv)
+    grey = _grey(panel_hsv if panel_hsv is not None else hsv)
     pa, pb = PAD_X[0] - x0, PAD_X[1] - x0
     n, _, stats, _ = cv2.connectedComponentsWithStats(yellow)
     out: list[FeedEntry] = []
@@ -280,16 +293,24 @@ def capture_lines(
             continue
         if any(abs(top - a) <= 2 * GRID_TOL for a in arrow_tops):
             continue  # an arrow on this line: an urn line
-        # The grey panel: its top and bottom rows, just past the square.
-        rows = np.r_[top + 1 : top + 1 + EDGE_ROWS, top + LINE_H - 1 - EDGE_ROWS : top + LINE_H - 1]
+        # The grey panel, just past the square: its top and bottom edge rows, each measured
+        # alone (a chat bubble or icon over one edge cuts that edge's run short: week 57).
         g0 = x + w
-        cols = grey[rows, g0 : g0 + CAPTURE_GREY_GAP + CAPTURE_GREY_W].mean(0) >= COL_FRAC
-        start = next((j for j, c in enumerate(cols) if c), None)
-        if start is None or start > CAPTURE_GREY_GAP:
+        panel = None
+        for r0 in (top + 1, top + LINE_H - 1 - EDGE_ROWS):
+            span = grey[r0 : r0 + EDGE_ROWS, g0 : g0 + CAPTURE_GREY_GAP + CAPTURE_GREY_SPAN]
+            cols = span.mean(0) >= COL_FRAC
+            start = next((j for j, c in enumerate(cols) if c), None)
+            if start is None or start > CAPTURE_GREY_GAP:
+                continue
+            run = next((r for r in _runs(cols[start:], MAX_JOIN_GAP)), None)
+            if run is not None and (panel is None or run[1] > panel[1][1]):
+                panel = (start, run)
+        if panel is None:
             continue
-        run = next((r for r in _runs(cols[start:], MAX_JOIN_GAP)), None)
-        if run is None or run[1] - run[0] < CAPTURE_GREY_W - CAPTURE_GREY_GAP:
-            continue
+        start, run = panel
+        if not CAPTURE_GREY_W[0] <= run[1] - run[0] <= CAPTURE_GREY_W[1]:
+            continue  # not the capture panel's width: an urn line or a light background
         pad = {k: float(m[top + 2 : top + LINE_H - 2, pa:pb].mean()) for k, m in sides.items()}
         side = max(pad, key=lambda k: pad[k])
         if pad[side] < PAD_FRAC:
@@ -332,7 +353,14 @@ def read_killfeed_compact(image: np.ndarray, box: Box) -> list[FeedEntry]:
     sides = _side_masks(hsv)
     gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
     arrows = _arrows(gray, x0)
-    captures = capture_lines(hsv, box, sides, {ay - ARROW_DY for _, ay in arrows})
+    wide = image[y0:y1, x0 : min(image.shape[1], x1 + CAPTURE_GREY_SPAN)]
+    captures = capture_lines(
+        hsv,
+        box,
+        sides,
+        {ay - ARROW_DY for _, ay in arrows},
+        cv2.cvtColor(wide, cv2.COLOR_BGR2HSV),
+    )
     if not arrows:
         return captures
     pa, pb = PAD_X[0] - x0, PAD_X[1] - x0
