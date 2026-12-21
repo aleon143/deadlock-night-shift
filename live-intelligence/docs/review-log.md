@@ -450,3 +450,19 @@ Range `4195725..4add55f`. Verdict "do not sign off", on two P1 and five P2. Roun
 
 **Owner decision (2026-12-21):** one more narrow Codex round (7) on the round-6 fixes only, then end the late-decision reviews and run a second unseen broadcast test.
 
+## Late decisions, round 7, the last (owner-approved, narrow) ([report](reviews/live-intelligence-late-r7.md))
+
+Range `4add55f..55d49a4`. Verdict "do not sign off", on two P1 and one P2, all regressions of
+the round-6 fixes. Round-6 #4-#7 resolved; #1-#3 partly (their remainders are the findings
+below). Codex reproduced every figure in `data/eval/r12/kill_sensitivity.json` and the saved
+replays. Per the owner decision, the late-decision reviews end here: the fixes below (D45g) are
+tested but not reviewed by Codex.
+
+| # | Severity | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P1 | The round-6 rerun rule (`_post_result_v`) was advanced by the restarted clock's own pending readings, so a genuine rerun whose ID was readable only on its first frame became live (18 predictions) | Confirmed. `_post_result_v` is removed. A rerun needs the game's ID (or an unnamed game's scoreboard ID) read on the restarted clock track itself, from its first frame (`ClockTracker.candidate_first_v`); an ID read on the old track or on a highlight before the restart does not count. Tests: a rerun named only on its first frame is a replay; Codex's round-6 stream still starts a new game (D45g) | Fixed |
+| 2 | P1 | The scoreboard-keyed result ID let a later unnamed segment re-accept a finished game's scoreboard and take over its stored result; an unnamed game's result ID was never marked finished | Confirmed. An unnamed game whose result is in is finished under its scoreboard's ID; a scoreboard of a finished game is never accepted again. Tests: a repeated scoreboard leaves the later game without a result; the first game's ID shown again does not start a game or turn the second into a replay (D45g) | Fixed |
+| 3 | P2 | A void stored under an unnamed result's old (video-time) ID stopped applying after the round-6 ID change | Confirmed. A result counts as voided under its ID or its pre-D45f video-time ID, both at settlement and at emission. Test: a void of the old ID holds (D45g) | Fixed |
+
+Replays after D45g: kills one-to-one (562 of 569), tier-3 snapshots and week 55 identical.
+

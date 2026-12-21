@@ -329,3 +329,57 @@ def test_r6_6_a_failed_cleanup_commit_keeps_published_frames_for_the_caller():
     p.store.commit()  # as the CLI does
     n = p.store.conn.execute("SELECT count(*) FROM observations").fetchone()[0]
     assert n == 10
+
+
+# --- Codex late r7 -----------------------------------------------------------------------------
+
+
+def finished_game():
+    stream = [*game(1000, 1779, 20), postgame(1020, 1800), postgame(1021, 1800)]
+    return stream + [obs(1023 + i, 1800) for i in range(7)]  # its HUD back, to 1029
+
+
+def test_r7_1_a_rerun_named_only_on_its_first_frame_is_a_replay():
+    rerun = [obs(1030, 0)] + game(1031, 1, 169, match_id=None)
+    engine, ticks = run([*finished_game(), *rerun])
+    t = next(t for t in ticks if t.video_time_s == 1180)
+    assert t.phase == "replay" and engine.match.match_id == 112691800
+    assert all(t.features is None for t in ticks if t.video_time_s >= 1030)
+
+
+def test_r7_1_an_id_on_the_old_track_does_not_make_a_new_game_a_rerun():
+    engine, ticks = run([*finished_game(), *game(1030, 0, 170, match_id=None)])
+    t = next(t for t in ticks if t.video_time_s == 1180)
+    assert t.phase == "in_game" and engine.match.match_id is None
+
+
+def test_r7_2_a_finished_games_scoreboard_shown_again_keeps_its_result():
+    stream = [*finished_game(), *game(1030, 0, 170, match_id=None)]
+    stream += [postgame(1201 + i, 1800) for i in range(3)]
+    engine, _ = run(stream)
+    assert engine.match.match_id is None and engine.match.winner is None
+    assert not [e for e in engine.match.events if e.type == "match_end"]
+
+
+def test_r7_2_an_unnamed_games_result_id_is_finished():
+    stream = [*provisional_result(), *game(1100, 1801, 15, match_id=112714806)]
+    stream += game(1115, 1816, 20, match_id=112691800)  # the first game's ID again
+    stream += game(1135, 1836, 5, match_id=112714806)  # and back
+    engine, ticks = run(stream)
+    assert 112691800 in engine.finished_ids
+    assert {t.match.match_key for t in ticks[-25:]} == {engine.match.match_key}
+    assert engine.match.match_id == 112714806
+    assert ticks[-1].phase == "in_game" and ticks[-1].features is not None
+
+
+def test_r7_3_a_void_stored_under_the_old_result_id_still_applies():
+    returning_hud = [obs(1040 + i, 1799 + i, dead={("left", 2)}) for i in range(10)]
+    stream = [*provisional_result(), *returning_hud]
+    engine = Engine("test", REGISTRY)
+    engine.process(stream[0])
+    legacy = engine._event_id("match_end", "match", 1022.0)  # the result's ID before D45f
+    void = [{"kind": "void_event", "payload": {"event_id": legacy}}]
+    engine, ticks = run(stream, corrections=void)
+    end = next(e for e in engine.match.events if e.type == "match_end")
+    assert end.status == "voided" and engine.match.winner is None
+    assert ticks[-1].phase == "in_game"

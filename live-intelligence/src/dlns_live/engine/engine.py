@@ -261,8 +261,6 @@ class Engine:
         self._hold_ok = 0
         self._last_read: int | None = None
         self._last_read_v: float | None = None
-        # Last video time a HUD of a game whose result is in was shown (Codex late r6 #2).
-        self._post_result_v: float | None = None
         self._hold_since_v = 0.0
         self._hold_by_break = False
         self._last_hud_v: float | None = None
@@ -345,12 +343,16 @@ class Engine:
     ) -> None:
         if self.match is not None and self.match.match_id is not None:
             self.finished_ids.add(self.match.match_id)
+        elif self.match is not None and self.match.winner is not None:
+            # An unnamed game whose result is in is finished under its scoreboard's ID (Codex
+            # late r7 #2): that ID never names a later segment, nor gives it that result.
+            assert self.match.scoreboard_match_id is not None
+            self.finished_ids.add(self.match.scoreboard_match_id)
         if self.match is not None:
             # Deaths still waiting for a kill line belong to the outgoing match (Codex
             # week-40 r1 #9).
             self._carry += self._settle_pending()
         self._reset_trackers()
-        self._post_result_v = None
         if not keep_clock:
             self.clock.reset()
         self._postgame_votes.reset()
@@ -662,7 +664,7 @@ class Engine:
         event_id = self._event_id(type_, subject, video_time_s)
         if type_ == "match_end":
             event_id = self._end_event_id(video_time_s)
-        if event_id in self.voided:
+        if event_id in self.voided or (type_ == "match_end" and self._end_voided(video_time_s)):
             status = "voided"
         e = Event(
             event_id,
@@ -694,6 +696,13 @@ class Engine:
             return self._event_id("match_end", "match", video_time_s)
         raw = f"{self.source_id}|match_end|{mid}"
         return hashlib.sha1(raw.encode()).hexdigest()[:16]
+
+    def _end_voided(self, video_time_s: float) -> bool:
+        """The result read at `video_time_s` was voided: under its ID, or under the ID a
+        result of an unnamed match had before D45f (its video time), so a void stored then
+        still applies (Codex late r7 #3)."""
+        legacy = self._event_id("match_end", "match", video_time_s)
+        return self._end_event_id(video_time_s) in self.voided or legacy in self.voided
 
     def _coverage_break(self, m: MatchState, game_time_s: int) -> None:
         """Something may have gone unseen: the kill count is short by an unknown number, and
@@ -1208,6 +1217,8 @@ class Engine:
             return []
         if m.match_id is not None and pg["match_id"] != m.match_id:
             return []  # the scoreboard of another game
+        if pg["match_id"] in self.finished_ids:
+            return []  # a finished game's scoreboard shown again (Codex late r7 #2)
         self._postgame_votes.add((pg["match_id"], winner))
         lead = self._postgame_votes.leader()
         if lead is None or lead[1] < 2 or lead[0] != (pg["match_id"], winner):
@@ -1233,7 +1244,7 @@ class Engine:
         m.scoreboard_match_id = pg["match_id"]
         # A result the operator voided is no result: it decides and bounds no death; deaths
         # still waiting keep waiting (Codex late r3 #1).
-        voided = self._end_event_id(obs.video_time_s) in self.voided
+        voided = self._end_voided(obs.video_time_s)
         settled = [] if voided else self._settle_pending(final_t)
         e = self._emit(
             "match_end",
@@ -1317,12 +1328,16 @@ class Engine:
         assert m is not None
         decision = self.clock.update(obs.video_time_s, obs.clock.value if obs.clock else None)
         if decision.discontinuity == "reset" and not new_match and self._last_live is not None:
+            # The game's ID, or for an unnamed game the ID its accepted scoreboard read. Only
+            # an ID read on the restarted clock track itself, from its first frame, says the
+            # same game is airing again: one read on the old track, or on a highlight before
+            # the restart, does not (Codex late r6 #2, r7 #1).
+            own = m.match_id if m.match_id is not None else m.scoreboard_match_id
             if (
-                m.match_id is not None
-                and self._last_read == m.match_id
+                own is not None
+                and self._last_read == own
                 and self._last_read_v is not None
-                and self._last_read_v > self._last_live[1]
-                and (self._post_result_v is None or self._last_read_v > self._post_result_v)
+                and self._last_read_v >= self.clock.candidate_first_v
             ):
                 # The clock started over while the screen kept showing this game's own ID:
                 # the same game is being aired again. It is finished; what follows is a
@@ -1345,9 +1360,7 @@ class Engine:
         if m.winner is not None and not new_match:
             # The result is in (accepted, not voided): the game is over, and a HUD of it that
             # comes back changes nothing; another game is still found by its ID or a clock
-            # reset above (Codex late r5 #2). An ID read on it says nothing about a clock
-            # that starts over later (Codex late r6 #2).
-            self._post_result_v = obs.video_time_s
+            # reset above (Codex late r5 #2).
             return self._tick(obs, "post_game", ClockDecision("no_reading", None), [])
         m.last_video_time_s = obs.video_time_s
         sides_ok = self._update_sides(obs)

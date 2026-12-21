@@ -45,6 +45,12 @@ class ClockTracker:
         return self._replay
 
     @property
+    def candidate_first_v(self) -> float:
+        """Video time of the first reading on the latest candidate track: on the frame a
+        reset is accepted, where the restarted clock began."""
+        return self._cand_first_v
+
+    @property
     def last(self) -> tuple[int, float] | None:
         return self._main
 
