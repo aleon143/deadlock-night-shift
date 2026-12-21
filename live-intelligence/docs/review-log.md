@@ -466,3 +466,6 @@ tested but not reviewed by Codex.
 
 Replays after D45g: kills one-to-one (562 of 569), tier-3 snapshots and week 55 identical.
 
+
+**Owner decision (2026-12-21):** a Codex review (late round 8) of everything since round 7
+(D45g, the week-57 report, D46) before the live OBS trial or a third unseen broadcast.
