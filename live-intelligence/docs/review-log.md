@@ -403,3 +403,4 @@ fills, so their resume guarantee needs reprocessing.
 | 5 | P2 | The mixed-age grid was one-sided; a two-sided mix within the target gives 2.7 points p90 | Two-sided grid with joint eligibility (80 cases); target bound restated as 2.7 points p90 (steps of 3 tested) | Fixed |
 | 6 | P2 | Rounding hid a second Brier interval that excludes 0 | Zero exclusion decided before rounding, three significant figures; both ±1 Brier intervals stated | Fixed |
 
+**Owner decision (2026-12-21):** run three more Codex rounds (4 to 6) on the late decisions after round 3.
