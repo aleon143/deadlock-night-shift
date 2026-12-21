@@ -249,7 +249,8 @@
               "healing",
               "last_hits",
               "denies",
-              "duration"
+              "duration",
+              "biggest_swing"
             ]
           },
           "name": {
@@ -262,7 +263,8 @@
               "count",
               "souls",
               "damage",
-              "seconds"
+              "seconds",
+              "percentage_points"
             ]
           },
           "entries": {

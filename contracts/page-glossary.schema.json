@@ -41,7 +41,8 @@
               "seconds",
               "rating",
               "percentile",
-              "label"
+              "label",
+              "percentage_points"
             ]
           },
           "eligibility": {

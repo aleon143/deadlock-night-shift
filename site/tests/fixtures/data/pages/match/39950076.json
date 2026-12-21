@@ -125,6 +125,37 @@
     "vod_url": "https://www.youtube.com/watch?v=n3TS3FYw5ek",
     "winning_side": "amber"
   },
+  "key_moments": [
+    {
+      "end": {"amber": 0.8434, "lead": 7064, "t_s": 540},
+      "kills": {"amber": 4, "sapphire": 2},
+      "mid_boss": [],
+      "objectives": [
+        {
+          "kind": "guardian",
+          "lane": {"value": "left"},
+          "t_s": 386,
+          "taken_by_side": "amber"
+        },
+        {
+          "kind": "guardian",
+          "lane": {"value": "center"},
+          "t_s": 416,
+          "taken_by_side": "amber"
+        },
+        {
+          "kind": "guardian",
+          "lane": {"value": "right"},
+          "t_s": 531,
+          "taken_by_side": "amber"
+        }
+      ],
+      "rank": 1,
+      "side": "amber",
+      "start": {"amber": 0.5134, "lead": 101, "t_s": 360},
+      "swing_pp": 33
+    }
+  ],
   "mid_boss": [
     {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 1238}
   ],
@@ -392,7 +423,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.5.0",
+  "schema_version": "1.6.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {
@@ -646,5 +677,19 @@
       {"amber_net_worth": 136578, "lead": 24857, "sapphire_net_worth": 111721, "t_s": 1200},
       {"amber_net_worth": 202950, "lead": 69086, "sapphire_net_worth": 133864, "t_s": 1594}
     ]
+  },
+  "win_probability": {
+    "value": {
+      "model": {"name": "v5", "version": "v5+14d4c965-bfcb9e40"},
+      "points": [
+        {"amber": 0.5, "lead": 0, "t_s": 0},
+        {"amber": 0.4376, "lead": -650, "t_s": 180},
+        {"amber": 0.5134, "lead": 101, "t_s": 360},
+        {"amber": 0.8434, "lead": 7064, "t_s": 540},
+        {"amber": 0.9192, "lead": 12859, "t_s": 720},
+        {"amber": 0.9342, "lead": 15678, "t_s": 900},
+        {"amber": 0.9791, "lead": 24857, "t_s": 1200}
+      ]
+    }
   }
 }

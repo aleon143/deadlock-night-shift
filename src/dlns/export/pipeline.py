@@ -34,6 +34,7 @@ from dlns.export.series import load_series
 from dlns.export.source_notes import source_notes_page
 from dlns.export.team_logos import LOGO_SUBDIR, TeamLogos
 from dlns.export.teams import TeamPages
+from dlns.export.winprob import WinProbabilities
 from dlns.export.writer import remove_stale, render, write_atomic
 
 #: Output subdirectories the exporter owns; stale ``*.json`` files there are removed. It also
@@ -71,7 +72,8 @@ def build_documents(
     for contract, body in facts_documents(facts, dimensions, generated_at):
         yield Document(contract, body)
     yield Document("page-matches", matches_page(con, generated_at, refs, series, dimensions))
-    for match_id, page in MatchPages(con, refs, series).pages(generated_at):
+    win = WinProbabilities(con)
+    for match_id, page in MatchPages(con, refs, series, win).pages(generated_at):
         yield Document("page-match", page, {"match_id": match_id})
     yield Document("page-coverage", coverage_page(con, generated_at, refs, series))
     yield Document("page-glossary", glossary_page(generated_at))
@@ -94,7 +96,9 @@ def build_documents(
         yield Document("page-head-to-head", page, ids)
     for series_id, page in series_pages(ctx, generated_at):
         yield Document("page-series", page, {"series_id": series_id})
-    yield Document("page-leaderboards", leaderboards_page(ctx, generated_at))
+    yield Document(
+        "page-leaderboards", leaderboards_page(ctx, generated_at, win.largest_swings_pp())
+    )
     yield Document("page-ratings", ratings_page(ctx, generated_at))
     yield Document("search-index", search_index(con, ctx, teams, steam_names, generated_at))
 

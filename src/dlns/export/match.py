@@ -16,6 +16,7 @@ import duckdb
 from dlns.export.common import JsonObject, fetch_dicts, maybe, payload_base, utc_sql
 from dlns.export.refs import Refs
 from dlns.export.series import SeriesRecord
+from dlns.export.winprob import WinProbabilities
 
 SIDES = ("amber", "sapphire")
 
@@ -130,8 +131,10 @@ class MatchPages:
         con: duckdb.DuckDBPyConnection,
         refs: Refs,
         series: dict[str, SeriesRecord],
+        win: WinProbabilities | None = None,
     ) -> None:
         self._refs = refs
+        self._win = win or WinProbabilities(con)
         self._series = series
         self._headers = fetch_dicts(con, HEADER_SQL)
         self._players = _grouped(fetch_dicts(con, PLAYERS_SQL))
@@ -161,6 +164,8 @@ class MatchPages:
                 "series_strip": self._strip(header["series_id"]),
                 "sides": [self._side(header, side) for side in SIDES],
                 "souls_lead": {"points": [_souls_point(p) for p in self._souls[match_id]]},
+                "win_probability": self._win.win_probability(match_id),
+                "key_moments": self._win.key_moments(match_id),
                 "objectives": [_objective(o) for o in self._objectives[match_id]],
                 "first_guardian": self._first_guardian_of(match_id),
                 "mid_boss": self._mid_boss[match_id],

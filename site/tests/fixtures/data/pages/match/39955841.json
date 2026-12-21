@@ -125,6 +125,59 @@
     "vod_url": "https://www.youtube.com/watch?v=n3TS3FYw5ek",
     "winning_side": "amber"
   },
+  "key_moments": [
+    {
+      "end": {"amber": 0.9022, "lead": 18220, "t_s": 1500},
+      "kills": {"amber": 9, "sapphire": 7},
+      "mid_boss": [
+        {"claimed_by_side": "amber", "t_s": 1409}
+      ],
+      "objectives": [],
+      "rank": 1,
+      "side": "amber",
+      "start": {"amber": 0.5889, "lead": 1594, "t_s": 1200},
+      "swing_pp": 31
+    },
+    {
+      "end": {"amber": 0.5889, "lead": 1594, "t_s": 1200},
+      "kills": {"amber": 2, "sapphire": 5},
+      "mid_boss": [],
+      "objectives": [
+        {
+          "kind": "walker",
+          "lane": {"value": "right"},
+          "t_s": 965,
+          "taken_by_side": "amber"
+        },
+        {
+          "kind": "walker",
+          "lane": {"value": "right"},
+          "t_s": 1131,
+          "taken_by_side": "sapphire"
+        },
+        {
+          "kind": "walker",
+          "lane": {"value": "left"},
+          "t_s": 1131,
+          "taken_by_side": "amber"
+        }
+      ],
+      "rank": 2,
+      "side": "sapphire",
+      "start": {"amber": 0.865, "lead": 11694, "t_s": 900},
+      "swing_pp": 28
+    },
+    {
+      "end": {"amber": 0.8962, "lead": 11403, "t_s": 720},
+      "kills": {"amber": 3, "sapphire": 0},
+      "mid_boss": [],
+      "objectives": [],
+      "rank": 3,
+      "side": "amber",
+      "start": {"amber": 0.6428, "lead": 2581, "t_s": 540},
+      "swing_pp": 25
+    }
+  ],
   "mid_boss": [
     {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 1409},
     {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 1868}
@@ -393,7 +446,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.5.0",
+  "schema_version": "1.6.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {
@@ -649,5 +702,21 @@
       {"amber_net_worth": 219297, "lead": 43879, "sapphire_net_worth": 175418, "t_s": 1800},
       {"amber_net_worth": 250004, "lead": 69937, "sapphire_net_worth": 180067, "t_s": 1954}
     ]
+  },
+  "win_probability": {
+    "value": {
+      "model": {"name": "v5", "version": "v5+14d4c965-bfcb9e40"},
+      "points": [
+        {"amber": 0.5, "lead": 0, "t_s": 0},
+        {"amber": 0.5067, "lead": 68, "t_s": 180},
+        {"amber": 0.4827, "lead": -93, "t_s": 360},
+        {"amber": 0.6428, "lead": 2581, "t_s": 540},
+        {"amber": 0.8962, "lead": 11403, "t_s": 720},
+        {"amber": 0.865, "lead": 11694, "t_s": 900},
+        {"amber": 0.5889, "lead": 1594, "t_s": 1200},
+        {"amber": 0.9022, "lead": 18220, "t_s": 1500},
+        {"amber": 0.9936, "lead": 43879, "t_s": 1800}
+      ]
+    }
   }
 }

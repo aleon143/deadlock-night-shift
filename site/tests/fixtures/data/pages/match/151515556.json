@@ -137,6 +137,37 @@
     "vod_url": null,
     "winning_side": "sapphire"
   },
+  "key_moments": [
+    {
+      "end": {"amber": 0.1441, "lead": -9743, "t_s": 1200},
+      "kills": {"amber": 2, "sapphire": 5},
+      "mid_boss": [
+        {"claimed_by_side": "sapphire", "t_s": 1143}
+      ],
+      "objectives": [
+        {
+          "kind": "walker",
+          "lane": {"value": "center"},
+          "t_s": 1178,
+          "taken_by_side": "sapphire"
+        }
+      ],
+      "rank": 1,
+      "side": "sapphire",
+      "start": {"amber": 0.2948, "lead": -5496, "t_s": 900},
+      "swing_pp": 15
+    },
+    {
+      "end": {"amber": 0.2922, "lead": -2858, "t_s": 360},
+      "kills": {"amber": 2, "sapphire": 3},
+      "mid_boss": [],
+      "objectives": [],
+      "rank": 2,
+      "side": "sapphire",
+      "start": {"amber": 0.4304, "lead": -638, "t_s": 180},
+      "swing_pp": 14
+    }
+  ],
   "mid_boss": [
     {"claimed_by_side": "sapphire", "killed_by_side": "sapphire", "t_s": 1143},
     {"claimed_by_side": "sapphire", "killed_by_side": "sapphire", "t_s": 2091}
@@ -442,7 +473,7 @@
       "t_s": 1357
     }
   ],
-  "schema_version": "1.5.0",
+  "schema_version": "1.6.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {
@@ -690,5 +721,22 @@
       {"amber_net_worth": 207700, "lead": -14628, "sapphire_net_worth": 222328, "t_s": 2100},
       {"amber_net_worth": 209722, "lead": -30822, "sapphire_net_worth": 240544, "t_s": 2192}
     ]
+  },
+  "win_probability": {
+    "value": {
+      "model": {"name": "v5", "version": "v5+14d4c965-bfcb9e40"},
+      "points": [
+        {"amber": 0.5, "lead": 0, "t_s": 0},
+        {"amber": 0.4304, "lead": -638, "t_s": 180},
+        {"amber": 0.2922, "lead": -2858, "t_s": 360},
+        {"amber": 0.263, "lead": -3950, "t_s": 540},
+        {"amber": 0.2907, "lead": -3929, "t_s": 720},
+        {"amber": 0.2948, "lead": -5496, "t_s": 900},
+        {"amber": 0.1441, "lead": -9743, "t_s": 1200},
+        {"amber": 0.1125, "lead": -10714, "t_s": 1500},
+        {"amber": 0.0988, "lead": -15336, "t_s": 1800},
+        {"amber": 0.1928, "lead": -14628, "t_s": 2100}
+      ]
+    }
   }
 }
