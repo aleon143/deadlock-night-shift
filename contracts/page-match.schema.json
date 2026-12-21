@@ -324,6 +324,256 @@
       ],
       "additionalProperties": false
     },
+    "win_probability": {
+      "type": "object",
+      "description": "Each side's chance of winning over the game, from the frozen win-probability model (docs/winprob.md): the prior at 0:00, then one point per stats snapshot before the end. Unavailable (not_recorded) when the match's timeline is incomplete.",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "version": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                },
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "t_s": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "amber": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "description": "Probability that amber wins, from what had happened by t_s (4 decimals). Sapphire's is 1 minus it."
+                      },
+                      "lead": {
+                        "type": "integer",
+                        "description": "Amber souls minus sapphire souls at t_s (0 at 0:00)."
+                      }
+                    },
+                    "required": [
+                      "t_s",
+                      "amber",
+                      "lead"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 2
+                }
+              },
+              "required": [
+                "model",
+                "points"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "$ref": "defs.schema.json#/$defs/unavailable_reason"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unavailable_reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "unavailable_reason"
+          ]
+        }
+      }
+    },
+    "key_moments": {
+      "type": "array",
+      "maxItems": 3,
+      "description": "The largest swings in win probability between two consecutive points, at least 10 percentage points, largest first; empty when there is none or no win probability. Lists what happened in the stretch, not which event caused the swing.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "side": {
+            "$ref": "defs.schema.json#/$defs/side",
+            "description": "The side the swing favours."
+          },
+          "swing_pp": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 100,
+            "description": "Size of the swing in percentage points (rounded)."
+          },
+          "start": {
+            "type": "object",
+            "properties": {
+              "t_s": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "amber": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Probability that amber wins, from what had happened by t_s (4 decimals). Sapphire's is 1 minus it."
+              },
+              "lead": {
+                "type": "integer",
+                "description": "Amber souls minus sapphire souls at t_s (0 at 0:00)."
+              }
+            },
+            "required": [
+              "t_s",
+              "amber",
+              "lead"
+            ],
+            "additionalProperties": false
+          },
+          "end": {
+            "type": "object",
+            "properties": {
+              "t_s": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "amber": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Probability that amber wins, from what had happened by t_s (4 decimals). Sapphire's is 1 minus it."
+              },
+              "lead": {
+                "type": "integer",
+                "description": "Amber souls minus sapphire souls at t_s (0 at 0:00)."
+              }
+            },
+            "required": [
+              "t_s",
+              "amber",
+              "lead"
+            ],
+            "additionalProperties": false
+          },
+          "kills": {
+            "type": "object",
+            "properties": {
+              "amber": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sapphire": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "amber",
+              "sapphire"
+            ],
+            "additionalProperties": false,
+            "description": "Kills each side made in the stretch."
+          },
+          "objectives": {
+            "type": "array",
+            "description": "Structures destroyed in the stretch, in order.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "$ref": "defs.schema.json#/$defs/objective_kind"
+                },
+                "lane": {
+                  "$ref": "defs.schema.json#/$defs/maybe_lane"
+                },
+                "taken_by_side": {
+                  "$ref": "defs.schema.json#/$defs/side"
+                },
+                "t_s": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "kind",
+                "lane",
+                "taken_by_side",
+                "t_s"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "mid_boss": {
+            "type": "array",
+            "description": "Mid Boss kills whose claim counted in the stretch (kill time t_s; the claim counts 10 s later).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "claimed_by_side": {
+                  "$ref": "defs.schema.json#/$defs/side"
+                },
+                "t_s": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "claimed_by_side",
+                "t_s"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "rank",
+          "side",
+          "swing_pp",
+          "start",
+          "end",
+          "kills",
+          "objectives",
+          "mid_boss"
+        ],
+        "additionalProperties": false
+      }
+    },
     "objectives": {
       "type": "array",
       "description": "In order of destruction; never-destroyed last.",
@@ -568,6 +818,8 @@
     "series_strip",
     "sides",
     "souls_lead",
+    "win_probability",
+    "key_moments",
     "objectives",
     "first_guardian",
     "mid_boss",

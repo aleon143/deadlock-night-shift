@@ -1,0 +1,79 @@
+# Win probability (F18)
+
+Each match page shows, for every stats snapshot, the chance that each side goes on to win, given
+what had happened so far. It also lists the match's **key moments**: the largest swings in that
+chance. The records page ranks matches by their **biggest swing**. All three come from a frozen
+copy of the research model v5. The pipeline computes them in `src/dlns/winprob/`, the export writes
+them to `page-match` and `page-leaderboards` (contract 1.6.0, [schema.md](schema.md)), and the site only
+draws them.
+
+It is an estimate of what usually happens from a given game state, not a prediction or a
+rating. It knows nothing about the teams or the players, so it does not rate them (owner decision:
+player skill stays out; Elo stays hidden).
+
+## Model card
+
+| | |
+|---|---|
+| Model | `v5`, `model_version` `v5+14d4c965-bfcb9e40` (recipe `highrank-dlnscal`, seed 7, trained 2026-12-19, research commit `18d71e74`) |
+| File | `src/dlns/winprob/v5.json`, format `dlns/winprob-frozen/1`, made by `tools/freeze_winprob.py` from the research branch's `models/v5/manifest.json` |
+| Type | Logistic regression on side advantages (amber minus sapphire), tier 3 (all features), no intercept, non-negative weights, Platt scaling `sigmoid(a·z)` with `a = 1.4314`, `b = 0` |
+| Training data | Weights fitted on 13,664 ranked public matches (Eternus lobbies, 2026-09-21 to 2026-11-03, deadlock-api), tuned on 2,928 later ones; the Platt slope fitted on the 341 matches of the Night Shift training split. The Night Shift validation (105) and test (102) matches were not used for fitting. The site shows all 548, so most charts are of matches the slope saw (one number, not per-match fitting) |
+| Evaluation (Night Shift test, 102 matches, 817 snapshots) | log loss 0.494, Brier 0.164, ECE 0.035, AUC 0.839 |
+| Evaluation (high-rank test, 2,929 matches) | log loss 0.596, AUC 0.755 |
+| Credit | Match timelines and results come from deadlock-api; the Night Shift match list builds on dlns-stats |
+
+### Inputs at each snapshot
+
+Every stats sample except the last (`0 < t < duration`; the last one already shows the result).
+For each side:
+
+- souls, and souls gained in the last 180 s (rate scaled to 180 s from the previous sample);
+- kills: the other side's deaths, in total and within `(t − 180, t]`;
+- players alive: distinct players not inside a death's respawn window at `t`;
+- structures lost: guardians, walkers and base (base guardians and shrines; patron phases are
+  left out);
+- Mid Boss claims, counted 10 s after the kill.
+
+Each advantage is multiplied by three time weights (`v = min(minutes, 40) / 40`: `1 − v`, `v`,
+`4v(1 − v)`), so a souls lead can count for more late in the game than early. Swapping the sides
+gives exactly `1 − p`: there is no side bias. The first point is the prior, 50 % at 0:00.
+
+A match gets no win probability (`not_recorded`) if a side does not have six players, a
+snapshot is missing players, a death has no respawn time, or there is no usable snapshot. It also has none when the match has no objective rows (structure losses unknown). All
+548 counted matches in the current archive have one.
+
+### Key moments
+
+A swing is the change in amber's chance between two consecutive points. Key moments are the
+three largest swings of at least 10 percentage points, largest first; ties go to the earlier
+stretch. Each lists the kills, destroyed structures and Mid Boss claims in the stretch
+`(start, end]`: kills by players (not by non-hero units), and Mid Boss claims at the time they
+count (kill + 10 s). It lists what happened, not what caused the swing. **Biggest swing** is a
+match's largest swing, rounded to whole points. A match without a win probability is left out
+of the record and counted as unrecorded, never ranked as 0.
+
+## Checks
+
+- `tests/winprob/test_model.py`: a hand-computed score, side-swap symmetry, monotone in souls,
+  and the loader's rejections (wrong format, negative weights, a side prior).
+- `tests/build/test_winprob_parity.py`: on the fixture database, inputs equal and probabilities
+  within 1e-12 of the research code's (`tests/fixtures/winprob/golden.json`).
+- Checked once by hand on all 548 archive matches against the research code: 0 input
+  mismatches, largest difference in probability 2.2e-16.
+
+## Updating the model
+
+The research branch keeps improving the model. To ship a new version:
+
+1. Freeze it: `uv run python tools/freeze_winprob.py <research>/models/<name>/manifest.json src/dlns/winprob/<name>.json`
+   (it refuses models that do not fit the frozen format).
+2. Point `DEFAULT_MODEL` in `src/dlns/winprob/model.py` at the new file.
+3. Regenerate the golden file in the research environment with `tools/winprob_golden.py`, and
+   run the parity test.
+4. Rebuild and export; the site fixture (`tools/make_site_fixture.py`) and the contract
+   examples change with the new numbers. Update the model card above.
+
+A new model with different inputs or a different model type (not a logistic model on these
+advantages) needs code changes in `src/dlns/winprob/`, not just a new file. Keep the Night
+Shift test matches out of any tuning, including tuning by looking at their charts.

@@ -415,7 +415,7 @@
   "kind": "week",
   "page": "event",
   "regions": ["EU", "NA"],
-  "schema_version": "1.5.0",
+  "schema_version": "1.6.0",
   "scope": {"event_id": "ns-week-03", "label": "Night Shift #03", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

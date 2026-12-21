@@ -22,7 +22,7 @@ player stat). The site's leaderboards island recomputes other scopes and thresho
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from dlns.export.common import JsonObject, payload_base
@@ -58,6 +58,7 @@ RECORDS: tuple[tuple[str, str, str, str], ...] = (
     ("last_hits", "Most last hits", "count", "last_hits"),
     ("denies", "Most denies", "count", "denies"),
     ("duration", "Longest match", "seconds", "duration_s"),
+    ("biggest_swing", "Biggest swing", "percentage_points", "swing_pp"),
 )
 
 
@@ -153,8 +154,15 @@ def _record(
     return out, len(rows) - len(recorded)
 
 
-def leaderboards_page(ctx: PageContext, generated_at: str) -> JsonObject:
-    """Every board and record for the default scope, with the directories the site needs."""
+def leaderboards_page(
+    ctx: PageContext, generated_at: str, swings: Mapping[int, int | None] | None = None
+) -> JsonObject:
+    """Every board and record for the default scope, with the directories the site needs.
+
+    ``swings`` maps a match to its largest win-probability swing in percentage points
+    (:meth:`dlns.export.winprob.WinProbabilities.largest_swing_pp`); a match without one is
+    unrecorded for ``biggest_swing``.
+    """
     rows_by_player = ctx.player_rows()
     summaries = {account: summarize_player_rows(rows) for account, rows in rows_by_player.items()}
     boards = []
@@ -183,9 +191,14 @@ def leaderboards_page(ctx: PageContext, generated_at: str) -> JsonObject:
     }
     records = []
     for record_id, name, unit, column in RECORDS:
-        if record_id == "duration":
+        if record_id in ("duration", "biggest_swing"):
             source: list[Any] = [
-                {"match_id": m, "event_id": r["event_id"], "duration_s": r["duration_s"]}
+                {
+                    "match_id": m,
+                    "event_id": r["event_id"],
+                    "duration_s": r["duration_s"],
+                    "swing_pp": (swings or {}).get(m),
+                }
                 for m, r in matches.items()
             ]
             entries, unrecorded = _record(
@@ -209,6 +222,11 @@ def leaderboards_page(ctx: PageContext, generated_at: str) -> JsonObject:
         "records_top_n": RECORDS_TOP_N,
         "boards": boards,
         "records": records,
+        "match_swings": [
+            {"match_id": m, "value": swing}
+            for m in sorted(matches)
+            if (swing := (swings or {}).get(m)) is not None
+        ],
         "players": [
             {"player": ctx.refs.player(a), "current_team": ctx.current_team(a)}
             for a in sorted(rows_by_player)

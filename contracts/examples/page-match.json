@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.5.0",
+  "schema_version": "1.6.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "page": "match",
   "scope": {
@@ -712,6 +712,201 @@
       }
     ]
   },
+  "win_probability": {
+    "value": {
+      "model": {
+        "name": "v5",
+        "version": "v5+14d4c965-bfcb9e40"
+      },
+      "points": [
+        {
+          "t_s": 0,
+          "amber": 0.5,
+          "lead": 0
+        },
+        {
+          "t_s": 180,
+          "amber": 0.4516,
+          "lead": -424
+        },
+        {
+          "t_s": 360,
+          "amber": 0.3856,
+          "lead": -1530
+        },
+        {
+          "t_s": 540,
+          "amber": 0.6477,
+          "lead": 2107
+        },
+        {
+          "t_s": 720,
+          "amber": 0.6038,
+          "lead": 1750
+        },
+        {
+          "t_s": 900,
+          "amber": 0.6085,
+          "lead": 2291
+        },
+        {
+          "t_s": 1200,
+          "amber": 0.3566,
+          "lead": -1507
+        },
+        {
+          "t_s": 1500,
+          "amber": 0.7104,
+          "lead": 6996
+        },
+        {
+          "t_s": 1800,
+          "amber": 0.9452,
+          "lead": 16789
+        },
+        {
+          "t_s": 2100,
+          "amber": 0.0787,
+          "lead": -17459
+        },
+        {
+          "t_s": 2400,
+          "amber": 0.146,
+          "lead": -12375
+        }
+      ]
+    }
+  },
+  "key_moments": [
+    {
+      "rank": 1,
+      "side": "sapphire",
+      "swing_pp": 87,
+      "start": {
+        "t_s": 1800,
+        "amber": 0.9452,
+        "lead": 16789
+      },
+      "end": {
+        "t_s": 2100,
+        "amber": 0.0787,
+        "lead": -17459
+      },
+      "kills": {
+        "amber": 0,
+        "sapphire": 5
+      },
+      "objectives": [
+        {
+          "kind": "walker",
+          "lane": {
+            "value": "right"
+          },
+          "taken_by_side": "sapphire",
+          "t_s": 1953
+        },
+        {
+          "kind": "walker",
+          "lane": {
+            "value": "center"
+          },
+          "taken_by_side": "sapphire",
+          "t_s": 2007
+        },
+        {
+          "kind": "base_guardian",
+          "lane": {
+            "value": "center"
+          },
+          "taken_by_side": "sapphire",
+          "t_s": 2020
+        },
+        {
+          "kind": "shrine",
+          "lane": {
+            "value": null,
+            "unavailable_reason": "not_applicable"
+          },
+          "taken_by_side": "sapphire",
+          "t_s": 2030
+        }
+      ],
+      "mid_boss": [
+        {
+          "claimed_by_side": "sapphire",
+          "t_s": 2068
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "side": "amber",
+      "swing_pp": 35,
+      "start": {
+        "t_s": 1200,
+        "amber": 0.3566,
+        "lead": -1507
+      },
+      "end": {
+        "t_s": 1500,
+        "amber": 0.7104,
+        "lead": 6996
+      },
+      "kills": {
+        "amber": 2,
+        "sapphire": 0
+      },
+      "objectives": [
+        {
+          "kind": "walker",
+          "lane": {
+            "value": "center"
+          },
+          "taken_by_side": "amber",
+          "t_s": 1250
+        }
+      ],
+      "mid_boss": []
+    },
+    {
+      "rank": 3,
+      "side": "amber",
+      "swing_pp": 26,
+      "start": {
+        "t_s": 360,
+        "amber": 0.3856,
+        "lead": -1530
+      },
+      "end": {
+        "t_s": 540,
+        "amber": 0.6477,
+        "lead": 2107
+      },
+      "kills": {
+        "amber": 4,
+        "sapphire": 2
+      },
+      "objectives": [
+        {
+          "kind": "guardian",
+          "lane": {
+            "value": "left"
+          },
+          "taken_by_side": "amber",
+          "t_s": 442
+        },
+        {
+          "kind": "guardian",
+          "lane": {
+            "value": "right"
+          },
+          "taken_by_side": "amber",
+          "t_s": 534
+        }
+      ],
+      "mid_boss": []
+    }
+  ],
   "objectives": [
     {
       "name": "Tier1Lane1",

@@ -110,6 +110,24 @@ COVERAGE: dict[str, tuple[str, ...]] = {
         "tests/build/test_build_rules.py::test_build_assigns_patches_across_a_boundary",
         "tests/build/test_build_rules.py::test_patch_one_second_after_the_start_does_not_apply",
     ),
+    "win_probability": (
+        "tests/winprob/test_model.py::test_score_by_hand",
+        "tests/winprob/test_model.py::test_swapping_sides_gives_the_complement",
+        "tests/winprob/test_model.py::test_more_souls_never_lowers_the_probability",
+        "tests/winprob/test_timeline_moments.py::test_kills_alive_and_the_180_s_window",
+        "tests/winprob/test_timeline_moments.py::"
+        "test_structures_are_grouped_and_patron_phases_are_not_counted",
+        "tests/winprob/test_timeline_moments.py::test_a_mid_boss_claim_counts_10_s_after_the_kill",
+        "tests/build/test_winprob_parity.py::test_probabilities_match_the_research_model",
+    ),
+    "win_probability_swing": (
+        "tests/winprob/test_timeline_moments.py::"
+        "test_key_moments_are_the_largest_swings_of_at_least_10_points",
+        "tests/winprob/test_timeline_moments.py::"
+        "test_a_moment_lists_what_happened_in_its_stretch_only",
+        "tests/export/test_winprob.py::test_percentage_points_round_half_up",
+        "tests/export/test_winprob.py::test_biggest_swing_record",
+    ),
 }
 
 

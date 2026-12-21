@@ -13,7 +13,8 @@
  *   boards' eligibility threshold;
  * - order: value descending, more games, lower account id; standard competition ranks;
  * - records: single player-match values (match duration for `duration`), highest first, ties
- *   by match id then account id; rows without the stat are counted in `unrecorded`.
+ *   by match id then account id; rows without the stat are counted in `unrecorded`;
+ *   `biggest_swing` is a match value read from `match_swings` (a match without one is unrecorded).
  */
 import type { EventRef, HeroRef, PageLeaderboards, ScopeDimensions } from './contracts.gen';
 import { groupRows, isLowSample, summarizePlayerRows, type PlayerMatchRow, type PlayerSummary } from './metrics';
@@ -41,7 +42,8 @@ export const BOARD_SOURCES: Record<MetricId, { average: keyof PlayerSummary | nu
   healing_per_min: { average: 'healing_per_min', total: 'healing' },
 };
 
-export const RECORD_COLUMNS: Record<RecordId, RecordColumn> = {
+/** Every record but `biggest_swing`, which is a match value from the payload's `match_swings`. */
+export const RECORD_COLUMNS: Record<Exclude<RecordId, 'biggest_swing'>, RecordColumn> = {
   kills: 'kills',
   deaths: 'deaths',
   assists: 'assists',
@@ -187,25 +189,28 @@ export function recordsFromRows(
   heroes: readonly HeroRef[],
   events: readonly EventRef[],
   limit: number,
+  swings: PageLeaderboards['match_swings'] = [],
 ): BoardRecord[] {
   const names = new Map(directory.map((d) => [d.player.account_id, d.player]));
   const heroById = new Map(heroes.map((h) => [h.hero_id, h]));
   const eventById = new Map(events.map((e) => [e.event_id, e]));
+  const swingByMatch = new Map(swings.map((s) => [s.match_id, s.value]));
   const firstOfMatch = [...groupRows(rows, (row) => row.match_id).values()].map((group) => group[0] as PlayerMatchRow);
   return template.map((record) => {
-    const column = RECORD_COLUMNS[record.record_id];
-    const isMatch = record.record_id === 'duration';
+    const id = record.record_id;
+    const isMatch = id === 'duration' || id === 'biggest_swing';
+    const valueOf = (row: PlayerMatchRow): number | null =>
+      id === 'biggest_swing' ? (swingByMatch.get(row.match_id) ?? null) : row[RECORD_COLUMNS[id]];
     const source = isMatch ? firstOfMatch : rows;
-    const recorded = source.filter((row) => row[column] !== null);
+    const recorded = source.flatMap((row) => {
+      const value = valueOf(row);
+      return value === null ? [] : [{ row, value }];
+    });
     recorded.sort(
-      (a, b) =>
-        (b[column] as number) - (a[column] as number) ||
-        a.match_id - b.match_id ||
-        (isMatch ? 0 : a.account_id - b.account_id),
+      (a, b) => b.value - a.value || a.row.match_id - b.row.match_id || (isMatch ? 0 : a.row.account_id - b.row.account_id),
     );
     const entries: RecordEntry[] = [];
-    recorded.slice(0, limit).forEach((row, position) => {
-      const value = row[column] as number;
+    recorded.slice(0, limit).forEach(({ row, value }, position) => {
       const previous = entries[entries.length - 1];
       const rank = previous && previous.value === value ? previous.rank : position + 1;
       entries.push({
@@ -227,6 +232,7 @@ export function recordsFromRows(
  */
 export function unrecordedNote(recordId: string, unrecorded: number): string | null {
   if (unrecorded <= 0) return null;
-  const unit = recordId === 'duration' ? (unrecorded === 1 ? 'match' : 'matches') : unrecorded === 1 ? 'player performance' : 'player performances';
+  const perMatch = recordId === 'duration' || recordId === 'biggest_swing';
+  const unit = perMatch ? (unrecorded === 1 ? 'match' : 'matches') : unrecorded === 1 ? 'player performance' : 'player performances';
   return `${unrecorded} ${unit} without this stat ${unrecorded === 1 ? 'is' : 'are'} left out, not counted as 0`;
 }

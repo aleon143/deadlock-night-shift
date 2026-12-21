@@ -360,5 +360,35 @@
     "low_sample_threshold": null,
     "available": true,
     "unavailable_reason": null
+  },
+  {
+    "metric_id": "win_probability",
+    "name": "Win probability",
+    "definition": "An estimate, not a prediction of the winner: each side's chance of winning at each stats snapshot (3:00, 6:00, 9:00, 12:00, 15:00, then every five minutes), from what had happened by then: souls and souls in the last three minutes, kills and kills in the last three minutes, players alive, guardians, walkers and base structures lost, and Mid Boss claims. Model v5 of the live-intelligence research: a logistic model trained on high-rank public matches and calibrated on Night Shift games (the match list from dlns-stats, results from deadlock-api). It knows nothing about teams, heroes or items, and early in a game it is close to 50%. The line starts at 50% at 0:00 and ends at the last snapshot before the end.",
+    "formula": "p(amber) = 1 / (1 + e^(−a·Σ c·w(t)·x)), x = amber's advantages (sapphire's lost structures count for amber), c ≥ 0, w(t) ≥ 0; p(sapphire) = 1 − p(amber)",
+    "unit": "proportion",
+    "eligibility": [
+      "eligible",
+      "eligible_no_sides"
+    ],
+    "facts_source": [],
+    "low_sample_threshold": null,
+    "available": true,
+    "unavailable_reason": null
+  },
+  {
+    "metric_id": "win_probability_swing",
+    "name": "Swing (key moment)",
+    "definition": "The change in win probability between two consecutive points, credited to the side it favours. A key moment is a swing of at least 10 percentage points; a match lists its three largest. Each lists the kills made by players, destroyed structures and Mid Boss claims of that stretch (a claim counts 10 s after the kill and is shown at that time): the model weighs them together, so it does not say which one caused the swing. Records list each match's largest swing.",
+    "formula": "|p(tᵢ) − p(tᵢ₋₁)| × 100, rounded to whole percentage points",
+    "unit": "percentage_points",
+    "eligibility": [
+      "eligible",
+      "eligible_no_sides"
+    ],
+    "facts_source": [],
+    "low_sample_threshold": null,
+    "available": true,
+    "unavailable_reason": null
   }
 ]

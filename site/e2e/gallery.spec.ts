@@ -53,15 +53,20 @@ test.describe('component gallery', () => {
 
     // Chart draws once scrolled into view, and has a table alternative.
     await page.locator('#match').scrollIntoViewIfNeeded();
-    await expect(page.locator('#match .plot svg')).toBeVisible();
-    await page.locator('#match').getByRole('button', { name: 'Show as table' }).click();
+    const souls = page.locator('#match').getByRole('figure', { name: /Souls lead/ });
+    await expect(souls.locator('.plot svg')).toBeVisible();
+    await souls.getByRole('button', { name: 'Show as table' }).click();
     await expect(page.getByRole('table', { name: /Souls lead/ })).toBeVisible();
     await expect(page.getByRole('cell', { name: /First guardian \(yellow\): AUSKR/ })).toBeVisible();
     // And back: the chart is drawn again, not left blank.
-    await page.locator('#match').getByRole('button', { name: 'Show as chart' }).click();
-    await expect(page.locator('#match .plot svg')).toBeVisible();
+    await souls.getByRole('button', { name: 'Show as chart' }).click();
+    await expect(souls.locator('.plot svg')).toBeVisible();
     // The chart redraws on the next animation frame after it is shown again: poll, don't read once.
-    await expect.poll(() => page.locator('#match .plot svg').evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(100);
+    await expect.poll(() => souls.locator('.plot svg').evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(100);
+    // The win-probability chart (F18) draws beside it, with its key moments.
+    await page.locator('#win-probability-sample').scrollIntoViewIfNeeded();
+    await expect(page.locator('#win-probability-sample .plot svg')).toBeVisible();
+    await expect(page.locator('#win-probability-sample').getByTestId('key-moment')).toHaveCount(3);
   });
 
   test('tooltip stays open while the pointer moves onto it, and Escape closes it', async ({ page }) => {
@@ -86,7 +91,7 @@ test.describe('component gallery', () => {
   test('has no serious or critical axe violations', async ({ page }) => {
     await page.goto(GALLERY);
     await waitForIslands(page, true);
-    await expect(page.locator('#match .plot svg')).toBeAttached();
+    await expect(page.locator('#match .plot svg')).toHaveCount(2);
     expect(await seriousViolations(page)).toEqual([]);
   });
 

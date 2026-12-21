@@ -509,7 +509,7 @@ export type PageGlossary = PayloadBase & {
     name: string;
     definition: string;
     formula: string;
-    unit: 'count' | 'ratio' | 'proportion' | 'souls' | 'souls_per_min' | 'damage' | 'per_min' | 'seconds' | 'rating' | 'percentile' | 'label';
+    unit: 'count' | 'ratio' | 'proportion' | 'souls' | 'souls_per_min' | 'damage' | 'per_min' | 'seconds' | 'rating' | 'percentile' | 'label' | 'percentage_points';
     eligibility: FactStatus[];
     /** facts file and columns, e.g. team_match.wins. */
     facts_source: string[];
@@ -752,9 +752,9 @@ export type PageLeaderboards = PayloadBase & {
     } | null;
   })[];
   records: ({
-    record_id: 'kills' | 'deaths' | 'assists' | 'souls' | 'damage' | 'healing' | 'last_hits' | 'denies' | 'duration';
+    record_id: 'kills' | 'deaths' | 'assists' | 'souls' | 'damage' | 'healing' | 'last_hits' | 'denies' | 'duration' | 'biggest_swing';
     name: string;
-    unit: 'count' | 'souls' | 'damage' | 'seconds';
+    unit: 'count' | 'souls' | 'damage' | 'seconds' | 'percentage_points';
     entries: ({
       rank: number;
       value: number;
@@ -765,6 +765,11 @@ export type PageLeaderboards = PayloadBase & {
     })[];
     /** Rows in scope without this stat (e.g. no stats snapshot); they hold no record and are never read as 0. */
     unrecorded: number;
+  })[];
+  /** Each counted match's largest win-probability swing in percentage points (record biggest_swing), by match id; a match without a win probability is absent. Lets the site recompute the record for any scope. */
+  match_swings: ({
+    match_id: MatchId;
+    value: number;
   })[];
   /** Every player with a counted game: names and current team for recomputed rows. */
   players: ({
@@ -835,6 +840,65 @@ export type PageMatch = PayloadBase & {
       lead: number;
     })[];
   };
+  /** Each side's chance of winning over the game, from the frozen win-probability model (docs/winprob.md): the prior at 0:00, then one point per stats snapshot before the end. Unavailable (not_recorded) when the match's timeline is incomplete. */
+  win_probability: {
+    value: null;
+    unavailable_reason: UnavailableReason;
+  } | {
+    value: {
+      model: {
+        name: string;
+        version: string;
+      };
+      points: ({
+        t_s: number;
+        /** Probability that amber wins, from what had happened by t_s (4 decimals). Sapphire's is 1 minus it. */
+        amber: number;
+        /** Amber souls minus sapphire souls at t_s (0 at 0:00). */
+        lead: number;
+      })[];
+    };
+    unavailable_reason?: never;
+  };
+  /** The largest swings in win probability between two consecutive points, at least 10 percentage points, largest first; empty when there is none or no win probability. Lists what happened in the stretch, not which event caused the swing. */
+  key_moments: ({
+    rank: number;
+    /** The side the swing favours. */
+    side: Side;
+    /** Size of the swing in percentage points (rounded). */
+    swing_pp: number;
+    start: {
+      t_s: number;
+      /** Probability that amber wins, from what had happened by t_s (4 decimals). Sapphire's is 1 minus it. */
+      amber: number;
+      /** Amber souls minus sapphire souls at t_s (0 at 0:00). */
+      lead: number;
+    };
+    end: {
+      t_s: number;
+      /** Probability that amber wins, from what had happened by t_s (4 decimals). Sapphire's is 1 minus it. */
+      amber: number;
+      /** Amber souls minus sapphire souls at t_s (0 at 0:00). */
+      lead: number;
+    };
+    /** Kills each side made in the stretch. */
+    kills: {
+      amber: number;
+      sapphire: number;
+    };
+    /** Structures destroyed in the stretch, in order. */
+    objectives: ({
+      kind: ObjectiveKind;
+      lane: MaybeLane;
+      taken_by_side: Side;
+      t_s: number;
+    })[];
+    /** Mid Boss kills whose claim counted in the stretch (kill time t_s; the claim counts 10 s later). */
+    mid_boss: ({
+      claimed_by_side: Side;
+      t_s: number;
+    })[];
+  })[];
   /** In order of destruction; never-destroyed last. */
   objectives: ({
     /** Bulk-endpoint objective name, e.g. Tier1Lane1. */

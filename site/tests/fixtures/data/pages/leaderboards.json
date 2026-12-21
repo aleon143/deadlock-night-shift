@@ -1372,6 +1372,29 @@
     {"hero_id": 86, "name": "Violet", "portrait": "data/heroes/86/portrait.webp"},
     {"hero_id": 88, "name": "Baba", "portrait": "data/heroes/88/portrait.webp"}
   ],
+  "match_swings": [
+    {"match_id": 39915107, "value": 15},
+    {"match_id": 39923394, "value": 39},
+    {"match_id": 39933352, "value": 32},
+    {"match_id": 39943414, "value": 24},
+    {"match_id": 39950076, "value": 33},
+    {"match_id": 39955841, "value": 31},
+    {"match_id": 40937186, "value": 24},
+    {"match_id": 40943703, "value": 33},
+    {"match_id": 40948993, "value": 40},
+    {"match_id": 40953951, "value": 36},
+    {"match_id": 40961317, "value": 33},
+    {"match_id": 40968590, "value": 26},
+    {"match_id": 40973442, "value": 32},
+    {"match_id": 151515556, "value": 15},
+    {"match_id": 151543724, "value": 33},
+    {"match_id": 151564134, "value": 26},
+    {"match_id": 151593353, "value": 34},
+    {"match_id": 151622057, "value": 41},
+    {"match_id": 151652821, "value": 73},
+    {"match_id": 152324662, "value": 87},
+    {"match_id": 152343093, "value": 28}
+  ],
   "min_games_default": 10,
   "page": "leaderboards",
   "players": [
@@ -2464,10 +2487,98 @@
       "record_id": "duration",
       "unit": "seconds",
       "unrecorded": 0
+    },
+    {
+      "entries": [
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": null,
+          "match_id": 152324662,
+          "player": null,
+          "rank": 1,
+          "value": 87
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": null,
+          "match_id": 151652821,
+          "player": null,
+          "rank": 2,
+          "value": 73
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": null,
+          "match_id": 151622057,
+          "player": null,
+          "rank": 3,
+          "value": 41
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": null,
+          "match_id": 40948993,
+          "player": null,
+          "rank": 4,
+          "value": 40
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": null,
+          "match_id": 39923394,
+          "player": null,
+          "rank": 5,
+          "value": 39
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": null,
+          "match_id": 40953951,
+          "player": null,
+          "rank": 6,
+          "value": 36
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": null,
+          "match_id": 151593353,
+          "player": null,
+          "rank": 7,
+          "value": 34
+        },
+        {
+          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
+          "hero": null,
+          "match_id": 39950076,
+          "player": null,
+          "rank": 8,
+          "value": 33
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": null,
+          "match_id": 40943703,
+          "player": null,
+          "rank": 8,
+          "value": 33
+        },
+        {
+          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
+          "hero": null,
+          "match_id": 40961317,
+          "player": null,
+          "rank": 8,
+          "value": 33
+        }
+      ],
+      "name": "Biggest swing",
+      "record_id": "biggest_swing",
+      "unit": "percentage_points",
+      "unrecorded": 0
     }
   ],
   "records_top_n": 10,
-  "schema_version": "1.5.0",
+  "schema_version": "1.6.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_n": 25
 }

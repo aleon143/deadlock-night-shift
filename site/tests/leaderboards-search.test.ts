@@ -30,7 +30,7 @@ describe('leaderboards model', () => {
   });
 
   it('reproduces the exported records for the default scope', () => {
-    const records = recordsFromRows(facts.rows, page.records, page.players, page.heroes, events, page.records_top_n);
+    const records = recordsFromRows(facts.rows, page.records, page.players, page.heroes, events, page.records_top_n, page.match_swings);
     expect(records).toEqual(page.records);
   });
 
@@ -71,8 +71,25 @@ describe('leaderboards model', () => {
   it('filters records to the scope', () => {
     const event = must(events[0]);
     const rows = scopedRows(facts.rows, facts.dimensions, { event_id: event.event_id });
-    const records = recordsFromRows(rows, page.records, page.players, page.heroes, events, 10);
+    const records = recordsFromRows(rows, page.records, page.players, page.heroes, events, 10, page.match_swings);
     for (const record of records) for (const entry of record.entries) expect(entry.event).toEqual(event);
+  });
+
+  it('recomputes the biggest swing from match_swings for a scope (F18)', () => {
+    const event = must(events[0]);
+    const rows = scopedRows(facts.rows, facts.dimensions, { event_id: event.event_id });
+    const swing = must(recordsFromRows(rows, page.records, page.players, page.heroes, events, 10, page.match_swings).find((r) => r.record_id === 'biggest_swing'));
+    const values = new Map(page.match_swings.map((s) => [s.match_id, s.value]));
+    const scopedMatches = [...new Set(rows.map((r) => r.match_id))];
+    const expected = scopedMatches.filter((m) => values.has(m)).sort((a, b) => (values.get(b) ?? 0) - (values.get(a) ?? 0) || a - b);
+    expect(swing.entries.map((e) => e.match_id)).toEqual(expected.slice(0, 10));
+    for (const entry of swing.entries) expect(entry.value).toBe(values.get(entry.match_id));
+    expect(swing.entries.every((e) => e.player === null && e.hero === null)).toBe(true);
+    expect(swing.unrecorded).toBe(scopedMatches.length - expected.length);
+    // Without match_swings every scoped match is unrecorded, never ranked as 0.
+    const none = must(recordsFromRows(rows, page.records, page.players, page.heroes, events, 10).find((r) => r.record_id === 'biggest_swing'));
+    expect(none.entries).toEqual([]);
+    expect(none.unrecorded).toBe(scopedMatches.length);
   });
 });
 
@@ -155,6 +172,7 @@ describe('unrecordedNote (P4-10)', () => {
     expect(unrecordedNote('damage', 12)).toBe('12 player performances without this stat are left out, not counted as 0');
     expect(unrecordedNote('damage', 1)).toBe('1 player performance without this stat is left out, not counted as 0');
     expect(unrecordedNote('duration', 2)).toBe('2 matches without this stat are left out, not counted as 0');
+    expect(unrecordedNote('biggest_swing', 1)).toBe('1 match without this stat is left out, not counted as 0');
     expect(unrecordedNote('kills', 0)).toBeNull();
   });
 });

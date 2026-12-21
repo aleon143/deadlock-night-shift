@@ -60,7 +60,7 @@ test.describe('J1 home → match', () => {
     }
     // The chart is drawn once scrolled into view and has its table alternative.
     await page.getByRole('heading', { name: 'Objectives by lane' }).scrollIntoViewIfNeeded();
-    await expect(page.getByRole('button', { name: 'Show as table' })).toBeVisible();
+    await expect(page.getByRole('figure', { name: 'Souls lead' }).getByRole('button', { name: 'Show as table' })).toBeVisible();
     await expectNoSeriousA11yViolations(page);
   });
 
