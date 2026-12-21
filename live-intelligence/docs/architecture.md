@@ -2,7 +2,7 @@
 
 ```
 video file / stream URL / capture device
-        |  video/source.py      ffmpeg samples frames (default 2 fps), letterboxed to 1920x1080
+        |  video/source.py      ffmpeg samples frames (live default 1 fps, D47), letterboxed to 1920x1080
         v
 Frame(video_time_s, image)
         |  vision/hud.py        fixed regions from vision/layout.py

@@ -114,6 +114,12 @@
   var shownLeft = null; // integer percent currently displayed for the left team
   var targetLeft = null;
   var seenEvents = {};
+  // A live frame whose game clock was not read ("clock reading pending") carries no
+  // probability. The last one is kept for at most HOLD_MS of wall time, for the same match,
+  // so one missed reading does not grey the card out (live trial on week 57: 124 such frames
+  // in a game, most of them single, during fights). Longer than that, the card says so.
+  var HOLD_MS = 2000;
+  var held = null; // {p: amber probability, clock: game time, match: match id, at: ms}
 
   function isNumber(v) {
     return typeof v === 'number' && isFinite(v);
@@ -360,6 +366,22 @@
     var phase = snap.phase;
     var inGame = phase === 'in_game' || phase === null || phase === undefined;
     var pAmber = status === 'live' && inGame ? amberProbability(snapshot) : null;
+    var heldClock = null;
+    if (pAmber !== null) {
+      held = { p: pAmber, clock: snap.game_time_s, match: snap.match_id, at: Date.now() };
+    } else if (
+      status === 'live' &&
+      phase === 'in_game' &&
+      held &&
+      held.match === snap.match_id &&
+      obj(snap.health).reason === 'clock reading pending' &&
+      Date.now() - held.at <= HOLD_MS
+    ) {
+      pAmber = held.p;
+      heldClock = held.clock;
+    } else {
+      held = null;
+    }
     var showing = pAmber !== null;
 
     var left = leftSide(snapshot);
@@ -395,7 +417,8 @@
     }
 
     // The clock is only trusted while the signal is live (it may be held during a replay).
-    var clock = status === 'live' ? window.DlnsLive.formatClock(snap.game_time_s) : null;
+    var clockT = heldClock !== null ? heldClock : snap.game_time_s;
+    var clock = status === 'live' ? window.DlnsLive.formatClock(clockT) : null;
     el.clock.textContent = clock || '–:––';
 
     el.status.textContent = STATUS_WORDS[status] || status;

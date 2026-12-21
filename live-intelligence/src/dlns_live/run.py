@@ -152,7 +152,9 @@ def main(argv: list[str] | None = None) -> None:
         "team ratings before the match ID is read",
     )
     ap.add_argument("--source-id", default=None)
-    ap.add_argument("--fps", type=float, default=2.0)
+    # 1 fps: every engine evaluation ran at 1 fps; at 2 fps the live trial on week 57 counted
+    # one death up to three times (10 extra kills against 2; D47).
+    ap.add_argument("--fps", type=float, default=1.0)
     ap.add_argument("--start", type=float, default=0.0)
     ap.add_argument("--duration", type=float, default=None)
     ap.add_argument(

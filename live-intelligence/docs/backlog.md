@@ -84,3 +84,5 @@ honest reason, not a plan.
     the post-game scoreboard reader has no portable equivalent yet.
 12. Correction tooling: corrections are rows in the database (`set_match_id`, `set_sides`,
     `void_event`) with no interface to enter them.
+
+- **2 fps double-counts deaths (live trial, D47).** At 2 fps the engine counted portrait `left:2` of week 57 dead at 495, 500 and 505 s (10 extra kills in the game; 2 at 1 fps). Find the filters that count frames where they mean seconds (debounces, vote windows, feed-tracker gaps), make them time-based, and re-evaluate kills, alive and tier 3 at 2 fps before raising the live default again.

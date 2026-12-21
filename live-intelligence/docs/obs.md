@@ -110,6 +110,13 @@ clock are removed, colours go grey, and a message says why:
 | broadcast replay or pause while live | snapshot `phase` | **Replay**, **Paused** |
 | page cannot reach the service, or 4 s without a heartbeat | overlay | **Disconnected** (retries every 0.5 → 5 s) |
 
+One exception keeps the card from flickering: on a live frame whose game clock was not read
+(`health.reason` "clock reading pending"), the last probability and clock of the same match stay
+on screen for at most 2 s of wall time; after that the card says **Calculating**. The live trial
+on week 57 had 124 such frames in one game, most of them single frames during fights, and the
+card greyed out about 60 times without the hold. **[verified here]** in Chromium with the replay
+tool on frames from that trial: the hold lasted 2.0 s, then the card turned off.
+
 **[verified here]** in Chromium against the running service: live → stale (watchdog) → live, and
 kill the service → Disconnected → restart → live again without reloading the page. The server
 also blanks `win_probability` in what it serves whenever the status is not `live`.
