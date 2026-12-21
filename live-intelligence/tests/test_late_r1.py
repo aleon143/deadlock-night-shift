@@ -1,0 +1,36 @@
+"""Codex late r1 (docs/reviews/live-intelligence-late-r1.md): engine findings as regressions.
+Synthetic streams (label_source = synthetic)."""
+
+from helpers import game, obs
+from test_extras import run
+from test_week52_r1 import deaths
+from test_week52_r3 import postgame
+
+# --- 2. a kill counted before the clock stepped back leaves the result ------------------------
+
+
+def h_stream():
+    stream = game(1000, 3, 33)  # no feed read
+    stream += [obs(1033, 36, dead={("left", 2)}), obs(1034, 36, dead={("left", 2)})]
+    stream += [obs(1035, 35, dead={("left", 2)})]
+    return stream
+
+
+def test_2_kill_dated_after_the_final_clock_is_not_in_the_result():
+    engine, ticks = run([*h_stream(), postgame(1036, 35), postgame(1037, 35)])
+    end = next(e for e in engine.match.events if e.type == "match_end")
+    assert end.evidence["engine_kills"]["sapphire"] == 0
+    (d,) = deaths(engine)
+    assert d.game_time_s == 36
+    assert d.status == "uncertain" and not d.evidence["counted_as_kill"]
+    assert d.evidence["after_result"]
+    assert engine.match.kills["sapphire"] == 0
+    # The amended death is handed out again so the store replaces its row.
+    assert any(e.event_id == d.event_id for t in ticks for e in t.new_events if t is not ticks[0])
+    assert ticks[-1].state["sides"]["sapphire"]["kills"] == 0
+
+
+def test_2_kill_within_the_final_clock_stays():
+    engine, _ = run([*h_stream(), postgame(1036, 40), postgame(1037, 40)])
+    end = next(e for e in engine.match.events if e.type == "match_end")
+    assert end.evidence["engine_kills"]["sapphire"] == 1

@@ -83,24 +83,62 @@ def test_round_mid_game_agrees_with_the_api():
     assert sum(o.present is False for o in decided) >= 9
 
 
+def live(reader, frame):
+    """Read a frame and accept it as live, as the pipeline does for a trusted frame."""
+    chosen = reader.pick(frame)
+    reader.commit()
+    return layout(chosen)
+
+
 def test_choice_is_sticky_within_a_broadcast():
     reader = MinimapReader.load_default()
     round_frame, finals_frame = image("round_all_standing.jpg"), image("g1_all_standing.jpg")
     for _ in range(20):
-        assert layout(reader.pick(round_frame)) == "dlns_2026_round"
-    # One frame that fits the other map better does not switch the geometry...
-    assert layout(reader.pick(finals_frame)) == "dlns_2026_round"
+        assert live(reader, round_frame) == "dlns_2026_round"
+    # One live frame that fits the other map better does not switch the geometry...
+    assert live(reader, finals_frame) == "dlns_2026_round"
     # ...a sustained run does, and a reset forgets the evidence at once.
     for _ in range(40):
-        reader.pick(finals_frame)
-    assert layout(reader.pick(finals_frame)) == "dlns_2026"
+        live(reader, finals_frame)
+    assert live(reader, finals_frame) == "dlns_2026"
     reader.reset()
+    assert live(reader, round_frame) == "dlns_2026_round"
+
+
+def test_frames_not_committed_teach_nothing():
+    # Codex late r1 #1: replay frames of another map are read but rejected by the engine;
+    # however many there are, the live game's geometry stays.
+    reader = MinimapReader.load_default()
+    round_frame, finals_frame = image("round_all_standing.jpg"), image("g1_all_standing.jpg")
+    for _ in range(5):
+        live(reader, round_frame)
+    for _ in range(100):
+        reader.read(finals_frame)  # replay: read, never committed
     assert layout(reader.pick(round_frame)) == "dlns_2026_round"
+    assert layout(reader.pick(finals_frame)) == "dlns_2026_round"
 
 
 def test_frames_without_a_minimap_leave_the_evidence_alone():
     reader = MinimapReader.load_default()
-    reader.pick(image("round_all_standing.jpg"))
+    live(reader, image("round_all_standing.jpg"))
     before = list(reader._evidence or [])
-    reader.pick(image("g1_pregame_no_minimap.jpg"))
+    live(reader, image("g1_pregame_no_minimap.jpg"))
     assert reader._evidence == before
+
+
+def test_replay_frames_of_another_map_do_not_reach_the_structure_state():
+    # Through the engine's own gate: a frame without a trusted clock is not live, so the
+    # feed neither tracks it nor lets the reader learn from it.
+    from types import SimpleNamespace
+
+    from dlns_live.engine.structures import StructureFeed
+
+    reader = MinimapReader.load_default()
+    for _ in range(5):
+        live(reader, image("round_all_standing.jpg"))
+    feed = StructureFeed(lambda **_: None, 1.0)
+    replay_tick = SimpleNamespace(match=object(), clock=SimpleNamespace(game_time_s=None))
+    for _ in range(100):
+        obs = SimpleNamespace(structures=reader.read(image("g1_all_standing.jpg")))
+        feed.apply(None, obs, replay_tick, reader)
+    assert layout(reader.pick(image("round_all_standing.jpg"))) == "dlns_2026_round"

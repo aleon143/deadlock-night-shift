@@ -99,6 +99,12 @@ def scan_game(match_id: int, scan: str, root: Path) -> dict[str, Any]:
     over: dict[str, list[int]] = {s: [] for s in aa.SIDES}
     miss: dict[str, list[int]] = {s: [] for s in aa.SIDES}
     video_at: dict[int, float] = {}
+    # After the API's end (`duration_s`) there is no API alive count; seconds there are kept
+    # apart and described from the HUD only (Codex late r1 #8).
+    end = norm.duration_s
+    post_seen: set[tuple[str, int]] = set()
+    post_badged = {"alive": 0, "dead": 0}
+    post_badge_alive: dict[str, list[int]] = {s: [] for s in aa.SIDES}
     for row in scanio.observations(root / scan):
         obs = observation_from_dict(row)
         tick = engine.process(obs)
@@ -113,11 +119,21 @@ def scan_game(match_id: int, scan: str, root: Path) -> dict[str, Any]:
         flags = badges(strip, DLNS_2026, STRIP_ORIGIN)
         video_at.setdefault(g, obs.video_time_s)
         for team, side in enumerate(aa.SIDES):
+            screen = m.amber_screen if side == "amber" else _other(m.amber_screen)
+            dead = [engine.dead[screen][i].state for i in range(6)]
+            if g >= end:
+                if (side, g) in post_seen:
+                    continue
+                post_seen.add((side, g))
+                hit = [i for i in range(6) if flags[screen][i]]
+                for i in hit:
+                    post_badged["dead" if dead[i] else "alive"] += 1
+                if any(not dead[i] for i in hit):
+                    post_badge_alive[side].append(g)
+                continue
             if (side, g) in seen:
                 continue
             seen.add((side, g))
-            screen = m.amber_screen if side == "amber" else _other(m.amber_screen)
-            dead = [engine.dead[screen][i].state for i in range(6)]
             badged_alive = False
             for i in range(6):
                 if flags[screen][i]:
@@ -151,6 +167,20 @@ def scan_game(match_id: int, scan: str, root: Path) -> dict[str, Any]:
         "over_count_seconds": sum(len(v) for v in over.values()),
         "badge_miss_seconds": sum(len(v) for v in miss.values()),
         "badge_miss_runs": miss_runs,
+        "duration_s": end,
+        "after_api_end": {
+            "label_source": "hud_only",  # no API truth after the match ended
+            "side_seconds": len(post_seen),
+            "badged_portrait_seconds": post_badged,
+            "side_seconds_with_a_badged_portrait_read_alive": sum(
+                len(v) for v in post_badge_alive.values()
+            ),
+            "runs_with_a_badged_portrait_read_alive": [
+                {"side": side, "first_s": a, "last_s": b}
+                for side in aa.SIDES
+                for a, b in runs(post_badge_alive[side])
+            ],
+        },
     }
 
 
@@ -184,6 +214,17 @@ def main(argv: list[str] | None = None) -> None:
         k: sum(g["badged_portrait_seconds"][k] for g in games) for k in ("alive", "dead")
     }
     total["badge_miss_runs"] = sum(len(g["badge_miss_runs"]) for g in games)
+    total["after_api_end"] = {
+        "label_source": "hud_only",
+        "side_seconds": sum(g["after_api_end"]["side_seconds"] for g in games),
+        "badged_portrait_seconds": {
+            k: sum(g["after_api_end"]["badged_portrait_seconds"][k] for g in games)
+            for k in ("alive", "dead")
+        },
+        "side_seconds_with_a_badged_portrait_read_alive": sum(
+            g["after_api_end"]["side_seconds_with_a_badged_portrait_read_alive"] for g in games
+        ),
+    }
     result = {
         "label_source": "api",
         "badge_min_share": BADGE_MIN_SHARE,
@@ -204,6 +245,10 @@ def main(argv: list[str] | None = None) -> None:
             "miss",
             g["badge_miss_seconds"],
             [(r["side"], r["first_s"], r["last_s"], r["video_s"]) for r in g["badge_miss_runs"]],
+            "| after API end",
+            g["duration_s"],
+            g["after_api_end"]["badged_portrait_seconds"],
+            g["after_api_end"]["side_seconds_with_a_badged_portrait_read_alive"],
         )
     print(f"wrote {path}")
 

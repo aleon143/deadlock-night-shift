@@ -239,3 +239,31 @@ def test_check_accepts_an_integral_float_death_time():
     r = check(True, payload([18.0, 300]))
     assert r["api_first_death_s"] == 18 and type(r["api_first_death_s"]) is int
     assert r["violated"] is True
+
+
+# --- Codex late r1 #11: an unreadable archive file is unusable, through the real loader ------
+
+
+@pytest.mark.parametrize("raw", [b"{}", b"[]", b"{not json", b"\x00\x01 not gzip"])
+def test_an_unreadable_archive_removes_the_earlier_result(tmp_path, raw):
+    import gzip
+    import json
+
+    from dlns_live.eval.no_early_death import check_store
+    from dlns_live.tools.labels import load_match
+
+    store = _stored(game(1000, 25, 40))
+    (match_id,) = store.conn.execute("SELECT match_id FROM matches").fetchone()
+    path = tmp_path / f"{match_id}.json.gz"
+    path.write_bytes(gzip.compress(json.dumps({"match_info": payload([300])}).encode()))
+
+    def load(mid):
+        return load_match(mid, tmp_path)
+
+    (r,) = check_store(store, load=load)
+    assert r["status"] == "held"
+    path.write_bytes(raw if raw.startswith(b"\x00") else gzip.compress(raw))
+    (r,) = check_store(store, load=load)
+    assert r["status"] == "unusable"
+    assert "unreadable archive" in r["reason"]
+    assert store.conn.execute("SELECT COUNT(*) FROM evaluation_results").fetchone()[0] == 0

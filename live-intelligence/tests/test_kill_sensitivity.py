@@ -81,3 +81,44 @@ def test_scenarios_cover_both_sides_both_signs_and_two_sided_errors():
 def test_side_errors_from_k11_rows():
     rows = [{"kills": {"amber": 36, "sapphire": 16}, "api_kills": {"amber": 37, "sapphire": 18}}]
     assert ks.side_errors(rows) == [1, 2]
+
+
+# --- Codex late r1 #10: removals only where the kills exist ---------------------------------
+
+
+def test_an_old_removal_needs_old_kills_and_a_recent_one_recent_kills():
+    f = frame()  # amber kills 0, 4, 10 with 0, 1, 3 recent (old: 0, 3, 7)
+    assert ks.applicable(f, {"amber": -3}, "old").tolist() == [False, True, True]
+    assert ks.applicable(f, {"amber": -2}, "recent").tolist() == [False, False, True]
+    assert ks.applicable(f, {"amber": 5}, "old").tolist() == [True, True, True]
+
+
+def test_no_applicable_perturbation_leaves_total_below_recent():
+    f = frame()
+    for name, _group, da, ds in ks.scenarios():
+        for window in ks.WINDOWS:
+            deltas = {"amber": da, "sapphire": ds}
+            ok = ks.applicable(f, deltas, window)
+            out = ks.perturb_kills(f, deltas, window)[ok]
+            for side in ks.SIDES:
+                assert (out[f"{side}_kills"] >= out[f"{side}_kills_180s"]).all(), name
+                assert (out[f"{side}_kills_180s"] >= 0).all(), name
+
+
+def test_opposite_errors_up_to_three_kills_are_simulated():
+    names = {name: (group, da, ds) for name, group, da, ds in ks.scenarios()}
+    assert names["amber+3_sapphire-3"] == ("both_opposite_3", 3, -3)
+    assert names["both-2"] == ("both_same_2", -2, -2)
+
+
+def test_api_kills_at_counts_the_other_sides_deaths():
+    from types import SimpleNamespace
+
+    norm = SimpleNamespace(deaths={0: [(100, 10, 1), (300, 10, 2)], 1: [(50, 10, 7)]})
+    k = ks.api_kills_at(norm, 300)
+    assert k == {
+        "amber_kills": 1.0,
+        "amber_kills_180s": 0.0,
+        "sapphire_kills": 2.0,
+        "sapphire_kills_180s": 1.0,
+    }

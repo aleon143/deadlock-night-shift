@@ -339,3 +339,28 @@ the sensitivity measurement puts well inside the noise. **D40d is unreviewed.**
 | I | P2 | With sides unresolved but the clock advancing, waiting deaths are never resolved; EOF then shows kills where the last live tick had no features | With sides in doubt, waiting deaths still reach their deadlines on the advancing clock; with no clock for 12 s they are settled up to the last clock; the end tick offers no features when the last tick had none | Fixed |
 | J | P2 | `None`/`[]` payloads raise `AttributeError` in the D38 check; an unusable recheck leaves an older "held" evaluation stored | A non-object payload is unusable; an unusable recheck deletes the earlier stored result | Fixed |
 | P3 | P3 | Tests: permissive bus, `None` allowed for a feature that is 1.0, no continuation test | Real bus added (A); rest open | Partly |
+
+## Late decisions (D40d-D45), round 1 ([report](reviews/live-intelligence-late-r1.md))
+
+Range `47eba21..8cbb560`. Verdict "do not sign off": 12 findings (3 P1, 9 P2). Codex reproduced
+the souls figures, the Mid Boss claim distribution, week-55 kills and the week-55 tier-3
+comparison, and found no API truth in live features. All 12 confirmed and fixed (D45a), each
+with a regression test or regenerated report. Kills unchanged in all ten games (finals 218 of
+219, week 40 169 of 172, week 52 175 of 178); alive and badge numbers identical on the fixed
+engine.
+
+| # | Severity | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P1 | Sticky minimap evidence learned from replay frames before the engine rejected them; 24 finals-map replay frames declared whole bases lost | Reading no longer changes the evidence; `commit()` adds a frame only after `StructureFeed.live` accepts it (pipeline and replay); `test_minimap_round.py` | Fixed |
+| 2 | P1 | A kill counted before the clock stepped back survived in `match_end` totals | `_uncount_after(final_t)` at the result: such kills leave the totals, become uncertain (`after_result`) and are stored again; `test_late_r1.py` | Fixed |
+| 3 | P1 | Resuming a finished recording to continue cleared its finished mark and settled deaths even when no frame followed | The mark stays until `run` gets a new frame; a continuation with none settles again; `test_week52_r4.py` F | Fixed |
+| 4 | P2 | Souls estimate used boxes accepted on an earlier frame of the same game second | Only boxes accepted on the frame itself | Fixed |
+| 5 | P2 | First-span souls gain differed from training (zero baseline at 0:00) | Zero baseline within the first span; gain now at all 156 team-snapshots (143) | Fixed |
+| 6 | P2 | Clock step back let later souls into the gain (and the wrong span) | Only values at or before the tick | Fixed |
+| 7 | P2 | Badge hold limit restarted on a single dead reading or unbadged frame | Limit runs per death episode; only the portrait turning alive ends it | Fixed |
+| 8 | P2 | All 20 badge-miss side-seconds were after the API's end | API comparisons stop at `duration_s` (144 side-seconds counted apart); D43's gain against the API is 0; after the end, badged dead portraits read alive 37 -> 16 side-seconds (HUD only) | Fixed |
+| 9 | P2 | 0.7-point kill bound held only at snapshots; per-side budget allows opposite errors | Per-second measurement (tier 3 max 2.7, p90 0.3 points); opposite errors measured (+3/-3 recent: 5.0 points p90); target restated as a kill difference within 3 | Fixed |
+| 10 | P2 | Simulated old-kill removals made impossible feature combinations | Removals only where those kills exist; eligible counts reported; tables regenerated | Fixed |
+| 11 | P2 | Unreadable archive wrapper bypassed the D38 unusable path | Decode and wrapper errors go to the unusable path, which removes the earlier result; tests through `load_match` | Fixed |
+| 12 | P2 | Round-map claims exceeded the evidence (shrines "never read wrongly"; tier promotion) | Frame errors and declared losses stated apart; tier promotion 37 of 41 | Fixed |
+

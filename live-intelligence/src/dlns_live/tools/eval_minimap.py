@@ -231,6 +231,7 @@ def evaluate(args: argparse.Namespace) -> dict:
         obs = reader.read(image)
         latency.append(time.perf_counter() - t0)
         visible += reader.is_minimap_visible(image)
+        reader.commit()  # frames here are the game's own (clock-mapped, before its end)
         for ev in tracker.update(t, obs):
             events[ev.key] = (ev.time_s, ev.declared_s)
         for join_t, slot in joiners.items():

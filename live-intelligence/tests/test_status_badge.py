@@ -101,3 +101,19 @@ def test_badges_only_enrichment_sets_the_flag_and_keeps_the_rest(tmp_path):
     assert flags == {"left": [False] * 6, "right": [False] * 4 + [True, False]}
     assert first["player_dead_p"] == row["player_dead_p"] and "portraits" not in second
     assert scanio.enrichment_is_current(scan)
+
+
+def test_the_badge_limit_survives_a_dead_reading_or_unbadged_frames():
+    # Codex late r1 #7: a single dead reading at 738, or two unbadged frames at 738-739, must
+    # not restart the 30 s limit of the same death episode.
+    for variant in ("dead_reading", "unbadged"):
+        stream = badge_stream(705, 760)
+        for o in stream:
+            if variant == "dead_reading" and o.clock.value == 738:
+                o.player_dead_p["left"][SLOT[1]] = 0.99
+            if variant == "unbadged" and o.clock.value in (738, 739):
+                o.portraits["left"][SLOT[1]]["badge"] = False
+        _, ticks = run(stream)
+        alive = amber_alive(ticks)
+        assert alive[710 + BADGE_HOLD_MAX_S + 5] == 6, variant
+        assert alive[759] == 6, variant

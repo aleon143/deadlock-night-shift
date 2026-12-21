@@ -41,11 +41,12 @@ def run_engine(scan_dir: Path, registry=None, corrections=None, *, minimap=False
     ticks = []
     for row in scanio.observations(scan_dir):
         obs = observation_from_dict(row)
-        if reader is not None and obs.structures is None:
+        read_now = reader is not None and obs.structures is None
+        if read_now:
             obs.structures = _read_map(reader, scan_dir, obs.video_time_s)
         tick = engine.process(obs)
         if feed is not None:
-            feed.apply(engine, obs, tick)
+            feed.apply(engine, obs, tick, reader if read_now else None)
         ticks.append(tick)
     # The recording has ended: deaths still waiting for a kill line are decided on what was
     # seen (Codex week-52 r2 E), on a final tick of its own without a clock, with the state

@@ -59,13 +59,24 @@ class StructureFeed:
         self.first_game_t: float | None = None
         self.mismatch: str | None = None  # why structure state is off for this match
 
-    def apply(self, engine, obs: HudObservation, tick) -> None:
-        """Feed minimap readings to the structure tracker and record destructions."""
-        if tick.match is None or obs.structures is None:
+    @staticmethod
+    def live(obs: HudObservation, tick) -> bool:
+        """True when the frame's minimap readings belong to the live game: a match, readings,
+        and a trusted clock (a replay or an untrusted clock shows some other minimap)."""
+        return (
+            tick.match is not None
+            and obs.structures is not None
+            and tick.clock.game_time_s is not None
+        )
+
+    def apply(self, engine, obs: HudObservation, tick, reader=None) -> None:
+        """Feed minimap readings to the structure tracker and record destructions. A
+        `reader` given learns from the frame only when it is live (`commit`)."""
+        if not self.live(obs, tick):
             return
+        if reader is not None and hasattr(reader, "commit"):
+            reader.commit()
         t = tick.clock.game_time_s
-        if t is None:
-            return  # replay or untrusted clock: the minimap shown is not the live one
         m = tick.match
         if self.match_key != m.match_key:
             self.reset()

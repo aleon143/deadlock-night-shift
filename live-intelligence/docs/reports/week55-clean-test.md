@@ -19,12 +19,12 @@ every measurement script with `--games XvxxODx2enQ:104761941`.
 | Measure | Week 55 (unseen) | Ten scanned games |
 |---|---|---|
 | Kills one to one (`kills_one_to_one.py`) | 47 of 51 matched, 1 extra, 4 missed | 562 of 569, 1 extra |
-| Alive: exact / within ±1 (`alive_accuracy.py`) | 93.4 % / 99.5 % | 93.2 % / 99.6 % |
+| Alive: exact / within ±1 (`alive_accuracy.py`) | 93.4 % / 99.5 % | 93.3 % / 99.6 % |
 | Alive, titan-loss window left out | 94.1 % / 99.7 % | 93.7 % / 99.8 % |
 | Alive: runs of 2+ off, longest (titan window out) | 6 runs, 4 s | 50 runs, 4 s |
 | Deaths / respawns shown, median lag | 3 s / 3 s | 2 s / 3 s |
 | Multi-death fights, depth exact | 3 of 3 | 36 of 42 |
-| Badge misses (`badge_misses.py`) | 0 (15 badged portrait-seconds, all read dead) | 0 after D43 |
+| Badge misses (`badge_misses.py`, before the API's end) | 0 (5 badged portrait-seconds, all read dead; 10 more after the end, all dead) | 0 before and after D43 (the 20 first counted were after the end) |
 | Souls, difference: median / max (`souls_accuracy.py`) | 227 / 770 | 301 / 4,382 |
 | Win probability, video vs API: median / max | 1.6 / 5.6 points | 1.6 / 24.4 points |
 | The same, at the same tier | 0.55 / 1.5 points | |

@@ -145,6 +145,9 @@ class MinimapReader:
         team, _, _ = self._masks(minimap_bgr)
         return self._visible(team)
 
+    def commit(self) -> None:
+        """One geometry: nothing to learn (same interface as `MultiMinimapReader`)."""
+
     def read(self, minimap_bgr: np.ndarray) -> list[StructureObs]:
         team, dim_mask, busy_mask = self._masks(minimap_bgr)
         visible = self._visible(team)
@@ -344,11 +347,15 @@ class StructureTracker:
 
 class MultiMinimapReader:
     """Several minimap geometries with the same structure keys (the finals map and the
-    round map). A broadcast keeps one map, so the choice is sticky: each frame on which a
-    geometry's base arcs show adds to a running average of its arc fill, and the frame is
-    read with the geometry of the highest average. A single frame decides poorly (in about
-    1 % of round-map frames a hero or the broadcast's souls bar covers an arc and the
-    other geometry scores higher, which read whole bases as destroyed)."""
+    round map). A broadcast keeps one map, so the choice is sticky: a running average of
+    each geometry's arc fill over the live frames seen so far decides which geometry reads a
+    frame. A single frame decides poorly (in about 1 % of round-map frames a hero or the
+    broadcast's souls bar covers an arc and the other geometry scores higher, which read
+    whole bases as destroyed).
+
+    Reading does not change the evidence: the caller adds the last frame read with
+    `commit()` once the engine has accepted it as live (Codex late r1 #1: replay frames of
+    another map must not switch the geometry of the live game)."""
 
     EVIDENCE_RATE = 0.05  # weight of each new frame in the running average (~20 frames)
 
@@ -359,24 +366,33 @@ class MultiMinimapReader:
         self.readers = readers
         self.keys = list(keys)
         self._evidence: list[float] | None = None
+        self._pending: list[float] | None = None  # fills of the last frame read
 
     def pick(self, minimap_bgr: np.ndarray) -> MinimapReader:
-        """The geometry to read this frame with; updates the running evidence."""
+        """The geometry to read this frame with: the best running average, or this frame's
+        best fill while there is no evidence yet. Remembers the frame's fills for `commit`."""
         fills = [r.arc_fill(minimap_bgr) for r in self.readers]
-        if max(fills) >= min(r.arc_min for r in self.readers):
-            if self._evidence is None:
-                self._evidence = fills
-            else:
-                a = self.EVIDENCE_RATE
-                self._evidence = [
-                    (1 - a) * e + a * f for e, f in zip(self._evidence, fills, strict=True)
-                ]
+        self._pending = fills
         score = self._evidence if self._evidence is not None else fills
         return self.readers[max(range(len(score)), key=score.__getitem__)]
+
+    def commit(self) -> None:
+        """Add the last frame read to the evidence (call only for accepted live frames)."""
+        fills, self._pending = self._pending, None
+        if fills is None or max(fills) < min(r.arc_min for r in self.readers):
+            return
+        if self._evidence is None:
+            self._evidence = fills
+        else:
+            a = self.EVIDENCE_RATE
+            self._evidence = [
+                (1 - a) * e + a * f for e, f in zip(self._evidence, fills, strict=True)
+            ]
 
     def reset(self) -> None:
         """Forget the evidence (a new broadcast may use the other map)."""
         self._evidence = None
+        self._pending = None
 
     def is_minimap_visible(self, minimap_bgr: np.ndarray) -> bool:
         return any(r.is_minimap_visible(minimap_bgr) for r in self.readers)

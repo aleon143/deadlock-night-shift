@@ -265,8 +265,11 @@ def accuracy(pairs: Sequence[tuple[int | None, int]]) -> dict[str, Any]:
 # -- measurement 1: engine against API -----------------------------------------------------
 
 
-def _engine_series(ticks, match_id: int) -> dict[int, Any]:
-    """Game second -> last in-game clocked tick of this match at that second."""
+def _engine_series(ticks, match_id: int, until_s: int | None = None) -> dict[int, Any]:
+    """Game second -> last in-game clocked tick of this match at that second. With
+    `until_s` (the API's `duration_s`), only seconds before it: after the match ended the
+    API has no alive count to compare with (Codex late r1 #8), though the HUD may still
+    show a clock."""
     out: dict[int, Any] = {}
     for t in ticks:
         if (
@@ -275,6 +278,7 @@ def _engine_series(ticks, match_id: int) -> dict[int, Any]:
             and t.phase == "in_game"
             and t.clock.game_time_s is not None
             and t.features is not None
+            and (until_s is None or t.clock.game_time_s < until_s)
         ):
             out[int(t.clock.game_time_s)] = t
     return out
@@ -289,8 +293,11 @@ def engine_vs_api(match_id: int, ticks, titan_cut: bool = False) -> dict[str, An
         team: [t for owner, kind, t in norm.objectives if owner == team and kind == "titan"]
         for team in (0, 1)
     }
-    live = _engine_series(ticks, match_id)
+    live = _engine_series(ticks, match_id, until_s=norm.duration_s)
     secs = sorted(live)
+    # Clocked seconds the engine showed at or after the API's end: no API truth there, so
+    # they are counted apart and not scored.
+    postgame = len(_engine_series(ticks, match_id)) - len(secs)
     duplicates = sum(
         1
         for t in ticks
@@ -299,6 +306,7 @@ def engine_vs_api(match_id: int, ticks, titan_cut: bool = False) -> dict[str, An
         and t.phase == "in_game"
         and t.clock.game_time_s is not None
         and t.features is not None
+        and t.clock.game_time_s < norm.duration_s
     ) - len(secs)
     per_side: dict[str, Any] = {}
     rows: list[dict[str, Any]] = []
@@ -415,6 +423,7 @@ def engine_vs_api(match_id: int, ticks, titan_cut: bool = False) -> dict[str, An
         "first_s": all_secs[0] if all_secs else None,
         "last_s": all_secs[-1] if all_secs else None,
         "duration_s": norm.duration_s,
+        "engine_seconds_after_api_end": postgame,
         "alive_known_kills_unknown_seconds": alive_without_kills,
         "pooled": accuracy(all_pairs),
         "by_phase": {p: accuracy(v) for p, v in by_phase.items()},
@@ -494,8 +503,9 @@ def engine_alive_cost(bundle, games: dict[int, str], ticks_by_scan: dict[str, li
     rows_out = []
     missing = 0
     for match_id, scan in games.items():
-        live = _engine_series(ticks_by_scan[scan], match_id)
-        for row in snapshot_rows(load_match(match_id)):
+        payload = load_match(match_id)
+        live = _engine_series(ticks_by_scan[scan], match_id, until_s=payload["duration_s"])
+        for row in snapshot_rows(payload):
             ts = int(row["game_time_s"])
             tick = next((live[ts - d] for d in range(NEAREST_S + 1) if ts - d in live), None)
             vals = {s: (tick.features.get(f"{s}_alive") if tick else None) for s in SIDES}
@@ -571,7 +581,7 @@ def per_second_cost(bundle, games: dict[int, str], ticks_by_scan: dict[str, list
             for a, b, _ in fights(norm.deaths[team])
             for t in range(a, b + FIGHT_TAIL_S + 1)
         }
-        live = _engine_series(ticks_by_scan[scan], match_id)
+        live = _engine_series(ticks_by_scan[scan], match_id, until_s=norm.duration_s)
         for t in sorted(live):
             vals = {s: live[t].features.get(f"{s}_alive") for s in SIDES}
             base = next((r for r in reversed(snaps) if r["game_time_s"] <= t), None)

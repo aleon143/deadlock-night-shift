@@ -81,6 +81,7 @@ class Pipeline:
         self.reader = reader
         self.dead_model = dead_model
         self.minimap = minimap  # (MinimapReader, StructureTracker factory) or None
+        self._minimap_read = None  # the reader that read the current frame, if any
         self.postgame = postgame  # PostGameReader or None
         self.postgame_every = max(int(round(fps * 2)), 1)  # idle frames between scoreboard reads
         self.model = model
@@ -100,6 +101,9 @@ class Pipeline:
         # its id(): a finished match is freed and its id() can be handed to a later one.
         self._stored: tuple[object, str] | None = None
         self._rebuilding = False
+        # A finished recording resumed to continue: its end is undone only when a new frame
+        # actually arrives (Codex late r1 #3).
+        self._continuing_finished = False
         self._last_trusted_v: float | None = None
         self._last_in_game_v: float | None = None
         self._latency = deque(maxlen=50)
@@ -123,8 +127,9 @@ class Pipeline:
         """Rebuild engine state and every derived row from the stored observations, in one
         transaction: if it fails, the database is as it was. Returns the last video time.
         A source whose recording had ended is settled again, unless `continuing`: more of it
-        follows, so the engine is left unfinalized and the source is no longer marked ended
-        (Codex week-52 r4 F)."""
+        may follow, so the engine is left unfinalized (Codex week-52 r4 F). The source stays
+        marked ended until `run` gets a new frame; a continuation that brings none settles
+        it again (Codex late r1 #3)."""
         self.store.commit()
         # Start from nothing each time, so a second attempt after a failure is a clean one.
         self.engine = Engine(self.source_id, self.store, self.store.corrections(self.source_id))
@@ -145,8 +150,9 @@ class Pipeline:
                 self._advance(obs, persist_obs=False, publish=False)
                 self._n += 1  # keeps the static-field schedule of an uninterrupted run
                 last = obs.video_time_s
+            self._continuing_finished = False
             if continuing:
-                self.store.clear_finished(self.source_id)
+                self._continuing_finished = self.store.finished(self.source_id)
             elif self.store.finished(self.source_id):
                 # A recording that had ended is settled again; an interrupted one is left
                 # waiting, so it can go on (Codex week-52 r3 #7).
@@ -179,6 +185,7 @@ class Pipeline:
             mm = crop(frame.image, self.layout.minimap)
             if reader.is_minimap_visible(mm):
                 obs.structures = [dataclasses.asdict(s) for s in reader.read(mm)]
+                self._minimap_read = reader  # may learn from this frame once it is live
         if (
             not obs.in_game
             and self.postgame is not None
@@ -324,7 +331,10 @@ class Pipeline:
     def _structures(self, obs: HudObservation, tick: Tick) -> None:
         """Feed minimap readings to the structure tracker and record destructions."""
         if self._structure_feed is not None:
-            self._structure_feed.apply(self.engine, obs, tick)
+            # Only a frame read just now can teach the reader; stored observations replayed
+            # on a rebuild carry no image.
+            reader, self._minimap_read = self._minimap_read, None
+            self._structure_feed.apply(self.engine, obs, tick, reader)
 
     def _persist_match(self, m) -> None:
         if self._stored is not None and self._stored[0] is m and self._stored[1] != m.match_key:
@@ -442,13 +452,18 @@ class Pipeline:
         frames = _latest_only(source) if realtime else iter(source)
         try:
             for frame in frames:
+                if self._continuing_finished:
+                    self.store.clear_finished(self.source_id)  # the recording goes on
+                    self._continuing_finished = False
                 self.process_frame(frame)
                 n += 1
                 if max_frames is not None and n >= max_frames:
                     break
             else:
-                if ends_recording:
-                    self.finish()  # the recording ended
+                if ends_recording or self._continuing_finished:
+                    # The recording ended, or a finished one was continued with nothing new.
+                    self._continuing_finished = False
+                    self.finish()
         finally:
             self.store.commit()
         return n

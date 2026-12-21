@@ -1,6 +1,8 @@
 """Codex week-52 r4 (docs/reviews/live-intelligence-week52-r4.md): the live-running findings
 (D, E, F, H, I, J) as regressions. Synthetic streams (label_source = synthetic)."""
 
+import dataclasses
+
 import pytest
 from helpers import game, obs
 from test_extras import feed_kill, feed_stream, run
@@ -82,8 +84,25 @@ def test_f_continuing_a_finished_source_unmarks_it():
     p.run(frames)
     assert p.store.finished("src")
     p.resume(continuing=True)
-    assert not p.store.finished("src")
     assert p.engine.match.kills["sapphire"] == 0  # the waiting death is still waiting
+    # The mark goes only once more of the recording arrives (Codex late r1 #3).
+    assert p.store.finished("src")
+    last = eof_stream()[-1]
+    more = dataclasses.replace(last, video_time_s=last.video_time_s + 1.0)
+    p.run(iter([more]), ends_recording=False)
+    assert not p.store.finished("src")
+
+
+def test_f_continuing_with_nothing_new_keeps_the_settled_deaths():
+    # Codex late r1 #3: a bounded rerun over an interval already stored brings no frame.
+    p, frames = pipeline_with(eof_stream())
+    p.run(frames)
+    settled = stored_deaths(p)
+    assert settled == 1
+    p.resume(continuing=True)
+    assert p.run(iter([]), ends_recording=False) == 0
+    assert p.store.finished("src")
+    assert stored_deaths(p) == settled
 
 
 def test_f_clear_finished():

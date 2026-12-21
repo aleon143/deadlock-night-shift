@@ -6,16 +6,24 @@ Three measurements, all with one model (default `models/current`) and no pre-gam
 1. **Perturbation on API features.** Every API stats snapshot of the DLNS dataset the model
    was built from (`data/datasets/dlns_f3.parquet`, all splits) is run through tiers 2 and 3
    twice: as is, and with one side's kill count raised or lowered by k (k = 1, 2, 3, 5, 8), or
-   with both sides off by one. Counts are clamped at 0. Two variants of where the error sits:
-   `old` (the wrong kill happened more than 180 s ago: only `*_kills` changes) and `recent`
-   (it happened in the last 180 s: `*_kills_180s` changes by the same amount, clamped to
-   [0, kills]). Alive counts are left alone: the engine reads them from respawn timers, not
-   from the kill feed. Tier 1 uses no kill input and does not move.
+   with both sides off by 1, 2 or 3 kills in the same or opposite directions. Two variants of
+   where the error sits: `old` (the wrong kill happened more than 180 s ago: only `*_kills`
+   changes) and `recent` (it happened in the last 180 s: `*_kills_180s` changes by the same
+   amount). A removal is simulated only where the kills exist: an old removal needs that
+   many kills older than 180 s, a recent one that many in the last 180 s (`applicable`);
+   other snapshots are left out of that scenario and each summary reports its n (Codex
+   late r1 #10: removing an old kill where all kills were recent gave total < recent).
+   Alive counts are left alone: the engine reads them from respawn timers, not from the
+   kill feed. Tier 1 uses no kill input and does not move.
 2. **The engine's own kill errors.** For the ten scanned games, the engine replays each scan
    (`cv_eval.run_engine`); at every API snapshot that has an engine frame with kill counts
    (the same frame rule as `eval.model_on_video`), the API features get the engine's four kill
    values in place of the API's, and nothing else. This isolates the kill error from every
-   other reading error.
+   other reading error. 2b: the same at every clocked second before the API's end, the
+   other way round: the engine's own features with its four kill values replaced by the
+   API's at that second (counted from `death_details`), so the kill error is measured in
+   the live context and between snapshots (Codex late r1 #9). This replay reads the
+   minimap, as the live pipeline does, so tier 3 has its structure inputs.
 3. **Outcome metrics.** Log loss and Brier on the DLNS test split (held out from the model's
    calibration and selection), API features against randomly perturbed ones, with a paired
    match-level bootstrap. Plus one souls perturbation of a comparable relative size, for scale.
@@ -72,13 +80,30 @@ def scenarios() -> list[tuple[str, str, int, int]]:
             for sign in (1, -1):
                 da, ds = (sign * k, 0) if side == "amber" else (0, sign * k)
                 out.append((f"{side}{'+' if sign > 0 else '-'}{k}", f"one_side_k{k}", da, ds))
-    out += [
-        ("both+1", "both_same_1", 1, 1),
-        ("both-1", "both_same_1", -1, -1),
-        ("amber+1_sapphire-1", "both_opposite_1", 1, -1),
-        ("amber-1_sapphire+1", "both_opposite_1", -1, 1),
-    ]
+    for k in (1, 2, 3):
+        out += [
+            (f"both+{k}", f"both_same_{k}", k, k),
+            (f"both-{k}", f"both_same_{k}", -k, -k),
+            (f"amber+{k}_sapphire-{k}", f"both_opposite_{k}", k, -k),
+            (f"amber-{k}_sapphire+{k}", f"both_opposite_{k}", -k, k),
+        ]
     return out
+
+
+def applicable(frame: pd.DataFrame, deltas: dict[str, Any], window: str) -> np.ndarray:
+    """Rows where every removal in ``deltas`` can happen: an ``old`` removal of k needs k
+    kills older than the 180 s window (kills - kills_180s), a ``recent`` one k kills inside
+    it. Additions always can."""
+    if window not in WINDOWS:
+        raise ValueError(f"unknown window {window!r}")
+    ok = np.ones(len(frame), dtype=bool)
+    for side, delta in deltas.items():
+        d = np.broadcast_to(np.asarray(delta, dtype=float), (len(frame),))
+        kills = frame[f"{side}_kills"].to_numpy(dtype=float)
+        recent = frame[f"{side}_kills_180s"].to_numpy(dtype=float)
+        room = recent if window == "recent" else kills - recent
+        ok &= (d >= 0) | (room >= -d)
+    return ok
 
 
 def perturb_kills(frame: pd.DataFrame, deltas: dict[str, Any], window: str) -> pd.DataFrame:
@@ -144,15 +169,19 @@ def perturbation_table(bundle, frame: pd.DataFrame) -> dict[str, Any]:
     per_group: dict[tuple[str, str, int], list[np.ndarray]] = {}
     per_phase: dict[tuple[str, str, int, str], list[np.ndarray]] = {}
     per_scenario: dict[str, Any] = {}
+    eligible: dict[str, int] = {}
     for name, group, da, ds in scenarios():
         for window in WINDOWS:
-            moved = perturb_kills(frame, {"amber": da, "sapphire": ds}, window)
+            deltas = {"amber": da, "sapphire": ds}
+            ok = applicable(frame, deltas, window)
+            eligible[f"{name}|{window}"] = int(ok.sum())
+            moved = perturb_kills(frame, deltas, window)
             for tier in TIERS:
-                d = np.abs(_predict(bundle, moved, tier) - base[tier])
+                d = np.abs(_predict(bundle, moved, tier) - base[tier])[ok]
                 per_scenario[f"{name}|{window}|tier{tier}"] = summarize(d)
                 per_group.setdefault((group, window, tier), []).append(d)
                 for ph, _, _ in PHASES:
-                    per_phase.setdefault((group, window, tier, ph), []).append(d[phase == ph])
+                    per_phase.setdefault((group, window, tier, ph), []).append(d[phase[ok] == ph])
     return {
         "groups": {
             f"{g}|{w}|tier{t}": summarize(np.concatenate(v)) for (g, w, t), v in per_group.items()
@@ -162,6 +191,7 @@ def perturbation_table(bundle, frame: pd.DataFrame) -> dict[str, Any]:
             for (g, w, t, ph), v in per_phase.items()
         },
         "scenarios": per_scenario,
+        "eligible_snapshots": eligible,
         "snapshots_by_phase": {ph: int((phase == ph).sum()) for ph, _, _ in PHASES},
         "median_team_kills_by_phase": {
             ph: float(
@@ -218,30 +248,110 @@ def outcome_metrics(bundle, test: pd.DataFrame, errors: list[int], seed: int) ->
     for tier in TIERS:
         base = _predict(bundle, test, tier)
         for name, deltas in cases.items():
+            # Only snapshots where the removals can happen (old kills exist), paired.
+            ok = applicable(test, deltas, "old")
             moved = perturb_kills(test, deltas, "old")
             p = _predict(bundle, moved, tier)
             boot = paired_bootstrap(
-                ids, y, p, base, n_boot=1000, seed=seed, names=("log_loss", "brier")
+                ids[ok], y[ok], p[ok], base[ok], n_boot=1000, seed=seed, names=("log_loss", "brier")
             )
             out[f"{name}|tier{tier}"] = {
                 m: {kk: round(float(vv), 5) for kk, vv in v.items()} for m, v in boot.items()
-            }
+            } | {"rows": int(ok.sum()), "matches": int(len(np.unique(ids[ok])))}
     return out
 
 
-def engine_kills(model, games: dict[int, str]) -> dict[str, Any]:
-    """API features with only the engine's kill values swapped in, per snapshot."""
+def replay_scans(games: dict[int, str], minimap: bool = False) -> dict[str, list]:
     from dlns_live.eval.cv_eval import run_engine
+
+    return {
+        s: run_engine(DATA_ROOT / "scans" / s, minimap=minimap)[1]
+        for s in sorted(set(games.values()))
+    }
+
+
+def api_kills_at(norm, t: float) -> dict[str, float]:
+    """The four kill inputs at game second ``t`` from the API's ``death_details``: a side's
+    kills are the other side's deaths (as ``ml.features.state_at``)."""
+    from dlns_live.ml.features import WINDOW_S
+
+    out = {}
+    for team, side in enumerate(SIDES):
+        enemy = norm.deaths[1 - team]
+        out[f"{side}_kills"] = float(sum(1 for dt, _, _ in enemy if dt <= t))
+        out[f"{side}_kills_180s"] = float(sum(1 for dt, _, _ in enemy if t - WINDOW_S < dt <= t))
+    return out
+
+
+def per_second_kills(bundle, games: dict[int, str], ticks_by_scan: dict[str, list]):
+    """|Δp| at every clocked second before the API's end: the engine's own features against
+    the same features with its four kill values replaced by the API's at that second. A
+    tier is scored on the seconds where every input it needs was read."""
+    from dlns_live.ml.features import normalize_match, tier_feature_keys
+    from dlns_live.tools.labels import load_match
+
+    rows: dict[int, list[tuple[int, str, float, dict, dict]]] = {t: [] for t in TIERS}
+    for match_id, scan in games.items():
+        norm = normalize_match(load_match(match_id))
+        live = {
+            int(t.clock.game_time_s): t
+            for t in ticks_by_scan[scan]
+            if t.match is not None
+            and t.match.match_id == match_id
+            and t.clock.game_time_s is not None
+            and t.clock.game_time_s < norm.duration_s
+            and t.phase == "in_game"
+            and t.features is not None
+        }
+        for t, tick in sorted(live.items()):
+            api = api_kills_at(norm, t)
+            for tier in TIERS:
+                keys = tier_feature_keys(tier)
+                f = tick.features
+                if any(f.get(k) is None for k in keys):
+                    continue
+                eng = {k: float(f[k]) for k in keys}
+                rows[tier].append((match_id, scan, t, eng, eng | api))
+    out: dict[str, Any] = {"label_source": "api"}
+    for tier in TIERS:
+        if not rows[tier]:
+            out[f"tier{tier}"] = summarize([])
+            continue
+        e = pd.DataFrame([r[3] for r in rows[tier]])
+        a = pd.DataFrame([r[4] for r in rows[tier]])
+        p_eng, p_api = _predict(bundle, e, tier), _predict(bundle, a, tier)
+        d = np.abs(p_eng - p_api)
+        wrong = np.array(
+            [any(r[3][k] != r[4][k] for k in KILL_KEYS) for r in rows[tier]], dtype=bool
+        )
+        worst = int(np.argmax(d))
+        out[f"tier{tier}"] = summarize(d)
+        out[f"tier{tier}|share_over_0.01"] = round(float(np.mean(d > 0.01)), 4)
+        out[f"tier{tier}|share_over_0.02"] = round(float(np.mean(d > 0.02)), 4)
+        out[f"tier{tier}|seconds_with_a_kill_error"] = int(wrong.sum())
+        out[f"tier{tier}|worst"] = {
+            "match_id": rows[tier][worst][0],
+            "game_time_s": rows[tier][worst][2],
+            "p_engine": round(float(p_eng[worst]), 5),
+            "p_api_kills": round(float(p_api[worst]), 5),
+            "engine_kills": {k: rows[tier][worst][3][k] for k in KILL_KEYS},
+            "api_kills": {k: rows[tier][worst][4][k] for k in KILL_KEYS},
+        }
+        out[f"tier{tier}|per_match"] = {
+            str(m): summarize(d[[r[0] == m for r in rows[tier]]]) for m in games
+        }
+    return out
+
+
+def engine_kills(model, games: dict[int, str], ticks_by_scan: dict[str, list]) -> dict[str, Any]:
+    """API features with only the engine's kill values swapped in, per snapshot."""
     from dlns_live.ml.features import ALL_FEATURE_KEYS, snapshot_rows
     from dlns_live.tools.labels import load_match
 
     bundle = model.bundle
-    ticks_by_scan: dict[str, list] = {}
     per_match = {}
     rows_out = []
     for match_id, scan in games.items():
-        if scan not in ticks_by_scan:
-            ticks_by_scan[scan] = run_engine(DATA_ROOT / "scans" / scan)[1]
         live = {
             t.clock.game_time_s: t
             for t in ticks_by_scan[scan]
@@ -345,7 +455,13 @@ def main(argv: list[str] | None = None) -> None:
         "outcome_test_split": outcome_metrics(model.bundle, test, errors, args.seed),
     }
     if not args.no_engine:
-        result["engine_kills"] = engine_kills(model, SCANS)
+        ticks_by_scan = replay_scans(SCANS)
+        result["engine_kills"] = engine_kills(model, SCANS, ticks_by_scan)
+        # Per second in the live context: the replay with the minimap, as live, so tier 3 has
+        # its structure inputs.
+        result["per_second_kills"] = per_second_kills(
+            model.bundle, SCANS, replay_scans(SCANS, minimap=True)
+        )
     path = writable_path(args.out)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result, indent=1))
@@ -353,6 +469,8 @@ def main(argv: list[str] | None = None) -> None:
     print(json.dumps(brief, indent=1))
     if "engine_kills" in result:
         print(json.dumps(result["engine_kills"]["pooled"], indent=1))
+        ps = result["per_second_kills"]
+        print(json.dumps({k: v for k, v in ps.items() if "per_match" not in k}, indent=1))
     print(f"wrote {path}")
 
 

@@ -90,7 +90,14 @@ def check_store(store, load=None) -> list[dict]:
         except FileNotFoundError:
             out.append({"match_key": match_key, "match_id": match_id, "status": "not_archived"})
             continue
+        except (KeyError, TypeError, ValueError, EOFError, OSError) as err:
+            # An archive file that cannot be decoded, or whose wrapper has no `match_info`, is
+            # unusable like a malformed payload (Codex late r1 #11), not an abort that leaves an
+            # earlier result standing.
+            payload = err
         try:
+            if isinstance(payload, BaseException):
+                raise ValueError(f"unreadable archive: {type(payload).__name__}: {payload}")
             r = check(True, payload) | {"match_key": match_key, "match_id": match_id}
         except ValueError as err:
             # Not a check: nothing is stored as an API result (Codex week-52 r1 #10), and an

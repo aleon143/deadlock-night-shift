@@ -223,24 +223,37 @@ The early one is a drained icon. In 100502891 amber's left guardian is drawn fro
 is drawn dark, not in the dim shade of the finals map, so the icon reads as plain background
 and was declared lost at 257 s, 226 s early. An outline test did not separate it from a
 destroyed spot (lane lines leave the same colour there). The D37 floor (guardian 111 s) does
-not catch it. Shrines are hollow icons on this map and abstain on about 40 % of week-52
-frames; they never read wrongly.
+not catch it.
 
-End to end (`scripts/tier3_on_video.py`, model v5, label_source api): with the round geometry
-the round-map games reach tier 3 wherever they were at tier 2.
+The table above counts declared losses, which the tracker debounces. Single frames do read
+wrongly now and then. Shrines are hollow icons on this map and abstain on 37 to 43 % of
+week-52 frames (2 to 3 % on weeks 40 and 55). Of the decided shrine frames, week 52 read 13
+standing shrines absent and 7 lost shrines present, against 14,549 read correctly; week 40
+6 and 13 against 24,330; week 55 6 and 5 against 8,744 (`frames` in
+`data/eval/minimap_round/<match>.json`; label_source api). None of
+them led to a shrine loss declared before its API time.
+
+End to end (`scripts/tier3_on_video.py`, model v5, label_source api; rerun after the Codex late
+r1 fixes, which give the 180 s snapshots a souls gain and so tier 2), the snapshots the video
+side had at tier 2 without the minimap reach tier 3 on 37 of 41. The four that do not are the
+180 s snapshot of 100502891 and three of 100521177, where structure state is not yet complete.
 
 | Match | Tiers (no minimap -> minimap) | Median distance from the API-input probability | Max |
 |---|---|---|---|
 | 85214988 | 2 on 8 -> 3 on 8 | 3.45 -> 1.98 points | 8.3 -> 5.7 |
-| 100502891 | 2 on 6 -> 3 on 6 | 1.13 -> 2.32 | 7.3 -> 3.5 |
-| 100512229 | 2 on 7 -> 3 on 7 | 1.34 -> 0.55 | 3.0 -> 2.5 |
-| 100521177 | 2 on 8 -> 3 on 6, 2 on 2 | 6.12 -> 2.68 | 24.4 -> 21.6 |
+| 100502891 | 2 on 7 -> 3 on 6, 2 on 1 | 1.13 -> 2.32 | 7.3 -> 3.5 |
+| 100512229 | 2 on 8 -> 3 on 8 | 1.34 -> 0.55 | 3.0 -> 2.4 |
+| 100521177 | 2 on 9 -> 3 on 6, 2 on 3 | 6.12 -> 2.68 | 24.4 -> 21.6 |
 | 104761941 (unseen) | 2 on 9 -> 3 on 9 | 1.57 -> 0.64 | 5.6 -> 2.2 |
 
 85225088 and 85234319 stay at tier 1 (their limit is elsewhere), and the four finals games
 are identical to before. Structure counts (guardians, walkers, base) equal the API's on
-34 of 36 to 54 of 54 read side-snapshots per game; Mid Boss is unchanged. The 100502891 median rises with the early
-guardian above.
+34 of 36 to 54 of 54 read side-snapshots per game; Mid Boss is unchanged. The 100502891
+median rises with the early guardian above.
+
+**Replays (Codex late r1 #1).** The geometry evidence learns only from frames the engine
+accepts as live (`commit()` after `StructureFeed.live`); replay frames of another map are
+read but teach nothing, so they cannot switch the geometry of the live game.
 
 ## Limits and what is not verified
 

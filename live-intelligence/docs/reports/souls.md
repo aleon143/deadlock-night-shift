@@ -91,6 +91,28 @@ minimap, same tier in all 78):
 16 snapshots moved closer to the API probability and 14 further. Kill matching on the ten
 games is unchanged (218/219, 169/172, 175/178).
 
+## Codex late r1 corrections
+
+Three faults found in review (`docs/reviews/live-intelligence-late-r1.md` #4-#6), fixed with
+regression tests in `tests/test_souls_estimate.py`:
+
+- **Boxes from an earlier frame.** The estimate took the boxes accepted at the same game
+  second, which can be an earlier frame (12 such refinements in the ten scans). It now uses
+  only the boxes accepted on the frame itself.
+- **The first span.** The first training snapshot (180 s) measures the gain from 0 souls at
+  0:00, so its gain equals its souls; the engine subtracted the earliest value it read, or
+  gave nothing. Within the first span the engine now uses the same zero baseline.
+- **Clock steps back.** The gain took the latest value read even when it was dated after the
+  current clock. It now uses only values at or before it.
+
+Effect (`scripts/souls_accuracy.py`, `data/eval/souls_accuracy_late.json`, label_source api):
+the souls gain is now stated at all 156 team-snapshots (143 before), with team error median
+266 -> 222. The souls total and difference are unchanged at the reported precision. The
+probability gap now covers 78 snapshots instead of 71 (the 180 s ones are no longer short of
+a gain); tier 3 median 0.64 -> 0.71 points, 0-10 min 0.85 -> 1.03, maximum unchanged at 8.0,
+because the added 180 s snapshots carry the early-game gap. Kills one-to-one are unchanged in
+all ten games.
+
 ## Limits
 
 - **78 snapshots.** The early-game comparison rests on 30 of them, 23 with both values for the

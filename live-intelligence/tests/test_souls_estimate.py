@@ -88,3 +88,39 @@ def test_souls_accuracy_errors_and_frames():
         "max_abs": None,
         "bias": None,
     }
+
+
+# --- Codex late r1 #4-#6 ---------------------------------------------------------------------
+
+
+def test_a_box_accepted_on_an_earlier_frame_of_the_same_second_is_not_used():
+    # #4: two frames read game second 112; the second loses a box. Its estimate must fall back
+    # to shown + 500, not reuse the box from the first frame.
+    stream = game(1000, 100, 12, souls=(50000, 50000))
+    stream += game(1012, 111, 1, souls=(50000, 50000))
+    stream[-1].player_souls["left"][3].value = None
+    engine, ticks = run(stream)
+    assert ticks[-2].features["amber_souls"] == 50299.0
+    assert ticks[-1].clock.game_time_s == 111
+    assert engine._souls_est["amber"] == 50500.0
+
+
+def test_first_span_gain_counts_from_zero_like_the_first_training_snapshot():
+    # #5: state_at gives souls_180s == souls at the 180 s snapshot (baseline 0 at 0:00).
+    _, ticks = run(game(1000, 170, 11, souls=(10000, 10000)))
+    assert ticks[-1].clock.game_time_s == 180
+    f = ticks[-1].features
+    assert f["amber_souls_180s"] == f["amber_souls"]
+
+
+def test_gain_ignores_values_dated_after_a_clock_step_back():
+    # #6: steady 50k to 900, 53k at 901, then the clock steps back to 900 with 51k.
+    stream = game(1000, 560, 341, souls=(50000, 50000))
+    stream += game(1341, 901, 1, souls=(53000, 50000))
+    stream += game(1342, 900, 1, souls=(51000, 50000))
+    _, ticks = run(stream)
+    last = ticks[-1]
+    assert last.clock.game_time_s == 900
+    # 180 s span (not the 300 s span from 901, which gave 1,800) ending at the corrected 900
+    # value: estimates 51300 (boxes of 8500) - 50299.
+    assert last.features["amber_souls_180s"] == 1001.0

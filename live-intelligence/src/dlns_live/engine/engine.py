@@ -847,12 +847,16 @@ class Engine:
     def _badge_hold(self, obs: HudObservation, s: str, i: int, t: int, dead_now: bool) -> bool:
         """`dead_now`, except that a portrait held dead stays dead while a status badge covers
         it, for at most `BADGE_HOLD_MAX_S` and not past the end of its countdown in evidence.
-        A badged portrait can still turn dead: only the flip to alive is held."""
+        A badged portrait can still turn dead: only the flip to alive is held. The limit runs
+        from the first held frame of the death episode and survives single dead readings or
+        unbadged frames; only the portrait turning alive ends the episode (Codex late r1 #7)."""
         ports = (obs.portraits or {}).get(s) or []
         state = ports[i] if i < len(ports) else None
         badged = bool(state and state.get("badge"))
-        if dead_now or not badged or not self.dead[s][i].state:
-            self._badge_since[s][i] = None
+        if not self.dead[s][i].state:
+            self._badge_since[s][i] = None  # alive (or unknown): a later hold is a new one
+            return dead_now
+        if dead_now or not badged:
             return dead_now
         since = self._badge_since[s][i]
         if since is None:
@@ -1199,6 +1203,7 @@ class Engine:
         if final_t is None and self._last_live is not None:
             final_t = self._last_live[0]
         settled = self._settle_pending(final_t)
+        settled += self._uncount_after(final_t)
         e = self._emit(
             "match_end",
             "match",
@@ -1390,8 +1395,12 @@ class Engine:
 
     def _update_souls(self, obs: HudObservation, screen: str, faction: str, t: int) -> None:
         players = obs.player_souls.get(screen, [])
+        # The boxes accepted on this very frame: two frames can share a game second, and a box
+        # accepted on the earlier one says nothing about this one (Codex late r1 #4).
+        frame_boxes: list[float | None] = []
         for i, ps in enumerate(players):
-            self.player_souls[screen][i].update(ps.value, t)
+            box = self.player_souls[screen][i]
+            frame_boxes.append(box.value if box.update(ps.value, t) else None)
         ts = obs.team_souls.get(screen)
         if ts is None or ts.value is None:
             return
@@ -1406,15 +1415,16 @@ class Engine:
         # Without all six boxes there is nothing to check the total against: it is taken
         # only as an ordinary step from the last trusted value, never on repetition alone.
         if self.souls[faction].update(ts.value, t, allow_repeat=checked):
-            est = self._souls_estimate(screen, faction, t)
+            est = self._souls_estimate(faction, frame_boxes)
             self._souls_est[faction] = est
             self._souls_hist[faction][t] = est
             self._souls_checked[faction] = checked
 
-    def _souls_estimate(self, screen: str, faction: str, t: int) -> float:
+    def _souls_estimate(self, faction: str, frame_boxes: list[float | None]) -> float:
         """The team's souls from its accepted total and, when they are finer, its six player
-        boxes accepted on this frame. The total is drawn in whole thousands at every size
-        ("5k", "41k"), rounded down, so the true value lies in [shown, shown + 1000). A box
+        boxes accepted on this frame (`frame_boxes`, None where a box was not accepted). The
+        total is drawn in whole thousands at every size ("5k", "41k"), rounded down, so the
+        true value lies in [shown, shown + 1000). A box
         is exact under 1000, rounded down to 100 up to 10k ("4.8k") and to 1000 above, so the
         six give [sum, sum of shown + step]. Where both hold, the middle of their overlap;
         otherwise the measured shown + 500 (`SOULS_SHOWN_FLOOR_MID`). Early in a game, while
@@ -1422,7 +1432,7 @@ class Engine:
         (docs/reports/souls.md)."""
         shown = float(self.souls[faction].value)  # type: ignore[arg-type]
         own = shown + SOULS_SHOWN_FLOOR_MID
-        boxes = [b.value for b in self.player_souls[screen] if b.time == t]
+        boxes = frame_boxes
         if len(boxes) != 6 or any(v is None for v in boxes):
             return own
         lo = sum(boxes)  # type: ignore[arg-type]
@@ -1512,13 +1522,26 @@ class Engine:
 
     def _souls_180(self, faction: str, t: int) -> float | None:
         """Souls gained over the span the training snapshots use at this time (180 s, or
-        300 s after `SOULS_RATE_LONG_AFTER_S`), scaled to exactly 180 s."""
+        300 s after `SOULS_RATE_LONG_AFTER_S`), scaled to exactly 180 s. Only values at or
+        before `t` count: after the clock steps back, later ones are not known yet (Codex late
+        r1 #6). Within the first span the baseline is 0 souls at 0:00, as the first training
+        snapshot's is (`ml.features.state_at`: its gain equals its souls; Codex late r1 #5)."""
         hist = self._souls_hist[faction]
-        if not hist or not self._souls_fresh(faction, t):
+        if not self._souls_fresh(faction, t):
             return None
-        now_t = max(hist)
+        known = [ht for ht in hist if ht <= t]
+        if not known:
+            return None
+        now_t = max(known)
+        if now_t <= 0:
+            return None
         span = SOULS_RATE_SPANS[now_t > SOULS_RATE_LONG_AFTER_S]
-        base_t = min(hist, key=lambda ht: abs(ht - (now_t - span)))
+        if now_t <= span:
+            return hist[now_t] * 180.0 / now_t
+        earlier = [ht for ht in known if ht < now_t]
+        if not earlier:
+            return None
+        base_t = min(earlier, key=lambda ht: abs(ht - (now_t - span)))
         if abs(base_t - (now_t - span)) > 15:
             return None
         return (hist[now_t] - hist[base_t]) * 180.0 / (now_t - base_t)
@@ -1589,6 +1612,24 @@ class Engine:
             )
             f[f"{faction}_rejuv_active"] = self.extras.rejuv_active(screen, t) if screen else None
         return f
+
+    def _uncount_after(self, final_t: int | None) -> list[Event]:
+        """Kills counted earlier but dated after the result's final clock (the clock stepped
+        back after they were counted) leave the totals and stay as uncertain evidence, as a
+        death decided after the result does (Codex late r1 #2). Returns the amended events,
+        to be stored again under the same IDs."""
+        m = self.match
+        if m is None or final_t is None:
+            return []
+        amended = []
+        for e in m.events:
+            if _counted_kill(e) and e.game_time_s is not None and e.game_time_s > final_t:
+                if e.side in m.kills:
+                    m.kills[e.side] -= 1
+                e.evidence = {**e.evidence, "counted_as_kill": False, "after_result": True}
+                e.status = "uncertain"
+                amended.append(e)
+        return amended
 
     def _state(self, obs: HudObservation, phase: str, t: int | None) -> dict:
         """Contract section 4, without `win_probability`, `health` and `wall_time`, which the

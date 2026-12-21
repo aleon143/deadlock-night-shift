@@ -123,3 +123,49 @@ def test_badge_over_count_ignores_the_lag_window_and_unknowns():
 def test_badge_runs_join_short_gaps():
     assert bm.runs([5, 1, 2, 4, 9]) == [(1, 5), (9, 9)]
     assert bm.runs([]) == []
+
+
+# --- Codex late r1 #8: nothing is scored after the API's recorded end -----------------------
+
+
+def _tick(match_id, t):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(
+        match=SimpleNamespace(match_id=match_id),
+        phase="in_game",
+        clock=SimpleNamespace(game_time_s=float(t)),
+        features={"amber_alive": 6},
+    )
+
+
+def test_engine_series_stops_at_the_api_end():
+    ticks = [_tick(7, t) for t in (1756, 1757, 1758, 1765)] + [_tick(8, 1700)]
+    assert sorted(aa._engine_series(ticks, 7)) == [1756, 1757, 1758, 1765]
+    assert sorted(aa._engine_series(ticks, 7, until_s=1758)) == [1756, 1757]
+
+
+def test_engine_vs_api_counts_seconds_after_the_end_apart(monkeypatch):
+    import sys
+    from types import ModuleType, SimpleNamespace
+
+    norm = SimpleNamespace(
+        duration_s=110,
+        deaths={0: [(100, 30, 1)], 1: []},  # the API respawn arithmetic runs past the end
+        objectives=[],
+    )
+    feats = ModuleType("dlns_live.ml.features")
+    feats.normalize_match = lambda payload: norm
+    labels = ModuleType("dlns_live.tools.labels")
+    labels.load_match = lambda match_id: {}
+    monkeypatch.setitem(sys.modules, "dlns_live.ml.features", feats)
+    monkeypatch.setitem(sys.modules, "dlns_live.tools.labels", labels)
+    ticks = [_tick(7, t) for t in range(95, 120)]
+    for tk in ticks:
+        tk.features = {"amber_alive": 5 if 100 <= tk.clock.game_time_s < 130 else 6}
+        tk.features["sapphire_alive"] = 6
+        tk.features["amber_kills"] = tk.features["sapphire_kills"] = 0
+    g = aa.engine_vs_api(7, ticks)
+    assert g["last_s"] == 109
+    assert g["engine_seconds_after_api_end"] == 10
+    assert g["game_seconds"] == 15
