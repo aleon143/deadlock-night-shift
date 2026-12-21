@@ -86,3 +86,5 @@ honest reason, not a plan.
     `void_event`) with no interface to enter them.
 
 - **2 fps double-counts deaths (live trial, D47).** At 2 fps the engine counted portrait `left:2` of week 57 dead at 495, 500 and 505 s (10 extra kills in the game; 2 at 1 fps). Find the filters that count frames where they mean seconds (debounces, vote windows, feed-tracker gaps), make them time-based, and re-evaluate kills, alive and tier 3 at 2 fps before raising the live default again.
+
+- **720p input (docs/reports/res720.md).** Digit templates or a resolution-aware reader for upscaled 720p glyphs with a meaningful confidence; engine guards independent of the reader (a forward clock jump needs much stronger evidence; an unregistered ID one digit from a registered game yields to it); then kill feed and portraits re-measured at 720p.
