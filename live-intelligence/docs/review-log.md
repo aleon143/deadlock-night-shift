@@ -385,3 +385,21 @@ figures, and found no API truth in live features.
 | 9 | P2 | Old additions accepted at the first snapshot | Excluded; tables regenerated (old ±3 p90 1.30 -> 1.15 points) | Fixed |
 | 10 | P2 | Report figures from an older engine or inconsistent across reports; a Brier interval claimed to include 0 | Regenerated on the current branch and reconciled; API labels and video inputs named; the tier-3 ±1 Brier interval excludes 0 (tiny cost) | Fixed |
 
+## Late decisions, round 3, the last allowed ([report](reviews/live-intelligence-late-r3.md))
+
+Range `2a5e0bf..961a31c`. Verdict "do not sign off". Round 2: #1, #4, #5, #7, #9 resolved; #2, #3,
+#6, #8, #10 partly. Round 1's remaining items: #2, #3, #10, #11 resolved; #8, #9 partly. Six new
+findings (2 P1, 4 P2), all confirmed and fixed (D45c). Codex reproduced every regenerated figure
+(11,116 tier-3 seconds, fight depth 34/42, souls gains 156/156) and found no API truth in live
+features. Noted, not a defect: recordings stored before `minimap_fills` existed do not carry the
+fills, so their resume guarantee needs reprocessing.
+
+| # | Severity | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P1 | A voided result still settled a waiting witnessed death against its clock and suppressed it (`end_read` with no final clock) | Whether the result is voided is decided first: a voided result settles and bounds nothing; `after_result` needs an accepted result (a winner) | Fixed |
+| 2 | P1 | A continuation could still commit an unsettled recording: the source iterator built outside the recovery block; the periodic commit (every 20 frames) committed the first new frame before it finished | Iterator built inside the block; no periodic commit while a continuation is unconfirmed; the flag clears only after the explicit commit; both paths tested with the default interval | Fixed |
+| 3 | P2 | An empty continuation no longer published the restored final state | `_restore_finished(publish=True)` on the empty path; test with a fresh `StateBus` | Fixed |
+| 4 | P2 | An entirely unscorable scan crashed the alive report (`per_second_cost`, outcome draw) | Both report "unscorable"; end-to-end test with only postgame ticks | Fixed |
+| 5 | P2 | The mixed-age grid was one-sided; a two-sided mix within the target gives 2.7 points p90 | Two-sided grid with joint eligibility (80 cases); target bound restated as 2.7 points p90 (steps of 3 tested) | Fixed |
+| 6 | P2 | Rounding hid a second Brier interval that excludes 0 | Zero exclusion decided before rounding, three significant figures; both ±1 Brier intervals stated | Fixed |
+

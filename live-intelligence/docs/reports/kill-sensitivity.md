@@ -112,8 +112,16 @@ The recent part matters most: a recent error of 6 gives 4 to 5 points at the 90t
 percentile whatever the cumulative error, and the same cumulative +3 ranges from 1.2 points
 (all old) to 4.7 (−3 old, +6 recent: max 8.5). With both |c| ≤ 3 and |r| ≤ 3, the worst cell
 is 2.5 points at the 90th percentile (4.3 at most) at tier 3 and 0.9 points (1.0 at most) at
-tier 2. Since the model only reads differences between the sides, these one-side errors are
-also the error of the difference; two sides off in opposite directions add up.
+tier 2. These are one side's errors on the rows where that side's errors can happen.
+
+**Both sides off at once (Codex late r3 #5).** The same differences can come from errors on
+both sides, and which rows can carry them depends on both sides' kills, so the percentiles
+change. `two_sided` in `data/eval/r11/kill_sensitivity.json` crosses each side's old and recent
+errors over {−3, 0, +3} (80 cases) on the rows where all four can happen together. Of the 44
+cases with the kill difference and the 180 s kill difference both within 3, the worst is
+amber −3 old / +3 recent with sapphire −3 old (both differences +3): **2.7 points** at the
+90th percentile at tier 3 (2,568 snapshots, 4.3 at most); tier 2 at most 0.9 points. Only
+steps of 3 were tested; mixes of 1 and 2 kills are not covered by this grid.
 
 The probability responds weakly to kills because the model takes most of its signal from
 souls. The manifest shows why. Each advantage feature has three time weights (early, late,
@@ -197,8 +205,9 @@ so the snapshot sets differ between rows. The engine-like case draws each side's
 errors. It applies that undercount from the first snapshot on, which is pessimistic, because
 real misses accumulate over the game. A slightly negative difference is noise from the draw
 of which matches get an undercount. Tier 2 changes are smaller still. Every log-loss interval
-includes 0. One Brier interval does not: ±1 at random worsens the tier-3 Brier score by
-0.0002 [0.00002, 0.0004] (tier 2: 0.0001 [0.0000, 0.0002], at the edge), a real but tiny cost. Even the
+includes 0. Two Brier intervals do not, both for ±1 at random: tier 3 0.00024 [0.000016,
+0.00044] and tier 2 0.00013 [0.0000030, 0.00024] (decided before rounding, Codex late r3 #6;
+`data/eval/r11/kill_sensitivity.json`), a real but tiny cost. Even the
 widest log-loss interval, at ±8, is about a sixteenth the width of the model's own tier-3
 test log-loss interval (0.44 to 0.56). At the errors the engine makes, the outcome metrics
 cannot tell kill errors apart from no error.
@@ -229,8 +238,9 @@ cannot tell kill errors apart from no error.
 One-to-one kill detection is not needed for an accurate live probability from this model.
 With model v5, one side off by up to 3 kills moves the probability by at most 1.1 points at
 the 90th percentile (tier 3, errors older than 180 s), or 2.5 points if they all fell inside
-the last 180 s; with the cumulative and the recent error each within 3, in any mix, the worst
-case is 2.5 points at the 90th percentile and 4.3 at most. Off by 5: 1.9 and 4.2 points at
+the last 180 s; with the kill difference and the 180 s kill difference each within 3, the
+worst tested case is 2.7 points at the 90th percentile and 4.3 at most (one or both sides
+off, steps of 3). Off by 5: 1.9 and 4.2 points at
 the 90th percentile, 7.1 at most. The engine's current errors (0 to 2 per side at the end)
 moved the probability by at most 0.7 points at the API snapshots and by at most 2.7 points at
 any second of the scanned games (90th percentile 0.3). Reading errors in souls, and losing
@@ -238,7 +248,8 @@ kills altogether (tier 1 fallback), matter more than a few wrong kills.
 
 A target supported by these numbers: **keep both the kill difference and the 180 s kill
 difference within 3 of the API's**, which keeps the kill share of the probability error
-under about 2.5 points at the 90th percentile (tier 3, all mixes tested). A bound on the
+under about 2.7 points at the 90th percentile (tier 3, every tested mix of old and recent
+errors of 0 or 3 on one or both sides). A bound on the
 cumulative difference alone is not enough: a recent error of 6 with the cumulative error at
 3 gives 4.7 points at the 90th percentile. A per-side budget of 3 is weaker still: errors in
 opposite directions put the difference off by 6, and that moves tier 3 by up to 5.0 points at

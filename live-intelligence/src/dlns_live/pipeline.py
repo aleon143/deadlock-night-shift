@@ -170,12 +170,15 @@ class Pipeline:
         # rolls it back (`_restore_finished`, Codex late r2 #3).
         return last
 
-    def _restore_finished(self) -> None:
+    def _restore_finished(self, *, publish: bool = False) -> None:
         """Undo an unconfirmed continuation of a finished recording: the database returns to
-        the settled recording, and the engine is rebuilt and settled from it."""
+        the settled recording, and the engine is rebuilt and settled from it. With
+        `publish`, its final state is published again (Codex late r3 #3)."""
         self._continuing_finished = False
         self.store.conn.rollback()
         self.resume()
+        if publish and self.bus is not None and self.last_snapshot is not None:
+            self.bus.publish(self.last_snapshot)
 
     # --- one frame ------------------------------------------------------------------------
 
@@ -278,7 +281,13 @@ class Pipeline:
                 snapshot,
                 tick.features,
             )
-        if self._n % self.commit_every == 0 and not self._rebuilding:
+        # No periodic commit while a finished recording's continuation is unconfirmed: the
+        # first new frame commits it explicitly (Codex late r3 #2).
+        if (
+            self._n % self.commit_every == 0
+            and not self._rebuilding
+            and not self._continuing_finished
+        ):
             self.store.commit()
         self.last_snapshot = snapshot
         if publish and self.bus is not None:
@@ -459,16 +468,17 @@ class Pipeline:
         `ends_recording`: the source's end is the recording's end; False for a bounded
         segment (`--duration`), which may be continued (Codex week-52 r4 F)."""
         n = 0
-        frames = _latest_only(source) if realtime else iter(source)
         try:
+            # Inside the recovery block: building the iterator can fail too (Codex late r3 #2).
+            frames = _latest_only(source) if realtime else iter(source)
             for frame in frames:
                 if self._continuing_finished:
                     # The recording goes on: unmark it, in the same transaction as the
                     # rebuild, and commit only once this first new frame is processed.
                     self.store.clear_finished(self.source_id)
                     self.process_frame(frame)
-                    self._continuing_finished = False
                     self.store.commit()
+                    self._continuing_finished = False
                 else:
                     self.process_frame(frame)
                 n += 1
@@ -476,7 +486,7 @@ class Pipeline:
                     break
             else:
                 if self._continuing_finished:
-                    self._restore_finished()  # continued with nothing new
+                    self._restore_finished(publish=True)  # continued with nothing new
                 elif ends_recording:
                     self.finish()  # the recording ended
         except BaseException:

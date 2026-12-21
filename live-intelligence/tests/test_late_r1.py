@@ -1,10 +1,12 @@
 """Codex late r1 (docs/reviews/live-intelligence-late-r1.md): engine findings as regressions.
 Synthetic streams (label_source = synthetic)."""
 
-from helpers import game, obs
+from helpers import REGISTRY, game, obs
 from test_extras import run
 from test_week52_r1 import deaths
 from test_week52_r3 import postgame
+
+from dlns_live.engine.engine import Engine
 
 # --- 2. a kill counted before the clock stepped back leaves the result ------------------------
 
@@ -69,3 +71,24 @@ def test_r1_2_the_amendment_rides_the_result_tick():
     end_tick = next(t for t in ticks if any(e.type == "match_end" for e in t.new_events))
     amended = [e for e in end_tick.new_events if e.event_id == d.event_id]
     assert amended and amended[0].evidence["after_result"]
+
+
+# --- Codex late r3 ---------------------------------------------------------------------------
+
+
+def test_r3_1_a_voided_result_does_not_suppress_a_waiting_witnessed_kill():
+    from test_week52_r3 import eof_stream
+
+    stream = eof_stream()
+    last_v = stream[-1].video_time_s
+    stream += [postgame(last_v + 1, 299), postgame(last_v + 2, 299)]
+    first, _ = run(stream)
+    end_id = next(e.event_id for e in first.match.events if e.type == "match_end")
+    engine = Engine("test", REGISTRY, [{"kind": "void_event", "payload": {"event_id": end_id}}])
+    for o in stream:
+        engine.process(o)
+    engine.finish()
+    assert engine.match.winner is None
+    (d,) = deaths(engine)
+    assert d.game_time_s == 300 and not d.evidence["after_result"]
+    assert d.evidence["counted_as_kill"] and engine.match.kills["sapphire"] == 1

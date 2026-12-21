@@ -231,3 +231,42 @@ def test_no_second_before_the_end_is_unscorable_not_an_error(monkeypatch):
     g = aa.engine_vs_api(7, ticks)
     assert g["game_seconds"] == 0
     assert g["sides"]["amber"]["unscorable"] and g["sides"]["amber"]["known"] == 0
+
+
+def test_a_scan_with_nothing_scoreable_reports_unscorable_end_to_end(monkeypatch):
+    # Codex late r3 #4: only ticks after the API end. The per-second cost and the outcome
+    # draw must report "unscorable" instead of raising.
+    import sys
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    import dlns_live.ml.evaluate  # noqa: F401  (loaded before the features module is faked)
+
+    norm = SimpleNamespace(duration_s=100, deaths={0: [], 1: []}, objectives=[])
+    _fake_api(monkeypatch, norm)
+    feats = sys.modules["dlns_live.ml.features"]
+    feats.ALL_FEATURE_KEYS, feats.WINDOW_S = (), 180
+    feats.snapshot_rows = lambda payload: [{"game_time_s": 0.0}]
+    ticks = [_tick(7, 9999)]
+    ticks[0].features = {"amber_alive": 6, "sapphire_alive": 6}
+    out = aa.per_second_cost(None, {7: "scan"}, {"scan": ticks})
+    assert out == {"label_source": "api", "seconds": 0, "unscorable": True}
+
+    class Tier:
+        def predict_frame(self, frame):
+            return np.full(len(frame), 0.5)
+
+    bundle = SimpleNamespace(tiers={2: Tier(), 3: Tier()})
+    test = pd.DataFrame(
+        {
+            "label": [1, 0, 1, 0],
+            "match_id": [1, 1, 2, 2],
+            "amber_alive": [6.0] * 4,
+            "sapphire_alive": [6.0] * 4,
+        }
+    )
+    zero = {str(k): 0 for k in range(-3, 4)}
+    res = aa.outcome_metrics(bundle, test, zero, seed=1)
+    assert res["engine_error_draw"].startswith("unscorable")
+    assert "random_sign_1|tier3" in res

@@ -637,6 +637,9 @@ def per_second_cost(bundle, games: dict[int, str], ticks_by_scan: dict[str, list
                     any(eng_rows[-1][f"{s}_alive"] != api[f"{s}_alive"] for s in SIDES),
                 )
             )
+    if not meta:
+        # No second inside the API timeline with an engine alive count (Codex late r3 #4).
+        return {"label_source": "api", "seconds": 0, "unscorable": True}
     a, e = pd.DataFrame(api_rows), pd.DataFrame(eng_rows)
     out: dict[str, Any] = {"label_source": "api", "seconds": len(meta)}
     bc = np.array([m[0] for m in meta])
@@ -727,15 +730,18 @@ def outcome_metrics(
     rng = np.random.default_rng(seed)
     values = np.array([int(k) for k in error_counts], dtype=float)
     weights = np.array([error_counts[k] for k in error_counts], dtype=float)
-    weights /= weights.sum()
     y = test["label"].to_numpy(dtype=float)
     ids = test["match_id"].to_numpy()
     n = len(test)
-    cases = {
-        "engine_error_draw": {s: rng.choice(values, n, p=weights) for s in SIDES},
-        "random_sign_1": {s: rng.choice([-1.0, 1.0], n) for s in SIDES},
-    }
+    cases = {}
+    if weights.sum() > 0:
+        weights /= weights.sum()
+        cases["engine_error_draw"] = {s: rng.choice(values, n, p=weights) for s in SIDES}
+    # (With no scored second there is no error distribution to draw from, Codex late r3 #4.)
+    cases["random_sign_1"] = {s: rng.choice([-1.0, 1.0], n) for s in SIDES}
     out: dict[str, Any] = {"rows": n, "matches": int(len(np.unique(ids))), "label_source": "api"}
+    if "engine_error_draw" not in cases:
+        out["engine_error_draw"] = "unscorable: no engine error measured"
     for tier in TIERS:
         base = _predict(bundle, test, tier)
         for name, deltas in cases.items():

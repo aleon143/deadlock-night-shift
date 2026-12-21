@@ -645,10 +645,8 @@ class Engine:
         m = self.match
         assert m is not None
         event_id = self._event_id(type_, subject, video_time_s)
-        if type_ == "match_end" and m.match_id is not None:
-            # One per match, whichever scoreboard frame it was read on.
-            raw = f"{self.source_id}|match_end|{m.match_id}"
-            event_id = hashlib.sha1(raw.encode()).hexdigest()[:16]
+        if type_ == "match_end":
+            event_id = self._end_event_id(video_time_s)
         if event_id in self.voided:
             status = "voided"
         e = Event(
@@ -668,6 +666,15 @@ class Engine:
         )
         m.events.append(e)
         return e
+
+    def _end_event_id(self, video_time_s: float) -> str:
+        """The result's event ID: one per match, whichever scoreboard frame it was read on."""
+        m = self.match
+        assert m is not None
+        if m.match_id is None:
+            return self._event_id("match_end", "match", video_time_s)
+        raw = f"{self.source_id}|match_end|{m.match_id}"
+        return hashlib.sha1(raw.encode()).hexdigest()[:16]
 
     def _coverage_break(self, m: MatchState, game_time_s: int) -> None:
         """Something may have gone unseen: the kill count is short by an unknown number, and
@@ -921,7 +928,9 @@ class Engine:
         # change the result's totals, so it is kept as uncertain evidence, not counted (Codex
         # week-52 r4 E).
         final_t = m.final_game_time_s
-        after_result = m.end_read and (final_t is None or game_t > final_t)
+        # Only an accepted result bounds deaths: a voided one names no winner (Codex late r3 #1).
+        accepted = m.end_read and m.winner is not None
+        after_result = accepted and (final_t is None or game_t > final_t)
         counted = counted and not after_result
         e = self._emit(
             "death",
@@ -1202,7 +1211,10 @@ class Engine:
         final_t = pg.get("game_time_s")
         if final_t is None and self._last_live is not None:
             final_t = self._last_live[0]
-        settled = self._settle_pending(final_t)
+        # A result the operator voided is no result: it decides and bounds no death; deaths
+        # still waiting keep waiting (Codex late r3 #1).
+        voided = self._end_event_id(obs.video_time_s) in self.voided
+        settled = [] if voided else self._settle_pending(final_t)
         e = self._emit(
             "match_end",
             "match",

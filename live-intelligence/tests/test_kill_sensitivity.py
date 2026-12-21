@@ -149,3 +149,29 @@ def test_no_applicable_mixed_error_breaks_the_counts():
                 out = ks.perturb_mixed(f, side, c - r, r)[ok]
                 assert (out[f"{side}_kills"] >= out[f"{side}_kills_180s"]).all(), (c, r)
                 assert (out[f"{side}_kills_180s"] >= 0).all(), (c, r)
+
+
+def test_interval_decides_zero_before_rounding():
+    # Codex late r3 #6: a lower end of 3e-6 rounded to 5 places read as 0.
+    out = ks._interval({"diff": 0.00012723, "lo": 0.00000302, "hi": 0.00024327})
+    assert out["excludes_zero"] and out["lo"] == 3.02e-06
+    assert not ks._interval({"diff": 0.0, "lo": -1e-4, "hi": 1e-4})["excludes_zero"]
+
+
+def test_two_sided_grid_uses_joint_eligibility_and_records_both_differences():
+    class Tier:
+        def predict_frame(self, f):
+            # A toy model reading both differences.
+            kd = f["amber_kills"] - f["sapphire_kills"]
+            rd = f["amber_kills_180s"] - f["sapphire_kills_180s"]
+            return 0.5 + 0.01 * kd + 0.02 * rd
+
+    from types import SimpleNamespace
+
+    bundle = SimpleNamespace(tiers={2: Tier(), 3: Tier()})
+    out = ks.two_sided_table(bundle, frame())
+    case = out["cases"]["amber-3/+3_sapphire-3/+0"]  # Codex's example
+    assert case["kill_diff_error"] == 3 and case["recent_diff_error"] == 3
+    # Joint eligibility: amber needs 3 old kills and sapphire 3 old kills: only row 2.
+    assert case["tier3"]["n"] == 1
+    assert out["within_target"]["tier3"]["worst_p90"] >= case["tier3"]["p90"]

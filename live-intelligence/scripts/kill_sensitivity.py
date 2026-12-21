@@ -160,6 +160,55 @@ def mixed_table(bundle, frame: pd.DataFrame) -> dict[str, Any]:
     return out
 
 
+PER_SIDE = (-3, 0, 3)  # old and recent kill errors of each side in the two-sided grid
+
+
+def two_sided_table(bundle, frame: pd.DataFrame) -> dict[str, Any]:
+    """Both sides off at once: each side's old and recent errors in `PER_SIDE`, crossed
+    over both sides, on rows where all four can happen together (joint eligibility). Each
+    case records the kill-difference error and the 180 s kill-difference error it makes
+    (amber minus sapphire); `within_target` is the worst p90 over the cases with both within
+    3 (Codex late r3 #5: per-side populations alone did not bound every mixture)."""
+    base = {t: _predict(bundle, frame, t) for t in TIERS}
+    cases: dict[str, Any] = {}
+    worst: dict[int, tuple[float, str]] = {}
+    combos = [(o, r) for o in PER_SIDE for r in PER_SIDE]
+    for oa, ra in combos:
+        for os_, rs in combos:
+            if oa == ra == os_ == rs == 0:
+                continue
+            ok = applicable_mixed(frame, "amber", oa, ra) & applicable_mixed(
+                frame, "sapphire", os_, rs
+            )
+            moved = perturb_mixed(perturb_mixed(frame, "amber", oa, ra), "sapphire", os_, rs)
+            c_diff, r_diff = (oa + ra) - (os_ + rs), ra - rs
+            name = f"amber{oa:+d}/{ra:+d}_sapphire{os_:+d}/{rs:+d}"
+            entry: dict[str, Any] = {"kill_diff_error": c_diff, "recent_diff_error": r_diff}
+            for tier in TIERS:
+                d = np.abs(_predict(bundle, moved, tier) - base[tier])[ok]
+                entry[f"tier{tier}"] = summarize(d)
+                p90 = entry[f"tier{tier}"]["p90"]
+                in_target = abs(c_diff) <= 3 and abs(r_diff) <= 3 and p90 is not None
+                if in_target and (tier not in worst or p90 > worst[tier][0]):
+                    worst[tier] = (p90, name)
+            cases[name] = entry
+    return {
+        "per_side_errors": list(PER_SIDE),
+        "cases": cases,
+        "within_target": {
+            f"tier{t}": {"worst_p90": v, "case": n} for t, (v, n) in sorted(worst.items())
+        },
+    }
+
+
+def _interval(v: dict[str, float]) -> dict[str, Any]:
+    """A bootstrap result with three significant figures, and whether its interval
+    excludes 0, decided before rounding (Codex late r3 #6)."""
+    out: dict[str, Any] = {k: float(f"{float(x):.3g}") for k, x in v.items()}
+    out["excludes_zero"] = bool(v["lo"] > 0 or v["hi"] < 0)
+    return out
+
+
 def perturb_kills(frame: pd.DataFrame, deltas: dict[str, Any], window: str) -> pd.DataFrame:
     """Copy of ``frame`` with ``{side: delta}`` added to each side's kill count, clamped at 0.
 
@@ -309,9 +358,10 @@ def outcome_metrics(bundle, test: pd.DataFrame, errors: list[int], seed: int) ->
             boot = paired_bootstrap(
                 ids[ok], y[ok], p[ok], base[ok], n_boot=1000, seed=seed, names=("log_loss", "brier")
             )
-            out[f"{name}|tier{tier}"] = {
-                m: {kk: round(float(vv), 5) for kk, vv in v.items()} for m, v in boot.items()
-            } | {"rows": int(ok.sum()), "matches": int(len(np.unique(ids[ok])))}
+            out[f"{name}|tier{tier}"] = {m: _interval(v) for m, v in boot.items()} | {
+                "rows": int(ok.sum()),
+                "matches": int(len(np.unique(ids[ok]))),
+            }
     return out
 
 
@@ -506,6 +556,7 @@ def main(argv: list[str] | None = None) -> None:
         "k11_side_errors": errors,
         "perturbation": perturbation_table(model.bundle, frame),
         "mixed_age": mixed_table(model.bundle, frame),
+        "two_sided": two_sided_table(model.bundle, frame),
         "souls_context": souls_context(model.bundle, frame),
         "outcome_test_split": outcome_metrics(model.bundle, test, errors, args.seed),
     }

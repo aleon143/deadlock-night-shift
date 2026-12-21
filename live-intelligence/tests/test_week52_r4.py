@@ -214,3 +214,56 @@ def test_f_a_continuation_that_fails_before_a_frame_keeps_the_settled_recording(
         assert p.store.finished("src"), failing
         assert stored_deaths(p) == 1, failing
         assert p.engine.match.kills["sapphire"] == 1, failing
+
+
+def test_f_a_source_failing_to_start_keeps_the_settled_recording():
+    # Codex late r3 #2 A: building the iterator raises; the caller commits afterwards.
+    class Unopenable:
+        def __iter__(self):
+            raise OSError("no capture device")
+
+    p, frames = pipeline_with(eof_stream())
+    p.run(frames)
+    p.resume(continuing=True)
+    with pytest.raises(OSError):
+        p.run(Unopenable(), ends_recording=False)
+    p.store.commit()  # as the CLI does
+    assert p.store.finished("src") and stored_deaths(p) == 1
+
+
+def test_f_a_first_frame_failing_after_the_periodic_commit_boundary_keeps_the_recording():
+    # Codex late r3 #2 B: 320 stored observations put the first new frame on the default
+    # commit boundary; its publication then fails.
+    from test_week52_r3 import revive_stream
+
+    stream = revive_stream([(2, 310)], lines=[(311, 6)], n=320)
+    p, frames = pipeline_with(stream)
+    p.run(frames)
+    assert stored_deaths(p) == 1
+    p.resume(continuing=True)
+
+    class FailingBus:
+        def publish(self, _snapshot):
+            raise RuntimeError("subscriber gone")
+
+    p.bus = FailingBus()
+    more = dataclasses.replace(stream[-1], video_time_s=stream[-1].video_time_s + 1.0)
+    with pytest.raises(RuntimeError):
+        p.run(iter([more]), ends_recording=False)
+    assert p.store.finished("src") and stored_deaths(p) == 1
+    n = p.store.conn.execute("SELECT count(*) FROM observations").fetchone()[0]
+    assert n == len(stream)
+
+
+def test_f_an_empty_continuation_publishes_the_restored_final_state():
+    # Codex late r3 #3.
+    from dlns_live.serve.bus import StateBus
+
+    p, frames = pipeline_with(eof_stream())
+    p.run(frames)
+    p.bus = StateBus()
+    p.resume(continuing=True)
+    p.run(iter([]), ends_recording=False)
+    latest = p.bus.latest()
+    assert latest is not None and latest["phase"] == "finished"
+    assert latest["sides"]["sapphire"]["kills"] == 1
