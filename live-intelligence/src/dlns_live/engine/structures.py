@@ -71,11 +71,12 @@ class StructureFeed:
 
     def apply(self, engine, obs: HudObservation, tick, reader=None) -> None:
         """Feed minimap readings to the structure tracker and record destructions. A
-        `reader` given learns from the frame only when it is live (`commit`)."""
+        `reader` given learns the frame's stored arc fills only when it is live (`commit`)."""
         if not self.live(obs, tick):
             return
-        if reader is not None and hasattr(reader, "commit"):
-            reader.commit()
+        fills = getattr(obs, "minimap_fills", None)
+        if reader is not None and fills is not None and hasattr(reader, "commit"):
+            reader.commit(fills)
         t = tick.clock.game_time_s
         m = tick.match
         if self.match_key != m.match_key:

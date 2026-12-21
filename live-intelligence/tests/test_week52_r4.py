@@ -186,3 +186,31 @@ def test_j_an_unusable_recheck_removes_the_earlier_result():
     assert r["status"] == "unusable"
     n = store.conn.execute("SELECT COUNT(*) FROM evaluation_results").fetchone()[0]
     assert n == 0
+
+
+def test_f_a_continuation_that_fails_before_a_frame_keeps_the_settled_recording():
+    # Codex late r2 #3: the source raises before yielding, or the first new frame fails.
+    def broken_source():
+        raise OSError("capture lost")
+        yield  # pragma: no cover
+
+    for failing in ("source", "frame"):
+        p, frames = pipeline_with(eof_stream())
+        p.run(frames)
+        assert stored_deaths(p) == 1
+        p.resume(continuing=True)
+        if failing == "source":
+            source = broken_source()
+        else:
+            last = eof_stream()[-1]
+            source = iter([dataclasses.replace(last, video_time_s=last.video_time_s + 1.0)])
+
+            def boom(_frame):
+                raise RuntimeError("reader crashed")
+
+            p.process_frame = boom
+        with pytest.raises((OSError, RuntimeError)):
+            p.run(source, ends_recording=False)
+        assert p.store.finished("src"), failing
+        assert stored_deaths(p) == 1, failing
+        assert p.engine.match.kills["sapphire"] == 1, failing

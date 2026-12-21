@@ -41,12 +41,11 @@ def run_engine(scan_dir: Path, registry=None, corrections=None, *, minimap=False
     ticks = []
     for row in scanio.observations(scan_dir):
         obs = observation_from_dict(row)
-        read_now = reader is not None and obs.structures is None
-        if read_now:
-            obs.structures = _read_map(reader, scan_dir, obs.video_time_s)
+        if reader is not None and obs.structures is None:
+            obs.structures, obs.minimap_fills = _read_map(reader, scan_dir, obs.video_time_s)
         tick = engine.process(obs)
         if feed is not None:
-            feed.apply(engine, obs, tick, reader if read_now else None)
+            feed.apply(engine, obs, tick, reader)
         ticks.append(tick)
     # The recording has ended: deaths still waiting for a kill line are decided on what was
     # seen (Codex week-52 r2 E), on a final tick of its own without a clock, with the state
@@ -57,14 +56,19 @@ def run_engine(scan_dir: Path, registry=None, corrections=None, *, minimap=False
     return engine, ticks
 
 
-def _read_map(reader, scan_dir: Path, video_time_s: float) -> list[dict] | None:
+def _read_map(
+    reader, scan_dir: Path, video_time_s: float
+) -> tuple[list[dict] | None, list[float] | None]:
+    """The structures read off the saved crop and the geometries' arc fills, as the live
+    pipeline stores them; (None, None) when there is no crop or no minimap on it."""
     path = scan_dir / "map" / f"{video_time_s:09.2f}.jpg"
     if not path.exists():
-        return None
+        return None, None
     img = cv2.imread(str(path))
     if img is None or not reader.is_minimap_visible(img):
-        return None
-    return [dataclasses.asdict(s) for s in reader.read(img)]
+        return None, None
+    structures = [dataclasses.asdict(s) for s in reader.read(img)]
+    return structures, getattr(reader, "last_fills", None)
 
 
 def _portraits_read(row: dict | None) -> bool:

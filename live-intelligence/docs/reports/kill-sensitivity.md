@@ -3,9 +3,11 @@
 Question: does a live win probability need one-to-one kill detection, or does the model
 tolerate a few kills of error? This report measures how far the probability of model v5
 (`v5+14d4c965-bfcb9e40`, no pre-game context) moves when the kill inputs are wrong by k
-kills, and puts that next to the kill errors the vision engine actually makes. Every feature
-value and outcome is `label_source = api`; the perturbations are simulated. DLNS match data
-originates from the dlns-stats community project.
+kills, and puts that next to the kill errors the vision engine actually makes. The simulated
+perturbations, the per-snapshot engine check and the outcome metrics use API features and
+API outcomes (`label_source = api`). The per-second check feeds the engine's own
+video-read features (`weak`) and takes from the API only the kill values swapped in and the
+match's end. DLNS match data originates from the dlns-stats community project.
 
 Reproduce: `uv run python scripts/kill_sensitivity.py` (seed 7, a few minutes with the scan
 replays). The output is `data/eval/kill_sensitivity.json` (not in Git).
@@ -16,7 +18,15 @@ in 966 of 4,262 rows for amber −3), measured the engine only at API snapshots,
 per-side target without measuring opposite errors on both sides. Removals are now simulated
 only where the kills exist, with each scenario's sample size given; opposite errors up to 3
 per side are run; and the engine's kill error is measured at every second of the scanned
-games. All numbers below are from the revised script (engine at commit `8cbb560`).
+games.
+
+**Revised again (Codex late r2 #8, #9, #10).** Old kills were also added at the first
+snapshot, where every kill is recent (an old addition there needs a kill before 0:00); those
+cases are now left out. A target on the cumulative difference alone did not hold for errors
+of mixed age (three old kills missing and six recent extra keep the cumulative error at +3
+and move tier 3 by 4.7 points at the 90th percentile), so mixed-age errors are now measured
+and the target names both differences. All numbers below are from the script on the current
+branch (`data/eval/r10/kill_sensitivity.json`), engine replays included.
 
 ## What was measured
 
@@ -29,10 +39,12 @@ games. All numbers below are from the revised script (engine at commit `8cbb560`
   - *old*: the wrong kill is more than 180 s back, so only the cumulative count changes;
   - *recent*: it falls inside the last 180 s, so the 180 s count moves too.
 
-  A removal is simulated only on snapshots that have the kills to remove: an *old* removal
-  of k needs k kills older than 180 s, a *recent* one k kills in the last 180 s. Additions
-  always apply. Cases per k (old / recent): 15,088 / 15,189 for k = 1, 14,519 / 13,578 for
-  2, 14,096 / 12,123 for 3, 13,306 / 10,020 for 5 and 12,335 / 8,739 for 8, of 17,048 each.
+  A change is simulated only on snapshots where it can happen: an *old* removal of k needs
+  k kills older than 180 s, a *recent* one k kills in the last 180 s, and an *old* addition
+  needs game time over 180 s (at the first snapshot, 548 of 4,262, every kill is recent).
+  Recent additions always apply. Cases per k (old / recent): 13,992 / 15,189 for k = 1,
+  13,423 / 13,578 for 2, 13,000 / 12,123 for 3, 12,210 / 10,020 for 5 and 11,239 / 8,739
+  for 8, of 17,048 each.
   Alive counts are not changed, because the engine reads them from the respawn timers, not
   from the kill feed. Two-sided errors were also run: both sides off by 1, 2 or 3 in the same
   direction, and in opposite directions (one side +k, the other −k).
@@ -50,11 +62,11 @@ Absolute change in p(amber), in probability units (0.01 = 1 point), median / 90t
 
 | k | Tier 2, old | Tier 3, old | Tier 2, recent | Tier 3, recent |
 |---|---|---|---|---|
-| 1 | 0.001 / 0.003 / 0.003 | 0.002 / 0.004 / 0.005 | 0.003 / 0.003 / 0.003 | 0.006 / 0.008 / 0.014 |
-| 2 | 0.003 / 0.005 / 0.006 | 0.004 / 0.009 / 0.010 | 0.005 / 0.006 / 0.007 | 0.012 / 0.017 / 0.029 |
-| 3 | 0.004 / 0.007 / 0.008 | 0.006 / 0.013 / 0.015 | 0.007 / 0.009 / 0.010 | 0.018 / 0.025 / 0.043 |
-| 5 | 0.006 / 0.012 / 0.014 | 0.010 / 0.022 / 0.024 | 0.012 / 0.015 / 0.017 | 0.029 / 0.042 / 0.071 |
-| 8 | 0.009 / 0.020 / 0.022 | 0.015 / 0.035 / 0.039 | 0.020 / 0.024 / 0.027 | 0.046 / 0.066 / 0.114 |
+| 1 | 0.001 / 0.002 / 0.003 | 0.002 / 0.004 / 0.004 | 0.003 / 0.003 / 0.003 | 0.006 / 0.008 / 0.014 |
+| 2 | 0.002 / 0.004 / 0.005 | 0.004 / 0.008 / 0.009 | 0.005 / 0.006 / 0.007 | 0.012 / 0.017 / 0.029 |
+| 3 | 0.003 / 0.007 / 0.007 | 0.006 / 0.011 / 0.013 | 0.007 / 0.009 / 0.010 | 0.018 / 0.025 / 0.043 |
+| 5 | 0.005 / 0.011 / 0.013 | 0.009 / 0.019 / 0.022 | 0.012 / 0.015 / 0.017 | 0.029 / 0.042 / 0.071 |
+| 8 | 0.008 / 0.018 / 0.020 | 0.013 / 0.031 / 0.036 | 0.020 / 0.024 / 0.027 | 0.046 / 0.066 / 0.114 |
 
 Two-sided errors:
 
@@ -65,7 +77,7 @@ Two-sided errors:
 
   | k per side | Cases, old / recent | Old | Recent |
   |---|---|---|---|
-  | 1 | 6,564 / 6,665 | 0.004 / 0.008 / 0.009 | 0.012 / 0.017 / 0.029 |
+  | 1 | 6,564 / 6,665 | 0.004 / 0.007 / 0.009 | 0.012 / 0.017 / 0.029 |
   | 2 | 5,995 / 5,054 | 0.007 / 0.014 / 0.018 | 0.024 / 0.034 / 0.057 |
   | 3 | 5,572 / 3,599 | 0.009 / 0.021 / 0.027 | 0.035 / 0.050 / 0.085 |
 
@@ -73,13 +85,35 @@ By game phase (tier 3, *old*), the probability moves most early and least late:
 
 | k | early | mid | late |
 |---|---|---|---|
-| 1 | 0.004 / 0.005 / 0.005 | 0.003 / 0.004 / 0.004 | 0.001 / 0.002 / 0.003 |
-| 3 | 0.012 / 0.014 / 0.015 | 0.008 / 0.011 / 0.011 | 0.002 / 0.006 / 0.008 |
-| 5 | 0.020 / 0.024 / 0.024 | 0.013 / 0.018 / 0.018 | 0.003 / 0.011 / 0.013 |
+| 1 | 0.004 / 0.004 / 0.004 | 0.003 / 0.004 / 0.004 | 0.001 / 0.002 / 0.003 |
+| 3 | 0.011 / 0.013 / 0.013 | 0.008 / 0.011 / 0.011 | 0.002 / 0.006 / 0.008 |
+| 5 | 0.019 / 0.022 / 0.022 | 0.013 / 0.018 / 0.018 | 0.003 / 0.011 / 0.013 |
 
 With the *recent* placement the late game has the largest tail instead (tier 3, k = 3: max
 0.043 late against 0.022 early). That tail comes from the 180 s kill difference, which the
 model weights only later in the game.
+
+## Result: errors of mixed age
+
+The model reads the kill difference and the 180 s kill difference as separate inputs, so an
+error has two parts: the cumulative error c (how far the count is off) and the recent error
+r (how far the last-180-s count is off; c − r is the old part). One side, both sides pooled,
+eligible snapshots only. Tier 3, 90th percentile, in points (cases in brackets):
+
+| c \ r | −6 | −3 | 0 | +3 | +6 |
+|---|---|---|---|---|---|
+| −6 | 4.6 (868) | 3.5 (2,824) | 1.9 (4,436) | 1.5 (3,502) | 4.1 (2,716) |
+| −3 | 3.7 (868) | 2.5 (3,599) | 1.0 (5,572) | 1.7 (4,436) | 4.2 (3,502) |
+| 0 | 3.0 (868) | 1.7 (3,561) | — | 2.1 (5,572) | 4.3 (4,436) |
+| +3 | 2.2 (868) | 1.2 (3,561) | 1.2 (7,428) | 2.5 (8,524) | 4.7 (5,572) |
+| +6 | 1.6 (868) | 1.7 (3,561) | 2.4 (7,428) | 3.4 (7,428) | 5.0 (8,524) |
+
+The recent part matters most: a recent error of 6 gives 4 to 5 points at the 90th
+percentile whatever the cumulative error, and the same cumulative +3 ranges from 1.2 points
+(all old) to 4.7 (−3 old, +6 recent: max 8.5). With both |c| ≤ 3 and |r| ≤ 3, the worst cell
+is 2.5 points at the 90th percentile (4.3 at most) at tier 3 and 0.9 points (1.0 at most) at
+tier 2. Since the model only reads differences between the sides, these one-side errors are
+also the error of the difference; two sides off in opposite directions add up.
 
 The probability responds weakly to kills because the model takes most of its signal from
 souls. The manifest shows why. Each advantage feature has three time weights (early, late,
@@ -97,7 +131,7 @@ model that weighted kills more heavily would be more sensitive.
 
 ## The engine's actual kill errors
 
-**Final counts (`data/eval/k11_r3.jsonl`).** Over the ten scanned games, the per-side error
+**Final counts (`data/eval/k11_late.jsonl`, current branch).** Over the ten scanned games, the per-side error
 in the final count is 0 on 15 of 20 sides, 1 on 4 and 2 on 1. Per game, the net error is 0
 to 2 kills.
 
@@ -119,14 +153,15 @@ in that game, outside the window, and moved the probability by 0.003 or less.
 moments a kill is wrong. At every clocked second before the API's end, the engine's own
 features (replay with the minimap, as live) were scored as they are and with the four kill
 values replaced by the API's at that second (counted from `death_details`). A tier is scored
-on the seconds where every input it needs was read: 10,529 seconds of 7 games at tier 3
-(kills unknown in the other three), 2,142 of them with a kill error.
+on the seconds where every input it needs was read: 11,116 seconds of 7 games at tier 3
+(kills unknown in the other three), 2,146 of them with a kill error. The features scored here
+are the engine's own (`weak`); the API supplies only the replacement kill values.
 
-- Tier 3: median 0.000, 90th percentile 0.003, max **0.027**; more than 1 point on 2.2 % of
-  seconds, more than 2 points on 0.17 %. The largest is 100521177 at 977 s (16:17): the
+- Tier 3: median 0.000, 90th percentile 0.0025, max **0.027**; more than 1 point on 2.1 % of
+  seconds, more than 2 points on 0.16 %. The largest is 100521177 at 977 s (16:17): the
   engine had sapphire 17 kills, 5 recent, against the API's 20 and 8 (three kills missing
   inside the 180 s window), giving 0.487 against 0.460.
-- Tier 2 (11,352 seconds): max 0.010, never over 1 point.
+- Tier 2 (12,379 seconds): max 0.010, never over 1 point.
 - By game, the tier-3 max is 0.007 to 0.016 except 100521177 (0.027).
 
 So the 0.007 snapshot maximum above is a sample, not a bound: between snapshots the same
@@ -142,27 +177,29 @@ lower tier.
 **Souls error, for scale.** One side's souls off by 1,000, every snapshot, tier 3: 0.031 /
 0.094 / 0.121. Off by 5 %: 0.079 / 0.141 / 0.194. A single 1,000-soul reading error moves
 the probability more than eight wrong kills do (tier 3 *old*, 90th percentile 0.094 against
-0.033).
+0.031).
 
 ## Outcome metrics (DLNS test split, 817 snapshots, 102 matches)
 
 Log loss and Brier score with API kills, against perturbed kills. The difference uses a
 95 % interval from a paired match-level bootstrap with 1,000 resamples.
 
-| Perturbation | Tier 3 Δ log loss [95 % interval] | Tier 3 Δ Brier |
+| Perturbation | Tier 3 Δ log loss [95 % interval] | Tier 3 Δ Brier [95 % interval] |
 |---|---|---|
-| each side ±1 at random (667 snapshots) | +0.0004 [−0.0001, +0.0009] | +0.0002 |
-| each side ±3 at random (582) | +0.0001 [−0.0014, +0.0015] | +0.0001 |
-| each side ±5 at random (513) | −0.0014 [−0.0038, +0.0010] | −0.0004 |
-| each side ±8 at random (461) | +0.0022 [−0.0015, +0.0058] | +0.0005 |
-| engine-like undercount (739) | −0.0002 [−0.0007, +0.0003] | −0.0001 |
+| each side ±1 at random (639 snapshots) | +0.0004 [−0.0001, +0.0009] | +0.0002 [+0.00002, +0.0004] |
+| each side ±3 at random (561) | +0.0001 [−0.0014, +0.0016] | +0.0001 [−0.0005, +0.0007] |
+| each side ±5 at random (492) | −0.0015 [−0.0040, +0.0011] | −0.0004 [−0.0014, +0.0005] |
+| each side ±8 at random (433) | +0.0023 [−0.0015, +0.0062] | +0.0005 [−0.0010, +0.0020] |
+| engine-like undercount (739) | −0.0002 [−0.0007, +0.0003] | −0.0001 [−0.0003, +0.0001] |
 
-Each case uses only the test snapshots where its removals can happen (101 or 102 matches),
+Each case uses only the test snapshots where its changes can happen (101 or 102 matches),
 so the snapshot sets differ between rows. The engine-like case draws each side's undercount per match from the 20 measured final
 errors. It applies that undercount from the first snapshot on, which is pessimistic, because
 real misses accumulate over the game. A slightly negative difference is noise from the draw
-of which matches get an undercount. Tier 2 changes are smaller still. Every interval
-includes 0. Even the widest, at ±8, is about a sixteenth the width of the model's own tier-3
+of which matches get an undercount. Tier 2 changes are smaller still. Every log-loss interval
+includes 0. One Brier interval does not: ±1 at random worsens the tier-3 Brier score by
+0.0002 [0.00002, 0.0004] (tier 2: 0.0001 [0.0000, 0.0002], at the edge), a real but tiny cost. Even the
+widest log-loss interval, at ±8, is about a sixteenth the width of the model's own tier-3
 test log-loss interval (0.44 to 0.56). At the errors the engine makes, the outcome metrics
 cannot tell kill errors apart from no error.
 
@@ -172,8 +209,9 @@ cannot tell kill errors apart from no error.
   the kill-feed readers were tuned on, except week 52, which was tuned during the r1–r3
   fixes. The week-52 clean test, before those fixes, had up to 8 misses per game. That is why
   k = 8 is in the table.
-- **Concurrent engine edits.** The engine replay ran on the working tree while other engine
-  changes were in progress, so a later engine may give different counts. At snapshots the
+- **Engine version.** The replays ran on the current branch; the first-span souls gain fix
+  (Codex late r1 #5) added tier-2 and tier-3 seconds to the per-second population (10,529 ->
+  11,116 at tier 3) without changing the kill errors. At snapshots the
   errors are not the same as the final ones: 109130915 and 100502891 are exact at the end
   but one kill short at one snapshot each.
 - **Fitted measurements.** These describe model v5 on DLNS snapshots and are not a claim
@@ -189,18 +227,21 @@ cannot tell kill errors apart from no error.
 ## Conclusion
 
 One-to-one kill detection is not needed for an accurate live probability from this model.
-With model v5, a kill difference off by up to 3 moves the probability by at most 1.3 points
-at the 90th percentile (tier 3, errors older than 180 s), or 2.5 points if they all fell
-inside the last 180 s; the largest change seen is 4.3 points. Off by 5: 2.2 and 4.2 points at
+With model v5, one side off by up to 3 kills moves the probability by at most 1.1 points at
+the 90th percentile (tier 3, errors older than 180 s), or 2.5 points if they all fell inside
+the last 180 s; with the cumulative and the recent error each within 3, in any mix, the worst
+case is 2.5 points at the 90th percentile and 4.3 at most. Off by 5: 1.9 and 4.2 points at
 the 90th percentile, 7.1 at most. The engine's current errors (0 to 2 per side at the end)
 moved the probability by at most 0.7 points at the API snapshots and by at most 2.7 points at
 any second of the scanned games (90th percentile 0.3). Reading errors in souls, and losing
 kills altogether (tier 1 fallback), matter more than a few wrong kills.
 
-A target supported by these numbers: **keep the kill difference within 3 of the API's**,
-which keeps the kill share of the probability error under about 2.5 points at the 90th
-percentile. A per-side budget of 3 is weaker than it sounds: errors in opposite directions
-put the difference off by 6, and that moves tier 3 by up to 5.0 points at the 90th
-percentile (8.5 at most) when the errors are recent. Effort past that brings almost
+A target supported by these numbers: **keep both the kill difference and the 180 s kill
+difference within 3 of the API's**, which keeps the kill share of the probability error
+under about 2.5 points at the 90th percentile (tier 3, all mixes tested). A bound on the
+cumulative difference alone is not enough: a recent error of 6 with the cumulative error at
+3 gives 4.7 points at the 90th percentile. A per-side budget of 3 is weaker still: errors in
+opposite directions put the difference off by 6, and that moves tier 3 by up to 5.0 points at
+the 90th percentile (8.5 at most) when the errors are recent. Effort past that brings almost
 nothing for the probability. It is better spent on souls accuracy and on keeping the kill
 count trusted from the start of the game, so the model does not fall back to tier 1.

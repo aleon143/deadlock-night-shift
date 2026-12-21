@@ -253,7 +253,11 @@ median rises with the early guardian above.
 
 **Replays (Codex late r1 #1).** The geometry evidence learns only from frames the engine
 accepts as live (`commit()` after `StructureFeed.live`); replay frames of another map are
-read but teach nothing, so they cannot switch the geometry of the live game.
+read but teach nothing, so they cannot switch the geometry of the live game. Each
+observation stores its frame's arc fills (`minimap_fills`), and a rebuild from the store
+commits them again, so a resumed pipeline reads with the same geometry as an uninterrupted
+one (Codex late r2 #1: without this, a resume at 9142 in `dzTBAt8Ec7c` declared amber's patron
+lost).
 
 ## Limits and what is not verified
 

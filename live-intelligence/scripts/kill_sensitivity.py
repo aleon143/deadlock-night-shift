@@ -1,5 +1,7 @@
 """How far the win probability moves when the kill counts are wrong by a few kills
-(label_source = api for every feature and outcome; the perturbations are simulated).
+(label_source = api for the features of measurements 1, 2 and 3 and for every outcome and
+comparison label; the perturbations are simulated; measurement 2b feeds the engine's own
+video-read features, label_source weak, and uses the API only for the replaced kill values).
 
 Three measurements, all with one model (default `models/current`) and no pre-game context:
 
@@ -9,10 +11,12 @@ Three measurements, all with one model (default `models/current`) and no pre-gam
    with both sides off by 1, 2 or 3 kills in the same or opposite directions. Two variants of
    where the error sits: `old` (the wrong kill happened more than 180 s ago: only `*_kills`
    changes) and `recent` (it happened in the last 180 s: `*_kills_180s` changes by the same
-   amount). A removal is simulated only where the kills exist: an old removal needs that
-   many kills older than 180 s, a recent one that many in the last 180 s (`applicable`);
-   other snapshots are left out of that scenario and each summary reports its n (Codex
-   late r1 #10: removing an old kill where all kills were recent gave total < recent).
+   amount). A change is simulated only where it can happen: an old removal needs that many
+   kills older than 180 s, a recent one that many in the last 180 s, an old addition needs
+   game time over 180 s (`applicable`); other snapshots are left out of that scenario and
+   each summary reports its n (Codex late r1 #10, r2 #9). 1b, mixed age: one side off by a
+   cumulative error and a recent error at once (`mixed_table`), since the model reads the
+   kill difference and the recent kill difference separately (Codex late r2 #8).
    Alive counts are left alone: the engine reads them from respawn timers, not from the
    kill feed. Tier 1 uses no kill input and does not move.
 2. **The engine's own kill errors.** For the ten scanned games, the engine replays each scan
@@ -90,20 +94,70 @@ def scenarios() -> list[tuple[str, str, int, int]]:
     return out
 
 
+def applicable_mixed(frame: pd.DataFrame, side: str, old: Any, recent: Any) -> np.ndarray:
+    """Rows where ``side`` can be off by ``old`` kills older than the 180 s window and
+    ``recent`` kills inside it. A removal needs that many such kills (old: kills -
+    kills_180s; recent: kills_180s). An old addition needs playable time before the window,
+    i.e. game time over 180 s: at the first snapshot every kill is recent (Codex late r2 #9).
+    A recent addition always can."""
+    from dlns_live.ml.features import WINDOW_S
+
+    n = len(frame)
+    o = np.broadcast_to(np.asarray(old, dtype=float), (n,))
+    r = np.broadcast_to(np.asarray(recent, dtype=float), (n,))
+    kills = frame[f"{side}_kills"].to_numpy(dtype=float)
+    k180 = frame[f"{side}_kills_180s"].to_numpy(dtype=float)
+    t = frame["game_time_s"].to_numpy(dtype=float)
+    ok = np.where(o < 0, (kills - k180) >= -o, (o == 0) | (t > WINDOW_S))
+    ok &= (r >= 0) | (k180 >= -r)
+    return ok
+
+
 def applicable(frame: pd.DataFrame, deltas: dict[str, Any], window: str) -> np.ndarray:
-    """Rows where every removal in ``deltas`` can happen: an ``old`` removal of k needs k
-    kills older than the 180 s window (kills - kills_180s), a ``recent`` one k kills inside
-    it. Additions always can."""
+    """Rows where every change in ``deltas`` can happen, all in one ``window`` (see
+    `applicable_mixed`)."""
     if window not in WINDOWS:
         raise ValueError(f"unknown window {window!r}")
     ok = np.ones(len(frame), dtype=bool)
     for side, delta in deltas.items():
-        d = np.broadcast_to(np.asarray(delta, dtype=float), (len(frame),))
-        kills = frame[f"{side}_kills"].to_numpy(dtype=float)
-        recent = frame[f"{side}_kills_180s"].to_numpy(dtype=float)
-        room = recent if window == "recent" else kills - recent
-        ok &= (d >= 0) | (room >= -d)
+        old, recent = (delta, 0) if window == "old" else (0, delta)
+        ok &= applicable_mixed(frame, side, old, recent)
     return ok
+
+
+def perturb_mixed(frame: pd.DataFrame, side: str, old: int, recent: int) -> pd.DataFrame:
+    """Copy of ``frame`` with ``side`` off by ``old`` kills before the 180 s window and
+    ``recent`` inside it: kills move by old + recent, kills_180s by recent. Meant for rows
+    where `applicable_mixed` holds (no clamping needed there)."""
+    out = frame.copy()
+    out[f"{side}_kills"] = frame[f"{side}_kills"].to_numpy(dtype=float) + old + recent
+    out[f"{side}_kills_180s"] = frame[f"{side}_kills_180s"].to_numpy(dtype=float) + recent
+    return out
+
+
+MIXED = (-6, -3, 0, 3, 6)  # cumulative and recent kill errors of one side, crossed
+
+
+def mixed_table(bundle, frame: pd.DataFrame) -> dict[str, Any]:
+    """One side off by a cumulative error ``c`` and a recent error ``r`` at once (old = c -
+    r): every crossing of `MIXED` except (0, 0), both sides pooled, eligible rows only. The
+    model reads the kill difference and the recent kill difference separately (Codex late r2
+    #8: a cumulative error of 3 made of -3 old and +6 recent moves it far more than 3 recent)."""
+    base = {t: _predict(bundle, frame, t) for t in TIERS}
+    out: dict[str, Any] = {}
+    for c in MIXED:
+        for r in MIXED:
+            if c == 0 and r == 0:
+                continue
+            diffs: dict[int, list[np.ndarray]] = {t: [] for t in TIERS}
+            for side in SIDES:
+                ok = applicable_mixed(frame, side, c - r, r)
+                moved = perturb_mixed(frame, side, c - r, r)
+                for tier in TIERS:
+                    diffs[tier].append(np.abs(_predict(bundle, moved, tier) - base[tier])[ok])
+            for tier in TIERS:
+                out[f"c{c:+d}_r{r:+d}|tier{tier}"] = summarize(np.concatenate(diffs[tier]))
+    return out
 
 
 def perturb_kills(frame: pd.DataFrame, deltas: dict[str, Any], window: str) -> pd.DataFrame:
@@ -451,6 +505,7 @@ def main(argv: list[str] | None = None) -> None:
         "seed": args.seed,
         "k11_side_errors": errors,
         "perturbation": perturbation_table(model.bundle, frame),
+        "mixed_age": mixed_table(model.bundle, frame),
         "souls_context": souls_context(model.bundle, frame),
         "outcome_test_split": outcome_metrics(model.bundle, test, errors, args.seed),
     }

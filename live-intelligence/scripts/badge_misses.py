@@ -169,7 +169,9 @@ def scan_game(match_id: int, scan: str, root: Path) -> dict[str, Any]:
         "badge_miss_runs": miss_runs,
         "duration_s": end,
         "after_api_end": {
-            "label_source": "hud_only",  # no API truth after the match ended
+            # No API truth after the match ended: what the engine itself read (`weak`, contract
+            # section 5). A badged portrait read alive is not verified dead (Codex late r2 #7).
+            "label_source": "weak",
             "side_seconds": len(post_seen),
             "badged_portrait_seconds": post_badged,
             "side_seconds_with_a_badged_portrait_read_alive": sum(
@@ -215,7 +217,7 @@ def main(argv: list[str] | None = None) -> None:
     }
     total["badge_miss_runs"] = sum(len(g["badge_miss_runs"]) for g in games)
     total["after_api_end"] = {
-        "label_source": "hud_only",
+        "label_source": "weak",
         "side_seconds": sum(g["after_api_end"]["side_seconds"] for g in games),
         "badged_portrait_seconds": {
             k: sum(g["after_api_end"]["badged_portrait_seconds"][k] for g in games)

@@ -139,6 +139,48 @@ def test_replay_frames_of_another_map_do_not_reach_the_structure_state():
     feed = StructureFeed(lambda **_: None, 1.0)
     replay_tick = SimpleNamespace(match=object(), clock=SimpleNamespace(game_time_s=None))
     for _ in range(100):
-        obs = SimpleNamespace(structures=reader.read(image("g1_all_standing.jpg")))
+        structures = reader.read(image("g1_all_standing.jpg"))
+        obs = SimpleNamespace(structures=structures, minimap_fills=reader.last_fills)
         feed.apply(None, obs, replay_tick, reader)
     assert layout(reader.pick(image("round_all_standing.jpg"))) == "dlns_2026_round"
+
+
+def test_a_fresh_pipeline_resumed_from_the_store_restores_the_geometry_choice():
+    # Codex late r2 #1: the evidence is rebuilt from the fills stored with each observation,
+    # so a resumed pipeline reads the next frame with the same geometry as an uninterrupted
+    # one.
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).parents[1]))
+    from helpers import REGISTRY, game
+
+    from dlns_live.db.store import Store
+    from dlns_live.engine.engine import Engine
+    from dlns_live.pipeline import Pipeline
+    from dlns_live.vision.layout import DLNS_2026
+    from dlns_live.vision.minimap import StructureTracker
+
+    def pipeline(store):
+        p = Pipeline(
+            "src", store, DLNS_2026, None, minimap=(MinimapReader.load_default(), StructureTracker)
+        )
+        p.engine = Engine("src", REGISTRY)
+        p.process_frame = lambda o: p._advance(o, persist_obs=True, publish=True)
+        return p
+
+    keys = MinimapReader.load_default().keys
+    stream = game(1000, 100, 30)
+    for k, o in enumerate(stream):
+        o.structures = [{"key": key, "present": True, "score": 1.0} for key in keys]
+        # Round map best, with one frame where the finals map scores higher.
+        o.minimap_fills = [0.9, 0.5] if k == 20 else [0.5, 0.85]
+    store = Store(":memory:")
+    whole = pipeline(store)
+    whole.run(iter(stream), ends_recording=False)
+    evidence = whole.minimap[0]._evidence
+    assert evidence is not None and evidence[1] > evidence[0]
+
+    resumed = pipeline(store)
+    resumed.engine = Engine("src", REGISTRY)
+    resumed.resume(continuing=True)
+    assert resumed.minimap[0]._evidence == pytest.approx(evidence)

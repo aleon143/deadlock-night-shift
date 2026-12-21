@@ -169,3 +169,65 @@ def test_engine_vs_api_counts_seconds_after_the_end_apart(monkeypatch):
     assert g["last_s"] == 109
     assert g["engine_seconds_after_api_end"] == 10
     assert g["game_seconds"] == 15
+
+
+def _fake_api(monkeypatch, norm):
+    import sys
+    from types import ModuleType
+
+    feats = ModuleType("dlns_live.ml.features")
+    feats.normalize_match = lambda payload: norm
+    labels = ModuleType("dlns_live.tools.labels")
+    labels.load_match = lambda match_id: {}
+    monkeypatch.setitem(sys.modules, "dlns_live.ml.features", feats)
+    monkeypatch.setitem(sys.modules, "dlns_live.tools.labels", labels)
+
+
+def test_tolerance_does_not_take_the_api_past_its_end(monkeypatch):
+    # Codex late r2 #6: one amber death at 100 for 10 s, match ends at 110. At 109 the engine
+    # shows 6 alive, the API 5; the respawn the API arithmetic puts at 110 is not truth.
+    from types import SimpleNamespace
+
+    norm = SimpleNamespace(duration_s=110, deaths={0: [(100, 10, 1)], 1: []}, objectives=[])
+    _fake_api(monkeypatch, norm)
+    tk = _tick(7, 109)
+    tk.features = {"amber_alive": 6, "sapphire_alive": 6, "amber_kills": 0, "sapphire_kills": 0}
+    g = aa.engine_vs_api(7, [tk])
+    amber = g["sides"]["amber"]
+    assert amber["exact"] == 0
+    assert amber["within_1s_share"] == 0.0
+
+
+def test_a_fight_tail_stops_at_the_api_end(monkeypatch):
+    from types import SimpleNamespace
+
+    # Three amber deaths at 100-104 (a fight), the match ends at 106: the 5 s tail would
+    # reach 109.
+    deaths = [(100, 30, 1), (102, 30, 2), (104, 30, 3)]
+    norm = SimpleNamespace(duration_s=106, deaths={0: deaths, 1: []}, objectives=[])
+    _fake_api(monkeypatch, norm)
+    ticks = []
+    for t in range(95, 112):
+        tk = _tick(7, t)
+        alive = 6 - sum(1 for d, _, _ in deaths if d <= t)
+        tk.features = {"amber_alive": alive, "sapphire_alive": 6}
+        tk.features["amber_kills"] = tk.features["sapphire_kills"] = 0
+        ticks.append(tk)
+    g = aa.engine_vs_api(7, ticks)
+    (fight,) = g["fights"]
+    assert fight["seconds"] == 6  # 100..105, not 100..109
+    assert fight["api_min_alive"] == 3
+
+
+def test_no_second_before_the_end_is_unscorable_not_an_error(monkeypatch):
+    from types import SimpleNamespace
+
+    norm = SimpleNamespace(duration_s=100, deaths={0: [], 1: []}, objectives=[])
+    _fake_api(monkeypatch, norm)
+    ticks = [_tick(7, t) for t in (100, 101)]
+    for tk in ticks:
+        tk.features = {"amber_alive": 6, "sapphire_alive": 6, "amber_kills": 0}
+        tk.features["sapphire_kills"] = 0
+    g = aa.engine_vs_api(7, ticks)
+    assert g["game_seconds"] == 0
+    assert g["sides"]["amber"]["unscorable"] and g["sides"]["amber"]["known"] == 0

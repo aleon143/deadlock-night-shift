@@ -145,8 +145,13 @@ class MinimapReader:
         team, _, _ = self._masks(minimap_bgr)
         return self._visible(team)
 
-    def commit(self) -> None:
+    last_fills: list[float] | None = None
+
+    def commit(self, fills: list[float] | None = None) -> None:
         """One geometry: nothing to learn (same interface as `MultiMinimapReader`)."""
+
+    def reset(self) -> None:
+        """One geometry: nothing to forget."""
 
     def read(self, minimap_bgr: np.ndarray) -> list[StructureObs]:
         team, dim_mask, busy_mask = self._masks(minimap_bgr)
@@ -353,9 +358,12 @@ class MultiMinimapReader:
     broadcast's souls bar covers an arc and the other geometry scores higher, which read
     whole bases as destroyed).
 
-    Reading does not change the evidence: the caller adds the last frame read with
-    `commit()` once the engine has accepted it as live (Codex late r1 #1: replay frames of
-    another map must not switch the geometry of the live game)."""
+    Reading does not change the evidence: the caller adds a frame's fills (`last_fills`,
+    stored with the observation as `minimap_fills`) with `commit(fills)` once the engine has
+    accepted the frame as live (Codex late r1 #1: replay frames of another map must not
+    switch the geometry of the live game). Because the fills are stored, a rebuild from
+    stored observations commits the same ones and restores the same choice (Codex late
+    r2 #1)."""
 
     EVIDENCE_RATE = 0.05  # weight of each new frame in the running average (~20 frames)
 
@@ -366,20 +374,25 @@ class MultiMinimapReader:
         self.readers = readers
         self.keys = list(keys)
         self._evidence: list[float] | None = None
-        self._pending: list[float] | None = None  # fills of the last frame read
+        self.last_fills: list[float] | None = None  # fills of the last frame read
 
     def pick(self, minimap_bgr: np.ndarray) -> MinimapReader:
         """The geometry to read this frame with: the best running average, or this frame's
-        best fill while there is no evidence yet. Remembers the frame's fills for `commit`."""
+        best fill while there is no evidence yet. Keeps the frame's fills in `last_fills`."""
         fills = [r.arc_fill(minimap_bgr) for r in self.readers]
-        self._pending = fills
+        self.last_fills = fills
         score = self._evidence if self._evidence is not None else fills
         return self.readers[max(range(len(score)), key=score.__getitem__)]
 
-    def commit(self) -> None:
-        """Add the last frame read to the evidence (call only for accepted live frames)."""
-        fills, self._pending = self._pending, None
-        if fills is None or max(fills) < min(r.arc_min for r in self.readers):
+    def commit(self, fills: list[float] | None = None) -> None:
+        """Add a live frame's fills (default: the last frame read) to the evidence."""
+        if fills is None:
+            fills = self.last_fills
+        if (
+            fills is None
+            or len(fills) != len(self.readers)
+            or max(fills) < min(r.arc_min for r in self.readers)
+        ):
             return
         if self._evidence is None:
             self._evidence = fills
@@ -392,7 +405,7 @@ class MultiMinimapReader:
     def reset(self) -> None:
         """Forget the evidence (a new broadcast may use the other map)."""
         self._evidence = None
-        self._pending = None
+        self.last_fills = None
 
     def is_minimap_visible(self, minimap_bgr: np.ndarray) -> bool:
         return any(r.is_minimap_visible(minimap_bgr) for r in self.readers)

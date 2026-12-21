@@ -21,6 +21,7 @@ def frame():
             "amber_kills_180s": [0.0, 1.0, 3.0],
             "sapphire_kills": [2.0, 2.0, 8.0],
             "sapphire_kills_180s": [2.0, 0.0, 1.0],
+            "game_time_s": [180.0, 600.0, 1500.0],  # row 0: the first snapshot
         }
     )
 
@@ -90,7 +91,9 @@ def test_an_old_removal_needs_old_kills_and_a_recent_one_recent_kills():
     f = frame()  # amber kills 0, 4, 10 with 0, 1, 3 recent (old: 0, 3, 7)
     assert ks.applicable(f, {"amber": -3}, "old").tolist() == [False, True, True]
     assert ks.applicable(f, {"amber": -2}, "recent").tolist() == [False, False, True]
-    assert ks.applicable(f, {"amber": 5}, "old").tolist() == [True, True, True]
+    # Codex late r2 #9: no old kill can be added at the first snapshot (no time before it).
+    assert ks.applicable(f, {"amber": 5}, "old").tolist() == [False, True, True]
+    assert ks.applicable(f, {"amber": 5}, "recent").tolist() == [True, True, True]
 
 
 def test_no_applicable_perturbation_leaves_total_below_recent():
@@ -122,3 +125,27 @@ def test_api_kills_at_counts_the_other_sides_deaths():
         "sapphire_kills": 2.0,
         "sapphire_kills_180s": 1.0,
     }
+
+
+# --- Codex late r2 #8: mixed-age errors ------------------------------------------------------
+
+
+def test_mixed_error_moves_total_by_both_and_window_by_recent():
+    f = frame()
+    out = ks.perturb_mixed(f, "amber", -3, 6)  # cumulative +3: three old gone, six recent extra
+    assert out["amber_kills"].tolist() == [3.0, 7.0, 13.0]
+    assert out["amber_kills_180s"].tolist() == [6.0, 7.0, 9.0]
+    assert ks.applicable_mixed(f, "amber", -3, 6).tolist() == [False, True, True]
+    assert ks.applicable_mixed(f, "amber", 3, -1).tolist() == [False, True, True]
+    assert ks.applicable_mixed(f, "amber", 0, -2).tolist() == [False, False, True]
+
+
+def test_no_applicable_mixed_error_breaks_the_counts():
+    f = frame()
+    for c in ks.MIXED:
+        for r in ks.MIXED:
+            for side in ks.SIDES:
+                ok = ks.applicable_mixed(f, side, c - r, r)
+                out = ks.perturb_mixed(f, side, c - r, r)[ok]
+                assert (out[f"{side}_kills"] >= out[f"{side}_kills_180s"]).all(), (c, r)
+                assert (out[f"{side}_kills_180s"] >= 0).all(), (c, r)

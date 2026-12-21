@@ -19,9 +19,12 @@ output is `data/eval/alive_accuracy.json` (not in Git).
 the match's recorded end (`duration_s`), where the HUD still shows a clock but the API has
 no alive count: its respawn arithmetic ran on past the end. Those seconds (72 game seconds,
 144 side-seconds) are now left out of every comparison and counted apart. All numbers below
-are from the revised script on the engine at commit `8cbb560`; the earlier figures are in
+are from the revised script on the current branch (rerun after the Codex late r1 and r2
+fixes: identical); the earlier figures are in
 the Git history of this file. Every status-badge miss counted earlier fell in those seconds
-(see the badge section).
+(see the badge section). A second revision (Codex late r2 #6) keeps the ±1 s tolerance and the
+fight windows before the end too; on the ten games and week 55 this changed no number (it
+mattered only for a death within a second of the end, tested on a synthetic match).
 
 ## What was measured
 
@@ -299,9 +302,9 @@ portrait of that side is read alive. The comparison is by count, not by player.
 **Revision (Codex late r1 #8).** The first count compared the engine with API alive counts
 past the match's recorded end (`duration_s`), where the API has none. All 20 side-seconds
 of badge misses were there. The script now scores only seconds before the end and
-describes the seconds after it from the HUD alone (`after_api_end`, label_source
-`hud_only`: no truth, only what the engine read). Engine at commit `8cbb560`; "before D43"
-is the same engine with the badge hold switched off.
+describes the seconds after it from the HUD alone (`after_api_end`, label_source `weak`:
+no truth, only what the pipeline itself read). Engine: the current branch; "before D43" is
+the same engine with the badge hold switched off.
 
 **Within the API timeline** (ten games):
 
@@ -315,16 +318,17 @@ is the same engine with the badge hold switched off.
 
 Most badged seconds here are over living players (49 portrait-seconds in 109111762).
 
-**After the API's end** (HUD only, 144 side-seconds; the broadcast shows the clock for up
-to 10 s more):
+**After the API's end** (label_source weak, 144 side-seconds; the broadcast shows the clock
+for up to 10 s more). These are descriptive counts of badged portraits the engine read alive,
+not errors: nothing here says whether the badged player was dead.
 
 | | Before D43 | After D43 |
 |---|---|---|
 | Badged portrait-seconds read alive / dead | 56 / 41 | 25 / 72 |
 | Side-seconds with a badged portrait read alive | 37 | 16 |
 
-The five runs found first, each checked by eye (badged portraits are dead players whose
-countdown shows through), all fall after the end:
+The five runs found first fall after the end. Each was checked by eye at the frame below,
+and there the badged portraits named were dead (their countdown shows through):
 
 | Game | API end | Game time of the run | Video |
 |---|---|---|---|
@@ -335,10 +339,14 @@ countdown shows through), all fall after the end:
 | 85234319 | 2109 s | 2115-2116 s | 9226 |
 
 So against the API the badge cost nothing measurable, and D43 gains nothing measurable
-there. What D43 does is keep the HUD count right in the last seconds a broadcast still
-shows the game after the end (badge-covered dead read alive: 37 -> 16 side-seconds, by eye
-those portraits are dead). Week 55 (unseen): 5 badged portrait-seconds before the end and
-10 after, all read dead; no misses.
+there. After the end, the side-seconds with a badged portrait read alive drop from 37 to 16.
+That is a count, not a measured error: the 37 are not all dead players. Codex (late r2 #7)
+found badged portraits that are visibly alive among the remaining 16 (109130915, game
+1688-1693 s, video 5981: two badged sapphire portraits alive, six of the 16 side-seconds)
+and in the counted seconds of 85214988 (video 2991: two badged amber portraits alive). No
+by-eye check of all 37 was made, so how many of the 21 removed side-seconds were real
+errors is not known. Week 55 (unseen): 5 badged portrait-seconds before the end and 10
+after, all read dead; no misses.
 
 ### Fix (D43)
 

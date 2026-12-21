@@ -115,8 +115,8 @@ all ten games.
 
 ## Limits
 
-- **78 snapshots.** The early-game comparison rests on 30 of them, 23 with both values for the
-  souls gain.
+- **78 snapshots.** The early-game comparison rests on 30 of them, all 30 with both values
+  for the souls gain since the first-span fix (23 before it).
 - **Not held out.** The box estimate has no fitted constant: it uses the display's rounding
   rules only. It was still chosen on these ten games.
 - **The remaining gap is elsewhere.** Late in the game the souls gap is the rounding limit

@@ -244,7 +244,24 @@ def test_check_accepts_an_integral_float_death_time():
 # --- Codex late r1 #11: an unreadable archive file is unusable, through the real loader ------
 
 
-@pytest.mark.parametrize("raw", [b"{}", b"[]", b"{not json", b"\x00\x01 not gzip"])
+def _corrupt_deflate() -> bytes:
+    import gzip
+
+    body = bytearray(gzip.compress(b"{}"))
+    body[10] = 0x07  # first DEFLATE block header: invalid block type (Codex late r2 #5)
+    return bytes(body)
+
+
+def _truncated() -> bytes:
+    import gzip
+
+    return gzip.compress(b'{"match_info": {}}' * 50)[:-12]
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [b"{}", b"[]", b"{not json", b"\x00\x01 not gzip", _corrupt_deflate(), _truncated()],
+)
 def test_an_unreadable_archive_removes_the_earlier_result(tmp_path, raw):
     import gzip
     import json
@@ -262,7 +279,8 @@ def test_an_unreadable_archive_removes_the_earlier_result(tmp_path, raw):
 
     (r,) = check_store(store, load=load)
     assert r["status"] == "held"
-    path.write_bytes(raw if raw.startswith(b"\x00") else gzip.compress(raw))
+    raw_file = raw.startswith(b"\x00") or raw.startswith(b"\x1f\x8b")
+    path.write_bytes(raw if raw_file else gzip.compress(raw))
     (r,) = check_store(store, load=load)
     assert r["status"] == "unusable"
     assert "unreadable archive" in r["reason"]

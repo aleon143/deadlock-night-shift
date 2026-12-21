@@ -321,11 +321,22 @@ def engine_vs_api(match_id: int, ticks, titan_cut: bool = False) -> dict[str, An
             alive_without_kills += 1
     all_secs = secs
     excluded: dict[str, int] = {}
+    # Every API value compared, the tolerance and fight windows included, is taken only at a
+    # game second before the API's end (Codex late r2 #6): past it the API's respawn
+    # arithmetic is not truth.
+    end = norm.duration_s
+
+    def in_match(t: int) -> bool:
+        return 0 <= t < end
+
     for team, side in enumerate(SIDES):
         deaths = norm.deaths[team]
         unreliable = titan_uncertain(deaths, titan_lost[team]) if titan_cut else set()
         secs = [t for t in all_secs if t not in unreliable]
         excluded[side] = len(all_secs) - len(secs)
+        if not secs:
+            per_side[side] = _unscorable_side(excluded[side])
+            continue
         eng = {
             t: (int(v) if (v := live[t].features.get(f"{side}_alive")) is not None else None)
             for t in secs
@@ -337,18 +348,20 @@ def engine_vs_api(match_id: int, ticks, titan_cut: bool = False) -> dict[str, An
             by_phase[phase_of(t)].append((eng[t], api[t]))
         # within one second: the engine value matches the API at t-1, t or t+1
         tol = [
-            eng[t] is not None and eng[t] in {api_alive_at(deaths, t + d) for d in (-1, 0, 1)}
+            eng[t] is not None
+            and eng[t] in {api_alive_at(deaths, t + d) for d in (-1, 0, 1) if in_match(t + d)}
             for t in secs
         ]
         # lagging by up to 3 s: the engine value matches the API at t-3 .. t
         lagged = [
-            eng[t] is not None and eng[t] in {api_alive_at(deaths, t - d) for d in range(4)}
+            eng[t] is not None
+            and eng[t] in {api_alive_at(deaths, t - d) for d in range(4) if in_match(t - d)}
             for t in secs
         ]
         gross = gross_runs({t: eng[t] for t in secs}, api)
         # Unit events: the API series is complete over the seen span, the engine's has gaps.
         lo, hi = secs[0], secs[-1]
-        api_full = {t: api_alive_at(deaths, t) for t in range(lo - 1, hi + 1)}
+        api_full = {t: api_alive_at(deaths, t) for t in range(max(lo - 1, 0), min(hi + 1, end))}
         api_ev = [(t, s) for t, s in unit_events(api_full, max_gap=1) if lo <= t <= hi]
         eng_ev = unit_events(eng)
         # An API event is observable only if the engine read the count shortly before and
@@ -366,14 +379,15 @@ def engine_vs_api(match_id: int, ticks, titan_cut: bool = False) -> dict[str, An
         # Fights: >= 3 deaths of this side within 15 s.
         fight_rows = []
         for a, b, n in fights(deaths):
-            span = [t for t in range(a, b + FIGHT_TAIL_S + 1) if t in eng]
+            window = range(a, min(b + FIGHT_TAIL_S + 1, end))
+            if not window:
+                continue
+            span = [t for t in window if t in eng]
             fp = [(eng[t], api[t]) for t in span]
-            api_min = min(api_alive_at(deaths, t) for t in range(a, b + FIGHT_TAIL_S + 1))
+            api_min = min(api_alive_at(deaths, t) for t in window)
             eng_known = [eng[t] for t in span if eng[t] is not None]
             t_api_min = next(
-                t
-                for t in range(a, b + FIGHT_TAIL_S + 1)
-                if api_full.get(t, api_alive_at(deaths, t)) == api_min
+                t for t in window if api_full.get(t, api_alive_at(deaths, t)) == api_min
             )
             t_eng_min = next(
                 (
@@ -434,6 +448,24 @@ def engine_vs_api(match_id: int, ticks, titan_cut: bool = False) -> dict[str, An
     }
 
 
+def _unscorable_side(excluded: int) -> dict[str, Any]:
+    """A side with no game second before the API's end to score (Codex late r2 #6)."""
+    return {
+        **accuracy([]),
+        "unscorable": True,
+        "within_1s_share": None,
+        "lagging_0_3s_share": None,
+        "gross_runs": [],
+        "titan_cut_excluded_seconds": excluded,
+        "drops": lag_summary([], 0, 0),
+        "rises": lag_summary([], 0, 0),
+        "api_events_unobservable": 0,
+        "_lags": {"drops": [], "rises": []},
+        "_unpaired": {"drops": 0, "rises": 0},
+        "_extra": {"drops": 0, "rises": 0},
+    }
+
+
 def _pool(games: list[dict[str, Any]]) -> dict[str, Any]:
     pairs = [p for g in games for p in g["_pairs"]]
     phase = {p: [x for g in games for x in g["_phase_pairs"][p]] for p, _, _ in PHASES}
@@ -462,7 +494,7 @@ def _pool(games: list[dict[str, Any]]) -> dict[str, Any]:
     known = sum(g["sides"][s]["known"] for g in games for s in SIDES)
     out["lagging_0_3s_share"] = round(
         sum(
-            g["sides"][s]["lagging_0_3s_share"] * g["sides"][s]["known"]
+            (g["sides"][s]["lagging_0_3s_share"] or 0) * g["sides"][s]["known"]
             for g in games
             for s in SIDES
         )

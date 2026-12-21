@@ -44,6 +44,9 @@ class HudObservation:
     match_id: FieldObs | None = None  # only on frames where static fields were read
     team_name: dict[str, FieldObs] = field(default_factory=dict)
     structures: list[dict] | None = None  # minimap reader output, when it ran
+    # Arc fill of each minimap geometry on this frame (`MultiMinimapReader.last_fills`), so
+    # a rebuild from stored observations restores the geometry choice (Codex late r2 #1).
+    minimap_fills: list[float] | None = None
     postgame: dict | None = None  # scoreboard header, read on frames without the live HUD
     # Contract 6.3, stored as plain JSON-ready data (dataclasses converted with asdict).
     portraits: dict[str, list[dict]] | None = None  # hero, respawn countdown, rejuvenator
@@ -135,6 +138,7 @@ def observation_from_dict(d: dict) -> HudObservation:
     obs.match_id = fo(d.get("match_id"))
     obs.team_name = {s: fo(v) for s, v in (d.get("team_name") or {}).items()}
     obs.structures = d.get("structures")
+    obs.minimap_fills = d.get("minimap_fills")
     obs.postgame = d.get("postgame")
     for name in ("portraits", "killfeed", "banner", "draft", "scene"):
         setattr(obs, name, d.get(name))

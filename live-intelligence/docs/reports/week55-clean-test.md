@@ -23,7 +23,7 @@ every measurement script with `--games XvxxODx2enQ:104761941`.
 | Alive, titan-loss window left out | 94.1 % / 99.7 % | 93.7 % / 99.8 % |
 | Alive: runs of 2+ off, longest (titan window out) | 6 runs, 4 s | 50 runs, 4 s |
 | Deaths / respawns shown, median lag | 3 s / 3 s | 2 s / 3 s |
-| Multi-death fights, depth exact | 3 of 3 | 36 of 42 |
+| Multi-death fights, depth exact | 3 of 3 | 34 of 42 |
 | Badge misses (`badge_misses.py`, before the API's end) | 0 (5 badged portrait-seconds, all read dead; 10 more after the end, all dead) | 0 before and after D43 (the 20 first counted were after the end) |
 | Souls, difference: median / max (`souls_accuracy.py`) | 227 / 770 | 301 / 4,382 |
 | Win probability, video vs API: median / max | 1.6 / 5.6 points | 1.6 / 24.4 points |
@@ -34,7 +34,8 @@ The win probability uses model v5 at the 9 API snapshots. The video side ran at 
 
 - **Kills.** 92 % matched one to one, against 99 % on the tuned broadcasts and 89 % on week 52
   when it was first tested. The misses have not been checked by eye. By
-  `kill-sensitivity.md`, a 3-kill error moves the probability by about a point.
+  `kill-sensitivity.md`, one side off by 3 kills moves the probability by 1.1 points at
+  the 90th percentile if the kills are older than 180 s, 2.5 if they are recent.
 - **Alive and souls.** Both match the tuned games. The alive reader and the souls estimate
   were built from display rules and checked on ten games, and they hold here.
 - **Structures were not read.** The minimap reader gave no structure counts (0 of 18

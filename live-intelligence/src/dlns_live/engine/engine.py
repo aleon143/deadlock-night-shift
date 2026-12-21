@@ -1203,7 +1203,6 @@ class Engine:
         if final_t is None and self._last_live is not None:
             final_t = self._last_live[0]
         settled = self._settle_pending(final_t)
-        settled += self._uncount_after(final_t)
         e = self._emit(
             "match_end",
             "match",
@@ -1224,6 +1223,12 @@ class Engine:
         m.end_read = True
         if e.status != "voided":  # a voided result names no winner
             m.winner, m.final_game_time_s = winner, pg.get("game_time_s")
+            # Its final clock also bounds kills counted earlier (Codex late r1 #2); a voided
+            # result bounds nothing (Codex late r2 #2).
+            amended = self._uncount_after(final_t)
+            if amended:
+                e.evidence["engine_kills"] = dict(m.kills)
+            settled += amended
         return [*settled, e]
 
     # --- main entry -----------------------------------------------------------------------
@@ -1676,6 +1681,9 @@ class Engine:
                 if e.type == "objective"
                 or (
                     e.type == "death"
+                    # Excluded by the result's final clock: neither a kill nor a revive
+                    # (Codex late r2 #4); its uncertain evidence stays stored.
+                    and not e.evidence.get("after_result")
                     and (
                         e.evidence.get("counted_as_kill", True)
                         or e.evidence.get("rejuvenator_revive")

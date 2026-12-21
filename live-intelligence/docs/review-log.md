@@ -364,3 +364,24 @@ engine.
 | 11 | P2 | Unreadable archive wrapper bypassed the D38 unusable path | Decode and wrapper errors go to the unusable path, which removes the earlier result; tests through `load_match` | Fixed |
 | 12 | P2 | Round-map claims exceeded the evidence (shrines "never read wrongly"; tier promotion) | Frame errors and declared losses stated apart; tier promotion 37 of 41 | Fixed |
 
+## Late decisions, round 2 ([report](reviews/live-intelligence-late-r2.md))
+
+Range `8cbb560..2a5e0bf`. Verdict "do not sign off". Round 1: #1, #4, #5, #6, #7, #12 resolved;
+#2, #3, #8, #9, #10, #11 partly. Ten new findings (3 P1, 7 P2), all confirmed and fixed (D45b).
+Codex again reproduced the kill totals (218/219, 169/172, 175/178, week 55 47/51) and the alive
+figures, and found no API truth in live features.
+
+| # | Severity | Finding | Response | Status |
+|---|---|---|---|---|
+| r1 #2, #3, #8-#11 | | Partly in r2 | Completed by r2 #2, #3, #5-#9 below | Fixed |
+| 1 | P1 | A fresh pipeline resumed from the store lost the minimap geometry evidence; a resume at 9142 in `dzTBAt8Ec7c` declared amber's patron lost | Each observation stores its arc fills (`minimap_fills`); the rebuild commits them, so the evidence matches an uninterrupted run; test in `test_minimap_round.py` | Fixed |
+| 2 | P1 | A voided scoreboard result still uncounted kills after its clock | The clock bound applies only when the result is not voided; test through a `void_event` correction | Fixed |
+| 3 | P1 | A continuation failing before its first frame (source error, or the frame fails) lost the settled deaths | The rebuild of a finished recording stays uncommitted until the first new frame is processed; failure or an empty continuation rolls back and settles again; both paths tested | Fixed |
+| 4 | P2 | An excluded kill was republished as a Rejuvenator revive | `after_result` deaths are left out of published events; the amendment is asserted on the result tick | Fixed |
+| 5 | P2 | Corrupt DEFLATE (`zlib.error`) bypassed the D38 unusable path | Caught with the other decode errors; corrupt and truncated fixtures through `load_match` | Fixed |
+| 6 | P2 | Tolerance and fight windows read the API past its end; `IndexError` with no eligible second | Every API read bounded to [0, duration_s); unscorable sides reported; real numbers unchanged | Fixed |
+| 7 | P2 | After-end badge count presented as verified errors; `hud_only` not a contract value | Labelled `weak`, described as a count of badged portraits read alive (some are alive, as Codex found) | Fixed |
+| 8 | P2 | A cumulative-only kill target fails for mixed-age errors (+3 as -3 old / +6 recent: 4.8 points p90) | Mixed-age grid; target on both the kill difference and the 180 s kill difference within 3 (tier 3 at most 2.5 points p90 in any mix) | Fixed |
+| 9 | P2 | Old additions accepted at the first snapshot | Excluded; tables regenerated (old ±3 p90 1.30 -> 1.15 points) | Fixed |
+| 10 | P2 | Report figures from an older engine or inconsistent across reports; a Brier interval claimed to include 0 | Regenerated on the current branch and reconciled; API labels and video inputs named; the tier-3 ±1 Brier interval excludes 0 (tiny cost) | Fixed |
+

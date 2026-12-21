@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import zlib
 from pathlib import Path
 
 from dlns_live.config import DATA_ROOT, writable_path
@@ -90,10 +91,11 @@ def check_store(store, load=None) -> list[dict]:
         except FileNotFoundError:
             out.append({"match_key": match_key, "match_id": match_id, "status": "not_archived"})
             continue
-        except (KeyError, TypeError, ValueError, EOFError, OSError) as err:
-            # An archive file that cannot be decoded, or whose wrapper has no `match_info`, is
-            # unusable like a malformed payload (Codex late r1 #11), not an abort that leaves an
-            # earlier result standing.
+        except (KeyError, TypeError, ValueError, EOFError, OSError, zlib.error) as err:
+            # An archive file that cannot be decoded (bad gzip header, corrupt DEFLATE body:
+            # `zlib.error`, truncated: `EOFError`, invalid JSON), or whose wrapper has no
+            # `match_info`, is unusable like a malformed payload (Codex late r1 #11, r2 #5), not
+            # an abort that leaves an earlier result standing.
             payload = err
         try:
             if isinstance(payload, BaseException):
