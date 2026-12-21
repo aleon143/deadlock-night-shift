@@ -1321,6 +1321,11 @@ class Engine:
             # The clock is behind the live track (a highlight, or a rerun not yet proven):
             # nothing on this frame belongs to the live game, the team names included.
             return self._tick(obs, "replay", decision, [])
+        if m.winner is not None and not new_match:
+            # The result is in (accepted, not voided): the game is over, and a HUD of it that
+            # comes back changes nothing; another game is still found by its ID or a clock
+            # reset above (Codex late r5 #2).
+            return self._tick(obs, "post_game", ClockDecision("no_reading", None), [])
         m.last_video_time_s = obs.video_time_s
         sides_ok = self._update_sides(obs)
         if obs.clock is not None:
@@ -1601,7 +1606,7 @@ class Engine:
             share, spread = self._soul_distribution(faction, t)
             f[f"{faction}_souls_top_share"] = share
             f[f"{faction}_souls_spread"] = spread
-            lost = m.structures_lost[faction]
+            lost = self._structures_lost_at(faction, t)
             obj = m.objectives_observed
             f[f"{faction}_guardians_lost"] = float(lost.get("guardian", 0)) if obj else None
             f[f"{faction}_walkers_lost"] = float(lost.get("walker", 0)) if obj else None
@@ -1630,6 +1635,27 @@ class Engine:
             f[f"{faction}_rejuv_active"] = self.extras.rejuv_active(screen, t) if screen else None
         return f
 
+    def _structures_lost_at(self, faction: str, t: int | None) -> dict[str, int]:
+        """`structures_lost` of `faction` as known at game time `t`: losses confirmed after
+        `t` (the clock stepped back) are left out, as kills are (Codex late r5 #6). Losses
+        counted at a late join have no event and stay."""
+        m = self.match
+        assert m is not None
+        lost = dict(m.structures_lost[faction])
+        if t is None:
+            return lost
+        for e in m.events:
+            if (
+                e.type == "objective"
+                and e.status != "voided"
+                and e.affected_side == faction
+                and e.game_time_s is not None
+                and e.game_time_s > t
+            ):
+                kind = e.subject.split(":")[1]
+                lost[kind] = max(lost.get(kind, 0) - 1, 0)
+        return lost
+
     def _uncount_after(self, final_t: int | None) -> list[Event]:
         """Kills counted earlier but dated after the result's final clock (the clock stepped
         back after they were counted) leave the totals and stay as uncertain evidence, as a
@@ -1640,12 +1666,21 @@ class Engine:
             return []
         amended = []
         for e in m.events:
-            if _counted_kill(e) and e.game_time_s is not None and e.game_time_s > final_t:
-                if e.side in m.kills:
-                    m.kills[e.side] -= 1
-                e.evidence = {**e.evidence, "counted_as_kill": False, "after_result": True}
-                e.status = "uncertain"
-                amended.append(e)
+            if (
+                e.type != "death"
+                or e.status == "voided"
+                or e.game_time_s is None
+                or e.game_time_s <= final_t
+                or e.evidence.get("after_result")
+            ):
+                continue
+            # A counted kill leaves the totals; a revive (not counted) is excluded too, so it
+            # is not published either (Codex late r5 #5).
+            if _counted_kill(e) and e.side in m.kills:
+                m.kills[e.side] -= 1
+            e.evidence = {**e.evidence, "counted_as_kill": False, "after_result": True}
+            e.status = "uncertain"
+            amended.append(e)
         return amended
 
     def _state(self, obs: HudObservation, phase: str, t: int | None) -> dict:
@@ -1681,7 +1716,7 @@ class Engine:
                     NO_DEATH_BEFORE_S if m.assumes_no_early_death else None
                 ),
                 "alive": self._alive(faction),
-                "structures_lost": dict(m.structures_lost[faction])
+                "structures_lost": self._structures_lost_at(faction, t)
                 if m.objectives_observed
                 else None,
             }

@@ -103,6 +103,11 @@ class Pipeline:
         # A finished recording resumed to continue: its end is undone only when a new frame
         # actually arrives (Codex late r1 #3).
         self._continuing_finished = False
+        # A continuation's first frame is published, and its debug image shown, only once it
+        # is committed (Codex late r5 #3): a rejected frame never reaches the bus, its history
+        # or the debug view. `_settled_snapshot` is the state to fall back on.
+        self._settled_snapshot: dict | None = None
+        self._held_debug: tuple | None = None
         self._last_trusted_v: float | None = None
         self._last_in_game_v: float | None = None
         self._latency = deque(maxlen=50)
@@ -130,6 +135,8 @@ class Pipeline:
         marked ended until `run` gets a new frame; a continuation that brings none settles
         it again (Codex late r1 #3)."""
         self.store.commit()
+        if continuing:
+            self._settled_snapshot = self.last_snapshot
         # Start from nothing each time, so a second attempt after a failure is a clean one.
         self.engine = Engine(self.source_id, self.store, self.store.corrections(self.source_id))
         self._stored, self._n = None, 0
@@ -173,12 +180,23 @@ class Pipeline:
     def _restore_finished(self, *, publish: bool = False, quiet: bool = False) -> None:
         """Undo an unconfirmed continuation of a finished recording: the database returns to
         the settled recording, and the engine is rebuilt and settled from it. With
-        `publish`, its final state is published again (Codex late r3 #3), so subscribers do
-        not keep a frame that was rolled back (Codex late r4 #1). With `quiet`, a failure to
-        publish is ignored: the caller is already raising the error that matters."""
+        `publish`, its final state is published again (Codex late r3 #3). A rejected frame
+        was never published (Codex late r5 #3). With `quiet`, the caller is already raising
+        the error that matters: a failure here, of the rebuild's commit or of the publish, is
+        rolled back and ignored rather than raised over it (Codex late r5 #4)."""
         self._continuing_finished = False
-        self.store.conn.rollback()
-        self.resume()
+        self._held_debug = None
+        self.last_snapshot = self._settled_snapshot
+        try:
+            self.store.conn.rollback()
+            self.resume()
+        except Exception:
+            if not quiet:
+                raise
+            with contextlib.suppress(Exception):
+                self.store.conn.rollback()
+            self.last_snapshot = self._settled_snapshot
+            return
         if publish and self.bus is not None and self.last_snapshot is not None:
             try:
                 self.bus.publish(self.last_snapshot)
@@ -218,8 +236,19 @@ class Pipeline:
         snapshot = self._advance(obs, persist_obs=True, publish=True, started=started)
         self._n += 1
         if self._n % 2 == 0:
-            self._debug_jpeg = self._annotate(frame.image, snapshot)
+            if self._continuing_finished:
+                self._held_debug = (frame.image, snapshot)
+            else:
+                self._debug_jpeg = self._annotate(frame.image, snapshot)
         return snapshot
+
+    def _release_held(self) -> None:
+        """The continuation's first frame is committed: show what was held back."""
+        held, self._held_debug = self._held_debug, None
+        if held is not None:
+            self._debug_jpeg = self._annotate(*held)
+        if self.bus is not None and self.last_snapshot is not None:
+            self.bus.publish(self.last_snapshot)
 
     def _advance(
         self, obs: HudObservation, *, persist_obs: bool, publish: bool, started: float | None = None
@@ -296,7 +325,7 @@ class Pipeline:
         ):
             self.store.commit()
         self.last_snapshot = snapshot
-        if publish and self.bus is not None:
+        if publish and self.bus is not None and not self._continuing_finished:
             self.bus.publish(snapshot)
         return snapshot
 
@@ -482,9 +511,10 @@ class Pipeline:
                     # The recording goes on: unmark it, in the same transaction as the
                     # rebuild, and commit only once this first new frame is processed.
                     self.store.clear_finished(self.source_id)
-                    self.process_frame(frame)
+                    self.process_frame(frame)  # its publication is held back
                     self.store.commit()
                     self._continuing_finished = False
+                    self._release_held()
                 else:
                     self.process_frame(frame)
                 n += 1
@@ -497,12 +527,17 @@ class Pipeline:
                     self.finish()  # the recording ended
         except BaseException:
             if self._continuing_finished:
-                # Failed before any new frame was accepted; the frame may already have been
-                # published, so the restored final state is published over it.
-                self._restore_finished(publish=True, quiet=True)
+                # Failed before any new frame was accepted; nothing of it was published.
+                self._restore_finished(quiet=True)
+            # Keep what was processed, but a commit that fails too must not replace the
+            # error that stopped the run (Codex late r5 #4).
+            try:
+                self.store.commit()
+            except Exception:
+                with contextlib.suppress(Exception):
+                    self.store.conn.rollback()
             raise
-        finally:
-            self.store.commit()
+        self.store.commit()
         return n
 
     def finish(self, *, publish: bool = True) -> None:

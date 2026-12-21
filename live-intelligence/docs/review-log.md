@@ -415,3 +415,19 @@ reproduced every figure in `data/eval/r11/kill_sensitivity.json` and the replay 
 |---|---|---|---|---|
 | 1 | P2 | The first continuation frame is published before its commit; if the commit fails, the database and engine are restored but the overlay keeps the rolled-back live frame | On any failure before the continuation is confirmed, the restored final state is published again (a publish failure there does not mask the original error); test with a failing first commit (D45d) | Fixed |
 
+## Late decisions, round 5, owner-approved ([report](reviews/live-intelligence-late-r5.md))
+
+Range `ea7693e..4195725`, broader `47eba21..4195725`. Verdict "do not sign off", on two P1
+and four P2. Round-4 #1 is resolved for its reproduction; #3 and #4 below are what remained of
+it. Codex again reproduced every figure in `data/eval/r11/kill_sensitivity.json` and the
+replay measurements.
+
+| # | Severity | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P1 | A provisional match ID being confirmed changes the match key; `StructureFeed` took that for a new match, made a new tracker, and counted the same structures again (85214988: 2 amber walkers lost against 1, 4 sapphire against 3) | Confirmed. The feed now resets only when the match object changes; on a key change it keeps its tracker, late losses and mismatch state. Tests: a rename keeps one tracker and one loss; another match gets a new tracker (D45e) | Fixed |
+| 2 | P1 | After an accepted result, a returning HUD of the same match was still processed as live play: a death at the final second was counted and the overlay went back to live with a probability | Confirmed. Once a result is accepted (not voided), frames of that match are post-game: no events, no features. A new match ID still starts the next game. Tests: returning HUD before, at and after the final clock; a voided result lets play go on; the next match starts (D45e) | Fixed |
+| 3 | P2 | A rejected continuation frame reached the bus before its commit, so its probability stayed in `/history` and could replace the debug frame | Confirmed. The first continuation frame's publication and debug image are held until its commit succeeds; a rejected frame is never published. Tests: latest and history unchanged after a failed commit; a held debug image is dropped (D45e) | Fixed |
+| 4 | P2 | A second commit failure stopped the recovery before it published; the final commit in `run` could also replace the original error | Confirmed. With nothing published before the commit (#3), recovery has nothing to undo on the bus. In quiet mode a failure of the rebuild or its commit is rolled back and ignored, and `run`'s own commit on the error path no longer raises over the error that stopped it. Tests: 1, 2 and every commit failing (D45e) | Fixed |
+| 5 | P2 | A revive already decided and dated after the final clock was not marked `after_result`, so it stayed published | Confirmed. `_uncount_after` amends every non-voided death past the final clock; only counted kills lower the total. Test: Codex's scenario (D45e) | Fixed |
+| 6 | P2 | After the clock stepped back, structure counts and tier-3 features still held a loss confirmed at a later second | Confirmed. `_structures_lost_at(faction, t)` leaves out objective events dated after `t` (late-join losses, which have no event, stay); features and published state share it. Test: 199, 200, 199, 200 (D45e) | Fixed |
+

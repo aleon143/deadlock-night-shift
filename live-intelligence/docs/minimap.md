@@ -259,6 +259,13 @@ commits them again, so a resumed pipeline reads with the same geometry as an uni
 one (Codex late r2 #1: without this, a resume at 9142 in `dzTBAt8Ec7c` declared amber's patron
 lost).
 
+**One tracker per match, not per key (Codex late r5 #1).** A match first seen without its
+ID gets a provisional key, renamed when the ID is read. `StructureFeed` keeps its tracker
+across that rename and starts a new one only for another match; resetting on the rename had
+counted the same structures twice (85214988: 2 amber walkers lost against the API's 1).
+Structure counts in features and published state are as of the tick's clock: a loss
+confirmed at a later second is left out after the clock steps back (Codex late r5 #6).
+
 ## Limits and what is not verified
 
 - **Low-health structures.** An icon drained below about 30% that is neither attacked nor

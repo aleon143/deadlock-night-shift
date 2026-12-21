@@ -55,6 +55,7 @@ class StructureFeed:
     def reset(self) -> None:
         self.tracker: Any = None
         self.match_key: str | None = None
+        self.match: Any = None  # the match object the tracker belongs to
         self.late_lost: set[str] = set()
         self.first_game_t: float | None = None
         self.mismatch: str | None = None  # why structure state is off for this match
@@ -79,10 +80,14 @@ class StructureFeed:
             reader.commit(fills)
         t = tick.clock.game_time_s
         m = tick.match
-        if self.match_key != m.match_key:
+        if self.match is not m:
+            # Another match. The same match getting its confirmed ID changes only its key: the
+            # tracker and the losses it counted stay (Codex late r5 #1: a reset there
+            # counted the same structures again).
             self.reset()
             self.tracker = self.tracker_factory(fps=self.fps)
-            self.match_key, self.first_game_t = m.match_key, t
+            self.match, self.first_game_t = m, t
+        self.match_key = m.match_key
         if self.mismatch is not None:
             return
         was_known = m.objectives_observed

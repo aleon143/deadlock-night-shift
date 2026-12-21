@@ -231,9 +231,10 @@ def test_f_a_source_failing_to_start_keeps_the_settled_recording():
     assert p.store.finished("src") and stored_deaths(p) == 1
 
 
-def test_f_a_first_frame_failing_after_the_periodic_commit_boundary_keeps_the_recording():
+def test_f_a_first_frame_on_the_periodic_commit_boundary_is_committed_before_it_is_published():
     # Codex late r3 #2 B: 320 stored observations put the first new frame on the default
-    # commit boundary; its publication then fails.
+    # commit boundary. Since Codex late r5 #3 the frame is published only after its commit,
+    # so a publication failure leaves the continuation stored, not half-done.
     from test_week52_r3 import revive_stream
 
     stream = revive_stream([(2, 310)], lines=[(311, 6)], n=320)
@@ -241,18 +242,29 @@ def test_f_a_first_frame_failing_after_the_periodic_commit_boundary_keeps_the_re
     p.run(frames)
     assert stored_deaths(p) == 1
     p.resume(continuing=True)
+    commits = []
+    real_commit = p.store.commit
+
+    def commit():
+        commits.append(p.bus.published if hasattr(p.bus, "published") else None)
+        real_commit()
 
     class FailingBus:
+        published = False
+
         def publish(self, _snapshot):
+            FailingBus.published = True
             raise RuntimeError("subscriber gone")
 
     p.bus = FailingBus()
+    p.store.commit = commit
     more = dataclasses.replace(stream[-1], video_time_s=stream[-1].video_time_s + 1.0)
     with pytest.raises(RuntimeError):
         p.run(iter([more]), ends_recording=False)
-    assert p.store.finished("src") and stored_deaths(p) == 1
+    assert commits and commits[0] is False  # committed before anything was published
+    assert not p.store.finished("src")
     n = p.store.conn.execute("SELECT count(*) FROM observations").fetchone()[0]
-    assert n == len(stream)
+    assert n == len(stream) + 1
 
 
 def test_f_an_empty_continuation_publishes_the_restored_final_state():
@@ -269,8 +281,9 @@ def test_f_an_empty_continuation_publishes_the_restored_final_state():
     assert latest["sides"]["sapphire"]["kills"] == 1
 
 
-def test_f_a_failed_continuation_commit_republishes_the_restored_state():
-    # Codex late r4 #1: the first new frame is published, then its commit fails.
+def test_f_a_failed_continuation_commit_publishes_nothing_of_the_frame():
+    # Codex late r4 #1, and r5 #3: the first new frame's commit fails; it was never
+    # published (a bus attached after the settled run has seen nothing).
     import sqlite3
 
     from test_week52_r3 import revive_stream
@@ -304,6 +317,5 @@ def test_f_a_failed_continuation_commit_republishes_the_restored_state():
         p.run(iter([more]), ends_recording=False)
     p.store.conn = real
     assert p.store.finished("src") and stored_deaths(p) == 1
-    latest = p.bus.latest()
-    assert latest["phase"] == "finished" and latest["sides"]["sapphire"]["kills"] == 1
+    assert p.bus.latest() is None
     assert p.last_snapshot["phase"] == "finished"
