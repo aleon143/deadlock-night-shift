@@ -33,9 +33,10 @@ honest reason, not a plan.
    **Alive reader, late errors** (`docs/reports/alive-accuracy.md`): the three long late runs
    were checked by eye. They are mostly API truth errors: a titan loss cuts the dead side's
    respawn timers on screen, which `death_duration_s` ignores. With those seconds left out,
-   no run of 2+ off lasts over 4 s. Left: (a) a yellow status badge hid two dead portraits for
-   about 5 s in 109111762; count how often it hides a death in the ten scans, then fix if it
-   recurs. (b) The training features take alive from the same `death_details`, so after a
+   no run of 2+ off lasts over 4 s. Left: (a) a yellow status badge over dead portraits makes the
+   reader count them alive: 5 runs, 20 side-seconds in ten games (`scripts/badge_misses.py`),
+   all after 28 min, 2-6 s each. Fix: treat a badged portrait as unreadable and keep its last
+   state. (b) The training features take alive from the same `death_details`, so after a
    titan falls they count players dead up to 20 s too long; apply the titan cut in
    `ml/features.py`, refit and compare.
 1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed

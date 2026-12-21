@@ -140,8 +140,8 @@ side-seconds:
 | API truth as is | 93.2 % | 99.6 % | 62 | 147 | 23 s |
 | Titan-cut window left out | 93.6 % | 99.8 % | 53 | 80 | 4 s |
 
-The badge error in 109111762 falls inside the left-out window, so the corrected numbers do
-not count it. It is a real error of 2 players for about 5 s.
+The badge error in 109111762 falls after the left-out window, so the corrected numbers count
+it: it is the 4 s run (1762 to 1765 s, 2 players too many).
 
 The model's training features take alive counts from the same `death_details`, so they
 carry the same late bias: a side that just lost its titan counts players dead up to 20 s
@@ -273,5 +273,44 @@ A target supported by these numbers: **within ±1 on at least 99 % of seconds (n
 deaths and respawns shown within 5 s (now 98 % and 97 %), and no error of 2 or more lasting
 over 5 s after 20 minutes (3 runs against the API as is; none with the titan-cut window left
 out).** The first two are met. The third is met once the API's titan fault is allowed for.
-What is left for the alive reader is the status badge over portraits: count how often it
-hides a death before deciding on a fix.
+What is left for the alive reader is the status badge over portraits, counted below.
+
+## The status badge over portraits (added 2026-12-20)
+
+`scripts/badge_misses.py` finds the badge in every in-game second of the ten games: a portrait
+whose box is at least 8 % badge yellow (badged portraits measure 15 to 16 %, clean ones 0 %).
+A second counts as a **badge miss** when the engine shows more players alive than the API did
+at any time in the last 3 s, the second is outside the titan-loss window, and a badged
+portrait of that side is read alive. The comparison is by count, not by player.
+
+| | Count |
+|---|---|
+| Side-seconds checked | 35,828 |
+| Side-seconds with a badge on a portrait | 95 |
+| Badged portrait-seconds read alive / dead | 117 / 45 |
+| Over-count side-seconds (beyond 3 s lag, outside titan window) | 211 |
+| Badge misses | 20 side-seconds in 5 runs |
+
+The 5 runs, all sapphire, all checked by eye on the strips. In every one the badged portraits
+are dead players whose countdown shows through the badge:
+
+| Game | Game time | Video | Seconds |
+|---|---|---|---|
+| 109111762 | 1762-1765 s | 2776 | 4 |
+| 112714806 | 1709-1712 s | 5470 | 4 |
+| 85214988 | 2048-2053 s | 2988 | 6 |
+| 85225088 | 2184-2187 s | 6307 | 4 |
+| 85234319 | 2115-2116 s | 9226 | 2 |
+
+The badge shows in eight of the ten games. The misses are in five of them, all after 28 min,
+with the badge over players already dead (in 112714806 and the week-40 games it sits on most
+of a wiped side). It also shows over living players (109111762 at video 2749). Week 52 has 4
+badged portrait-seconds and no misses.
+
+What it costs: 20 side-seconds of 35,828 (0.06 %), and 9.5 % of the over-count seconds left
+after lag and the titan window. Each run is 1 or 2 players too many for 2 to 6 s, late in
+the game, where an alive error weighs most (9 points a player at 40 min, tier 3). That is
+below the 5 s target in every case but one (85214988, 6 s).
+
+A fix would treat a badged portrait as unreadable and keep its last state, as the engine
+already does for other misreads, instead of letting it flip to alive.

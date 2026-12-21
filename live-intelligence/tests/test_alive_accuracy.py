@@ -105,3 +105,34 @@ def test_titan_uncertain_covers_titan_fall_to_api_respawn_of_the_dead_only():
     assert aa.titan_uncertain(deaths, []) == set()
     # two dead at the fall: the window runs to the later API respawn
     assert max(aa.titan_uncertain([(1700, 70, 1), (1720, 65, 2)], [1735])) == 1784
+
+
+_bspec = importlib.util.spec_from_file_location(
+    "badge_misses", Path(__file__).parents[1] / "scripts" / "badge_misses.py"
+)
+bm = importlib.util.module_from_spec(_bspec)
+_bspec.loader.exec_module(bm)
+
+
+def test_badge_yellow_share_counts_badge_yellow_not_countdown_red():
+    import numpy as np
+
+    crop = np.zeros((86, 80, 3), np.uint8)
+    crop[36:56, 8:72] = (0, 230, 250)  # BGR badge yellow
+    crop[60:80, 30:50] = (30, 60, 240)  # red countdown digit
+    share = bm.yellow_share(crop)
+    assert abs(share - 20 * 64 / (86 * 80)) < 1e-9
+    assert share >= bm.BADGE_MIN_SHARE
+    crop[36:56, 8:72] = 0
+    assert bm.yellow_share(crop) == 0.0
+
+
+def test_badge_over_count_ignores_the_lag_window_and_unknowns():
+    assert bm.over_count(5, [4, 4, 5, 5]) is False  # API had 5 within the lag window
+    assert bm.over_count(5, [4, 4, 4, 4]) is True
+    assert bm.over_count(None, [0, 0, 0, 0]) is False
+
+
+def test_badge_runs_join_short_gaps():
+    assert bm.runs([5, 1, 2, 4, 9]) == [(1, 5), (9, 9)]
+    assert bm.runs([]) == []
