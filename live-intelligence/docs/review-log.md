@@ -431,3 +431,20 @@ replay measurements.
 | 5 | P2 | A revive already decided and dated after the final clock was not marked `after_result`, so it stayed published | Confirmed. `_uncount_after` amends every non-voided death past the final clock; only counted kills lower the total. Test: Codex's scenario (D45e) | Fixed |
 | 6 | P2 | After the clock stepped back, structure counts and tier-3 features still held a loss confirmed at a later second | Confirmed. `_structures_lost_at(faction, t)` leaves out objective events dated after `t` (late-join losses, which have no event, stay); features and published state share it. Test: 199, 200, 199, 200 (D45e) | Fixed |
 
+## Late decisions, round 6, the last owner-approved ([report](reviews/live-intelligence-late-r6.md))
+
+Range `4195725..4add55f`. Verdict "do not sign off", on two P1 and five P2. Round-5 #1, #3,
+#4, #5 and #6 resolved; #2 partly (health still `live`; the guard blocked later games, #1,
+#2 and #5 below). Five of the new findings are side effects of the round-5 result guard.
+#7 corrects a D45e claim.
+
+| # | Severity | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P1 | An unnamed match's accepted result: a different ID read afterwards was attached to the ended match, and the guard then suppressed that new game | Confirmed. The match stores the ID its scoreboard named; an unnamed match with a result takes only that ID, and any other confirmed ID starts a new match. Tests: another ID starts a game with features; the same ID still names the finished one (D45f) | Fixed |
+| 2 | P1 | An ID read on the ended game's returning HUD made a later clock reset look like a rerun of it, so the next unnamed game was held as a replay | Confirmed. A rerun now needs the old ID read after the last returning-HUD frame, on the restarted clock track. Test: Codex's stream, a new unnamed match at 1180 (D45f) | Fixed |
+| 3 | P2 | The result's event ID changed when a correction named the match earlier, so a `void_event` stopped applying and the guard blocked play the operator had restored | Confirmed. The result's ID is keyed on the match ID or, for an unnamed match, the ID its scoreboard read: the same either way. Results of unnamed matches get new IDs (no stored correction refers to the old ones). Test: the void holds with and without a `set_match_id` correction (D45f) | Fixed |
+| 4 | P2 | After a step back, the clock-filtered structure counts could break lane order (a walker without its guardian) and still feed tier 3 | Confirmed. `_structures_known_at(t)` applies D37's lane-order check to the clock-filtered counts of both sides; features and state share it. Test: walker at 499, guardian at 500, read at 499: withheld (D45f) | Fixed |
+| 5 | P2 | A returning HUD after the result was served `live` ("clock reading pending"), then `stale` | Confirmed. `post_game` ticks are `idle` ("result in") in `_health`. Test through the pipeline (D45f) | Fixed |
+| 6 | P2 | The round-5 error path rolled back an ordinary batch when its cleanup commit failed, losing frames already published | Confirmed. The cleanup commit's failure is suppressed without a rollback, so the caller's commit keeps the frames; a rejected continuation is still rolled back by `_restore_finished`. Test: 10 of 10 observations kept (D45f) | Fixed |
+| 7 | P2 | D45e said replay numbers were unchanged; the tracker fix raised tier-3 eligible seconds 11,116 -> 11,138 | Confirmed: D45e checked kills one-to-one and the tier-3 snapshots, not the per-second population. Regenerated as `data/eval/r12/kill_sensitivity.json`; report and D45e corrected | Fixed |
+

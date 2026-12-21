@@ -161,7 +161,7 @@ in that game, outside the window, and moved the probability by 0.003 or less.
 moments a kill is wrong. At every clocked second before the API's end, the engine's own
 features (replay with the minimap, as live) were scored as they are and with the four kill
 values replaced by the API's at that second (counted from `death_details`). A tier is scored
-on the seconds where every input it needs was read: 11,116 seconds of 7 games at tier 3
+on the seconds where every input it needs was read: 11,138 seconds of 7 games at tier 3
 (kills unknown in the other three), 2,146 of them with a kill error. The features scored here
 are the engine's own (`weak`); the API supplies only the replacement kill values.
 
@@ -220,7 +220,10 @@ cannot tell kill errors apart from no error.
   k = 8 is in the table.
 - **Engine version.** The replays ran on the current branch; the first-span souls gain fix
   (Codex late r1 #5) added tier-2 and tier-3 seconds to the per-second population (10,529 ->
-  11,116 at tier 3) without changing the kill errors. At snapshots the
+  11,116 at tier 3) without changing the kill errors. The structure tracker kept across a
+  provisional ID's confirmation (D45e) added 22 more (11,138: 85214988 7, 112691800 7,
+  109111762 8), none with a kill error; p90 and max unchanged
+  (`data/eval/r12/kill_sensitivity.json`, Codex late r6 #7). At snapshots the
   errors are not the same as the final ones: 109130915 and 100502891 are exact at the end
   but one kill short at one snapshot each.
 - **Fitted measurements.** These describe model v5 on DLNS snapshots and are not a claim

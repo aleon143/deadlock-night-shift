@@ -217,6 +217,9 @@ class MatchState:
     )
     objectives_observed: bool = False
     end_read: bool = False  # the scoreboard was read (its event may have been voided)
+    # The match ID the accepted scoreboard named: the result's identity, and the only ID a
+    # provisional match may take once its result is in (Codex late r6 #1, #3).
+    scoreboard_match_id: int | None = None
     winner: str | None = None  # faction, once the post-game scoreboard was read
     final_game_time_s: int | None = None
 
@@ -258,6 +261,8 @@ class Engine:
         self._hold_ok = 0
         self._last_read: int | None = None
         self._last_read_v: float | None = None
+        # Last video time a HUD of a game whose result is in was shown (Codex late r6 #2).
+        self._post_result_v: float | None = None
         self._hold_since_v = 0.0
         self._hold_by_break = False
         self._last_hud_v: float | None = None
@@ -345,6 +350,7 @@ class Engine:
             # week-40 r1 #9).
             self._carry += self._settle_pending()
         self._reset_trackers()
+        self._post_result_v = None
         if not keep_clock:
             self.clock.reset()
         self._postgame_votes.reset()
@@ -490,6 +496,15 @@ class Engine:
             match_id, known, share = confirmed
             self._conf["match_id"] = share
             if self.match is None:
+                self._start_match(obs.video_time_s, match_id)
+                started = True
+            elif (
+                self.match.match_id is None
+                and self.match.winner is not None
+                and self.match.scoreboard_match_id != match_id
+            ):
+                # The unnamed game's result was read for another ID: this is a new game, and
+                # the result is never renamed onto it (Codex late r6 #1).
                 self._start_match(obs.video_time_s, match_id)
                 started = True
             elif self.match.match_id is None:
@@ -668,12 +683,16 @@ class Engine:
         return e
 
     def _end_event_id(self, video_time_s: float) -> str:
-        """The result's event ID: one per match, whichever scoreboard frame it was read on."""
+        """The result's event ID: one per match, whichever scoreboard frame it was read on.
+        Keyed on the match ID, or for a match not yet named on the ID its scoreboard reads, so
+        it stays the same when the ID is learnt later or set by a correction, and a void of
+        it still applies (Codex late r6 #3)."""
         m = self.match
         assert m is not None
-        if m.match_id is None:
+        mid = m.match_id if m.match_id is not None else m.scoreboard_match_id
+        if mid is None:
             return self._event_id("match_end", "match", video_time_s)
-        raw = f"{self.source_id}|match_end|{m.match_id}"
+        raw = f"{self.source_id}|match_end|{mid}"
         return hashlib.sha1(raw.encode()).hexdigest()[:16]
 
     def _coverage_break(self, m: MatchState, game_time_s: int) -> None:
@@ -1211,6 +1230,7 @@ class Engine:
         final_t = pg.get("game_time_s")
         if final_t is None and self._last_live is not None:
             final_t = self._last_live[0]
+        m.scoreboard_match_id = pg["match_id"]
         # A result the operator voided is no result: it decides and bounds no death; deaths
         # still waiting keep waiting (Codex late r3 #1).
         voided = self._end_event_id(obs.video_time_s) in self.voided
@@ -1302,6 +1322,7 @@ class Engine:
                 and self._last_read == m.match_id
                 and self._last_read_v is not None
                 and self._last_read_v > self._last_live[1]
+                and (self._post_result_v is None or self._last_read_v > self._post_result_v)
             ):
                 # The clock started over while the screen kept showing this game's own ID:
                 # the same game is being aired again. It is finished; what follows is a
@@ -1324,7 +1345,9 @@ class Engine:
         if m.winner is not None and not new_match:
             # The result is in (accepted, not voided): the game is over, and a HUD of it that
             # comes back changes nothing; another game is still found by its ID or a clock
-            # reset above (Codex late r5 #2).
+            # reset above (Codex late r5 #2). An ID read on it says nothing about a clock
+            # that starts over later (Codex late r6 #2).
+            self._post_result_v = obs.video_time_s
             return self._tick(obs, "post_game", ClockDecision("no_reading", None), [])
         m.last_video_time_s = obs.video_time_s
         sides_ok = self._update_sides(obs)
@@ -1607,7 +1630,7 @@ class Engine:
             f[f"{faction}_souls_top_share"] = share
             f[f"{faction}_souls_spread"] = spread
             lost = self._structures_lost_at(faction, t)
-            obj = m.objectives_observed
+            obj = self._structures_known_at(t)
             f[f"{faction}_guardians_lost"] = float(lost.get("guardian", 0)) if obj else None
             f[f"{faction}_walkers_lost"] = float(lost.get("walker", 0)) if obj else None
             f[f"{faction}_base_lost"] = (
@@ -1655,6 +1678,17 @@ class Engine:
                 kind = e.subject.split(":")[1]
                 lost[kind] = max(lost.get(kind, 0) - 1, 0)
         return lost
+
+    def _structures_known_at(self, t: int | None) -> bool:
+        """Structure counts are stated at `t` only if known and, as of `t`, in lane order on
+        both sides: D37's guard applied to the clock-filtered counts (Codex late r6 #4)."""
+        from dlns_live.engine.structures import out_of_order
+
+        m = self.match
+        assert m is not None
+        if not m.objectives_observed:
+            return False
+        return not any(out_of_order(self._structures_lost_at(f, t)) for f in FACTIONS)
 
     def _uncount_after(self, final_t: int | None) -> list[Event]:
         """Kills counted earlier but dated after the result's final clock (the clock stepped
@@ -1717,7 +1751,7 @@ class Engine:
                 ),
                 "alive": self._alive(faction),
                 "structures_lost": self._structures_lost_at(faction, t)
-                if m.objectives_observed
+                if self._structures_known_at(t)
                 else None,
             }
         recent = []

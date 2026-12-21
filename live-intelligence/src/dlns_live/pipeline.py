@@ -424,6 +424,10 @@ class Pipeline:
             status, reason = "idle", "no game HUD on screen"
         elif tick.phase == "replay":
             status, reason = "idle", "replay on screen"
+        elif tick.phase == "post_game":
+            # The result is in; a HUD of the game coming back is not live play (Codex late
+            # r6 #5).
+            status, reason = "idle", "result in"
         elif tick.clock.game_time_s is None:
             if self._last_trusted_v is None:
                 status, reason = "unreliable", f"game clock not confirmed ({tick.clock.status})"
@@ -530,12 +534,12 @@ class Pipeline:
                 # Failed before any new frame was accepted; nothing of it was published.
                 self._restore_finished(quiet=True)
             # Keep what was processed, but a commit that fails too must not replace the
-            # error that stopped the run (Codex late r5 #4).
-            try:
+            # error that stopped the run (Codex late r5 #4). Its transaction is left open,
+            # not rolled back: those frames were published, and the caller's commit can
+            # still keep them (Codex late r6 #6). A rejected continuation was already rolled
+            # back above.
+            with contextlib.suppress(Exception):
                 self.store.commit()
-            except Exception:
-                with contextlib.suppress(Exception):
-                    self.store.conn.rollback()
             raise
         self.store.commit()
         return n

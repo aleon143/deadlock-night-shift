@@ -219,3 +219,113 @@ def test_3_the_debug_frame_of_a_rejected_frame_is_not_shown():
     p._held_debug = (np.zeros((4, 4, 3), np.uint8), snap)
     p._restore_finished(quiet=True)
     assert p.debug_frame() == b"settled" and p._held_debug is None
+
+
+# --- Codex late r6 -----------------------------------------------------------------------------
+
+
+def provisional_result():
+    return [
+        *game(1000, 1779, 20, static=False),
+        obs(1020, None, in_game=False),
+        postgame(1021, 1800),
+        postgame(1022, 1800),
+    ]
+
+
+def test_r6_1_a_provisional_result_is_not_renamed_onto_another_game():
+    engine, ticks = run([*provisional_result(), *game(1100, 1801, 15, match_id=112714806)])
+    assert engine.match.match_id == 112714806 and engine.match.winner is None
+    assert ticks[-1].phase == "in_game" and ticks[-1].features is not None
+    assert ticks[-1].clock.game_time_s is not None
+
+
+def test_r6_1_the_same_games_id_still_names_it():
+    engine, ticks = run([*provisional_result(), *game(1100, 1800, 3)])
+    assert engine.match.match_id == 112691800 and engine.match.winner == "amber"
+    assert ticks[-1].phase == "post_game"
+
+
+def test_r6_2_a_returning_hud_does_not_make_the_next_game_a_rerun():
+    stream = [*game(1000, 1779, 20), postgame(1020, 1800), postgame(1021, 1800)]
+    stream += game(1023, 1799, 2) + game(1030, 0, 170, match_id=None)
+    engine, ticks = run(stream)
+    t = next(t for t in ticks if t.video_time_s == 1180)
+    assert t.phase == "in_game" and engine.match.match_id is None
+    assert engine.match.winner is None
+
+
+def test_r6_3_a_void_survives_the_id_being_set_by_a_correction():
+    returning_hud = [obs(1040 + i, 1799 + i, dead={("left", 2)}) for i in range(10)]
+    stream = [*provisional_result(), *returning_hud]
+    first, _ = run(stream)
+    end_id = next(e.event_id for e in first.match.events if e.type == "match_end")
+    void = {"kind": "void_event", "payload": {"event_id": end_id}}
+    named = {
+        "kind": "set_match_id",
+        "payload": {"match_id": 112691800, "from_s": 1000, "to_s": 1019},
+    }
+    for corrections in ([void], [void, named]):
+        engine, ticks = run(stream, corrections=corrections)
+        end = next(e for e in engine.match.events if e.type == "match_end")
+        assert end.event_id == end_id and end.status == "voided", corrections
+        assert engine.match.winner is None and ticks[-1].phase == "in_game"
+
+
+def test_r6_4_a_step_back_never_states_counts_out_of_lane_order():
+    engine = Engine("test", REGISTRY)
+    for o in game(1000, 480, 20):
+        engine.process(o)
+    engine.match.objectives_observed = True
+    engine.apply_structure_events([("amber:walker:left", 1019.0)], 499)
+    engine.apply_structure_events([("amber:guardian:left", 1020.0)], 500)
+    assert engine._structures_known_at(500)
+    assert not engine._structures_known_at(499)  # a walker without its guardian
+    tick = engine.process(obs(1021, 499))
+    assert tick.state["sides"]["amber"]["structures_lost"] is None
+    if tick.features is not None:
+        assert tick.features["amber_walkers_lost"] is None
+
+
+def test_r6_5_a_returning_hud_after_the_result_is_idle():
+    from test_week52_r3 import pipeline_with
+
+    stream = [*game(1000, 1779, 20), postgame(1020, 1800), postgame(1021, 1800)]
+    stream += [obs(1023 + i, 1800) for i in range(7)]
+    p, frames = pipeline_with(stream)
+    snaps = [p.process_frame(o) for o in frames]
+    for s in snaps[-7:]:
+        assert s["phase"] == "post_game" and s["health"]["status"] == "idle", s["health"]
+
+
+def test_r6_6_a_failed_cleanup_commit_keeps_published_frames_for_the_caller():
+    from test_week52_r3 import pipeline_with
+
+    p, _ = pipeline_with([])
+    real = p.store.conn
+    failing = [False]
+
+    class CleanupCommitFails:
+        """Periodic commits pass; the run's cleanup commit after the error fails once."""
+
+        def __getattr__(self, name):
+            return getattr(real, name)
+
+        def commit(self):
+            if failing[0]:
+                failing[0] = False
+                raise sqlite3.OperationalError("disk I/O error")
+            real.commit()
+
+    def source():
+        yield from game(1000, 0, 10)
+        failing[0] = True
+        raise ValueError("capture lost")
+
+    p.store.conn = CleanupCommitFails()
+    with pytest.raises(ValueError, match="capture lost"):
+        p.run(source(), ends_recording=False)
+    p.store.conn = real
+    p.store.commit()  # as the CLI does
+    n = p.store.conn.execute("SELECT count(*) FROM observations").fetchone()[0]
+    assert n == 10
