@@ -57,7 +57,7 @@ test.describe('component gallery', () => {
     await expect(souls.locator('.plot svg')).toBeVisible();
     await souls.getByRole('button', { name: 'Show as table' }).click();
     await expect(page.getByRole('table', { name: /Souls lead/ })).toBeVisible();
-    await expect(page.getByRole('cell', { name: /First guardian \(yellow\): AUSKR/ })).toBeVisible();
+    await expect(page.getByRole('cell', { name: /First guardian \(yellow\): taken by AUSKR/ })).toBeVisible();
     // And back: the chart is drawn again, not left blank.
     await souls.getByRole('button', { name: 'Show as chart' }).click();
     await expect(souls.locator('.plot svg')).toBeVisible();

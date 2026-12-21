@@ -73,7 +73,8 @@ const markers = [
 const objectiveColumns: Column[] = [
   { key: 'objective', label: 'Objective', sortable: true },
   { key: 'lane', label: 'Lane', sortable: true },
-  { key: 'owner', label: 'Owner', title: 'Side the objective belongs to', sortable: true },
+  { key: 'taken_by', label: 'Taken by', title: 'Team that destroyed it (the data names the team, not the player)', sortable: true },
+  { key: 'owner', label: 'Lost by', title: 'Team the objective belonged to', sortable: true },
   { key: 'destroyed', label: 'Destroyed', title: 'Game time it fell', sortable: true, defaultDirection: 'ascending' },
   { key: 'first_damage', label: 'First hit', title: 'Game time of the first player damage', sortable: true, defaultDirection: 'ascending' },
   { key: 'damage', label: 'Player damage', title: 'Damage players dealt to it', kind: 'int', sortable: true },
@@ -84,6 +85,11 @@ const objectiveRows: TableRow[] = m.objectives.map((o, i) => ({
   cells: {
     objective: { text: OBJECTIVE_LABELS[o.kind], sub: o.name },
     lane: { text: laneText(o.lane), sort: o.lane.value === null ? 9 : ['left', 'center', 'right'].indexOf(o.lane.value) },
+    // Standing objectives were taken by nobody; they sort last.
+    taken_by:
+      o.destroyed_s.value === null
+        ? { text: 'Still standing', sort: null }
+        : { text: teamName(o.taken_by_side), sub: SIDE_LABELS[o.taken_by_side], side: o.taken_by_side },
     owner: { text: teamName(o.lost_by_side), sub: SIDE_LABELS[o.lost_by_side], side: o.lost_by_side },
     // Objectives that never fell (or were never hit) sort after every time, ascending.
     destroyed: { text: timeOr(o.destroyed_s), sort: o.destroyed_s.value ?? Number.MAX_SAFE_INTEGER },

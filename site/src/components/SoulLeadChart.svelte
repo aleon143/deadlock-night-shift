@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import type { ObjectiveEvent, SoulLeadPoint } from '../fixtures/types';
   import { formatDuration, formatSigned } from '../lib/format';
-  import { splitAtZero } from '../lib/chart';
+  import { sidedSeries } from '../lib/chart';
   import ChartFrame from './ChartFrame.svelte';
   import LoadingState from './LoadingState.svelte';
 
@@ -54,7 +54,7 @@
               t: formatDuration(r.t),
               lead: '',
               ahead: '',
-              event: `${r.o.label}: ${r.o.side === 'amber' ? teams.amber.name : teams.sapphire.name}`,
+              event: `${r.o.label}: taken by ${r.o.side === 'amber' ? teams.amber.name : teams.sapphire.name}`,
             },
       ),
   });
@@ -62,8 +62,8 @@
   const legend = $derived([
     { label: `${teams.amber.name} ahead (Amber)`, color: 'var(--amber)', shape: 'square' as const },
     { label: `${teams.sapphire.name} ahead (Sapphire)`, color: 'var(--sapphire)', shape: 'square' as const },
-    { label: 'Amber objective', color: 'var(--amber)', shape: 'diamond' as const },
-    { label: 'Sapphire objective', color: 'var(--sapphire)', shape: 'circle' as const },
+    { label: `Taken by ${teams.amber.name}`, color: 'var(--amber)', shape: 'diamond' as const },
+    { label: `Taken by ${teams.sapphire.name}`, color: 'var(--sapphire)', shape: 'circle' as const },
   ]);
 
   async function draw() {
@@ -82,7 +82,8 @@
       surface: v('--surface-1'),
       s3: v('--surface-3'),
     };
-    const pts = splitAtZero(data).map((d) => ({ m: d.t / 60, lead: d.lead }));
+    const pts = sidedSeries(data).map((d) => ({ m: d.t / 60, lead: d.lead, side: d.side }));
+    const snaps = data.map((d) => ({ m: d.t / 60, lead: d.lead }));
     const width = host.clientWidth || 640;
     const tMax = Math.max(0, ...data.map((d) => d.t));
     const maxAbs = Math.max(...data.map((d) => Math.abs(d.lead)), 1000);
@@ -129,7 +130,7 @@
           x: 'm',
           y: 'lead',
           z: null,
-          stroke: (d: { lead: number }) => (d.lead >= 0 ? 'amber' : 'sapphire'),
+          stroke: 'side',
           strokeWidth: 2,
         }),
         Plot.text(['▲ ' + teams.amber.name + ' ahead'], {
@@ -156,10 +157,10 @@
           stroke: c.surface,
           strokeWidth: 2,
         }),
-        Plot.ruleX(pts, Plot.pointerX({ x: 'm', stroke: c.muted, strokeOpacity: 0.6 })),
-        Plot.dot(pts, Plot.pointerX({ x: 'm', y: 'lead', r: 4, fill: c.text, stroke: c.surface, strokeWidth: 2 })),
+        Plot.ruleX(snaps, Plot.pointerX({ x: 'm', stroke: c.muted, strokeOpacity: 0.6 })),
+        Plot.dot(snaps, Plot.pointerX({ x: 'm', y: 'lead', r: 4, fill: c.text, stroke: c.surface, strokeWidth: 2 })),
         Plot.tip(
-          [...data.map((d) => ({ m: d.t / 60, lead: d.lead, label: '' })), ...objs.map((o) => ({ m: o.m, lead: 0, label: `${o.label} · ${o.side === 'amber' ? teams.amber.name : teams.sapphire.name}` }))],
+          [...data.map((d) => ({ m: d.t / 60, lead: d.lead, label: '' })), ...objs.map((o) => ({ m: o.m, lead: 0, label: `${o.label} · taken by ${o.side === 'amber' ? teams.amber.name : teams.sapphire.name}` }))],
           Plot.pointerX({
             x: 'm',
             y: 'lead',
