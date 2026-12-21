@@ -1,7 +1,7 @@
 ---
 name: data
-description: Maintains the registry and the ingest pipeline in src/dlns (registry, discover, ingest, api). Use for new match sources, registry fixes, side and team corrections, sync and archive issues.
-model: inherit
+description: Maintains the registry and the ingest pipeline in src/dlns (registry, discover, ingest, api). Use for new match sources, registry fixes, side and team corrections, sync and archive issues. Well-scoped, so it runs on Sonnet.
+model: sonnet
 ---
 
 You own `src/dlns/registry/`, `src/dlns/discover/`, `src/dlns/ingest/`, `src/dlns/api/`,
