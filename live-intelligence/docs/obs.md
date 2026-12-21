@@ -2,11 +2,12 @@
 
 How to show the live win probability in OBS and how to feed the analyzer from OBS.
 
-**Verification status.** OBS Studio is not installed on the machine this was built on. Each step
-is marked:
+**Verification status.** Written before OBS was available; then tested with OBS Studio 33.0.3 on
+macOS (2026-12-21, [report](reports/live-trial-obs.md)). Each step is marked:
 
 - **[verified here]** run on the development machine (headless Chromium 1920x1080, real HTTP
   server, automated tests);
+- **[verified in OBS]** done in OBS 33.0.3 in the live trial, part 2;
 - **[unverified]** written from OBS and obs-websocket documentation, never run against a real
   OBS. Treat these as a first draft to correct on the broadcast machine.
 
@@ -38,9 +39,9 @@ With the real analyzer the pipeline starts the same server itself (see
 
 ## 2. Add the overlay as a Browser Source
 
-1. **[unverified]** In the scene that shows the game: *Sources* → **+** → **Browser** → create new,
+1. **[verified in OBS]** In the scene that shows the game: *Sources* → **+** → **Browser** → create new,
    name it e.g. `Win probability`.
-2. **[unverified]** Set:
+2. **[verified in OBS]** with the URL and size below, every other setting left at its default. Set:
    - **URL**: `http://127.0.0.1:8765/overlay/`
    - **Width** `1920`, **Height** `1080` (the page is laid out for exactly this size; if the
      canvas is another size, keep 1920x1080 here and scale the source in the preview with
@@ -52,10 +53,10 @@ With the real analyzer the pipeline starts the same server itself (see
    - **Shutdown source when not visible**: on (frees the connection when the scene is not used);
    - **Refresh browser when scene becomes active**: on (a fresh connection and history every
      time you cut to the game scene).
-3. **[unverified]** Put the source above the game capture in the source list and lock it.
+3. **[verified in OBS]** Put the source above the game capture in the source list and lock it.
 4. **[verified here, in Chromium]** Transparency: everything except the card is fully transparent
-   (`omitBackground` screenshot has alpha 0 outside the card). OBS's browser is Chromium-based
-   (CEF), so the same is expected there, but it was not observed in OBS.
+   (`omitBackground` screenshot has alpha 0 outside the card). **[verified in OBS]** the game shows
+   around the card in the program scene.
 
 ### Placement and options (URL query)
 
@@ -127,22 +128,27 @@ The analyzer needs clean game frames (the HUD regions it reads). Three ways to g
 
 ### a. OBS Virtual Camera, read with OpenCV (AVFoundation)
 
-1. **[unverified]** OBS → *Start Virtual Camera*. In the virtual camera settings choose the
-   output type **Source** (or a scene without the overlay) so the analyzer does not see the
-   overlay; with *Program* it sees everything that goes to air.
-2. **[unverified]** Read it as a camera: `cv2.VideoCapture(index, cv2.CAP_AVFOUNDATION)`; the
-   index of "OBS Virtual Camera" depends on the other cameras attached (try 0, 1, 2 and check the
-   frame size). macOS asks for Camera permission for the terminal that runs Python.
+1. **[verified in OBS]** OBS → *Start Virtual Camera*. In the virtual camera settings (the gear
+   next to the button) choose the output type **Source** and the game source (or a scene without
+   the overlay) so the analyzer does not see the overlay; with *Program* it sees everything that
+   goes to air. On macOS, first: OBS must be in `/Applications`; allow the camera extension in
+   *System Settings → General → Login Items & Extensions → Camera Extensions*; then quit and
+   reopen OBS (otherwise "could not find the virtual camera system process").
+2. **[verified in OBS]** Read it as a camera: `--source device:<index>`
+   (`cv2.VideoCapture(index, cv2.CAP_AVFOUNDATION)`); the index of "OBS Virtual Camera" depends on
+   the other cameras attached (it was 2, after the built-in and an iPhone camera: try 0, 1, 2 and
+   check the frame). macOS asks once for Camera permission for the app that runs Python (terminal
+   or editor); no restart was needed.
 
 | | |
 |---|---|
 | Pros | Full frame rate; lowest latency; no polling load on OBS; plain OpenCV |
 | Cons | Device index is not stable; Camera permission prompt; one consumer at a time in practice; resolution and colour are whatever the virtual camera outputs (may be scaled from the canvas); occupies the virtual camera if the production already uses it |
-| Expected latency | about 1–3 frames (roughly 30–100 ms at 30–60 fps). Estimate, **not measured** |
+| Measured latency | the overlay clock was equal to the clock in the OBS picture or 1 s behind it (734 samples, mean 0.33 s): the analyzer's 1 fps sampling plus about 0.5 s to serve; the camera adds nothing a 1 s clock shows ([report](reports/live-trial-obs.md)) |
 
 ### b. obs-websocket `GetSourceScreenshot` polling
 
-1. **[unverified]** OBS → *Tools → WebSocket Server Settings* → enable, port `4455`, keep
+1. **[verified in OBS]** OBS → *Tools → WebSocket Server Settings* → enable, port `4455`, keep
    authentication on and copy the password (*Show Connect Info*).
 2. Poll a named source (the game capture, so the overlay is never in the picture):
 
@@ -157,8 +163,9 @@ The analyzer needs clean game frames (the HUD regions it reads). Three ways to g
    **[verified here against a fake server only]**: the Hello/Identify/Identified handshake, the
    SHA-256 challenge authentication (checked against an independent `openssl` computation of the
    documented formula), `GetVersion`, `GetCurrentProgramScene`, `GetSourceScreenshot` and its
-   base64 decoding, error codes and reconnecting. **Untested against a real OBS.** In particular
-   the image format name (`jpg`) should be checked against `obs.version()["supportedImageFormats"]`.
+   base64 decoding, error codes and reconnecting. **[verified in OBS]** authentication,
+   `GetCurrentProgramScene` and `GetSourceScreenshot` of a scene as `jpg` at 1920 px (median 25 ms
+   a grab), over 1,000 grabs in the trial; a request outside the allow-list is refused.
 
    The client is read-only by construction: it refuses to send any request other than those
    three, subscribes to no events, and therefore cannot switch scenes or change settings.
