@@ -27,7 +27,12 @@ from scipy.optimize import minimize
 from sklearn.linear_model import LogisticRegression
 
 from dlns_live.ml.context import CONTEXT_FEATURES, ContextModel
-from dlns_live.ml.features import MAX_TIER, tier_feature_keys
+from dlns_live.ml.features import (
+    MAX_TIER,
+    MID_BOSS_DECAY_TAUS_S,
+    MID_BOSS_RECENT_WINDOWS_S,
+    tier_feature_keys,
+)
 
 Getter = Callable[[str], Any]
 MANIFEST_SCHEMA = "dlns-live/model-manifest/3"  # 3: optional extras, context head and history
@@ -59,6 +64,17 @@ EXTRA_DERIVED: dict[str, tuple[tuple[str, ...], bool]] = {
     "dead_adv": (("amber_dead_s", "sapphire_dead_s"), True),
     "rejuv_diff": (("amber_rejuv_active", "sapphire_rejuv_active"), True),
 }
+# Opt-in Mid Boss recency (features.mid_boss_recency_at; docs/reports/mid-boss.md): claims in
+# the last N s, or exponentially decayed claims, amber minus sapphire. Monotone.
+MID_BOSS_RECENCY_DERIVED: dict[str, tuple[tuple[str, ...], bool]] = {
+    f"mid_boss_{kind}{n}_diff": (
+        (f"amber_mid_boss_{kind}_{n}s", f"sapphire_mid_boss_{kind}_{n}s"),
+        True,
+    )
+    for kind, values in (("recent", MID_BOSS_RECENT_WINDOWS_S), ("decay", MID_BOSS_DECAY_TAUS_S))
+    for n in values
+}
+EXTRA_DERIVED.update(MID_BOSS_RECENCY_DERIVED)
 
 
 def extra_keys(extras: tuple[str, ...]) -> tuple[str, ...]:
@@ -118,6 +134,9 @@ def derive(get: Getter, tier: int, extras: tuple[str, ...] = ()) -> dict[str, An
             out[name] = (get("sapphire_dead_s") - get("amber_dead_s")) / 60.0
         elif name == "rejuv_diff":
             out[name] = get("amber_rejuv_active") - get("sapphire_rejuv_active")
+        elif name in MID_BOSS_RECENCY_DERIVED:
+            amber_key, sapphire_key = MID_BOSS_RECENCY_DERIVED[name][0]
+            out[name] = get(amber_key) - get(sapphire_key)
         else:
             raise KeyError(f"unknown extra feature {name!r}")
     return out

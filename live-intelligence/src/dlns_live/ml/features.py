@@ -297,6 +297,52 @@ def extra_state_at(match: NormalizedMatch, index: int) -> dict[str, float]:
     return out
 
 
+# Opt-in Mid Boss recency features (docs/reports/mid-boss.md). Not part of the §2/§6.2 rows
+# and used by no shipped model: an experiment adds them with :func:`mid_boss_recency_at`.
+MID_BOSS_RECENT_WINDOWS_S: tuple[int, ...] = (120, 180, 300)
+MID_BOSS_DECAY_TAUS_S: tuple[int, ...] = (120, 180, 300)
+
+
+def mid_boss_recency_keys() -> tuple[str, ...]:
+    """Contract-style keys produced by :func:`mid_boss_recency_at`."""
+    names = [f"mid_boss_recent_{n}s" for n in MID_BOSS_RECENT_WINDOWS_S]
+    names += [f"mid_boss_decay_{tau}s" for tau in MID_BOSS_DECAY_TAUS_S]
+    return tuple(f"{side}_{name}" for name in names for side in SIDES)
+
+
+def recent_claims(
+    credit_times: list[float] | tuple[float, ...], t: float, window_s: float
+) -> float:
+    """Claims credited in ``(t - window_s, t]``. ``credit_times`` are the game times at which a
+    side's claims became observable: API kill time + :data:`MID_BOSS_CLAIM_DELAY_S` offline, the
+    engine's claim time ``ct`` live. A claim credited after ``t`` is never counted."""
+    return float(sum(1 for c in credit_times if t - window_s < c <= t))
+
+
+def decayed_claims(credit_times: list[float] | tuple[float, ...], t: float, tau_s: float) -> float:
+    """``sum exp(-(t - c) / tau_s)`` over claims credited at ``c <= t`` (1 at the claim)."""
+    return float(sum(math.exp(-(t - c) / tau_s) for c in credit_times if c <= t))
+
+
+def mid_boss_recency_at(match: NormalizedMatch, index: int) -> dict[str, float]:
+    """Recent and exponentially decayed Mid Boss claims per side at snapshot ``index``.
+
+    A claim is credited ``MID_BOSS_CLAIM_DELAY_S`` after the API's kill time, exactly as the
+    cumulative ``{side}_mid_boss`` count, so only information with time <= t is used.
+    """
+    t = match.snapshot_times[index]
+    out: dict[str, float] = {}
+    for team, side in enumerate(SIDES):
+        credits = tuple(
+            float(dt + MID_BOSS_CLAIM_DELAY_S) for claimed, dt in match.mid_boss if claimed == team
+        )
+        for n in MID_BOSS_RECENT_WINDOWS_S:
+            out[f"{side}_mid_boss_recent_{n}s"] = recent_claims(credits, t, n)
+        for tau in MID_BOSS_DECAY_TAUS_S:
+            out[f"{side}_mid_boss_decay_{tau}s"] = decayed_claims(credits, t, tau)
+    return out
+
+
 def snapshot_indices(match: NormalizedMatch) -> list[int]:
     """Snapshots that are safe to emit: never the last sample, never one at/after the end."""
     return [i for i, t in enumerate(match.snapshot_times[:-1]) if 0 < t < match.duration_s]

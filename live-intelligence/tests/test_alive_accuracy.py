@@ -1,0 +1,96 @@
+"""`scripts/alive_accuracy.py` pure logic on synthetic data (label_source = synthetic)."""
+
+import importlib.util
+from pathlib import Path
+
+import pandas as pd
+
+_spec = importlib.util.spec_from_file_location(
+    "alive_accuracy", Path(__file__).parents[1] / "scripts" / "alive_accuracy.py"
+)
+aa = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(aa)
+
+
+def test_api_alive_counts_distinct_players_in_half_open_intervals():
+    deaths = [(100, 10, 1), (105, 10, 1), (108, 4, 2)]  # slot 1 twice, overlapping
+    assert aa.api_alive_at(deaths, 99) == 6
+    assert aa.api_alive_at(deaths, 100) == 5
+    assert aa.api_alive_at(deaths, 108) == 4  # slot 1 counted once
+    assert aa.api_alive_at(deaths, 112) == 5  # slot 2 back at 108 + 4
+    assert aa.api_alive_at(deaths, 114) == 5  # slot 1 still dead from the second death
+    assert aa.api_alive_at(deaths, 115) == 6
+
+
+def test_error_distribution_clips_to_plus_minus_three():
+    assert aa.error_distribution([0, 0, 1, -1, 4, -5, 2]) == {
+        "-3": 1,
+        "-2": 0,
+        "-1": 1,
+        "0": 2,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+    }
+
+
+def test_unit_events_split_multi_steps_and_skip_gaps_and_unknowns():
+    series = {10: 6, 11: 4, 12: None, 13: 3, 14: 3, 20: 5, 21: 6}
+    # 10->11 two drops; 11->13 crosses an unknown; 14->20 is a 6 s gap; 20->21 one rise.
+    assert aa.unit_events(series, max_gap=3) == [(11, -1), (11, -1), (21, 1)]
+
+
+def test_pair_events_matches_nearest_same_sign_within_window():
+    api = [(100, -1), (200, 1), (300, -1)]
+    engine = [(102, -1), (101, 1), (199, 1), (203, 1), (340, -1)]
+    lags, missed, extra = aa.pair_events(api, engine, window=(-10, 20))
+    assert lags == [2, -1]  # the rise at 101 is the wrong sign for the drop at 100
+    assert missed == [2]  # 340 is 40 s late: outside the window
+    assert extra == [1, 3, 4]
+
+
+def test_pair_events_does_not_reuse_an_engine_event():
+    lags, missed, _ = aa.pair_events([(100, -1), (101, -1)], [(102, -1)], window=(-10, 20))
+    assert lags == [2] and missed == [1]
+
+
+def test_fights_need_three_deaths_in_fifteen_seconds_and_chain_the_rest():
+    deaths = [(t, 30, i) for i, t in enumerate([100, 105, 112, 125, 300, 310, 330])]
+    # 100/105/112 within 15 s; 125 chains on (13 s after 112). 300/310 only two in 15 s.
+    assert aa.fights(deaths) == [(100, 125, 4)]
+
+
+def test_gross_runs_join_short_gaps_and_keep_the_largest_error():
+    engine = {1: 3, 2: 6, 3: None, 4: 5, 5: 3, 10: 0}
+    api = {1: 3, 2: 2, 3: 2, 4: 2, 5: 3, 10: 3}
+    assert aa.gross_runs(engine, api) == [
+        {"start_s": 2, "end_s": 4, "seconds": 2, "max_error": 4},
+        {"start_s": 10, "end_s": 10, "seconds": 1, "max_error": -3},
+    ]
+
+
+def test_perturb_alive_clamps_to_zero_and_six():
+    frame = pd.DataFrame({"amber_alive": [0.0, 3.0, 6.0], "sapphire_alive": [6.0, 6.0, 1.0]})
+    out = aa.perturb_alive(frame, {"amber": 2, "sapphire": -2})
+    assert out["amber_alive"].tolist() == [2.0, 5.0, 6.0]
+    assert out["sapphire_alive"].tolist() == [4.0, 4.0, 0.0]
+    assert frame["amber_alive"].tolist() == [0.0, 3.0, 6.0]  # input untouched
+
+
+def test_accuracy_separates_unknown_from_known():
+    out = aa.accuracy([(None, 6), (6, 6), (5, 6), (6, 4)])
+    assert out["unknown"] == 1 and out["known"] == 3
+    assert out["exact"] == 1 and out["exact_share"] == round(1 / 3, 4)
+    assert out["within_1_share"] == round(2 / 3, 4)
+    assert out["error"]["2"] == 1 and out["error"]["-1"] == 1
+
+
+def test_phase_bins():
+    assert [aa.phase_of(t) for t in (0, 599, 600, 1199, 1200, 1800)] == [
+        "0-10",
+        "0-10",
+        "10-20",
+        "10-20",
+        "20-30",
+        "30+",
+    ]
