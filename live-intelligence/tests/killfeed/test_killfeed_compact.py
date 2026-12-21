@@ -79,3 +79,36 @@ def test_tracker_marks_compact_events():
         ("other", 3, True),
         ("kill", 3, True),
     ]
+
+
+# --- Rejuvenator capture lines (D46). Built on weeks 40 and 52; week 57 is the held-out check.
+
+
+def captures(name: str) -> list[str | None]:
+    return [
+        e.killer_faction
+        for e in read_killfeed_compact(frame(name), FEED_BOX)
+        if e.kind == "mid_boss" and e.detail == "rejuv_claimed"
+    ]
+
+
+def test_capture_lines_of_a_handover_in_order():
+    # 100521177 at game time 945: JONJON (amber), POPPERS (sapphire), SAIAH (amber) captured
+    # the Rejuvenator, newest at the bottom; the API's claimant is amber.
+    assert captures("feed_w52_100521177_t945.png") == ["amber", "sapphire", "amber"]
+
+
+def test_capture_lines_of_one_side():
+    # 85214988 at video 2105: REYACHE, OVERSEAS and FREEMOK (amber) captured it.
+    assert captures("feed_w40_85214988_v2105.png") == ["amber", "amber", "amber"]
+
+
+def test_an_urn_returned_line_is_not_a_capture():
+    # 85214988 at video 1722: VRAIC -> SOUL URN RETURNED! has the same yellow square and grey
+    # panel, but the arrow of the other lines.
+    assert captures("feed_w40_85214988_v1722.png") == []
+
+
+@pytest.mark.parametrize("name", ["feed_w40_1755.jpg", "feed_w40_1925.jpg", "feed_w40_2700.jpg"])
+def test_other_compact_lines_are_not_captures(name):
+    assert captures(name) == []

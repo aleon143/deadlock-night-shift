@@ -285,8 +285,15 @@ is wider and drawn in green, white, yellow, grey or a side colour.
 - A line is a kill only when its second panel starts just after the arrow, is in the
   other side's colour, is at most 240 px wide, and does not start with the word FRIENDLY
   (D40: long player names are as wide as objective panels, which all read FRIENDLY ...).
-- Every other line is `other / compact_unclassified`. Objectives, their owners and Mid Boss
-  lines are not read from this style, and no hero icons are read.
+- Every other line is `other / compact_unclassified`. Objectives and their owners are not
+  read from this style, and no hero icons are read.
+- "CAPTURED REJUVENATOR" lines (D46) have no arrow: the name panel, an up-chevron, a yellow
+  square (26-28 x 28 px, top 2 px below the line's) and a grey panel. `capture_lines` finds
+  the square on the line grid, checks the grey panel after it and the side's padding, and
+  returns `mid_boss / rejuv_claimed` for that side. "SOUL URN RETURNED!" lines have the same
+  square but carry the arrow, so rows with an arrow are skipped. On cached crops of the ten
+  games: all 13 week-40/52 claims found on the right side, none on the finals, 3 single-frame
+  strays. The engine gives the claim to the last capturer (`extras._last_capturer`).
 - The tracker key is the arrow's x position. The killer panel's own end jumps when the
   1–3 px gap to the first assist tile closes, which split lines into two events at first
   (dev game: precision 0.74 before the change, 0.94 after).

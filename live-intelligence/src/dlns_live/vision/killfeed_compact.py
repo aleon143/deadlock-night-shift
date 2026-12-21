@@ -48,9 +48,25 @@ and blob size and fill of the mask overlap those of bold name text (measured on 
 52), so such a panel can still read as a name. That residual is bounded: a kill line only confirms a
 portrait death of that side, it never makes a kill alone. Every other line is
 reported as kind "other", detail "compact_unclassified": an objective, its owner or a Mid
-Boss is never inferred from this style. Hero icons are not read (the icon classifier was
+Boss kill is never inferred from this style. Hero icons are not read (the icon classifier was
 fitted on the other style's 40 px icons). Panels are measured on the line's top and bottom
 rows, above and below the icons and text.
+
+**Rejuvenator capture lines** (D46) have no arrow. They read
+
+    [CAPTURER NAME  (icon)]  ^  [yellow square]  [CAPTURED REJUVENATOR]
+
+with one line per capture; when the Rejuvenator changes hands, both sides' lines show (week
+57 at game time 1037-1041). They are found by their yellow square: a solid block of
+saturated yellow 26-28 px wide and 28 tall whose top sits 2 px below a line slot of the grid,
+followed at once by a light grey panel, with the capturer's side colour at the padding
+(`capture_lines`). A "SOUL URN RETURNED!" line has the same square and panel but the arrow of
+the other lines in place of the capture line's up-chevron (week 40, 138 such frames), so a
+square on a line that has an arrow is not a capture. Built on the 13 Mid Boss claims of weeks
+40 and 52 (one with a handover: 100521177 at 934, amber, sapphire, then amber again, claimed
+by amber in the API); week 57 was not used to build it. They are reported as kind
+"mid_boss", detail "rejuv_claimed", in the capturer's side, as the full style's claim lines
+are.
 """
 
 from __future__ import annotations
@@ -95,6 +111,13 @@ TEXT_V_MIN, TEXT_S_MAX = 170, 90  # white panel text
 # (a capital I is about 2 x 11) is never a block; the 15 x 11 block has 165.
 SOLID_MIN_FILL = 0.95
 SOLID_MIN_INK = 100
+# Rejuvenator capture lines (see docstring): measured on weeks 40 and 52 (1080p).
+CAPTURE_W = (22, 34)  # the yellow square's width and height
+CAPTURE_DY = (0, 5)  # its top below the line slot's top
+CAPTURE_FILL = 0.85
+CAPTURE_X = (120, 520)  # columns where the square may start (frame coordinates)
+CAPTURE_GREY_GAP = 6  # columns between the square and the grey panel
+CAPTURE_GREY_W = 120  # the grey panel's minimum width
 
 
 @cache
@@ -219,18 +242,99 @@ def on_grid(y: int) -> bool:
     return y >= LINE_Y0 - GRID_TOL and min(d, LINE_PITCH - d) <= GRID_TOL
 
 
+def _yellow(hsv: np.ndarray) -> np.ndarray:
+    h, s, v = hsv[..., 0].astype(int), hsv[..., 1].astype(int), hsv[..., 2].astype(int)
+    return (h >= 20) & (h <= 34) & (s >= 180) & (v >= 180)
+
+
+def _grey(hsv: np.ndarray) -> np.ndarray:
+    s, v = hsv[..., 1].astype(int), hsv[..., 2].astype(int)
+    return (s < 70) & (v >= 130) & (v <= 245)
+
+
+def capture_lines(
+    hsv: np.ndarray,
+    box: Box,
+    sides: dict[str, np.ndarray],
+    arrow_tops: set[int] | frozenset[int] = frozenset(),
+) -> list[FeedEntry]:
+    """Rejuvenator capture lines (see docstring) in a compact feed crop (`hsv` of `box`).
+    `arrow_tops`: crop rows where a line with the arrow starts (an urn line, not a capture)."""
+    x0, y0, _, _ = box
+    yellow = _yellow(hsv).astype(np.uint8)
+    grey = _grey(hsv)
+    pa, pb = PAD_X[0] - x0, PAD_X[1] - x0
+    n, _, stats, _ = cv2.connectedComponentsWithStats(yellow)
+    out: list[FeedEntry] = []
+    for i in range(1, n):
+        x, y, w, h, area = (int(v) for v in stats[i])
+        if not (CAPTURE_W[0] <= w <= CAPTURE_W[1] and CAPTURE_W[0] <= h <= CAPTURE_W[1]):
+            continue
+        if area / (w * h) < CAPTURE_FILL or not CAPTURE_X[0] <= x0 + x <= CAPTURE_X[1]:
+            continue
+        top = next(
+            (y - d for d in range(CAPTURE_DY[0], CAPTURE_DY[1] + 1) if on_grid(y0 + y - d)),
+            None,
+        )
+        if top is None or top < 0 or top + LINE_H > hsv.shape[0]:
+            continue
+        if any(abs(top - a) <= 2 * GRID_TOL for a in arrow_tops):
+            continue  # an arrow on this line: an urn line
+        # The grey panel: its top and bottom rows, just past the square.
+        rows = np.r_[top + 1 : top + 1 + EDGE_ROWS, top + LINE_H - 1 - EDGE_ROWS : top + LINE_H - 1]
+        g0 = x + w
+        cols = grey[rows, g0 : g0 + CAPTURE_GREY_GAP + CAPTURE_GREY_W].mean(0) >= COL_FRAC
+        start = next((j for j, c in enumerate(cols) if c), None)
+        if start is None or start > CAPTURE_GREY_GAP:
+            continue
+        run = next((r for r in _runs(cols[start:], MAX_JOIN_GAP)), None)
+        if run is None or run[1] - run[0] < CAPTURE_GREY_W - CAPTURE_GREY_GAP:
+            continue
+        pad = {k: float(m[top + 2 : top + LINE_H - 2, pa:pb].mean()) for k, m in sides.items()}
+        side = max(pad, key=lambda k: pad[k])
+        if pad[side] < PAD_FRAC:
+            continue  # no capturer panel at its place
+        out.append(
+            FeedEntry(
+                kind="mid_boss",
+                killer_faction=side,
+                killer_hero_id=None,
+                victim_faction=None,
+                victim_hero_id=None,
+                confidence=0.85,
+                box=(x0 + pa - 1, y0 + top, x0 + g0 + start + run[1], y0 + top + LINE_H),
+                detail="rejuv_claimed",
+                killer_icon=None,
+                victim_icon=None,
+                fingerprint=(
+                    "mid_boss",
+                    "rejuv_claimed",
+                    side,
+                    None,
+                    None,
+                    None,
+                    (x0 + x) // 6,
+                    None,
+                    "compact",
+                ),
+            )
+        )
+    return out
+
+
 def read_killfeed_compact(image: np.ndarray, box: Box) -> list[FeedEntry]:
     """Lines of the compact feed inside `box` (frame coordinates), top to bottom."""
     x0, y0, x1, y1 = box
     crop = image[y0:y1, x0:x1]
     if crop.size == 0:
         return []
-    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
-    arrows = _arrows(gray, x0)
-    if not arrows:
-        return []
     hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
     sides = _side_masks(hsv)
+    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+    arrows = _arrows(gray, x0)
+    captures = capture_lines(hsv, box, sides, {ay - ARROW_DY for _, ay in arrows})
+    if not arrows:
+        return captures
     pa, pb = PAD_X[0] - x0, PAD_X[1] - x0
     out: list[FeedEntry] = []
     for ax, ay in arrows:
@@ -287,4 +391,4 @@ def read_killfeed_compact(image: np.ndarray, box: Box) -> list[FeedEntry]:
                 fingerprint=(kind, detail, side, victim_side, None, None, ax // 6, vw, "compact"),
             )
         )
-    return out
+    return sorted(out + captures, key=lambda e: e.box[1])

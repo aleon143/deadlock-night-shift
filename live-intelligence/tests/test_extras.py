@@ -1033,3 +1033,71 @@ def test_w40_9_the_settled_death_of_the_outgoing_match_is_stored():
         p._advance(o, persist_obs=True, publish=False)
     rows = p.store.conn.execute("SELECT match_key FROM events WHERE type='death'").fetchall()
     assert [r[0] for r in rows] == ["src#112691800"]
+
+
+# --- D46: the Rejuvenator changing hands (week 57 at 1029, 100521177 at 934) ------------------
+
+
+def handover_stream(icons=False):
+    """Sapphire kills the Mid Boss at 200; two sapphire players capture the Rejuvenator from
+    208, then an amber player from 212; the feed lines stay 8 s each."""
+    stream = feed_stream()
+    for i in range(200, 206):
+        stream[i].killfeed = [kill_line("sapphire")]
+    for i in range(208, 224):
+        lines = []
+        if i < 216:
+            lines += [claim_line("sapphire")] + ([claim_line("sapphire")] if i >= 209 else [])
+        if 212 <= i < 220:
+            lines.append(claim_line("amber"))
+        stream[i].killfeed = lines
+    if icons:  # the first holder's credit icons show for 8 s
+        for i in range(209, 217):
+            stream[i].portraits = {"left": portraits(rejuv=False), "right": portraits(rejuv=True)}
+        for o in stream[:209] + stream[217:]:
+            o.portraits = {"left": portraits(rejuv=False), "right": portraits(rejuv=False)}
+    return stream
+
+
+def test_d46_the_last_capturer_holds_the_rejuvenator():
+    engine, ticks = run(handover_stream())
+    assert [e.side for e in engine.match.events if e.type == "mid_boss"] == ["amber"]
+    assert ticks[-1].features["amber_mid_boss"] == 1.0
+    assert ticks[-1].features["sapphire_mid_boss"] == 0.0
+
+
+def test_d46_the_first_holders_icons_wait_for_the_capture_lines():
+    engine, _ = run(handover_stream(icons=True))
+    assert [e.side for e in engine.match.events if e.type == "mid_boss"] == ["amber"]
+
+
+def test_d46_a_capture_seen_on_too_few_frames_decides_nothing():
+    stream = feed_stream()
+    for i in range(200, 210):
+        stream[i].killfeed = [claim_line("amber")]
+    for i in range(210, 212):
+        stream[i].killfeed = [claim_line("amber"), claim_line("sapphire")]
+    engine, _ = run(stream)
+    assert [e.side for e in engine.match.events if e.type == "mid_boss"] == ["amber"]
+
+
+def test_d46_last_capturer_order():
+    from dlns_live.engine.extras import _last_capturer
+
+    votes = [("amber", t) for t in range(10, 18)]
+    votes += [("sapphire", t) for t in range(12, 18)]
+    votes += [("amber", t) for t in range(14, 18)]  # a second amber line
+    assert _last_capturer(votes) == "amber"
+    assert _last_capturer(votes[:14]) == "sapphire"
+    assert _last_capturer([("amber", 1), ("sapphire", 2)]) is None  # too few frames
+
+
+def test_d46_two_new_lines_on_one_frame_the_bottom_one_is_newest():
+    # 100521177 at 945: POPPERS (sapphire) and SAIAH (amber) appear between two frames,
+    # SAIAH below; the API's claimant is amber.
+    from dlns_live.engine.extras import _last_capturer
+
+    votes = [("amber", t, 246) for t in range(942, 951)]
+    for t in range(945, 951):
+        votes += [("sapphire", t, 286), ("amber", t, 326)]
+    assert _last_capturer(votes) == "amber"

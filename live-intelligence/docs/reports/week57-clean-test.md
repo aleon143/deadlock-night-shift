@@ -26,7 +26,7 @@ extras, then `tools.enrich` with no flags, as for weeks 52 and 55, on the code a
 | Badge misses (before the API's end) | 0 | 0 | 0 |
 | Souls difference: median / max | **495 / 803** | 227 / 770 | 301 / 4,382 |
 | Structures (guardians, walkers, base) equal to API | 42 of 42 side-snapshots | 54 of 54 | |
-| Mid Boss equal to API | **10 of 14** | 17 of 18 | |
+| Mid Boss equal to API | **10 of 14** (14 of 14 after D46) | 17 of 18 | |
 | Tier on video | 3 on 7 of 7 | 3 on 9 of 9 | |
 | Win probability, video vs API: median / max | 1.4 / 4.1 points | 0.64 / 2.2 points | 1.6 / 24.4 points |
 | Same, without the minimap (tier 2) | 2.2 / 7.8 points | 1.57 / 5.6 points | |
@@ -74,6 +74,16 @@ full). What it costs: the souls error alone moves the tier-3 probability by 1.4 
 4.0 at most, against 0.71 median and 8.0 at most on the ten games (`souls.md`): about twice
 the usual median on this one game, with a smaller maximum. No reading fix is possible from
 this HUD; reading the souls 3 s later would remove the bias but delay everything shown.
+
+## Follow-up: the capture-line reader (D46, 2026-12-21)
+
+The compact reader now reads the capture lines (yellow square, then a grey panel, no arrow),
+and a claim goes to the last capturer. Week 57 rescanned with it
+(`data/scans/mALd-gdHnHQ_d46`): both claims on the right side, Mid Boss **14 of 14**
+side-snapshots, tier-3 median gap 1.4 points, max 4.1 -> 4.0, video log loss 1.006 -> 0.998,
+kills 54 of 54. The reader was written after this miss (on week-40/52 crops), so week 57 is no
+longer a clean test of Mid Boss attribution. The other numbers above are from the first scan
+and still stand.
 
 ## Conclusion
 
