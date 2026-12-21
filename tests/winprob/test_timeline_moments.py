@@ -6,6 +6,7 @@ import pytest
 from db.conftest import M1, M2, M3, populate_toy
 
 from dlns.db import create_database
+from dlns.export.winprob import percentage_points
 from dlns.winprob.model import FrozenModel
 from dlns.winprob.moments import (
     MAX_MOMENTS,
@@ -119,6 +120,15 @@ def test_swings_are_compared_without_float_noise() -> None:
     assert [m.start.t_s for m in key_moments(_points((0, 0.5), (180, 0.6)), _timeline())] == [0]
     rising = _points((0, 0.5), (180, 0.7), (360, 0.9))
     assert [m.start.t_s for m in key_moments(rising, _timeline())] == [0, 180]
+
+
+def test_the_record_and_the_top_moment_round_the_same_swing() -> None:
+    # Codex F18 r2: a raw swing of 16.4999999958 points is 16 in both exports, never 16 and 17.
+    points = _points((0, 0.5), (180, 0.6649999995773461))
+    (top,) = key_moments(points, _timeline())
+    swing = largest_swing(points)
+    assert swing is not None
+    assert percentage_points(swing) == percentage_points(abs(top.swing)) == 16
 
 
 def test_a_moment_lists_what_happened_in_its_stretch_only() -> None:

@@ -76,8 +76,13 @@ def _swing(a: Point, b: Point) -> float:
 
 def largest_swing(points: tuple[Point, ...]) -> float | None:
     """The largest absolute swing between consecutive points, or ``None`` with one point."""
-    swings = [_swing(a, b) for a, b in pairwise(points)]
-    return max(swings) if swings else None
+    # Pick by the normalised swing, return the raw one: the record and the key moment then
+    # round the same number (Codex F18 r2).
+    pairs = list(pairwise(points))
+    if not pairs:
+        return None
+    a, b = max(pairs, key=lambda ab: _swing(*ab))
+    return abs(b.p_amber - a.p_amber)
 
 
 def key_moments(points: tuple[Point, ...], timeline: Timeline) -> list[Moment]:
