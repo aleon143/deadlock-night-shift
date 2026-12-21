@@ -22,7 +22,7 @@ import SideBadge from '../../components/SideBadge.svelte';
 import type { Side } from '../../lib/contracts.gen';
 import { LANE_LABELS, OBJECTIVE_LABELS } from '../../lib/win-probability';
 import { hasData, heroHeaderArt, loadMatch, loadMatches, matchIds } from '../../lib/data';
-import { eventStartDates, seriesMoon } from '../../lib/entity-tables';
+import { eventStartDates, seriesMoon, teamHref } from '../../lib/entity-tables';
 import { winnerTopKillerHero } from '../../lib/header-art';
 import { formatDuration } from '../../lib/format';
 import { REASON_LABELS, SIDE_LABELS, STAGE_LABELS, formatDateTime } from '../../lib/matches-list';
@@ -74,11 +74,16 @@ const objectiveColumns: Column[] = [
   { key: 'objective', label: 'Objective', sortable: true },
   { key: 'lane', label: 'Lane', sortable: true },
   { key: 'taken_by', label: 'Taken by', title: 'Team that destroyed it (the data names the team, not the player)', sortable: true },
-  { key: 'owner', label: 'Lost by', title: 'Team the objective belonged to', sortable: true },
+  { key: 'owner', label: 'Owner', title: 'Team the objective belongs to', sortable: true },
   { key: 'destroyed', label: 'Destroyed', title: 'Game time it fell', sortable: true, defaultDirection: 'ascending' },
   { key: 'first_damage', label: 'First hit', title: 'Game time of the first player damage', sortable: true, defaultDirection: 'ascending' },
   { key: 'damage', label: 'Player damage', title: 'Damage players dealt to it', kind: 'int', sortable: true },
 ];
+/** A side's team, linked to its page when the side has a registered team. */
+const sideCell = (side: Side) => {
+  const team = sideOf(side)?.team;
+  return { text: teamName(side), sub: SIDE_LABELS[side], side, ...(team ? { href: teamHref(team.team_id) } : {}) };
+};
 const objectiveRows: TableRow[] = m.objectives.map((o, i) => ({
   id: `${o.name}-${i}`,
   side: o.lost_by_side,
@@ -89,8 +94,8 @@ const objectiveRows: TableRow[] = m.objectives.map((o, i) => ({
     taken_by:
       o.destroyed_s.value === null
         ? { text: 'Still standing', sort: null }
-        : { text: teamName(o.taken_by_side), sub: SIDE_LABELS[o.taken_by_side], side: o.taken_by_side },
-    owner: { text: teamName(o.lost_by_side), sub: SIDE_LABELS[o.lost_by_side], side: o.lost_by_side },
+        : sideCell(o.taken_by_side),
+    owner: sideCell(o.lost_by_side),
     // Objectives that never fell (or were never hit) sort after every time, ascending.
     destroyed: { text: timeOr(o.destroyed_s), sort: o.destroyed_s.value ?? Number.MAX_SAFE_INTEGER },
     first_damage: { text: timeOr(o.first_damage_s), sort: o.first_damage_s.value ?? Number.MAX_SAFE_INTEGER },
