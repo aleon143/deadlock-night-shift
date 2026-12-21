@@ -17,7 +17,7 @@ is filled in: an unknown stays `None`.
 from __future__ import annotations
 
 import hashlib
-from collections import deque
+from collections import Counter, deque
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -45,6 +45,9 @@ ID_MIN_DIGITS = 6
 MATCH_ID_MIN_SHARE = 0.6
 UNREGISTERED_MIN_VOTES = 5
 UNREGISTERED_MIN_SHARE = 0.8
+# Own reads a registered ID needs before unregistered misreads of it count for it (D48): one
+# could itself be a misread of a game that is not in the registry.
+REGISTERED_NEAR_MIN_READS = 2
 BREAK_HOLD_MAX_S = 15.0  # after a break, how long to wait for a readable match ID
 HUD_GAP_RESETS_ID_VOTES_S = 20.0  # after a break the next game may be a different match
 SOULS_FRESH_S = 15  # a team total older than this is not a current observation
@@ -428,11 +431,45 @@ class Engine:
             return None
         value, n, share = lead
         known = self.registry is None or self.registry.registry_game(int(value)) is not None
+        if not known:
+            near = self._registered_near(int(value))
+            if near is not None:
+                # An unregistered ID within a misread of a registered game read on screen
+                # too: the registered one, with the misreads as its votes (at 720p
+                # 112691800 read as 112691900 on 59 frames at full confidence).
+                match_id, support, own = near
+                total = len(self._id_votes.votes)
+                if (
+                    own >= REGISTERED_NEAR_MIN_READS
+                    and support >= MATCH_ID_MIN_VOTES
+                    and support / total >= MATCH_ID_MIN_SHARE
+                ):
+                    return match_id, True, support / total
+                return None
         if known and n >= MATCH_ID_MIN_VOTES and share >= MATCH_ID_MIN_SHARE:
             return int(value), self.registry is not None, share
         if not known and n >= UNREGISTERED_MIN_VOTES and share >= UNREGISTERED_MIN_SHARE:
             return int(value), False, share
         return None
+
+    def _registered_near(self, read: int) -> tuple[int, int, int] | None:
+        """The registered game that the unregistered `read` is probably a misread of, its
+        support (its own votes and those of every unregistered misread of it) and its own
+        votes: only a registered ID that was itself read among the current votes counts."""
+        if self.registry is None:
+            return None
+        counts = Counter(int(x) for x in self._id_votes.votes)
+        registered = {x for x in counts if self.registry.registry_game(x) is not None}
+        best: tuple[int, int, int] | None = None
+        for r in registered:
+            if r == read or not _misread_of(read, r):
+                continue
+            support = counts[r] + sum(
+                k for x, k in counts.items() if x not in registered and _misread_of(x, r)
+            )
+            if best is None or support > best[1]:
+                best = (r, support, counts[r])
+        return best
 
     def _read_identity(self, obs: HudObservation) -> None:
         v = obs.video_time_s
@@ -479,6 +516,19 @@ class Engine:
             self._hold, self._hold_ok, self._hold_by_break = "replay", 0, False
             return
         if current is not None and read != current and _misread_of(read, current):
+            if (
+                self.match is not None
+                and self.match.registry_known is False
+                and self.registry is not None
+                and self.registry.registry_game(read) is not None
+            ):
+                # The current ID is unregistered and this read is a registered game within a
+                # misread of it: the current ID may be the misread. A vote, without holding
+                # frames: it is the same game on screen either way.
+                self._last_read, self._last_read_v = read, v
+                self._frame_read = (v, read)
+                self._id_votes.add(read)
+                return
             return  # the current ID read badly: no vote, no evidence either way
         self._last_read, self._last_read_v = read, v
         self._frame_read = (v, read)
@@ -522,6 +572,18 @@ class Engine:
                 started = True
             elif self.match.match_id is None:
                 # Attach the ID to the game already being tracked: same game, now named.
+                self.match.match_id = match_id
+                self.match.match_key = f"{self.source_id}#{match_id}"
+                for e in self.match.events:
+                    e.match_key = self.match.match_key
+                self._hold, self._hold_ok = None, 0
+            elif (
+                self.match.registry_known is False
+                and known
+                and _misread_of(self.match.match_id, match_id)
+            ):
+                # The unregistered ID followed so far was a misread of this registered game:
+                # same game, renamed, its state kept.
                 self.match.match_id = match_id
                 self.match.match_key = f"{self.source_id}#{match_id}"
                 for e in self.match.events:

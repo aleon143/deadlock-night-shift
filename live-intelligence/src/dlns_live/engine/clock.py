@@ -5,6 +5,13 @@ that: a pause (clock stands still), a replay or highlight (clock jumps back and 
 own track), and a misread (one frame disagrees). The tracker keeps the live track, puts a
 replay on a separate track without touching the live one, and never lets a single reading
 move the clock.
+
+A forward jump cannot happen in live play; it needs a cut in the recording. A digit read wrong
+at full confidence can repeat for as long as that digit is on screen (at 720p "5:51" read as
+"6:51" on five frames in a row), so a run of forward readings one digit away from the live
+clock is taken as a misread of it until that digit would have changed on its own
+(`DIGIT_SLIP_HOLD_S`). Its first frames stay pending, as any misread does: a frame whose clock is
+misread is often a bad frame, and nothing else on it should count as evidence (D48).
 """
 
 from __future__ import annotations
@@ -16,6 +23,28 @@ CONFIRM_FRAMES = 3  # readings that must agree before a new track is believed
 FORWARD_CONFIRM_FRAMES = 5
 PAUSE_AFTER_S = 3.0  # clock unchanged for this long counts as a pause
 REPLAY_BECOMES_RESET_S = 150.0  # a "replay" this long is a new clock, not a replay
+# How long a forward reading one digit off the live clock is held as a misread, by the digit
+# that differs: a seconds tens digit stays on screen 10 s, a minutes digit 60 s or more (the
+# minutes tens digit is capped at the same limit). A seconds ones digit changes every second,
+# so it gets no hold beyond `FORWARD_CONFIRM_FRAMES`.
+DIGIT_SLIP_HOLD_S = {1: 15.0, 3: 75.0, 4: 75.0}
+
+
+def _fmt(clock_s: int) -> str:
+    return f"{clock_s // 60}:{clock_s % 60:02d}"
+
+
+def digit_slip(read: int, live: int) -> int | None:
+    """Position from the right (0 seconds ones, 1 seconds tens, 3 minutes ones, ...) of the
+    only digit where the clock `read` differs from `live` as both are shown on screen, or None
+    when they differ in length or in more than one digit."""
+    if read < 0 or live < 0:
+        return None
+    a, b = _fmt(read), _fmt(live)
+    if len(a) != len(b):
+        return None
+    diff = [i for i, (x, y) in enumerate(zip(a[::-1], b[::-1], strict=True)) if x != y]
+    return diff[0] if len(diff) == 1 else None
 
 
 @dataclass(frozen=True)
@@ -55,6 +84,8 @@ class ClockTracker:
         replay, or the frame that turns it into a reset), not on the live or return track."""
         if decision.discontinuity == "reset":
             return True
+        if decision.game_time_s is not None and decision.discontinuity is None:
+            return False  # a live frame, a held digit misread included
         return self._cand is not None and self._cand[1] == video_time_s
 
     @property
@@ -70,6 +101,27 @@ class ClockTracker:
         """`c` at `v` is where the track would be if it kept running (no pause)."""
         tc, tv = track
         return abs(c - (tc + (v - tv))) <= TOL_S
+
+    def _slip_of(self, c: int, v: float) -> tuple[int, float] | None:
+        """The live clock `c` is probably a misread of at `v`, and how long such a misread
+        can last: the clock the live track would show (running, or frozen while it is paused)
+        that differs from `c` in one digit only, the closest to the running clock; None if
+        there is none."""
+        assert self._main is not None
+        tc, tv = self._main
+        run = tc + (v - tv)
+        options = set(range(max(tc, round(run - TOL_S)), int(run + TOL_S) + 1))
+        if self._frozen_since is not None:
+            options.add(tc)
+        best: tuple[float, int, float] | None = None
+        for live in sorted(options):
+            if live >= c:
+                break
+            pos = digit_slip(c, live)
+            hold = DIGIT_SLIP_HOLD_S.get(pos) if pos is not None else None
+            if hold is not None and (best is None or abs(live - run) < best[0]):
+                best = (abs(live - run), live, hold)
+        return None if best is None else (best[1], best[2])
 
     def _accept(self, c: int, v: float, disc: str | None = None, jump: float = 0.0):
         prev = self._main
@@ -135,6 +187,19 @@ class ClockTracker:
             if self._replay and v - self._cand_first_v >= REPLAY_BECOMES_RESET_S:
                 return self._accept(c, v, "reset", c - (main_c + (v - main_v)))
             return ClockDecision("replay" if self._replay else "pending", None)
+        if not self._replay and self._cand_n >= FORWARD_CONFIRM_FRAMES:
+            slip = self._slip_of(c, v)
+            if slip is not None and v - self._cand_first_v < slip[1]:
+                # This run would be accepted as a jump, but it is one digit off the live
+                # clock and no longer than that digit stays on screen: a misread, so the
+                # frame is live at the clock the track allows.
+                # The candidate track is kept, so a real jump is still accepted once the
+                # hold is over.
+                live, _ = slip
+                cand = (self._cand, self._cand_n, self._cand_first_v)
+                decision = self._accept(live, v)
+                self._cand, self._cand_n, self._cand_first_v = cand
+                return decision
         if self._cand_n >= FORWARD_CONFIRM_FRAMES:
             return self._accept(c, v, "forward_jump", c - (main_c + (v - main_v)))
         return ClockDecision("replay" if self._replay else "pending", None)
