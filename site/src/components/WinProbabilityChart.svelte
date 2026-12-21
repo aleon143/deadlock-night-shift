@@ -71,7 +71,7 @@
       surface: v('--surface-1'),
       s3: v('--surface-3'),
     };
-    const pts = chartPoints(data);
+    const pts = chartPoints(data, 16);
     const width = host.clientWidth || 640;
     const mMax = Math.max(0, ...data.map((d) => d.t_s)) / 60;
     const spans = moments.map((m) => ({ x1: m.start.t_s / 60, x2: m.end.t_s / 60, rank: m.rank }));

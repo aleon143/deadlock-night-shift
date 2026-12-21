@@ -188,6 +188,9 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | F18-8 | F18 Codex r1 | P2 | Five-minute tick labels overlapped on phones for long matches | Fix | `minuteTicks` picks a 5-minute multiple stride for the plot width; Vitest | Yes (r2) |
 | F18-9 | F18 Codex r1 | P2 | The glossary credited dlns-stats for the calibration results; the labels come from deadlock-api | Fix | Glossary: match list from dlns-stats, results from deadlock-api; example and fixture refreshed | Yes (r2) |
 | F18-10 | F18 Codex r2 | P2 | After F18-4, the record rounded the normalised swing and the top key moment the raw one, so a near-half swing could read 17 vs 16 | Fix | `largest_swing` picks by the normalised swing and returns the raw one; test of a 16.4999999958-point swing | Yes (r3) |
+| MC-1 | match-charts Codex r1 | P2 | Renaming Owner to "Lost by" said a team lost objectives that are still standing (187 of 546 fixture rows) | Fix | Heading back to Owner ("Team the objective belongs to"); test asserts there is no Lost by column | Yes (r2) |
+| MC-2 | match-charts Codex r1 | P2 | The Taken by test sorted the column on its own, so a taker on the wrong row still passed | Fix | Test compares whole rows (objective name, owner, taker) with the fixture | Yes (r2) |
+| MC-3 | match-charts Codex r1 | P2 | Taken by team names had no team-page link (§13: every entity name is a link) | Fix | Taken by and Owner cells link to the team page when the side has a team; test checks the link | Yes (r2) |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

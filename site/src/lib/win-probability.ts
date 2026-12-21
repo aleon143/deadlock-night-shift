@@ -5,7 +5,7 @@
  * `win_probability_swing`.
  */
 import type { Lane, ObjectiveKind, PageMatch, Side } from './contracts.gen';
-import { splitAtZero } from './chart';
+import { sidedSeries } from './chart';
 import { formatDuration } from './format';
 
 export type WinPoint = { t_s: number; amber: number; lead: number };
@@ -50,15 +50,15 @@ export function pointText(p: Pick<WinPoint, 'amber'>, teams: TeamNames): string 
  * 50 %, so the area above and below the midline can be filled in each side's colour. `side` is
  * the colour of the segment that starts at the point (Plot strokes a segment with its first
  * point's value), taken from the segment's midpoint: a crossing point starts the next side's
- * segment (Codex F1). The last point keeps its own side.
+ * segment (Codex F1). The last point keeps its own side. With `steps` > 1 the line is smoothed
+ * first (`smoothSeries`: it never overshoots, so it stays in 0–100 % and crosses 50 % only where
+ * the snapshots do).
  */
-export function chartPoints(points: readonly WinPoint[]): { m: number; pct: number; side: Side }[] {
-  const split = splitAtZero(points.map((p) => ({ t: p.t_s, lead: p.amber - 0.5 })));
-  return split.map((p, i) => {
-    const next = split[i + 1];
-    const mid = next === undefined ? p.lead : (p.lead + next.lead) / 2;
-    return { m: p.t / 60, pct: (p.lead + 0.5) * 100, side: mid >= 0 ? 'amber' : 'sapphire' };
-  });
+export function chartPoints(points: readonly WinPoint[], steps = 1): { m: number; pct: number; side: Side }[] {
+  return sidedSeries(
+    points.map((p) => ({ t: p.t_s, lead: p.amber - 0.5 })),
+    steps,
+  ).map((p) => ({ m: p.t / 60, pct: (p.lead + 0.5) * 100, side: p.side }));
 }
 
 /**
