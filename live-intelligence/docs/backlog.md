@@ -42,7 +42,9 @@ honest reason, not a plan.
    titan falls they count players dead up to 20 s too long; apply the titan cut in
    `ml/features.py`, refit and compare.
 1b2. **Week 55 NA Challenger (unseen, `docs/reports/week55-clean-test.md`).** Check the 4
-   missed and 1 extra kill by eye, and why the minimap gave no structure counts.
+   missed and 1 extra kill by eye. The minimap is done (D45: round-map geometry). Left there:
+   a drained guardian on the round map is drawn dark and can read as lost early (one case in
+   seven games, `docs/minimap.md`).
 1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed
    by 7 px on week 40 (D34, fitted there); the 21 missed and 19 extra week-40 deaths are not
    looked at by eye yet.

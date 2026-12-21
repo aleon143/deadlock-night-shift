@@ -42,13 +42,19 @@ The win probability uses model v5 at the 9 API snapshots. The video side ran at 
   Mid Boss claims matched on 17 of 18. Whether this broadcast's minimap differs, as weeks 40
   and 52 did, has not been checked yet.
 
+  **Update (D45, `docs/minimap.md`):** it uses the round map of weeks 40 and 52. With a
+  geometry for that map, measured on week 52 only, this game reads 16 of 16 structure losses
+  (patron excluded) with none invented, the counts equal the API's on 54 of 54
+  side-snapshots, the video side is at tier 3 on all 9 snapshots, and the median distance
+  from the API-input probability goes from 1.57 to 0.64 points (max 5.6 to 2.2).
+
 ## Conclusion
 
 On a broadcast it was never tuned on, the reading pipeline does about as well as on the ten
 it was built on, for alive, souls and the win probability. Kills drop from 99 % to 92 %
-matched, and the minimap gives nothing. With one game, the kill and minimap results are the
-ones to follow up: look at the 4 missed and 1 extra kill by eye, and check the minimap
-geometry on this broadcast.
+matched, and the minimap gave nothing until the round-map geometry (D45; it now reads every
+structure loss here). With one game, the kill result is the one to follow up: look at the 4
+missed and 1 extra kill by eye.
 
 Reproduce (after `tools.scan` and `tools.enrich` as above):
 

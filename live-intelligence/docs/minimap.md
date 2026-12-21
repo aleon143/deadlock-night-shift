@@ -1,6 +1,6 @@
 # Minimap: which structures are standing
 
-Code: `src/dlns_live/vision/minimap.py` (reader + tracker), `minimap_model.json` (positions,
+Code: `src/dlns_live/vision/minimap.py` (reader + tracker), `minimap_model.json` and `minimap_model_round.json` (positions,
 colours, thresholds), `tools/eval_minimap.py` (crop extraction and scoring), tests in
 `tests/minimap/`. Every number below was measured on 2026-12-19 against the API payloads in
 the dashboard archive (`match_info.objectives[].destroyed_time_s`); the truth source is `api`
@@ -191,6 +191,57 @@ uv run python -m dlns_live.tools.eval_minimap eval --crops data/minimap/qp0mpcj7
 
 Result files: `data/minimap/eval_*.json` in the lead's worktree (git-ignored).
 
+## Round map of the regular season (D45)
+
+Weeks 40, 52 and 55 show an older, round minimap: the same 24 structures, drawn elsewhere
+(the finals geometry read them as absent, which D37 caught). `minimap_model_round.json` holds
+its geometry: positions from the median of 300 early crops of `N1SiFHm7XiA` (week 52, game
+clock 12 to 312 s), colour blobs of the reference colours, sizes and thresholds as the finals
+map. `MinimapReader.load_default()` now returns a `MultiMinimapReader` with both geometries.
+
+**Choosing the geometry.** Each geometry scores a frame by the mean fill of its two base
+arcs. One frame decides badly: while a hero or the broadcast's souls bar covers one arc, the
+other geometry can score higher, and reading with the wrong one called whole bases destroyed
+(the first version declared 9 to 11 structures lost at once in four of six games). A
+broadcast keeps one map, so the choice is sticky: a running average of each geometry's fill
+over the frames where a minimap shows (weight 0.05 per frame, about 20 frames), and the frame
+is read with the higher average. `reset()` forgets it. On the finals scans the round geometry
+never wins (the arcs differ by 0.6 in fill), so finals results are unchanged.
+
+**Results** (`tools.eval_minimap eval`, label_source api; patrons left out, since the game
+ends with them). "Declared" is when the tracker reports the loss; "early" a first absence
+more than 10 s before the API time.
+
+| Games | Role | Destroyed | Declared after the API time | Early | Invented | Declared delay (median) |
+|---|---|---|---|---|---|---|
+| Week 40 (`dzTBAt8Ec7c`, 3 games) | not used for the geometry | 44 | 44 | 1 first absence 12 s early, declared 10 s late | 0 | 18-19 s |
+| Week 52 (`N1SiFHm7XiA`, 3 games) | geometry measured here | 49 | 48 | 1 (below) | 0 | 17.5-21 s |
+| Week 55 (`XvxxODx2enQ`, 104761941) | unseen | 16 | 16 | 0 | 0 | 21.5 s |
+
+The early one is a drained icon. In 100502891 amber's left guardian is drawn from 178 s to
+483 s as a dark diamond with a thin outline and a sliver of fill: on this map the lost health
+is drawn dark, not in the dim shade of the finals map, so the icon reads as plain background
+and was declared lost at 257 s, 226 s early. An outline test did not separate it from a
+destroyed spot (lane lines leave the same colour there). The D37 floor (guardian 111 s) does
+not catch it. Shrines are hollow icons on this map and abstain on about 40 % of week-52
+frames; they never read wrongly.
+
+End to end (`scripts/tier3_on_video.py`, model v5, label_source api): with the round geometry
+the round-map games reach tier 3 wherever they were at tier 2.
+
+| Match | Tiers (no minimap -> minimap) | Median distance from the API-input probability | Max |
+|---|---|---|---|
+| 85214988 | 2 on 8 -> 3 on 8 | 3.45 -> 1.98 points | 8.3 -> 5.7 |
+| 100502891 | 2 on 6 -> 3 on 6 | 1.13 -> 2.32 | 7.3 -> 3.5 |
+| 100512229 | 2 on 7 -> 3 on 7 | 1.34 -> 0.55 | 3.0 -> 2.5 |
+| 100521177 | 2 on 8 -> 3 on 6, 2 on 2 | 6.12 -> 2.68 | 24.4 -> 21.6 |
+| 104761941 (unseen) | 2 on 9 -> 3 on 9 | 1.57 -> 0.64 | 5.6 -> 2.2 |
+
+85225088 and 85234319 stay at tier 1 (their limit is elsewhere), and the four finals games
+are identical to before. Structure counts (guardians, walkers, base) equal the API's on
+34 of 36 to 54 of 54 read side-snapshots per game; Mid Boss is unchanged. The 100502891 median rises with the early
+guardian above.
+
 ## Limits and what is not verified
 
 - **Low-health structures.** An icon drained below about 30% that is neither attacked nor
@@ -203,8 +254,8 @@ Result files: `data/minimap/eval_*.json` in the lead's worktree (git-ignored).
   34 non-game crops saved during extraction. A wider sweep of non-game footage (one frame
   every 40 s of `kSoLtekXbKk`) was stopped part-way for time; up to that point its only
   disagreement with the HUD check was the pre-game frame at video 927 s.
-- Only two broadcasts, both the 2026 Night Shift layout at 1080p. Another layout, resolution
-  or minimap scale needs new positions in `minimap_model.json`. Rescaling was tested only on a
+- Two maps (finals and round, D45), both at 1080p. Another layout, resolution or minimap
+  scale needs new positions in a model file. Rescaling was tested only on a
   resized fixture.
 - Amber's shrine order rests on one game (112691800); amber lost no shrine in the other three.
 - The clock mapping during a pause is approximate (nothing is destroyed during one).

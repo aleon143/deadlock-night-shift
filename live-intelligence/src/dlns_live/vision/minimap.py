@@ -34,6 +34,9 @@ import cv2
 import numpy as np
 
 MODEL_PATH = Path(__file__).with_name("minimap_model.json")
+# The 2026 regular-season broadcasts (weeks 40, 52, 55) show a round minimap with the same
+# structures in other places; the finals (weeks 58, 59) show the map of `MODEL_PATH`.
+ROUND_MODEL_PATH = Path(__file__).with_name("minimap_model_round.json")
 
 
 @dataclass(frozen=True)
@@ -80,8 +83,21 @@ class MinimapReader:
         self._arc = {k: v - shift for k, v in self._arc.items()}
 
     @classmethod
-    def load_default(cls) -> MinimapReader:
-        return cls(json.loads(MODEL_PATH.read_text()))
+    def load_default(cls) -> MultiMinimapReader:
+        """Both known minimaps: each frame is read with the one whose base arcs it shows."""
+        return MultiMinimapReader(
+            [cls(json.loads(p.read_text())) for p in (MODEL_PATH, ROUND_MODEL_PATH)]
+        )
+
+    def arc_fill(self, minimap_bgr: np.ndarray) -> float:
+        """How well the frame shows this map's base arcs: the mean fill of the two. (A hero
+        or a broadcast bar can cover one arc, so the lesser fill alone misleads.)"""
+        team, _, _ = self._masks(minimap_bgr)
+        return self._arc_fill(team)
+
+    def _arc_fill(self, team: dict[str, np.ndarray]) -> float:
+        fills = [float(np.count_nonzero(team[s][i])) / i.size for s, i in self._arc.items()]
+        return sum(fills) / len(fills)
 
     # ------------------------------------------------------------------ pixels
 
@@ -324,3 +340,46 @@ class StructureTracker:
                 self.destroyed[key] = event
                 events.append(event)
         return events
+
+
+class MultiMinimapReader:
+    """Several minimap geometries with the same structure keys (the finals map and the
+    round map). A broadcast keeps one map, so the choice is sticky: each frame on which a
+    geometry's base arcs show adds to a running average of its arc fill, and the frame is
+    read with the geometry of the highest average. A single frame decides poorly (in about
+    1 % of round-map frames a hero or the broadcast's souls bar covers an arc and the
+    other geometry scores higher, which read whole bases as destroyed)."""
+
+    EVIDENCE_RATE = 0.05  # weight of each new frame in the running average (~20 frames)
+
+    def __init__(self, readers: list[MinimapReader]) -> None:
+        keys = readers[0].keys
+        if any(sorted(r.keys) != sorted(keys) for r in readers):
+            raise ValueError("minimap geometries must name the same structures")
+        self.readers = readers
+        self.keys = list(keys)
+        self._evidence: list[float] | None = None
+
+    def pick(self, minimap_bgr: np.ndarray) -> MinimapReader:
+        """The geometry to read this frame with; updates the running evidence."""
+        fills = [r.arc_fill(minimap_bgr) for r in self.readers]
+        if max(fills) >= min(r.arc_min for r in self.readers):
+            if self._evidence is None:
+                self._evidence = fills
+            else:
+                a = self.EVIDENCE_RATE
+                self._evidence = [
+                    (1 - a) * e + a * f for e, f in zip(self._evidence, fills, strict=True)
+                ]
+        score = self._evidence if self._evidence is not None else fills
+        return self.readers[max(range(len(score)), key=score.__getitem__)]
+
+    def reset(self) -> None:
+        """Forget the evidence (a new broadcast may use the other map)."""
+        self._evidence = None
+
+    def is_minimap_visible(self, minimap_bgr: np.ndarray) -> bool:
+        return any(r.is_minimap_visible(minimap_bgr) for r in self.readers)
+
+    def read(self, minimap_bgr: np.ndarray) -> list[StructureObs]:
+        return self.pick(minimap_bgr).read(minimap_bgr)

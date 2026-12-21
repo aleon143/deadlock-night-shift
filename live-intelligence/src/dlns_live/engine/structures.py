@@ -1,9 +1,10 @@
 """Minimap structure readings -> the engine's objective state, shared by the live pipeline and
 the scan replay (`eval.cv_eval.run_engine(minimap=True)`), so both run the same rules.
 
-Two plausibility guards (D37). The minimap geometry in `minimap_model.json` was fitted on the
-2026 finals map; an older map (week 40 shows a round minimap with structures elsewhere) puts
-icons off their expected spots, and they read as absent:
+Two plausibility guards (D37). They were written when only the 2026 finals map was known; an
+older map (weeks 40, 52 and 55 show a round minimap with structures elsewhere) put icons off
+their expected spots, and they read as absent. The round map has its own geometry now (D45),
+and the guards stay for a map not seen yet:
 
 - A loss earlier than any loss of that kind in the API is impossible. The earliest losses
   over all 548 DLNS matches (label_source = api) are guardian 171 s, walker 411 s, base
