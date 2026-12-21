@@ -448,3 +448,5 @@ Range `4195725..4add55f`. Verdict "do not sign off", on two P1 and five P2. Roun
 | 6 | P2 | The round-5 error path rolled back an ordinary batch when its cleanup commit failed, losing frames already published | Confirmed. The cleanup commit's failure is suppressed without a rollback, so the caller's commit keeps the frames; a rejected continuation is still rolled back by `_restore_finished`. Test: 10 of 10 observations kept (D45f) | Fixed |
 | 7 | P2 | D45e said replay numbers were unchanged; the tracker fix raised tier-3 eligible seconds 11,116 -> 11,138 | Confirmed: D45e checked kills one-to-one and the tier-3 snapshots, not the per-second population. Regenerated as `data/eval/r12/kill_sensitivity.json`; report and D45e corrected | Fixed |
 
+**Owner decision (2026-12-21):** one more narrow Codex round (7) on the round-6 fixes only, then end the late-decision reviews and run a second unseen broadcast test.
+
