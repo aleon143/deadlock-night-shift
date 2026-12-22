@@ -88,7 +88,6 @@ const hueOf = (heroId: number): { hue?: string } => {
 };
 const heroRows: TableRow[] = (home?.hero_pick_leaders ?? []).map((h) => ({
   id: String(h.hero.hero_id),
-  lowSample: h.pick_rate.low_sample || h.win_rate.low_sample,
   ...hueOf(h.hero.hero_id),
   cells: {
     hero: { text: h.hero.name, portrait: assetHref(h.hero.portrait), ...hueOf(h.hero.hero_id) },

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { PageSeries } from '../src/lib/contracts.gen';
-import { expectNoSeriousA11yViolations, fixture, waitForIslands } from './journey-utils';
+import { expectNoSeriousA11yViolations, fixture, fixtureIds, waitForIslands } from './journey-utils';
 
 // Clarity (2026-12-20): short subtitles, one "How it's counted" link per affected page, a hero
 // pool that shows five heroes then "+N more", the series empty-state collapse, no week strip.
@@ -57,21 +57,21 @@ test.describe('clarity: less text', () => {
   }
 
   test('leaderboards: the link follows the selected board', async ({ page }) => {
-    await page.goto('/leaderboards/?metric=kda');
+    await page.goto('/leaderboards/?stat=kda');
     await waitForIslands(page);
     await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#kda$/);
-    await page.goto('/leaderboards/?metric=games');
+    await page.goto('/leaderboards/?stat=biggest_comeback');
     await waitForIslands(page);
-    await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#leaderboard_total$/); // Games only has a total ranking
+    await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#comeback$/);
   });
 
   test('leaderboards: total mode links to the total rule, average mode to the metric', async ({ page }) => {
     const link = page.getByRole('link', { name: "How it's counted" });
     for (const metric of ['win_rate', 'souls_per_min']) {
-      await page.goto(`/leaderboards/?metric=${metric}&mode=total`);
+      await page.goto(`/leaderboards/?stat=${metric}&mode=total`);
       await waitForIslands(page);
       await expect(link).toHaveAttribute('href', /glossary\/#leaderboard_total$/);
-      await page.goto(`/leaderboards/?metric=${metric}&mode=average`);
+      await page.goto(`/leaderboards/?stat=${metric}&mode=average`);
       await waitForIslands(page);
       await expect(link).toHaveAttribute('href', new RegExp(`glossary/#${metric}$`));
     }
@@ -90,28 +90,28 @@ test.describe('clarity: less text', () => {
     await expect(entry).toContainText('share a rank (1, 1, 3)');
   });
 
-  test('glossary: the leaderboard total rule shows its low-sample threshold', async ({ page }) => {
+  test('glossary: the leaderboard total rule says it has no minimum', async ({ page }) => {
     await page.goto('/glossary/');
     const entry = page.locator('#leaderboard_total').first();
     await expect(entry).toContainText('every player with a recorded value, with no minimum-games requirement');
-    await expect(entry).toContainText('fewer than 10 games carries a Low sample badge');
-    await expect(entry).toContainText('Flagged under 10 games');
-    await expect(entry).not.toContainText('No threshold');
   });
 
-  test('leaderboards: average boards at min=1 link to entries that state the 10-game flag', async ({ page }) => {
+  test('leaderboards: average boards at min=1 link to their own entry', async ({ page }) => {
     for (const metric of ['kda', 'souls_per_min', 'damage_per_min', 'healing_per_min']) {
-      await page.goto(`/leaderboards/?metric=${metric}&min=1`);
+      await page.goto(`/leaderboards/?stat=${metric}&min=1`);
       await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', new RegExp(`glossary/#${metric}$`));
     }
-    await page.goto('/glossary/');
-    for (const metric of ['kda', 'souls_per_min', 'damage_per_min', 'healing_per_min']) {
-      const entry = page.locator(`#${metric}`).first();
-      await expect(entry).toContainText('Under 10 games is flagged low sample.');
-      await expect(entry).toContainText('Flagged under 10 games');
-      await expect(entry).not.toContainText('No threshold');
-    }
   });
+
+  // Owner decision 2026-12-21: no low-sample marker anywhere; sample sizes stay.
+  for (const path of [...PAGES, '/players/?min=1', '/matches/?event=ns-week-04', '/leaderboards/?min=1', '/player/PLAYER/', '/glossary/', '/dev/components/']) {
+    test(`no low-sample marker on ${path}`, async ({ page }) => {
+      await page.goto(path.replace('PLAYER', String(fixtureIds('player')[0])));
+      await waitForIslands(page);
+      await expect(page.locator('main').getByText(/low sample|low n\b/i)).toHaveCount(0);
+      await expect(page.locator('[title^="Low sample"]')).toHaveCount(0);
+    });
+  }
 
   for (const path of ['/teams/', '/team/cloud9/']) {
     test(`${path}: records name the known-sides rule and link to the series rule`, async ({ page }) => {

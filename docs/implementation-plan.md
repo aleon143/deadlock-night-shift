@@ -364,7 +364,7 @@ Additive facts come from `src/dlns/stats/*.sql`; every final formula below lives
 | Comeback win | Win by a team behind by ≥ X souls at any snapshot; X = 10% of combined team souls at that snapshot [A, tune]. Rate = comeback wins ÷ wins where the snapshots can tell |
 | Side win rate | Amber (Team0) vs Sapphire (Team1) wins, with interval |
 | Pick rate (hero) | No side filter: eligible matches with the hero on either side ÷ eligible matches in scope. Side filter (amber or sapphire): eligible matches with the hero **on that side** ÷ eligible matches in scope; `eligible_no_sides` games are excluded from both numerator and denominator when a side filter is set. Both cases are in the differential tests (fixture: match 152324662, hero 25 is amber-only and hero 67 is sapphire-only) |
-| Hero win rate | Wins ÷ picks, with interval; heroes under 10 picks marked "low sample" |
+| Hero win rate | Wins ÷ picks, with interval; heroes under 10 picks carry `low_sample` in the exports (no marker on the site) |
 | Ban rate | Bans ÷ drafted matches in scope (SLMN.GG drafts, contract 1.4.0); unavailable (`no_draft`) when no match in scope is drafted; a ban counts for the side that made it. See `docs/metrics.md` |
 | Percentile | Rank among players with ≥ 10 games in scope (threshold user-adjustable on leaderboards) |
 | Elo (P2) | Team rating, start 1500, K = 32 per game, no margin; documented as illustrative, not predictive. Hidden on the site, dormant (owner decision 2026-12-19, see review log) |
@@ -409,7 +409,7 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 - **Teams / Team**: record, current roster, roster history timeline, series list, hero pool, objective habits (first guardian %, mid boss control %, soul lead at 12:00), side split → head-to-head links.
 - **Head-to-head**: series history, game record, stat comparison table.
 - **Heroes / Hero**: pick rate, win rate ± interval, trend by patch, top players (threshold), matches.
-- **Leaderboards & records**: metric picker, average vs total, threshold; top single-game records.
+- **Leaderboards & records**: one Statistic menu (player leaderboards and single-game records) with one table under it; average vs total and threshold where they apply; no Games board.
 - **Compare**: two players (or teams) side by side, shared-scope filters, percentile bars.
 - **Glossary / Coverage / About**: every metric's formula; coverage table per event; credits (deadlock-api, dlns-stats data), Valve disclaimer.
 
@@ -444,7 +444,7 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 | `--positive` / `--negative` | `#5ad19a` / `#ff7b7b` | Gains and losses (always with a sign or arrow) | ≥ 7.1 / ≥ 4.9:1 |
 | `--win` / `--loss` | `var(--positive)` / `var(--negative)` | Results: winner green, loser red on result cards, match tables, scoreboards, W/L columns (Win/Awarded tag, bold winner and "won"/"lost" text always stay) | ≥ 7.1 / ≥ 4.9:1 |
 | `--win-tint` / `--loss-tint` | `rgb(90 209 154 / 0.16)` / `rgb(255 107 107 / 0.12)` | Decorative result washes (never text) | — |
-| `--warning` | `#e9d66b` | Low-sample and partial-data notes (always with text) | ≥ 9.2:1 |
+| `--warning` | `#e9d66b` | Partial-data notes (always with text) | ≥ 9.2:1 |
 
 **Hero colour** (owner decision, 2026-12-19). Each hero's colour comes from the official deadlock-api data (`art.accent` in the hero page JSON). It is used only as a fill: portrait rings, table bars and card top edges. It is never text and never stands for the amber/sapphire sides. Dark colours are lifted (HSL lightness, same hue) to at least 3:1 against `--surface-1`. When a hero has no colour, the ring uses `--border-strong` and bars and edges use `--accent`. Related non-colour tokens: `--portrait-size` 32 px (tables), `--portrait-lg` 40 px (Heroes list, home panel), `--hero-fallback` (`--border-strong`), `--bar-height` 3 px, `--bar-opacity` 0.7.
 
@@ -465,7 +465,7 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 
 **Navigation** (owner decision, 2026-12-20). The main nav has eight links: Matches, Events, Players, Teams, Heroes, Records, Compare and About the data. "About the data" groups the glossary (titled "How it's counted"), coverage and data pages, which keep their own URLs and share a tab strip of real links (`AboutTabs`) with the current page marked; the nav link is active on all three.
 
-**Components** (built once, reused everywhere): app shell (top navigation and global search); data table (sort, filter, paginate, sticky header, low-sample badge); stat tile (value, unit, sample size, interval); entity chip (32 px official hero portrait + name; team as a text badge); entity links (player and team names) keep the text colour with a faint accent underline at rest and turn teal with a full underline on hover and focus; side-coloured scoreboard; URL-bound filter bar; tabs; tooltip; chart frame (title, legend, "show as table" toggle); empty, loading, error and partial-data states. **Region chips and grand finals** (owner, 2026-12-20): a region chip (bordered `--surface-3` box, `--border-strong` edge, bold `--text`) prefixes event names in the events table and the event header, and starts each series card's meta line; a region's grand final (stage `finals`) gets a `--warning` (gold) card border and glow, keeping the win/loss inset edges, with a "★ Grand final" badge (`--bg` text on `--warning`, the star `aria-hidden`); in the matches table the Stage cell shows "★ Final" and the row's first cell a 3 px gold edge. Stage `other` (weeks without stage data) is never highlighted.
+**Components** (built once, reused everywhere): app shell (top navigation and global search); data table (sort, filter, paginate, sticky header); stat tile (value, unit, sample size, interval); entity chip (32 px official hero portrait + name; team as a text badge); entity links (player and team names) keep the text colour with a faint accent underline at rest and turn teal with a full underline on hover and focus; side-coloured scoreboard; URL-bound filter bar; tabs; tooltip; chart frame (title, legend, "show as table" toggle); empty, loading, error and partial-data states. **Region chips and grand finals** (owner, 2026-12-20): a region chip (bordered `--surface-3` box, `--border-strong` edge, bold `--text`) prefixes event names in the events table and the event header, and starts each series card's meta line; a region's grand final (stage `finals`) gets a `--warning` (gold) card border and glow, keeping the win/loss inset edges, with a "★ Grand final" badge (`--bg` text on `--warning`, the star `aria-hidden`); in the matches table the Stage cell shows "★ Final" and the row's first cell a 3 px gold edge. Stage `other` (weeks without stage data) is never highlighted.
 
 **Hero imagery.** Small official hero portraits from deadlock-api assets, copied into the build at a pinned version, with a text-only fallback. Hero pages add a banner with the official card art and the name over the hero's dimmed background, with no stats in it (owner, 2026-12-18). The pinned copies live in `data/assets/heroes/` (`tools/refresh_assets.py hero-images`) and reach the site through the export (`docs/schema.md`, "Hero art"). No AI-generated images anywhere.
 
@@ -475,7 +475,7 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 
 ### Interaction principles
 
-Every entity name is a link; filters persist in the URL and survive reload and sharing; tables sort on header click with keyboard support and `aria-sort`; numbers carry units and sample sizes; low-sample values are flagged in text, not only by colour; charts have text alternatives (the table toggle); focus is always visible; keyboard-only use is a tested journey (§17).
+Every entity name is a link; filters persist in the URL and survive reload and sharing; tables sort on header click with keyboard support and `aria-sort`; numbers carry units and sample sizes; no low-sample markers, the sample size is the signal (owner, 2026-12-21); charts have text alternatives (the table toggle); focus is always visible; keyboard-only use is a tested journey (§17).
 
 ### Design process
 
@@ -544,7 +544,7 @@ User tracks in parallel: keep the organizers' UI permission and Jonesy's data pe
 |---|---|
 | J1 home → match → player → team | 3 |
 | J2 matches filtered by team and event via URL, reload keeps filters | 3 |
-| J3 empty state for a filter with no results; low-sample flag visible | 3 |
+| J3 empty state for a filter with no results; a small scope shows its count | 3 |
 | J4 event page standings → series → match | 3 |
 | J5 search finds a player alias, a team alias and a match id | 4 |
 | J6 match → hero page → top player | 4 |
@@ -565,7 +565,7 @@ User tracks in parallel: keep the organizers' UI permission and Jonesy's data pe
 | A new match isn't in deadlock-api storage yet | Pending matches | `disable_steam`, retry weekly, show as pending |
 | deadlock-api schema drift | Broken ingest | pydantic models fail loudly; raw archive allows re-normalizing |
 | Hero art is Valve IP | Takedown, rule question | Non-commercial, disclaimer, credit; ask organizers [Q]; site works with text only |
-| Small samples mislead | Wrong conclusions | Intervals, thresholds, low-sample flags |
+| Small samples mislead | Wrong conclusions | Intervals, thresholds, sample sizes |
 | Side mapping wrong in the registry | Wrong team stats | Roster-consistency check in validation |
 | Steam names change or are offensive | Bad display names | Curated `players.csv` handles; Steam name only as fallback |
 | Personal data (realname, country) | Privacy | Never stored or shown |

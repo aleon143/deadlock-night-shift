@@ -119,7 +119,7 @@ describe('comparison table and labels', () => {
     const rows = compareRows(a, b);
     expect(rows.map((row) => row.id)).toEqual(['games', 'record', ...COMPARE_METRICS.map((m) => m.key)]);
     const winRate = rows.find((row) => row.id === 'win_rate')?.cells;
-    expect(winRate?.a).toMatchObject({ sub: expect.stringMatching(/^CI \d+–\d+% · \d+ games?( · low sample)?$/) });
+    expect(winRate?.a).toMatchObject({ sub: expect.stringMatching(/^CI \d+–\d+% · \d+ games?$/) });
     expect(winRate?.b).toMatchObject({ text: 'No games' });
   });
 
@@ -199,38 +199,17 @@ describe('percentile explanation (Codex phase 5 r1, finding 1)', () => {
   });
 });
 
-describe('low-sample warnings (Codex phase 5 r1, finding 2)', () => {
-  const synth = syntheticFacts([
-    { id: 1, games: 1, wins: 1 },
-    { id: 2, games: 12, wins: 6 },
-  ]);
-  // Pool of 1+ games: both are ranked, so the warning cannot come from the percentile threshold.
-  const view = comparePlayers(synth, {}, { a: 1, b: 2 }, synthDirectory({ 1: 'Rookie', 2: 'Veteran' }), {}, 1);
-  if (view.a.status !== 'ready' || view.b.status !== 'ready') throw new Error('expected two ready sides');
-  const rows = compareRows(view.a.summary, view.b.summary);
-
-  it('flags in text every metric of the player under 10 games, and none of the other', () => {
-    for (const metric of COMPARE_METRICS) {
-      const cells = rows.find((row) => row.id === metric.key)?.cells;
-      expect((cells?.a as { sub?: string }).sub, metric.key).toMatch(/low sample/i);
-      expect((cells?.b as { sub?: string }).sub ?? '', metric.key).not.toMatch(/low sample/i);
-    }
-    const games = rows.find((row) => row.id === 'games')?.cells;
-    expect((games?.a as { sub?: string }).sub).toMatch(/low sample/i);
-    expect((games?.b as { sub?: string }).sub ?? '').not.toMatch(/low sample/i);
-  });
-
-  it('flags the ranked percentile of the low-sample player only', () => {
-    for (const metric of COMPARE_METRICS) {
-      expect(view.a.status === 'ready' && view.a.percentiles[metric.key].fill).not.toBeNull();
-      expect(view.a.status === 'ready' && view.a.percentiles[metric.key].detail).toMatch(/low sample/i);
-      expect(view.b.status === 'ready' && view.b.percentiles[metric.key].detail).not.toMatch(/low sample/i);
-    }
-  });
-
-  it('uses the metric sample size, not only the games count', () => {
-    expect(percentileView({ value: 100, rank: 1, pool: 3 }, 1, 4)).toMatchObject({ detail: 'rank 1 of 3 · low sample (4 games)' });
-    expect(percentileView({ value: 100, rank: 1, pool: 3 }, 1, 10)).toMatchObject({ detail: 'rank 1 of 3' });
+describe('no low-sample marker (owner decision 2026-12-21)', () => {
+  it('a player under 10 games shows plain sample sizes and ranks', () => {
+    const synth = syntheticFacts([
+      { id: 1, games: 1, wins: 1 },
+      { id: 2, games: 12, wins: 6 },
+    ]);
+    const view = comparePlayers(synth, {}, { a: 1, b: 2 }, synthDirectory({ 1: 'Rookie', 2: 'Veteran' }), {}, 1);
+    if (view.a.status !== 'ready' || view.b.status !== 'ready') throw new Error('expected two ready sides');
+    const rows = compareRows(view.a.summary, view.b.summary);
+    expect((rows.find((row) => row.id === 'kda')?.cells.a as { sub?: string }).sub).toBe('1 game');
+    expect(JSON.stringify([rows, view.a.percentiles, view.a.heroes])).not.toMatch(/low.?sample/i);
   });
 });
 
@@ -282,7 +261,7 @@ describe('Codex phase 5 r2', () => {
     expect(percentileView({ value: 99.5, rank: 199, pool: 200 }, 10).text).toBe('99.5th percentile');
   });
 
-  it('P5-2: hero-pool souls/min says low sample when abandons leave fewer than 10 games', () => {
+  it('P5-2: hero-pool souls/min shows its own sample when abandons leave fewer games', () => {
     const template = facts.rows[0];
     if (!template) throw new Error('fixture has no rows');
     const rows = Array.from({ length: 10 }, (_, i) => ({
@@ -294,9 +273,8 @@ describe('Codex phase 5 r2', () => {
       duration_s: 1_800,
       abandoned: (i === 0 ? 1 : 0) as 0 | 1,
     }));
-    const [row] = heroRows(rows, {}, 10);
-    expect(row?.lowSample).toBe(false);
-    expect((row?.cells.spm as { sub?: string }).sub).toContain('low sample');
+    const [row] = heroRows(rows, {});
+    expect((row?.cells.spm as { sub?: string }).sub).toBe('9 games');
   });
 });
 
@@ -312,7 +290,7 @@ describe('hero portraits (contract 1.2.0, docs/schema.md "Hero art")', () => {
       { ...z, hero_id: 17 },
     ];
     const portraits = { '15': 'data/heroes/15/portrait.webp', '16': null };
-    const byId = new Map(heroRows(rows, { '15': 'Bebop' }, 10, portraits).map((row) => [row.id, heroCell(row)]));
+    const byId = new Map(heroRows(rows, { '15': 'Bebop' }, portraits).map((row) => [row.id, heroCell(row)]));
     expect(byId.get('15')).toEqual({ text: 'Bebop', href: '/hero/15/', portrait: href('data/heroes/15/portrait.webp') });
     expect(byId.get('15')?.portrait).toMatch(/^\/.*data\/heroes\/15\/portrait\.webp$/);
     expect(byId.get('16')).toHaveProperty('portrait', null); // exported without art
@@ -321,7 +299,7 @@ describe('hero portraits (contract 1.2.0, docs/schema.md "Hero art")', () => {
 
   it('heroRows without the map still sets portrait, as null (initials fallback)', () => {
     const rows = facts.rows.slice(0, 5);
-    const cells = heroRows(rows, {}, 10).map(heroCell);
+    const cells = heroRows(rows, {}).map(heroCell);
     expect(cells.length).toBeGreaterThan(0);
     for (const cell of cells) expect(cell).toHaveProperty('portrait', null);
   });
@@ -333,7 +311,7 @@ describe('hero portraits (contract 1.2.0, docs/schema.md "Hero art")', () => {
         `data/heroes/${id}/portrait.webp`,
       ]),
     );
-    const view = comparePlayers(facts, {}, { a: A, b: B }, directory, {}, 1, 10, portraits);
+    const view = comparePlayers(facts, {}, { a: A, b: B }, directory, {}, 1, portraits);
     if (view.a.status !== 'ready' || view.b.status !== 'ready') throw new Error('expected two ready sides');
     expect(view.a.heroes.length).toBeGreaterThan(0);
     for (const row of view.a.heroes) expect(heroCell(row).portrait).toBe(href(`data/heroes/${row.id}/portrait.webp`));

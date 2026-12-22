@@ -4,6 +4,8 @@ import type { ParamSchema } from './url-state';
 export interface FilterOption {
   value: string;
   label: string;
+  /** Heading the option is listed under (`<optgroup>`); options of one group sit together. */
+  group?: string;
 }
 
 export interface FilterDef {

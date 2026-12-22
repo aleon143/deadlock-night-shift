@@ -38,7 +38,7 @@
     },
     {
       "available": true,
-      "definition": "Kills plus assists per death. Under 10 games is flagged low sample.",
+      "definition": "Kills plus assists per death.",
       "eligibility": ["eligible", "eligible_no_sides"],
       "facts_source": ["player_match.kills", "player_match.assists", "player_match.deaths"],
       "formula": "(Σ kills + Σ assists) / max(1, Σ deaths)",
@@ -50,7 +50,7 @@
     },
     {
       "available": true,
-      "definition": "Top-level net worth per minute; abandoned rows excluded. Under 10 games is flagged low sample.",
+      "definition": "Top-level net worth per minute; abandoned rows excluded.",
       "eligibility": ["eligible", "eligible_no_sides"],
       "facts_source": ["player_match.net_worth", "player_match.duration_s", "player_match.abandoned"],
       "formula": "Σ net_worth / (Σ duration_s / 60)",
@@ -62,7 +62,7 @@
     },
     {
       "available": true,
-      "definition": "Hero damage from the last stats snapshot per minute; rows without damage excluded. Under 10 games is flagged low sample.",
+      "definition": "Hero damage from the last stats snapshot per minute; rows without damage excluded.",
       "eligibility": ["eligible", "eligible_no_sides"],
       "facts_source": ["player_match.damage", "player_match.duration_s"],
       "formula": "Σ damage / (Σ duration_s / 60)",
@@ -74,7 +74,7 @@
     },
     {
       "available": true,
-      "definition": "Healing from the last stats snapshot per minute. Under 10 games is flagged low sample.",
+      "definition": "Healing from the last stats snapshot per minute.",
       "eligibility": ["eligible", "eligible_no_sides"],
       "facts_source": ["player_match.healing", "player_match.duration_s"],
       "formula": "Σ healing / (Σ duration_s / 60)",
@@ -182,7 +182,7 @@
     },
     {
       "available": true,
-      "definition": "Wins ÷ picks; under 10 picks is low sample.",
+      "definition": "Wins ÷ picks.",
       "eligibility": ["eligible", "eligible_no_sides"],
       "facts_source": ["hero_match.wins", "hero_match.picks"],
       "formula": "Σ wins / Σ picks",
@@ -218,7 +218,7 @@
     },
     {
       "available": true,
-      "definition": "A total ranking sums the raw per-game values (wins, souls, damage, healing and so on) over the player's games in scope. It ranks every player with a recorded value, with no minimum-games requirement, and it is not a rate: win rate total is wins, souls per minute total is souls. A total from fewer than 10 games carries a Low sample badge.",
+      "definition": "A total ranking sums the raw per-game values (wins, souls, damage, healing and so on) over the player's games in scope. It ranks every player with a recorded value, with no minimum-games requirement, and it is not a rate: win rate total is wins, souls per minute total is souls.",
       "eligibility": ["eligible", "eligible_no_sides"],
       "facts_source": ["player_match.*"],
       "formula": "Σ value per game, over the player's games in scope",

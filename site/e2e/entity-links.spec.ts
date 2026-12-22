@@ -64,7 +64,7 @@ test('phone: a plain first-column label (a patch) wraps instead of being cut (VR
 });
 
 test('leaderboards: record bars keep the unfiltered scale under a region filter (VR-9)', async ({ page }) => {
-  await page.goto('/leaderboards/?region=APAC&record=kills');
+  await page.goto('/leaderboards/?region=APAC&stat=kills');
   await waitForIslands(page);
   const widths = await page
     .getByRole('table', { name: 'Most kills record' })

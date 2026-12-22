@@ -1,6 +1,6 @@
 /** Turns sample fixtures into serializable DataTable rows for the gallery. */
 import type { Column, TableRow } from '../lib/table-types';
-import { LOW_SAMPLE_GAMES, wilson } from '../lib/metrics';
+import { wilson } from '../lib/metrics';
 import { href } from '../lib/nav';
 import type { PlayerSummary } from './types';
 
@@ -23,7 +23,6 @@ export function playerRows(summaries: readonly PlayerSummary[]): TableRow[] {
     const half = ci ? ((ci[1] - ci[0]) / 2) * 100 : null;
     return {
       id: String(s.player.accountId),
-      lowSample: s.games < LOW_SAMPLE_GAMES,
       cells: {
         player: { text: s.player.handle, href: href(`player/${s.player.accountId}/`) },
         team: s.team ? { text: s.team.name, href: href(`teams/${s.team.id}/`), sub: s.team.tag } : null,

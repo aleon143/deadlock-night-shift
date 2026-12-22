@@ -9,7 +9,6 @@
 import type { AccountId, FactsPlayerMatch, PlayerRef, Rate, Stat, TeamRef } from './contracts.gen';
 import { formatDecimal, formatInt, formatPercent } from './format';
 import {
-  LOW_SAMPLE_GAMES,
   PERCENTILE_MIN_GAMES,
   groupRows,
   percentileRanks,
@@ -84,27 +83,15 @@ function metricValue(summary: PlayerSummary, metric: CompareMetric): { value: nu
 
 const plural = (n: number, word: string) => `${formatInt(n)} ${word}${n === 1 ? '' : 's'}`;
 
-/** Text flag appended to a value whose own sample is under the low-sample threshold. */
-export const LOW_SAMPLE_TEXT = 'low sample';
-
-/** True when a sample of `n` (> 0) is under `threshold`; 0 means "no games", not a low sample. */
-const isLowSample = (n: number, threshold: number | undefined) => threshold !== undefined && n > 0 && n < threshold;
-
-/**
- * A metric cell: the value with its sample size (and interval for a rate), or its reason.
- * With `lowSampleThreshold`, a value whose own denominator (rate) or `n` (stat) is under it
- * says "low sample" in its text, whatever the percentile pool (Codex phase 5 r1).
- */
-export function metricCell(summary: PlayerSummary, metric: CompareMetric, lowSampleThreshold?: number): RichCell {
+/** A metric cell: the value with its sample size (and interval for a rate), or its reason. */
+export function metricCell(summary: PlayerSummary, metric: CompareMetric): RichCell {
   const v = summary[metric.key];
   if (v.value === null) return { text: reasonText(v.unavailable_reason), sort: null };
-  const n = isRate(v) ? v.denominator : v.n;
-  const low = isLowSample(n, lowSampleThreshold) ? ` · ${LOW_SAMPLE_TEXT}` : '';
   if (isRate(v)) {
     const ci = v.interval ? `CI ${formatPercent(v.interval.low, 0).replace('%', '')}–${formatPercent(v.interval.high, 0)} · ` : '';
-    return { text: formatPercent(v.value, metric.digits), sort: v.value, sub: `${ci}${plural(v.denominator, 'game')}${low}` };
+    return { text: formatPercent(v.value, metric.digits), sort: v.value, sub: `${ci}${plural(v.denominator, 'game')}` };
   }
-  return { text: formatDecimal(v.value, metric.digits), sort: v.value, sub: `${plural(v.n, 'game')}${low}` };
+  return { text: formatDecimal(v.value, metric.digits), sort: v.value, sub: plural(v.n, 'game') };
 }
 
 /** "1st", "2nd", "3rd", "11th", "22nd" … */
@@ -125,20 +112,16 @@ export interface PercentileView {
   detail: string;
 }
 
-/**
- * The bar of one percentile. `n` is the sample behind the player's ranked value: under
- * `lowSampleThreshold` the detail says "low sample", independently of the pool threshold.
- */
-export function percentileView(p: Percentile, minGames: number, n?: number, lowSampleThreshold = LOW_SAMPLE_GAMES): PercentileView {
+/** The bar of one percentile. */
+export function percentileView(p: Percentile, minGames: number): PercentileView {
   if (p.value === null) {
     const text = p.unavailable_reason === 'not_applicable' ? `Under ${minGames} games` : reasonText(p.unavailable_reason);
     return { fill: null, text, detail: `not ranked · pool of ${plural(p.pool, 'player')}` };
   }
-  const low = n !== undefined && isLowSample(n, lowSampleThreshold) ? ` · ${LOW_SAMPLE_TEXT} (${plural(n, 'game')})` : '';
   return {
     fill: p.value,
     text: `${percentileOrdinal(p.value)} percentile`,
-    detail: `rank ${p.rank} of ${p.pool}${low}`,
+    detail: `rank ${p.rank} of ${p.pool}`,
   };
 }
 
@@ -206,22 +189,20 @@ export const HERO_POOL_COMPARE_COLUMNS: Column[] = [
 export function heroRows(
   rows: readonly PlayerMatchRow[],
   heroNames: Record<string, string>,
-  lowSampleThreshold: number,
   heroPortraits: Record<string, string | null> = {},
 ): TableRow[] {
   const byHero = groupRows(rows, (row) => row.hero_id);
   return [...byHero].map(([heroId, heroRowsOf]) => {
-    const s = summarizePlayerRows(heroRowsOf, { lowSampleThreshold });
+    const s = summarizePlayerRows(heroRowsOf);
     const name = heroNames[String(heroId)] ?? `Hero ${heroId}`;
     return {
       id: String(heroId),
-      lowSample: s.low_sample,
       cells: {
         hero: { text: name, href: heroHref(heroId), portrait: assetHref(heroPortraits[String(heroId)]) },
         games: s.games,
         win_rate: metricCell(s, { key: 'win_rate', label: 'Win rate', digits: 0 }),
         kda: metricCell(s, { key: 'kda', label: 'KDA', digits: 2 }),
-        spm: metricCell(s, { key: 'souls_per_min', label: 'Souls per minute', digits: 0 }, lowSampleThreshold),
+        spm: metricCell(s, { key: 'souls_per_min', label: 'Souls per minute', digits: 0 }),
       },
     };
   });
@@ -240,14 +221,13 @@ export function comparePlayers(
   directory: CompareDirectory,
   heroNames: Record<string, string>,
   minGames = PERCENTILE_MIN_GAMES,
-  lowSampleThreshold = LOW_SAMPLE_GAMES,
   heroPortraits: Record<string, string | null> = {},
 ): CompareView {
   const known = new Set(facts.rows.map((row) => row.account_id));
   const scope = resolveScope(filter, facts.dimensions);
   const byPlayer = groupRows(filterFacts(facts.rows, scope, 'player_hero'), (row) => row.account_id);
   const summaries = new Map<AccountId, PlayerSummary>();
-  for (const [accountId, rows] of byPlayer) summaries.set(accountId, summarizePlayerRows(rows, { lowSampleThreshold }));
+  for (const [accountId, rows] of byPlayer) summaries.set(accountId, summarizePlayerRows(rows));
 
   const ranks = new Map<CompareMetric['key'], Map<AccountId, Percentile>>();
   for (const metric of COMPARE_METRICS) {
@@ -264,14 +244,14 @@ export function comparePlayers(
     const entry = directory[String(accountId)];
     if (!entry && !known.has(accountId)) return { slot, status: 'unknown', accountId };
     const rows = byPlayer.get(accountId) ?? [];
-    const summary = summaries.get(accountId) ?? summarizePlayerRows([], { lowSampleThreshold });
+    const summary = summaries.get(accountId) ?? summarizePlayerRows([]);
     const percentiles = {} as Record<CompareMetric['key'], PercentileView>;
     for (const metric of COMPARE_METRICS) {
       // A player without games in the scope is not in the ranking: same pool, reason no_games.
       const ranking = ranks.get(metric.key);
       const pool = ranking?.values().next().value?.pool ?? 0;
       const p: Percentile = ranking?.get(accountId) ?? { value: null, rank: null, pool, unavailable_reason: 'no_games' };
-      percentiles[metric.key] = percentileView(p, minGames, metricValue(summary, metric).n, lowSampleThreshold);
+      percentiles[metric.key] = percentileView(p, minGames);
     }
     return {
       slot,
@@ -281,7 +261,7 @@ export function comparePlayers(
       currentTeam: entry?.current_team ?? null,
       summary,
       percentiles,
-      heroes: heroRows(rows, heroNames, lowSampleThreshold, heroPortraits),
+      heroes: heroRows(rows, heroNames, heroPortraits),
     };
   };
 
@@ -313,19 +293,18 @@ export function compareColumns(nameA: string, nameB: string, hrefs?: Partial<Rec
 }
 
 /** Rows of the side-by-side table: games, record, then every comparison metric. */
-export function compareRows(a: PlayerSummary, b: PlayerSummary, lowSampleThreshold = LOW_SAMPLE_GAMES): TableRow[] {
+export function compareRows(a: PlayerSummary, b: PlayerSummary): TableRow[] {
   const record = (s: PlayerSummary): RichCell => ({ text: `${s.wins}–${s.losses}`, sort: s.wins });
   const games = (s: PlayerSummary): RichCell => ({
     text: formatInt(s.games),
     sort: s.games,
-    ...(isLowSample(s.games, lowSampleThreshold) ? { sub: `${LOW_SAMPLE_TEXT} (under ${lowSampleThreshold})` } : {}),
   });
   return [
     { id: 'games', cells: { metric: 'Games', a: games(a), b: games(b) } },
     { id: 'record', cells: { metric: 'Record (W–L)', a: record(a), b: record(b) } },
     ...COMPARE_METRICS.map((metric) => ({
       id: metric.key,
-      cells: { metric: metric.label, a: metricCell(a, metric, lowSampleThreshold), b: metricCell(b, metric, lowSampleThreshold) },
+      cells: { metric: metric.label, a: metricCell(a, metric), b: metricCell(b, metric) },
     })),
   ];
 }

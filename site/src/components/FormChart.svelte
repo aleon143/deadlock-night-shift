@@ -45,7 +45,7 @@
       { key: 'kda', label: 'KDA', align: 'end' as const },
     ],
     rows: points.map((p) => ({
-      event: p.lowSample ? `${p.label} (low sample)` : p.label,
+      event: p.label,
       games: formatInt(p.games),
       wr: p.reason ?? formatPercent(p.winRate),
       ci: p.low === null || p.high === null ? '—' : `${formatPercent(p.low, 0)}–${formatPercent(p.high, 0)}`,

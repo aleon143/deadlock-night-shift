@@ -14,7 +14,6 @@
   import { splitVisible } from '../lib/disclosure';
   import { barWidth, cellNumber, columnMaxima } from '../lib/table-bars';
   import EmptyState from './EmptyState.svelte';
-  import LowSampleBadge from './LowSampleBadge.svelte';
   import RegionChip from './RegionChip.svelte';
   import FinalBadge from './FinalBadge.svelte';
 
@@ -268,7 +267,7 @@
           </tr>
         {:else}
           {#each visible as row (row.id)}
-            <tr class:low={row.lowSample} class="side-{row.side ?? 'none'}" class:hued={!!row.hue} class:final={row.highlight === 'final'} style:--row-hue={row.hue}>
+            <tr class="side-{row.side ?? 'none'}" class:hued={!!row.hue} class:final={row.highlight === 'final'} style:--row-hue={row.hue}>
               {#each columns as col, ci (col.key)}
                 {@const cell = row.cells[col.key]}
                 {@const r = rich(cell)}
@@ -289,7 +288,6 @@
                         <span title={formatCell(cell, col.kind)}>{formatCell(cell, col.kind)}</span>
                       {/if}
                       {#if r?.sub}<span class="sub">{r.sub}</span>{/if}
-                      {#if row.lowSample}<LowSampleBadge compact />{/if}
                       {#if row.highlight === 'final'}<span class="row-final"><FinalBadge label="Final" /></span>{/if}
                     </span>
                   </th>

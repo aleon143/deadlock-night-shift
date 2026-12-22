@@ -10,8 +10,10 @@
     label?: string;
     /** Glossary entry (`metric_id`) behind the "How it's counted" link at the end of the scope line. */
     howTo?: string;
+    /** Keys that do not apply to the current view: no control and no scope pill, value kept. */
+    hidden?: readonly string[];
   }
-  let { filters, label = 'Filters', howTo }: Props = $props();
+  let { filters, label = 'Filters', howTo, hidden = [] }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const schema = schemaFromFilters(filters);
@@ -23,6 +25,20 @@
       .map((f) => ({ f, value: String(state[f.key]) }))
       .filter(({ f, value }) => value !== (f.options[0]?.value ?? '')),
   );
+
+  const shown = $derived(filters.filter((f) => !hidden.includes(f.key)));
+  const pills = $derived(active.filter(({ f }) => !hidden.includes(f.key)));
+
+  /** Options in order, split where the group changes; ungrouped filters give one plain run. */
+  function groups(f: FilterDef): { label: string | undefined; options: FilterDef['options'] }[] {
+    const out: { label: string | undefined; options: FilterDef['options'] }[] = [];
+    for (const o of f.options) {
+      const last = out[out.length - 1];
+      if (last && last.label === o.group) last.options.push(o);
+      else out.push({ label: o.group, options: [o] });
+    }
+    return out;
+  }
 
   function readUrl() {
     state = parseQuery(window.location.search, schema);
@@ -60,7 +76,7 @@
 
 <form class="bar" role="search" aria-label={label} onsubmit={(e) => e.preventDefault()}>
   <div class="fields">
-    {#each filters as f (f.key)}
+    {#each shown as f (f.key)}
       <div class="field">
         <label for="{uid}-{f.key}">{f.label}</label>
         <span class="select-wrap" class:set={String(state[f.key]) !== f.options[0]?.value}>
@@ -70,8 +86,14 @@
             value={String(state[f.key])}
             onchange={(e) => set(f.key, e.currentTarget.value)}
           >
-            {#each f.options as o (o.value)}
-              <option value={o.value}>{o.label}</option>
+            {#each groups(f) as g, i (i)}
+              {#if g.label}
+                <optgroup label={g.label}>
+                  {#each g.options as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
+                </optgroup>
+              {:else}
+                {#each g.options as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
+              {/if}
             {/each}
           </select>
           <svg aria-hidden="true" viewBox="0 0 10 6" width="10" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
@@ -81,9 +103,9 @@
     <button type="button" class="btn reset" onclick={reset} disabled={active.length === 0}>Reset</button>
   </div>
   <p class="summary" aria-live="polite">
-    {#if active.length > 0}
+    {#if pills.length > 0}
       <span class="muted">Scope:</span>
-      {#each active as { f, value } (f.key)}
+      {#each pills as { f, value } (f.key)}
         <span class="pill"><span class="muted">{f.label}</span> {optionLabel(f, value)}</span>
       {/each}
     {/if}

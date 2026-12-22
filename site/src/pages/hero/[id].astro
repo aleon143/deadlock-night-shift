@@ -62,7 +62,6 @@ const trends = [
           n={pickRate.n}
           interval={pickRate.interval}
           unavailableReason={pickRate.unavailableReason}
-          lowSample={pickRate.lowSample}
         />
         <StatTile
           label="Win rate"
@@ -72,7 +71,6 @@ const trends = [
           n={winRate.n}
           interval={winRate.interval}
           unavailableReason={winRate.unavailableReason}
-          lowSample={winRate.lowSample}
         />
         <StatTile
           label="Ban rate"
@@ -83,12 +81,11 @@ const trends = [
           nLabel="drafted games"
           interval={banRate.interval}
           unavailableReason={banRate.unavailableReason}
-          lowSample={banRate.lowSample}
         />
         {
           averages.map(([label, stat, digits, unit]) => {
             const t = statTile(stat);
-            return <StatTile label={label} value={t.value} digits={digits} unit={unit} n={t.n} unavailableReason={t.unavailableReason} lowSample={t.lowSample} />;
+            return <StatTile label={label} value={t.value} digits={digits} unit={unit} n={t.n} unavailableReason={t.unavailableReason} />;
           })
         }
       </div>

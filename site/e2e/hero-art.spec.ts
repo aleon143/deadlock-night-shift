@@ -271,7 +271,7 @@ test.describe('hero portraits', () => {
     ['team: hero pool', teamId && `/team/${teamId}/`, 'Hero pool'],
     ['event: hero picks', eventId && `/event/${eventId}/`, 'Hero picks'],
     ['compare: hero pools', pair.length === 2 ? `/compare/?a=${pair[0]}&b=${pair[1]}&min=1` : undefined, 'hero pool'],
-    ['records: single-game records', '/leaderboards/', 'record'],
+    ['records: single-game records', '/leaderboards/?stat=kills', 'record'],
   ];
   for (const [name, path, caption] of PAGES) {
     test(`${name}: hero cells carry loaded portraits`, async ({ page }) => {

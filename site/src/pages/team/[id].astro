@@ -99,12 +99,12 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
         <h2 id="h-record">Record</h2>
         <p class="muted sample">{t.scope.label} · {t.record.games} games · Records count games with both sides known. <a href={`${href('glossary/')}#series_result`}>How it's counted</a></p>
         <div class="tiles">
-          <StatTile label="Win rate" value={winRate.value} digits={1} unit="%" n={winRate.n} interval={winRate.interval} unavailableReason={winRate.unavailableReason} lowSample={winRate.lowSample} />
+          <StatTile label="Win rate" value={winRate.value} digits={1} unit="%" n={winRate.n} interval={winRate.interval} unavailableReason={winRate.unavailableReason} />
           {
             sides.map(([side, r]) => (
               <div class="side">
                 <SideBadge side={side} />
-                <StatTile label={`Win rate on ${side === 'amber' ? 'Amber' : 'Sapphire'}`} value={r.value} digits={1} unit="%" n={r.n} interval={r.interval} unavailableReason={r.unavailableReason} lowSample={r.lowSample} />
+                <StatTile label={`Win rate on ${side === 'amber' ? 'Amber' : 'Sapphire'}`} value={r.value} digits={1} unit="%" n={r.n} interval={r.interval} unavailableReason={r.unavailableReason} />
               </div>
             ))
           }
@@ -154,7 +154,7 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
       <div class="tiles">
         {
           habits.map(([label, v, digits, unit, nLabel]) => (
-            <StatTile label={label} value={v.value} digits={digits} unit={unit} n={v.n} nLabel={nLabel} interval={v.interval} unavailableReason={v.unavailableReason} lowSample={v.lowSample} />
+            <StatTile label={label} value={v.value} digits={digits} unit={unit} n={v.n} nLabel={nLabel} interval={v.interval} unavailableReason={v.unavailableReason} />
           ))
         }
       </div>

@@ -26,7 +26,7 @@
   } from '../lib/compare';
   import { playerFilterDefs, playerQuery } from '../lib/entity-tables';
   import { FILTER_EVENT, schemaFromFilters } from '../lib/filters';
-  import { LOW_SAMPLE_GAMES, PERCENTILE_MIN_GAMES } from '../lib/metrics';
+  import { PERCENTILE_MIN_GAMES } from '../lib/metrics';
   import { mergeQuery, parseQuery } from '../lib/url-state';
   import DataTable from './DataTable.svelte';
   import EmptyState from './EmptyState.svelte';
@@ -74,7 +74,7 @@
   let failure = $state('');
 
   const view = $derived(
-    facts === null ? null : comparePlayers(facts, query.filter, ids, directory, heroNames, query.minGames, LOW_SAMPLE_GAMES, heroPortraits),
+    facts === null ? null : comparePlayers(facts, query.filter, ids, directory, heroNames, query.minGames, heroPortraits),
   );
   /** The slot's player as a list of zero or one, so markup can bind it without a cast. */
   const readySide = (v: CompareView | null, slot: CompareSlot) => {
@@ -185,7 +185,7 @@
           caption="{labels.a} vs {labels.b}"
           {note}
           columns={compareColumns(labels.a, labels.b, { a: comparePlayerHref(a.accountId), b: comparePlayerHref(b.accountId) })}
-          rows={compareRows(a.summary, b.summary, LOW_SAMPLE_GAMES)}
+          rows={compareRows(a.summary, b.summary)}
           pageSize={0}
           maxHeight="none"
         />

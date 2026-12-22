@@ -89,13 +89,12 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
           n={winRate.n}
           interval={winRate.interval}
           unavailableReason={winRate.unavailableReason}
-          lowSample={winRate.lowSample}
         />
         {
           averages.map(([label, stat, digits, unit]) => {
             const t = statTile(stat);
             return (
-              <StatTile label={label} value={t.value} digits={digits} unit={unit} n={t.n} unavailableReason={t.unavailableReason} lowSample={t.lowSample} />
+              <StatTile label={label} value={t.value} digits={digits} unit={unit} n={t.n} unavailableReason={t.unavailableReason} />
             );
           })
         }

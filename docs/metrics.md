@@ -1,7 +1,7 @@
 # How the numbers are made
 
 This page explains every statistic the site shows: what it counts, which games are in it, when it
-is marked "low sample", and how its interval, rating or percentile is worked out. It is written
+counts as a "low sample" in the data exports, and how its interval, rating or percentile is worked out. It is written
 for a judge or a caster checking a number, not for a developer. Each metric names its glossary id
 (the site's [Glossary](https://aleon143.github.io/deadlock-night-shift/glossary/) page lists the
 same ids); the code is in two files that must agree line for line:
@@ -70,8 +70,9 @@ number and the default one can never be computed differently.
   samples here are small and many rates are 0% or 100%, where the textbook interval shrinks to
   nothing. At 0 of n the interval starts at exactly 0; at n of n it ends at exactly 1.
   Mid boss control has no interval (the claims counted are not independent trials).
-- **Low sample.** A rate whose denominator is under **10** is marked "low sample" (hero win rate:
-  under 10 picks). It is still shown, with the warning.
+- **Low sample.** The JSON exports set `low_sample` on a rate whose denominator is under **10**
+  (hero win rate: under 10 picks). The site shows no marker for it, only the sample itself
+  (owner decision 2026-12-21).
   Pick rate has no low-sample flag: every game in scope is in its denominator.
 - **Unavailable is not zero.** A rate with nothing to divide by is shown as unavailable with the
   reason (no games, nothing recorded, no snapshot), never as 0%.

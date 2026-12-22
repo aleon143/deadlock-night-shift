@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { SearchIndex } from '../src/lib/contracts.gen';
-import { expectNoSeriousA11yViolations, fixture } from './journey-utils';
+import { expectNoSeriousA11yViolations, fixture, waitForIslands } from './journey-utils';
 
 // J5 (plan §17): global search finds a player alias, a team alias and a match id. Every id and
 // name is read from the committed fixture's search index.
@@ -82,19 +82,42 @@ test.describe('leaderboards, records and data exports', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Leaderboards and records' })).toBeVisible();
     await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0, null, { timeout: 15_000 });
     const filters = page.getByRole('search', { name: 'Leaderboard filters' });
-    await filters.getByLabel('Metric').selectOption('kda');
+    await filters.getByLabel('Statistic').selectOption('kda');
     await filters.getByLabel('Min games').selectOption('1');
-    await expect(page).toHaveURL(/metric=kda/);
+    await expect(page).toHaveURL(/stat=kda/);
     const board = page.getByRole('table', { name: 'KDA leaderboard' });
     await expect(board.getByRole('row')).toHaveCount(26); // header + top 25
     await expect(board.locator('a[href*="/player/"]').first()).toBeVisible();
 
-    await filters.getByLabel('Record').selectOption('duration');
+    // The reported bug: picking a record changed a table far below the fold. One table shows, and
+    // the pick is on screen without scrolling.
+    await filters.getByLabel('Statistic').selectOption('duration');
+    await expect(page.locator('main table')).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: 'Longest match · single game' })).toBeInViewport();
+    await expect(page.locator('main tbody tr').first()).toBeInViewport();
+    await expect(filters.getByLabel('Rank by')).toHaveCount(0);
+    await expect(filters.getByLabel('Min games')).toHaveCount(0);
     const record = page.getByRole('table', { name: 'Longest match record' });
     await expect(record.getByRole('cell', { name: 'Whole match' }).first()).toBeVisible();
     await expectNoSeriousA11yViolations(page);
     await record.locator('a[href*="/match/"]').first().click();
     await expect(page).toHaveURL(/\/match\/\d+\/$/);
+  });
+
+  test('the page opens on a statistic, without a Games board', async ({ page }) => {
+    await page.goto('/leaderboards/');
+    await waitForIslands(page);
+    await expect(page.getByRole('table', { name: 'Win rate leaderboard' })).toBeVisible();
+    await expect(page.locator('main table')).toHaveCount(1);
+    await expect(page.getByLabel('Statistic').locator('option[value="games"]')).toHaveCount(0);
+  });
+
+  test('a link from before the single menu opens its record on screen', async ({ page }) => {
+    await page.goto('/leaderboards/?record=biggest_comeback');
+    await waitForIslands(page);
+    await expect(page).toHaveURL(/\?stat=biggest_comeback$/);
+    await expect(page.getByLabel('Statistic')).toHaveValue('biggest_comeback');
+    await expect(page.getByRole('table', { name: 'Biggest comeback record' }).locator('tbody tr').first()).toBeInViewport();
   });
 
   test('data page lists the exports and links their schemas', async ({ page, request }) => {

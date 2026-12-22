@@ -237,6 +237,36 @@ export function recordsFromRows(
   });
 }
 
+/**
+ * The leaderboards the page offers. `games` (most games played) stays in the export but is not a
+ * statistic people look for here (owner decision 2026-12-21).
+ */
+export function offeredBoards(boards: readonly Board[]): Board[] {
+  return boards.filter((b) => b.metric_id !== 'games');
+}
+
+/**
+ * The query string with links from before the single Statistic menu translated: `record=` or
+ * `metric=` becomes `stat=` (a valid `stat` wins, then the record). Null when nothing changes.
+ */
+export function migrateStatQuery(search: string, metrics: readonly string[], records: readonly string[]): string | null {
+  const params = new URLSearchParams(search);
+  const old = [
+    [params.get('record'), records],
+    [params.get('metric'), metrics],
+  ] as const;
+  if (old.every(([value]) => value === null)) return null;
+  params.delete('record');
+  params.delete('metric');
+  const current = params.get('stat');
+  if (current === null || ![...metrics, ...records].includes(current)) {
+    const found = old.find(([value, known]) => value !== null && known.includes(value));
+    if (found?.[0]) params.set('stat', found[0]);
+  }
+  const s = params.toString();
+  return s ? `?${s}` : '';
+}
+
 /** The two teams of a `biggest_comeback` entry; null for every other record. */
 function teamsOf(id: RecordId, comeback: PageLeaderboards['match_comebacks'][number] | undefined): RecordEntry['teams'] {
   return id === 'biggest_comeback' && comeback ? { came_back: comeback.came_back, threw: comeback.threw } : null;

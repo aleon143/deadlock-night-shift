@@ -75,11 +75,10 @@ describe('cells', () => {
     const tile = rateTile(rate(3, 4));
     expect(tile.value).toBeCloseTo(75);
     expect(tile.n).toBe(4);
-    expect(tile.lowSample).toBe(true);
     expect(tile.interval).not.toBeNull();
     expect(rateTile(rate(0, 0)).unavailableReason).toBe('No games');
     expect(statTile({ value: null, n: 0, unavailable_reason: 'not_recorded' }).unavailableReason).toBe('Not recorded');
-    expect(statTile({ value: 2, n: 12 }).lowSample).toBe(false);
+    expect(statTile({ value: 2, n: 12 })).toMatchObject({ value: 2, n: 12 });
   });
 });
 
@@ -124,12 +123,11 @@ describe('players list', () => {
     expect(kept.length).toBe(rows.filter((r) => r.games >= 3).length);
   });
 
-  it('builds linked table rows with the low-sample flag', () => {
+  it('builds linked table rows', () => {
     const [row] = playerTableRows(players.rows);
     const source = players.rows[0];
     if (!row || !source) throw new Error('example has no rows');
     expect(rich(row.cells.player).href).toBe(`/player/${source.player.account_id}/`);
-    expect(row.lowSample).toBe(source.low_sample);
     expect(row.cells.games).toBe(source.games);
   });
 
@@ -336,7 +334,7 @@ describe('player and team pages', () => {
       { event: { event_id: 'e1', name: 'E1' }, games: 4, win_rate: rate(3, 4), kda: { value: 2.5, n: 4 } },
       { event: { event_id: 'e2', name: 'E2' }, games: 0, win_rate: rate(0, 0), kda: { value: null, n: 0, unavailable_reason: 'no_games' } },
     ]);
-    expect(points[0]).toMatchObject({ label: 'E1', winRate: 0.75, kda: '2.50', reason: null, lowSample: true });
+    expect(points[0]).toMatchObject({ label: 'E1', winRate: 0.75, kda: '2.50', reason: null });
     expect(points[0]?.low).toBeGreaterThan(0);
     expect(points[1]).toMatchObject({ winRate: null, low: null, reason: 'No games', kda: 'No games' });
   });

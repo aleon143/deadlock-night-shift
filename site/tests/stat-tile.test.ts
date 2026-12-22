@@ -34,11 +34,11 @@ describe('StatTile', () => {
     expect(container.querySelector('.tile')?.getAttribute('data-state')).toBe('unavailable');
   });
 
-  it('shows sample size, Wilson interval and low-sample flag in text', () => {
-    render(StatTile, { label: 'Win rate', value: 71.4, display: '71.4', unit: '%', n: 7, interval: [0.359, 0.918], lowSample: true });
+  it('shows sample size and Wilson interval in text, with no low-sample marker', () => {
+    render(StatTile, { label: 'Win rate', value: 71.4, display: '71.4', unit: '%', n: 7, interval: [0.359, 0.918] });
     expect(screen.getByText(/n = 7 games/)).toBeTruthy();
     expect(screen.getByText(/95% CI 35\.9% – 91\.8%/)).toBeTruthy();
-    expect(screen.getByText(/Low sample/)).toBeTruthy();
+    expect(screen.queryByText(/low sample/i)).toBeNull();
   });
 
   it('carries a sign on deltas', () => {

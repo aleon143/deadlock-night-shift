@@ -23,7 +23,7 @@ const EXPLORERS: Explorer[] = [
     path: '/leaderboards/',
     facts: '**/data/facts/player_match.json',
     filters: 'Leaderboard filters',
-    table: 'Games leaderboard',
+    table: 'Win rate leaderboard',
   },
 ];
 
@@ -72,12 +72,14 @@ for (const explorer of EXPLORERS) {
 
 test.describe('leaderboard disclosures', () => {
   test('the threshold exemption and record note show with hidden captions', async ({ page }) => {
-    await page.goto('/leaderboards/');
+    await page.goto('/leaderboards/?stat=win_rate&mode=total');
     await waitForIslands(page);
-    // Default board: Games has only a total, which ranks every player regardless of Min games.
+    // A total ranks every player regardless of Min games.
     await expect(page.getByText(/Every player, no games threshold/)).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Win rate leaderboard' })).toHaveAccessibleDescription(/no games threshold/);
+    await page.goto('/leaderboards/?stat=kills');
+    await waitForIslands(page);
     await expect(page.getByText(`Top ${leaderboards.records_top_n} single-game values`)).toBeVisible();
-    await expect(page.getByRole('table', { name: 'Games leaderboard' })).toHaveAccessibleDescription(/no games threshold/);
   });
 
   test('unranked players and games without the stat are counted on screen', async ({ page }) => {
@@ -91,13 +93,15 @@ test.describe('leaderboard disclosures', () => {
       rows: facts.rows.map((row) => (row.account_id === account ? { ...row, damage: null } : row)),
     };
     await page.route('**/data/facts/player_match.json', (route) => route.fulfill({ json: served }));
-    await page.goto('/leaderboards/?metric=damage_per_min&mode=total&record=damage&min=1');
+    await page.goto('/leaderboards/?stat=damage_per_min&mode=total&min=1');
     await waitForIslands(page);
     await expect(page.getByRole('table', { name: 'Damage per minute leaderboard' })).toBeVisible();
     await expect(page.getByText(/1 without a recorded value not ranked/)).toBeVisible();
-    await expect(page.getByText(`${missing} player performances without this stat are left out, not counted as 0`, { exact: false })).toBeVisible();
     // The linked rule matches what the board does: only players with a recorded value are ranked.
     await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#leaderboard_total$/);
+    await page.goto('/leaderboards/?stat=damage&last=8');
+    await waitForIslands(page);
+    await expect(page.getByText(`${missing} player performances without this stat are left out, not counted as 0`, { exact: false })).toBeVisible();
     await page.goto('/glossary/');
     await expect(page.locator('#leaderboard_total').first()).toContainText('every player with a recorded value');
   });

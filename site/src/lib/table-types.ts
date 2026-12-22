@@ -72,8 +72,6 @@ export interface Column {
 export interface TableRow {
   id: string;
   cells: Record<string, Cell>;
-  /** Flagged in text ("Low sample") as well as styling. */
-  lowSample?: boolean;
   side?: Side;
   /** Lifted hero colour of the row, used by bars with `hue: 'row'`. */
   hue?: string;
