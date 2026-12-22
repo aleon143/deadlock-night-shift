@@ -200,6 +200,10 @@ class StateBus:
             sub._offer_threadsafe((seq, snapshot))
         return seq
 
+    # Set by the pipeline while it reads a frame without a game (a draft panel, a scoreboard),
+    # which may take seconds on a slow machine: the launcher then waits longer for a new state.
+    slow_read = False
+
     def restore(self, snapshot: dict[str, Any]) -> None:
         """Add a snapshot that an earlier process published to the probability history: it
         does not become the latest state and is sent to nobody. For a pipeline that rebuilds a
@@ -255,6 +259,7 @@ class StateBus:
         with self._lock:
             return {
                 "published": self._seq,
+                "slow_read": self.slow_read,
                 "rejected": self._rejected,
                 "subscribers": len(self._subs),
                 "dropped": sum(s.dropped for s in self._subs),

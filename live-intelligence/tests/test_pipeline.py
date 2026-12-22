@@ -2,11 +2,14 @@
 
 import json
 
+import numpy as np
+import pytest
 from helpers import ScriptedReader, synthetic_frame
 
 from dlns_live.db.store import Store
 from dlns_live.pipeline import Pipeline, _latest_only
 from dlns_live.video.source import Frame
+from dlns_live.vision.hud import HudObservation
 from dlns_live.vision.layout import DLNS_2026
 
 
@@ -164,3 +167,23 @@ def test_registry_load_and_lookup(tmp_path):
     assert store.team_for_name("MELEE CREEPS") == "cloud9"
     assert store.registry_game(112691800)["sapphire_team"] == "cloud9"
     assert store.registry_game(1) is None
+
+
+@pytest.mark.parametrize("in_game", [True, False])
+def test_the_service_knows_of_a_slow_read_only_without_a_game(tmp_path, monkeypatch, in_game):
+    from dlns_live.serve import StateBus
+
+    pipeline = make(Store(tmp_path / "live.sqlite"))
+    pipeline.bus = bus = StateBus()
+    seen = []
+
+    def hook(image, layout, obs):
+        seen.append(bus.stats()["slow_read"])
+        raise RuntimeError("stop here")
+
+    pipeline.extra_readers = [hook]
+    obs = HudObservation(video_time_s=0.0, in_game=in_game, bar_faction={})
+    monkeypatch.setattr("dlns_live.pipeline.read_hud", lambda *a, **k: obs)
+    with pytest.raises(RuntimeError):
+        pipeline.process_frame(Frame(0, 0.0, np.zeros((4, 4, 3), np.uint8)))
+    assert seen == [not in_game] and bus.stats()["slow_read"] is False

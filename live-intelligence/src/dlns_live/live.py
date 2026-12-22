@@ -33,12 +33,12 @@ from dlns_live import process
 from dlns_live.config import DATA_ROOT
 from dlns_live.db.store import Store
 from dlns_live.run import (
+    build_reader,
     default_reader,
     load_minimap,
     load_win_model,
     resume_target,
     source_id_for,
-    text_reader,
 )
 from dlns_live.video.source import camera_names, open_source
 
@@ -48,6 +48,10 @@ PROBE_WAIT_S = 20.0  # for one frame of the source; the first start may ask for 
 # trial, else at most 1.6 s (Claude r4 #2). A freeze cost 5.6 s more than this limit there, and
 # the kill count stays complete only below 12 s unread. A stream may stop to buffer.
 STALL_S = {"device": 5.0, "live": 20.0}
+# While it reads a frame without a game, and still answers, it may take this long: that first
+# draft panel took 87% of the limit on the Mac it was measured on (Claude r5 #1). No kill can be
+# missed then.
+SLOW_READ_S = 30.0
 END_WAIT_S = 300.0  # how long a stream that ended may take to come back
 # A run at least this long shows that the stream really came back. A playlist that has ended
 # can stay up and give its last segments again and again (Claude r2 C).
@@ -130,7 +134,9 @@ def port_free(host: str, port: int) -> bool:
     return True
 
 
-def check(source: str, host: str, port: int, db: Path, model: str | None) -> bool:
+def check(
+    source: str, host: str, port: int, db: Path, model: str | None, reader: str | None = None
+) -> bool:
     """Print one line per check; False if the analyzer could not work."""
     good = True
 
@@ -163,10 +169,10 @@ def check(source: str, host: str, port: int, db: Path, model: str | None) -> boo
     except Exception as exc:
         line(False, "minimap", f"cannot be loaded: {exc}")
     try:
-        name = default_reader()
-        text_reader(name)
+        name = reader or default_reader()
+        build_reader(name)
         line(True, "text", f"reader {name} ready")
-    except Exception as exc:
+    except (Exception, SystemExit) as exc:
         line(False, "text", f"no reader for match ID and team names: {exc}")
     gb = shutil.disk_usage(next(p for p in (db, *db.parents) if p.exists())).free / 1e9
     line(True if gb >= FREE_DISK_GB else None, "disk", f"{gb:.0f} GB free")
@@ -202,6 +208,8 @@ class Supervisor:
         end_wait_s: float = END_WAIT_S,
         back_s: float = BACK_S,
         over: Callable[[], bool] = lambda: False,
+        slow_read: Callable[[], bool] = lambda: False,
+        slow_read_s: float = SLOW_READ_S,
         steady_s: float = STEADY_S,
         start_s: float = NEW_START_S,
         resume_start_s: float = RESUME_START_S,
@@ -211,6 +219,7 @@ class Supervisor:
         self.source_works, self.on_ready, self.sleep = source_works, on_ready, sleep
         self.poll_s, self.steady_s, self.end_wait_s = poll_s, steady_s, end_wait_s
         self.back_s, self.over = back_s, over
+        self.slow_read, self.slow_read_s = slow_read, slow_read_s
         self.start_s, self.resume_start_s = start_s, resume_start_s
         self.session, self.kind = source_id_for(source)
         self.stall_s = STALL_S[self.kind] if stall_s is None else stall_s
@@ -249,7 +258,10 @@ class Supervisor:
                     self.on_ready()
                 seen, moved = count, now
             limit = self.stall_s if seen else self.resume_start_s if resume else self.start_s
-            if now - (moved if seen else began) > limit:
+            still = now - (moved if seen else began)
+            if seen and limit < still <= self.slow_read_s and self.slow_read():
+                pass
+            elif still > limit:
                 return f"published nothing for {limit:.0f} s", now - first >= self.steady_s
             self.sleep(self.poll_s)
 
@@ -404,7 +416,10 @@ def main(argv: list[str] | None = None) -> int:
             ap.error(f"{name} is set here, not after --")
 
     db = Path(args.db)
-    if not check(args.source, args.host, args.port, db, args.model):
+    chosen = argparse.ArgumentParser(add_help=False)
+    chosen.add_argument("--reader")
+    reader = chosen.parse_known_args(args.rest)[0].reader
+    if not check(args.source, args.host, args.port, db, args.model, reader):
         say("not started: fix what says FAIL first")
         return 1
     if args.check:
@@ -418,8 +433,11 @@ def main(argv: list[str] | None = None) -> int:
         cmd += ["--source-id", session, *(["--model", args.model] if args.model else [])]
         return cmd + (["--resume"] if resume else []) + args.rest
 
+    def bus() -> dict:
+        return (health(args.host, args.port) or {}).get("bus") or {}
+
     def published() -> int | None:
-        return ((health(args.host, args.port) or {}).get("bus") or {}).get("published")
+        return bus().get("published")
 
     def on_ready() -> None:
         say(f"running. Overlay for OBS: http://{args.host}:{args.port}/overlay/")
@@ -428,7 +446,7 @@ def main(argv: list[str] | None = None) -> int:
     supervisor = Supervisor(
         args.source, db, command, published,
         source_works=lambda: probe(args.source)[0], on_ready=on_ready,
-        over=lambda: playlist_over(args.source),
+        over=lambda: playlist_over(args.source), slow_read=lambda: bool(bus().get("slow_read")),
     )  # fmt: skip
     session, why = last_session(db, args.source, args.source_id)
     if args.resume:

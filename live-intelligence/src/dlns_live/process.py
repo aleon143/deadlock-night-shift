@@ -17,7 +17,8 @@ import time
 from collections.abc import Callable
 
 WINDOWS = sys.platform == "win32"
-CLOSE_WAIT_S = 4.0  # Windows gives a program 5 s when its console window is closed
+CLOSE_WAIT_S = 4.0  # Windows gives a program 5 s at most when its console window is closed
+_interrupted = threading.Event()  # Windows: a stop was asked for already
 _on_break = None
 _job: int | None = None  # Windows: closed by the system when this process ends, however it ends
 
@@ -140,7 +141,8 @@ def stop_with_parent(parent: int, poll_s: float = 1.0, wait_s: float = 10.0) -> 
     running = _parent_watch(parent)
     while running():
         time.sleep(poll_s)
-    interrupt_self()
+    if not _interrupted.is_set():  # a second Ctrl-C would cut the clean-up short
+        interrupt_self()
     with contextlib.suppress(Exception):  # the output may have gone with the launcher
         print("the launcher is gone: stopping", flush=True)
     time.sleep(wait_s)
@@ -158,9 +160,12 @@ def _break_as_ctrl_c() -> None:
     def on_event(event: int) -> bool:  # called on a thread of its own
         if event == 0:
             return False  # Ctrl-C itself: Python handles it
+        _interrupted.set()
         signal.raise_signal(signal.SIGINT)
         if event != 1:
-            time.sleep(CLOSE_WAIT_S)  # the system ends the process when this returns
+            # The system ends the process when this returns. In a virtual environment it may
+            # end it sooner, with the `python.exe` above it: every frame is stored already.
+            time.sleep(CLOSE_WAIT_S)
         return True
 
     _on_break = on_event  # must outlive this call

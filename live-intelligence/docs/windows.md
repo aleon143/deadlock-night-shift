@@ -20,6 +20,10 @@ On macOS `--reader portable` uses the Windows reader for `dlns_live.run`.
 
 ## Set up
 
+The new text reader needs Microsoft's
+[Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe); many PCs have it already.
+If `--check` says `FAIL text`, install it first.
+
 In PowerShell, with [Git](https://git-scm.com/download/win), [uv](https://docs.astral.sh/uv/)
 and OBS installed:
 
@@ -40,11 +44,15 @@ models are not in Git). Without it there is no win probability.
 3. `uv run python -m dlns_live.live --source device:<n> --check`: every line should say `ok`.
 4. The same without `--check`. Open the debug address it prints: it must show the game picture,
    not a webcam. Add the overlay address in OBS as a Browser Source, 1920x1080.
-5. Let a game run for 15 minutes or more. Compare clock, souls and kills on the card with the
+5. Let a whole game run, from its **draft screen** to the **scoreboard** after it: those are the
+   slowest things to read. The launcher must not print `starting it again` at any time. Compare clock, souls and kills on the card with the
    picture, and look at the processor load in Task Manager with OBS running.
 6. In Task Manager end the `python.exe` that uses the most processor time. The card must come
    back by itself with the same kills.
 7. Stop the Virtual Camera for 8 seconds and start it again: the card must go on.
-8. Press Ctrl-C. No `python.exe` or `ffmpeg` of ours may be left in Task Manager.
+8. Press Ctrl-C. No `python.exe` or `ffmpeg` of ours may be left in Task Manager. Start it again
+   at once, with the overlay still open in OBS: the port must be free.
+9. Close the PowerShell window. Again nothing of ours may be left, and the same command with
+   `--resume` must go on with the game.
 
 Write down the times of steps 6 and 7, the processor load, and anything the launcher printed.

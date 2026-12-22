@@ -274,7 +274,10 @@ class LiveBuffer:
         are taken from the frame read soonest after its own time, counted back to the first:
         never earlier than the first frame was really shown, and as close to it as is known."""
         with self._cond:
-            self._cond.wait_for(lambda: self._first_v is not None or self._done, timeout_s)
+            end = time.monotonic() + timeout_s
+            while not self._cond.wait_for(lambda: self._first_v is not None or self._done, 0.5):
+                if time.monotonic() >= end:
+                    break
             if self._first_v is None:
                 if self._failure is not None:
                     raise self._failure
@@ -301,9 +304,7 @@ class LiveBuffer:
     def __iter__(self) -> Iterator[Frame]:
         while True:
             with self._cond:
-                # In steps: on Windows a wait without an end cannot be interrupted.
-                while not self._cond.wait_for(lambda: self._frames or self._done, 0.5):
-                    pass
+                self._cond.wait_for(lambda: self._frames or self._done)
                 if not self._frames:
                     if self._failure is not None:
                         raise self._failure
@@ -331,11 +332,18 @@ def camera_names() -> list[str]:
     return parse_cameras(out)
 
 
+AUDIO_INPUT = "{33D9A762-90C8-11D0-BD43-00A0C911CE86}"  # DirectShow's category of microphones
+
+
 def parse_cameras(listing: str) -> list[str]:
-    """ffmpeg marks a camera `(video)`, or `(none)` when it could not ask it what it gives."""
-    return re.findall(
-        r'^\[[^\]]*\]\s+"([^"]+)" \((?:video|none|audio, video|video, audio)\)', listing, re.M
-    )
+    """ffmpeg marks a camera `(video)`, or `(none)` when it could not ask it what it gives. A
+    microphone can be `(none)` too: only its second line, the device path, tells it apart."""
+    entry = r'"([^"\n]+)" \(([^)\n]*)\)(?:\s+\[[^\]\n]*\]\s+Alternative name "([^"\n]*)")?'
+    return [
+        name
+        for name, kind, path in re.findall(entry, listing)
+        if ("video" in kind or kind == "none") and AUDIO_INPUT not in path.upper()
+    ]
 
 
 def open_source(spec: str, **kwargs) -> FfmpegSource | DeviceSource:

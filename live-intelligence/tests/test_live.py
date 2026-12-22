@@ -103,6 +103,24 @@ def test_an_analyzer_that_hangs_is_killed_and_resumed(play, capsys):
     assert "published nothing for 1 s" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(
+    "answers, seconds", [(lambda t: True, 3.0), (lambda t: False, 1.0), (lambda t: t < 2.0, 2.0)]
+)
+def test_a_slow_read_without_a_game_gets_more_time(tmp_path, monkeypatch, answers, seconds):
+    """A slower PC takes longer than 5 s for the first draft panel (Claude r5 #1). A process that
+    is frozen, or leaves that read, does not answer so: it gets the usual limit."""
+    now = [0.0]
+    monkeypatch.setattr(live.time, "monotonic", lambda: now[0])
+    s = live.Supervisor(
+        SOURCE, tmp_path / "x", lambda *_: [], lambda: 7, source_works=lambda: True,
+        sleep=lambda x: now.__setitem__(0, now[0] + 0.1), stall_s=1.0, slow_read_s=3.0,
+        slow_read=lambda: answers(now[0]),
+    )  # fmt: skip
+    s.child = type("Child", (), {"poll": lambda self: None})()
+    assert s.watch(False)[0].startswith("published nothing")
+    assert now[0] == pytest.approx(seconds, abs=0.25)
+
+
 def test_a_start_that_stored_nothing_is_simply_repeated(play):
     starts, waits = play(["dies", "dies", "ends"], stores=False)
     assert [r for _, r in starts] == ["False"] * 3 and len({s for s, _ in starts}) == 1
@@ -284,7 +302,7 @@ def set_up(monkeypatch, tmp_path):
     monkeypatch.setattr(live, "port_free", lambda host, port: True)
     monkeypatch.setattr(live, "load_win_model", lambda name: None)
     monkeypatch.setattr(live, "load_minimap", lambda: None)
-    monkeypatch.setattr(live, "text_reader", lambda name: None)
+    monkeypatch.setattr(live, "build_reader", lambda name: None)
     started = []
     monkeypatch.setattr(live.Supervisor, "run", lambda self, resume: started.append(resume) or 0)
     monkeypatch.setattr(signal, "signal", lambda *a: None)
@@ -309,6 +327,19 @@ def test_check_only_and_warnings_do_not_stop_a_start(set_up, capsys):
     assert set_up("--check") == (0, [])
     assert set_up() == (0, [False])
     assert "warn  model: none found" in capsys.readouterr().out
+
+
+def test_the_reader_that_will_be_used_is_the_one_checked(set_up, monkeypatch, capsys):
+    asked = []
+    monkeypatch.setattr(live, "build_reader", asked.append)
+    assert set_up("--", "--reader", "portable")[0] == 0 and asked == ["portable"]
+
+    def missing(name):
+        raise SystemExit("--reader hybrid cannot be used here")
+
+    monkeypatch.setattr(live, "build_reader", missing)
+    assert set_up("--", "--reader=hybrid")[0] == 1
+    assert "FAIL  text" in capsys.readouterr().out
 
 
 def test_resume_needs_a_session(set_up, capsys):
@@ -373,7 +404,7 @@ def test_a_camera_that_is_off_is_noticed_by_its_still_picture(monkeypatch, tmp_p
     monkeypatch.setattr(live, "port_free", lambda host, port: True)
     monkeypatch.setattr(live, "load_win_model", lambda name: None)
     monkeypatch.setattr(live, "load_minimap", lambda: None)
-    monkeypatch.setattr(live, "text_reader", lambda name: None)
+    monkeypatch.setattr(live, "build_reader", lambda name: None)
 
     class Feed(list):
         def cancel(self):

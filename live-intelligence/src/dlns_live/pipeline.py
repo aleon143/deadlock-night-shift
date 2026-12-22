@@ -418,6 +418,26 @@ class Pipeline:
             if at is None:
                 return self._wait_for_new_seconds()
             obs.video_time_s = at
+        if self.bus is not None:
+            self.bus.slow_read = not obs.in_game
+        try:
+            self._read_more(frame, obs)
+        finally:
+            if self.bus is not None:
+                self.bus.slow_read = False
+        snapshot = self._advance(
+            obs, persist_obs=True, publish=True, started=started, captured=frame.captured
+        )
+        self._n += 1
+        if self._n % 2 == 0:
+            if self._continuing_finished:
+                self._held_debug = (frame.image, snapshot)
+            else:
+                self._debug_jpeg = self._annotate(frame.image, snapshot)
+        return snapshot
+
+    def _read_more(self, frame: Frame, obs: HudObservation) -> None:
+        """What is on the frame besides the HUD numbers."""
         for hook in self.extra_readers:
             hook(frame.image, self.layout, obs)
         if obs.in_game and self.minimap is not None:
@@ -434,16 +454,6 @@ class Pipeline:
             and self._n % self.postgame_every == 0
         ):
             obs.postgame = self.postgame.read(frame.image)
-        snapshot = self._advance(
-            obs, persist_obs=True, publish=True, started=started, captured=frame.captured
-        )
-        self._n += 1
-        if self._n % 2 == 0:
-            if self._continuing_finished:
-                self._held_debug = (frame.image, snapshot)
-            else:
-                self._debug_jpeg = self._annotate(frame.image, snapshot)
-        return snapshot
 
     def _wait_for_new_seconds(self) -> dict:
         """A resumed stream still shows what is stored: nothing is written, and the service
@@ -862,7 +872,10 @@ def _latest_only(source):
     worker.start()
     try:
         while True:
-            item = q.get()
+            try:
+                item = q.get(timeout=0.5)  # on Windows a wait without an end ignores Ctrl-C
+            except queue.Empty:
+                continue
             if item is done:
                 if failure:
                     raise failure[0]

@@ -73,3 +73,9 @@ def test_apples_reader_elsewhere_fails_with_instructions(monkeypatch):
     monkeypatch.setitem(sys.modules, "ocrmac", None)
     with pytest.raises(SystemExit, match="--reader portable"):
         run.build_reader("hybrid")
+
+
+def test_the_models_are_loaded_before_the_show():
+    """RapidOCR loads them at first use, so a missing one passed `--check` (Claude r5 #2)."""
+    ocr = RapidReader()._ocr
+    assert ocr.text_rec is not None and ocr.text_det is not None

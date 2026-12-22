@@ -31,7 +31,14 @@ def _recogniser():
     from rapidocr import RapidOCR
 
     onnxruntime.disable_telemetry_events()  # the Windows build has them
-    return RapidOCR(params={"Global.log_level": "error"})
+    ocr = RapidOCR(params={"Global.log_level": "error"})
+    # Its models are loaded when first used, and one that is missing is then looked for on the
+    # internet: do that now, not at the first scoreboard of a show.
+    blank = np.zeros((48, 160, 3), np.uint8)
+    cv2.putText(blank, "MATCH", (10, 34), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2)
+    ocr(blank, use_det=False, use_cls=False, use_rec=True)
+    ocr(blank, use_det=True, use_cls=False, use_rec=True)
+    return ocr
 
 
 class RapidReader:

@@ -118,6 +118,9 @@ def test_cameras_are_named_in_order():
 [dshow @ 0001] "OBS Virtual Camera" (none)
 [dshow @ 0001]   Alternative name "@device_sw_y"
 [dshow @ 0001] "Microphone (Realtek Audio)" (audio)
+[dshow @ 0001]   Alternative name "@device_cm_{33D9A762-90C8-11D0-BD43-00A0C911CE86}\\wave_1"
+[dshow @ 0001] "Busy microphone" (none)
+[dshow @ 0001]   Alternative name "@device_cm_{33D9A762-90C8-11D0-BD43-00A0C911CE86}\\wave_2"
 [in#0 @ 0002] Error opening input: Immediate exit requested
 """
     assert parse_cameras(listing) == ["Integrated Camera", "OBS Virtual Camera"]

@@ -578,3 +578,18 @@ they were not reviewed again.
 | 1 | P2 | A death at a short skip loses its kill line and is left out while the count still says complete; two skips close together hide a whole death | Confirmed with the reviewer's script. An unwitnessed death within 5 s of a skip marks the count incomplete, and a second skip within 12 s is a full break | Fixed |
 | 2 | P2 | With 4 s a healthy analyzer is taken for hung while it reads the first draft panel (4.36 s) | Confirmed on the recorded publish times. 5 s | Fixed: 0 of 10 watches (4 to 6 of 10 at 4 s) |
 | - | older | A feed that stops for 8 s has the same hole as #1 | Confirmed; predates the change | Backlog |
+
+## Windows port and portable text reader (D55), Claude round 5 ([report](reviews/live-intelligence-claude-r5.md))
+
+Reviewed: 2960ba4..49f4b60 (owner's choice, 2026-12-22), by an independent Claude reviewer, not by
+Codex. No P0 or P1. Signed off for macOS; for a Windows broadcast only after #1 is fixed or the
+test on a PC shows no false restart. The fixes were not reviewed again.
+
+| # | Sev | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P2 | The 5 s limit for a hanging analyzer has a 15% margin over the first draft read on this Mac: a slower PC restarts a healthy one | Confirmed by reading. The analyzer reports that it reads a frame without a game; while it answers so, it has 30 s. In a game, or when it does not answer, 5 s as before. The PC test now covers a draft and a scoreboard | Fixed |
+| 2 | P3 | `--check` calls the portable reader ready before a model is loaded, and always checks the default reader | Confirmed. Both models are used once when the reader is made; the check takes the reader given after `--` | Fixed |
+| 3 | P3 | A closed console window may end the analyzer without its 4 s | Accepted; every frame is stored already. Comment corrected, no second interrupt during the clean-up, step 9 in the PC test | Fixed as far as possible without a PC |
+| 4 | P3 | The wait in steps was not where the main thread waits | Confirmed. `_latest_only` and `wait_first` | Fixed |
+| 5 | P3 | `--cameras` can list a microphone | Confirmed in the pattern. The device path decides | Fixed |
+| 6 | P3 | The guide does not name the Visual C++ runtime | Added | Fixed |
