@@ -497,18 +497,29 @@ Mid Boss still 14 of 14, weeks 40/52 13 of 13 claims right.
 Reviewed: a8344e5 (D48) only. Verdict: do not sign off. All eleven confirmed by reading or by a
 test; the design was simplified instead of patched (D48a). Findings 1-10 each have a regression test
 in `tests/test_digit_guards.py` that fails on a8344e5. The two test weaknesses named in the report
-are fixed: the published ID is checked on every frame. Not re-reviewed.
+are fixed: the published ID is checked on every frame. **Corrected by round 10:** #1 is only partly fixed and #7 is not; the tests for
+both used 14 opening reads where the report used 8 and 10, which hid it.
 
 | # | Sev | Finding | Response | Status |
 |---|---|---|---|---|
-| 1 | P1 | A completed game followed under a misread could be renamed onto the next game | Confirmed. In-place rename removed; a followed game keeps its ID | Fixed |
+| 1 | P1 | A completed game followed under a misread could be renamed onto the next game | Confirmed. In-place rename removed; a followed game keeps its ID | Partly (r10 #1, #8) |
 | 2 | P1 | After a real cut one digit off, events were confirmed on a wrong clock and never corrected | Confirmed. Held frames are pending, with no clock and no evidence | Fixed |
 | 3 | P1 | A pause or unreadable frames during a misread still gave a forward jump | Confirmed. The hold is set when the misread track starts and stays with it | Fixed |
 | 4 | P1 | A misread fitting two registered games could pick the wrong one for good | Confirmed. Such a misread counts for neither; tested in both orders | Fixed |
 | 5 | P1 | A rename during a rerun broke the rerun evidence and gave a confirmed death | Confirmed. No rename; when the rerun itself names the game, the misreads count as reads of it | Fixed |
 | 6 | P2 | Stray readings extended the 75 s hold without limit | Confirmed. One deadline from the first such reading | Fixed |
-| 7 | P2 | A manual ID correction merged two games | Confirmed. Resolved by removing the rename | Fixed |
+| 7 | P2 | A manual ID correction merged two games | Confirmed. Resolved by removing the rename | Not fixed (r10 #1) |
 | 8 | P2 | Two registered reads could override a genuine unregistered game with other teams | Confirmed. Teams that contradict the registry row stop the inference; a followed game is not switched | Fixed |
 | 9 | P2 | Vote pooling depended on which ID led; one registered read was a veto | Confirmed. Pooling ignores who leads, and one read is no veto | Fixed |
 | 10 | P2 | A named game stayed unsettled or held when only the misread was read | Confirmed. The misreads that named the game settle it and end a hold | Fixed |
 | 11 | P2 | Stored team attribution and the published history diverged on a rename | Confirmed for the rename, which is gone. The older step that names an unnamed game was not examined: backlog | Fixed; older path in backlog |
+
+## Late decisions, round 10, owner-approved ([report](reviews/live-intelligence-late-r10.md))
+
+Reviewed: D48 and D48a together (1bed54f). Verdict: do not sign off; 7 P1 and 6 P2 (one of them older
+behaviour the guards expose). The seven P1 were reproduced here on 1bed54f, and none occurs on the
+code before D48 (17afb11): a next game merged or left blank (#1, #5), a highlight inside a broadcast
+cut ending the game or giving a false confirmed death (#2, #3), a false death on a rerun (#4), the
+wrong registered game (#6, #7). The P2 were not reproduced here. **Nothing is fixed yet:** whether to
+remove the guards is an open owner decision. They change no frame of any 1080p scan; their only
+measured benefit is at 720p, which is not supported.
