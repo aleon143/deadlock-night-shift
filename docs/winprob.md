@@ -18,10 +18,28 @@ player skill stays out; Elo stays hidden).
 | Model | `v5`, `model_version` `v5+14d4c965-bfcb9e40` (recipe `highrank-dlnscal`, seed 7, trained 2026-12-19, research commit `18d71e74`) |
 | File | `src/dlns/winprob/v5.json`, format `dlns/winprob-frozen/1`, made by `tools/freeze_winprob.py` from the research branch's `models/v5/manifest.json` |
 | Type | Logistic regression on side advantages (amber minus sapphire), tier 3 (all features), no intercept, non-negative weights, Platt scaling `sigmoid(a·z)` with `a = 1.4314`, `b = 0` |
-| Training data | Weights fitted on 13,664 ranked public matches (Eternus lobbies, 2026-09-21 to 2026-11-03, deadlock-api), tuned on 2,928 later ones; the Platt slope fitted on the 341 matches of the Night Shift training split. The Night Shift validation (105) and test (102) matches were not used for fitting. The site shows all 548, so most charts are of matches the slope saw (one number, not per-match fitting) |
-| Evaluation (Night Shift test, 102 matches, 817 snapshots) | log loss 0.494, Brier 0.164, ECE 0.035, AUC 0.839 |
+| Training data | Weights fitted on 13,664 ranked public matches (Eternus lobbies, 2026-09-21 to 2026-11-03, deadlock-api), tuned on 2,928 later ones (to 2026-12-05); the Platt slope fitted on the 341 matches of the Night Shift training split. The Night Shift validation (105) and test (102) matches were not used for fitting; validation was used to choose the recipe and the inputs. The site shows all 548, so most charts are of matches the slope saw (one number, not per-match fitting) |
+| Evaluation (Night Shift test, 102 matches, 817 snapshots; **exploratory**, see [below](#how-far-to-trust-the-evaluation)) | log loss 0.494 (0.439–0.556), Brier 0.164 (0.144–0.188), ECE 0.035 (0.030–0.096), AUC 0.839 (0.791–0.882); 95 % intervals, resampling whole matches |
 | Evaluation (high-rank test, 2,929 matches) | log loss 0.596, AUC 0.755 |
 | Credit | Match timelines and results come from deadlock-api; the Night Shift match list builds on dlns-stats |
+
+### How far to trust the evaluation
+
+An audit on 2026-12-21 found no leakage: no match or series is shared between the splits, no
+input uses anything after its snapshot (checked on all 548 Night Shift matches), and refitting
+reproduces v5 exactly. Three limits remain:
+
+- **The test set is small.** Snapshots of one match are strongly correlated, so 817 snapshots
+  say far less than 817 independent ones would. The calibration slope is about 1.0 (1.0 is
+  ideal), with a 95 % interval of roughly 0.7 to 1.4: the test is consistent with good
+  calibration, but cannot rule out probabilities that are moderately over- or underconfident.
+- **The test results are exploratory, not a blind estimate.** No test match was used to fit,
+  tune or calibrate, but the design was revised three times after test scores had been seen.
+- **The ranked games are not all earlier than the test matches.** The test matches run from
+  2026-09-17 to 2026-12-11. 55 of the 102 started before the ranked games used for fitting
+  end, and 94 before those used for tuning end. No match is shared, and the model has no
+  team, player, hero or patch input, so this is not leakage, but it is not a strictly
+  forward-in-time test either. The Night Shift matches behind the Platt slope are all earlier.
 
 ### Inputs at each snapshot
 
