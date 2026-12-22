@@ -80,7 +80,8 @@ two samples. Kills come from the death log, by the same rule as the team kills b
 snapshot kill counter differs from the log by one or two in about 5 % of player stretches.
 Because assists come from the counter, a player's takedowns can exceed the team's logged kills
 (25 of 1,600 moments). Objective damage is not credited: the per-player counter adds up to
-between 60 % and 100 % of the team's objective damage, so it could name the wrong player.
+between 60 % and 100 % of the team's objective damage (121 % in one of 1,164 team games), so it
+could name the wrong player.
 
 **Biggest swing** is a match's largest swing, rounded to whole points. A match without a win
 probability is left out of the record and counted as unrecorded, never ranked as 0.

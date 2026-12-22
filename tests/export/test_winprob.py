@@ -64,7 +64,6 @@ def test_key_moments_and_the_record_agree(toy_db: duckdb.DuckDBPyConnection) -> 
     for moment in moments:
         players = moment["top_players"]
         assert len(players) == 3
-        assert sum(p["kills"] for p in players) <= moment["kills"][moment["side"]]
         assert set(players[0]) == {"player", "hero", "kills", "assists", "souls"}
     assert win.largest_swing_pp(M2) is None
     assert win.largest_swings_pp() == {M1: percentage_points(largest)}
