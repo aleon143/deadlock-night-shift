@@ -47,3 +47,23 @@ def test_faction_comes_from_colour():
 def test_not_a_scoreboard_without_both_verdicts():
     assert parse_postgame([i for i in ITEMS if i[0] != "DEFEAT"], band()) is None
     assert parse_postgame([("PUCKETT", 100, 100, 80, 20)], band()) is None
+
+
+def test_the_logo_beside_the_name_is_not_the_name():
+    """Week 55: the Lowkey W logo was read as "KV" or "LKW" and replaced the team's name, so a
+    game they won would have ended as uncertain."""
+    logo = ("KV", 1598, 4, 70, 62)
+    for items in (ITEMS + [logo], [logo] + ITEMS):
+        assert parse_postgame(items, band())["names"]["right"] == "Melee Creeps"
+    left_logo = ("LEV", 65, 2, 45, 60)
+    assert parse_postgame(ITEMS + [left_logo], band())["names"]["left"] == "New Legacy"
+
+
+def test_text_under_the_header_is_not_part_of_it():
+    """The hero portraits start under the header; one was read as the digit 1, which replaced
+    the winner's kills and took the faction from the portrait's colours."""
+    img = band()
+    img[97:160, 660:730] = (230, 120, 70)
+    out = parse_postgame([*ITEMS, ("1", 660, 97, 70, 63)], img)
+    assert out["kills"] == {"left": 15, "right": 32}
+    assert out["faction"] == {"left": "amber", "right": "sapphire"}

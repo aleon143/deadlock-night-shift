@@ -38,9 +38,10 @@ def parse_postgame(items: list[tuple[str, float, float, float, float]], band: np
     is not a scoreboard header (both VICTORY and DEFEAT must be present)."""
     width = band.shape[1]
     mid = width / 2
-    verdicts = {
-        t.upper(): x + w / 2 for t, x, y, w, h in items if t.upper() in ("VICTORY", "DEFEAT")
+    spans = {
+        t.upper(): (x, x + w, y) for t, x, y, w, h in items if t.upper() in ("VICTORY", "DEFEAT")
     }
+    verdicts = {t: (x0 + x1) / 2 for t, (x0, x1, _y) in spans.items()}
     if set(verdicts) != {"VICTORY", "DEFEAT"}:
         return None
     if (verdicts["VICTORY"] < mid) == (verdicts["DEFEAT"] < mid):
@@ -54,6 +55,10 @@ def parse_postgame(items: list[tuple[str, float, float, float, float]], band: np
         "net_worth": {},
         "faction": {},
     }
+    # Names, numbers and the clock all start above the VICTORY and DEFEAT line. Text that starts
+    # lower is a hero portrait or the match ID.
+    line_y = max(y for _x0, _x1, y in spans.values())
+    under = {"left" if (x0 + x1) / 2 < mid else "right": (x0, x1) for x0, x1, _y in spans.values()}
     for text, x, y, w, h in items:
         cx = x + w / 2
         screen = "left" if cx < mid else "right"
@@ -61,7 +66,7 @@ def parse_postgame(items: list[tuple[str, float, float, float, float]], band: np
         m = _MATCH.search(upper)
         if m:
             out["match_id"] = int(m.group(1))
-        elif upper in ("VICTORY", "DEFEAT", "KILLS", "NET WORTH", "GAME TIME"):
+        elif upper in ("VICTORY", "DEFEAT", "KILLS", "NET WORTH", "GAME TIME") or y >= line_y:
             continue
         elif abs(cx - mid) < 0.06 * width and parse_clock(text) is not None:
             out["game_time_s"] = parse_clock(text)
@@ -74,7 +79,13 @@ def parse_postgame(items: list[tuple[str, float, float, float, float]], band: np
                 max(int(y) - pad, 0) : int(y + h) + pad, max(int(x) - pad, 0) : int(x + w) + pad
             ]
             out["faction"][screen] = _faction_of(patch)
-        elif abs(cx - mid) > 0.2 * width and len(upper) >= 2 and h > 0.15 * band.shape[0]:
+        elif (
+            abs(cx - mid) > 0.2 * width
+            and len(upper) >= 2
+            and h > 0.15 * band.shape[0]
+            and x < under[screen][1]
+            and x + w > under[screen][0]  # above its verdict; the logo stands beside both
+        ):
             out["names"][screen] = text.strip()
     return out
 
