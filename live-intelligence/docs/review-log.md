@@ -491,3 +491,24 @@ was confirmed; each code fix has a regression test that fails before it (D46a).
 
 Kills one-to-one, tier 3 on the ten games, week 55 and week 57 identical to before; week 57
 Mid Boss still 14 of 14, weeks 40/52 13 of 13 claims right.
+
+## Late decisions, round 9, owner-approved ([report](reviews/live-intelligence-late-r9.md))
+
+Reviewed: a8344e5 (D48) only. Verdict: do not sign off. All eleven confirmed by reading or by a
+test; the design was simplified instead of patched (D48a). Findings 1-10 each have a regression test
+in `tests/test_digit_guards.py` that fails on a8344e5. The two test weaknesses named in the report
+are fixed: the published ID is checked on every frame. Not re-reviewed.
+
+| # | Sev | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P1 | A completed game followed under a misread could be renamed onto the next game | Confirmed. In-place rename removed; a followed game keeps its ID | Fixed |
+| 2 | P1 | After a real cut one digit off, events were confirmed on a wrong clock and never corrected | Confirmed. Held frames are pending, with no clock and no evidence | Fixed |
+| 3 | P1 | A pause or unreadable frames during a misread still gave a forward jump | Confirmed. The hold is set when the misread track starts and stays with it | Fixed |
+| 4 | P1 | A misread fitting two registered games could pick the wrong one for good | Confirmed. Such a misread counts for neither; tested in both orders | Fixed |
+| 5 | P1 | A rename during a rerun broke the rerun evidence and gave a confirmed death | Confirmed. No rename; when the rerun itself names the game, the misreads count as reads of it | Fixed |
+| 6 | P2 | Stray readings extended the 75 s hold without limit | Confirmed. One deadline from the first such reading | Fixed |
+| 7 | P2 | A manual ID correction merged two games | Confirmed. Resolved by removing the rename | Fixed |
+| 8 | P2 | Two registered reads could override a genuine unregistered game with other teams | Confirmed. Teams that contradict the registry row stop the inference; a followed game is not switched | Fixed |
+| 9 | P2 | Vote pooling depended on which ID led; one registered read was a veto | Confirmed. Pooling ignores who leads, and one read is no veto | Fixed |
+| 10 | P2 | A named game stayed unsettled or held when only the misread was read | Confirmed. The misreads that named the game settle it and end a hold | Fixed |
+| 11 | P2 | Stored team attribution and the published history diverged on a rename | Confirmed for the rename, which is gone. The older step that names an unnamed game was not examined: backlog | Fixed; older path in backlog |

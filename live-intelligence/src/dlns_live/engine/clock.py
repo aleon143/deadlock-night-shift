@@ -8,10 +8,9 @@ move the clock.
 
 A forward jump cannot happen in live play; it needs a cut in the recording. A digit read wrong
 at full confidence can repeat for as long as that digit is on screen (at 720p "5:51" read as
-"6:51" on five frames in a row), so a run of forward readings one digit away from the live
-clock is taken as a misread of it until that digit would have changed on its own
-(`DIGIT_SLIP_HOLD_S`). Its first frames stay pending, as any misread does: a frame whose clock is
-misread is often a bad frame, and nothing else on it should count as evidence (D48).
+"6:51" on five frames in a row). So a forward track that starts one digit off the live clock is
+not accepted as a jump until that digit would have changed on its own (`DIGIT_SLIP_HOLD_S`).
+Meanwhile its frames stay pending: they have no clock, and nothing on them is evidence (D48a).
 """
 
 from __future__ import annotations
@@ -68,6 +67,10 @@ class ClockTracker:
         self._replay = False
         self._ret: tuple[int, float] | None = None  # possible return to live during a replay
         self._return_n = 0  # consecutive readings on that return track
+        # First reading since the last accepted clock that was one digit off it, and until
+        # when the current candidate track may be such a misread.
+        self._slip_since: float | None = None
+        self._slip_until = float("-inf")
 
     @property
     def in_replay(self) -> bool:
@@ -84,8 +87,6 @@ class ClockTracker:
         replay, or the frame that turns it into a reset), not on the live or return track."""
         if decision.discontinuity == "reset":
             return True
-        if decision.game_time_s is not None and decision.discontinuity is None:
-            return False  # a live frame, a held digit misread included
         return self._cand is not None and self._cand[1] == video_time_s
 
     @property
@@ -102,26 +103,19 @@ class ClockTracker:
         tc, tv = track
         return abs(c - (tc + (v - tv))) <= TOL_S
 
-    def _slip_of(self, c: int, v: float) -> tuple[int, float] | None:
-        """The live clock `c` is probably a misread of at `v`, and how long such a misread
-        can last: the clock the live track would show (running, or frozen while it is paused)
-        that differs from `c` in one digit only, the closest to the running clock; None if
-        there is none."""
+    def _slip_hold(self, c: int, v: float) -> float:
+        """How long the forward track starting with `c` at `v` may be a misread of the live
+        clock: the longest hold among the clocks the live track would show (running, or
+        standing still if it is paused) that differ from `c` in one digit only; 0 if there is
+        none. Clocks in between are left out: one of them often fits a real cut by chance."""
         assert self._main is not None
         tc, tv = self._main
         run = tc + (v - tv)
-        options = set(range(max(tc, round(run - TOL_S)), int(run + TOL_S) + 1))
+        clocks = set(range(max(tc, round(run - TOL_S)), int(run + TOL_S) + 1))
         if self._frozen_since is not None:
-            options.add(tc)
-        best: tuple[float, int, float] | None = None
-        for live in sorted(options):
-            if live >= c:
-                break
-            pos = digit_slip(c, live)
-            hold = DIGIT_SLIP_HOLD_S.get(pos) if pos is not None else None
-            if hold is not None and (best is None or abs(live - run) < best[0]):
-                best = (abs(live - run), live, hold)
-        return None if best is None else (best[1], best[2])
+            clocks.add(tc)
+        slips = [digit_slip(c, live) for live in clocks if live < c]
+        return max((DIGIT_SLIP_HOLD_S.get(p, 0.0) for p in slips if p is not None), default=0.0)
 
     def _accept(self, c: int, v: float, disc: str | None = None, jump: float = 0.0):
         prev = self._main
@@ -133,6 +127,7 @@ class ClockTracker:
         self._main = (c, v)
         self._cand, self._cand_n, self._replay = None, 0, False
         self._ret, self._return_n = None, 0
+        self._slip_since, self._slip_until = None, float("-inf")
         paused = self._frozen_since is not None and v - self._frozen_since >= PAUSE_AFTER_S
         return ClockDecision("paused" if paused else "live", c, disc, jump)
 
@@ -187,19 +182,16 @@ class ClockTracker:
             if self._replay and v - self._cand_first_v >= REPLAY_BECOMES_RESET_S:
                 return self._accept(c, v, "reset", c - (main_c + (v - main_v)))
             return ClockDecision("replay" if self._replay else "pending", None)
-        if not self._replay and self._cand_n >= FORWARD_CONFIRM_FRAMES:
-            slip = self._slip_of(c, v)
-            if slip is not None and v - self._cand_first_v < slip[1]:
-                # This run would be accepted as a jump, but it is one digit off the live
-                # clock and no longer than that digit stays on screen: a misread, so the
-                # frame is live at the clock the track allows.
-                # The candidate track is kept, so a real jump is still accepted once the
-                # hold is over.
-                live, _ = slip
-                cand = (self._cand, self._cand_n, self._cand_first_v)
-                decision = self._accept(live, v)
-                self._cand, self._cand_n, self._cand_first_v = cand
-                return decision
+        if not self._replay:
+            if not on_cand:
+                hold = self._slip_hold(c, v)
+                if hold and self._slip_since is None:
+                    self._slip_since = v
+                # One limit for everything since the first such reading: a stray reading that
+                # restarts the candidate does not extend it.
+                self._slip_until = self._slip_since + hold if hold else v
+            if v < self._slip_until:
+                return ClockDecision("pending", None)
         if self._cand_n >= FORWARD_CONFIRM_FRAMES:
             return self._accept(c, v, "forward_jump", c - (main_c + (v - main_v)))
         return ClockDecision("replay" if self._replay else "pending", None)
