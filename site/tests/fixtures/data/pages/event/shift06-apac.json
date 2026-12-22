@@ -329,8 +329,67 @@
   ],
   "kind": "shift",
   "page": "event",
+  "recap": {
+    "best_games": [
+      {
+        "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+        "match_id": 152306952,
+        "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
+        "record_id": "kills",
+        "tied": 0,
+        "value": 14
+      },
+      {
+        "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
+        "match_id": 152324662,
+        "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
+        "record_id": "damage",
+        "tied": 0,
+        "value": 91775
+      },
+      {
+        "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+        "match_id": 152306952,
+        "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
+        "record_id": "healing",
+        "tied": 0,
+        "value": 17670
+      }
+    ],
+    "biggest_comeback": {
+      "chance": 5,
+      "match_id": 152324662,
+      "opponent": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+    },
+    "regions": [
+      {
+        "final": {
+          "loser": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
+          "score": {"loser": 0, "winner": 2},
+          "series_id": "shift06-apac-finals",
+          "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+        },
+        "mvp": {
+          "assists": 52,
+          "deaths": 12,
+          "estimated": false,
+          "games": 3,
+          "heroes": [
+            {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+            {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"}
+          ],
+          "kills": 24,
+          "match_mvps": 2,
+          "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
+          "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+        },
+        "region": "APAC"
+      }
+    ]
+  },
   "regions": ["APAC"],
-  "schema_version": "1.9.0",
+  "schema_version": "1.10.0",
   "scope": {"event_id": "shift06-apac", "label": "Night Shift #06 APAC", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

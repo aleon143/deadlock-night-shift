@@ -1,5 +1,5 @@
 /** Sample payload slices for the gallery's entity-page components (contract types). */
-import type { GameSummary, PagePlayer, PageTeam, ScopeDimensions, SeriesSummary } from '../lib/contracts.gen';
+import type { PageEvent, GameSummary, PagePlayer, PageTeam, ScopeDimensions, SeriesSummary } from '../lib/contracts.gen';
 import { formPoints, type PlayerListRow } from '../lib/entity-tables';
 import { kda, rate } from '../lib/metrics';
 import type { TableRow } from '../lib/table-types';
@@ -153,3 +153,28 @@ export const galleryPatchRows: TableRow[] = Array.from({ length: 8 }, (_, i) => 
     },
   };
 });
+
+/** Event recap with every case: decided with an estimated MVP, awarded without one, undecided. */
+export const galleryRecap: PageEvent['recap'] = {
+  regions: [
+    {
+      region: 'APAC',
+      final: { series_id: 'sample-final', winner: focus, loser: auskr, score: { winner: 2, loser: 1 } },
+      mvp: {
+        player: { account_id: 1, name: 'Vesper', name_source: 'curated' },
+        team: focus,
+        match_mvps: 2,
+        games: 3,
+        estimated: true,
+        heroes: [hero(1, 'Infernus'), hero(2, 'Seven')],
+        kills: 31,
+        deaths: 9,
+        assists: 40,
+      },
+    },
+    { region: 'EU', final: { series_id: 'sample-awarded', winner: auskr, loser: focus, score: null }, mvp: null },
+    { region: 'NA', final: null, mvp: null },
+  ],
+  biggest_comeback: { match_id: 152324662, chance: 6, team: focus, opponent: auskr },
+  best_games: [{ record_id: 'kills', value: 18, tied: 1, match_id: 152324662, player: { account_id: 2, name: 'Kestrel', name_source: 'curated' }, hero: hero(1, 'Infernus') }],
+};

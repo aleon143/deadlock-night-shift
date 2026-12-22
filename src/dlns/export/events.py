@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from datetime import date
 
 import duckdb
@@ -10,6 +10,7 @@ import duckdb
 from dlns.export.common import JsonObject, fetch_dicts, payload_base
 from dlns.export.context import HERO_PICK_LEADERS, PageContext
 from dlns.export.leaders import hero_picks, top_performers
+from dlns.export.recap import event_recap
 from dlns.export.series import ungrouped_games
 from dlns.export.standings import standings
 
@@ -18,13 +19,18 @@ LATEST_SERIES = 8
 
 
 def event_pages(
-    con: duckdb.DuckDBPyConnection, ctx: PageContext, generated_at: str
+    con: duckdb.DuckDBPyConnection,
+    ctx: PageContext,
+    generated_at: str,
+    comebacks: Iterable[JsonObject],
 ) -> Iterator[tuple[str, JsonObject]]:
     """One page per registered event, with or without counted matches.
 
     The page's scope is the event; standings and series come from the registry's series
-    results, top performers and hero picks from the event's counted matches.
+    results, top performers and hero picks from the event's counted matches. ``comebacks`` are
+    :func:`dlns.export.comebacks.match_comebacks`, for the recap.
     """
+    comeback_by_match = {c["match_id"]: c for c in comebacks}
     ungrouped = ungrouped_games(con, ctx.refs)
     events = fetch_dicts(
         con,
@@ -39,6 +45,7 @@ def event_pages(
         ref = ctx.refs.event(event_id)
         series = ctx.series_of_event(event_id)
         scope_matches = sum(1 for m in ctx.facts.scope_matches if m["event_id"] == event_id)
+        player_rows = [r for r in ctx.facts.player if r["event_id"] == event_id]
         page = payload_base("event", generated_at)
         page["scope"] |= {"event_id": event_id, "label": ref["name"]}
         page |= {
@@ -47,12 +54,11 @@ def event_pages(
             "regions": list(event["regions"]),
             "start_date": event["start_date"],
             "end_date": event["end_date"],
+            "recap": event_recap(series, player_rows, comeback_by_match, ctx),
             "standings": standings(series, ctx.refs),
             "series": [record.summary(ctx.refs) for record in series],
             "ungrouped_games": ungrouped.get(event_id, []),
-            "top_performers": top_performers(
-                ctx, [r for r in ctx.facts.player if r["event_id"] == event_id]
-            ),
+            "top_performers": top_performers(ctx, player_rows),
             "hero_picks": hero_picks(
                 ctx, [r for r in ctx.facts.hero if r["event_id"] == event_id], scope_matches
             ),

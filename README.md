@@ -31,7 +31,8 @@ See [Credits](#credits).
 - **Teams**: record, match history, roster history, series list, hero pool, objective habits (first guardian,
   mid boss, soul lead at 12:00), comebacks and throws, bans and side split, with head-to-head pages for every
   pair that has met.
-- **Events and series**: standings per region (series and game records), series results, and a
+- **Events and series**: a recap of the night (each region's winner and MVP, the biggest comeback, the
+  best single games), standings per region (series and game records), series results, and a
   **series preview** for casters: each game at a glance, head-to-head history and each roster's hero
   pools.
 - **Heroes**: pick, ban and win rates, trend by patch, top players.

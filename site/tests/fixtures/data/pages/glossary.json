@@ -254,6 +254,18 @@
     },
     {
       "available": true,
+      "definition": "Each region of an event has its own MVP, because EU and NA play separate brackets and never meet. It is a player of the team that won the region's final: the one with the most match MVPs over all of that team's series games in the event, with the same tie-breaks as the series MVP. There is none when the final has no counted result, or when the players or teams of one of those games are unknown. It is marked \"est.\" when any of those games has an estimated MVP.",
+      "eligibility": ["eligible"],
+      "facts_source": ["player_match.mvp", "player_match.kills", "player_match.assists", "player_match.net_worth"],
+      "formula": "max of (match MVPs, 2nd places, 3rd places, Σ kills + Σ assists, Σ souls)",
+      "low_sample_threshold": 10,
+      "metric_id": "event_mvp",
+      "name": "Event MVP",
+      "unavailable_reason": null,
+      "unit": "label"
+    },
+    {
+      "available": true,
       "definition": "Teams of an event region are ranked by series wins, then game difference (game wins minus game losses), then game wins. Teams equal on all three share a rank (1, 1, 3) and are listed by name. Series wins count only series with a result; game results count eligible games of the series.",
       "eligibility": ["eligible"],
       "facts_source": ["team_match.wins"],
@@ -327,6 +339,6 @@
   ],
   "generated_at": "2026-12-17T00:00:00Z",
   "page": "glossary",
-  "schema_version": "1.9.0",
+  "schema_version": "1.10.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null}
 }

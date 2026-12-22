@@ -51,15 +51,20 @@ class SeriesRecord:
         winners = eligible_game_winners(self.games, self.winning_side)
         return series_result(self.series, winners, missing_game_numbers(self.games))
 
-    def mvp(self) -> SeriesMvp | None:
-        """The series' MVP (:mod:`dlns.export.mvp`); ``None`` when a played game is not eligible."""
+    def counted_match_ids(self) -> list[int] | None:
+        """Matches of the played games; ``None`` when one of them is not ``eligible``."""
         unplayed = (GameStatus.FORFEIT, GameStatus.REJECTED)
         played = [g for g in self.games if g.status not in unplayed]
-        if self.mvps is None or any(g.status is not GameStatus.ELIGIBLE for g in played):
+        if any(g.status is not GameStatus.ELIGIBLE for g in played):
             return None
-        return self.mvps.of_series(
-            self.result().winner, [g.match_id for g in played if g.match_id is not None]
-        )
+        return [g.match_id for g in played if g.match_id is not None]
+
+    def mvp(self) -> SeriesMvp | None:
+        """The series' MVP (:mod:`dlns.export.mvp`); ``None`` when a played game is not eligible."""
+        matches = self.counted_match_ids()
+        if self.mvps is None or matches is None:
+            return None
+        return self.mvps.of_series(self.result().winner, matches)
 
     def strip(self, refs: Refs) -> list[JsonObject]:
         """Every game of the series as ``defs.schema.json#/$defs/game_summary``.

@@ -38,12 +38,13 @@ import type { LatestEventPanel } from '../../lib/latest-event';
 import SeriesGameCards from '../../components/SeriesGameCards.astro';
 import { gameCards } from '../../lib/series-games';
 import SeriesList from '../../components/SeriesList.astro';
+import EventRecap from '../../components/EventRecap.astro';
 import SeriesStrip from '../../components/SeriesStrip.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
 import TeamSeriesSection from '../../components/TeamSeriesSection.astro';
 import PatchTrendSection from '../../components/PatchTrendSection.astro';
 import { PATCH_TREND_COLUMNS } from '../../lib/patch-trends';
-import { galleryLongSeries, galleryPatchRows, gallerySeries, galleryStrip, galleryPlayers, galleryForm, galleryHistory, galleryRoster } from '../../fixtures/entity-sample';
+import { galleryLongSeries, galleryPatchRows, gallerySeries, galleryStrip, galleryPlayers, galleryForm, galleryHistory, galleryRoster, galleryRecap } from '../../fixtures/entity-sample';
 import { liftHeroColour } from '../../lib/hero-colour';
 import { EVENT_COLUMNS, MATCH_HISTORY_COLUMNS, eventListRows, matchHistoryFilters, matchHistoryRows } from '../../lib/entity-tables';
 import { moonPhase } from '../../lib/moon';
@@ -738,6 +739,10 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
       <div class="card pad stack">
         <h3 class="sub-h">Series list · green winner edge, tint and score against red loser; in progress, awarded 0–0 and no-result cards untinted; AUSKR has a logo, Team Focus none</h3>
         <SeriesList series={gallerySeries.series} label="Sample series" />
+      </div>
+      <div class="stack">
+        <h3 class="sub-h">Event recap · a decided region with an estimated MVP, an awarded final, and a region without a winner</h3>
+        <EventRecap recap={galleryRecap} />
       </div>
       <div class="card pad stack">
         <h3 class="sub-h">Series game cards · the whole card opens the match; a forfeit has no match page and no link</h3>

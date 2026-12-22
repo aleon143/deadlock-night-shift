@@ -550,8 +550,89 @@
   ],
   "kind": "week",
   "page": "event",
+  "recap": {
+    "best_games": [
+      {
+        "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"},
+        "match_id": 150654016,
+        "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+        "record_id": "kills",
+        "tied": 0,
+        "value": 15
+      },
+      {
+        "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
+        "match_id": 151652821,
+        "player": {"account_id": 1477660209, "name": "C9 League", "name_source": "steam"},
+        "record_id": "damage",
+        "tied": 0,
+        "value": 67780
+      },
+      {
+        "hero": {"hero_id": 87, "name": "Nurse Harrow", "portrait": "data/heroes/87/portrait.webp"},
+        "match_id": 150654016,
+        "player": {"account_id": 238401462, "name": "NTMR machine", "name_source": "steam"},
+        "record_id": "healing",
+        "tied": 0,
+        "value": 78200
+      }
+    ],
+    "biggest_comeback": {
+      "chance": 5,
+      "match_id": 151652821,
+      "opponent": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
+    },
+    "regions": [
+      {
+        "final": {
+          "loser": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "score": {"loser": 0, "winner": 2},
+          "series_id": "ns-week-68-buff-enjoyers-leviathan",
+          "winner": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"}
+        },
+        "mvp": {
+          "assists": 35,
+          "deaths": 2,
+          "estimated": false,
+          "games": 2,
+          "heroes": [
+            {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"}
+          ],
+          "kills": 16,
+          "match_mvps": 2,
+          "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"},
+          "team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"}
+        },
+        "region": "EU"
+      },
+      {
+        "final": {
+          "loser": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+          "score": {"loser": 0, "winner": 2},
+          "series_id": "ns-week-68-yfp-cloud9",
+          "winner": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
+        },
+        "mvp": {
+          "assists": 52,
+          "deaths": 11,
+          "estimated": false,
+          "games": 3,
+          "heroes": [
+            {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+            {"hero_id": 77, "name": "Apollo", "portrait": "data/heroes/77/portrait.webp"}
+          ],
+          "kills": 20,
+          "match_mvps": 2,
+          "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
+          "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
+        },
+        "region": "NA"
+      }
+    ]
+  },
   "regions": ["EU", "NA"],
-  "schema_version": "1.9.0",
+  "schema_version": "1.10.0",
   "scope": {"event_id": "ns-week-68", "label": "Night Shift #68", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
