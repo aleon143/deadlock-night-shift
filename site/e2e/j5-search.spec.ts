@@ -119,7 +119,10 @@ test.describe('leaderboards, records and data exports', () => {
     await page.getByLabel('Statistic').selectOption('kills');
     await expect(page.getByRole('table', { name: 'Most kills record' }).locator('tbody tr').first()).toBeInViewport();
     await expect(page.getByLabel('Region')).toBeHidden();
-    await page.getByRole('button', { name: 'More filters' }).click();
+    // Tab goes from the button to the first control it opened (Codex r1 F2).
+    await page.getByRole('button', { name: 'More filters' }).press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel('Event', { exact: true })).toBeFocused();
     await page.getByLabel('Region').selectOption('APAC');
     await expect(page).toHaveURL(/stat=kills&region=APAC/);
     await expect(page.getByRole('button', { name: 'Fewer filters' })).toHaveAttribute('aria-expanded', 'true');

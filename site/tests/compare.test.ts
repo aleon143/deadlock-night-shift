@@ -200,6 +200,23 @@ describe('percentile explanation (Codex phase 5 r1, finding 1)', () => {
 });
 
 describe('no low-sample marker (owner decision 2026-12-21)', () => {
+  it('a ranked percentile shows the games behind its own metric (Codex r1 F3)', () => {
+    const synth = syntheticFacts([
+      { id: 1, games: 2, wins: 1 },
+      { id: 2, games: 3, wins: 1 },
+    ]);
+    let cleared = false;
+    const rows = synth.rows.map((row) => {
+      if (row.account_id !== 1 || cleared) return row;
+      cleared = true;
+      return { ...row, damage: null };
+    });
+    const view = comparePlayers({ ...synth, rows }, {}, { a: 1, b: 2 }, synthDirectory({ 1: 'One', 2: 'Two' }), {}, 1);
+    if (view.a.status !== 'ready') throw new Error('expected a ready side');
+    expect(view.a.percentiles.damage_per_min.detail).toMatch(/^rank \d of 2 · 1 game$/);
+    expect(view.a.percentiles.win_rate.detail).toMatch(/^rank \d of 2 · 2 games$/);
+  });
+
   it('a player under 10 games shows plain sample sizes and ranks', () => {
     const synth = syntheticFacts([
       { id: 1, games: 1, wins: 1 },

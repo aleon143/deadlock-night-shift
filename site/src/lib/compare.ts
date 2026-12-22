@@ -112,8 +112,8 @@ export interface PercentileView {
   detail: string;
 }
 
-/** The bar of one percentile. */
-export function percentileView(p: Percentile, minGames: number): PercentileView {
+/** The bar of one percentile; `n` is the games behind the ranked value, which can be fewer than the player's games. */
+export function percentileView(p: Percentile, minGames: number, n?: number): PercentileView {
   if (p.value === null) {
     const text = p.unavailable_reason === 'not_applicable' ? `Under ${minGames} games` : reasonText(p.unavailable_reason);
     return { fill: null, text, detail: `not ranked · pool of ${plural(p.pool, 'player')}` };
@@ -121,7 +121,7 @@ export function percentileView(p: Percentile, minGames: number): PercentileView 
   return {
     fill: p.value,
     text: `${percentileOrdinal(p.value)} percentile`,
-    detail: `rank ${p.rank} of ${p.pool}`,
+    detail: `rank ${p.rank} of ${p.pool}${n === undefined ? '' : ` · ${plural(n, 'game')}`}`,
   };
 }
 
@@ -251,7 +251,7 @@ export function comparePlayers(
       const ranking = ranks.get(metric.key);
       const pool = ranking?.values().next().value?.pool ?? 0;
       const p: Percentile = ranking?.get(accountId) ?? { value: null, rank: null, pool, unavailable_reason: 'no_games' };
-      percentiles[metric.key] = percentileView(p, minGames);
+      percentiles[metric.key] = percentileView(p, minGames, metricValue(summary, metric).n);
     }
     return {
       slot,

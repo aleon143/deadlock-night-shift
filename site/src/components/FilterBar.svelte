@@ -30,6 +30,8 @@
   );
 
   const shown = $derived(filters.filter((f) => !hidden.includes(f.key)));
+  /** "More filters" comes right before the controls it opens, so Tab reaches them next. */
+  const lastPrimary = $derived(primary === undefined ? -1 : shown.findLastIndex((f) => primary.includes(f.key)));
   const pills = $derived(active.filter(({ f }) => !hidden.includes(f.key)));
 
   /** Options in order, split where the group changes; ungrouped filters give one plain run. */
@@ -79,7 +81,7 @@
 
 <form class="bar" role="search" aria-label={label} onsubmit={(e) => e.preventDefault()}>
   <div class="fields" class:folded={primary !== undefined && !expanded}>
-    {#each shown as f (f.key)}
+    {#each shown as f, i (f.key)}
       <div class="field" class:extra={primary !== undefined && !primary.includes(f.key)}>
         <label for="{uid}-{f.key}">{f.label}</label>
         <span class="select-wrap" class:set={String(values[f.key]) !== f.options[0]?.value}>
@@ -89,7 +91,7 @@
             value={String(values[f.key])}
             onchange={(e) => set(f.key, e.currentTarget.value)}
           >
-            {#each groups(f) as g, i (i)}
+            {#each groups(f) as g, gi (gi)}
               {#if g.label}
                 <optgroup label={g.label}>
                   {#each g.options as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
@@ -102,10 +104,10 @@
           <svg aria-hidden="true" viewBox="0 0 10 6" width="10" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
         </span>
       </div>
+      {#if i === lastPrimary}
+        <button type="button" class="btn more" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>{expanded ? 'Fewer filters' : 'More filters'}</button>
+      {/if}
     {/each}
-    {#if primary}
-      <button type="button" class="btn more" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>{expanded ? 'Fewer filters' : 'More filters'}</button>
-    {/if}
     <button type="button" class="btn reset" onclick={reset} disabled={active.length === 0}>Reset</button>
   </div>
   <p class="summary" aria-live="polite">

@@ -80,8 +80,13 @@
   let params = $state<Record<string, string | number>>({});
   const query = $derived(playerQuery(params, minDefault));
   const isRecord = $derived(defaultRecords.some((r) => r.record_id === params.stat));
-  // Min games does not apply to a single-game record.
-  const isDefault = $derived(query.isDefaultScope && (isRecord || query.minGames === minDefault));
+  // Which rankings a board has never depends on the scope, so the exported board answers this
+  // before any facts load. A board without the chosen mode falls back to the one it has.
+  const modes = $derived(offered.find((b) => b.metric_id === params.stat) ?? (offered[0] as Board));
+  const mode = $derived<Mode>(params.mode === 'total' ? (modes.total ? 'total' : 'average') : modes.average ? 'average' : 'total');
+  /** Min games is the threshold of an average ranking; totals and single-game records have none. */
+  const usesMin = $derived(!isRecord && mode === 'average');
+  const isDefault = $derived(query.isDefaultScope && (!usesMin || query.minGames === minDefault));
   let facts = $state<FactsPlayerMatch | null>(null);
   // svelte-ignore state_referenced_locally
   let status = $state<'ready' | 'loading' | 'error'>(pinned ?? 'ready');
@@ -112,12 +117,8 @@
 
   const board = $derived(boards.find((b) => b.metric_id === params.stat) ?? (offeredBoards(boards)[0] as Board));
   const record = $derived(records.find((r) => r.record_id === params.stat) ?? (records[0] as BoardRecord));
-  // A board without the chosen mode falls back to the one it has.
-  const mode = $derived<Mode>(
-    params.mode === 'total' ? (board.total ? 'total' : 'average') : board.average ? 'average' : 'total',
-  );
   /** Menus that would do nothing for the chosen statistic. */
-  const hidden = $derived(isRecord ? ['mode', 'min'] : board.average && board.total ? [] : ['mode']);
+  const hidden = $derived([...(isRecord || !modes.average || !modes.total ? ['mode'] : []), ...(usesMin ? [] : ['min'])]);
   /** Glossary entry behind "How it's counted"; plain single-game counts need none. */
   const howTo = $derived(
     !isRecord

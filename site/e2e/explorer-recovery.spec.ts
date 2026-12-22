@@ -82,6 +82,19 @@ test.describe('leaderboard disclosures', () => {
     await expect(page.getByText(`Top ${leaderboards.records_top_n} single-game values`)).toBeVisible();
   });
 
+  test('a total ranking ignores Min games: no control, no pill, no facts request (Codex r1 F1)', async ({ page }) => {
+    await page.route('**/data/facts/player_match.json', (route) => route.fulfill({ status: 503 }));
+    await page.goto('/leaderboards/?stat=win_rate&mode=total&min=30');
+    await waitForIslands(page);
+    const filters = page.getByRole('search', { name: 'Leaderboard filters' });
+    await expect(page.getByRole('table', { name: 'Win rate leaderboard' }).locator('a[href*="/player/"]').first()).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(filters.getByText('Min games')).toHaveCount(0);
+    // The threshold is kept for the average ranking.
+    await filters.getByLabel('Rank by').selectOption('average');
+    await expect(filters.getByLabel('Min games')).toHaveValue('30');
+  });
+
   test('unranked players and games without the stat are counted on screen', async ({ page }) => {
     const facts = fixture<FactsPlayerMatch>('facts/player_match.json');
     const account = facts.rows[0]?.account_id;
@@ -93,7 +106,7 @@ test.describe('leaderboard disclosures', () => {
       rows: facts.rows.map((row) => (row.account_id === account ? { ...row, damage: null } : row)),
     };
     await page.route('**/data/facts/player_match.json', (route) => route.fulfill({ json: served }));
-    await page.goto('/leaderboards/?stat=damage_per_min&mode=total&min=1');
+    await page.goto(`/leaderboards/?stat=damage_per_min&mode=total&side=${facts.rows[0]?.side}`);
     await waitForIslands(page);
     await expect(page.getByRole('table', { name: 'Damage per minute leaderboard' })).toBeVisible();
     await expect(page.getByText(/1 without a recorded value not ranked/)).toBeVisible();

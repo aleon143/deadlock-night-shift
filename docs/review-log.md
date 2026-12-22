@@ -196,6 +196,9 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | CB-3 | comebacks Codex r1 | P2 | Team pages named a "biggest comeback" or "throw" next to a count of 0 | Fix | Neutral labels ("Lowest chance in a win", "Highest chance in a loss") when the count is 0; test | Yes (r2) |
 | CB-4 | comebacks Codex r1 | P2 | The Won from bar drew the loser's chance beside the winner's number | Fix | No bar on that column; e2e assertion | Yes (r2) |
 | CB-5 | comebacks Codex r1 | P2 | "No win yet" and "No loss yet" ignored results without a win probability | Fix | "No win with a win probability", "No loss with a win probability"; test | Yes (r2) |
+| REC-1 | Records page Codex r1 | P2 | Total rankings still showed Min games, and changing it fetched facts that could replace the ranking with an error | Fix | Min games shows and counts toward the scope only for average rankings; value kept for switching back; e2e with a failed facts request | |
+| REC-2 | Records page Codex r1 | P2 | On phones "More filters" came after the controls it opens, so Tab skipped them | Fix | Button sits right after the primary menus in the DOM; keyboard e2e at 375 px | |
+| REC-3 | Records page Codex r1 | P2 | Compare percentiles lost the metric's own game count along with the marker | Fix | Every ranked percentile shows "rank x of y · n games"; test where n differs from the player's games | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner
