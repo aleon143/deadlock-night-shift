@@ -95,19 +95,36 @@ test.describe('result colours', () => {
     expect(await prop(page.locator('nav.strip .wname').first(), 'color')).toBe(WIN);
   });
 
-  test('series page: recent form has three wins in green and one loss in red', async ({ page }) => {
+  test('team page: recent form has three wins in green and one loss in red', async ({ page }) => {
     test.skip(FULL_DATA, 'asserts the committed fixture slice');
-    // Fixture: Buff Enjoyers 1 win; Abrahams won, lost, won.
-    await page.goto('/series/ns-week-04-eu-finals/');
+    // Fixture, newest first: Abrahams won, won, lost, won.
+    await page.goto('/team/abrahams/');
     await waitForIslands(page);
-    const won = page.locator('td.out-won');
-    const lost = page.locator('td.out-lost');
+    const form = page.getByRole('table', { name: 'Last 4 series' });
+    await expect(form.locator('tbody tr')).toHaveCount(4);
+    await expect(form.locator('tbody tr').first()).toContainText('2–1');
+    const won = form.locator('td.out-won');
+    const lost = form.locator('td.out-lost');
     await expect(won).toHaveCount(3);
     await expect(lost).toHaveCount(1);
     for (let i = 0; i < 3; i++) expect(await prop(won.nth(i), 'color')).toBe(WIN);
     expect(await prop(lost.first(), 'color')).toBe(LOSS);
-    await expect(won.first()).toHaveText('Won');
-    await expect(lost.first()).toHaveText('Lost');
+    await expect(won.first()).toHaveText(/^\s*Won\s*2–1\s*$/);
+    await expect(lost.first()).toHaveText(/^\s*Lost\s*0–2\s*$/);
+  });
+
+  test('team page: recent form shows its result and score on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/team/abrahams/');
+    await waitForIslands(page);
+    const form = page.getByRole('table', { name: /^Last \d series$/ });
+    await form.scrollIntoViewIfNeeded();
+    await expect(form.getByRole('row').nth(1)).toContainText(/(Won|Lost|No result)\s*\d–\d/);
+    for (const name of ['Result', 'Opponent']) {
+      const box = await form.getByRole('columnheader', { name }).boundingBox();
+      if (!box) throw new Error(`${name} has no box`);
+      expect(box.x + box.width, name).toBeLessThanOrEqual(375);
+    }
   });
 
   test('series page: the decided score is green for the winner and red for the loser', async ({ page }) => {

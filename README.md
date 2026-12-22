@@ -28,11 +28,11 @@ See [Credits](#credits).
   and where it falls short.
 - **Players**: record, per-minute averages with sample sizes, hero pool, form by patch and by
   event, teams over time and full match history.
-- **Teams**: record, roster history, series list, hero pool, objective habits (first guardian,
+- **Teams**: record, recent form, roster history, series list, hero pool, objective habits (first guardian,
   mid boss, soul lead at 12:00), comebacks and throws, bans and side split, with head-to-head pages for every
   pair that has met.
 - **Events and series**: standings per region (series and game records), series results, and a
-  **series preview** for casters: head-to-head history, recent form and each roster's hero
+  **series preview** for casters: each game at a glance, head-to-head history and each roster's hero
   pools.
 - **Heroes**: pick, ban and win rates, trend by patch, top players.
 - **MVPs**: one for every match and every decided series: the game's own pick, or for 2025 matches, where the

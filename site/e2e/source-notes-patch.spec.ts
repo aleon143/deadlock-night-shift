@@ -73,12 +73,7 @@ test.describe('source notes and per-patch trends', () => {
     const roster = page.getByRole('table', { name: `${side.team.name} roster` });
     await expect(roster.locator('tbody tr')).toHaveCount(side.roster.length);
     await expect(roster).not.toContainText('No games in window');
-    // The intro is one short line (the cutoff covers head-to-head and form only); each roster
-    // caption says "all counted games" for a roster on the all-games fallback.
-    const intro = page.getByTestId('series-scope');
-    await expect(intro).toContainText('Head-to-head and form count only what started before');
-    await expect(intro).not.toContainText('roster stats count only');
-    await expect(intro.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#series_result$/);
+    // The caption says "all counted games" for a roster on the all-games fallback.
     await expect(roster).toHaveAccessibleDescription(/all counted games/);
     // The opponent came through the challenger the same night: the day is named once.
     await expect(page.getByRole('table', { name: `${series.team_b.team.name} roster` })).toHaveAccessibleDescription('Series players · earlier on 11 Dec 2026');

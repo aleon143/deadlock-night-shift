@@ -66,9 +66,9 @@ export function needsAllGames(side: PageSeries['team_a']): boolean {
 }
 
 /**
- * The series page's one-line scope: the cutoff covers head-to-head and recent form only. Each
+ * The series page's one-line scope: the cutoff covers the head-to-head only. Each
  * roster's own window is in its caption.
  */
 export function seriesScopeText(going: string): string {
-  return `Head-to-head and form count only what started ${going}.`;
+  return `Counts only what started ${going}.`;
 }
