@@ -30,6 +30,8 @@
     hideCaption?: boolean;
     /** Heading level of the visible caption: 2 when the table sits right under the page title. */
     captionLevel?: 2 | 3;
+    /** Phones: a first column as narrow as its content and team names that wrap, so two teams fit. */
+    tightOnPhone?: boolean;
     emptyTitle?: string;
     emptyMessage?: string;
     /** Scroll container height so the header can stick (CSS length). */
@@ -59,6 +61,7 @@
     pageSize = 25,
     hideCaption = false,
     captionLevel = 3,
+    tightOnPhone = false,
     emptyTitle = 'No rows',
     emptyMessage = 'Nothing matches the current filters.',
     maxHeight = '70vh',
@@ -204,7 +207,7 @@
   {/if}
 {/snippet}
 
-<div class="dt" class:more={moreColumns} class:lg-rows={hasLarge} class:has-portraits={hasPortraits}>
+<div class="dt" class:more={moreColumns} class:lg-rows={hasLarge} class:has-portraits={hasPortraits} class:tight={tightOnPhone}>
   {#if !hideCaption || note || hasSecondary}
     <div class="dt-top">
       <!-- A hidden caption hides only the title: the note carries thresholds and missing-data
@@ -821,6 +824,12 @@
     .items {
       flex-wrap: nowrap;
     }
+    /* The opened "+N more" list wraps: on one line it was thousands of pixels wide. */
+    .pool-more .items {
+      flex-wrap: wrap;
+      width: max-content;
+      max-width: 280px;
+    }
     /* Phones: the sticky first column takes at most 45 % of the screen, so the stats stay
        reachable (Codex visual refresh r1). The name keeps one line and ends in an ellipsis
        (its link text and title stay whole; a label without a link wraps instead); an alias stacks under it. */
@@ -860,6 +869,18 @@
     /* Chips sit on their own line above the name, which keeps the whole column width. */
     tbody .sticky-col .first > .chips {
       flex-basis: 100%;
+    }
+    .tight :is(th, td) {
+      padding-inline: var(--space-2) var(--space-1);
+    }
+    .tight td .first :is(.logo, .logo-slot) {
+      margin-right: calc(var(--space-1) * -1);
+    }
+    .tight tbody .sticky-col .first {
+      width: min-content;
+    }
+    .tight tbody td .first > :is(a, span):not(.logo, .logo-slot) {
+      white-space: normal;
     }
     tbody .sticky-col .first > .row-final {
       display: inline-flex;

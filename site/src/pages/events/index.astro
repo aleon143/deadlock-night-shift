@@ -21,7 +21,7 @@ const art = latestEventHeaderArt();
     <p class="muted sample" id="not-counted-note">
       Games without sides count for players and heroes only. Pending, forfeit, unavailable and rejected games are not counted. <a href={href('coverage/')}>See coverage</a>.
     </p>
-    <DataTable client:load id="events" caption="Events" columns={EVENT_COLUMNS} rows={rows} pageSize={0} emptyTitle="No events yet" emptyMessage="The archive has no events." />
+    <DataTable client:load id="events" caption="Events" captionLevel={2} columns={EVENT_COLUMNS} rows={rows} pageSize={0} emptyTitle="No events yet" emptyMessage="The archive has no events." />
   </div>
 </AppShell>
 

@@ -18,20 +18,38 @@ test.describe('narrow phones', () => {
   });
 
   test('matches: both teams are on screen beside the date, and most filters are folded', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
+    await page.setViewportSize({ width: 360, height: 780 });
     await page.goto('/matches/');
     await waitForIslands(page);
     const bar = page.getByRole('search', { name: 'Match filters' });
     await expect(bar.getByLabel('Event')).toBeVisible();
     await expect(bar.getByLabel('Team')).toBeVisible();
     await expect(bar.getByLabel('Patch')).toBeHidden();
-    const newest = [...fixture<PageMatches>('pages/matches.json').rows].sort((a, b) => b.start_time.localeCompare(a.start_time))[0];
-    const row = page.locator('main tbody tr').first();
-    await expect(row.getByRole('link', { name: newest?.amber?.name ?? '' }).first()).toBeInViewport();
+    // Both team cells of every row end inside the table's visible width, not just the first team.
+    const cut = await page.locator('main .scroll').first().evaluate((box) => {
+      const edge = box.getBoundingClientRect().right;
+      return [...box.querySelectorAll('tbody tr')].filter((tr) => [...tr.querySelectorAll('a[href*="/team/"]')].slice(0, 2).some((a) => a.getBoundingClientRect().right > edge)).length;
+    });
+    expect(cut, 'rows with a team cut off').toBe(0);
     await bar.getByRole('button', { name: 'More filters' }).click();
     await expect(bar.getByLabel('Patch')).toBeVisible();
     await expectNoSeriousA11yViolations(page);
   });
+});
+
+test('phone: an opened hero pool wraps instead of stretching the table', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const id of fixtureIds('series')) {
+    await page.goto(`/series/${id}/`);
+    if ((await page.locator('details.pool-more').count()) > 0) break;
+  }
+  await waitForIslands(page);
+  const more = page.locator('details.pool-more').first();
+  await more.locator('summary').click();
+  await expect(more.locator('li').first()).toBeAttached();
+  const width = await more.locator('.items').evaluate((el) => el.getBoundingClientRect().width);
+  expect(width).toBeGreaterThan(0);
+  expect(width).toBeLessThanOrEqual(281);
 });
 
 test('every shared link has a preview: title, description and an absolute image that exists', async ({ page, request }) => {
@@ -48,7 +66,7 @@ test('every shared link has a preview: title, description and an absolute image 
 });
 
 test('list pages go from the page title to a second-level heading', async ({ page }) => {
-  for (const path of ['/players/', '/teams/', '/heroes/']) {
+  for (const path of ['/players/', '/teams/', '/heroes/', '/events/']) {
     await page.goto(path);
     const levels = await page.locator('main :is(h1, h2, h3)').evaluateAll((els) => els.map((e) => e.tagName));
     expect(levels.slice(0, 2), path).toEqual(['H1', 'H2']);

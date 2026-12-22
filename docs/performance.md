@@ -102,10 +102,8 @@ Loading each page at 412 px and scrolling to the bottom (Playwright, gzip level 
 
 1. **Charts take a page past 100 KB once they scroll into view** (125–131 KB on match, player,
    team and hero pages). The budget as Lighthouse measures it, at load, is met with a wide
-   margin (31 KB). The owner accepted this on 2026-12-18: Observable Plot stays, lazy-loaded;
+   margin (33 KB). The owner accepted this on 2026-12-18: Observable Plot stays, lazy-loaded;
    getting the scrolled total under 100 KB would mean replacing it (plan §7, "Charts").
 2. **The list pages' first rows are final only in the default view.** Until the full list
    arrives, any other filter or sort scope shows a loading state (an error if the request
    fails); sorting a column before it arrives sorts the first 100 rows.
-3. `/players/` and `/heroes/` lose 0.01 accessibility for `heading-order` (the table caption is
-   an `h3` directly under the page's `h1`). Not a serious or critical axe finding.

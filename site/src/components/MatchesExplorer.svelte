@@ -153,6 +153,7 @@
       id="matches"
       caption="Matches"
       hideCaption
+      tightOnPhone
       {columns}
       {rows}
       {resetKey}
