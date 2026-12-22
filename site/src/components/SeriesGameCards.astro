@@ -39,7 +39,7 @@ const { games } = Astro.props;
                 <span class="num">{formatSouls(t.souls)}<span class="visually-hidden"> souls</span></span>
                 <ul class="heroes" aria-label={`${t.name} heroes`}>
                   {t.heroes.map((h) => (
-                    <li>{h.portrait ? <img src={assetHref(h.portrait)} alt={h.name} title={h.name} width="28" height="28" loading="lazy" /> : <span class="muted">{h.name}</span>}</li>
+                    <li>{h.portrait ? <img src={assetHref(h.portrait)} alt={h.name} width="28" height="28" loading="lazy" /> : <span class="muted">{h.name}</span>}</li>
                   ))}
                 </ul>
               </div>

@@ -207,7 +207,8 @@ const goingIn = firstMeeting && noForm.length === sides.length;
       }
     </section>
 
-    <p class="muted sample" data-testid="series-scope">{scopeText} <a href={`${href('glossary/')}#series_result`}>How it's counted</a></p>
+    {/* Nothing to scope when neither team has an earlier series. */}
+    {!goingIn && <p class="muted sample" data-testid="series-scope">{scopeText} <a href={`${href('glossary/')}#series_result`}>How it's counted</a></p>}
 
     {
       !goingIn && (
