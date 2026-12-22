@@ -172,7 +172,7 @@
   const rankNote = $derived(
     [
       board.metric_id === 'mvps' ? "The game's own picks; before 2026 our estimate (est.)" : null,
-      mode === 'average' ? `Players with ${query.minGames}+ games` : 'Every player, no games threshold',
+      mode === 'average' ? `Players with ${query.minGames}+ games` : board.metric_id === 'mvps' ? 'Players with at least one MVP' : 'Every player, no games threshold',
       `top ${payload.top_n}`,
       ranking && ranking.unranked > 0 ? `${ranking.unranked} without a recorded value not ranked` : null,
     ]

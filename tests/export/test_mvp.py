@@ -2,18 +2,24 @@
 
 from __future__ import annotations
 
+import json
 import runpy
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import duckdb
 import pytest
 from db.conftest import M1, M1_PLAYERS, M2, M3, M4
 
+from dlns.contracts import Contracts
+from dlns.export import export
 from dlns.export.leaderboards import BOARDS
-from dlns.export.mvp import MatchMvp, Mvps, PlayerLine
+from dlns.export.mvp import MatchMvp, Mvps, PlayerLine, SeriesMvp, player_mvps
 from dlns.export.series import load_series
 from dlns.registry.enums import GameStatus, SeriesStatus
+
+from .conftest import GENERATED_AT
 
 agreement = runpy.run_path(str(Path(__file__).parents[2] / "tools/mvp_agreement.py"))["agreement"]
 SERIES = "shift06-finals-auskr-focus"
@@ -38,7 +44,7 @@ def test_estimate_is_the_winners_best_player_by_mvp_points(
     toy_db: duckdb.DuckDBPyConnection,
 ) -> None:
     picks = _picks(toy_db)
-    # M1 (sapphire won), slot 11: 10/1/13 and 64,405 souls. The game picked the same player.
+    # M1 (sapphire won), slot 11: 10/1/13 and 64,405 souls.
     assert picks[M1] == (SLOT[11], "estimated")
     # M2 and M3: everyone has the same line, so the lowest slot of the winning side.
     assert picks[M2] == (SLOT[7], "estimated")
@@ -191,6 +197,49 @@ def test_toy_series_mvp_needs_a_result_and_known_games(toy_db: duckdb.DuckDBPyCo
         update={"game_number": 3, "match_id": None, "status": GameStatus.FORFEIT}
     )
     assert replace(completed, games=[*record.games, forfeit]).mvp() == best
+
+
+# ── Counts ──────────────────────────────────────────────────────────────────
+
+
+def test_player_mvps_count_their_own_and_their_estimates() -> None:
+    rows = [
+        {"mvp": 1, "mvp_estimated": 1},
+        {"mvp": 1, "mvp_estimated": 0},
+        {"mvp": 1, "mvp_estimated": 0},
+        {"mvp": 0, "mvp_estimated": 0},
+    ]
+    series = [
+        SeriesMvp(1, "w", 2, 3, estimated=True),
+        SeriesMvp(1, "w", 1, 1, estimated=False),
+        SeriesMvp(1, "w", 2, 2, estimated=False),
+        SeriesMvp(2, "l", 2, 2, estimated=True),
+    ]
+    assert player_mvps(rows, series, 1) == {
+        "match": 3,
+        "match_estimated": 1,
+        "series": 3,
+        "series_estimated": 1,
+    }
+
+
+def test_export_counts_picks_and_estimates(
+    toy_db: duckdb.DuckDBPyConnection, contracts: Contracts, tmp_path: Path
+) -> None:
+    # M1: slot 11, estimated. M2: slot 11, the game's pick. M3: slot 1, estimated.
+    _set(toy_db, M2, 11, "mvp_rank = 1")
+    export(toy_db, tmp_path, GENERATED_AT, contracts=contracts)
+
+    def page(path: str) -> Any:
+        return json.loads((tmp_path / "pages" / path).read_text(encoding="utf-8"))
+
+    board = next(b for b in page("leaderboards.json")["boards"] if b["metric_id"] == "mvps")
+    assert board["average"] is None
+    assert [
+        (e["player"]["account_id"], e["value"], e["estimated"]) for e in board["total"]["entries"]
+    ] == [(SLOT[11], 2, 1), (SLOT[1], 1, 1)]  # nobody without an MVP
+    assert page(f"player/{SLOT[11]}.json")["mvps"]["match_estimated"] == 1
+    assert [page(f"match/{m}.json")["mvp"]["source"] for m in (M1, M2)] == ["estimated", "game"]
 
 
 def test_mvp_board_has_only_a_total() -> None:

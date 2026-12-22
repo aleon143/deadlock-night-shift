@@ -35,7 +35,7 @@ See [Credits](#credits).
   **series preview** for casters: head-to-head history, recent form and each roster's hero
   pools.
 - **Heroes**: pick, ban and win rates with 95% Wilson intervals, trend by patch, top players.
-- **MVPs**: one for every match and series: the game's own pick, or for 2025 matches, where the
+- **MVPs**: one for every match and every decided series: the game's own pick, or for 2025 matches, where the
   game recorded none, an estimate marked "est.", with totals on player pages and in Records.
 - **Records**: one menu for every statistic: leaderboards with a minimum number of games, and
   single-game records such as the biggest comeback and the biggest swing.
