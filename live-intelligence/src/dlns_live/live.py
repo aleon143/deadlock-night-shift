@@ -36,9 +36,10 @@ from dlns_live.video.source import open_source
 
 PROBE_WAIT_S = 20.0  # for one frame of the source; the first start may ask for permission
 # Nothing published for this long, after something was: the analyzer hangs. A camera delivers
-# steadily, and with the 3 to 4 s of a restart the feed then goes unread for less than the 12 s
-# that keep the kill count complete. A stream may stop for a while to buffer.
-STALL_S = {"device": 6.0, "live": 20.0}
+# steadily (one pause of 3.0 s in 3,300 frames from OBS, else at most 1.2 s). A freeze cost 5.6 s
+# more than this limit there, and the kill count stays complete only below 12 s unread: with a
+# limit of 6 s that was 11.6 s. A stream may stop for a while to buffer.
+STALL_S = {"device": 4.0, "live": 20.0}
 END_WAIT_S = 300.0  # how long a stream that ended may take to come back
 # A run at least this long shows that the stream really came back. A playlist that has ended
 # can stay up and give its last segments again and again (Claude r2 C).

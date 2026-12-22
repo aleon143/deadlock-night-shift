@@ -200,7 +200,7 @@ uv run python -m dlns_live.live --source device:2 --resume   # go on with the la
 It checks the port, the picture, the model, the minimap reader and the disk, and starts nothing
 if one says `FAIL`. Then it prints the overlay address. Look at the debug page once: a check
 cannot tell the OBS camera from another one. If the analyzer dies it is started again at once on
-the same session; if it hangs, after 6 s for a device and 20 s for a stream. If the camera is
+the same session; if it hangs, after 4 s for a device and 20 s for a stream. If the camera is
 off it keeps trying. A stream that ends has 5 minutes to come back, unless its playlist says that
 the broadcast is over; the same 5 minutes hold for a stream that stands still. Until then the last
 seconds of a stream may be stored more than once when no game is on. A session that cannot be
@@ -211,7 +211,7 @@ launcher itself is killed, the analyzer stops too. `--source-id <name>` names th
 feed: next frame stored 4 to 6 s after a kill, 25 s after a freeze (stream limit), 9 s after the
 feed came back, one session throughout. **[verified in OBS]** with the Virtual Camera
 ([report](reports/obs-restart.md)): next frame 11 to 16 s after a kill and 19 s after a freeze
-(3 to 5 s and 12 s of the game missed), and the same session after the camera was off and after
+(3 to 5 s and 12 s of the game missed; the freeze with a limit of 6 s, since lowered to 4 s), and the same session after the camera was off and after
 OBS was quit and reopened.
 
 With OBS, in this order:

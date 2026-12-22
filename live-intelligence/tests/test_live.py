@@ -239,7 +239,9 @@ def test_an_analyzer_stops_when_its_launcher_is_gone(tmp_path, output):
 def test_a_hanging_camera_analyzer_is_replaced_within_the_kill_count_limit():
     from dlns_live.engine.engine import GAP_BREAKS_KILLS_S
 
-    assert live.STALL_S["device"] + 4.5 < GAP_BREAKS_KILLS_S  # 4.5 s: the longest measured
+    # Measured with OBS: 5.6 s on top of the limit; and no healthy pause was over 3.0 s.
+    assert live.STALL_S["device"] + 5.6 + 2.0 < GAP_BREAKS_KILLS_S
+    assert live.STALL_S["device"] > 3.0
 
 
 def test_ctrl_c_stops_the_analyzer_too(tmp_path):

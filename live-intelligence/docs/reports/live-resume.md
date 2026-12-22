@@ -197,7 +197,7 @@ that is D49's model against tier 3, as measured in kill-gap.md. The new sessions
 
 In run 1 the uninterrupted **ref** lost its kill count by itself: at game second 984 it read
 16:17, then 16:16, then a clock 2 s ahead, which the clock tracker took for a forward jump
-(the same event as in the `XvxxODx2enQ` scan, kill-gap.md section 5). The other three analyzers
+(fixed since, and not the same as the `XvxxODx2enQ` jump, which is a real skip: [clock-skips.md](clock-skips.md)). The other three analyzers
 of that run read the same seconds without it. So from 987 on, ref is not a whole-count
 reference, and the tables use the file run. Run 2's ref had no such event.
 

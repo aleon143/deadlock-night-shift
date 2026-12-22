@@ -742,6 +742,23 @@ class Engine:
                 self._slot_reads[s][i] = 0
                 self._hold_alive_run[s][i] = 0  # alive readings either side do not join
 
+    def _skip(self, m: MatchState, t: int, v: float) -> None:
+        """The clock ran ahead of the video: the feed left out some seconds of the game (or a
+        clock read a little low was corrected). They went unseen like the seconds of a feed
+        that stops, and the same limit holds: `GAP_BREAKS_KILLS_S` of game time, for the feed
+        and, with what it had been unread before, for each portrait (D54)."""
+        last = self._last_live
+        if last is None or t - last[0] >= GAP_BREAKS_KILLS_S:
+            self._coverage_break(m, t)
+            return
+        skipped = max((t - last[0]) - (v - last[1]), 0.0)
+        for s in SCREENS:
+            self._slot_seen_v[s] = [
+                None if x is None else x - skipped for x in self._slot_seen_v[s]
+            ]
+        if self._full_cover_v is not None:
+            self._full_cover_v -= skipped
+
     def _rely_on_floor(
         self, m: MatchState, game_time_s: int, reason: str, video_time_s: float | None = None
     ) -> bool:
@@ -1438,7 +1455,7 @@ class Engine:
             if gap_s >= GAP_BREAKS_KILLS_S:
                 self._coverage_break(m, t)
         if decision.discontinuity == "forward_jump":
-            self._coverage_break(m, t)
+            self._skip(m, t, obs.video_time_s)
             events.append(
                 self._emit(
                     "clock_discontinuity",
