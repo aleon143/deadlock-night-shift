@@ -46,12 +46,12 @@ const trends = [
   current="heroes"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Heroes', href: href('heroes/') }, { label: name }]}
 >
-  <HeroBanner name={name} art={h.art} subtitle="All counted games, eligible and without sides alike." />
+  <HeroBanner name={name} art={h.art} />
   <div class="container page">
     <section aria-labelledby="h-record">
       <h2 id="h-record">Pick, ban and win rate</h2>
       <p class="muted sample">
-        {h.scope.label} · picked in {h.record.picks} of {h.record.pick_rate.denominator} matches · {h.record.wins}–{h.record.losses} · <a href={`${href('glossary/')}#pick_rate`}>How it's counted</a>
+        Picked in {h.record.picks} of {h.record.pick_rate.denominator} matches · {h.record.wins}–{h.record.losses} · <a href={`${href('glossary/')}#pick_rate`}>How it's counted</a>
       </p>
       <div class="tiles" data-testid="record-tiles" style={hue ? `--tile-hue: ${hue}` : undefined}>
         <StatTile
@@ -59,8 +59,6 @@ const trends = [
           value={pickRate.value}
           digits={1}
           unit="%"
-          n={pickRate.n}
-          interval={pickRate.interval}
           unavailableReason={pickRate.unavailableReason}
         />
         <StatTile
@@ -68,8 +66,6 @@ const trends = [
           value={winRate.value}
           digits={1}
           unit="%"
-          n={winRate.n}
-          interval={winRate.interval}
           unavailableReason={winRate.unavailableReason}
         />
         <StatTile
@@ -79,13 +75,12 @@ const trends = [
           unit="%"
           n={banRate.n}
           nLabel="drafted games"
-          interval={banRate.interval}
           unavailableReason={banRate.unavailableReason}
         />
         {
           averages.map(([label, stat, digits, unit]) => {
             const t = statTile(stat);
-            return <StatTile label={label} value={t.value} digits={digits} unit={unit} n={t.n} unavailableReason={t.unavailableReason} />;
+            return <StatTile label={label} value={t.value} digits={digits} unit={unit} n={t.n === h.record.picks ? undefined : t.n} unavailableReason={t.unavailableReason} />;
           })
         }
       </div>
@@ -95,12 +90,11 @@ const trends = [
       h.banned_by.length > 0 && (
         <section aria-labelledby="h-banned-by">
           <h2 id="h-banned-by">Banned most by</h2>
-          <p class="muted sample">Teams that banned {name} in games with a recorded draft and known sides. Ban rate counts every drafted game ({h.record.drafted_matches}).</p>
           <ol class="banned-by">
             {h.banned_by.map((b) => (
               <li>
                 <EntityChip kind="team" name={b.team.name} logo={assetHref(b.team.logo)} href={href(`team/${b.team.team_id}/`)} />
-                <span class="num">{b.bans} {b.bans === 1 ? 'ban' : 'bans'}</span>
+                <span class="num">{b.bans}<span class="visually-hidden"> {b.bans === 1 ? 'ban' : 'bans'}</span></span>
               </li>
             ))}
           </ol>
@@ -128,7 +122,7 @@ const trends = [
               columns={TREND_COLUMNS(t.unit === 'patch' ? 'Patch' : 'Event')}
               rows={trendRows(t.rows)}
               pageSize={0}
-              emptyTitle={`No ${t.unit}s`}
+              emptyTitle={t.unit === 'patch' ? 'No patches' : 'No events'}
               emptyMessage="No counted games."
             />
           </Disclosure>

@@ -79,7 +79,7 @@ test.describe('hero page banner', () => {
     const record = page.locator('section[aria-labelledby="h-record"]');
     await expect(record.getByRole('heading', { name: 'Pick, ban and win rate' })).toBeVisible();
     await expect(record).toContainText(
-      `picked in ${hero.record.picks} of ${hero.record.pick_rate.denominator} matches · ${hero.record.wins}–${hero.record.losses}`,
+      `Picked in ${hero.record.picks} of ${hero.record.pick_rate.denominator} matches · ${hero.record.wins}–${hero.record.losses}`,
     );
     await expect(record).toContainText('Pick rate');
     await expect(record).toContainText('Win rate');
@@ -118,13 +118,12 @@ test.describe('hero page banner', () => {
     const banner = page.locator('header.hero-banner');
     await expect(banner.getByRole('heading', { level: 1, name: hero.hero.name })).toBeVisible();
     await noSidewaysScroll(page);
-    const [card, title, subtitle] = await Promise.all(
-      ['.card-art', '.name', '.subtitle'].map((sel) => banner.locator(sel).boundingBox()),
+    const [card, title] = await Promise.all(
+      ['.card-art', '.name'].map((sel) => banner.locator(sel).boundingBox()),
     );
-    if (!card || !title || !subtitle) throw new Error('banner parts missing');
+    if (!card || !title) throw new Error('banner parts missing');
     expect(title.x, 'title beside the card').toBeGreaterThanOrEqual(card.x + card.width);
-    expect(subtitle.y, 'subtitle under the card').toBeGreaterThanOrEqual(card.y + card.height);
-    expect(subtitle.x + subtitle.width).toBeLessThanOrEqual(375);
+    expect(title.x + title.width).toBeLessThanOrEqual(375);
     await expectNoSeriousA11yViolations(page);
   });
 

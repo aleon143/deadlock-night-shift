@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { PageHome, PageMatch } from '../src/lib/contracts.gen';
 import { expectNoSeriousA11yViolations, fixture, fixtureIds, waitForIslands } from './journey-utils';
 
 // Declutter: long team lists show their latest items, the rest sits behind a disclosure.
@@ -206,7 +207,58 @@ test.describe('declutter: home', () => {
     const section = page.locator('section[aria-labelledby="top-title"]');
     await expect(section.locator('[title^="Low sample"]')).toHaveCount(0);
     await expect(section.getByText(/Every player here has under/)).toHaveCount(0);
-    await expect(section.getByText(/n = \d+ games/).first()).toBeVisible();
+    await expect(section.getByText(/^\s*\d+ games?\s*$/).first()).toBeVisible();
+  });
+
+  // Owner 2026-12-21: "clean up the randomly scattered metadata". Each fact shows once.
+  const TIDY = [
+    '/', '/players/', '/teams/', '/heroes/', '/matches/', '/events/', '/leaderboards/', '/event/ns-week-04/', '/team/cloud9/',
+    '/series/ns-week-04-eu-finals/',
+    `/player/${fixtureIds('player')[0]}/`, `/hero/${fixtureIds('hero')[0]}/`, `/match/${fixtureIds('match')[0]}/`,
+  ];
+  for (const path of TIDY) {
+    test(`no repeated sample or interval text on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await waitForIslands(page);
+      const main = page.locator('main');
+      await expect(main.locator('h1')).toHaveCount(1);
+      await expect(main.getByText(/\bCI \d|\bn ?= ?\d/)).toHaveCount(0);
+      // A single-page table does not count its own rows, and an unfiltered one does not say "N of N".
+      await expect(main.getByText(/^\s*(\d+) of \1 rows/)).toHaveCount(0);
+      for (const text of await main.locator('.pager').allInnerTexts()) expect(text).toContain('Next');
+    });
+  }
+
+  // The strip only draws two or more games, so a one-game series needs its link in the header.
+  test('a match always links its series and says which game it was', async ({ page }) => {
+    const matches = fixtureIds('match').map((id) => fixture<PageMatch>(`pages/match/${id}.json`)).filter((m) => m.header.series_id !== null);
+    const single = matches.find((m) => m.series_strip.length === 1);
+    const several = matches.find((m) => m.series_strip.length > 1);
+    if (!single || !several) throw new Error('fixture needs a one-game and a longer series');
+    for (const m of [single, several]) {
+      await page.goto(`/match/${m.header.match_id}/`);
+      const main = page.locator('main');
+      await expect(main.locator(`a[href$="/series/${m.header.series_id}/"]`)).toHaveCount(1);
+      await expect(page.getByTestId('series-game')).toHaveCount(m === single ? 1 : 0);
+      await expect(main.getByText(`Game ${m.header.game_number}`, { exact: true }).first()).toBeVisible();
+    }
+  });
+
+  test('home: a runner-up says its own sample when it is not the leader\'s', async ({ page }) => {
+    const performers = fixture<PageHome>('pages/home.json').top_performers;
+    const leaders = new Map<string, number>();
+    const differing = performers.filter((t) => {
+      if (!leaders.has(t.metric_id)) leaders.set(t.metric_id, t.stat.n);
+      return leaders.get(t.metric_id) !== t.stat.n;
+    });
+    await page.goto('/');
+    await expect(page.locator('.runner-n')).toHaveText(differing.map((t) => `from ${t.stat.n} ${t.stat.n === 1 ? 'game' : 'games'}`));
+  });
+
+  test('comparisons keep the interval and the sample', async ({ page }) => {
+    await page.goto('/h2h/cloud9--lil-troops/');
+    await waitForIslands(page);
+    await expect(page.locator('main').getByText(/CI \d+–\d+% · n = \d+/).first()).toBeVisible();
   });
 
   test('result cards: "X won" is visually hidden for counted winners but stays in the accessibility tree', async ({ page }) => {

@@ -53,7 +53,7 @@ const METRICS: [keyof Compared, string, number][] = [
 const isRate = (v: Rate | Stat): v is Rate => 'denominator' in v;
 /** The value with its interval (rates) and sample size underneath. */
 const cell = (v: Rate | Stat, digits: number): RichCell => {
-  const base = isRate(v) ? rateCell(v) : statCell(v, digits);
+  const base = isRate(v) ? rateCell(v, { interval: true }) : statCell(v, digits);
   const n = `n = ${isRate(v) ? v.denominator : v.n}`;
   return { ...base, sub: base.sub ? `${base.sub} · ${n}` : n };
 };
@@ -95,7 +95,7 @@ const rows: TableRow[] = METRICS.map(([key, label, digits]) => {
   </PageHeader>
   <div class="container page">
     <p class="muted sample">
-      {page.scope.label} · {page.comparison.team_a.games} games{seriesRecord.unresolved > 0 ? ` · ${seriesRecord.unresolved} series without a result` : ''} · <a href={`${href('glossary/')}#series_result`}>How it's counted</a>
+      {page.comparison.team_a.games} games{seriesRecord.unresolved > 0 ? ` · ${seriesRecord.unresolved} series without a result` : ''} · <a href={`${href('glossary/')}#series_result`}>How it's counted</a>
     </p>
 
     <section aria-labelledby="h-series">

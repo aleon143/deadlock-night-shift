@@ -990,7 +990,9 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
         </div>
         <h3 class="sub-h">Page header · compact without art (the beam; every header carries the static starfield)</h3>
         <div class="banner-frame" data-header="compact-beam">
-          <PageHeader eyebrow="Reference" title="Compact header" subtitle="Pages without a hero keep the beam." />
+          <PageHeader title="Header without a label" subtitle="Pages without a hero keep the beam; an empty label slot draws nothing.">
+            <Fragment slot="eyebrow-lead">{null}</Fragment>
+          </PageHeader>
         </div>
         <h3 class="sub-h">Page header · tall (home)</h3>
         <div class="banner-frame" data-header="tall">

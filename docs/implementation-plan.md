@@ -347,11 +347,11 @@ sequenceDiagram
 
 ## 11. Statistical definitions and calculation methodology
 
-Additive facts come from `src/dlns/stats/*.sql`; every final formula below lives once in `site/src/lib/metrics.ts` (see "Filtering model", §7) with a matching glossary entry. Sample size is shown next to every rate. Team, standings, head-to-head and side metrics use only `eligible` games; player and hero metrics also use `eligible_no_sides`.
+Additive facts come from `src/dlns/stats/*.sql`; every final formula below lives once in `site/src/lib/metrics.ts` (see "Filtering model", §7) with a matching glossary entry. The sample size is shown once per table or section, and beside a number only when it differs (owner, 2026-12-21). Team, standings, head-to-head and side metrics use only `eligible` games; player and hero metrics also use `eligible_no_sides`.
 
 | Metric | Definition |
 |---|---|
-| Games, wins, win rate | Count of played matches; `wins / games`; shown with a **Wilson 95% interval** |
+| Games, wins, win rate | Count of played matches; `wins / games`; **Wilson 95% interval** shown on Compare, head-to-head and trend charts |
 | Series result | `awarded_winner` if set (official, e.g. forfeit); else inferred **only** when the series is `completed` and a team reached the format's win condition (2 in a bo3, 3 in a bo5) from eligible games; otherwise the series is `unresolved` and excluded from series records, standings and head-to-head. Tested cases: forfeit, partial series, missing deciding game, unknown format |
 | KDA | `(kills + assists) / max(1, deaths)` per game; aggregated as `(Σk + Σa) / max(1, Σd)` |
 | Per-minute rates | `Σ stat / (Σ duration_s / 60)` (ratio of sums, not mean of ratios) |
@@ -475,7 +475,7 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 
 ### Interaction principles
 
-Every entity name is a link; filters persist in the URL and survive reload and sharing; tables sort on header click with keyboard support and `aria-sort`; numbers carry units and sample sizes; no low-sample markers, the sample size is the signal (owner, 2026-12-21); charts have text alternatives (the table toggle); focus is always visible; keyboard-only use is a tested journey (§17).
+Every entity name is a link; filters persist in the URL and survive reload and sharing; tables sort on header click with keyboard support and `aria-sort`; numbers carry units; each fact shows once: the sample size sits in the games column or the section line, intervals only on Compare, head-to-head and trend charts, and no low-sample markers (owner, 2026-12-21); charts have text alternatives (the table toggle); focus is always visible; keyboard-only use is a tested journey (§17).
 
 ### Design process
 

@@ -109,9 +109,9 @@ describe('souls/min sample (abandons leave per-minute stats, §11)', () => {
     expect(spm.sub).toBe('9 games');
   });
 
-  it('shows the n when it matches the games column', () => {
+  it('leaves the n out when it matches the games column', () => {
     const rows = Array.from({ length: 10 }, (_, i) => make(i, 0));
     const [row] = playerPatchRows(rows, { ...playerFacts.dimensions, patches }, first.account_id);
-    expect((must(row).cells.spm as RichCell).sub).toBe('10 games');
+    expect((must(row).cells.spm as RichCell).sub).toBeUndefined();
   });
 });

@@ -6,6 +6,7 @@ import { schemaFromFilters } from '../src/lib/filters';
 import {
   MATCH_COLUMNS,
   MATCH_FILTER_KEYS,
+  differingSample,
   filterMatches,
   formatDateTime,
   formatDay,
@@ -27,6 +28,14 @@ const fixture = <T>(path: string): T =>
 const matches = fixture<PageMatches>('pages/matches.json');
 const facts = fixture<FactsPlayerMatch>('facts/player_match.json');
 const { rows, dimensions } = matches;
+
+describe('differingSample', () => {
+  it('is silent when the count is already shown, and names it when it differs', () => {
+    expect(differingSample(2, 2)).toBeNull();
+    expect(differingSample(3, 2)).toBe('from 3 games');
+    expect(differingSample(1, 2)).toBe('from 1 game');
+  });
+});
 
 function first<T>(list: readonly T[]): T {
   const item = list[0];
@@ -149,8 +158,9 @@ describe('matchTableRows', () => {
     expect(row.cells.sapphire).toMatchObject({ outcome: 'won' });
     expect(row.cells.amber).toMatchObject({ outcome: 'lost' });
   });
-  it('names the winner by team and side, and shows the series score and game', () => {
-    expect(row.cells.winner).toMatchObject({ text: 'Team Focus', sub: 'Sapphire' });
+  it('names the winner by team, with its side as colour, and shows the series score and game', () => {
+    expect(row.cells.winner).toMatchObject({ text: 'Team Focus', side: 'sapphire' });
+    expect(row.cells.winner).not.toHaveProperty('sub', 'Sapphire');
     expect(row.cells.series).toMatchObject({ text: '0–2', sub: 'G2' });
     expect(row.cells.duration).toBe(2037);
     expect(row.cells.patch).toBe('Minor Update - 11-30-2026');

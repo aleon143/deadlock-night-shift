@@ -34,7 +34,7 @@ See [Credits](#credits).
 - **Events and series**: standings per region (series and game records), series results, and a
   **series preview** for casters: head-to-head history, recent form and each roster's hero
   pools.
-- **Heroes**: pick, ban and win rates with 95% Wilson intervals, trend by patch, top players.
+- **Heroes**: pick, ban and win rates, trend by patch, top players.
 - **MVPs**: one for every match and every decided series: the game's own pick, or for 2025 matches, where the
   game recorded none, an estimate marked "est.", with totals on player pages and in Records.
 - **Records**: one menu for every statistic: leaderboards with a minimum number of games, and
@@ -43,7 +43,7 @@ See [Credits](#credits).
   with enough games.
 - **Search** across players (handle, Steam name or account id), teams (any former name),
   heroes, events and match ids.
-- **Honest numbers**: every rate shows its sample size, leaderboards ask for a minimum number of games, and
+- **Honest numbers**: every section says how many games it counts, comparisons and trend charts show 95% intervals, leaderboards ask for a minimum number of games, and
   data that does not exist is shown as unavailable, never as zero. The
   [glossary](https://aleon143.github.io/deadlock-night-shift/glossary/) gives every formula and
   the [coverage page](https://aleon143.github.io/deadlock-night-shift/coverage/) lists every

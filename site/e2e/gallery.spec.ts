@@ -9,9 +9,13 @@ async function waitForIslands(page: Page, all = false) {
     // client:visible islands hydrate once seen, and never inside a closed disclosure: open them all, then walk the page.
     await page.evaluate(async () => {
       document.querySelectorAll('details').forEach((d) => d.setAttribute('open', ''));
-      for (let y = 0; y < document.body.scrollHeight; y += 600) {
-        window.scrollTo(0, y);
-        await new Promise((r) => setTimeout(r, 50));
+      // Tables above shrink as they hydrate, which can pull an island past the viewport between two
+      // steps: walk again until every island was seen (the check below fails if one never hydrates).
+      for (let walk = 0; walk < 5 && document.querySelector('astro-island[ssr]'); walk += 1) {
+        for (let y = 0; y < document.body.scrollHeight; y += 600) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 50));
+        }
       }
       window.scrollTo(0, 0);
     });
@@ -67,6 +71,13 @@ test.describe('component gallery', () => {
     await page.locator('#win-probability-sample').scrollIntoViewIfNeeded();
     await expect(page.locator('#win-probability-sample .plot svg')).toBeVisible();
     await expect(page.locator('#win-probability-sample').getByTestId('key-moment')).toHaveCount(3);
+  });
+
+  test('a page header with an empty label slot draws no label paragraph', async ({ page }) => {
+    await page.goto(GALLERY);
+    const titles = page.locator('.page-header .titles').filter({ hasText: 'Header without a label' });
+    await expect(titles).toHaveCount(1);
+    await expect(titles.locator('.eyebrow')).toHaveCount(0);
   });
 
   test('tooltip stays open while the pointer moves onto it, and Escape closes it', async ({ page }) => {

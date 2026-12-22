@@ -59,10 +59,9 @@ test.describe('winners', () => {
     await page.goto('/event/ns-week-04/');
     const card = page.locator('li.series[data-series="ns-week-04-eu-finals"]');
     await expectWinnerCard(card);
-    // Game lines: winner text is not muted, the duration is.
+    // Game lines: the winner text is never muted.
     const line = card.locator('.game').first();
     expect(await colour(line.locator('.game-winner'))).not.toBe(MUTED);
-    expect(await colour(line.locator('.game-rest'))).toBe(MUTED);
   });
 
   test('match strip winner text is not muted, including the current game', async ({ page }) => {

@@ -32,9 +32,9 @@
   const summary = $derived(
     plotted.length === 0
       ? `No ${unit} has a win rate yet.`
-      : `Win rate in ${plotted.length} ${unit}${plotted.length === 1 ? '' : 's'}, from ` +
+      : `Win rate in ${plotted.length} ${plotted.length === 1 ? unit : unit === 'patch' ? 'patches' : `${unit}s`}, from ` +
           `${formatPercent(Math.min(...plotted.map((p) => p.winRate ?? 0)), 0)} to ` +
-          `${formatPercent(Math.max(...plotted.map((p) => p.winRate ?? 0)), 0)}; bars show the 95% interval.`,
+          `${formatPercent(Math.max(...plotted.map((p) => p.winRate ?? 0)), 0)}.`,
   );
   const table = $derived({
     columns: [
@@ -124,7 +124,7 @@
 
 <ChartFrame {title} {summary} {legend} {table} {footnote}>
   {#if plotted.length === 0}
-    <EmptyState title="No form to chart" message={`None of these ${unit}s has a counted game with a win rate.`} />
+    <EmptyState title="No form to chart" message={`No ${unit} here has a counted game with a win rate.`} />
   {:else}
     <div class="plot" bind:this={host} style:min-height="{height}px"></div>
     {#if !ready}

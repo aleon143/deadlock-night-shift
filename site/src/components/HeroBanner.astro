@@ -22,7 +22,7 @@ interface Props {
   /** The page title is an h1; the gallery shows several banners, so it uses "p". */
   heading?: 'h1' | 'p';
 }
-const { name, art, eyebrow = 'Hero', subtitle, heading: Heading = 'h1' } = Astro.props;
+const { name, art, eyebrow, subtitle, heading: Heading = 'h1' } = Astro.props;
 
 const card = assetHref(art.card);
 const background = assetHref(art.background);
@@ -46,7 +46,7 @@ const background = assetHref(art.background);
       )
     }
     <div class="titles">
-      <p class="eyebrow">{eyebrow}</p>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
       <Heading class="name display">{name}</Heading>
     </div>
     <div class="details">

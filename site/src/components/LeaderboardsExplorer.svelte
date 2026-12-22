@@ -138,7 +138,6 @@
     let sub: string | undefined;
     if (mode === 'average' && board.metric_id === 'win_rate') {
       text = formatPercent(entry.value);
-      if (entry.interval) sub = `CI ${formatPercent(entry.interval.low, 0).replace('%', '')}–${formatPercent(entry.interval.high, 0)}`;
     } else if (mode === 'average' && board.metric_id === 'kda') {
       text = formatDecimal(entry.value, 2);
     } else {

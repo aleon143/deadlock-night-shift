@@ -182,7 +182,8 @@ const goingIn = firstMeeting && noForm.length === sides.length;
         <b class="num" data-testid="series-score" aria-label={`score ${view.score}`}><span class="score-num" data-outcome={view.teamA.outcome}>{view.scoreA}</span>–<span class="score-num" data-outcome={view.teamB.outcome}>{view.scoreB}</span></b>
         <a href={view.teamB.href}>{view.teamB.name}</a>
       </span>
-      <span><span class="eyebrow">Result</span> {view.result}</span>
+      {/* The score line shows who won; words only for what it cannot say. */}
+      <span class:list={[view.teamA.outcome !== 'none' && !view.awarded && 'visually-hidden']}><span class="eyebrow">Result</span> {view.result}</span>
       {s.mvp && (
         <span class="mvp-line" data-testid="series-mvp">
           <MvpBadge label="Series MVP" estimated={s.mvp.estimated} />

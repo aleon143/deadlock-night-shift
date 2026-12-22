@@ -9,7 +9,7 @@
     display?: string;
     unit?: string;
     digits?: number;
-    /** Sample size, e.g. games. */
+    /** Sample size, e.g. games. Pass it only when it differs from the count the section states. */
     n?: number;
     nLabel?: string;
     /** Wilson 95% interval as proportions; rendered as percentages. */
@@ -78,7 +78,7 @@
   {/if}
   <div class="foot">
     {#if n !== undefined}
-      <span class="n num">n = {n.toLocaleString('en-US')} {nLabel}</span>
+      <span class="n num">from {n.toLocaleString('en-US')} {n === 1 ? nLabel.replace(/s$/, '') : nLabel}</span>
     {/if}
   </div>
 </div>

@@ -19,6 +19,8 @@ export interface RichCell {
   text: string;
   /** Link target; every entity name is a link (§13 interaction principles). */
   href?: string;
+  /** Accessible name of the link when the visible text repeats down a column; starts with that text. */
+  linkLabel?: string;
   /** Value used for sorting when it differs from the text. */
   sort?: number | string | null;
   /** Secondary text under or beside the value, e.g. "±6.1" or a team tag. */

@@ -53,7 +53,8 @@
   <DataTable
     {id}
     {caption}
-    note={note ?? `${shown.length} of ${rows.length} rows`}
+    hideCaption
+    note={note ?? (shown.length === rows.length ? undefined : `${shown.length} of ${rows.length} rows`)}
     {columns}
     rows={shown}
     {initialSort}

@@ -22,7 +22,7 @@ import { eventHeaderArt, hasData, heroColours, loadCoverage, loadEvent, loadGlos
 import { latestResultText, seriesOutcome } from '../lib/entity-tables';
 import { latestEventPanel } from '../lib/latest-event';
 import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
-import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/matches-list';
+import { REASON_LABELS, SIDE_LABELS, differingSample, formatDay, stageSuffix } from '../lib/matches-list';
 import { groupTopPerformers } from '../lib/top-performers';
 import { assetHref, href, teamLogoCell } from '../lib/nav';
 import { isGrandFinal } from '../lib/stage-region';
@@ -67,19 +67,18 @@ const standingsRows = (rows: PageHome['current_events'][number]['standings'][num
     },
   }));
 
-/** A rate as "57.3%" with its 95% interval, or the contract's reason. */
+/** A rate as "57.3%", or the contract's reason. */
 const rateCell = (r: Rate): Cell =>
   r.value === null
     ? REASON_LABELS[r.unavailable_reason]
     : {
         text: formatPercent(r.value),
         sort: r.value,
-        sub: r.interval ? `${formatPercent(r.interval.low, 0)}–${formatPercent(r.interval.high, 0)}` : `n=${r.denominator}`,
       };
 const heroColumns: Column[] = [
   { key: 'hero', label: 'Hero', kind: 'entity', sortable: true },
-  { key: 'pick', label: 'Pick rate', title: 'Pick rate with 95% interval', kind: 'pct', sortable: true, bar: { hue: 'row' } },
-  { key: 'win', label: 'Win rate', title: 'Win rate with 95% interval', kind: 'pct', sortable: true },
+  { key: 'pick', label: 'Pick rate', title: 'Pick rate', kind: 'pct', sortable: true, bar: { hue: 'row' } },
+  { key: 'win', label: 'Win rate', title: 'Win rate', kind: 'pct', sortable: true },
   { key: 'games', label: 'Games', title: 'Games picked', kind: 'int', sortable: true },
 ];
 const colours = heroColours();
@@ -146,7 +145,7 @@ const counters: [string, number | null][] = home
                   <li class="series card result-card" data-series={s.series_id} data-winner-side={o.a === 'won' ? 'a' : o.b === 'won' ? 'b' : undefined} data-grand-final={isGrandFinal(s.stage) ? '' : undefined}>
                     {isGrandFinal(s.stage) && <FinalBadge />}
                     <p class="series-meta eyebrow">
-                      {s.region && <RegionChip region={s.region} />}<a href={href(`event/${s.event.event_id}/`)}>{s.event.name}</a>{stageSuffix(s.stage)}
+                      {s.region && <RegionChip region={s.region} />}<a href={href(`event/${s.event.event_id}/`)}>{s.event.name}</a>{!isGrandFinal(s.stage) && stageSuffix(s.stage)}
                     </p>
                     <p class="score">
                       <span class="team-cell">
@@ -171,8 +170,7 @@ const counters: [string, number | null][] = home
                           <li>
                             <a class="game-link" href={href(`match/${g.match_id}/`)}>
                               Game {g.game_number ?? '?'}
-                              {g.winner && <span class="game-winner">· {g.winner.name}</span>}
-                              <span class="num muted">{formatDuration(g.duration_s)}</span>
+                              {g.winner && s.score.team_a > 0 && s.score.team_b > 0 && <span class="game-winner">· {g.winner.name}</span>}
                             </a>
                           </li>
                         ) : (
@@ -248,7 +246,7 @@ const counters: [string, number | null][] = home
                           )}
                         </p>
                         <p class="n muted num">
-                          n = {formatInt(lead.stat.n)} games
+                          {formatInt(lead.stat.n)} {lead.stat.n === 1 ? 'game' : 'games'}
                         </p>
                       </div>
                       {rest.length > 0 && (
@@ -262,7 +260,7 @@ const counters: [string, number | null][] = home
                               </span>
                               <span class="runner-val">
                                 <span class={t.stat.value === null ? 'reason' : 'num'}>{statText(t)}</span>
-                                <span class="muted num runner-n">n = {formatInt(t.stat.n)}</span>
+                                {differingSample(t.stat.n, lead.stat.n) && <span class="muted num runner-n">{differingSample(t.stat.n, lead.stat.n)}</span>}
                               </span>
                             </li>
                           ))}
