@@ -624,9 +624,9 @@ def test_a_stream_that_shows_stored_seconds_again_goes_on_with_the_game(restart,
     store = restart(script_, began, "--resume", source=URL)
     key = f"{STREAM}#{GAME_1}"
     t = times(store, STREAM)
-    # Nothing is stored twice. Two frames past the stored game confirm it: with no second
-    # shown again, that costs the first new one.
-    lost = 1 if back == 0 else 0
+    # Nothing is stored twice. Three readings must agree: with fewer seconds shown again,
+    # that costs the first new ones.
+    lost = max(2 - back, 0)
     assert len(t) == 300 + 85 - back - lost and t == sorted(set(t))
     assert t[300] - t[299] == pytest.approx(1.0 + lost)
     assert not store.conn.execute(
@@ -652,33 +652,97 @@ def test_a_kept_open_stream_that_ends_is_not_a_finished_recording(restart):
         store.close()
 
 
-def test_rejoin_places_frames_by_the_game_clock():
-    def rejoin(game_t=300):
-        return Rejoin(game_t, 400.0, 402.0, 1.0)
+def rejoined(clocks_read, *, game_t=1799, est=402.0):
+    """What `Rejoin` makes of consecutive frames after 400.0 (the last stored one, which
+    showed `game_t`), the first of them estimated at `est`: [(clock, session time)] kept."""
+    r = Rejoin(game_t, 400.0, 400.0, 1.0)
+    placed = [
+        (c, r.place(est + k, c != "break", None if c in (None, "break") else c))
+        for k, c in enumerate(clocks_read)
+    ]
+    return [(c, v) for c, v in placed if v is not None]
 
-    r = rejoin()
-    assert [r.place(410.0 + k, True, c) for k, c in enumerate([290, 299, 300, 301])] == [
-        None, None, None, 403.0,
-    ]  # fmt: skip
-    assert r.place(414.0, True, None) == 404.0  # placed once, for good
-    # A misread far ahead is not taken for the clock; the next two agree.
-    r = rejoin()
-    assert [r.place(410.0 + k, True, c) for k, c in enumerate([295, 900, 297, 304, 305])] == [
-        None, None, None, None, 405.0,
-    ]  # fmt: skip
-    # Another game's clock, a pause of ten minutes and no game before: the estimate.
-    assert rejoin(1500).place(480.0, True, 20) == 480.0
-    r = rejoin()
-    assert [r.place(1000.0 + k, True, 303 + k) for k in range(2)] == [None, 1001.0]
-    assert rejoin(None).place(380.0, True, 5) == 403.0  # never on a stored frame
-    # A break is not held back, and what follows stays after it.
-    r = rejoin()
-    assert [r.place(v, False, None) for v in (395.0, 396.0, 410.0)] == [403.0, 404.0, 410.0]
-    assert [r.place(411.0 + k, True, 301 + k) for k in range(2)] == [None, 411.0]
-    # A clock that cannot be read does not hold the stream back for good.
-    r = rejoin()
-    placed = [r.place(410.0 + k, True, None) for k in range(40)]
-    assert placed.index(440.0) == 30 and placed[:30] == [None] * 30
+
+def test_rejoin_leaves_out_what_is_stored_and_goes_on_by_game_time():
+    assert rejoined(range(1788, 1810))[:2] == [(1800, 401.0), (1801, 402.0)]
+    # Nothing shown again: three readings that run together are needed.
+    assert rejoined(range(1803, 1810))[0] == (1805, 406.0)
+    # The estimate may be wrong by a stream's delay either way.
+    assert rejoined(range(1788, 1810), est=425.0)[0] == (1800, 401.0)
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [{3: 181}, {3: 1850, 4: 1851}, {0: 1850, 1: 1851}, {3: None, 4: None}]
+    + [{k: 667 + k for k in range(2, 7)}],  # a highlight inside the repeated seconds
+)
+def test_rejoin_does_not_believe_misread_clocks_or_a_highlight(wrong):
+    read = [wrong.get(k, c) for k, c in enumerate(range(1786, 1830))]
+    kept = rejoined(read)
+    assert kept[0][0] >= 1800 and kept[0][0] - 1800 <= 3
+    assert all(v == 400.0 + c - 1799 for c, v in kept)
+
+
+def test_rejoin_leaves_the_rest_to_the_estimate():
+    # Another game's clock, long after; a pause of ten minutes; a break; no clock at all.
+    assert rejoined(range(20, 30), est=1000.0)[0] == (22, 1002.0)
+    assert rejoined(range(1803, 1810), est=1000.0)[0] == (1805, 1002.0)
+    kept = rejoined(["break"] * 3 + list(range(1800, 1806)), est=395.0)
+    assert [v for c, v in kept if c == "break"] == [401.0, 402.0, 403.0]
+    assert kept[3] == (1802, 404.0)
+    assert len(rejoined([None] * 40)) == 10
+    # Paused at the last stored second, and on a stored frame never.
+    assert rejoined([1799] * 10)[0] == (1799, 401.0)
+    r = Rejoin(None, 400.0, 400.0, 1.0)
+    assert r.place(380.0, True, 5) == 401.0
+
+
+def test_an_ended_stream_session_goes_on_without_writing_over_itself(restart):
+    first = first_game()
+    record(restart.db, first, ended=(base := clocks(ago=20.0)), source_id=STREAM,
+           kind="live", origin=run.origin_for(URL))  # fmt: skip
+    store = Store(restart.db)
+    store.mark_finished(STREAM, first[-1].video_time_s)
+    before = {
+        r[0]: r[1] for r in store.conn.execute("SELECT video_time_ms, payload FROM observations")
+    }
+    store.close()
+    began = (base[0] + 3.0, base[1] + 3.0)
+    store = restart(script(80, shows(290, dead={("right", 2)})), began, "--resume", source=URL)
+    after = {
+        r[0]: r[1] for r in store.conn.execute("SELECT video_time_ms, payload FROM observations")
+    }
+    assert {k: after[k] for k in before} == before and len(after) == 300 + 70
+    assert last_state(store, f"{STREAM}#{GAME_1}")["game_time_s"] == 369
+    assert not store.finished(STREAM)
+
+
+def test_an_ended_stream_session_stays_ended_when_only_stored_seconds_come(restart):
+    first = first_game()
+    record(restart.db, first, ended=(base := clocks(ago=20.0)), source_id=STREAM,
+           kind="live", origin=run.origin_for(URL))  # fmt: skip
+    store = Store(restart.db)
+    store.mark_finished(STREAM, first[-1].video_time_s)
+    store.close()
+    store = restart(script(8, shows(290)), base, "--resume", source=URL)
+    assert store.finished(STREAM) and len(times(store, STREAM)) == 300
+
+
+def test_the_service_hears_from_an_analyzer_that_waits_for_new_seconds(tmp_path, monkeypatch):
+    from dlns_live.serve import StateBus
+
+    monkeypatch.setattr(pipeline_module, "_archived_start", lambda match_id: None)
+    store = Store(tmp_path / "s.sqlite")
+    p = Pipeline(CAM, store, DLNS_2026, ScriptedReader(), fps=1.0, bus=StateBus())
+    for o in game(100, 0, 60):
+        p._advance(o, persist_obs=True, publish=True)
+        p._n += 1
+    p.rejoin(159.0)
+    monkeypatch.setattr(pipeline_module, "read_hud", lambda image, v, *a, **k: obs(v, 40))
+    p.process_frame(Frame(0, 161.0, np.zeros((4, 4, 3), dtype=np.uint8)))
+    assert p.bus.stats()["published"] == 61 and p._n == 60
+    state = p.bus.latest()
+    assert state["health"]["status"] == "idle" and state["win_probability"] is None
 
 
 def test_a_slow_consumer_leaves_the_backlog_for_the_newest_frame():

@@ -48,7 +48,9 @@ def play(tmp_path):
         s.put_capture_clock(session, 5.0, time.time() - ago, time.monotonic() - ago)
         s.close()
 
-    def go(parts, *, source_works=True, end_wait_s=0.0, stores=True, ago=1.0, resume=False):
+    def go(
+        parts, *, source_works=True, end_wait_s=0.0, over=False, stores=True, ago=1.0, resume=False
+    ):
         waits, children = [], []
 
         def command(session, resume):
@@ -68,7 +70,7 @@ def play(tmp_path):
             SOURCE, db, command, published, source_works=works,
             sleep=lambda x: (waits.append(x) if x != 0.01 else None, time.sleep(min(x, 0.01))),
             poll_s=0.01, stall_s=1.0, end_wait_s=end_wait_s, steady_s=0.1, start_s=5.0,
-            resume_start_s=5.0,
+            resume_start_s=5.0, over=lambda: over,
         )  # fmt: skip
         assert s.run(resume) == 0 and s.child is None
         return [json.loads(x) for x in log.read_text().splitlines()], waits
@@ -123,6 +125,70 @@ def test_a_stream_that_comes_back_goes_on_with_the_session(play, capsys):
     starts, _ = play(["ends", "ends"], source_works=lambda: next(answers, False), end_wait_s=0.5)
     assert [r for _, r in starts] == ["False", "True"] and starts[0][0] == starts[1][0]
     assert "it did not come back: done" in capsys.readouterr().out
+
+
+def test_a_playlist_that_ended_but_stays_up_is_given_up(play, capsys):
+    # The source always answers, and every run gives the same last seconds.
+    starts, waits = play(["ends"] * 200, end_wait_s=2.0)
+    assert 1 < len(starts) < 20 and waits[:4] == [0.0, 1.0, 0.0, 2.0]
+    assert "it did not come back: done" in capsys.readouterr().out
+
+
+def test_a_broadcast_that_says_it_is_over_is_not_waited_for(play, capsys):
+    starts, _ = play(["ends"], end_wait_s=60.0, over=True)
+    assert len(starts) == 1 and "the broadcast is over" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("last, over", [("#EXT-X-ENDLIST", True), ("", False)])
+def test_playlist_over_reads_the_end_marker(tmp_path, last, over):
+    import functools
+    import http.server
+    import threading
+
+    media = "#EXTM3U\n#EXTINF:5,\na.ts\n" + last
+    (tmp_path / "v").mkdir()
+    (tmp_path / "v" / "media.m3u8").write_text(media)
+    (tmp_path / "master.m3u8").write_text("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nv/media.m3u8")
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+    handler = functools.partial(Quiet, directory=str(tmp_path))
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        at = f"http://127.0.0.1:{server.server_address[1]}"
+        assert live.playlist_over(f"{at}/v/media.m3u8") is over
+        assert live.playlist_over(f"{at}/master.m3u8") is over
+        assert not live.playlist_over(f"{at}/none.m3u8")
+        server.shutdown()
+    assert not live.playlist_over("device:2")
+
+
+def test_an_analyzer_stops_when_its_launcher_is_gone(tmp_path):
+    child = (
+        "import os, sys, threading, time\n"
+        "from dlns_live.run import stop_with_parent\n"
+        "threading.Thread(target=stop_with_parent, args=(os.getppid(), 0.05), daemon=True).start()"
+        f"\nopen({str(tmp_path / 'pid')!r}, 'w').write(str(os.getpid()))\n"
+        "try:\n    time.sleep(60)\nexcept KeyboardInterrupt:\n"
+        f"    open({str(tmp_path / 'said')!r}, 'w').write('stopped')\n"
+    )
+    launcher = (
+        "import subprocess, sys, time\n"
+        f"subprocess.Popen([sys.executable, '-c', {child!r}], start_new_session=True)\n"
+        "time.sleep(60)"
+    )
+    p = subprocess.Popen([sys.executable, "-c", launcher])
+    end = time.monotonic() + 20
+    while not (tmp_path / "pid").exists() and time.monotonic() < end:
+        time.sleep(0.05)
+    time.sleep(0.3)
+    p.kill()
+    p.wait()
+    while not (tmp_path / "said").exists() and time.monotonic() < end:
+        time.sleep(0.05)
+    assert (tmp_path / "said").read_text() == "stopped"
 
 
 def test_a_hanging_camera_analyzer_is_replaced_within_the_kill_count_limit():
@@ -194,6 +260,23 @@ def test_check_only_and_warnings_do_not_stop_a_start(set_up, capsys):
 def test_resume_needs_a_session(set_up, capsys):
     assert set_up("--resume") == (1, [])
     assert "nothing to resume" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("option", ["--source-id", "--resume", "--db=x", "--fre", "--port"])
+def test_options_the_launcher_sets_are_refused_after_the_dashes(set_up, option):
+    with pytest.raises(SystemExit):
+        set_up("--", option)
+    assert set_up("--", "--no-minimap", "--skip", "draft") == (0, [False])
+
+
+def test_a_named_session_is_the_one_supervised(set_up, monkeypatch, capsys):
+    named = []
+    monkeypatch.setattr(live.Supervisor, "run", lambda self, resume: named.append(self.session))
+    set_up("--source-id", "finals")
+    assert named == ["finals"]
+    monkeypatch.setattr(live, "stored", lambda db, session: True)
+    assert set_up("--source-id", "finals")[0] == 1 and named == ["finals"]
+    assert "Add --resume to go on" in capsys.readouterr().out
 
 
 def test_a_video_file_is_refused(tmp_path):

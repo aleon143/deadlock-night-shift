@@ -316,7 +316,9 @@ engine took the rest of the game for a replay; other restarts were refused as "c
 Clocks cannot settle it: a first fix that measured when each frame was shown failed on the real
 process, because a stream's delay can differ between two runs. The game clock on screen decides now
 (`pipeline.Rejoin`, streams only): frames up to the last stored game second are left out, and the
-first one past it, confirmed by a second reading, follows by the game time between them. With no
+first one past it follows by the game time between them. A reading counts only when at least three
+of the last ten, and more than half, run together; one that is behind, or further ahead than the
+time that passed allows, is not believed in the stream's first 30 s (review r2 A). With no
 game on screen, another game's clock, or no readable clock for 30 frames, the measured gap is used.
 
 | Five restarts of the real process on a local HLS playlist (5 s segments) | Before | After |
@@ -332,5 +334,17 @@ interrupted write cannot leave a frame without its events, which the saved state
 **The saved state also depends on the data files** beside the code (minimap geometry and the
 others) and on `db/store.py`.
 
-Left as it is: a resumed stream still loses frames if its game clock is unreadable at the restart
-(up to 30 are left out), and a stream that had ended is not placed this way.
+The reviewer's trial (r2): a restart after every in-game frame of the 12 stored games, 8 and 14 s
+back, 45,710 in all; the engine was then run on for 260 frames in the cases where a stored frame
+was placed as new.
+
+| Outcome | Two readings (f53a7b2) | Now |
+|---|---|---|
+| Stuck in replay to the end | 24 | 0 |
+| More than 3 extra replay frames | 153 | 32 (at most 11) |
+| Only the kills differ | 26 | 2 |
+| Over 12 new seconds left out (kill count incomplete) | not reported | 154 (0.3 %) |
+
+A stream session that had ended is placed the same way, and stays ended if only stored seconds
+come. While frames are left out the service reports `idle`, so the launcher does not take the
+analyzer for hung. Left as it is: with an unreadable clock up to 30 frames are left out.

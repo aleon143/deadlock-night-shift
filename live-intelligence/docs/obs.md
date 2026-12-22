@@ -201,11 +201,13 @@ It checks the port, the picture, the model, the minimap reader and the disk, and
 if one says `FAIL`. Then it prints the overlay address. Look at the debug page once: a check
 cannot tell the OBS camera from another one. If the analyzer dies it is started again at once on
 the same session; if it hangs, after 6 s for a device and 20 s for a stream. If the camera is
-off it keeps trying; a stream that ends has 5 minutes to come back. A session that cannot be
-resumed three times in a row is given up for a new one. Ctrl-C stops everything.
+off it keeps trying. A stream that ends has 5 minutes to come back, unless its playlist says that
+the broadcast is over. A session that cannot be
+resumed three times in a row is given up for a new one. Ctrl-C or closing the terminal stops everything; if the
+launcher itself is killed, the analyzer stops too. `--source-id <name>` names the session.
 
 **[verified here]** on a replayed stream, with the analyzer killed, frozen and left without its
-feed: next frame stored 4 to 5 s after a kill, 24 s after a freeze (stream limit), 8 s after the
+feed: next frame stored 4 to 6 s after a kill, 25 s after a freeze (stream limit), 9 s after the
 feed came back, one session throughout. **[unverified]** with a real camera or OBS, and so is
 the 6 s limit on a real process.
 

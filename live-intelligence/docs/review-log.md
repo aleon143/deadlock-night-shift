@@ -539,3 +539,18 @@ not by Codex. Each fix has a regression test that fails on 6f36731.
 | - | <P2 | A consumer slower than the feed never leaves the start-up backlog | Confirmed. The backlog ends after twice its first length | Fixed |
 | - | <P2 | The key is made outside the guard, so an unreadable file could stop a live run | Confirmed. Inside it | Fixed |
 | - | <P2 | `model.md` says v6 is not yet current | Corrected | Fixed |
+
+## Fixes of Claude round 1 and `dlns_live.live` (D52, D53), Claude round 2 ([report](reviews/live-intelligence-claude-r2.md))
+
+Reviewed: f53a7b2. Round 1's #2, #3 and the notes: resolved. #1: partial (A, B). Each fix has a
+regression test; A, C and D were also repeated with the reviewer's scripts.
+
+| # | Sev | Finding | Response | Status |
+|---|---|---|---|---|
+| A | P2 | A misread clock or a highlight at the restart can still turn the rest of the game into a replay (24 of 45,710 trials) | Confirmed. A reading counts only with most of the recent ones; far ones are not believed at first | Fixed: 0 of the same trials |
+| B | P2 | A stream session that had ended can overwrite its stored frames | Confirmed. Placed like any other; it stays ended if nothing new comes | Fixed |
+| C | P2 | The launcher restarts for ever on a playlist that has ended but stays up | Confirmed. The end marker is read, and one deadline holds across short runs | Fixed |
+| D | P2 | Closing the terminal, or a killed launcher, leaves the analyzer running | Confirmed. SIGHUP is handled, and the analyzer stops when its launcher is gone | Fixed |
+| E | P2 | A session named after `--` is never resumed | Confirmed. `live --source-id`; options the launcher sets are refused after `--` | Fixed |
+| - | <P2 | Left-out frames publish nothing, so the launcher could take the analyzer for hung | Confirmed. An `idle` state is published | Fixed |
+| - | <P2 | A second Ctrl-C skips the clean-up | Confirmed by reading | Fixed |

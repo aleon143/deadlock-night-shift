@@ -22,6 +22,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
@@ -37,6 +38,9 @@ PROBE_WAIT_S = 20.0  # for one frame of the source; the first start may ask for 
 # that keep the kill count complete. A stream may stop for a while to buffer.
 STALL_S = {"device": 6.0, "live": 20.0}
 END_WAIT_S = 300.0  # how long a stream that ended may take to come back
+# A run at least this long shows that the stream really came back. A playlist that has ended
+# can stay up and give its last segments again and again (Claude r2 C).
+BACK_S = 120.0
 NEW_START_S = 120.0  # for the first published state of a new session
 RESUME_START_S = 900.0  # a session without a usable saved state is replayed: ~50 s an hour
 BACKOFF_S = (0.0, 1.0, 2.0, 5.0, 10.0)  # before restarts that follow each other without success
@@ -44,10 +48,20 @@ BAD_RESUMES = 3  # resumed starts that failed in a row, with a working source: a
 STEADY_S = 10.0  # publishing for this long is a start that worked
 STOP_WAIT_S = 10.0
 FREE_DISK_GB = 2.0
+OWN = ("--source", "--source-id", "--resume", "--fresh", "--db", "--host", "--port", "--serve",
+       "--model", "--keep-open", "--stop-with-parent")  # fmt: skip
 
 
 def say(text: str) -> None:
     print(f"[live {time.strftime('%H:%M:%S')}] {text}", flush=True)
+
+
+def stored(db: Path, session: str) -> bool:
+    store = Store(db)
+    try:
+        return store.last_frame(session) is not None
+    finally:
+        store.close()
 
 
 # --- checks ---------------------------------------------------------------------------------
@@ -154,6 +168,8 @@ class Supervisor:
         poll_s: float = 0.5,
         stall_s: float | None = None,
         end_wait_s: float = END_WAIT_S,
+        back_s: float = BACK_S,
+        over: Callable[[], bool] = lambda: False,
         steady_s: float = STEADY_S,
         start_s: float = NEW_START_S,
         resume_start_s: float = RESUME_START_S,
@@ -162,6 +178,7 @@ class Supervisor:
         self.command, self.published = command, published
         self.source_works, self.on_ready, self.sleep = source_works, on_ready, sleep
         self.poll_s, self.steady_s, self.end_wait_s = poll_s, steady_s, end_wait_s
+        self.back_s, self.over = back_s, over
         self.start_s, self.resume_start_s = start_s, resume_start_s
         self.session, self.kind = source_id_for(source)
         self.stall_s = STALL_S[self.kind] if stall_s is None else stall_s
@@ -212,33 +229,46 @@ class Supervisor:
         if gently and child.poll() is None:
             with contextlib.suppress(OSError):
                 os.kill(child.pid, signal.SIGINT)
-            with contextlib.suppress(subprocess.TimeoutExpired):
+            # A second Ctrl-C while waiting ends the wait, not the clean-up.
+            with contextlib.suppress(subprocess.TimeoutExpired, KeyboardInterrupt):
                 child.wait(STOP_WAIT_S)
         with contextlib.suppress(OSError):
             os.killpg(child.pid, signal.SIGKILL)
         child.wait()
 
-    def comes_back(self) -> bool:
-        end = time.monotonic() + self.end_wait_s
-        while time.monotonic() < end:
+    def comes_back(self, until: float) -> bool:
+        while time.monotonic() < until:
             if self.source_works():
                 return True
             self.sleep(1.0)
         return False
 
     def run(self, resume: bool = False) -> int:
+        until: float | None = None  # when a stream that ended is given up
+        ends = 0  # in a row
         failed = bad_resumes = 0  # starts in a row that did not work
         try:
             while True:
+                began = time.monotonic()
                 self.child = subprocess.Popen(
                     self.command(self.session, resume), start_new_session=True
                 )
                 what, worked = self.watch(resume)
                 self.stop_child()
+                if until is None or time.monotonic() - began >= self.back_s:
+                    until, ends = None, 0
                 if what == "ended":
                     # A lost connection looks the same as the end of the broadcast.
-                    say(f"the stream ended; waiting up to {self.end_wait_s:.0f} s for it")
-                    if not self.comes_back():
+                    if self.over():
+                        say("the broadcast is over: done")
+                        return 0
+                    if until is None:
+                        say(f"the stream ended; waiting up to {self.end_wait_s:.0f} s for it")
+                        until = time.monotonic() + self.end_wait_s
+                    if ends:
+                        self.sleep(BACKOFF_S[min(ends, len(BACKOFF_S) - 1)])
+                    ends += 1
+                    if not self.comes_back(until):
                         say("it did not come back: done")
                         return 0
                     what, worked = "is needed again", True
@@ -264,11 +294,35 @@ class Supervisor:
             self.stop_child(gently=True)
 
 
-def last_session(db: Path, source: str) -> tuple[str | None, str]:
+def playlist_over(source: str) -> bool:
+    """Whether an HLS playlist says that its broadcast has ended. False when in doubt."""
+    if not source.startswith(("http://", "https://")):
+        return False
+    url = source
+    for _ in range(2):  # a master playlist names the media playlists
+        try:
+            with urllib.request.urlopen(url, timeout=5) as r:
+                lines = r.read(4_000_000).decode(errors="replace").splitlines()
+                url = r.url
+        except (OSError, ValueError):
+            return False
+        if not lines or not lines[0].startswith("#EXTM3U"):
+            return False
+        if any(x.startswith("#EXT-X-ENDLIST") for x in lines):
+            return True
+        if not any(x.startswith("#EXT-X-STREAM-INF") for x in lines):
+            return False
+        url = urllib.parse.urljoin(
+            url, next((x for x in lines if x.strip() and not x.startswith("#")), "")
+        )
+    return False
+
+
+def last_session(db: Path, source: str, named: str | None) -> tuple[str | None, str]:
     """The session `--resume` would continue, or why there is none."""
     store = Store(db)
     try:
-        return resume_target(store, source, source_id_for(source)[1], None)[0], ""
+        return resume_target(store, source, source_id_for(source)[1], named)[0], ""
     except SystemExit as why:
         return None, str(why)
     finally:
@@ -280,6 +334,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--source", required=True, help="device:<n> or a live stream URL")
     ap.add_argument("--check", action="store_true", help="check the set-up and stop")
     ap.add_argument("--resume", action="store_true", help="go on with the source's last session")
+    ap.add_argument("--source-id", default=None, help="name the session (default: a new ID)")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--db", default=str(DATA_ROOT / "live.sqlite"))
@@ -288,6 +343,11 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if source_id_for(args.source)[1] == "file":
         ap.error("this is for a device or a live stream; use dlns_live.run for a video file")
+
+    for option in args.rest:
+        name = option.split("=")[0]
+        if name.startswith("--") and any(x.startswith(name) for x in OWN):
+            ap.error(f"{name} is set here, not after --")
 
     db = Path(args.db)
     if not check(args.source, args.host, args.port, db, args.model):
@@ -299,7 +359,7 @@ def main(argv: list[str] | None = None) -> int:
 
     def command(session: str, resume: bool) -> list[str]:
         cmd = [sys.executable, "-m", "dlns_live.run", "--source", args.source, "--serve"]
-        cmd += ["--keep-open"]
+        cmd += ["--keep-open", "--stop-with-parent"]
         cmd += ["--host", args.host, "--port", str(args.port), "--db", args.db]
         cmd += ["--source-id", session, *(["--model", args.model] if args.model else [])]
         return cmd + (["--resume"] if resume else []) + args.rest
@@ -314,13 +374,20 @@ def main(argv: list[str] | None = None) -> int:
     supervisor = Supervisor(
         args.source, db, command, published,
         source_works=lambda: probe(args.source)[0], on_ready=on_ready,
+        over=lambda: playlist_over(args.source),
     )  # fmt: skip
-    session, why = last_session(db, args.source)
+    session, why = last_session(db, args.source, args.source_id)
     if args.resume:
         if session is None:
             say(f"not started: {why}")
             return 1
         supervisor.session = session
+    elif args.source_id is not None:
+        if stored(db, args.source_id):
+            say(f"not started: {args.source_id} is stored already. Add --resume to go on with it,")
+            say("or choose another name.")
+            return 1
+        supervisor.session = args.source_id
     elif session is not None:
         say("a session of this source from the last 30 minutes is stored; this starts a new one.")
         say("To go on with that one instead: Ctrl-C, then the same command with --resume.")
@@ -328,7 +395,8 @@ def main(argv: list[str] | None = None) -> int:
     def terminate(*_) -> None:
         raise KeyboardInterrupt
 
-    signal.signal(signal.SIGTERM, terminate)
+    for sig in (signal.SIGTERM, signal.SIGHUP):  # SIGHUP: the terminal was closed
+        signal.signal(sig, terminate)
     return supervisor.run(args.resume)
 
 

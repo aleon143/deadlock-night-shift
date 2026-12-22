@@ -23,7 +23,10 @@ import argparse
 import contextlib
 import hashlib
 import json
+import os
+import signal
 import sys
+import threading
 import time
 import uuid
 from datetime import UTC, datetime
@@ -188,6 +191,17 @@ def resumed_offset(
     return last["video_time_s"] + gap - first[0]
 
 
+def stop_with_parent(parent: int, poll_s: float = 1.0, wait_s: float = 10.0) -> None:
+    """A launcher that was killed cannot stop its analyzer, which would go on holding the
+    camera, the port and the session: end as by Ctrl-C, or at once if that does not work."""
+    while os.getppid() == parent:
+        time.sleep(poll_s)
+    print("the launcher is gone: stopping", flush=True)
+    os.kill(os.getpid(), signal.SIGINT)
+    time.sleep(wait_s)
+    os._exit(1)
+
+
 def build_reader(name: str):
     if name == "vision":
         from dlns_live.vision.reader import VisionReader
@@ -309,6 +323,11 @@ def main(argv: list[str] | None = None) -> None:
         "back (used by dlns_live.live)",
     )
     ap.add_argument(
+        "--stop-with-parent",
+        action="store_true",
+        help="stop when the process that started this one is gone (used by dlns_live.live)",
+    )
+    ap.add_argument(
         "--linger",
         type=float,
         default=0.0,
@@ -317,6 +336,8 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     if args.resume and args.fresh:
         ap.error("--resume continues a stored session and --fresh discards it: give one")
+    if args.stop_with_parent:
+        threading.Thread(target=stop_with_parent, args=(os.getppid(),), daemon=True).start()
 
     source_id, kind = source_id_for(args.source)
     source_id = args.source_id or source_id
