@@ -35,7 +35,7 @@ import {
   type FacetRow,
   seriesFraming,
   standingsCaption,
-  eventSubtitle,
+  
 } from '../src/lib/entity-tables';
 import { rate, summarizePlayerRows } from '../src/lib/metrics';
 import { href } from '../src/lib/nav';
@@ -52,8 +52,9 @@ const players = JSON.parse(
 const rich = (cell: unknown) => cell as RichCell;
 
 describe('cells', () => {
-  it('formats a rate with its Wilson interval', () => {
-    const cell = rateCell(rate(6, 10));
+  it('formats a rate, with its Wilson interval only on request (owner 2026-12-21)', () => {
+    expect(rateCell(rate(6, 10)).sub).toBeUndefined();
+    const cell = rateCell(rate(6, 10), { interval: true });
     expect(cell.text).toBe('60.0%');
     expect(cell.sort).toBeCloseTo(0.6);
     expect(cell.sub).toBe('CI 31–83%');
@@ -403,10 +404,10 @@ describe('seriesFraming (P4-11, P4-12)', () => {
   it('a series is a result when it has games or an award, whatever its cutoff', () => {
     const preview = seriesFraming(0, '2025-10-01T18:00:00Z', 'none');
     expect([preview.eyebrow, preview.going, preview.played, preview.emptyGames.title]).toEqual(['Series preview', 'before 1 Oct 2025', false, 'Not played yet']);
-    expect(seriesFraming(2, '2025-10-01T18:00:00Z', 'inferred').eyebrow).toBe('Series result');
+    expect(seriesFraming(2, '2025-10-01T18:00:00Z', 'inferred').eyebrow).toBeUndefined();
     expect(seriesFraming(0, null, 'none').going).toBe('to date');
     const awarded = seriesFraming(0, '2025-10-01T18:00:00Z', 'awarded');
-    expect([awarded.eyebrow, awarded.played, awarded.emptyGames.title]).toEqual(['Series result', false, 'No games registered']);
+    expect([awarded.eyebrow, awarded.played, awarded.emptyGames.title]).toEqual([undefined, false, 'No games registered']);
   });
 });
 
@@ -417,12 +418,7 @@ describe('standingsCaption (phase 6 QA)', () => {
   });
 });
 
-describe('eventSubtitle (Codex phase 6 r1)', () => {
-  it('adds the regions, or keeps only the dates for a regionless event', () => {
-    expect(eventSubtitle('4 Dec 2026', ['EU', 'NA'])).toBe('4 Dec 2026 · EU, NA');
-    expect(eventSubtitle('4 Dec 2026', [])).toBe('4 Dec 2026');
-  });
-
+describe('regionless standings caption (Codex phase 6 r1)', () => {
   it('a regionless caption still matches the J4 standings pattern', () => {
     expect(standingsCaption(null)).toMatch(/standings$/i);
   });

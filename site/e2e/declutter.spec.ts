@@ -206,7 +206,32 @@ test.describe('declutter: home', () => {
     const section = page.locator('section[aria-labelledby="top-title"]');
     await expect(section.locator('[title^="Low sample"]')).toHaveCount(0);
     await expect(section.getByText(/Every player here has under/)).toHaveCount(0);
-    await expect(section.getByText(/n = \d+ games/).first()).toBeVisible();
+    await expect(section.getByText(/^\s*\d+ games?\s*$/).first()).toBeVisible();
+  });
+
+  // Owner 2026-12-21: "clean up the randomly scattered metadata". Each fact shows once.
+  const TIDY = [
+    '/', '/players/', '/teams/', '/heroes/', '/matches/', '/events/', '/leaderboards/', '/event/ns-week-04/', '/team/cloud9/',
+    '/series/ns-week-04-eu-finals/',
+    `/player/${fixtureIds('player')[0]}/`, `/hero/${fixtureIds('hero')[0]}/`, `/match/${fixtureIds('match')[0]}/`,
+  ];
+  for (const path of TIDY) {
+    test(`no repeated sample or interval text on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await waitForIslands(page);
+      const main = page.locator('main');
+      await expect(main.locator('h1')).toHaveCount(1);
+      await expect(main.getByText(/\bCI \d|\bn ?= ?\d/)).toHaveCount(0);
+      // A single-page table does not count its own rows, and an unfiltered one does not say "N of N".
+      await expect(main.getByText(/^\s*(\d+) of \1 rows/)).toHaveCount(0);
+      for (const text of await main.locator('.pager').allInnerTexts()) expect(text).toContain('Next');
+    });
+  }
+
+  test('comparisons keep the interval and the sample', async ({ page }) => {
+    await page.goto('/h2h/cloud9--lil-troops/');
+    await waitForIslands(page);
+    await expect(page.locator('main').getByText(/CI \d+–\d+% · n = \d+/).first()).toBeVisible();
   });
 
   test('result cards: "X won" is visually hidden for counted winners but stays in the accessibility tree', async ({ page }) => {

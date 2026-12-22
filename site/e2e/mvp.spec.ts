@@ -21,8 +21,12 @@ for (const [id, source] of [[ESTIMATED_SERIES, 'estimated'], [GAME_SERIES, 'game
     await expect(header.getByRole('link', { name: match.mvp.player.name, exact: true })).toHaveAttribute('href', new RegExp(`/player/${match.mvp.player.account_id}/$`));
     await expect(header.getByText('est.')).toHaveCount(source === 'estimated' ? 1 : 0);
     const note = page.getByTestId('mvp-note');
-    await expect(note).toContainText(source === 'estimated' ? 'our estimate' : "the game's own pick");
-    await expect(note.getByRole('link')).toHaveAttribute('href', /glossary\/#mvps$/);
+    // Only an estimate needs explaining.
+    await expect(note).toHaveCount(source === 'estimated' ? 1 : 0);
+    if (source === 'estimated') {
+      await expect(note).toContainText('our estimate');
+      await expect(note.getByRole('link')).toHaveAttribute('href', /glossary\/#mvps$/);
+    }
     // One badge over both scoreboards, in the MVP's own row.
     const badge = page.locator('tbody .mvp-badge');
     await expect(badge).toHaveCount(1);

@@ -6,7 +6,7 @@ import { dataUrl, href } from '../../lib/nav';
 ---
 
 <AppShell title="Search" current="search" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Search' }]}>
-  <PageHeader eyebrow="Search" title="Search" subtitle="Players, teams, heroes, events and matches." />
+  <PageHeader title="Search" subtitle="Players, teams, heroes, events and matches." />
   <div class="container page">
     <SearchResults client:load indexUrl={dataUrl('search/index.json')} />
     <noscript><p>Search needs JavaScript. Browse the <a href={href('players/')}>players</a>, <a href={href('teams/')}>teams</a> and <a href={href('matches/')}>matches</a> lists instead.</p></noscript>

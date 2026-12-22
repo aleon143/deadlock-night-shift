@@ -138,13 +138,11 @@ const strip = m.series_strip;
   <PageHeader cityMoon={cityMoon} art={art} eyebrow={h.event.name} title={title} subtitle={`${winnerName} won as ${SIDE_LABELS[h.winning_side]} in ${formatDuration(h.duration_s)}.`}>
     <dl class="meta-list" slot="meta">
       <div><dt>Stage</dt><dd>{h.region && <RegionChip region={h.region} />}{isGrandFinal(h.stage) ? <FinalBadge /> : h.stage === null ? 'Ungrouped' : STAGE_LABELS[h.stage]}</dd></div>
-      {h.game_number !== null && <div><dt>Series game</dt><dd>{h.series_id !== null ? <a href={href(`series/${h.series_id}/`)}>Game {h.game_number}</a> : `Game ${h.game_number}`}</dd></div>}
+      {h.game_number !== null && h.series_id === null && <div><dt>Series game</dt><dd>Game {h.game_number}</dd></div>}
       <div data-testid="match-mvp"><dt>MVP</dt><dd><a href={href(`player/${m.mvp.player.account_id}/`)}>{m.mvp.player.name}</a> <span class="muted">{m.mvp.hero.name}</span>{m.mvp.source === 'estimated' && <> <MvpBadge estimated /></>}</dd></div>
       <div><dt>Date</dt><dd><time datetime={h.start_time}>{formatDateTime(h.start_time)}</time></dd></div>
-      <div><dt>Duration</dt><dd class="num">{formatDuration(h.duration_s)}</dd></div>
       <div><dt>Patch</dt><dd>{h.patch.value !== null ? h.patch.value.label : REASON_LABELS[h.patch.unavailable_reason]}</dd></div>
-      <div><dt>Match id</dt><dd class="num">{h.match_id}</dd></div>
-      <div><dt>VOD</dt><dd>{h.vod_url ? <a href={h.vod_url} rel="external">Watch</a> : 'Not recorded'}</dd></div>
+      {h.vod_url && <div><dt>VOD</dt><dd><a href={h.vod_url} rel="external">Watch</a></dd></div>}
     </dl>
   </PageHeader>
 
@@ -187,10 +185,13 @@ const strip = m.series_strip;
       <div class="boards">
         {sides.map((s) => <MatchScoreboard side={s} durationS={h.duration_s} mvp={m.mvp} />)}
       </div>
-      <p class="muted credit" data-testid="mvp-note">
-        {m.mvp.source === 'estimated' ? 'The game recorded no MVP for this match, so this one is our estimate.' : "MVP: the game's own pick."}{' '}
-        <a href={`${href('glossary/')}#mvps`}>How the MVP is chosen</a>
-      </p>
+      {
+        m.mvp.source === 'estimated' && (
+          <p class="muted credit" data-testid="mvp-note">
+            The game recorded no MVP for this match, so this one is our estimate. <a href={`${href('glossary/')}#mvps`}>How the MVP is chosen</a>
+          </p>
+        )
+      }
     </section>
 
     <section aria-labelledby="lead-title" class="lead">
@@ -202,7 +203,6 @@ const strip = m.series_strip;
             data={leadPoints}
             objectives={markers}
             teams={{ amber: { name: amberName }, sapphire: { name: sapphireName } }}
-            footnote={`Team souls at each stats snapshot (${leadPoints.length} snapshots). Markers: destroyed objectives and mid boss claims.`}
           />
         ) : (
           <div class="card"><EmptyState title="No souls lead" message={`${REASON_LABELS.no_snapshot}: this match has no stats snapshots.`} /></div>
@@ -232,7 +232,7 @@ const strip = m.series_strip;
             data={win.points}
             moments={m.key_moments}
             teams={teamNames}
-            footnote={`Estimate, not a prediction: model ${win.model.name}, from souls, kills, structures and mid boss. See the glossary.`}
+            footnote={`Estimate, not a prediction. See the glossary.`}
           />
         ) : (
           <div class="card"><EmptyState title="No win probability" message={`${REASON_LABELS[m.win_probability.unavailable_reason ?? 'not_recorded']}: this match's timeline is incomplete.`} /></div>
@@ -329,7 +329,6 @@ const strip = m.series_strip;
         }
       </section>
     </div>
-    <p class="muted credit">Match data from deadlock-api.com; series and results from the Night Shift registry, dlns-stats and SLMN.GG.</p>
   </div>
 </AppShell>
 

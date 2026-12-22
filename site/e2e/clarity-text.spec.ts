@@ -113,11 +113,14 @@ test.describe('clarity: less text', () => {
     });
   }
 
-  for (const path of ['/teams/', '/team/cloud9/']) {
+  for (const [path, rule] of [
+    ['/teams/', 'Records count games with both sides known.'],
+    ['/team/cloud9/', /\d+ games? with known sides/],
+  ] as const) {
     test(`${path}: records name the known-sides rule and link to the series rule`, async ({ page }) => {
       await page.goto(path);
       await waitForIslands(page);
-      await expect(page.getByText('Records count games with both sides known.')).toHaveCount(1);
+      await expect(page.getByText(rule)).toHaveCount(1);
       await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#series_result$/);
     });
   }

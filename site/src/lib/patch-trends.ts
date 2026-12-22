@@ -57,7 +57,7 @@ export function groupByPatch<Row extends { patch_id: PatchId | null }>(
 export const PATCH_TREND_COLUMNS: Column[] = [
   { key: 'patch', label: 'Patch', sortable: true },
   { key: 'games', label: 'Games', kind: 'int', sortable: true },
-  { key: 'win_rate', label: 'Win rate', title: 'Win rate (with 95% Wilson interval)', kind: 'pct', sortable: true },
+  { key: 'win_rate', label: 'Win rate', title: 'Win rate', kind: 'pct', sortable: true },
   { key: 'kda', label: 'KDA', title: 'Kills plus assists per death', kind: 'dec2', sortable: true },
   {
     key: 'spm',
@@ -77,11 +77,12 @@ interface TrendSummary {
 
 /**
  * Souls/min with its own sample. Abandoned games (and games without the stat) count in the
- * Games column but leave per-minute stats (§11), so the cell always shows the games it uses.
+ * Games column but leave per-minute stats (§11), so the cell says which games it uses when they
+ * are not all of them.
  */
-function soulsPerMinCell(stat: TrendSummary['souls_per_min']): ReturnType<typeof statCell> {
+function soulsPerMinCell(stat: TrendSummary['souls_per_min'], games: number): ReturnType<typeof statCell> {
   const cell = statCell(stat, 0);
-  if (stat.value === null) return cell;
+  if (stat.value === null || stat.n === games) return cell;
   return { ...cell, sub: `${stat.n} ${stat.n === 1 ? 'game' : 'games'}` };
 }
 
@@ -99,7 +100,7 @@ function trendRows<Row extends { patch_id: PatchId | null }>(
         games: s.games,
         win_rate: rateCell(s.win_rate),
         kda: statCell(s.kda, 2),
-        spm: soulsPerMinCell(s.souls_per_min),
+        spm: soulsPerMinCell(s.souls_per_min, s.games),
       },
     };
   });

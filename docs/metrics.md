@@ -62,10 +62,12 @@ number and the default one can never be computed differently.
 - **Sums first, then divide.** Every rate is a ratio of sums over the games in scope (total kills
   over total deaths, total souls over total minutes), never an average of per-game ratios. A
   long game therefore weighs more than a short one in a per-minute rate, as it should.
-- **The sample is always shown.** Each rate carries its numerator and denominator (for example
-  "7 of 12 games").
+- **The sample is shown once.** A table has a games column and a section states its games; a
+  number says "from N" only when it uses a different count (owner decision 2026-12-21). The
+  exports carry the numerator and denominator of every rate.
 - **Wilson 95% interval.** Win rates, hero win rates, hero pick rates, side win rates, first
-  guardian rate and comeback rate show a Wilson score interval: the range the true rate plausibly lies in, given
+  guardian rate and comeback rate have a Wilson score interval, shown on Compare, on head-to-head
+  pages and in the trend charts: the range the true rate plausibly lies in, given
   how few games there are. We use Wilson rather than the textbook ±1.96 standard errors because
   samples here are small and many rates are 0% or 100%, where the textbook interval shrinks to
   nothing. At 0 of n the interval starts at exactly 0; at n of n it ends at exactly 1.

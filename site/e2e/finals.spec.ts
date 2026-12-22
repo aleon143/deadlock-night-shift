@@ -42,10 +42,10 @@ test.describe('grand finals and region chips', () => {
       if (s.region) await expect(card.locator('.meta .region-chip')).toHaveText(s.region);
     }
 
-    // Header: one chip per region before the eyebrow text.
+    // Header: one chip per region, and no label repeating what the page is.
     const eyebrow = page.locator('header.page-header .eyebrow');
     await expect(eyebrow.locator('.region-chip')).toHaveText(event.regions);
-    await expect(eyebrow).toContainText(/Event · week/i);
+    await expect(eyebrow).not.toContainText(/Event/i);
 
     await expectNoSeriousA11yViolations(page);
   });

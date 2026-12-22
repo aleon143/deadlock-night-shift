@@ -88,7 +88,7 @@ test.describe('hero, team, coverage, glossary, credits', () => {
     await expect(page.getByRole('heading', { name: 'Bans', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: /^Bans by / })).toBeVisible();
     await expect(page.getByRole('heading', { name: /^Bans against / })).toBeVisible();
-    await expect(page.getByText(/out of \d+ drafted games?/).first()).toBeVisible();
+    await expect(page.getByText(/From \d+ drafted games?\./).first()).toBeVisible();
   });
 
   test('coverage shows the Drafts line', async ({ page }) => {

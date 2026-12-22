@@ -25,7 +25,7 @@ const edge = (c: RosterCard): string | undefined => {
       <li class="card" data-testid="roster-card" style={edge(c)}>
         <h3><a href={href(`player/${c.account_id}/`)}>{c.name}</a></h3>
         <p class="games muted num">
-          {formatInt(c.games)} {c.games === 1 ? 'game' : 'games'} with {team}
+          {formatInt(c.games)} {c.games === 1 ? 'game' : 'games'}<span class="visually-hidden"> with {team}</span>
         </p>
         <dl class="stats">
           <div>

@@ -36,9 +36,14 @@ describe('StatTile', () => {
 
   it('shows sample size and Wilson interval in text, with no low-sample marker', () => {
     render(StatTile, { label: 'Win rate', value: 71.4, display: '71.4', unit: '%', n: 7, interval: [0.359, 0.918] });
-    expect(screen.getByText(/n = 7 games/)).toBeTruthy();
+    expect(screen.getByText(/from 7 games/)).toBeTruthy();
     expect(screen.getByText(/95% CI 35\.9% – 91\.8%/)).toBeTruthy();
     expect(screen.queryByText(/low sample/i)).toBeNull();
+  });
+
+  it('uses the singular for one game', () => {
+    render(StatTile, { label: 'Win rate', value: 100, unit: '%', n: 1 });
+    expect(screen.getByText('from 1 game')).toBeTruthy();
   });
 
   it('carries a sign on deltas', () => {

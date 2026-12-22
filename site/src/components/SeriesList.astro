@@ -21,8 +21,10 @@ interface Props {
   /** Heading level of each card title. */
   level?: 3 | 4;
   emptyMessage?: string;
+  /** On an event's own page: leave the event name off every card. */
+  hideEvent?: boolean;
 }
-const { series, label, level = 3, emptyMessage = 'No series recorded yet.' } = Astro.props;
+const { series, label, level = 3, emptyMessage = 'No series recorded yet.', hideEvent = false } = Astro.props;
 const views = series.map((s) => seriesView(s));
 const Title = `h${level}` as 'h3' | 'h4';
 ---
@@ -54,19 +56,19 @@ const Title = `h${level}` as 'h3' | 'h4';
             <p class:list={['result', s.teamA.outcome !== 'none' && 'visually-hidden']}>{s.result}</p>
           </div>
           <p class="meta muted">
-            {s.region && <RegionChip region={s.region} />}{s.meta}
+            {s.region && <RegionChip region={s.region} />}{[hideEvent ? null : s.cardMeta.event, s.cardMeta.rest].filter(Boolean).join(' · ')}
           </p>
           <SeriesMvpLine mvp={s.mvp} />
           <a class="details" href={href(`series/${s.id}/`)} aria-label={`Series preview and result: ${s.title}`}>Series preview and result</a>
           {s.games.length > 0 && (
             <ol class="games" aria-label={`Games of ${s.title}`}>
               {s.games.map((g) => (
-                <li class:list={['game', g.side ? `side-${g.side}` : null]}>
+                <li class="game">
                   {g.href ? <a href={g.href}>{g.label}</a> : <span>{g.label}</span>}
                   <span class="detail num">
-                    {g.winner && <span class="game-winner">{g.winner}</span>}
-                    {g.winner && g.rest && ' · '}
-                    <span class="game-rest muted">{g.rest}</span>
+                    {/* Name the winner per game only when both teams won one; otherwise the score says it. */}
+                    {g.winner && <span class:list={['game-winner', !(s.scoreA > 0 && s.scoreB > 0) && 'visually-hidden']}>{g.winner.replace(/ won$/, '')}<span class="visually-hidden"> won</span></span>}
+                    {!g.winner && <span class="game-rest muted">{g.rest}</span>}
                   </span>
                 </li>
               ))}
@@ -175,30 +177,19 @@ const Title = `h${level}` as 'h3' | 'h4';
   }
   .games {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
     margin: 0;
-    padding: var(--space-2) 0 0;
-    border-top: 1px solid var(--border);
+    padding: 0;
     list-style: none;
     font-size: var(--text-sm);
   }
   .game {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding-left: var(--space-2);
-    border-left: 2px solid var(--border);
-  }
-  .side-amber {
-    border-left-color: var(--amber);
-  }
-  .side-sapphire {
-    border-left-color: var(--sapphire);
+    gap: var(--space-2);
   }
   .detail {
     font-size: var(--text-xs);
-    text-align: end;
   }
 </style>

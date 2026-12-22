@@ -52,7 +52,7 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
   current="players"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Players', href: href('players/') }, { label: name }]}
 >
-  <PageHeader liveMoon art={art} eyebrow="Player" title={name} subtitle={p.player.name_source === 'account_id' ? 'Shown by account id: no handle on record.' : undefined}>
+  <PageHeader liveMoon art={art} title={name} subtitle={p.player.name_source === 'account_id' ? 'Shown by account id: no handle on record.' : undefined}>
     <Fragment slot="meta">
       <span>
         <span class="eyebrow">Current team</span>{' '}
@@ -62,39 +62,22 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
     </Fragment>
   </PageHeader>
   <div class="container page">
-    {
-      p.teams.length > 0 && (
-        <section aria-labelledby="h-teams">
-          <h2 id="h-teams">Teams</h2>
-          <ul class="spans">
-            {teamSpans(p.teams).map((t) => (
-              <li>
-                <a href={t.href}>{t.name}</a> <span class="muted num">{t.range} · {t.games} {t.games === 1 ? 'game' : 'games'}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
     <section aria-labelledby="h-record">
       <h2 id="h-record">Record and averages</h2>
-      <p class="muted sample">{p.scope.label} · {p.record.games} games · {p.record.wins}–{p.record.losses} · <a href={`${href('glossary/')}#win_rate`}>How it's counted</a></p>
+      <p class="muted sample">{p.record.games} {p.record.games === 1 ? 'game' : 'games'} · {p.record.wins}–{p.record.losses} · <a href={`${href('glossary/')}#win_rate`}>How it's counted</a></p>
       <div class="tiles">
         <StatTile
           label="Win rate"
           value={winRate.value}
           digits={1}
           unit="%"
-          n={winRate.n}
-          interval={winRate.interval}
           unavailableReason={winRate.unavailableReason}
         />
         {
           averages.map(([label, stat, digits, unit]) => {
             const t = statTile(stat);
             return (
-              <StatTile label={label} value={t.value} digits={digits} unit={unit} n={t.n} unavailableReason={t.unavailableReason} />
+              <StatTile label={label} value={t.value} digits={digits} unit={unit} n={t.n === p.record.games ? undefined : t.n} unavailableReason={t.unavailableReason} />
             );
           })
         }
@@ -107,7 +90,11 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
           ).map(([label, count, estimated]) => <StatTile label={label} value={count} unit={estimated > 0 ? `${estimated} est.` : undefined} />)
         }
       </div>
-      <p class="muted sample">MVPs are the game's own picks; the game recorded none before 2026, so those are our estimate (est.). <a href={`${href('glossary/')}#mvps`}>How MVPs are chosen</a></p>
+      {
+        p.mvps.match_estimated > 0 && (
+          <p class="muted sample">est. = our estimate: the game recorded no MVPs before 2026. <a href={`${href('glossary/')}#mvps`}>How MVPs are chosen</a></p>
+        )
+      }
     </section>
 
     <section aria-labelledby="h-by-patch">
@@ -145,6 +132,21 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
       <h2 id="h-form">Form</h2>
       <FormChart client:visible points={formPoints(p.form)} />
     </section>
+
+    {
+      p.teams.length > 0 && (
+        <section aria-labelledby="h-teams">
+          <h2 id="h-teams">Teams</h2>
+          <ul class="spans">
+            {teamSpans(p.teams).map((t) => (
+              <li>
+                <a href={t.href}>{t.name}</a> <span class="muted num">{t.range} · {t.games} {t.games === 1 ? 'game' : 'games'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
 
     <section aria-labelledby="h-mates">
       <h2 id="h-mates">Teammates</h2>

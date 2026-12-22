@@ -149,8 +149,9 @@ describe('matchTableRows', () => {
     expect(row.cells.sapphire).toMatchObject({ outcome: 'won' });
     expect(row.cells.amber).toMatchObject({ outcome: 'lost' });
   });
-  it('names the winner by team and side, and shows the series score and game', () => {
-    expect(row.cells.winner).toMatchObject({ text: 'Team Focus', sub: 'Sapphire' });
+  it('names the winner by team, with its side as colour, and shows the series score and game', () => {
+    expect(row.cells.winner).toMatchObject({ text: 'Team Focus', side: 'sapphire' });
+    expect(row.cells.winner).not.toHaveProperty('sub', 'Sapphire');
     expect(row.cells.series).toMatchObject({ text: '0–2', sub: 'G2' });
     expect(row.cells.duration).toBe(2037);
     expect(row.cells.patch).toBe('Minor Update - 11-30-2026');

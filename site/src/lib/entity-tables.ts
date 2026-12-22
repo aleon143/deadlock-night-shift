@@ -91,11 +91,6 @@ export function standingsCaption(region: Region | null): string {
   return region === null ? 'Standings' : `${region} standings`;
 }
 
-/** Event page subtitle: "dates · EU, NA", or just the dates when no region is known. */
-export function eventSubtitle(dates: string, regions: readonly Region[]): string {
-  return regions.length > 0 ? `${dates} · ${regions.join(', ')}` : dates;
-}
-
 export function regionLabel(region: Region | null): string {
   return region ?? 'No region';
 }
@@ -113,10 +108,13 @@ export function formatDate(iso: string | null): string {
 /** Unavailable values sort after every real value in descending order. */
 const UNAVAILABLE_SORT = null;
 
-/** A rate as "57.3%" with its 95% interval underneath, or its unavailable reason. */
-export function rateCell(r: Rate): RichCell {
+/**
+ * A rate as "57.3%", or its unavailable reason. The 95% interval is left out: the games column
+ * beside it is the sample signal (owner 2026-12-21); comparisons ask for it with `interval`.
+ */
+export function rateCell(r: Rate, { interval = false }: { interval?: boolean } = {}): RichCell {
   if (r.value === null) return { text: reasonText(r.unavailable_reason), sort: UNAVAILABLE_SORT };
-  const sub = r.interval ? `CI ${formatPercent(r.interval.low, 0).replace('%', '')}–${formatPercent(r.interval.high, 0)}` : undefined;
+  const sub = interval && r.interval ? `CI ${formatPercent(r.interval.low, 0).replace('%', '')}–${formatPercent(r.interval.high, 0)}` : undefined;
   return { text: formatPercent(r.value), sort: r.value, ...(sub ? { sub } : {}) };
 }
 
@@ -161,7 +159,7 @@ const teamCellOr = (team: TeamRef | null, missing: string): RichCell =>
 const rateColumn = (key: string, label: string, title: string): Column => ({
   key,
   label,
-  title: `${title} (with 95% Wilson interval)`,
+  title,
   kind: 'pct',
   sortable: true,
 });
@@ -583,6 +581,11 @@ export interface SeriesView {
   title: string;
   /** Event · stage · format · date; the region is left out when known (it is drawn as a chip). */
   meta: string;
+  /**
+   * The same for a card, where the badge, chip and score already say the rest: event and stage
+   * (not "Finals" beside the Grand final badge, nor "Other"), date.
+   */
+  cardMeta: { event: string; rest: string };
   /** Region chip of the series; null = not stated (the meta says "No region"). */
   region: Region | null;
   /** The region's grand final (stage `finals`): gold card and a "Grand final" badge. */
@@ -638,7 +641,7 @@ export function seriesView(series: SeriesSummary): SeriesView {
       : SERIES_STATUS[series.status];
   const meta = [
     series.event.name,
-    STAGE_LABEL[series.stage],
+    series.stage === 'other' ? null : STAGE_LABEL[series.stage],
     series.region === null ? regionLabel(null) : null,
     series.format === 'unknown' ? null : series.format.toUpperCase(),
     series.first_start_time ? formatDate(series.first_start_time) : null,
@@ -649,6 +652,15 @@ export function seriesView(series: SeriesSummary): SeriesView {
     id: series.series_id,
     title: `${series.team_a.name} vs ${series.team_b.name}`,
     meta,
+    cardMeta: {
+      event: series.event.name,
+      rest: [
+        isGrandFinal(series.stage) || series.stage === 'other' ? null : STAGE_LABEL[series.stage],
+        series.first_start_time ? formatDate(series.first_start_time) : null,
+      ]
+        .filter((part): part is string => part !== null)
+        .join(' · '),
+    },
     region: series.region,
     grandFinal: isGrandFinal(series.stage),
     teamA: { name: series.team_a.name, href: teamHref(series.team_a.team_id), logo: assetHref(series.team_a.logo), won: outcome.a === 'won', outcome: outcome.a },
@@ -905,11 +917,11 @@ export function seriesFraming(
   gameCount: number,
   cutoff: string | null,
   resultSource: 'awarded' | 'inferred' | 'none',
-): { eyebrow: string; going: string; played: boolean; emptyGames: { title: string; message: string } } {
+): { eyebrow: string | undefined; going: string; played: boolean; emptyGames: { title: string; message: string } } {
   const played = gameCount > 0;
   const awarded = resultSource === 'awarded';
   return {
-    eyebrow: played || awarded ? 'Series result' : 'Series preview',
+    eyebrow: played || awarded ? undefined : 'Series preview',
     going: cutoff === null ? 'to date' : `before ${formatDate(cutoff)}`,
     played,
     emptyGames: awarded

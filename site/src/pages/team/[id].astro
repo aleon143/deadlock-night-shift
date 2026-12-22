@@ -9,7 +9,6 @@ import RosterCards from '../../components/RosterCards.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
 import Disclosure from '../../components/Disclosure.astro';
 import StatTile from '../../components/StatTile.svelte';
-import SideBadge from '../../components/SideBadge.svelte';
 import { hasData, heroColours, heroHeaderArt, loadHeroes, loadPlayerFacts, loadTeam, teamIds } from '../../lib/data';
 import { mostPickedHero } from '../../lib/header-art';
 import {
@@ -64,7 +63,7 @@ const h2hRows = headToHeadRows(t.head_to_head).map((row) => {
   const rec = h2hByOpponent.get(row.id);
   const pair = h2hPath(t.team.team_id, row.id);
   const details = hasData(`pages/h2h/${pair}.json`)
-    ? { text: `Head-to-head vs ${opponentName.get(row.id) ?? row.id}`, href: href(`h2h/${pair}/`) }
+    ? { text: 'Head-to-head', linkLabel: `Head-to-head vs ${opponentName.get(row.id) ?? row.id}`, href: href(`h2h/${pair}/`) }
     : { text: 'No eligible game', sort: null };
   const cells = rec
     ? { ...row.cells, series: withOutcome(row.cells.series, rec.series_wins, rec.series_losses), games: withOutcome(row.cells.games, rec.game_wins, rec.game_losses), details }
@@ -87,7 +86,7 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
   current="teams"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Teams', href: href('teams/') }, { label: name }]}
 >
-  <PageHeader liveMoon art={art} logo={t.team.logo} eyebrow="Team" title={name} subtitle={aliases.length > 0 ? `Also known as ${aliases.join(', ')}` : undefined}>
+  <PageHeader liveMoon art={art} logo={t.team.logo} title={name} subtitle={aliases.length > 0 ? `Also known as ${aliases.join(', ')}` : undefined}>
     <Fragment slot="meta">
       <span><span class="eyebrow">Series</span> <b class="num">{t.record.series_wins}–{t.record.series_losses}</b></span>
       <span><span class="eyebrow">Games</span> <b class="num">{t.record.wins}–{t.record.losses}</b></span>
@@ -97,15 +96,12 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
     <div class="top">
       <section aria-labelledby="h-record">
         <h2 id="h-record">Record</h2>
-        <p class="muted sample">{t.scope.label} · {t.record.games} games · Records count games with both sides known. <a href={`${href('glossary/')}#series_result`}>How it's counted</a></p>
+        <p class="muted sample">{t.record.games} {t.record.games === 1 ? 'game' : 'games'} with known sides · <a href={`${href('glossary/')}#series_result`}>How it's counted</a></p>
         <div class="tiles">
-          <StatTile label="Win rate" value={winRate.value} digits={1} unit="%" n={winRate.n} interval={winRate.interval} unavailableReason={winRate.unavailableReason} />
+          <StatTile label="Win rate" value={winRate.value} digits={1} unit="%" unavailableReason={winRate.unavailableReason} />
           {
             sides.map(([side, r]) => (
-              <div class="side">
-                <SideBadge side={side} />
-                <StatTile label={`Win rate on ${side === 'amber' ? 'Amber' : 'Sapphire'}`} value={r.value} digits={1} unit="%" n={r.n} interval={r.interval} unavailableReason={r.unavailableReason} />
-              </div>
+              <StatTile label={`Win rate on ${side === 'amber' ? 'Amber' : 'Sapphire'}`} value={r.value} digits={1} unit="%" n={r.n} unavailableReason={r.unavailableReason} />
             ))
           }
         </div>
@@ -154,7 +150,7 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
       <div class="tiles">
         {
           habits.map(([label, v, digits, unit, nLabel]) => (
-            <StatTile label={label} value={v.value} digits={digits} unit={unit} n={v.n} nLabel={nLabel} interval={v.interval} unavailableReason={v.unavailableReason} />
+            <StatTile label={label} value={v.value} digits={digits} unit={unit} n={v.n === t.record.games && (nLabel ?? 'games') === 'games' ? undefined : v.n} nLabel={nLabel} unavailableReason={v.unavailableReason} />
           ))
         }
       </div>
@@ -168,8 +164,8 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
         ) : (
           <>
             <div class="tiles">
-              <StatTile label="Comebacks" value={ct.comebacks} n={ct.games} nLabel="games" />
-              <StatTile label="Throws" value={ct.throws} n={ct.games} nLabel="games" />
+              <StatTile label="Comebacks" value={ct.comebacks} n={ct.games === t.record.games ? undefined : ct.games} />
+              <StatTile label="Throws" value={ct.throws} n={ct.games === t.record.games ? undefined : ct.games} />
             </div>
             <ul class="biggest">
               {extremes.map((b) => (
@@ -178,15 +174,14 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
                   {b.text}
                   {b.result && (
                     <>
-                      {' '}<a href={href(`team/${b.result.opponent.team_id}/`)}>{b.result.opponent.name}</a> (<a href={href(`match/${b.result.match_id}/`)}>match {b.result.match_id}</a>)
+                      {' '}<a href={href(`team/${b.result.opponent.team_id}/`)}>{b.result.opponent.name}</a> (<a href={href(`match/${b.result.match_id}/`)}>match<span class="visually-hidden"> {b.result.match_id}</span></a>)
                     </>
                   )}
                 </li>
               ))}
             </ul>
             <p class="muted sample">
-              From the win probability of games with known sides: a comeback is a win after the team's chance fell to 25% or
-              less, a throw a loss after it rose to 75% or more. See <a href={href('glossary/#comeback')}>the glossary</a>.
+              Won after falling to a 25% chance or less; lost after reaching 75% or more. <a href={href('glossary/#comeback')}>Comebacks in the glossary</a>
             </p>
           </>
         )
@@ -203,7 +198,6 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
             {banLists.map((l) => (
               <div class="ban-list">
                 <h3 id={`h-bans-${l.id}`}>{l.heading}</h3>
-                <p class="muted sample">out of {t.bans.drafted_games} drafted {t.bans.drafted_games === 1 ? 'game' : 'games'}</p>
                 {l.rows.length === 0 ? (
                   <p class="muted sample">No bans.</p>
                 ) : (
@@ -211,7 +205,7 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
                     {l.rows.map((r) => (
                       <li>
                         <EntityChip kind="hero" name={r.hero.name} portrait={assetHref(r.hero.portrait)} href={href(`hero/${r.hero.hero_id}/`)} />
-                        <span class="num">{r.bans} {r.bans === 1 ? 'ban' : 'bans'}</span>
+                        <span class="num">{r.bans}<span class="visually-hidden"> {r.bans === 1 ? 'ban' : 'bans'}</span></span>
                       </li>
                     ))}
                   </ol>
@@ -221,7 +215,7 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
           </div>
         )
       }
-      <p class="muted sample">Counts games with known sides. Drafts from <a href="https://dlns.slmn.gg" rel="external">SLMN.GG</a>.</p>
+      <p class="muted sample">{t.bans.drafted_games > 0 && `From ${t.bans.drafted_games} drafted ${t.bans.drafted_games === 1 ? 'game' : 'games'}. `}Drafts from <a href="https://dlns.slmn.gg" rel="external">SLMN.GG</a>.</p>
     </section>
 
     <section aria-labelledby="h-h2h">
@@ -277,11 +271,6 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-  }
-  .side {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
   }
   .top {
     display: grid;

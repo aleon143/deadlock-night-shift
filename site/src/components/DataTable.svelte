@@ -338,7 +338,7 @@
                     {:else if r?.badge === 'final'}
                       <FinalBadge label="Final" />
                     {:else if r?.href}
-                      {#each r.chips ?? [] as chip (chip)}<RegionChip region={chip} />{/each}<a class="entity" href={r.href}>{r.text}</a>
+                      {#each r.chips ?? [] as chip (chip)}<RegionChip region={chip} />{/each}<a class="entity" href={r.href} aria-label={r.linkLabel}>{r.text}</a>
                     {:else}
                       {#each r?.chips ?? [] as chip (chip)}<RegionChip region={chip} />{/each}{formatCell(cell, col.kind)}
                     {/if}
@@ -360,34 +360,32 @@
     </table>
   </div>
 
-  {#if pageSize > 0 && sorted.length > 0}
+  {#if pageSize > 0 && pages > 1}
     <nav class="pager" aria-label="{caption} pages">
       <p class="range num">
         Rows <strong>{firstIndex}–{lastIndex}</strong> of {sorted.length}
       </p>
-      {#if pages > 1}
-        <div class="pager-buttons">
-          <button type="button" class="btn" disabled={info.page <= 1} onclick={() => goTo(info.page - 1)}>
-            <span aria-hidden="true">‹</span> Previous
-          </button>
-          {#each pagerItems(info.page, pages) as item (item.kind === 'gap' ? item.key : item.page)}
-            {#if item.kind === 'gap'}
-              <span class="gap" aria-hidden="true">…</span>
-            {:else}
-              <button
-                type="button"
-                class="btn page-btn"
-                aria-current={item.page === info.page ? 'page' : undefined}
-                aria-label="Page {item.page}"
-                onclick={() => goTo(item.page)}>{item.page}</button
-              >
-            {/if}
-          {/each}
-          <button type="button" class="btn" disabled={info.page >= pages} onclick={() => goTo(info.page + 1)}>
-            Next <span aria-hidden="true">›</span>
-          </button>
-        </div>
-      {/if}
+      <div class="pager-buttons">
+        <button type="button" class="btn" disabled={info.page <= 1} onclick={() => goTo(info.page - 1)}>
+          <span aria-hidden="true">‹</span> Previous
+        </button>
+        {#each pagerItems(info.page, pages) as item (item.kind === 'gap' ? item.key : item.page)}
+          {#if item.kind === 'gap'}
+            <span class="gap" aria-hidden="true">…</span>
+          {:else}
+            <button
+              type="button"
+              class="btn page-btn"
+              aria-current={item.page === info.page ? 'page' : undefined}
+              aria-label="Page {item.page}"
+              onclick={() => goTo(item.page)}>{item.page}</button
+            >
+          {/if}
+        {/each}
+        <button type="button" class="btn" disabled={info.page >= pages} onclick={() => goTo(info.page + 1)}>
+          Next <span aria-hidden="true">›</span>
+        </button>
+      </div>
     </nav>
   {/if}
   <p class="visually-hidden" aria-live="polite">{announcement}</p>

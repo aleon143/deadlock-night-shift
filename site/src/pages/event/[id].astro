@@ -17,7 +17,6 @@ import {
   heroPickRows,
   performerRows,
   standingsCaption,
-  eventSubtitle,
   standingsRows,
 } from '../../lib/entity-tables';
 import type { EventId } from '../../lib/contracts.gen';
@@ -43,12 +42,12 @@ const ungrouped = gameLinks(event.ungrouped_games);
   current="events"
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Events', href: href('events/') }, { label: event.event.name }]}
 >
-  <PageHeader cityMoon={moonPhase(event.start_date)} art={eventHeaderArt(event)} eyebrow={`Event · ${event.kind}`} title={event.event.name} subtitle={eventSubtitle(dates, event.regions)}>
+  <PageHeader cityMoon={moonPhase(event.start_date)} art={eventHeaderArt(event)} title={event.event.name} subtitle={dates}>
     <Fragment slot="eyebrow-lead">{regionChips(event.regions).map((r) => <RegionChip region={r} />)}</Fragment>
   </PageHeader>
   <div class="container page">
     <p class="muted sample">
-      {event.scope.label} · {event.series.length} series{event.ungrouped_games.length > 0 && ` · ${event.ungrouped_games.length} ungrouped games`} · <a href={`${href('glossary/')}#standings`}>How it's counted</a>
+      {event.series.length} series{event.ungrouped_games.length > 0 && ` · ${event.ungrouped_games.length} ungrouped games`} · <a href={`${href('glossary/')}#standings`}>How it's counted</a>
     </p>
 
     <section aria-labelledby="h-standings">
@@ -75,7 +74,7 @@ const ungrouped = gameLinks(event.ungrouped_games);
 
     <section aria-labelledby="h-series">
       <h2 id="h-series">Series</h2>
-      <SeriesList series={event.series} label={`Series of ${event.event.name}`} />
+      <SeriesList series={event.series} hideEvent label={`Series of ${event.event.name}`} />
       {
         ungrouped.length > 0 && (
           <>
