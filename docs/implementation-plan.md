@@ -406,7 +406,7 @@ Every page has: global search, breadcrumb, scope filters (event, region, stage, 
 - **Series preview / result**: teams header → games as overview cards, each opening its match page → roster with each player's hero pool and per-minute stats → head-to-head history (order: owner, 2026-12-22).
 - **Players**: threshold control → sortable table (handle, current team, games, win rate ± interval, KDA, souls/min, damage/min).
 - **Player**: header (handle, current team, teams history) → record and averages → hero pool table → per-patch/event form chart → teammates → match history (sortable, filterable).
-- **Teams / Team**: record, current roster, recent form (last 5 series; here only, not on series pages: owner, 2026-12-22), roster history timeline, series list, hero pool, objective habits (first guardian %, mid boss control %, soul lead at 12:00), side split → head-to-head links.
+- **Teams / Team**: record, current roster, match history (last 5 series; here only, not on series pages: owner, 2026-12-22), roster history timeline, series list, hero pool, objective habits (first guardian %, mid boss control %, soul lead at 12:00), side split → head-to-head links.
 - **Head-to-head**: series history, game record, stat comparison table.
 - **Heroes / Hero**: pick rate, win rate ± interval, trend by patch, top players (threshold), matches.
 - **Leaderboards & records**: one Statistic menu (player leaderboards and single-game records) with one table under it; average vs total and threshold where they apply; no Games board.

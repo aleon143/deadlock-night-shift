@@ -1,4 +1,4 @@
-/** A team's recent form (owner 2026-12-22: on the team page only): its latest series, newest first. */
+/** The team page's "Match history" (owner 2026-12-22: here only, renamed from Recent form): its latest series, newest first. */
 import type { SeriesSummary } from './contracts.gen';
 import { STAGE_LABEL, eventHref, formatDate, seriesOutcome, teamHref } from './entity-tables';
 import { href, teamLogoCell } from './nav';

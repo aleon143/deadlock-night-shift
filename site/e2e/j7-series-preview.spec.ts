@@ -26,7 +26,7 @@ test.describe('J7 event → series preview → game', () => {
     const earlier = page.getByRole('list', { name: `Earlier series between ${title}` });
     await expect(earlier.locator('li[data-series]')).toHaveCount(series.head_to_head.series.length);
 
-    // One roster per team; recent form is on the team pages (owner 2026-12-22).
+    // One roster per team; match history is on the team pages (owner 2026-12-22).
     for (const side of [series.team_a, series.team_b]) {
       const roster = page.getByRole('table', { name: `${side.team.name} roster` });
       await expect(roster.locator('tbody tr')).toHaveCount(side.roster.length);

@@ -95,11 +95,13 @@ test.describe('result colours', () => {
     expect(await prop(page.locator('nav.strip .wname').first(), 'color')).toBe(WIN);
   });
 
-  test('team page: recent form has three wins in green and one loss in red', async ({ page }) => {
+  test('team page: match history has three wins in green and one loss in red', async ({ page }) => {
     test.skip(FULL_DATA, 'asserts the committed fixture slice');
     // Fixture, newest first: Abrahams won, won, lost, won.
     await page.goto('/team/abrahams/');
     await waitForIslands(page);
+    await expect(page.getByRole('heading', { level: 2, name: 'Match history', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Recent form' })).toHaveCount(0);
     const form = page.getByRole('table', { name: 'Last 4 series' });
     await expect(form.locator('tbody tr')).toHaveCount(4);
     await expect(form.locator('tbody tr').first()).toContainText('2–1');
@@ -113,7 +115,7 @@ test.describe('result colours', () => {
     await expect(lost.first()).toHaveText(/^\s*Lost\s*0–2\s*$/);
   });
 
-  test('team page: recent form shows its result and score on a phone', async ({ page }) => {
+  test('team page: match history shows its result and score on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/team/abrahams/');
     await waitForIslands(page);
