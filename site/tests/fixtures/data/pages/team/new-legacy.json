@@ -1,0 +1,326 @@
+{
+  "aliases": [
+    {"alias": "New Legacy", "valid_from": null, "valid_to": null}
+  ],
+  "bans": {
+    "against": [
+      {
+        "bans": 1,
+        "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 15, "name": "Bebop", "portrait": "data/heroes/15/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 85, "name": "Solomon", "portrait": "data/heroes/85/portrait.webp"}
+      }
+    ],
+    "drafted_games": 1,
+    "made": [
+      {
+        "bans": 1,
+        "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 86, "name": "Violet", "portrait": "data/heroes/86/portrait.webp"}
+      }
+    ]
+  },
+  "comebacks_and_throws": {
+    "biggest_comeback": null,
+    "biggest_throw": {
+      "chance": 94,
+      "match_id": 150654016,
+      "opponent": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"}
+    },
+    "comebacks": 0,
+    "games": 2,
+    "throws": 2
+  },
+  "current_roster": [
+    {
+      "games": 2,
+      "player": {"account_id": 108710262, "name": "dew", "name_source": "steam"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 278919272, "name": "Parzelion", "name_source": "steam"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 308362270, "name": "Konr", "name_source": "steam"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 1676299122, "name": "eidorian", "name_source": "steam"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 1682391475, "name": "adofan11", "name_source": "steam"}
+    },
+    {
+      "games": 2,
+      "player": {"account_id": 1841436897, "name": ":-)", "name_source": "steam"}
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "head_to_head": [
+    {
+      "game_losses": 2,
+      "game_wins": 0,
+      "opponent": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "series_losses": 1,
+      "series_wins": 0
+    }
+  ],
+  "hero_pool": [
+    {
+      "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
+      "picks": 2,
+      "win_rate": {
+        "denominator": 2,
+        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 13, "name": "Haze", "portrait": "data/heroes/13/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 67, "name": "Paige", "portrait": "data/heroes/67/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 77, "name": "Apollo", "portrait": "data/heroes/77/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "objective_habits": {
+    "comeback_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "not_applicable", "value": null},
+    "first_guardian_rate": {
+      "denominator": 2,
+      "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "mid_boss_control": {"denominator": 5, "interval": null, "low_sample": true, "numerator": 2, "value": 0.4},
+    "objective_damage_per_game": {"n": 2, "value": 40822.0},
+    "soul_lead_720": {"n": 2, "value": 6085.5}
+  },
+  "page": "team",
+  "record": {
+    "games": 2,
+    "losses": 2,
+    "series_losses": 1,
+    "series_wins": 0,
+    "win_rate": {
+      "denominator": 2,
+      "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "wins": 0
+  },
+  "roster_history": [
+    {
+      "first_start": "2026-12-08T03:14:31Z",
+      "games": 2,
+      "last_start": "2026-12-08T04:03:42Z",
+      "player": {"account_id": 108710262, "name": "dew", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-08T03:14:31Z",
+      "games": 2,
+      "last_start": "2026-12-08T04:03:42Z",
+      "player": {"account_id": 278919272, "name": "Parzelion", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-08T03:14:31Z",
+      "games": 2,
+      "last_start": "2026-12-08T04:03:42Z",
+      "player": {"account_id": 308362270, "name": "Konr", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-08T03:14:31Z",
+      "games": 2,
+      "last_start": "2026-12-08T04:03:42Z",
+      "player": {"account_id": 1676299122, "name": "eidorian", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-08T03:14:31Z",
+      "games": 2,
+      "last_start": "2026-12-08T04:03:42Z",
+      "player": {"account_id": 1682391475, "name": "adofan11", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-08T03:14:31Z",
+      "games": 2,
+      "last_start": "2026-12-08T04:03:42Z",
+      "player": {"account_id": 1841436897, "name": ":-)", "name_source": "steam"}
+    }
+  ],
+  "schema_version": "1.7.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": [
+    {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "first_start_time": "2026-12-08T03:14:31Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 1785,
+          "game_key": "ns-week-68-na-qualifier-g1",
+          "game_number": 1,
+          "match_id": 150631450,
+          "status": "eligible",
+          "winner": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+          "winning_side": "sapphire"
+        },
+        {
+          "duration_s": 2376,
+          "game_key": "ns-week-68-na-qualifier-g2",
+          "game_number": 2,
+          "match_id": 150654016,
+          "status": "eligible",
+          "winner": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+          "winning_side": "amber"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 2, "team_b": 0},
+      "series_id": "ns-week-68-na-qualifier",
+      "stage": "qualifier",
+      "status": "completed",
+      "team_a": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "team_b": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "winner": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"}
+    }
+  ],
+  "side_split": {
+    "amber": {
+      "denominator": 1,
+      "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "sapphire": {
+      "denominator": 1,
+      "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    }
+  },
+  "team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"}
+}

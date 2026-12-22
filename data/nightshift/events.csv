@@ -36,7 +36,7 @@ ns-week-32,Night Shift #32,week,EU;NA,2026-04-01,2026-04-02
 ns-week-33,Night Shift #33,week,EU;NA,2026-04-08,2026-04-09
 ns-week-34,Night Shift #34,week,EU;NA,2026-04-15,2026-04-16
 ns-week-35,Night Shift #35,week,EU;NA,2026-04-22,2026-04-23
-ns-week-36,Night Shift #36,week,EU;NA,2026-04-29,2026-04-30
+ns-week-36,Night Shift #36,week,EU;NA,2026-04-25,2026-04-30
 ns-week-37,Night Shift #37,week,EU;NA,2026-05-06,2026-05-07
 ns-week-38,Night Shift #38,week,EU;NA,2026-05-13,2026-05-14
 ns-week-39,Night Shift #39,week,EU;NA,2026-05-20,2026-05-21
@@ -68,4 +68,11 @@ ns-week-64,Night Shift #64,week,EU;NA,2026-11-11,2026-11-12
 ns-week-65,Night Shift #65,week,EU;NA,2026-11-18,2026-11-19
 ns-week-66,Night Shift #66,week,EU;NA,2026-11-23,2026-11-26
 ns-week-67,Night Shift #67,week,EU;NA,2026-12-02,2026-12-03
-ns-week-68,Night Shift #68,week,EU;NA,2026-12-09,2026-12-10
+ns-week-68,Night Shift #68,week,EU;NA,2026-12-08,2026-12-10
+shift01-apac,Night Shift #01 APAC,shift,APAC,2026-11-06,2026-11-06
+shift02-apac,Night Shift #02 APAC,shift,APAC,2026-11-13,2026-11-13
+shift03-apac,Night Shift #03 APAC,shift,APAC,2026-11-20,2026-11-20
+shift04-apac,Night Shift #04 APAC,shift,APAC,2026-11-27,2026-11-27
+shift05-apac,Night Shift #05 APAC,shift,APAC,2026-12-04,2026-12-04
+ns-week-69,Night Shift #69,week,EU;NA,2026-12-16,2026-12-17
+shift07-apac,Night Shift #07 APAC,shift,APAC,2026-12-18,2026-12-18

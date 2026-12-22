@@ -78,9 +78,9 @@ test.describe('source notes and per-patch trends', () => {
     await expect(intro).toContainText('Head-to-head and form count only what started before');
     await expect(intro).not.toContainText('roster stats count only');
     await expect(intro.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#series_result$/);
-    for (const s of [series.team_a, series.team_b]) {
-      await expect(page.getByRole('table', { name: `${s.team.name} roster` })).toHaveAccessibleDescription(/all counted games/);
-    }
+    await expect(roster).toHaveAccessibleDescription(/all counted games/);
+    // The opponent came through the challenger the same night: the day is named once.
+    await expect(page.getByRole('table', { name: `${series.team_b.team.name} roster` })).toHaveAccessibleDescription('Series players · earlier on 11 Dec 2026');
     await expectNoSeriousViolations(page);
   });
 });

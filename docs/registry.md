@@ -104,7 +104,7 @@ different region, discovery reports it as a conflict to review.
 | `amber_team` | no | `auskr` | Team on amber (the API's Team0, bottom of the minimap) |
 | `sapphire_team` | no | `team-focus` | Team on sapphire (Team1). Fill both team cells or neither; both must be the series' teams |
 | `status` | yes | `pending_api` | See the status table |
-| `source` | yes | `manual` | `manual` (organizers, VODs), `dlns_repo` or `dlns_week_pages` (dlns-stats imports) |
+| `source` | yes | `manual` | `manual` (organizers, VODs, SLMN.GG), `dlns_repo` or `dlns_week_pages` (dlns-stats imports) |
 | `source_ref` | for games without series | `matches.json#/series/1/weeks/0/games/0` | Where exactly the game was found: a feed path, a URL, a VOD and time |
 | `vod` | no | `https://youtu.be/...` | Link to this game in the broadcast |
 | `reported_winner` | no | `sapphire` | Winning side as the source reports it (`amber` or `sapphire`). The API result is used for stats; a mismatch is flagged for review |

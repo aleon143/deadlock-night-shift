@@ -36,6 +36,13 @@
       "name": "swarm it"
     },
     {
+      "aliases": ["50835554"],
+      "detail": "OT",
+      "id": "50835554",
+      "kind": "player",
+      "name": "nicoos"
+    },
+    {
       "aliases": ["59313281"],
       "detail": "Yfp",
       "id": "59313281",
@@ -71,6 +78,20 @@
       "name": "lystic"
     },
     {
+      "aliases": ["102585176"],
+      "detail": "OT",
+      "id": "102585176",
+      "kind": "player",
+      "name": "bubsdoge"
+    },
+    {
+      "aliases": ["105057608"],
+      "detail": "OT",
+      "id": "105057608",
+      "kind": "player",
+      "name": "ARandomDeadDude"
+    },
+    {
       "aliases": ["108601750"],
       "detail": "Lil Troops",
       "id": "108601750",
@@ -83,6 +104,13 @@
       "id": "108672673",
       "kind": "player",
       "name": "/"
+    },
+    {
+      "aliases": ["108710262"],
+      "detail": "New Legacy",
+      "id": "108710262",
+      "kind": "player",
+      "name": "dew"
     },
     {
       "aliases": ["114943410"],
@@ -103,21 +131,21 @@
       "detail": "Lotos",
       "id": "124540485",
       "kind": "player",
-      "name": "арзло"
+      "name": "rz"
     },
     {
       "aliases": ["130143991"],
       "detail": "Lotos",
       "id": "130143991",
       "kind": "player",
-      "name": "пирочв"
+      "name": "ww3aBo3"
     },
     {
       "aliases": ["139205933"],
       "detail": "Lil Troops",
       "id": "139205933",
       "kind": "player",
-      "name": "stroodl"
+      "name": "j"
     },
     {
       "aliases": ["147680253"],
@@ -131,14 +159,21 @@
       "detail": "AUSKR",
       "id": "164010109",
       "kind": "player",
-      "name": "FaxFox"
+      "name": "xyz"
+    },
+    {
+      "aliases": ["168768502"],
+      "detail": "OT",
+      "id": "168768502",
+      "kind": "player",
+      "name": "Adam"
     },
     {
       "aliases": ["176115006"],
       "detail": "Lil Troops",
       "id": "176115006",
       "kind": "player",
-      "name": "the hero of hell A625"
+      "name": "i-love-u(meow)a625 thesinofbeing"
     },
     {
       "aliases": ["194833486"],
@@ -159,7 +194,7 @@
       "detail": "Ntmr",
       "id": "238401462",
       "kind": "player",
-      "name": "i2i"
+      "name": "NTMR machine"
     },
     {
       "aliases": ["241312861"],
@@ -197,6 +232,13 @@
       "name": "ᵃ"
     },
     {
+      "aliases": ["278919272"],
+      "detail": "New Legacy",
+      "id": "278919272",
+      "kind": "player",
+      "name": "Parzelion"
+    },
+    {
       "aliases": ["279125228"],
       "detail": "Hydra Nation",
       "id": "279125228",
@@ -208,21 +250,21 @@
       "detail": "Kastalia",
       "id": "281768392",
       "kind": "player",
-      "name": "FISTS OF FURY"
+      "name": "kapten"
     },
     {
       "aliases": ["296965803"],
       "detail": "Yfp",
       "id": "296965803",
       "kind": "player",
-      "name": "abiggerfish2015"
+      "name": "YFP Calc"
     },
     {
       "aliases": ["298155885"],
       "detail": "Leviathan",
       "id": "298155885",
       "kind": "player",
-      "name": "together"
+      "name": "тайк майсон"
     },
     {
       "aliases": ["298305257"],
@@ -230,6 +272,13 @@
       "id": "298305257",
       "kind": "player",
       "name": "Dimov"
+    },
+    {
+      "aliases": ["308362270"],
+      "detail": "New Legacy",
+      "id": "308362270",
+      "kind": "player",
+      "name": "Konr"
     },
     {
       "aliases": ["322867138"],
@@ -264,14 +313,14 @@
       "detail": "Cloud9",
       "id": "399289886",
       "kind": "player",
-      "name": "C9 avg"
+      "name": "bronzeplayer900"
     },
     {
       "aliases": ["407786402"],
       "detail": "Kastalia",
       "id": "407786402",
       "kind": "player",
-      "name": "12342352642365"
+      "name": "reyache"
     },
     {
       "aliases": ["409056238"],
@@ -314,6 +363,13 @@
       "id": "888853854",
       "kind": "player",
       "name": "ABL"
+    },
+    {
+      "aliases": ["895552198"],
+      "detail": "OT",
+      "id": "895552198",
+      "kind": "player",
+      "name": "fletch"
     },
     {
       "aliases": ["896290672"],
@@ -397,7 +453,7 @@
       "detail": "Lil Troops",
       "id": "1090618511",
       "kind": "player",
-      "name": "stillwater"
+      "name": "7BBA53"
     },
     {
       "aliases": ["1120368512"],
@@ -425,7 +481,7 @@
       "detail": "Yfp",
       "id": "1285605078",
       "kind": "player",
-      "name": "11111"
+      "name": "^_^"
     },
     {
       "aliases": ["1387549649"],
@@ -463,11 +519,32 @@
       "name": "Insane but cute (‘ω^＼)"
     },
     {
+      "aliases": ["1631346892"],
+      "detail": "OT",
+      "id": "1631346892",
+      "kind": "player",
+      "name": "swagsire"
+    },
+    {
+      "aliases": ["1676299122"],
+      "detail": "New Legacy",
+      "id": "1676299122",
+      "kind": "player",
+      "name": "eidorian"
+    },
+    {
+      "aliases": ["1682391475"],
+      "detail": "New Legacy",
+      "id": "1682391475",
+      "kind": "player",
+      "name": "adofan11"
+    },
+    {
       "aliases": ["1730032433"],
       "detail": "Cloud9",
       "id": "1730032433",
       "kind": "player",
-      "name": "C9 Zeno"
+      "name": "ФРИ РИО"
     },
     {
       "aliases": ["1810436837"],
@@ -498,6 +575,13 @@
       "name": "oses/```````````````````````"
     },
     {
+      "aliases": ["1841436897"],
+      "detail": "New Legacy",
+      "id": "1841436897",
+      "kind": "player",
+      "name": ":-)"
+    },
+    {
       "aliases": ["1871021649"],
       "detail": "Cloud9",
       "id": "1871021649",
@@ -516,7 +600,7 @@
       "detail": "Team Focus",
       "id": "1920728237",
       "kind": "player",
-      "name": "Just"
+      "name": "broky"
     },
     {
       "aliases": [],
@@ -584,9 +668,23 @@
     {
       "aliases": [],
       "detail": null,
+      "id": "new-legacy",
+      "kind": "team",
+      "name": "New Legacy"
+    },
+    {
+      "aliases": [],
+      "detail": null,
       "id": "ntmr",
       "kind": "team",
       "name": "Ntmr"
+    },
+    {
+      "aliases": [],
+      "detail": null,
+      "id": "ot",
+      "kind": "team",
+      "name": "OT"
     },
     {
       "aliases": [],
@@ -898,7 +996,7 @@
     },
     {
       "aliases": [],
-      "detail": "2026-12-09",
+      "detail": "2026-12-08",
       "id": "ns-week-68",
       "kind": "event",
       "name": "Night Shift #68"
@@ -1003,6 +1101,20 @@
     },
     {
       "aliases": [],
+      "detail": "Night Shift #68 · New Legacy vs Ntmr",
+      "id": "150631450",
+      "kind": "match",
+      "name": "Match 150631450"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift #68 · Ntmr vs New Legacy",
+      "id": "150654016",
+      "kind": "match",
+      "name": "Match 150654016"
+    },
+    {
+      "aliases": [],
       "detail": "Night Shift #68 · Kastalia vs Buff Enjoyers",
       "id": "151515556",
       "kind": "match",
@@ -1042,6 +1154,13 @@
       "id": "151652821",
       "kind": "match",
       "name": "Match 151652821"
+    },
+    {
+      "aliases": [],
+      "detail": "Night Shift #06 APAC · OT vs Team Focus",
+      "id": "152306952",
+      "kind": "match",
+      "name": "Match 152306952"
     },
     {
       "aliases": [],

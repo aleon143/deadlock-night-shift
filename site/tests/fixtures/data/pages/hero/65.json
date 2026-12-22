@@ -1,10 +1,10 @@
 {
   "art": {"accent": "#BD3599", "background": "data/heroes/65/background.webp", "card": "data/heroes/65/card.webp"},
   "averages": {
-    "damage_per_min": {"n": 4, "value": 594.1581062974542},
-    "healing_per_min": {"n": 4, "value": 97.5636444841447},
-    "kda": {"n": 4, "value": 1.8620689655172413},
-    "souls_per_min": {"n": 4, "value": 947.6261723983921}
+    "damage_per_min": {"n": 7, "value": 690.9618021547502},
+    "healing_per_min": {"n": 7, "value": 81.46914789422135},
+    "kda": {"n": 7, "value": 2.5106382978723403},
+    "souls_per_min": {"n": 7, "value": 957.9236043095004}
   },
   "banned_by": [
     {
@@ -15,51 +15,7 @@
   "by_event": [
     {
       "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-      "kda": {"n": 2, "value": 1.6666666666666667},
-      "pick_rate": {
-        "denominator": 6,
-        "interval": {"high": 0.7000066848616079, "level": 0.95, "low": 0.09677141110578043},
-        "low_sample": false,
-        "numerator": 2,
-        "value": 0.3333333333333333
-      },
-      "picks": 2,
-      "win_rate": {
-        "denominator": 2,
-        "interval": {"high": 0.6576197724933469, "level": 0.95, "low": 0},
-        "low_sample": true,
-        "numerator": 0,
-        "value": 0.0
-      },
-      "wins": 0
-    },
-    {
-      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-      "kda": {"n": 2, "value": 2.0714285714285716},
-      "pick_rate": {
-        "denominator": 2,
-        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
-        "low_sample": false,
-        "numerator": 2,
-        "value": 1.0
-      },
-      "picks": 2,
-      "win_rate": {
-        "denominator": 2,
-        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
-        "low_sample": true,
-        "numerator": 1,
-        "value": 0.5
-      },
-      "wins": 1
-    }
-  ],
-  "by_patch": [
-    {
-      "kda": {"n": 4, "value": 1.8620689655172413},
-      "patch": {
-        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
-      },
+      "kda": {"n": 4, "value": 3.3043478260869565},
       "pick_rate": {
         "denominator": 8,
         "interval": {"high": 0.7847839377861224, "level": 0.95, "low": 0.2152160622138776},
@@ -70,12 +26,56 @@
       "picks": 4,
       "win_rate": {
         "denominator": 4,
-        "interval": {"high": 0.6993581574175981, "level": 0.95, "low": 0.045587260809700575},
+        "interval": {"high": 0.8499610108478506, "level": 0.95, "low": 0.15003898915214947},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 0.5
+      },
+      "wins": 2
+    },
+    {
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "kda": {"n": 3, "value": 1.75},
+      "pick_rate": {
+        "denominator": 3,
+        "interval": {"high": 1, "level": 0.95, "low": 0.4385029682449545},
+        "low_sample": false,
+        "numerator": 3,
+        "value": 1.0
+      },
+      "picks": 3,
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
         "low_sample": true,
         "numerator": 1,
-        "value": 0.25
+        "value": 0.3333333333333333
       },
       "wins": 1
+    }
+  ],
+  "by_patch": [
+    {
+      "kda": {"n": 7, "value": 2.5106382978723403},
+      "patch": {
+        "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+      },
+      "pick_rate": {
+        "denominator": 11,
+        "interval": {"high": 0.8483352890463243, "level": 0.95, "low": 0.35380117450784887},
+        "low_sample": false,
+        "numerator": 7,
+        "value": 0.6363636363636364
+      },
+      "picks": 7,
+      "win_rate": {
+        "denominator": 7,
+        "interval": {"high": 0.7495416354723429, "level": 0.95, "low": 0.15821985525146973},
+        "low_sample": true,
+        "numerator": 3,
+        "value": 0.42857142857142855
+      },
+      "wins": 3
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
@@ -90,7 +90,7 @@
       "kills": 1,
       "match_id": 152343093,
       "net_worth": 27461,
-      "player": {"account_id": 164010109, "name": "FaxFox", "name_source": "steam"},
+      "player": {"account_id": 164010109, "name": "xyz", "name_source": "steam"},
       "side": "amber",
       "start_time": "2026-12-11T11:45:38Z",
       "won": false
@@ -103,10 +103,23 @@
       "kills": 6,
       "match_id": 152324662,
       "net_worth": 50603,
-      "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
+      "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2026-12-11T10:31:37Z",
       "won": true
+    },
+    {
+      "assists": 9,
+      "deaths": 10,
+      "duration_s": 2198,
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "kills": 4,
+      "match_id": 152306952,
+      "net_worth": 33722,
+      "player": {"account_id": 895552198, "name": "fletch", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2026-12-11T09:17:17Z",
+      "won": false
     },
     {
       "assists": 7,
@@ -116,7 +129,7 @@
       "kills": 6,
       "match_id": 151622057,
       "net_worth": 34710,
-      "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
+      "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2026-12-10T01:51:28Z",
       "won": false
@@ -133,39 +146,81 @@
       "side": "amber",
       "start_time": "2026-12-10T00:44:01Z",
       "won": false
+    },
+    {
+      "assists": 23,
+      "deaths": 5,
+      "duration_s": 2376,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "kills": 3,
+      "match_id": 150654016,
+      "net_worth": 39072,
+      "player": {"account_id": 80488228, "name": "NTMR Soÿer", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2026-12-08T04:03:42Z",
+      "won": true
+    },
+    {
+      "assists": 20,
+      "deaths": 3,
+      "duration_s": 1785,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "kills": 5,
+      "match_id": 150631450,
+      "net_worth": 30267,
+      "player": {"account_id": 80488228, "name": "NTMR Soÿer", "name_source": "steam"},
+      "side": "sapphire",
+      "start_time": "2026-12-08T03:14:31Z",
+      "won": true
     }
   ],
   "record": {
     "ban_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.34636060280620945, "level": 0.95, "low": 0.0498101249972527},
+      "denominator": 23,
+      "interval": {"high": 0.32127482270095964, "level": 0.95, "low": 0.04537659093631236},
       "low_sample": false,
       "numerator": 3,
-      "value": 0.14285714285714285
+      "value": 0.13043478260869565
     },
     "bans": 3,
-    "drafted_matches": 21,
-    "losses": 3,
+    "drafted_matches": 23,
+    "losses": 4,
     "low_sample": true,
     "pick_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.40000564690204926, "level": 0.95, "low": 0.07667565052761793},
+      "denominator": 24,
+      "interval": {"high": 0.49167693664496637, "level": 0.95, "low": 0.14914648196960872},
       "low_sample": false,
-      "numerator": 4,
-      "value": 0.19047619047619047
+      "numerator": 7,
+      "value": 0.2916666666666667
     },
-    "picks": 4,
+    "picks": 7,
     "win_rate": {
-      "denominator": 4,
-      "interval": {"high": 0.6993581574175981, "level": 0.95, "low": 0.045587260809700575},
+      "denominator": 7,
+      "interval": {"high": 0.7495416354723429, "level": 0.95, "low": 0.15821985525146973},
       "low_sample": true,
-      "numerator": 1,
-      "value": 0.25
+      "numerator": 3,
+      "value": 0.42857142857142855
     },
-    "wins": 1
+    "wins": 3
   },
   "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
-  "top_players": [],
+  "top_players": [
+    {
+      "games": 3,
+      "kda": {"n": 3, "value": 3.9375},
+      "low_sample": true,
+      "player": {"account_id": 80488228, "name": "NTMR Soÿer", "name_source": "steam"},
+      "souls_per_min": {"n": 3, "value": 958.1036168132943},
+      "win_rate": {
+        "denominator": 3,
+        "interval": {"high": 0.9385080552796037, "level": 0.95, "low": 0.20765960080204768},
+        "low_sample": true,
+        "numerator": 2,
+        "value": 0.6666666666666666
+      },
+      "wins": 2
+    }
+  ],
   "top_players_min_games": 3
 }

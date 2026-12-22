@@ -1,0 +1,99 @@
+{
+  "comparison": {
+    "team_a": {
+      "comeback_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "not_applicable", "value": null},
+      "damage_per_min": {"n": 1, "value": 5040.873521383076},
+      "first_guardian_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "games": 1,
+      "healing_per_min": {"n": 1, "value": 760.8371246587807},
+      "kda": {"n": 1, "value": 1.6},
+      "mid_boss_control": {"denominator": 3, "interval": null, "low_sample": true, "numerator": 0, "value": 0.0},
+      "objective_damage_per_game": {"n": 1, "value": 22861.0},
+      "soul_lead_720": {"n": 1, "value": 315.0},
+      "souls_per_min": {"n": 1, "value": 5845.55050045496},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    "team_b": {
+      "comeback_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "damage_per_min": {"n": 1, "value": 6156.251137397634},
+      "first_guardian_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "games": 1,
+      "healing_per_min": {"n": 1, "value": 1895.0500454959054},
+      "kda": {"n": 1, "value": 8.3},
+      "mid_boss_control": {"denominator": 3, "interval": null, "low_sample": true, "numerator": 3, "value": 1.0},
+      "objective_damage_per_game": {"n": 1, "value": 79549.0},
+      "soul_lead_720": {"n": 1, "value": -315.0},
+      "souls_per_min": {"n": 1, "value": 7251.8107370336675},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    }
+  },
+  "generated_at": "2026-12-17T00:00:00Z",
+  "page": "head-to-head",
+  "record": {
+    "games": {"team_a": 0, "team_b": 1},
+    "series": {"team_a": 0, "team_b": 1, "unresolved": 0}
+  },
+  "schema_version": "1.7.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": [
+    {
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "first_start_time": "2026-12-11T09:17:17Z",
+      "format": "bo1",
+      "games": [
+        {
+          "duration_s": 2198,
+          "game_key": "shift06-apac-challenger-g1",
+          "game_number": 1,
+          "match_id": 152306952,
+          "status": "eligible",
+          "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "APAC",
+      "result_source": "inferred",
+      "score": {"team_a": 0, "team_b": 1},
+      "series_id": "shift06-apac-challenger",
+      "stage": "challenger",
+      "status": "completed",
+      "team_a": {"logo": null, "name": "OT", "team_id": "ot"},
+      "team_b": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+      "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+    }
+  ],
+  "team_a": {"logo": null, "name": "OT", "team_id": "ot"},
+  "team_b": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+}

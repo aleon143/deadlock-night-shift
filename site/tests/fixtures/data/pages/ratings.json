@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-12-17T00:00:00Z",
-  "method": {"games": 21, "initial_rating": 1500, "k_factor": 32},
+  "method": {"games": 24, "initial_rating": 1500, "k_factor": 32},
   "page": "ratings",
   "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
@@ -67,17 +67,62 @@
         {
           "after": 1516.0,
           "before": 1500.0,
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "match_id": 152306952,
+          "opponent": {"logo": null, "name": "OT", "team_id": "ot"},
+          "opponent_before": 1500.0,
+          "series_id": "shift06-apac-challenger",
+          "start_time": "2026-12-11T09:17:17Z",
+          "won": true
+        },
+        {
+          "after": 1531.26,
+          "before": 1516.0,
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "match_id": 152324662,
+          "opponent": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
+          "opponent_before": 1500.0,
+          "series_id": "shift06-apac-finals",
+          "start_time": "2026-12-11T10:31:37Z",
+          "won": true
+        },
+        {
+          "after": 1545.13,
+          "before": 1531.26,
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "match_id": 152343093,
+          "opponent": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
+          "opponent_before": 1484.74,
+          "series_id": "shift06-apac-finals",
+          "start_time": "2026-12-11T11:45:38Z",
+          "won": true
+        }
+      ],
+      "last_change": 13.87,
+      "last_played": "2026-12-11T11:45:38Z",
+      "peak": 1545.13,
+      "rank": 2,
+      "rating": 1545.13,
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+      "wins": 3
+    },
+    {
+      "games": 3,
+      "history": [
+        {
+          "after": 1517.4,
+          "before": 1500.0,
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "match_id": 151593353,
           "opponent": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
-          "opponent_before": 1500.0,
+          "opponent_before": 1530.53,
           "series_id": "ns-week-68-ntmr-yfp",
           "start_time": "2026-12-10T00:44:01Z",
           "won": true
         },
         {
-          "after": 1530.5,
-          "before": 1516.0,
+          "after": 1531.84,
+          "before": 1517.4,
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "match_id": 151622057,
           "opponent": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
@@ -87,22 +132,22 @@
           "won": true
         },
         {
-          "after": 1543.68,
-          "before": 1530.5,
+          "after": 1544.97,
+          "before": 1531.84,
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "match_id": 151652821,
           "opponent": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
-          "opponent_before": 1468.77,
+          "opponent_before": 1468.83,
           "series_id": "ns-week-68-yfp-cloud9",
           "start_time": "2026-12-10T03:00:15Z",
           "won": true
         }
       ],
-      "last_change": 13.18,
+      "last_change": 13.13,
       "last_played": "2026-12-10T03:00:15Z",
-      "peak": 1543.68,
-      "rank": 2,
-      "rating": 1543.68,
+      "peak": 1544.97,
+      "rank": 3,
+      "rating": 1544.97,
       "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
       "wins": 3
     },
@@ -135,43 +180,9 @@
       "last_change": 15.62,
       "last_played": "2026-12-09T23:30:07Z",
       "peak": 1532.82,
-      "rank": 3,
+      "rank": 4,
       "rating": 1532.82,
       "team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
-      "wins": 2
-    },
-    {
-      "games": 2,
-      "history": [
-        {
-          "after": 1516.0,
-          "before": 1500.0,
-          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-          "match_id": 152324662,
-          "opponent": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
-          "opponent_before": 1500.0,
-          "series_id": "shift06-apac-finals",
-          "start_time": "2026-12-11T10:31:37Z",
-          "won": true
-        },
-        {
-          "after": 1530.53,
-          "before": 1516.0,
-          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-          "match_id": 152343093,
-          "opponent": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
-          "opponent_before": 1484.0,
-          "series_id": "shift06-apac-finals",
-          "start_time": "2026-12-11T11:45:38Z",
-          "won": true
-        }
-      ],
-      "last_change": 14.53,
-      "last_played": "2026-12-11T11:45:38Z",
-      "peak": 1530.53,
-      "rank": 4,
-      "rating": 1530.53,
-      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "wins": 2
     },
     {
@@ -262,6 +273,51 @@
       "rating": 1521.38,
       "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
       "wins": 4
+    },
+    {
+      "games": 3,
+      "history": [
+        {
+          "after": 1516.0,
+          "before": 1500.0,
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "match_id": 150631450,
+          "opponent": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+          "opponent_before": 1500.0,
+          "series_id": "ns-week-68-na-qualifier",
+          "start_time": "2026-12-08T03:14:31Z",
+          "won": true
+        },
+        {
+          "after": 1530.53,
+          "before": 1516.0,
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "match_id": 150654016,
+          "opponent": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+          "opponent_before": 1484.0,
+          "series_id": "ns-week-68-na-qualifier",
+          "start_time": "2026-12-08T04:03:42Z",
+          "won": true
+        },
+        {
+          "after": 1513.13,
+          "before": 1530.53,
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "match_id": 151593353,
+          "opponent": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+          "opponent_before": 1500.0,
+          "series_id": "ns-week-68-ntmr-yfp",
+          "start_time": "2026-12-10T00:44:01Z",
+          "won": false
+        }
+      ],
+      "last_change": -17.4,
+      "last_played": "2026-12-10T00:44:01Z",
+      "peak": 1530.53,
+      "rank": 6,
+      "rating": 1513.13,
+      "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "wins": 2
     },
     {
       "games": 8,
@@ -358,7 +414,7 @@
       "last_change": -15.62,
       "last_played": "2026-12-09T23:30:07Z",
       "peak": 1546.47,
-      "rank": 6,
+      "rank": 7,
       "rating": 1493.31,
       "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
       "wins": 4
@@ -381,7 +437,7 @@
       "last_change": -15.51,
       "last_played": "2026-12-09T21:31:26Z",
       "peak": 1500.0,
-      "rank": 7,
+      "rank": 8,
       "rating": 1484.49,
       "team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
       "wins": 0
@@ -392,21 +448,21 @@
         {
           "after": 1484.0,
           "before": 1500.0,
-          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-          "match_id": 151593353,
-          "opponent": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "match_id": 152306952,
+          "opponent": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
           "opponent_before": 1500.0,
-          "series_id": "ns-week-68-ntmr-yfp",
-          "start_time": "2026-12-10T00:44:01Z",
+          "series_id": "shift06-apac-challenger",
+          "start_time": "2026-12-11T09:17:17Z",
           "won": false
         }
       ],
       "last_change": -16.0,
-      "last_played": "2026-12-10T00:44:01Z",
+      "last_played": "2026-12-11T09:17:17Z",
       "peak": 1500.0,
-      "rank": 8,
+      "rank": 9,
       "rating": 1484.0,
-      "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "team": {"logo": null, "name": "OT", "team_id": "ot"},
       "wins": 0
     },
     {
@@ -427,7 +483,7 @@
       "last_change": -16.0,
       "last_played": "2025-08-27T23:52:59Z",
       "peak": 1500.0,
-      "rank": 8,
+      "rank": 9,
       "rating": 1484.0,
       "team": {"logo": null, "name": "PKP", "team_id": "pkp"},
       "wins": 0
@@ -505,7 +561,7 @@
       "last_change": -13.25,
       "last_played": "2025-09-04T02:11:16Z",
       "peak": 1516.0,
-      "rank": 10,
+      "rank": 11,
       "rating": 1472.98,
       "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "wins": 2
@@ -514,34 +570,68 @@
       "games": 2,
       "history": [
         {
-          "after": 1484.0,
+          "after": 1484.74,
           "before": 1500.0,
           "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
           "match_id": 152324662,
           "opponent": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
-          "opponent_before": 1500.0,
+          "opponent_before": 1516.0,
           "series_id": "shift06-apac-finals",
           "start_time": "2026-12-11T10:31:37Z",
           "won": false
         },
         {
-          "after": 1469.47,
-          "before": 1484.0,
+          "after": 1470.87,
+          "before": 1484.74,
           "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
           "match_id": 152343093,
           "opponent": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
-          "opponent_before": 1516.0,
+          "opponent_before": 1531.26,
           "series_id": "shift06-apac-finals",
           "start_time": "2026-12-11T11:45:38Z",
           "won": false
         }
       ],
-      "last_change": -14.53,
+      "last_change": -13.87,
       "last_played": "2026-12-11T11:45:38Z",
       "peak": 1500.0,
-      "rank": 11,
-      "rating": 1469.47,
+      "rank": 12,
+      "rating": 1470.87,
       "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
+      "wins": 0
+    },
+    {
+      "games": 2,
+      "history": [
+        {
+          "after": 1484.0,
+          "before": 1500.0,
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "match_id": 150631450,
+          "opponent": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+          "opponent_before": 1500.0,
+          "series_id": "ns-week-68-na-qualifier",
+          "start_time": "2026-12-08T03:14:31Z",
+          "won": false
+        },
+        {
+          "after": 1469.47,
+          "before": 1484.0,
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "match_id": 150654016,
+          "opponent": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+          "opponent_before": 1516.0,
+          "series_id": "ns-week-68-na-qualifier",
+          "start_time": "2026-12-08T04:03:42Z",
+          "won": false
+        }
+      ],
+      "last_change": -14.53,
+      "last_played": "2026-12-08T04:03:42Z",
+      "peak": 1500.0,
+      "rank": 13,
+      "rating": 1469.47,
+      "team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
       "wins": 0
     },
     {
@@ -573,7 +663,7 @@
       "last_change": -16.0,
       "last_played": "2025-09-03T20:21:06Z",
       "peak": 1500.0,
-      "rank": 12,
+      "rank": 14,
       "rating": 1468.0,
       "team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
       "wins": 0
@@ -593,33 +683,33 @@
           "won": false
         },
         {
-          "after": 1468.77,
+          "after": 1468.83,
           "before": 1483.27,
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "match_id": 151622057,
           "opponent": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
-          "opponent_before": 1516.0,
+          "opponent_before": 1517.4,
           "series_id": "ns-week-68-yfp-cloud9",
           "start_time": "2026-12-10T01:51:28Z",
           "won": false
         },
         {
-          "after": 1455.58,
-          "before": 1468.77,
+          "after": 1455.7,
+          "before": 1468.83,
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "match_id": 151652821,
           "opponent": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
-          "opponent_before": 1530.5,
+          "opponent_before": 1531.84,
           "series_id": "ns-week-68-yfp-cloud9",
           "start_time": "2026-12-10T03:00:15Z",
           "won": false
         }
       ],
-      "last_change": -13.19,
+      "last_change": -13.13,
       "last_played": "2026-12-10T03:00:15Z",
       "peak": 1500.0,
-      "rank": 13,
-      "rating": 1455.58,
+      "rank": 15,
+      "rating": 1455.7,
       "team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
       "wins": 0
     }

@@ -120,7 +120,7 @@ const diagnostics = coverage.events.filter((e) => e.diagnostics.length > 0);
       <h2 id="source-notes-title" class="section-title">Where sources differ</h2>
       <p class="intro muted">
         A full cross-check with <a href="https://dlns-stats.co.uk/" rel="external">dlns-stats</a> (December 2026), whose data this site uses, found every player and
-        match number in agreement. On these matches dlns-stats shows the sides reversed or names another team; the players on each side play for the teams shown
+        match number in agreement on the 548 matches counted then. On these matches dlns-stats shows the sides reversed or names another team; the players on each side play for the teams shown
         here in the surrounding weeks, so ours stand.
       </p>
       <DataTable client:visible id="coverage-source-notes" caption="Matches where dlns-stats differs" hideCaption columns={SOURCE_NOTE_COLUMNS} rows={sourceNotes} initialSort={{ key: 'date', direction: 'descending' }} pageSize={0} maxHeight="none" emptyTitle="No differences" emptyMessage="No outside source disagrees with the registry." />

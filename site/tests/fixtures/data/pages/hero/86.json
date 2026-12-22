@@ -8,6 +8,10 @@
   },
   "banned_by": [
     {
+      "bans": 2,
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
       "bans": 1,
       "team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
     },
@@ -17,7 +21,7 @@
     },
     {
       "bans": 1,
-      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+      "team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"}
     },
     {
       "bans": 1,
@@ -29,11 +33,11 @@
       "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
       "kda": {"n": 3, "value": 1.0},
       "pick_rate": {
-        "denominator": 6,
-        "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
+        "denominator": 8,
+        "interval": {"high": 0.6942576053973727, "level": 0.95, "low": 0.13684428582359737},
         "low_sample": false,
         "numerator": 3,
-        "value": 0.5
+        "value": 0.375
       },
       "picks": 3,
       "win_rate": {
@@ -53,11 +57,11 @@
         "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
       },
       "pick_rate": {
-        "denominator": 8,
-        "interval": {"high": 0.6942576053973727, "level": 0.95, "low": 0.13684428582359737},
+        "denominator": 11,
+        "interval": {"high": 0.5656453011761291, "level": 0.95, "low": 0.0974605929002489},
         "low_sample": false,
         "numerator": 3,
-        "value": 0.375
+        "value": 0.2727272727272727
       },
       "picks": 3,
       "win_rate": {
@@ -116,22 +120,22 @@
   ],
   "record": {
     "ban_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.40000564690204926, "level": 0.95, "low": 0.07667565052761793},
+      "denominator": 23,
+      "interval": {"high": 0.4647000483742537, "level": 0.95, "low": 0.12548616044986347},
       "low_sample": false,
-      "numerator": 4,
-      "value": 0.19047619047619047
+      "numerator": 6,
+      "value": 0.2608695652173913
     },
-    "bans": 4,
-    "drafted_matches": 21,
+    "bans": 6,
+    "drafted_matches": 23,
     "losses": 3,
     "low_sample": true,
     "pick_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.34636060280620945, "level": 0.95, "low": 0.0498101249972527},
+      "denominator": 24,
+      "interval": {"high": 0.31003881270500067, "level": 0.95, "low": 0.04344334080123444},
       "low_sample": false,
       "numerator": 3,
-      "value": 0.14285714285714285
+      "value": 0.125
     },
     "picks": 3,
     "win_rate": {

@@ -144,7 +144,7 @@
           }
         ],
         "kda": {"n": 1, "value": 12.0},
-        "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+        "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 1212.8149300155521},
         "win_rate": {
           "denominator": 1,

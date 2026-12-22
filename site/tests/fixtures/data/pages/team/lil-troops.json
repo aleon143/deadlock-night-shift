@@ -71,11 +71,11 @@
     },
     {
       "games": 6,
-      "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"}
+      "player": {"account_id": 139205933, "name": "j", "name_source": "steam"}
     },
     {
       "games": 6,
-      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"}
+      "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"}
     },
     {
       "games": 6,
@@ -87,7 +87,7 @@
     },
     {
       "games": 6,
-      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"}
+      "player": {"account_id": 1090618511, "name": "7BBA53", "name_source": "steam"}
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
@@ -359,13 +359,13 @@
       "first_start": "2025-08-27T23:52:59Z",
       "games": 6,
       "last_start": "2025-09-04T02:11:16Z",
-      "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"}
+      "player": {"account_id": 139205933, "name": "j", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T23:52:59Z",
       "games": 6,
       "last_start": "2025-09-04T02:11:16Z",
-      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"}
+      "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T23:52:59Z",
@@ -383,7 +383,7 @@
       "first_start": "2025-08-27T23:52:59Z",
       "games": 6,
       "last_start": "2025-09-04T02:11:16Z",
-      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"}
+      "player": {"account_id": 1090618511, "name": "7BBA53", "name_source": "steam"}
     }
   ],
   "schema_version": "1.7.0",

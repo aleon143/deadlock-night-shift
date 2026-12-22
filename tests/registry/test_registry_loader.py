@@ -45,12 +45,12 @@ def test_committed_registry_is_valid() -> None:
     assert errors(issues_in(DATA_REGISTRY)) == []
 
 
-def test_seed_holds_the_two_shift06_apac_games() -> None:
+def test_seed_holds_the_shift06_apac_final() -> None:
     registry = load_registry(DATA_REGISTRY)
     games = {
         row.value.match_id: row.value
         for row in registry.games
-        if row.value.event_id == "shift06-apac"
+        if row.value.series_id == "shift06-apac-finals"
     }
     assert set(games) == {152324662, 152343093}
     for number, match_id in enumerate((152324662, 152343093), start=1):

@@ -88,7 +88,7 @@
     }
   ],
   "page": "player",
-  "player": {"account_id": 1730032433, "name": "C9 Zeno", "name_source": "steam"},
+  "player": {"account_id": 1730032433, "name": "ФРИ РИО", "name_source": "steam"},
   "record": {
     "games": 2,
     "losses": 2,
@@ -116,7 +116,7 @@
     },
     {
       "games": 2,
-      "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
+      "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
       "wins": 0
     },
     {

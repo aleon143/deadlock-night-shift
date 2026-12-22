@@ -1,0 +1,793 @@
+{
+  "draft": {
+    "entries": [
+      {
+        "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+        "kind": "ban",
+        "order": 1,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
+        "kind": "ban",
+        "order": 2,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 15, "name": "Bebop", "portrait": "data/heroes/15/portrait.webp"},
+        "kind": "ban",
+        "order": 3,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 86, "name": "Violet", "portrait": "data/heroes/86/portrait.webp"},
+        "kind": "ban",
+        "order": 4,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 87, "name": "Nurse Harrow", "portrait": "data/heroes/87/portrait.webp"},
+        "kind": "pick",
+        "order": 5,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+        "kind": "pick",
+        "order": 6,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+        "kind": "pick",
+        "order": 7,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+        "kind": "pick",
+        "order": 8,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
+        "kind": "pick",
+        "order": 9,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+        "kind": "pick",
+        "order": 10,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
+        "kind": "ban",
+        "order": 11,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 85, "name": "Solomon", "portrait": "data/heroes/85/portrait.webp"},
+        "kind": "ban",
+        "order": 12,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+        "kind": "pick",
+        "order": 13,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
+        "kind": "pick",
+        "order": 14,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"},
+        "kind": "pick",
+        "order": 15,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
+        "kind": "pick",
+        "order": 16,
+        "side": "sapphire"
+      },
+      {
+        "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
+        "kind": "pick",
+        "order": 17,
+        "side": "amber"
+      },
+      {
+        "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+        "kind": "pick",
+        "order": 18,
+        "side": "sapphire"
+      }
+    ],
+    "ordered": true
+  },
+  "first_guardian": {
+    "value": {
+      "lane": {"value": "center"},
+      "side": "amber",
+      "t_s": 329
+    }
+  },
+  "generated_at": "2026-12-17T00:00:00Z",
+  "header": {
+    "duration_s": 2376,
+    "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+    "game_key": "ns-week-68-na-qualifier-g2",
+    "game_number": 2,
+    "match_id": 150654016,
+    "patch": {
+      "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
+    },
+    "region": "NA",
+    "series_id": "ns-week-68-na-qualifier",
+    "stage": "qualifier",
+    "start_time": "2026-12-08T04:03:42Z",
+    "status": "eligible",
+    "vod_url": null,
+    "winning_side": "amber"
+  },
+  "key_moments": [
+    {
+      "end": {"amber": 0.8749, "lead": 9483, "t_s": 1800},
+      "kills": {"amber": 4, "sapphire": 1},
+      "mid_boss": [],
+      "objectives": [
+        {
+          "kind": "base_guardian",
+          "lane": {"value": "center"},
+          "t_s": 1537,
+          "taken_by_side": "amber"
+        },
+        {
+          "kind": "shrine",
+          "lane": {"unavailable_reason": "not_applicable", "value": null},
+          "t_s": 1572,
+          "taken_by_side": "amber"
+        },
+        {
+          "kind": "base_guardian",
+          "lane": {"value": "left"},
+          "t_s": 1596,
+          "taken_by_side": "amber"
+        }
+      ],
+      "rank": 1,
+      "side": "amber",
+      "start": {"amber": 0.4412, "lead": 1730, "t_s": 1500},
+      "swing_pp": 43
+    },
+    {
+      "end": {"amber": 0.4412, "lead": 1730, "t_s": 1500},
+      "kills": {"amber": 7, "sapphire": 4},
+      "mid_boss": [
+        {"claimed_by_side": "amber", "t_s": 1416}
+      ],
+      "objectives": [],
+      "rank": 2,
+      "side": "amber",
+      "start": {"amber": 0.0612, "lead": -16037, "t_s": 1200},
+      "swing_pp": 38
+    },
+    {
+      "end": {"amber": 0.1931, "lead": -6015, "t_s": 900},
+      "kills": {"amber": 4, "sapphire": 5},
+      "mid_boss": [],
+      "objectives": [
+        {
+          "kind": "guardian",
+          "lane": {"value": "left"},
+          "t_s": 804,
+          "taken_by_side": "amber"
+        },
+        {
+          "kind": "walker",
+          "lane": {"value": "right"},
+          "t_s": 835,
+          "taken_by_side": "sapphire"
+        },
+        {
+          "kind": "walker",
+          "lane": {"value": "center"},
+          "t_s": 857,
+          "taken_by_side": "amber"
+        },
+        {
+          "kind": "guardian",
+          "lane": {"value": "center"},
+          "t_s": 880,
+          "taken_by_side": "sapphire"
+        },
+        {
+          "kind": "base_guardian",
+          "lane": {"value": "right"},
+          "t_s": 885,
+          "taken_by_side": "sapphire"
+        }
+      ],
+      "rank": 3,
+      "side": "sapphire",
+      "start": {"amber": 0.4384, "lead": -1099, "t_s": 720},
+      "swing_pp": 25
+    }
+  ],
+  "mid_boss": [
+    {"claimed_by_side": "sapphire", "killed_by_side": "sapphire", "t_s": 896},
+    {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 1416},
+    {"claimed_by_side": "sapphire", "killed_by_side": "amber", "t_s": 1870}
+  ],
+  "objectives": [
+    {
+      "destroyed_s": {"value": 329},
+      "first_damage_s": {"value": 43},
+      "kind": "guardian",
+      "lane": {"value": "center"},
+      "lost_by_side": "sapphire",
+      "name": "Tier1Lane3",
+      "player_damage": 4332,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"value": 353},
+      "first_damage_s": {"value": 91},
+      "kind": "guardian",
+      "lane": {"value": "left"},
+      "lost_by_side": "amber",
+      "name": "Tier1Lane1",
+      "player_damage": 3856,
+      "taken_by_side": "sapphire"
+    },
+    {
+      "destroyed_s": {"value": 386},
+      "first_damage_s": {"value": 146},
+      "kind": "guardian",
+      "lane": {"value": "right"},
+      "lost_by_side": "amber",
+      "name": "Tier1Lane4",
+      "player_damage": 4362,
+      "taken_by_side": "sapphire"
+    },
+    {
+      "destroyed_s": {"value": 466},
+      "first_damage_s": {"value": 49},
+      "kind": "guardian",
+      "lane": {"value": "right"},
+      "lost_by_side": "sapphire",
+      "name": "Tier1Lane4",
+      "player_damage": 4883,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"value": 804},
+      "first_damage_s": {"value": 536},
+      "kind": "guardian",
+      "lane": {"value": "left"},
+      "lost_by_side": "sapphire",
+      "name": "Tier1Lane1",
+      "player_damage": 5274,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"value": 835},
+      "first_damage_s": {"value": 814},
+      "kind": "walker",
+      "lane": {"value": "right"},
+      "lost_by_side": "amber",
+      "name": "Tier2Lane4",
+      "player_damage": 3785,
+      "taken_by_side": "sapphire"
+    },
+    {
+      "destroyed_s": {"value": 857},
+      "first_damage_s": {"value": 374},
+      "kind": "walker",
+      "lane": {"value": "center"},
+      "lost_by_side": "sapphire",
+      "name": "Tier2Lane3",
+      "player_damage": 3813,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"value": 880},
+      "first_damage_s": {"value": 74},
+      "kind": "guardian",
+      "lane": {"value": "center"},
+      "lost_by_side": "amber",
+      "name": "Tier1Lane3",
+      "player_damage": 4039,
+      "taken_by_side": "sapphire"
+    },
+    {
+      "destroyed_s": {"value": 885},
+      "first_damage_s": {"value": 857},
+      "kind": "base_guardian",
+      "lane": {"value": "right"},
+      "lost_by_side": "amber",
+      "name": "BarrackBossLane4",
+      "player_damage": 0,
+      "taken_by_side": "sapphire"
+    },
+    {
+      "destroyed_s": {"value": 998},
+      "first_damage_s": {"value": 976},
+      "kind": "walker",
+      "lane": {"value": "center"},
+      "lost_by_side": "amber",
+      "name": "Tier2Lane3",
+      "player_damage": 8931,
+      "taken_by_side": "sapphire"
+    },
+    {
+      "destroyed_s": {"value": 1019},
+      "first_damage_s": {"value": 865},
+      "kind": "walker",
+      "lane": {"value": "left"},
+      "lost_by_side": "sapphire",
+      "name": "Tier2Lane1",
+      "player_damage": 8125,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"value": 1537},
+      "first_damage_s": {"value": 1490},
+      "kind": "base_guardian",
+      "lane": {"value": "center"},
+      "lost_by_side": "sapphire",
+      "name": "BarrackBossLane3",
+      "player_damage": 8343,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"value": 1572},
+      "first_damage_s": {"value": 1563},
+      "kind": "shrine",
+      "lane": {"unavailable_reason": "not_applicable", "value": null},
+      "lost_by_side": "sapphire",
+      "name": "TitanShieldGenerator2",
+      "player_damage": 5151,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"value": 1596},
+      "first_damage_s": {"value": 1565},
+      "kind": "base_guardian",
+      "lane": {"value": "left"},
+      "lost_by_side": "sapphire",
+      "name": "BarrackBossLane1",
+      "player_damage": 3536,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"value": 1947},
+      "first_damage_s": {"value": 1542},
+      "kind": "shrine",
+      "lane": {"unavailable_reason": "not_applicable", "value": null},
+      "lost_by_side": "sapphire",
+      "name": "TitanShieldGenerator1",
+      "player_damage": 8735,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"value": 1962},
+      "first_damage_s": {"value": 1948},
+      "kind": "patron_phase",
+      "lane": {"unavailable_reason": "not_applicable", "value": null},
+      "lost_by_side": "sapphire",
+      "name": "Titan",
+      "player_damage": 8485,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"value": 2019},
+      "first_damage_s": {"value": 368},
+      "kind": "walker",
+      "lane": {"value": "left"},
+      "lost_by_side": "amber",
+      "name": "Tier2Lane1",
+      "player_damage": 6124,
+      "taken_by_side": "sapphire"
+    },
+    {
+      "destroyed_s": {"value": 2029},
+      "first_damage_s": {"value": 477},
+      "kind": "walker",
+      "lane": {"value": "right"},
+      "lost_by_side": "sapphire",
+      "name": "Tier2Lane4",
+      "player_damage": 0,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"value": 2094},
+      "first_damage_s": {"value": 1921},
+      "kind": "base_guardian",
+      "lane": {"value": "right"},
+      "lost_by_side": "sapphire",
+      "name": "BarrackBossLane4",
+      "player_damage": 92,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"value": 2128},
+      "first_damage_s": {"value": 2116},
+      "kind": "shrine",
+      "lane": {"unavailable_reason": "not_applicable", "value": null},
+      "lost_by_side": "amber",
+      "name": "TitanShieldGenerator2",
+      "player_damage": 5023,
+      "taken_by_side": "sapphire"
+    },
+    {
+      "destroyed_s": {"value": 2136},
+      "first_damage_s": {"value": 2116},
+      "kind": "base_guardian",
+      "lane": {"value": "left"},
+      "lost_by_side": "amber",
+      "name": "BarrackBossLane1",
+      "player_damage": 1663,
+      "taken_by_side": "sapphire"
+    },
+    {
+      "destroyed_s": {"value": 2375},
+      "first_damage_s": {"value": 2078},
+      "kind": "patron",
+      "lane": {"unavailable_reason": "not_applicable", "value": null},
+      "lost_by_side": "sapphire",
+      "name": "Core",
+      "player_damage": 14360,
+      "taken_by_side": "amber"
+    },
+    {
+      "destroyed_s": {"unavailable_reason": "not_destroyed", "value": null},
+      "first_damage_s": {"value": 1611},
+      "kind": "shrine",
+      "lane": {"unavailable_reason": "not_applicable", "value": null},
+      "lost_by_side": "amber",
+      "name": "TitanShieldGenerator1",
+      "player_damage": 0,
+      "taken_by_side": "sapphire"
+    },
+    {
+      "destroyed_s": {"unavailable_reason": "not_destroyed", "value": null},
+      "first_damage_s": {"value": 1645},
+      "kind": "base_guardian",
+      "lane": {"value": "center"},
+      "lost_by_side": "amber",
+      "name": "BarrackBossLane3",
+      "player_damage": 207,
+      "taken_by_side": "sapphire"
+    },
+    {
+      "destroyed_s": {"unavailable_reason": "not_destroyed", "value": null},
+      "first_damage_s": {"unavailable_reason": "not_damaged", "value": null},
+      "kind": "patron",
+      "lane": {"unavailable_reason": "not_applicable", "value": null},
+      "lost_by_side": "amber",
+      "name": "Core",
+      "player_damage": 0,
+      "taken_by_side": "sapphire"
+    },
+    {
+      "destroyed_s": {"unavailable_reason": "not_destroyed", "value": null},
+      "first_damage_s": {"unavailable_reason": "not_damaged", "value": null},
+      "kind": "patron_phase",
+      "lane": {"unavailable_reason": "not_applicable", "value": null},
+      "lost_by_side": "amber",
+      "name": "Titan",
+      "player_damage": 0,
+      "taken_by_side": "sapphire"
+    }
+  ],
+  "page": "match",
+  "pauses": [
+    {
+      "duration_s": 0,
+      "player": {"account_id": 1049109681, "name": "NTMR Bacas", "name_source": "steam"},
+      "player_slot": 2,
+      "t_s": 765
+    },
+    {
+      "duration_s": 30,
+      "player": {"account_id": 108710262, "name": "dew", "name_source": "steam"},
+      "player_slot": 8,
+      "t_s": 765
+    },
+    {
+      "duration_s": 0,
+      "player": {"account_id": 308362270, "name": "Konr", "name_source": "steam"},
+      "player_slot": 9,
+      "t_s": 1806
+    },
+    {
+      "duration_s": 24,
+      "player": {"account_id": 1841436897, "name": ":-)", "name_source": "steam"},
+      "player_slot": 11,
+      "t_s": 1806
+    }
+  ],
+  "schema_version": "1.7.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series_strip": [
+    {
+      "duration_s": 1785,
+      "game_key": "ns-week-68-na-qualifier-g1",
+      "game_number": 1,
+      "match_id": 150631450,
+      "status": "eligible",
+      "winner": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "winning_side": "sapphire"
+    },
+    {
+      "duration_s": 2376,
+      "game_key": "ns-week-68-na-qualifier-g2",
+      "game_number": 2,
+      "match_id": 150654016,
+      "status": "eligible",
+      "winner": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "winning_side": "amber"
+    }
+  ],
+  "sides": [
+    {
+      "players": [
+        {
+          "abandoned_s": null,
+          "assists": 17,
+          "damage": {"value": 57760},
+          "deaths": 6,
+          "denies": 4,
+          "healing": {"value": 5147},
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+          "kills": 5,
+          "lane": {"value": "right"},
+          "last_hits": 259,
+          "level": 35,
+          "net_worth": 46989,
+          "player": {"account_id": 322867138, "name": "NTMR 1Worst", "name_source": "steam"},
+          "player_slot": 1,
+          "raw_assigned_lane": 1
+        },
+        {
+          "abandoned_s": null,
+          "assists": 17,
+          "damage": {"value": 48470},
+          "deaths": 7,
+          "denies": 4,
+          "healing": {"value": 5666},
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+          "kills": 7,
+          "lane": {"value": "center"},
+          "last_hits": 172,
+          "level": 33,
+          "net_worth": 41285,
+          "player": {"account_id": 1049109681, "name": "NTMR Bacas", "name_source": "steam"},
+          "player_slot": 2,
+          "raw_assigned_lane": 4
+        },
+        {
+          "abandoned_s": null,
+          "assists": 20,
+          "damage": {"value": 6820},
+          "deaths": 3,
+          "denies": 1,
+          "healing": {"value": 78200},
+          "hero": {"hero_id": 87, "name": "Nurse Harrow", "portrait": "data/heroes/87/portrait.webp"},
+          "kills": 0,
+          "lane": {"value": "right"},
+          "last_hits": 72,
+          "level": 31,
+          "net_worth": 34779,
+          "player": {"account_id": 238401462, "name": "NTMR machine", "name_source": "steam"},
+          "player_slot": 3,
+          "raw_assigned_lane": 1
+        },
+        {
+          "abandoned_s": null,
+          "assists": 23,
+          "damage": {"value": 36359},
+          "deaths": 5,
+          "denies": 0,
+          "healing": {"value": 2827},
+          "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
+          "kills": 3,
+          "lane": {"value": "left"},
+          "last_hits": 144,
+          "level": 33,
+          "net_worth": 39072,
+          "player": {"account_id": 80488228, "name": "NTMR Soÿer", "name_source": "steam"},
+          "player_slot": 4,
+          "raw_assigned_lane": 4
+        },
+        {
+          "abandoned_s": null,
+          "assists": 11,
+          "damage": {"value": 56591},
+          "deaths": 2,
+          "denies": 0,
+          "healing": {"value": 19501},
+          "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"},
+          "kills": 15,
+          "lane": {"value": "left"},
+          "last_hits": 247,
+          "level": 36,
+          "net_worth": 54126,
+          "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+          "player_slot": 5,
+          "raw_assigned_lane": 6
+        },
+        {
+          "abandoned_s": null,
+          "assists": 14,
+          "damage": {"value": 49049},
+          "deaths": 8,
+          "denies": 2,
+          "healing": {"value": 13186},
+          "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
+          "kills": 7,
+          "lane": {"value": "center"},
+          "last_hits": 140,
+          "level": 35,
+          "net_worth": 45650,
+          "player": {"account_id": 1030320959, "name": "NTMR Kashi", "name_source": "steam"},
+          "player_slot": 6,
+          "raw_assigned_lane": 6
+        }
+      ],
+      "side": "amber",
+      "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "totals": {"assists": 102, "deaths": 31, "kills": 37, "net_worth": 261901, "objective_damage": 75129},
+      "won": true
+    },
+    {
+      "players": [
+        {
+          "abandoned_s": null,
+          "assists": 16,
+          "damage": {"value": 67338},
+          "deaths": 8,
+          "denies": 0,
+          "healing": {"value": 40915},
+          "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+          "kills": 4,
+          "lane": {"value": "right"},
+          "last_hits": 256,
+          "level": 34,
+          "net_worth": 43319,
+          "player": {"account_id": 278919272, "name": "Parzelion", "name_source": "steam"},
+          "player_slot": 7,
+          "raw_assigned_lane": 6
+        },
+        {
+          "abandoned_s": null,
+          "assists": 6,
+          "damage": {"value": 52622},
+          "deaths": 4,
+          "denies": 6,
+          "healing": {"value": 5683},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
+          "kills": 11,
+          "lane": {"value": "left"},
+          "last_hits": 161,
+          "level": 35,
+          "net_worth": 47084,
+          "player": {"account_id": 108710262, "name": "dew", "name_source": "steam"},
+          "player_slot": 8,
+          "raw_assigned_lane": 4
+        },
+        {
+          "abandoned_s": null,
+          "assists": 20,
+          "damage": {"value": 32948},
+          "deaths": 2,
+          "denies": 1,
+          "healing": {"value": 16166},
+          "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
+          "kills": 4,
+          "lane": {"value": "center"},
+          "last_hits": 207,
+          "level": 36,
+          "net_worth": 49998,
+          "player": {"account_id": 308362270, "name": "Konr", "name_source": "steam"},
+          "player_slot": 9,
+          "raw_assigned_lane": 6
+        },
+        {
+          "abandoned_s": null,
+          "assists": 4,
+          "damage": {"value": 24285},
+          "deaths": 9,
+          "denies": 4,
+          "healing": {"value": 8203},
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+          "kills": 6,
+          "lane": {"value": "right"},
+          "last_hits": 99,
+          "level": 31,
+          "net_worth": 35247,
+          "player": {"account_id": 1676299122, "name": "eidorian", "name_source": "steam"},
+          "player_slot": 10,
+          "raw_assigned_lane": 1
+        },
+        {
+          "abandoned_s": null,
+          "assists": 4,
+          "damage": {"value": 36670},
+          "deaths": 6,
+          "denies": 6,
+          "healing": {"value": 17269},
+          "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+          "kills": 2,
+          "lane": {"value": "left"},
+          "last_hits": 200,
+          "level": 33,
+          "net_worth": 39934,
+          "player": {"account_id": 1841436897, "name": ":-)", "name_source": "steam"},
+          "player_slot": 11,
+          "raw_assigned_lane": 1
+        },
+        {
+          "abandoned_s": null,
+          "assists": 11,
+          "damage": {"value": 35032},
+          "deaths": 8,
+          "denies": 8,
+          "healing": {"value": 10860},
+          "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+          "kills": 4,
+          "lane": {"value": "center"},
+          "last_hits": 163,
+          "level": 34,
+          "net_worth": 42439,
+          "player": {"account_id": 1682391475, "name": "adofan11", "name_source": "steam"},
+          "player_slot": 12,
+          "raw_assigned_lane": 4
+        }
+      ],
+      "side": "sapphire",
+      "team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "totals": {"assists": 61, "deaths": 37, "kills": 31, "net_worth": 258021, "objective_damage": 37990},
+      "won": false
+    }
+  ],
+  "souls_lead": {
+    "points": [
+      {"amber_net_worth": 9674, "lead": -2019, "sapphire_net_worth": 11693, "t_s": 180},
+      {"amber_net_worth": 21614, "lead": -3293, "sapphire_net_worth": 24907, "t_s": 360},
+      {"amber_net_worth": 39208, "lead": -3075, "sapphire_net_worth": 42283, "t_s": 540},
+      {"amber_net_worth": 55836, "lead": -1099, "sapphire_net_worth": 56935, "t_s": 720},
+      {"amber_net_worth": 76825, "lead": -6015, "sapphire_net_worth": 82840, "t_s": 900},
+      {"amber_net_worth": 110126, "lead": -16037, "sapphire_net_worth": 126163, "t_s": 1200},
+      {"amber_net_worth": 154014, "lead": 1730, "sapphire_net_worth": 152284, "t_s": 1500},
+      {"amber_net_worth": 193007, "lead": 9483, "sapphire_net_worth": 183524, "t_s": 1800},
+      {"amber_net_worth": 232937, "lead": 5280, "sapphire_net_worth": 227657, "t_s": 2100},
+      {"amber_net_worth": 261901, "lead": 3880, "sapphire_net_worth": 258021, "t_s": 2376}
+    ]
+  },
+  "win_probability": {
+    "value": {
+      "model": {"name": "v5", "version": "v5+14d4c965-bfcb9e40"},
+      "points": [
+        {"amber": 0.5, "lead": 0, "t_s": 0},
+        {"amber": 0.2791, "lead": -2019, "t_s": 180},
+        {"amber": 0.2656, "lead": -3293, "t_s": 360},
+        {"amber": 0.3249, "lead": -3075, "t_s": 540},
+        {"amber": 0.4384, "lead": -1099, "t_s": 720},
+        {"amber": 0.1931, "lead": -6015, "t_s": 900},
+        {"amber": 0.0612, "lead": -16037, "t_s": 1200},
+        {"amber": 0.4412, "lead": 1730, "t_s": 1500},
+        {"amber": 0.8749, "lead": 9483, "t_s": 1800},
+        {"amber": 0.7845, "lead": 5280, "t_s": 2100}
+      ]
+    }
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "aliases": [
+    {"alias": "OT", "valid_from": null, "valid_to": null}
+  ],
+  "bans": {
+    "against": [
+      {
+        "bans": 1,
+        "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 86, "name": "Violet", "portrait": "data/heroes/86/portrait.webp"}
+      }
+    ],
+    "drafted_games": 1,
+    "made": [
+      {
+        "bans": 1,
+        "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"}
+      },
+      {
+        "bans": 1,
+        "hero": {"hero_id": 88, "name": "Baba", "portrait": "data/heroes/88/portrait.webp"}
+      }
+    ]
+  },
+  "comebacks_and_throws": {
+    "biggest_comeback": null,
+    "biggest_throw": {
+      "chance": 86,
+      "match_id": 152306952,
+      "opponent": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+    },
+    "comebacks": 0,
+    "games": 1,
+    "throws": 1
+  },
+  "current_roster": [
+    {
+      "games": 1,
+      "player": {"account_id": 50835554, "name": "nicoos", "name_source": "steam"}
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 102585176, "name": "bubsdoge", "name_source": "steam"}
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 105057608, "name": "ARandomDeadDude", "name_source": "steam"}
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 168768502, "name": "Adam", "name_source": "steam"}
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 895552198, "name": "fletch", "name_source": "steam"}
+    },
+    {
+      "games": 1,
+      "player": {"account_id": 1631346892, "name": "swagsire", "name_source": "steam"}
+    }
+  ],
+  "generated_at": "2026-12-17T00:00:00Z",
+  "head_to_head": [
+    {
+      "game_losses": 1,
+      "game_wins": 0,
+      "opponent": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+      "series_losses": 1,
+      "series_wins": 0
+    }
+  ],
+  "hero_pool": [
+    {
+      "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    },
+    {
+      "hero": {"hero_id": 85, "name": "Solomon", "portrait": "data/heroes/85/portrait.webp"},
+      "picks": 1,
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "low_sample": true,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "wins": 0
+    }
+  ],
+  "objective_habits": {
+    "comeback_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "not_applicable", "value": null},
+    "first_guardian_rate": {
+      "denominator": 1,
+      "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+      "low_sample": true,
+      "numerator": 1,
+      "value": 1.0
+    },
+    "mid_boss_control": {"denominator": 3, "interval": null, "low_sample": true, "numerator": 0, "value": 0.0},
+    "objective_damage_per_game": {"n": 1, "value": 22861.0},
+    "soul_lead_720": {"n": 1, "value": 315.0}
+  },
+  "page": "team",
+  "record": {
+    "games": 1,
+    "losses": 1,
+    "series_losses": 1,
+    "series_wins": 0,
+    "win_rate": {
+      "denominator": 1,
+      "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "wins": 0
+  },
+  "roster_history": [
+    {
+      "first_start": "2026-12-11T09:17:17Z",
+      "games": 1,
+      "last_start": "2026-12-11T09:17:17Z",
+      "player": {"account_id": 50835554, "name": "nicoos", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-11T09:17:17Z",
+      "games": 1,
+      "last_start": "2026-12-11T09:17:17Z",
+      "player": {"account_id": 102585176, "name": "bubsdoge", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-11T09:17:17Z",
+      "games": 1,
+      "last_start": "2026-12-11T09:17:17Z",
+      "player": {"account_id": 105057608, "name": "ARandomDeadDude", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-11T09:17:17Z",
+      "games": 1,
+      "last_start": "2026-12-11T09:17:17Z",
+      "player": {"account_id": 168768502, "name": "Adam", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-11T09:17:17Z",
+      "games": 1,
+      "last_start": "2026-12-11T09:17:17Z",
+      "player": {"account_id": 895552198, "name": "fletch", "name_source": "steam"}
+    },
+    {
+      "first_start": "2026-12-11T09:17:17Z",
+      "games": 1,
+      "last_start": "2026-12-11T09:17:17Z",
+      "player": {"account_id": 1631346892, "name": "swagsire", "name_source": "steam"}
+    }
+  ],
+  "schema_version": "1.7.0",
+  "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
+  "series": [
+    {
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "first_start_time": "2026-12-11T09:17:17Z",
+      "format": "bo1",
+      "games": [
+        {
+          "duration_s": 2198,
+          "game_key": "shift06-apac-challenger-g1",
+          "game_number": 1,
+          "match_id": 152306952,
+          "status": "eligible",
+          "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "APAC",
+      "result_source": "inferred",
+      "score": {"team_a": 0, "team_b": 1},
+      "series_id": "shift06-apac-challenger",
+      "stage": "challenger",
+      "status": "completed",
+      "team_a": {"logo": null, "name": "OT", "team_id": "ot"},
+      "team_b": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+      "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+    }
+  ],
+  "side_split": {
+    "amber": {
+      "denominator": 1,
+      "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+      "low_sample": true,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "sapphire": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null}
+  },
+  "team": {"logo": null, "name": "OT", "team_id": "ot"}
+}

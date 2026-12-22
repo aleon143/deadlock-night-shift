@@ -139,7 +139,7 @@
           }
         ],
         "kda": {"n": 1, "value": 26.0},
-        "player": {"account_id": 296965803, "name": "abiggerfish2015", "name_source": "steam"},
+        "player": {"account_id": 296965803, "name": "YFP Calc", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 1125.7663125948407},
         "win_rate": {
           "denominator": 1,
@@ -162,7 +162,7 @@
           }
         ],
         "kda": {"n": 1, "value": 2.6},
-        "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
+        "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 960.4552352048557},
         "win_rate": {
           "denominator": 1,
@@ -282,7 +282,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
+        "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -304,7 +304,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 1730032433, "name": "C9 Zeno", "name_source": "steam"},
+        "player": {"account_id": 1730032433, "name": "ФРИ РИО", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0

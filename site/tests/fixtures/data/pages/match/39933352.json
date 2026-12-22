@@ -459,7 +459,7 @@
   "pauses": [
     {
       "duration_s": 0,
-      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+      "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
       "player_slot": 8,
       "t_s": 841
     }
@@ -629,7 +629,7 @@
           "last_hits": 88,
           "level": 24,
           "net_worth": 27464,
-          "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+          "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
           "player_slot": 8,
           "raw_assigned_lane": 1
         },

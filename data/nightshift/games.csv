@@ -396,7 +396,7 @@ ns-week-57-eu-finals-g1,ns-week-57,ns-week-57-eu-finals,1,107356285,abrahams,lev
 ns-week-57-eu-finals-g2,ns-week-57,ns-week-57-eu-finals,2,107363657,leviathan,abrahams,eligible,dlns_repo,matches.json#/series/0/weeks/56/games/1/matches/1,,,
 ns-week-57-na-challenger-g1,ns-week-57,ns-week-57-na-challenger,1,107374334,cloud9,pulsar-esports,eligible,dlns_repo,matches.json#/series/0/weeks/56/games/2/matches/0,,,
 ns-week-57-na-finals-g1,ns-week-57,ns-week-57-na-finals,1,107383018,cloud9,poppers-pupils,eligible,dlns_repo,matches.json#/series/0/weeks/56/games/3/matches/0,,,
-ns-week-57-na-finals-g2,ns-week-57,ns-week-57-na-finals,2,,poppers-pupils,cloud9,unavailable,dlns_repo,matches.json#/series/0/weeks/56/games/3/matches/1,,,source placeholder id -791233410367 flagged unavailable
+ns-week-57-na-finals-g2,ns-week-57,ns-week-57-na-finals,2,107392640,cloud9,poppers-pupils,eligible,dlns_repo,matches.json#/series/0/weeks/56/games/3/matches/1,,,source placeholder id -791233410367 flagged unavailable; match id from SLMN.GG; sides swapped from source: 12 vs 0 known players
 ns-week-58-eu-challenger-g1,ns-week-58,ns-week-58-eu-challenger,1,109084310,buff-enjoyers,abrahams,eligible,dlns_repo,matches.json#/series/0/weeks/57/games/0/matches/0,,,
 ns-week-58-eu-finals-g1,ns-week-58,ns-week-58-eu-finals,1,109111762,leviathan,buff-enjoyers,eligible,dlns_repo,matches.json#/series/0/weeks/57/games/1/matches/0,,,
 ns-week-58-eu-finals-g2,ns-week-58,ns-week-58-eu-finals,2,109130915,leviathan,buff-enjoyers,eligible,dlns_repo,matches.json#/series/0/weeks/57/games/1/matches/1,,,
@@ -554,3 +554,36 @@ ns-week-68-buff-enjoyers-leviathan-g2,ns-week-68,ns-week-68-buff-enjoyers-leviat
 ns-week-68-ntmr-yfp-g1,ns-week-68,ns-week-68-ntmr-yfp,1,151593353,ntmr,yfp,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/68,,,sides inferred from rosters: 12 vs 0 known players
 ns-week-68-yfp-cloud9-g1,ns-week-68,ns-week-68-yfp-cloud9,1,151622057,yfp,cloud9,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/68,,,sides inferred from rosters: 12 vs 0 known players
 ns-week-68-yfp-cloud9-g2,ns-week-68,ns-week-68-yfp-cloud9,2,151652821,cloud9,yfp,eligible,dlns_week_pages,https://dlns-stats.co.uk/week/68,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-36-na-qualifier-g1,ns-week-36,ns-week-36-na-qualifier,1,78325825,floormen,no-earnings,eligible,manual,SLMN.GG match recLfNIhq0WWi5KMx,,,sides inferred from rosters: 10 vs 0 known players
+ns-week-36-na-qualifier-g2,ns-week-36,ns-week-36-na-qualifier,2,78335729,no-earnings,floormen,eligible,manual,SLMN.GG match recLfNIhq0WWi5KMx,,,sides inferred from rosters: 12 vs 0 known players
+shift01-apac-challenger-g1,shift01-apac,shift01-apac-challenger,1,132204644,ot,team-focus,eligible,manual,SLMN.GG match recmVrTZAkOIB2maH,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift01-apac-finals-g1,shift01-apac,shift01-apac-finals,1,132221982,auskr,ot,eligible,manual,SLMN.GG match recSw7rMEqSBqmF73,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift01-apac-finals-g2,shift01-apac,shift01-apac-finals,2,132243603,auskr,ot,eligible,manual,SLMN.GG match recSw7rMEqSBqmF73,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift01-apac-finals-g3,shift01-apac,shift01-apac-finals,3,132266905,auskr,ot,eligible,manual,SLMN.GG match recSw7rMEqSBqmF73,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift02-apac-challenger-g1,shift02-apac,shift02-apac-challenger,1,136566543,dog6,ot,eligible,manual,SLMN.GG match recX0tqgeMMyCtjtx,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift02-apac-finals-g1,shift02-apac,shift02-apac-finals,1,136585273,auskr,ot,eligible,manual,SLMN.GG match reccAOwuZMIQ5UqDO,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift02-apac-finals-g2,shift02-apac,shift02-apac-finals,2,136601983,auskr,ot,eligible,manual,SLMN.GG match reccAOwuZMIQ5UqDO,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift02-apac-finals-g3,shift02-apac,shift02-apac-finals,3,136618648,ot,auskr,eligible,manual,SLMN.GG match reccAOwuZMIQ5UqDO,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift03-apac-challenger-g1,shift03-apac,shift03-apac-challenger,1,140616789,auskr,team-focus,eligible,manual,SLMN.GG match recPctyTPwgkuQmPx,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift03-apac-finals-g1,shift03-apac,shift03-apac-finals,1,140632375,ot,auskr,eligible,manual,SLMN.GG match recDpLtrfSv69bXwq,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift03-apac-finals-g2,shift03-apac,shift03-apac-finals,2,140646694,ot,auskr,eligible,manual,SLMN.GG match recDpLtrfSv69bXwq,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift03-apac-finals-g3,shift03-apac,shift03-apac-finals,3,140662219,auskr,ot,eligible,manual,SLMN.GG match recDpLtrfSv69bXwq,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift04-apac-challenger-g1,shift04-apac,shift04-apac-challenger,1,144477461,ot,ego,eligible,manual,SLMN.GG match reci7QoaaRrd3fY8s,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift04-apac-finals-g1,shift04-apac,shift04-apac-finals,1,144492230,auskr,ot,eligible,manual,SLMN.GG match rec7bRoo7rUZ02lAV,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift04-apac-finals-g2,shift04-apac,shift04-apac-finals,2,144508467,auskr,ot,eligible,manual,SLMN.GG match rec7bRoo7rUZ02lAV,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift04-apac-finals-g3,shift04-apac,shift04-apac-finals,3,144525386,auskr,ot,eligible,manual,SLMN.GG match rec7bRoo7rUZ02lAV,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift05-apac-challenger-g1,shift05-apac,shift05-apac-challenger,1,148439288,glorp-stone,auskr,eligible,manual,SLMN.GG match reckBEozxtwAsohur,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift05-apac-finals-g1,shift05-apac,shift05-apac-finals,1,148454807,ot,auskr,eligible,manual,SLMN.GG match rec0ZapUeIsYAAAkv,,,sides from the SLMN.GG draft: 12 of 12 picks match
+shift05-apac-finals-g2,shift05-apac,shift05-apac-finals,2,148469221,ot,auskr,eligible,manual,SLMN.GG match rec0ZapUeIsYAAAkv,,,sides from the SLMN.GG draft: 12 of 12 picks match
+ns-week-68-na-qualifier-g1,ns-week-68,ns-week-68-na-qualifier,1,150631450,new-legacy,ntmr,eligible,manual,SLMN.GG match reciOrCRrsW02XVhc,,,sides inferred from rosters: 10 vs 0 known players
+ns-week-68-na-qualifier-g2,ns-week-68,ns-week-68-na-qualifier,2,150654016,ntmr,new-legacy,eligible,manual,SLMN.GG match reciOrCRrsW02XVhc,,,sides inferred from rosters: 12 vs 0 known players
+shift06-apac-challenger-g1,shift06-apac,shift06-apac-challenger,1,152306952,ot,team-focus,eligible,manual,SLMN.GG match rechdCVorRItNMyKR,,,sides from the SLMN.GG draft: 12 of 12 picks match
+ns-week-69-eu-challenger-g1,ns-week-69,ns-week-69-eu-challenger,1,155550974,kastalia,buff-enjoyers,eligible,manual,SLMN.GG match rech7e36ug4pl3Z8M,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-69-eu-finals-g1,ns-week-69,ns-week-69-eu-finals,1,155582309,leviathan,buff-enjoyers,eligible,manual,SLMN.GG match recQ0hjbRPrmp7Fgl,,,sides inferred from rosters: 11 vs 0 known players
+ns-week-69-eu-finals-g2,ns-week-69,ns-week-69-eu-finals,2,155605424,leviathan,buff-enjoyers,eligible,manual,SLMN.GG match recQ0hjbRPrmp7Fgl,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-69-na-challenger-g1,ns-week-69,ns-week-69-na-challenger,1,155639809,new-legacy,cloud9,eligible,manual,SLMN.GG match recBry6JU4M5MiPLu,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-69-na-finals-g1,ns-week-69,ns-week-69-na-finals,1,155670384,yfp,cloud9,eligible,manual,SLMN.GG match recIonm1qiChMeLYD,,,sides inferred from rosters: 12 vs 0 known players
+ns-week-69-na-finals-g2,ns-week-69,ns-week-69-na-finals,2,155691241,yfp,cloud9,eligible,manual,SLMN.GG match recIonm1qiChMeLYD,,,sides inferred from rosters: 12 vs 0 known players
+shift07-apac-challenger-g1,shift07-apac,shift07-apac-challenger,1,156392407,ot,auskr,eligible,manual,SLMN.GG match recvRxB0Q02Hs85Qv,,,sides inferred from rosters: 6 vs 0 known players
+shift07-apac-finals-g1,shift07-apac,shift07-apac-finals,1,156407343,auskr,team-focus,eligible,manual,SLMN.GG match rec1q2zb43t9twCaz,,,sides inferred from rosters: 11 vs 0 known players
+shift07-apac-finals-g2,shift07-apac,shift07-apac-finals,2,156423701,team-focus,auskr,eligible,manual,SLMN.GG match rec1q2zb43t9twCaz,,,sides inferred from rosters: 12 vs 0 known players
