@@ -35,7 +35,6 @@ import {
   type FacetRow,
   seriesFraming,
   standingsCaption,
-  
 } from '../src/lib/entity-tables';
 import { rate, summarizePlayerRows } from '../src/lib/metrics';
 import { href } from '../src/lib/nav';
@@ -315,7 +314,9 @@ describe('event page', () => {
     expect(view.region).toBeNull();
     expect(view.grandFinal).toBe(true);
     // A known region is drawn as a chip, so the meta leaves it out (owner 2026-12-20).
+    expect(seriesView({ ...series, region: null }).cardMeta.rest).toContain('No region');
     const eu = seriesView({ ...series, region: 'EU', stage: 'challenger' });
+    expect(eu.cardMeta.rest).not.toContain('No region');
     expect(eu.meta).toBe('Event · Challenger · BO3 · 11 Dec 2026');
     expect(eu.region).toBe('EU');
     expect(eu.grandFinal).toBe(false);

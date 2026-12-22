@@ -6,6 +6,7 @@ import { schemaFromFilters } from '../src/lib/filters';
 import {
   MATCH_COLUMNS,
   MATCH_FILTER_KEYS,
+  differingSample,
   filterMatches,
   formatDateTime,
   formatDay,
@@ -27,6 +28,14 @@ const fixture = <T>(path: string): T =>
 const matches = fixture<PageMatches>('pages/matches.json');
 const facts = fixture<FactsPlayerMatch>('facts/player_match.json');
 const { rows, dimensions } = matches;
+
+describe('differingSample', () => {
+  it('is silent when the count is already shown, and names it when it differs', () => {
+    expect(differingSample(2, 2)).toBeNull();
+    expect(differingSample(3, 2)).toBe('from 3 games');
+    expect(differingSample(1, 2)).toBe('from 1 game');
+  });
+});
 
 function first<T>(list: readonly T[]): T {
   const item = list[0];

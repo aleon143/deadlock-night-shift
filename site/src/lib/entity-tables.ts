@@ -656,6 +656,7 @@ export function seriesView(series: SeriesSummary): SeriesView {
       event: series.event.name,
       rest: [
         isGrandFinal(series.stage) || series.stage === 'other' ? null : STAGE_LABEL[series.stage],
+        series.region === null ? regionLabel(null) : null,
         series.first_start_time ? formatDate(series.first_start_time) : null,
       ]
         .filter((part): part is string => part !== null)

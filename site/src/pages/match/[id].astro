@@ -138,7 +138,8 @@ const strip = m.series_strip;
   <PageHeader cityMoon={cityMoon} art={art} eyebrow={h.event.name} title={title} subtitle={`${winnerName} won as ${SIDE_LABELS[h.winning_side]} in ${formatDuration(h.duration_s)}.`}>
     <dl class="meta-list" slot="meta">
       <div><dt>Stage</dt><dd>{h.region && <RegionChip region={h.region} />}{isGrandFinal(h.stage) ? <FinalBadge /> : h.stage === null ? 'Ungrouped' : STAGE_LABELS[h.stage]}</dd></div>
-      {h.game_number !== null && h.series_id === null && <div><dt>Series game</dt><dd>Game {h.game_number}</dd></div>}
+      {/* The series strip shows this for series of two or more games. */}
+      {h.game_number !== null && strip.length <= 1 && <div data-testid="series-game"><dt>Series game</dt><dd>{h.series_id !== null ? <a href={href(`series/${h.series_id}/`)}>Game {h.game_number}</a> : `Game ${h.game_number}`}</dd></div>}
       <div data-testid="match-mvp"><dt>MVP</dt><dd><a href={href(`player/${m.mvp.player.account_id}/`)}>{m.mvp.player.name}</a> <span class="muted">{m.mvp.hero.name}</span>{m.mvp.source === 'estimated' && <> <MvpBadge estimated /></>}</dd></div>
       <div><dt>Date</dt><dd><time datetime={h.start_time}>{formatDateTime(h.start_time)}</time></dd></div>
       <div><dt>Patch</dt><dd>{h.patch.value !== null ? h.patch.value.label : REASON_LABELS[h.patch.unavailable_reason]}</dd></div>

@@ -22,7 +22,7 @@ import { eventHeaderArt, hasData, heroColours, loadCoverage, loadEvent, loadGlos
 import { latestResultText, seriesOutcome } from '../lib/entity-tables';
 import { latestEventPanel } from '../lib/latest-event';
 import { formatDecimal, formatDuration, formatInt, formatPercent } from '../lib/format';
-import { REASON_LABELS, SIDE_LABELS, formatDay, stageSuffix } from '../lib/matches-list';
+import { REASON_LABELS, SIDE_LABELS, differingSample, formatDay, stageSuffix } from '../lib/matches-list';
 import { groupTopPerformers } from '../lib/top-performers';
 import { assetHref, href, teamLogoCell } from '../lib/nav';
 import { isGrandFinal } from '../lib/stage-region';
@@ -260,6 +260,7 @@ const counters: [string, number | null][] = home
                               </span>
                               <span class="runner-val">
                                 <span class={t.stat.value === null ? 'reason' : 'num'}>{statText(t)}</span>
+                                {differingSample(t.stat.n, lead.stat.n) && <span class="muted num runner-n">{differingSample(t.stat.n, lead.stat.n)}</span>}
                               </span>
                             </li>
                           ))}

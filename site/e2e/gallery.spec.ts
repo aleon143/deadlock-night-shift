@@ -9,9 +9,13 @@ async function waitForIslands(page: Page, all = false) {
     // client:visible islands hydrate once seen, and never inside a closed disclosure: open them all, then walk the page.
     await page.evaluate(async () => {
       document.querySelectorAll('details').forEach((d) => d.setAttribute('open', ''));
-      for (let y = 0; y < document.body.scrollHeight; y += 600) {
-        window.scrollTo(0, y);
-        await new Promise((r) => setTimeout(r, 50));
+      // Tables above shrink as they hydrate, which can pull an island past the viewport between two
+      // steps: walk again until every island was seen (the check below fails if one never hydrates).
+      for (let walk = 0; walk < 5 && document.querySelector('astro-island[ssr]'); walk += 1) {
+        for (let y = 0; y < document.body.scrollHeight; y += 600) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 50));
+        }
       }
       window.scrollTo(0, 0);
     });

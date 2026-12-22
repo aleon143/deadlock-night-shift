@@ -42,6 +42,11 @@ export const STAGE_LABELS: Record<Stage, string> = {
   other: 'Other',
 };
 
+/** "from 3 games" when a number uses another count than the one already shown beside it, else null. */
+export function differingSample(n: number, shown: number): string | null {
+  return n === shown ? null : `from ${n} ${n === 1 ? 'game' : 'games'}`;
+}
+
 /** " · Finals" after an event name; nothing for `other` (weekly games) or no stage, where a label adds no information. */
 export function stageSuffix(stage: Stage | null): string {
   return stage === null || stage === 'other' ? '' : ` · ${STAGE_LABELS[stage]}`;

@@ -35,7 +35,7 @@ const background = art ? assetHref(art.background) : null;
 const cityMoon = background ? (liveMoon ? moonPhase(new Date().toISOString()) : (cityMoonProp ?? null)) : null;
 const edge = liftHeroColour(art?.accent ?? null);
 /* Slot "eyebrow-lead": small pieces (region chips, a Grand final badge) before the eyebrow text. */
-const hasEyebrowLead = Astro.slots.has('eyebrow-lead');
+const hasEyebrowLead = Astro.slots.has('eyebrow-lead') && (await Astro.slots.render('eyebrow-lead')).trim() !== '';
 ---
 
 <header

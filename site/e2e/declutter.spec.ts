@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { PageHome, PageMatch } from '../src/lib/contracts.gen';
 import { expectNoSeriousA11yViolations, fixture, fixtureIds, waitForIslands } from './journey-utils';
 
 // Declutter: long team lists show their latest items, the rest sits behind a disclosure.
@@ -227,6 +228,32 @@ test.describe('declutter: home', () => {
       for (const text of await main.locator('.pager').allInnerTexts()) expect(text).toContain('Next');
     });
   }
+
+  // The strip only draws two or more games, so a one-game series needs its link in the header.
+  test('a match always links its series and says which game it was', async ({ page }) => {
+    const matches = fixtureIds('match').map((id) => fixture<PageMatch>(`pages/match/${id}.json`)).filter((m) => m.header.series_id !== null);
+    const single = matches.find((m) => m.series_strip.length === 1);
+    const several = matches.find((m) => m.series_strip.length > 1);
+    if (!single || !several) throw new Error('fixture needs a one-game and a longer series');
+    for (const m of [single, several]) {
+      await page.goto(`/match/${m.header.match_id}/`);
+      const main = page.locator('main');
+      await expect(main.locator(`a[href$="/series/${m.header.series_id}/"]`)).toHaveCount(1);
+      await expect(page.getByTestId('series-game')).toHaveCount(m === single ? 1 : 0);
+      await expect(main.getByText(`Game ${m.header.game_number}`, { exact: true }).first()).toBeVisible();
+    }
+  });
+
+  test('home: a runner-up says its own sample when it is not the leader\'s', async ({ page }) => {
+    const performers = fixture<PageHome>('pages/home.json').top_performers;
+    const leaders = new Map<string, number>();
+    const differing = performers.filter((t) => {
+      if (!leaders.has(t.metric_id)) leaders.set(t.metric_id, t.stat.n);
+      return leaders.get(t.metric_id) !== t.stat.n;
+    });
+    await page.goto('/');
+    await expect(page.locator('.runner-n')).toHaveText(differing.map((t) => `from ${t.stat.n} ${t.stat.n === 1 ? 'game' : 'games'}`));
+  });
 
   test('comparisons keep the interval and the sample', async ({ page }) => {
     await page.goto('/h2h/cloud9--lil-troops/');
