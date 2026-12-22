@@ -41,8 +41,9 @@ gives no claim time, so the real delay is unknown. Three limits remain:
   end, and 94 before those used for tuning end. No match is shared, so no test result was
   reused, but the fitted model has seen later game versions than many test matches were played
   on: this is not a strictly forward-in-time test. The same recipe, fitted and recalibrated only
-  on games before 2026-11-05, scores log loss 0.501 (0.402–0.619) on the 43 Night Shift matches
-  after that date. The matches behind v5's Platt slope are all earlier than the test matches.
+  on games before 2026-11-05 00:00 UTC, scores log loss 0.501 (0.402–0.619) on the 43 Night
+  Shift matches in series that started at or after that time. The matches behind v5's Platt
+  slope are all earlier than the test matches.
 
 ### Inputs at each snapshot
 
