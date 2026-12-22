@@ -32,7 +32,7 @@ DLNS_STATUSES = ("eligible", "eligible_no_sides")
 def load_patches(registry: Path) -> list[tuple[int, str, bool]]:
     """``(effective epoch, patch_id, is_gameplay)`` sorted by time, from ``patches.csv``."""
     patches = []
-    with open(registry / "patches.csv", newline="") as fh:
+    with open(registry / "patches.csv", encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
             when = datetime.fromisoformat(row["effective_utc"].replace("Z", "+00:00"))
             patches.append((int(when.timestamp()), row["patch_id"], row["is_gameplay"] == "true"))
@@ -59,7 +59,7 @@ def load_drafts(registry: Path) -> dict[int, dict[str, list[int]]]:
     path = registry / "drafts.csv"
     if not path.exists():
         return drafts
-    with open(path, newline="") as fh:
+    with open(path, encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
             if row["side"] not in ("amber", "sapphire") or row["kind"] not in ("pick", "ban"):
                 continue
@@ -82,7 +82,7 @@ def build_dlns_context(
     player list (authoritative for picks), bans from ``drafts.csv``. ``hero_check`` counts how
     often the ``drafts.csv`` picks agree with the payload heroes per side.
     """
-    with open(registry / "games.csv", newline="") as fh:
+    with open(registry / "games.csv", encoding="utf-8", newline="") as fh:
         games = {int(g["match_id"]): g for g in csv.DictReader(fh) if g["match_id"]}
     drafts = load_drafts(registry)
     rows = []
@@ -131,7 +131,7 @@ def build_dlns(archive: Path, registry: Path) -> tuple[pd.DataFrame, dict[str, A
     rows: list[dict[str, Any]] = []
     skipped: Counter[str] = Counter()
     seen: set[int] = set()
-    with open(registry / "games.csv", newline="") as fh:
+    with open(registry / "games.csv", encoding="utf-8", newline="") as fh:
         games = list(csv.DictReader(fh))
     for game in games:
         if game["status"] not in DLNS_STATUSES:

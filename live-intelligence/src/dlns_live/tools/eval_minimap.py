@@ -87,7 +87,7 @@ def extract(args: argparse.Namespace) -> None:
     started = time.time()
     n = kept = 0
     jpeg = [cv2.IMWRITE_JPEG_QUALITY, 92]
-    with open(out / "clock.jsonl", "a") as fh:
+    with open(out / "clock.jsonl", "a", encoding="utf-8") as fh:
         for frame in source:
             stem = f"{frame.video_time_s:09.2f}"
             in_game = is_in_game(bar_faction(frame.image, layout))
@@ -132,7 +132,7 @@ def extract(args: argparse.Namespace) -> None:
 def clock_samples(path: Path) -> list[tuple[float, int]]:
     """Confident `(video_time_s, clock_s)` samples from `clock.jsonl` or a scan's `obs.jsonl`."""
     out = []
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         for line in fh:
             row = json.loads(line)
             clock = row.get("clock")

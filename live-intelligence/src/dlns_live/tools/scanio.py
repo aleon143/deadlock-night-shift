@@ -18,7 +18,9 @@ def _stamp(path: Path) -> dict:
 
 
 def read_rows(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return [
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
 
 
 def write_rows(path: Path, rows: list[dict]) -> None:
@@ -27,7 +29,7 @@ def write_rows(path: Path, rows: list[dict]) -> None:
     is followed first, then refused if it leads out)."""
     path = writable_path(path)
     tmp = writable_path(path.with_suffix(path.suffix + ".tmp"))
-    with open(tmp, "w") as fh:
+    with open(tmp, "w", encoding="utf-8") as fh:
         for row in rows:
             fh.write(json.dumps(row) + "\n")
     os.replace(tmp, path)

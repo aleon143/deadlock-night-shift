@@ -16,7 +16,11 @@ dependencies = [
     "yt-dlp>=2026.1",
     "imageio-ffmpeg>=0.5",
     "matplotlib>=3.9",
-    "ocrmac>=1.0.1",
+    "ocrmac>=1.0.1; sys_platform == 'darwin'",
+    # The text reader without Apple Vision. Pinned: its settings were measured with this version
+    # and the models inside it (docs/reports/text-readers.md).
+    "rapidocr==3.10.1",
+    "onnxruntime>=1.20",
 ]
 
 [dependency-groups]

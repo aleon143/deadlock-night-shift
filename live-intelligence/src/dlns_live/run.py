@@ -23,15 +23,13 @@ import argparse
 import contextlib
 import hashlib
 import json
-import os
-import signal
 import sys
-import threading
 import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
+from dlns_live import process
 from dlns_live.config import DATA_ROOT, MODELS_ROOT, dashboard_registry_dir
 from dlns_live.db.store import Store
 from dlns_live.pipeline import Pipeline
@@ -191,45 +189,40 @@ def resumed_offset(
     return last["video_time_s"] + gap - first[0]
 
 
-def stop_with_parent(parent: int, poll_s: float = 1.0, wait_s: float = 10.0) -> None:
-    """A launcher that was killed cannot stop its analyzer, which would go on holding the
-    camera, the port and the session: end as by Ctrl-C, or at once if that does not work."""
-    while os.getppid() == parent:
-        time.sleep(poll_s)
-    os.kill(os.getpid(), signal.SIGINT)
-    with contextlib.suppress(Exception):  # the output may have gone with the launcher
-        print("the launcher is gone: stopping", flush=True)
-    time.sleep(wait_s)
-    os._exit(1)
+READERS = ("vision", "glyph", "hybrid", "portable")
+
+
+def text_reader(name: str):
+    """What reads free text: Apple Vision for `hybrid`, RapidOCR for `portable`."""
+    if name == "portable":
+        from dlns_live.vision.rapid import RapidReader
+
+        return RapidReader()
+    from dlns_live.vision.reader import VisionReader
+
+    return VisionReader()
 
 
 def build_reader(name: str):
-    if name == "vision":
-        from dlns_live.vision.reader import VisionReader
-
-        return VisionReader()
+    """Numbers are read by the glyph reader; match ID and team names by a text reader."""
     try:
+        if name == "vision":
+            return text_reader(name)
         from dlns_live.vision.glyph import GlyphReader, HybridReader
+
+        glyph = GlyphReader.load_default()
+        return glyph if name == "glyph" else HybridReader(glyph, text_reader(name))
     except ImportError as exc:
         raise SystemExit(
-            f"--reader {name} needs dlns_live.vision.glyph, which this checkout does not "
-            "have. Use --reader vision (macOS)."
+            f"--reader {name} cannot be used here ({exc}). Use --reader portable, or on macOS "
+            "--reader vision."
         ) from exc
-
-    glyph = GlyphReader.load_default()
-    if name == "glyph":
-        return glyph
-    from dlns_live.vision.reader import VisionReader
-
-    return HybridReader(glyph, VisionReader())
 
 
 def default_reader() -> str:
-    try:
-        import dlns_live.vision.glyph  # noqa: F401
-    except ImportError:
-        return "vision"
-    return "hybrid" if sys.platform == "darwin" else "glyph"
+    """Apple Vision exists only on macOS; the portable reader matched it on six games
+    (docs/reports/text-readers.md)."""
+    return "hybrid" if sys.platform == "darwin" else "portable"
 
 
 def load_minimap():
@@ -240,14 +233,19 @@ def load_minimap():
     return MinimapReader.load_default(), StructureTracker
 
 
-def load_postgame():
-    """The scoreboard reader needs Apple Vision; without it match ends are not read."""
-    try:
-        from dlns_live.vision.postgame import PostGameReader
-
-        return PostGameReader()
-    except ImportError:
+def load_postgame(reader: str | None = None):
+    """The scoreboard reader that goes with a text reader. The glyph reader alone reads no
+    scoreboard: match ends are then not seen."""
+    reader = reader or default_reader()
+    if reader == "glyph":
         return None
+    if reader == "portable":
+        from dlns_live.vision.rapid import RapidPostGameReader
+
+        return RapidPostGameReader()
+    from dlns_live.vision.postgame import PostGameReader
+
+    return PostGameReader()
 
 
 def load_win_model(name: str | None):
@@ -294,7 +292,7 @@ def main(argv: list[str] | None = None) -> None:
         help="pace a file like a live feed and drop frames when behind",
     )
     ap.add_argument("--layout", default="dlns_2026", choices=sorted(PROFILES))
-    ap.add_argument("--reader", default=None, choices=["vision", "glyph", "hybrid"])
+    ap.add_argument("--reader", default=None, choices=READERS)
     ap.add_argument("--model", default=None, help="model directory or name; 'none' disables")
     ap.add_argument("--no-minimap", action="store_true")
     ap.add_argument("--no-extras", action="store_true", help="first-iteration readers only")
@@ -325,8 +323,12 @@ def main(argv: list[str] | None = None) -> None:
     )
     ap.add_argument(
         "--stop-with-parent",
-        action="store_true",
-        help="stop when the process that started this one is gone (used by dlns_live.live)",
+        type=int,
+        nargs="?",
+        const=0,
+        metavar="PID",
+        help="stop when this process, or the one that started this one, is gone (used by "
+        "dlns_live.live)",
     )
     ap.add_argument(
         "--linger",
@@ -337,11 +339,10 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     if args.resume and args.fresh:
         ap.error("--resume continues a stored session and --fresh discards it: give one")
-    if args.stop_with_parent:
-        # A launcher in the background (`nohup … &`) hands down an ignored SIGINT, which is how
-        # it asks this process to end: it then waited 10 s and killed it.
-        signal.signal(signal.SIGINT, signal.default_int_handler)
-        threading.Thread(target=stop_with_parent, args=(os.getppid(),), daemon=True).start()
+    process.plain_output()
+    if args.stop_with_parent is not None:
+        process.follow_parent(args.stop_with_parent or None)
+        process.take_children_along()
 
     source_id, kind = source_id_for(args.source)
     source_id = args.source_id or source_id
@@ -413,7 +414,7 @@ def _run(args, store: Store, source_id: str, kind: str, last_stored, buffer) -> 
         build_reader(reader_name),
         dead_model=DeadClassifier.load_default(),
         minimap=None if args.no_minimap else load_minimap(),
-        postgame=load_postgame(),
+        postgame=load_postgame(reader_name),
         model=model,
         fps=args.fps,
         live_capture=kind == "device" or args.live,

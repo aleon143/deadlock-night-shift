@@ -74,7 +74,7 @@ def restart(tmp_path, monkeypatch):
     db = tmp_path / "live.sqlite"
     monkeypatch.setattr(run, "dashboard_registry_dir", lambda: tmp_path / "no-registry")
     monkeypatch.setattr(run, "build_reader", lambda name: ScriptedReader())
-    monkeypatch.setattr(run, "load_postgame", lambda: None)
+    monkeypatch.setattr(run, "load_postgame", lambda reader: None)
     monkeypatch.setattr(run, "LiveBuffer", WholeBacklog)
     monkeypatch.setattr(pipeline_module, "_archived_start", lambda match_id: None)  # no archive
     opened = []

@@ -81,7 +81,7 @@ class Store:
             path = registry_dir / name
             if not path.exists():
                 return []
-            with open(path, newline="") as fh:
+            with open(path, encoding="utf-8", newline="") as fh:
                 return list(csv.DictReader(fh))
 
         for r in rows("teams.csv"):

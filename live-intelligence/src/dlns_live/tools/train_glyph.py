@@ -158,7 +158,7 @@ def load_split(root: Path, name: str) -> list[list[FieldRec]]:
         return []
     seen: set[float] = set()
     frames: list[list[FieldRec]] = []
-    with open(base / "obs.jsonl") as fh:
+    with open(base / "obs.jsonl", encoding="utf-8") as fh:
         for line in fh:
             try:
                 obs = json.loads(line)
@@ -637,7 +637,7 @@ def cmd_collect(args) -> None:
     reader = VisionReader()
     source = FfmpegSource(args.video, fps=args.fps, start_s=args.start, duration_s=args.duration)
     kept = 0
-    with open(out / "obs.jsonl", "a") as fh:
+    with open(out / "obs.jsonl", "a", encoding="utf-8") as fh:
         for frame in source:
             obs = read_hud(frame.image, frame.video_time_s, DLNS_2026, reader)
             if not obs.in_game:

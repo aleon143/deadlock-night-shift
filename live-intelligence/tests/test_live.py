@@ -10,7 +10,7 @@ import time
 
 import pytest
 
-from dlns_live import live
+from dlns_live import live, process
 from dlns_live.db.store import Store
 from dlns_live.run import origin_for
 
@@ -209,16 +209,17 @@ def test_a_broken_playlist_reply_is_no_end(reply):
 @pytest.mark.parametrize("output", [None, subprocess.PIPE])  # a pipe breaks with the launcher
 def test_an_analyzer_stops_when_its_launcher_is_gone(tmp_path, output):
     child = (
-        "import os, sys, threading, time\n"
-        "from dlns_live.run import stop_with_parent\n"
-        "threading.Thread(target=stop_with_parent, args=(os.getppid(), 0.05), daemon=True).start()"
-        f"\nopen({str(tmp_path / 'pid')!r}, 'w').write(str(os.getpid()))\n"
+        "import os, sys, time\n"
+        "from dlns_live.process import follow_parent\n"
+        "follow_parent(int(sys.argv[1]))\n"
+        f"open({str(tmp_path / 'pid')!r}, 'w').write(str(os.getpid()))\n"
         "try:\n    time.sleep(60)\nexcept KeyboardInterrupt:\n"
         f"    open({str(tmp_path / 'said')!r}, 'w').write('stopped')\n"
     )
     launcher = (
-        "import subprocess, sys, time\n"
-        f"subprocess.Popen([sys.executable, '-c', {child!r}], start_new_session=True)\n"
+        "import os, sys, time\n"
+        "from dlns_live import process\n"
+        f"process.start([sys.executable, '-c', {child!r}, str(os.getpid())])\n"
         "time.sleep(60)"
     )
     p = subprocess.Popen([sys.executable, "-c", launcher], stdout=output, stderr=output)
@@ -279,6 +280,7 @@ def set_up(monkeypatch, tmp_path):
     monkeypatch.setattr(live, "port_free", lambda host, port: True)
     monkeypatch.setattr(live, "load_win_model", lambda name: None)
     monkeypatch.setattr(live, "load_minimap", lambda: None)
+    monkeypatch.setattr(live, "text_reader", lambda name: None)
     started = []
     monkeypatch.setattr(live.Supervisor, "run", lambda self, resume: started.append(resume) or 0)
     monkeypatch.setattr(signal, "signal", lambda *a: None)
@@ -367,6 +369,7 @@ def test_a_camera_that_is_off_is_noticed_by_its_still_picture(monkeypatch, tmp_p
     monkeypatch.setattr(live, "port_free", lambda host, port: True)
     monkeypatch.setattr(live, "load_win_model", lambda name: None)
     monkeypatch.setattr(live, "load_minimap", lambda: None)
+    monkeypatch.setattr(live, "text_reader", lambda name: None)
 
     class Feed(list):
         def cancel(self):
@@ -392,6 +395,46 @@ def test_a_camera_that_is_off_is_noticed_by_its_still_picture(monkeypatch, tmp_p
     assert "warn  source: device:7 gives a picture that does not move" in capsys.readouterr().out
 
 
+def alive(pid):
+    if not process.WINDOWS:
+        return subprocess.run(["ps", "-p", str(pid)], capture_output=True).returncode == 0
+    found = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True)
+    return str(pid) in found.stdout
+
+
+@pytest.mark.parametrize("how", ["killed by the launcher", "dies"])
+def test_what_an_analyzer_started_ends_with_it(tmp_path, how):
+    """An ffmpeg left behind would keep the stream, or the camera, open."""
+    code = (
+        "import os, subprocess, sys, time\n"
+        "from dlns_live import process\n"
+        "process.take_children_along()\n"
+        "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'])\n"
+        f"open({str(tmp_path / 'pid.part')!r}, 'w').write(str(p.pid))\n"
+        f"os.replace({str(tmp_path / 'pid.part')!r}, {str(tmp_path / 'pid')!r})\n"
+        + ("os._exit(1)" if how == "dies" else "time.sleep(120)")
+    )
+    child = process.start([sys.executable, "-c", code])
+    end = time.monotonic() + 60
+    while not (tmp_path / "pid").exists() and time.monotonic() < end:
+        time.sleep(0.05)
+    if how == "dies":
+        child.wait(30)
+    process.kill_tree(child)  # the launcher does this after a crash too
+    child.wait(30)
+    pid = int((tmp_path / "pid").read_text())
+    while alive(pid) and time.monotonic() < end:
+        time.sleep(0.05)
+    assert not alive(pid)
+
+
+def test_a_port_in_use_is_not_free():
+    import socket
+
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        assert not live.port_free("127.0.0.1", server.getsockname()[1])
+
+
 def test_an_analyzer_started_from_the_background_still_ends_on_sigint():
     """A shell starts a background job with SIGINT ignored, and children inherit that."""
     code = (
@@ -403,9 +446,12 @@ def test_an_analyzer_started_from_the_background_still_ends_on_sigint():
         "try:\n    run.main(['--source', 'device:7', '--stop-with-parent'])\n"
         "except KeyboardInterrupt:\n    print('stopped')"
     )
-    p = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True)
+    flags = subprocess.CREATE_NEW_PROCESS_GROUP if process.WINDOWS else 0
+    p = subprocess.Popen(
+        [sys.executable, "-c", code], stdout=subprocess.PIPE, text=True, creationflags=flags
+    )
     assert p.stdout.readline() == "ready\n"
-    p.send_signal(signal.SIGINT)
+    process.ask_to_stop(p)
     try:
         assert p.communicate(timeout=20)[0] == "stopped\n"
     finally:

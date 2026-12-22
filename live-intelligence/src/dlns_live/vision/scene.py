@@ -128,11 +128,11 @@ class SceneModel:
         return cls(d["mean"], d["scale"], d["coef"], d["intercept"], d["labels"])
 
     def save(self, path: Path) -> None:
-        path.write_text(json.dumps(self.to_json()))
+        path.write_text(json.dumps(self.to_json()), encoding="utf-8")
 
     @classmethod
     def load(cls, path: Path = MODEL_PATH) -> SceneModel:
-        return cls.from_json(json.loads(Path(path).read_text()))
+        return cls.from_json(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 @lru_cache(maxsize=2)

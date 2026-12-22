@@ -29,9 +29,17 @@ from pathlib import Path
 
 import numpy as np
 
+from dlns_live import process
 from dlns_live.config import DATA_ROOT
 from dlns_live.db.store import Store
-from dlns_live.run import load_minimap, load_win_model, resume_target, source_id_for
+from dlns_live.run import (
+    default_reader,
+    load_minimap,
+    load_win_model,
+    resume_target,
+    source_id_for,
+    text_reader,
+)
 from dlns_live.video.source import open_source
 
 PROBE_WAIT_S = 20.0  # for one frame of the source; the first start may ask for permission
@@ -112,7 +120,9 @@ def probe(source: str, wait_s: float = PROBE_WAIT_S, *, moves: bool = False) -> 
 
 def port_free(host: str, port: int) -> bool:
     with socket.socket() as s:
-        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        # On Windows SO_REUSEADDR would let two programs share the port.
+        option = "SO_EXCLUSIVEADDRUSE" if process.WINDOWS else "SO_REUSEADDR"
+        s.setsockopt(socket.SOL_SOCKET, getattr(socket, option), 1)
         try:
             s.bind((host, port))
         except OSError:
@@ -152,6 +162,12 @@ def check(source: str, host: str, port: int, db: Path, model: str | None) -> boo
         line(True if found else None, "minimap", "ready" if found else "no reader: no structures")
     except Exception as exc:
         line(False, "minimap", f"cannot be loaded: {exc}")
+    try:
+        name = default_reader()
+        text_reader(name)
+        line(True, "text", f"reader {name} ready")
+    except Exception as exc:
+        line(False, "text", f"no reader for match ID and team names: {exc}")
     gb = shutil.disk_usage(next(p for p in (db, *db.parents) if p.exists())).free / 1e9
     line(True if gb >= FREE_DISK_GB else None, "disk", f"{gb:.0f} GB free")
     return good
@@ -238,18 +254,16 @@ class Supervisor:
             self.sleep(self.poll_s)
 
     def stop_child(self, *, gently: bool = False) -> None:
-        """End the child and what it started (ffmpeg): it has a process group of its own."""
+        """End the child and what it started (ffmpeg): see `process.kill_tree`."""
         child, self.child = self.child, None
         if child is None:
             return
         if gently and child.poll() is None:
-            with contextlib.suppress(OSError):
-                os.kill(child.pid, signal.SIGINT)
+            process.ask_to_stop(child)
             # A second Ctrl-C while waiting ends the wait, not the clean-up.
             with contextlib.suppress(subprocess.TimeoutExpired, KeyboardInterrupt):
                 child.wait(STOP_WAIT_S)
-        with contextlib.suppress(OSError):
-            os.killpg(child.pid, signal.SIGKILL)
+        process.kill_tree(child)
         child.wait()
 
     def comes_back(self, until: float) -> bool:
@@ -266,9 +280,7 @@ class Supervisor:
         try:
             while True:
                 began = time.monotonic()
-                self.child = subprocess.Popen(
-                    self.command(self.session, resume), start_new_session=True
-                )
+                self.child = process.start(self.command(self.session, resume))
                 what, worked = self.watch(resume)
                 self.stop_child()
                 if until is None or time.monotonic() - began >= self.back_s:
@@ -365,6 +377,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", default=None)
     ap.add_argument("rest", nargs="*", help="after --: more options for dlns_live.run")
     args = ap.parse_args(argv)
+    process.plain_output()
     if source_id_for(args.source)[1] == "file":
         ap.error("this is for a device or a live stream; use dlns_live.run for a video file")
 
@@ -383,7 +396,7 @@ def main(argv: list[str] | None = None) -> int:
 
     def command(session: str, resume: bool) -> list[str]:
         cmd = [sys.executable, "-m", "dlns_live.run", "--source", args.source, "--serve"]
-        cmd += ["--keep-open", "--stop-with-parent"]
+        cmd += ["--keep-open", "--stop-with-parent", str(os.getpid())]
         cmd += ["--host", args.host, "--port", str(args.port), "--db", args.db]
         cmd += ["--source-id", session, *(["--model", args.model] if args.model else [])]
         return cmd + (["--resume"] if resume else []) + args.rest
@@ -419,9 +432,8 @@ def main(argv: list[str] | None = None) -> int:
     def terminate(*_) -> None:
         raise KeyboardInterrupt
 
-    signal.signal(signal.SIGTERM, terminate)
-    if signal.getsignal(signal.SIGHUP) != signal.SIG_IGN:  # ignored under nohup
-        signal.signal(signal.SIGHUP, terminate)  # the terminal was closed
+    for wanted in process.stop_signals():  # also: the terminal was closed
+        signal.signal(wanted, terminate)
     return supervisor.run(args.resume)
 
 

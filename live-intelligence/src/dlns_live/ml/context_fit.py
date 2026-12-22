@@ -40,7 +40,7 @@ CV_FOLDS = 5
 
 
 def known_teams(registry: Path) -> set[str]:
-    with open(registry / "teams.csv", newline="") as fh:
+    with open(registry / "teams.csv", encoding="utf-8", newline="") as fh:
         return {row["team_id"] for row in csv.DictReader(fh)}
 
 

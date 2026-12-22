@@ -98,7 +98,7 @@ def read_manual(stem: str) -> dict[float, str]:
     out: dict[float, str] = {}
     if not path.exists():
         return out
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             out[float(row["t"])] = row["label"]
     return out
@@ -108,7 +108,7 @@ def read_spans(stem: str) -> list[tuple[float, float, str]]:
     path = LABEL_DIR / f"{stem}_spans.csv"
     if not path.exists():
         return []
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         return [(float(r["start"]), float(r["end"]), r["label"]) for r in csv.DictReader(fh)]
 
 

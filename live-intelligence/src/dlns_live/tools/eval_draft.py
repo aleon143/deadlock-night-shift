@@ -51,7 +51,7 @@ def truth(match_id: int, registry: Path | None = None) -> dict:
     """{"picks": {faction: [ids]}, "bans": {faction: [ids]}} from drafts.csv."""
     out: dict = {"picks": {"amber": [], "sapphire": []}, "bans": {"amber": [], "sapphire": []}}
     path = (registry or dashboard_registry_dir()) / "drafts.csv"
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             if int(row["match_id"]) == match_id:
                 out["picks" if row["kind"] == "pick" else "bans"][row["side"]].append(
@@ -66,7 +66,7 @@ def prior_pool(match_id: int, registry: Path | None = None) -> list[int]:
     """Heroes drafted in league matches before `match_id` (match IDs grow with time): the
     hero pool a live reader could know of, without the evaluated match's own draft."""
     path = (registry or dashboard_registry_dir()) / "drafts.csv"
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         return sorted(
             {int(r["hero_id"]) for r in csv.DictReader(fh) if int(r["match_id"]) < match_id}
         )

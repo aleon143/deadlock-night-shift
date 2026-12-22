@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import sys
 import threading
 import time
 from collections import deque
@@ -52,6 +53,7 @@ class FfmpegSource:
     start_s:   seek before decoding (fast, keyframe based, then exact).
     realtime:  pace reading at the source's native rate (simulates a live feed from a file).
     hwaccel:   use VideoToolbox decoding on macOS; falls back to software if ffmpeg refuses.
+               Other systems decode in software.
     """
 
     def __init__(
@@ -73,7 +75,7 @@ class FfmpegSource:
         self.start_s = start_s
         self.duration_s = duration_s
         self.realtime = realtime
-        self.hwaccel = hwaccel
+        self.hwaccel = hwaccel and sys.platform == "darwin"
         self._proc: subprocess.Popen[bytes] | None = None
         self._cancelled = False
 
@@ -164,7 +166,8 @@ def redact(text: str) -> str:
 
 
 class DeviceSource:
-    """A capture device opened with OpenCV (AVFoundation on macOS), e.g. OBS Virtual Camera."""
+    """A capture device opened with OpenCV (AVFoundation on macOS, DirectShow on
+    Windows, where the OBS Virtual Camera is known only to DirectShow)."""
 
     def __init__(self, device: int, *, fps: float = 2.0, width: int = 1920, height: int = 1080):
         self.device = device
@@ -175,7 +178,8 @@ class DeviceSource:
     def __iter__(self) -> Iterator[Frame]:
         import cv2
 
-        cap = cv2.VideoCapture(self.device)
+        backend = cv2.CAP_DSHOW if sys.platform == "win32" else cv2.CAP_ANY
+        cap = cv2.VideoCapture(self.device, backend)
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
         if not cap.isOpened():
@@ -297,7 +301,9 @@ class LiveBuffer:
     def __iter__(self) -> Iterator[Frame]:
         while True:
             with self._cond:
-                self._cond.wait_for(lambda: self._frames or self._done)
+                # In steps: on Windows a wait without an end cannot be interrupted.
+                while not self._cond.wait_for(lambda: self._frames or self._done, 0.5):
+                    pass
                 if not self._frames:
                     if self._failure is not None:
                         raise self._failure

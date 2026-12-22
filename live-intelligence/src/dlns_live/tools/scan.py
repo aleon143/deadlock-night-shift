@@ -101,7 +101,7 @@ def main(argv: list[str] | None = None) -> None:
 def _scan(source, args, layout, reader, out: Path, part: Path) -> None:
     started = time.time()
     n = in_game = 0
-    with open(part, "w") as fh:
+    with open(part, "w", encoding="utf-8") as fh:
         for frame in source:
             static = n % args.static_every == 0
             obs = read_hud(frame.image, frame.video_time_s, layout, reader, read_static=static)
