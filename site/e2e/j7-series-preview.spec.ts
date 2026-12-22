@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { PageHeadToHead, PageSeries } from '../src/lib/contracts.gen';
+import type { PageHeadToHead, PageMatch, PageSeries } from '../src/lib/contracts.gen';
 import { expectNoSeriousViolations, waitForIslands } from './entity-helpers';
 import { fixture } from './journey-utils';
 
@@ -18,6 +18,9 @@ test.describe('J7 event → series preview → game', () => {
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: series.series.event.name })).toBeVisible();
     await waitForIslands(page);
+
+    // The series' own games come first, the head-to-head last (owner 2026-12-22).
+    await expect(page.locator('main h2')).toHaveText(['Games', 'Recent form', 'Rosters', 'Head-to-head']);
 
     // Head-to-head going in: the earlier meeting is listed.
     const earlier = page.getByRole('list', { name: `Earlier series between ${title}` });
@@ -45,6 +48,32 @@ test.describe('J7 event → series preview → game', () => {
     // The match page links back to its series.
     await page.getByRole('link', { name: 'Series preview and result' }).click();
     await expect(page).toHaveURL(new RegExp(`/series/${SERIES}/$`));
+  });
+
+  test('game cards show the score line and open the match from anywhere on the card', async ({ page }) => {
+    await page.goto(`/series/${SERIES}/`);
+    const cards = page.getByRole('list', { name: 'Games of this series' }).locator('.game-card');
+    await expect(cards).toHaveCount(series.series.games.length);
+    for (const [i, game] of series.series.games.entries()) {
+      const match = fixture<PageMatch>(`pages/match/${game.match_id}.json`);
+      const card = cards.nth(i);
+      const teams = card.locator('.team');
+      await expect(teams).toHaveCount(2);
+      for (const [t, team] of [series.series.team_a, series.series.team_b].entries()) {
+        const side = match.sides.find((s) => s.team?.team_id === team.team_id);
+        if (!side) throw new Error('side missing');
+        await expect(teams.nth(t)).toContainText(team.name);
+        await expect(teams.nth(t)).toContainText(`${side.totals.kills} kills`);
+        await expect(teams.nth(t).locator('.heroes li')).toHaveCount(6);
+        await expect(teams.nth(t)).toHaveAttribute('data-outcome', side.won ? 'won' : 'lost');
+      }
+      await expect(card.locator('.mvp')).toContainText(match.mvp.player.name);
+    }
+    // The link is the heading, stretched over the card: clicking a corner opens the match.
+    const box = await cards.first().boundingBox();
+    if (!box) throw new Error('no card box');
+    await page.mouse.click(box.x + box.width - 12, box.y + box.height - 12);
+    await expect(page).toHaveURL(new RegExp(`/match/${series.series.games[0]?.match_id}/$`));
   });
 
   test('team page → head-to-head page', async ({ page }) => {

@@ -1,0 +1,176 @@
+---
+/**
+ * The games of a series as overview cards (owner 2026-12-22): both teams with kills, souls and
+ * heroes, the winner marked, and the game's MVP. The whole card opens the match page; the link is
+ * the card's heading, stretched over it, so screen readers hear a short name. A game without a
+ * match page is a plain card with its status.
+ */
+import MvpBadge from './MvpBadge.svelte';
+import ResultTag from './ResultTag.astro';
+import { formatInt, formatSouls } from '../lib/format';
+import { assetHref } from '../lib/nav';
+import type { GameCard } from '../lib/series-games';
+
+interface Props {
+  games: GameCard[];
+}
+const { games } = Astro.props;
+---
+
+<ol class="game-cards" aria-label="Games of this series">
+  {
+    games.map((g) => (
+      <li class:list={['card', 'game-card', { 'card-link': g.href }]}>
+        <div class="top">
+          <h3>{g.href ? <a href={g.href}>{g.label}</a> : g.label}</h3>
+          <span class="muted num">{g.note}</span>
+        </div>
+        {g.teams.length > 0 ? (
+          <div class="teams">
+            <span class="cols muted" aria-hidden="true"><span>Kills</span><span>Souls</span></span>
+            {g.teams.map((t) => (
+              <div class="team" data-outcome={t.won ? 'won' : 'lost'}>
+                <span class="who">
+                  {t.logo && <img class="logo" src={assetHref(t.logo)} alt="" width="20" height="20" loading="lazy" />}
+                  <span class="name">{t.name}</span>
+                  {t.won && <><ResultTag decorative /><span class="visually-hidden"> won</span></>}
+                </span>
+                <span class="num">{formatInt(t.kills)}<span class="visually-hidden"> kills</span></span>
+                <span class="num">{formatSouls(t.souls)}<span class="visually-hidden"> souls</span></span>
+                <ul class="heroes" aria-label={`${t.name} heroes`}>
+                  {t.heroes.map((h) => (
+                    <li>{h.portrait ? <img src={assetHref(h.portrait)} alt={h.name} title={h.name} width="28" height="28" loading="lazy" /> : <span class="muted">{h.name}</span>}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ) : (
+          g.winner && <p class="line">{g.winner}</p>
+        )}
+        {g.mvp && (
+          <p class="line mvp">
+            <MvpBadge estimated={g.mvp.estimated} />
+            <span>{g.mvp.player}</span> <span class="muted">{g.mvp.hero}</span>
+          </p>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .game-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .game-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+  .top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    letter-spacing: 0;
+  }
+  h3 a {
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  h3 a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  h3 a::after {
+    content: ' ›';
+  }
+  .teams {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+  }
+  .cols,
+  .team {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  .cols {
+    font-size: var(--text-xs);
+    text-align: end;
+  }
+  .cols > :first-child {
+    grid-column: 2;
+  }
+  .team {
+    row-gap: var(--space-2);
+  }
+  .team > .num {
+    text-align: end;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .logo {
+    flex: none;
+    object-fit: contain;
+  }
+  .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .team[data-outcome='won'] .name {
+    color: var(--win);
+    font-weight: 700;
+  }
+  .team[data-outcome='lost'] .name {
+    color: var(--text-muted);
+  }
+  .heroes {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .heroes img {
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .line {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .mvp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+</style>

@@ -529,7 +529,6 @@ export interface GameLink {
   winner: string | null;
   /** The remaining detail parts joined by " · ". */
   rest: string;
-  side: Side | null;
 }
 
 const STATUS_TEXT: Record<GameSummary['status'], string> = {
@@ -558,7 +557,6 @@ export function gameLinks(games: readonly GameSummary[]): GameLink[] {
       detail: parts.join(' · '),
       winner,
       rest: rest.join(' · '),
-      side: game.winning_side,
     };
   });
 }
