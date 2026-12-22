@@ -19,8 +19,8 @@ const at = (day: number, over: Partial<SeriesSummary> = {}): SeriesSummary => ({
 describe('recentFormRows', () => {
   it('scores each series from the team\'s point of view, whichever side it is listed on', () => {
     // Buff Enjoyers 1, Abrahams 2.
-    expect(recentFormRows([newest], 'abrahams')[0]?.cells).toMatchObject({ score: '2–1', result: { text: 'Won', outcome: 'won' }, opponent: { text: 'Buff Enjoyers' } });
-    expect(recentFormRows([newest], 'buff-enjoyers')[0]?.cells).toMatchObject({ score: '1–2', result: { text: 'Lost', outcome: 'lost' }, opponent: { text: 'Abrahams' } });
+    expect(recentFormRows([newest], 'abrahams')[0]?.cells).toMatchObject({ result: { text: 'Won', sub: '2–1', outcome: 'won' }, opponent: { text: 'Buff Enjoyers' } });
+    expect(recentFormRows([newest], 'buff-enjoyers')[0]?.cells).toMatchObject({ result: { text: 'Lost', sub: '1–2', outcome: 'lost' }, opponent: { text: 'Abrahams' } });
   });
 
   it('keeps the five latest, newest first, and skips series that never started', () => {
@@ -30,7 +30,7 @@ describe('recentFormRows', () => {
 
   it('a series without a counted result is neither a win nor a loss', () => {
     const [row] = recentFormRows([at(2, { winner: null, result_source: 'none', status: 'unresolved' })], 'abrahams');
-    expect(row?.cells.result).toEqual({ text: 'No result' });
+    expect(row?.cells.result).toEqual({ text: 'No result', sub: '2–1' });
   });
 
   it('links the series, and leaves out the stage label "Other"', () => {

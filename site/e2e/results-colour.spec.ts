@@ -109,8 +109,8 @@ test.describe('result colours', () => {
     await expect(lost).toHaveCount(1);
     for (let i = 0; i < 3; i++) expect(await prop(won.nth(i), 'color')).toBe(WIN);
     expect(await prop(lost.first(), 'color')).toBe(LOSS);
-    await expect(won.first()).toHaveText('Won');
-    await expect(lost.first()).toHaveText('Lost');
+    await expect(won.first()).toHaveText(/^\s*Won\s*2–1\s*$/);
+    await expect(lost.first()).toHaveText(/^\s*Lost\s*0–2\s*$/);
   });
 
   test('team page: recent form shows its result and score on a phone', async ({ page }) => {
@@ -119,7 +119,8 @@ test.describe('result colours', () => {
     await waitForIslands(page);
     const form = page.getByRole('table', { name: /^Last \d series$/ });
     await form.scrollIntoViewIfNeeded();
-    for (const name of ['Result', 'Score', 'Opponent']) {
+    await expect(form.getByRole('row').nth(1)).toContainText(/Won\s*2–1/);
+    for (const name of ['Result', 'Opponent']) {
       const box = await form.getByRole('columnheader', { name }).boundingBox();
       if (!box) throw new Error(`${name} has no box`);
       expect(box.x + box.width, name).toBeLessThanOrEqual(375);
