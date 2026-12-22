@@ -17,6 +17,8 @@ import time
 from collections.abc import Callable
 
 WINDOWS = sys.platform == "win32"
+CLOSE_WAIT_S = 4.0  # Windows gives a program 5 s when its console window is closed
+_on_break = None
 _job: int | None = None  # Windows: closed by the system when this process ends, however it ends
 
 
@@ -145,6 +147,26 @@ def stop_with_parent(parent: int, poll_s: float = 1.0, wait_s: float = 10.0) -> 
     os._exit(1)
 
 
+def _break_as_ctrl_c() -> None:
+    """Take Ctrl-Break, and a console window that is closed, as Ctrl-C. Python's own SIGBREAK
+    handler would not do: it cannot wake a main thread that sleeps or waits."""
+    global _on_break
+    import ctypes
+    from ctypes import wintypes as w
+
+    @ctypes.WINFUNCTYPE(w.BOOL, w.DWORD)
+    def on_event(event: int) -> bool:  # called on a thread of its own
+        if event == 0:
+            return False  # Ctrl-C itself: Python handles it
+        signal.raise_signal(signal.SIGINT)
+        if event != 1:
+            time.sleep(CLOSE_WAIT_S)  # the system ends the process when this returns
+        return True
+
+    _on_break = on_event  # must outlive this call
+    ctypes.WinDLL("kernel32").SetConsoleCtrlHandler(on_event, True)
+
+
 def follow_parent(parent: int | None = None) -> None:
     """For a program started by `start`: end on Ctrl-C, on Ctrl-Break and with process `parent`
     (by default the one that started this one; on Windows that is not the launcher itself when
@@ -153,7 +175,7 @@ def follow_parent(parent: int | None = None) -> None:
     # asks this process to end: it then waited 10 s and killed it.
     signal.signal(signal.SIGINT, signal.default_int_handler)
     if WINDOWS:
-        signal.signal(signal.SIGBREAK, signal.default_int_handler)
+        _break_as_ctrl_c()
     threading.Thread(target=stop_with_parent, args=(parent or os.getppid(),), daemon=True).start()
 
 

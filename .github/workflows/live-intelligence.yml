@@ -1,6 +1,6 @@
 # Tests of the live-intelligence research project (live-intelligence/). They run on Windows, which
-# nobody here develops on, and on macOS, where the broadcast analyzer runs today. Not a required
-# check, and no part of the dashboard's CI.
+# nobody here develops on; on macOS they run by hand. Not a required check, and no part of the
+# dashboard's CI.
 name: Live intelligence
 
 on:
@@ -18,11 +18,7 @@ concurrency:
 
 jobs:
   test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     timeout-minutes: 30
     defaults:
       run:

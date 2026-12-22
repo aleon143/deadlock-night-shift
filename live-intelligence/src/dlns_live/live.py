@@ -40,7 +40,7 @@ from dlns_live.run import (
     source_id_for,
     text_reader,
 )
-from dlns_live.video.source import open_source
+from dlns_live.video.source import camera_names, open_source
 
 PROBE_WAIT_S = 20.0  # for one frame of the source; the first start may ask for permission
 # Nothing published for this long, after something was: the analyzer hangs. A camera delivers
@@ -354,6 +354,18 @@ def playlist_over(source: str) -> bool:
     return False
 
 
+def list_cameras() -> int:
+    if not process.WINDOWS:
+        say("only Windows can list them: try device:0, device:1, ... with --check")
+        return 1
+    names = camera_names()
+    for n, name in enumerate(names):
+        print(f"  device:{n}  {name}", flush=True)
+    if not names:
+        say("no camera found: is the OBS Virtual Camera installed?")
+    return 0 if names else 1
+
+
 def last_session(db: Path, source: str, named: str | None) -> tuple[str | None, str]:
     """The session `--resume` would continue, or why there is none."""
     store = Store(db)
@@ -367,7 +379,8 @@ def last_session(db: Path, source: str, named: str | None) -> tuple[str | None, 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--source", required=True, help="device:<n> or a live stream URL")
+    ap.add_argument("--source", help="device:<n> or a live stream URL")
+    ap.add_argument("--cameras", action="store_true", help="Windows: list the cameras and stop")
     ap.add_argument("--check", action="store_true", help="check the set-up and stop")
     ap.add_argument("--resume", action="store_true", help="go on with the source's last session")
     ap.add_argument("--source-id", default=None, help="name the session (default: a new ID)")
@@ -378,6 +391,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("rest", nargs="*", help="after --: more options for dlns_live.run")
     args = ap.parse_args(argv)
     process.plain_output()
+    if args.cameras:
+        return list_cameras()
+    if args.source is None:
+        ap.error("--source is needed: device:<n> or a live stream URL")
     if source_id_for(args.source)[1] == "file":
         ap.error("this is for a device or a live stream; use dlns_live.run for a video file")
 

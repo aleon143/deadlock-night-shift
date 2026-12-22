@@ -320,6 +320,24 @@ class LiveBuffer:
         self._thread.join(timeout=3.0)
 
 
+def camera_names() -> list[str]:
+    """Windows: the names of the cameras, in the order of their `device:<n>` numbers. Both
+    ffmpeg and OpenCV list them as DirectShow does."""
+    out = subprocess.run(
+        [ffmpeg_exe(), "-hide_banner", "-list_devices", "true", "-f", "dshow", "-i", "dummy"],
+        capture_output=True,
+        timeout=20,
+    ).stderr.decode(errors="replace")
+    return parse_cameras(out)
+
+
+def parse_cameras(listing: str) -> list[str]:
+    """ffmpeg marks a camera `(video)`, or `(none)` when it could not ask it what it gives."""
+    return re.findall(
+        r'^\[[^\]]*\]\s+"([^"]+)" \((?:video|none|audio, video|video, audio)\)', listing, re.M
+    )
+
+
 def open_source(spec: str, **kwargs) -> FfmpegSource | DeviceSource:
     """`device:0` opens a capture device; anything else goes to ffmpeg."""
     if spec.startswith("device:"):

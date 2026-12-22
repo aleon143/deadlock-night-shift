@@ -130,3 +130,14 @@ class ScriptedReader:
                 out.append(Reading(self.names[name_i], 1.0))
                 name_i += 1
         return out
+
+
+def alive(pid):
+    """Whether a process runs. (On Windows `os.kill(pid, 0)` would send it a Ctrl-C.)"""
+    import subprocess
+    import sys
+
+    if sys.platform != "win32":
+        return subprocess.run(["ps", "-p", str(pid)], capture_output=True).returncode == 0
+    found = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True)
+    return str(pid) in found.stdout

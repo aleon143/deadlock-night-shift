@@ -2,6 +2,7 @@
 analyzer here is a small script that plays a part: no camera, model or service."""
 
 import json
+import os
 import signal
 import subprocess
 import sys
@@ -9,6 +10,7 @@ import textwrap
 import time
 
 import pytest
+from helpers import alive
 
 from dlns_live import live, process
 from dlns_live.db.store import Store
@@ -249,12 +251,14 @@ def test_a_hanging_camera_analyzer_is_replaced_within_the_kill_count_limit():
 def test_ctrl_c_stops_the_analyzer_too(tmp_path):
     out = tmp_path / "said"
     code = f"""
-import signal, sys, time
-def bye(*_):
-    open({str(out)!r}, "w").write("stopped"); sys.exit(0)
-signal.signal(signal.SIGINT, bye)
+import time
+from dlns_live.process import follow_parent
+follow_parent({os.getpid()})
 open({str(tmp_path / "up")!r}, "w").close()
-time.sleep(600)
+try:
+    time.sleep(600)
+except KeyboardInterrupt:
+    open({str(out)!r}, "w").write("stopped")
 """
     waited = []
 
@@ -393,13 +397,6 @@ def test_a_camera_that_is_off_is_noticed_by_its_still_picture(monkeypatch, tmp_p
         live.main(["--source", SOURCE, "--check", "--db", str(tmp_path / "x.sqlite")]) == 0
     )  # a still picture may be meant
     assert "warn  source: device:7 gives a picture that does not move" in capsys.readouterr().out
-
-
-def alive(pid):
-    if not process.WINDOWS:
-        return subprocess.run(["ps", "-p", str(pid)], capture_output=True).returncode == 0
-    found = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True)
-    return str(pid) in found.stdout
 
 
 @pytest.mark.parametrize("how", ["killed by the launcher", "dies"])
