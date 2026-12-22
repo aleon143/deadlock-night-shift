@@ -73,6 +73,13 @@ test.describe('component gallery', () => {
     await expect(page.locator('#win-probability-sample').getByTestId('key-moment')).toHaveCount(3);
   });
 
+  test('a page header with an empty label slot draws no label paragraph', async ({ page }) => {
+    await page.goto(GALLERY);
+    const titles = page.locator('.page-header .titles').filter({ hasText: 'Header without a label' });
+    await expect(titles).toHaveCount(1);
+    await expect(titles.locator('.eyebrow')).toHaveCount(0);
+  });
+
   test('tooltip stays open while the pointer moves onto it, and Escape closes it', async ({ page }) => {
     await page.goto(GALLERY);
     // The tooltip is a client:visible island: hovering before it hydrates does nothing.
