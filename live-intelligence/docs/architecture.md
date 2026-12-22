@@ -91,7 +91,7 @@ Every stored row can be traced back:
 | Joining mid-game | Same as a gap from 0:00 |
 | New match ID confirmed | New match, trackers reset; an ID of a game already finished in this source is treated as a replay |
 | Clock restarts and stays restarted without a readable ID | New unidentified match after 150 s |
-| Process restart | Stored observations are replayed through a fresh engine, then processing continues |
+| Process restart | Stored observations are replayed through a fresh engine, then processing continues: always for a file; for a device or stream with `--resume` (contracts §7), otherwise a new session |
 | Slow tick on a live source | The reader thread keeps only the newest frame |
 | Pipeline stops publishing | The service reports `stale` after 5 s and the overlay hides the probability |
 

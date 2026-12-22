@@ -186,6 +186,67 @@ class Store:
         ).fetchone()
         return row is not None
 
+    # A live session's frames carry the clocks of their capture, so that a later process can
+    # measure how long the feed went unread before its own first frame (`run --resume`).
+
+    def put_capture_clock(self, source_id: str, video_time_s: float, wall_s: float, mono_s: float):
+        """The clocks at the newest stored frame of `source_id`: one row, replaced per frame."""
+        self.conn.execute(
+            "INSERT OR REPLACE INTO meta VALUES (?, ?)",
+            (
+                f"capture_clock:{source_id}",
+                json.dumps({"video_time_s": video_time_s, "wall_s": wall_s, "mono_s": mono_s}),
+            ),
+        )
+
+    def last_frame(self, source_id: str) -> dict[str, Any] | None:
+        """The newest stored frame of a source: its video time and when it was captured.
+        `mono_s` is None for a session stored before capture clocks were kept; its wall time
+        is then when the frame was processed, which is a little later than its capture."""
+        row = self.conn.execute(
+            "SELECT video_time_ms, processed_at FROM observations WHERE source_id=? "
+            "ORDER BY video_time_ms DESC LIMIT 1",
+            (source_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        v = row["video_time_ms"] / 1000
+        beat = self.conn.execute(
+            "SELECT value FROM meta WHERE key=?", (f"capture_clock:{source_id}",)
+        ).fetchone()
+        if beat is not None:
+            clock = json.loads(beat[0])
+            if round(clock["video_time_s"] * 1000) == row["video_time_ms"]:
+                return {"video_time_s": v, "wall_s": clock["wall_s"], "mono_s": clock["mono_s"]}
+        wall = datetime.fromisoformat(row["processed_at"]).timestamp()
+        return {"video_time_s": v, "wall_s": wall, "mono_s": None}
+
+    def set_origin(self, source_id: str, origin: str) -> None:
+        """What a capture session was recorded from (`device:0`, `url:<digest>`)."""
+        self.conn.execute(
+            "INSERT OR IGNORE INTO meta VALUES (?, ?)", (f"origin:{source_id}", origin)
+        )
+
+    def origin(self, source_id: str) -> str | None:
+        row = self.conn.execute(
+            "SELECT value FROM meta WHERE key=?", (f"origin:{source_id}",)
+        ).fetchone()
+        if row is not None:
+            return row[0]
+        return source_id.split("@")[0] if "@" in source_id else None  # the default ID's form
+
+    def source_kind(self, source_id: str) -> str | None:
+        row = self.conn.execute(
+            "SELECT kind FROM sources WHERE source_id=?", (source_id,)
+        ).fetchone()
+        return row[0] if row else None
+
+    def sessions_of(self, origin: str) -> list[str]:
+        """Stored capture sessions of one origin that have frames, newest frame first."""
+        ids = [r[0] for r in self.conn.execute("SELECT DISTINCT source_id FROM observations")]
+        ids = [i for i in ids if self.origin(i) == origin]
+        return sorted(ids, key=lambda i: self.last_frame(i)["wall_s"], reverse=True)  # type: ignore[index]
+
     def put_match(self, row: dict[str, Any]) -> None:
         row = dict(row)
         if isinstance(row.get("side_evidence"), dict | list):

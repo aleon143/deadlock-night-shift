@@ -15,7 +15,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +30,14 @@ class Frame:
     index: int  # sequence number within this run of the source
     video_time_s: float  # position in the source video (or seconds since capture start)
     image: np.ndarray  # BGR, height x width x 3
+    # When this process received the frame: (wall clock, time.monotonic()), in seconds. Stored
+    # with a live session's frames so that a later process can measure the gap to its own first
+    # frame (`run --resume`). None from a source that does not say; it means nothing for a file.
+    captured: tuple[float, float] | None = None
+
+
+def capture_clock() -> tuple[float, float]:
+    return time.time(), time.monotonic()
 
 
 def ffmpeg_exe() -> str:
@@ -110,7 +118,7 @@ class FfmpegSource:
                     if len(buf) < size:
                         break
                     image = np.frombuffer(buf, dtype=np.uint8).reshape(self.height, self.width, 3)
-                    yield Frame(index, self.start_s + index / self.fps, image)
+                    yield Frame(index, self.start_s + index / self.fps, image, capture_clock())
                     index += 1
                 code = proc.wait()  # reached only when the stream ended by itself
             finally:
@@ -193,13 +201,112 @@ class DeviceSource:
                 next_due = max(next_due + period, now)
                 if image.shape[1] != self.width or image.shape[0] != self.height:
                     image = cv2.resize(image, (self.width, self.height))
-                yield Frame(index, now - start, image)
+                yield Frame(index, now - start, image, (time.time(), now))
                 index += 1
         finally:
             cap.release()
 
     def cancel(self) -> None:
         self._cancelled = True
+
+
+BACKLOG_FRAMES = 90  # 1080p frames held while the state is rebuilt: about 560 MB at most
+
+
+class LiveBuffer:
+    """Reads a live source from the moment it is made, so that the frames arriving while the
+    process loads its readers and rebuilds a resumed session are kept, not lost.
+
+    `backlog()` hands out the frames waiting, oldest first, and returns when none is waiting;
+    iterating then gives frames as they arrive. At most `max_frames` wait: when the consumer is
+    further behind than that, the oldest is dropped and counted, which the timeline shows as
+    the gap it is. `offset` is added to every frame's time on the way out: a capture starts
+    its own time near zero, a resumed session continues the stored one."""
+
+    def __init__(self, source, *, max_frames: int = BACKLOG_FRAMES) -> None:
+        self.source = source
+        self.max_frames = max_frames
+        self.offset = 0.0
+        self.dropped = 0
+        self._first_v: float | None = None  # the capture's own time at its first frame
+        self._lead = (float("inf"), float("inf"))  # least (clock - own time) seen, per clock
+        self._frames: deque[Frame] = deque()
+        self._cond = threading.Condition()
+        self._done = False
+        self._stop = False
+        self._failure: BaseException | None = None
+        self._thread = threading.Thread(target=self._pump, daemon=True)
+        self._thread.start()
+
+    def _pump(self) -> None:
+        try:
+            for frame in self.source:
+                if frame.captured is None:
+                    frame = replace(frame, captured=capture_clock())
+                with self._cond:
+                    if self._stop:
+                        break
+                    if self._first_v is None:
+                        self._first_v = frame.video_time_s
+                    assert frame.captured is not None
+                    wall, mono = (c - frame.video_time_s for c in frame.captured)
+                    self._lead = (min(self._lead[0], wall), min(self._lead[1], mono))
+                    if len(self._frames) >= self.max_frames:
+                        self._frames.popleft()
+                        self.dropped += 1
+                    self._frames.append(frame)
+                    self._cond.notify_all()
+        except Exception as exc:  # raised to the consumer: a lost device is not a clean end
+            self._failure = exc
+        finally:
+            with self._cond:
+                self._done = True
+                self._cond.notify_all()
+
+    def wait_first(self, timeout_s: float) -> tuple[float, tuple[float, float]] | None:
+        """The first frame's own time and the clocks at its capture, once there is one. None
+        if the source ended, or gave nothing in `timeout_s`; a source that failed raises its
+        error. A decoder hands out its first frames late and then catches up, so the clocks
+        are taken from the frame read soonest after its own time, counted back to the first:
+        never earlier than the first frame was really shown, and as close to it as is known."""
+        with self._cond:
+            self._cond.wait_for(lambda: self._first_v is not None or self._done, timeout_s)
+            if self._first_v is None:
+                if self._failure is not None:
+                    raise self._failure
+                return None
+            v = self._first_v
+            return v, (v + self._lead[0], v + self._lead[1])
+
+    def _out(self, frame: Frame) -> Frame:
+        return replace(frame, video_time_s=frame.video_time_s + self.offset)
+
+    def backlog(self) -> Iterator[Frame]:
+        while True:
+            with self._cond:
+                if not self._frames:
+                    return
+                frame = self._frames.popleft()
+            yield self._out(frame)
+
+    def __iter__(self) -> Iterator[Frame]:
+        while True:
+            with self._cond:
+                self._cond.wait_for(lambda: self._frames or self._done)
+                if not self._frames:
+                    if self._failure is not None:
+                        raise self._failure
+                    return
+                frame = self._frames.popleft()
+            yield self._out(frame)
+
+    def cancel(self) -> None:
+        with self._cond:
+            self._stop = True
+        cancel = getattr(self.source, "cancel", None) or getattr(self.source, "close", None)
+        if cancel is not None:
+            cancel()
+        self._thread.join(timeout=3.0)
 
 
 def open_source(spec: str, **kwargs) -> FfmpegSource | DeviceSource:

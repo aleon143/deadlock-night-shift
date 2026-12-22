@@ -200,6 +200,14 @@ class StateBus:
             sub._offer_threadsafe((seq, snapshot))
         return seq
 
+    def restore(self, snapshot: dict[str, Any]) -> None:
+        """Add a snapshot that an earlier process published to the probability history: it
+        does not become the latest state and is sent to nobody. For a pipeline that rebuilds a
+        resumed session, so the graph of the running match is whole again after a restart."""
+        validate_snapshot(snapshot)
+        with self._lock:
+            self._record_history(snapshot)
+
     def _record_history(self, snapshot: dict[str, Any]) -> None:
         match_id = snapshot.get("match_id")
         if match_id is not None and match_id != self._history_match:

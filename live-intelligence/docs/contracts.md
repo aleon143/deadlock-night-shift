@@ -196,3 +196,52 @@ detect_layout(image) -> (name | None, score)   # dlns_2026, dlns_2026_01, dlns_2
 
 `HudObservation` gains `portraits`, `killfeed`, `banner`, `draft`, `scene` (all default None);
 only the lead edits `vision/hud.py`, `engine/` and `pipeline.py`.
+
+## 7. Sessions and restarts (2026-12-21)
+
+A **source ID** names one timeline of stored frames (`observations`, keyed by source ID and
+`video_time_ms`).
+
+| Source | ID | A second run |
+|---|---|---|
+| video file | `file:<content fingerprint>` | resumes after the stored frames (`--fresh` discards them) |
+| device | `device:<n>@<session>` | a new session with its own ID, unless `--resume` |
+| stream URL | `url:<digest of the address without its query>@<session>` | the same |
+
+`run --resume` (device or stream only) continues a stored session instead of starting one:
+
+- **Which session.** Without `--source-id`: the session of the same device, or of the same stream
+  address, whose last frame is the newest. With `--source-id <id>`: that session; it must be of
+  the same kind and, for a device, of the same device. A stream named this way may come from
+  another address (live addresses are signed anew each time); the run prints a note.
+- **Refused**, with the reason and nothing changed: no stored session; another source; `--fresh`
+  given too; a video file; a last frame more than 30 minutes old (`RESUME_MAX_GAP_S`); a last
+  frame dated after the present with no monotonic clock to measure by.
+- **Timeline.** A new capture counts its own time from zero. Its frames are stored at
+  `last stored video time + gap + own time since its first frame`, where the gap is the real
+  time between the capture of the last stored frame and of the first new one. `video_time_s` in
+  snapshots and events of a resumed session is therefore session time, monotonic across
+  restarts, and the engine's gap rules (`GAP_BREAKS_KILLS_S` and the others) see the true gap.
+  The gap is never less than one frame period, so a new frame never overwrites a stored one.
+- **Clocks.** Each stored frame of a device or stream session updates
+  `meta['capture_clock:<source_id>']` = `{video_time_s, wall_s, mono_s}`: the wall clock and
+  `time.monotonic()` when the process received the frame (`Frame.captured`). The gap is the
+  larger of the two clocks' differences, counting only positive ones (a wall clock set back is
+  corrected by the monotonic clock on the same boot; a monotonic clock that started over at a
+  reboot is ignored). A session stored before this existed has no such row: the `processed_at`
+  of its last frame is used.
+- **Origin.** `meta['origin:<source_id>']` = `device:<n>` or `url:<digest>`: what the session
+  was recorded from. Missing for older sessions; then the part of the ID before `@`.
+- **What is carried over** is what the engine rebuilds from the stored frames, by the same
+  replay a file resume uses: matches, kills, events, structures, Mid Boss claims, and the
+  probability history of the running match (`StateBus.restore`, sent to no subscriber). Nothing
+  is added for the gap. A gap of 12 s or more marks the kill count incomplete as always (§2,
+  D49); a game with another match ID, or with a clock that started over, is a new match with
+  nothing inherited.
+- **Frames during start-up.** With `--resume` the capture is opened before the readers and
+  the model load, and its frames wait in order (`LiveBuffer`, at most 90 frames, about 560 MB;
+  beyond that the oldest is dropped and counted). They are processed first, then the newest
+  frame only, as on any live source.
+
+Every frame is committed when it is processed (`run.COMMIT_EVERY = 1`, files included): a killed
+process loses the frame it was working on and no stored one.

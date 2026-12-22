@@ -11,6 +11,9 @@
     uv run python -m dlns_live.run --source device:0 --serve
     uv run python -m dlns_live.run --source "$(yt-dlp -g -f 299 <url>)" --realtime --serve
 
+    # after a crash or a restart during a broadcast: continue the last session of that device
+    uv run python -m dlns_live.run --source device:0 --serve --resume
+
 Overlay: http://127.0.0.1:8765/overlay/   Developer view: http://127.0.0.1:8765/debug/
 """
 
@@ -29,10 +32,14 @@ from pathlib import Path
 from dlns_live.config import DATA_ROOT, MODELS_ROOT, dashboard_registry_dir
 from dlns_live.db.store import Store
 from dlns_live.pipeline import Pipeline
-from dlns_live.video.source import open_source
+from dlns_live.video.source import LiveBuffer, open_source
 from dlns_live.vision import extra_readers
 from dlns_live.vision.layout import PROFILES
 from dlns_live.vision.portrait import DeadClassifier
+
+# Every frame is committed when it is processed: a killed process loses the frame in work and
+# no more (measured in docs/reports/live-resume.md).
+COMMIT_EVERY = 1
 
 
 def file_fingerprint(path: Path) -> str:
@@ -70,6 +77,102 @@ def source_id_for(spec: str, session: str | None = None) -> tuple[str, str]:
         return f"file:{file_fingerprint(path)}", "file"
     digest = hashlib.sha1(spec.split("?")[0].encode()).hexdigest()[:12]
     return f"url:{digest}@{session}", "live"
+
+
+# A stored session older than this is not continued. A restart, even with a reboot of the
+# machine and of OBS, takes minutes; a Night Shift game lasts 25 to 50 minutes and the break
+# between two games of a series about 10. Within 30 minutes the stored game is usually still
+# being played, or is the one just before the game on screen, so its history belongs to this
+# broadcast. Beyond it the stored game is over, nothing kept would describe the game on
+# screen, and the session may be another evening's on the same device.
+RESUME_MAX_GAP_S = 30 * 60.0
+FIRST_FRAME_WAIT_S = 60.0  # a device or stream that gives no frame in this time is not there
+
+
+def origin_for(spec: str) -> str:
+    """What a capture is recorded from, without the session: `device:0`, `url:<digest>`."""
+    return source_id_for(spec, session="-")[0].split("@")[0]
+
+
+def elapsed_since(last: dict, wall_s: float, mono_s: float) -> float | None:
+    """Seconds from a stored frame to the moment with these clocks, or None when neither
+    clock can say. The wall clock can be set back or forward between two processes. The
+    monotonic clock cannot go back, but it starts over at a reboot and stands still while the
+    machine sleeps, so a positive difference of it is never more than the true time. The
+    larger of the two is taken: a wall clock set back is corrected by the monotonic one (same
+    boot), and an error that remains makes the gap longer, which only costs completeness."""
+    spans = [wall_s - last["wall_s"]]
+    if last.get("mono_s") is not None:
+        spans.append(mono_s - last["mono_s"])
+    spans = [x for x in spans if x > 0]
+    return max(spans) if spans else None
+
+
+def resume_target(
+    store: Store,
+    spec: str,
+    kind: str,
+    named: str | None,
+    now: tuple[float, float] | None = None,
+) -> tuple[str, dict]:
+    """The stored session `--resume` continues, and its last frame; refuses with the reason
+    when there is none that can be this broadcast. Without `--source-id` it is the session of
+    this same device or address with the newest frame. A session named with `--source-id` must
+    be of the same kind, and of the same device; a stream may come from another address
+    (addresses of a live stream are signed anew each time), which is said."""
+    if kind == "file":
+        raise SystemExit("--resume is for a device or a stream; a video file resumes by itself.")
+    origin = origin_for(spec)
+    if named is None:
+        sessions = store.sessions_of(origin)
+        if not sessions:
+            raise SystemExit(
+                f"nothing to resume: no stored session of {origin} in {store.path}. Drop "
+                "--resume to start one, or name a session with --source-id."
+            )
+        source_id = sessions[0]
+    else:
+        source_id = named
+    last = store.last_frame(source_id)
+    if last is None:
+        raise SystemExit(f"nothing to resume: {source_id} has no stored frames in {store.path}.")
+    was_kind, was = store.source_kind(source_id), store.origin(source_id)
+    if was_kind != kind or (was != origin and (kind == "device" or was is None)):
+        raise SystemExit(
+            f"cannot resume {source_id}: it was recorded from {was or was_kind}, not from "
+            f"{origin}. Drop --resume to record this source as a new session."
+        )
+    if was != origin:
+        print(
+            f"note: {source_id} was recorded from another stream address; continuing it "
+            "because it was named with --source-id",
+            flush=True,
+        )
+    wall_s, mono_s = now or (time.time(), time.monotonic())
+    age = elapsed_since(last, wall_s, mono_s)
+    if age is None:
+        raise SystemExit(
+            f"cannot resume {source_id}: its last frame is dated after the present, so this "
+            "machine's clock was set back and the gap cannot be measured. Drop --resume to "
+            "start a new session."
+        )
+    if age > RESUME_MAX_GAP_S:
+        raise SystemExit(
+            f"cannot resume {source_id}: its last frame is {age / 60:.0f} minutes old, over the "
+            f"{RESUME_MAX_GAP_S / 60:.0f}-minute limit for the same broadcast. Drop --resume to "
+            "start a new session."
+        )
+    return source_id, last
+
+
+def resumed_offset(last: dict, first: tuple[float, tuple[float, float]], fps: float) -> float:
+    """What to add to the new capture's frame times so that they continue the stored
+    timeline: the first new frame comes after the last stored one by the time that really
+    passed between their captures, and never by less than one frame period."""
+    gap = elapsed_since(last, *first[1])
+    if gap is None:
+        raise SystemExit("cannot resume: the clock was set back while starting. Start again.")
+    return last["video_time_s"] + max(gap, 1.0 / fps) - first[0]
 
 
 def build_reader(name: str):
@@ -176,6 +279,13 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="forget stored observations of this source instead of resuming",
     )
+    ap.add_argument(
+        "--resume",
+        action="store_true",
+        help="device or stream: continue the stored session of this source with the newest "
+        "frame (or the one named with --source-id) instead of starting a new one; refused if "
+        f"it is over {RESUME_MAX_GAP_S / 60:.0f} minutes old",
+    )
     ap.add_argument("--serve", action="store_true", help="serve overlay and debug view")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)
@@ -186,6 +296,8 @@ def main(argv: list[str] | None = None) -> None:
         help="keep serving this many seconds after the source ends",
     )
     args = ap.parse_args(argv)
+    if args.resume and args.fresh:
+        ap.error("--resume continues a stored session and --fresh discards it: give one")
 
     source_id, kind = source_id_for(args.source)
     source_id = args.source_id or source_id
@@ -193,16 +305,19 @@ def main(argv: list[str] | None = None) -> None:
     registry = dashboard_registry_dir()
     if registry.is_dir():
         store.load_registry(registry)
+    last_stored = None
+    if args.resume:
+        source_id, last_stored = resume_target(store, args.source, kind, args.source_id)
     stored = store.conn.execute(
         "SELECT count(*) FROM observations WHERE source_id=?", (source_id,)
     ).fetchone()[0]
-    if kind != "file" and stored and not args.fresh:
+    if kind != "file" and stored and not args.fresh and not args.resume:
         # A capture's clock starts at zero each time: writing a second session under the
         # same ID would overwrite the first one's frames.
         raise SystemExit(
             f"source {source_id} already has {stored} stored frames from an earlier capture. "
-            "Drop --source-id to record this session under its own ID, or add --fresh to "
-            "discard the earlier one."
+            "Drop --source-id to record this session under its own ID, add --resume to "
+            "continue the earlier one, or add --fresh to discard it."
         )
     store.add_source(source_id, kind, args.source if kind == "file" else None)
     if args.fresh:
@@ -211,9 +326,32 @@ def main(argv: list[str] | None = None) -> None:
         store.conn.execute(  # live kickoffs belong to the session being discarded
             "DELETE FROM meta WHERE key LIKE ?", (f"kickoff_utc:{source_id}:%",)
         )
+        store.conn.execute(
+            "DELETE FROM meta WHERE key IN (?, ?)",
+            (f"capture_clock:{source_id}", f"origin:{source_id}"),
+        )
         store.clear_finished(source_id)  # the replacement has not ended (Codex week-52 r4 F)
-        store.commit()
+    if kind != "file":
+        store.set_origin(source_id, origin_for(args.source))
+    store.commit()
 
+    # A resumed capture is read from now on, while the readers load and the stored session
+    # is rebuilt: only the time to get here is lost, not the whole start-up.
+    buffer = None
+    if args.resume:
+        buffer = LiveBuffer(
+            open_source(args.source, fps=args.fps, start_s=args.start, duration_s=args.duration)
+        )
+    try:
+        _run(args, store, source_id, kind, last_stored, buffer)
+    except BaseException:
+        if buffer is not None:
+            buffer.cancel()
+        raise
+
+
+def _run(args, store: Store, source_id: str, kind: str, last_stored, buffer) -> None:
+    live = kind != "file"
     model = load_win_model(args.model)
     if model is not None:
         store.register_model(
@@ -234,6 +372,8 @@ def main(argv: list[str] | None = None) -> None:
         model=model,
         fps=args.fps,
         live_capture=kind == "device" or args.live,
+        keep_capture_clock=live,
+        commit_every=COMMIT_EVERY,
         extra_readers=extra_readers.build(
             [] if args.no_extras else [r for r in extra_readers.ALL if r not in args.skip]
         ),
@@ -259,14 +399,29 @@ def main(argv: list[str] | None = None) -> None:
     duration = args.duration
     if duration is not None:
         duration = max(args.start + duration - start, 0.0)
-    live = kind != "file"
-    source = open_source(
-        args.source,
-        fps=args.fps,
-        start_s=start,
-        duration_s=duration,
-        realtime=args.realtime and not live,
-    )
+    backlog = None
+    if buffer is not None:
+        pipeline.resume(continuing=True)
+        first = buffer.wait_first(FIRST_FRAME_WAIT_S)
+        if first is None:
+            store.conn.rollback()  # a session that had ended stays as it was stored
+            raise SystemExit(f"cannot resume {source_id}: the source gave no frame.")
+        buffer.offset = resumed_offset(last_stored, first, args.fps)
+        gap = buffer.offset + first[0] - last_stored["video_time_s"]
+        print(
+            f"resuming {source_id} at {last_stored['video_time_s'] + gap:.1f}s: "
+            f"the feed went unread for {gap:.1f}s",
+            flush=True,
+        )
+        source, backlog = buffer, buffer.backlog()
+    else:
+        source = open_source(
+            args.source,
+            fps=args.fps,
+            start_s=start,
+            duration_s=duration,
+            realtime=args.realtime and not live,
+        )
     print(
         f"source={source_id} reader={reader_name} model={model.model_version if model else None}",
         flush=True,
@@ -274,13 +429,18 @@ def main(argv: list[str] | None = None) -> None:
     began = time.time()
     try:
         n = pipeline.run(
-            source, realtime=args.realtime or live, ends_recording=args.duration is None
+            source,
+            realtime=args.realtime or live,
+            ends_recording=args.duration is None,
+            backlog=backlog,
         )
     except KeyboardInterrupt:
         n = -1
     finally:
         store.commit()
     print(f"frames={n} seconds={time.time() - began:.0f}", flush=True)
+    if buffer is not None and buffer.dropped:
+        print(f"dropped {buffer.dropped} frames that waited too long during start-up", flush=True)
     if server is not None:
         with contextlib.suppress(KeyboardInterrupt):
             time.sleep(args.linger)

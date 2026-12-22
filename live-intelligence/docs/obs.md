@@ -189,6 +189,42 @@ overlay side of it was **[verified here]** with the replay tool.
 | Cons | A public live stream arrives late, and it already contains everything composited by the production (including this overlay if it is on air); needs network; stream quality switches change the picture |
 | Expected latency | VOD or file: none that matters (offline). Live stream: the platform's delay, typically 3–20 s behind the program. An overlay driven this way is late by that much relative to the picture it is drawn over, so this option suits testing and second-screen use, not the program feed. Estimate, **not measured** |
 
+### Restarting the analyzer during a broadcast
+
+If the analyzer crashes or has to be restarted while a game is on, start it again with
+`--resume`. It continues the stored session of that device (kills, events, the graph, Mid Boss
+claims) instead of beginning an empty one:
+
+```sh
+# at the start of the broadcast
+uv run python -m dlns_live.run --source device:2 --serve
+# after a crash or a restart, same device
+uv run python -m dlns_live.run --source device:2 --serve --resume
+```
+
+- **[verified here]** with a stream replayed from the week 57 VOD and the process killed with
+  `SIGKILL` ([report](reports/live-resume.md)); **[unverified]** with a real camera or OBS.
+- Without `--resume` nothing changes: a new session with its own ID, as before.
+- `--resume` takes the session of the same device with the newest frame. To name one, add
+  `--source-id <id>`; the ID is printed at every start (`source=device:2@2026…`). A stream
+  (`--source <url>`) resumes the same way; if its address changed, name the session.
+- It refuses, and says why, when there is nothing stored for that device, when the last stored
+  frame is more than 30 minutes old (start a new session then: drop `--resume`), or with
+  `--fresh`.
+- The time the feed went unread is real time and the analyzer treats it as such: after 12 s or
+  more the kill count is marked incomplete for the rest of the game and the probability comes
+  from the model without kills (the overlay says "no kill count"). Nothing is invented for the
+  gap. A game that began during the gap starts clean.
+- The overlay page needs no reload: it reconnects by itself (**[verified here, in Chromium]**
+  earlier) and fetches the graph again; that the graph is whole after a resume is covered by a
+  test of the service, **not seen** in a browser or in OBS. Until the first frame is processed
+  (7 to 25 s in the test, longer late in a long session) the service has no state to show.
+- A shell loop can do the restart by itself (**[unverified]**; the test restarted the process
+  the same way, from a script):
+  `while true; do uv run python -m dlns_live.run --source device:2 --serve --resume; sleep 1; done`.
+  Run it only after the first, plain start has stored a session, and never run two analyzers
+  on one session: that is not detected.
+
 ### Recommendation
 
 On the production machine use **b** first (safest: read-only, source-level, no device juggling)
@@ -213,5 +249,6 @@ adds little: measured publish → SSE client median 0.4 ms, p95 2 ms on the deve
 | `ObsAuthError` | Wrong or missing obs-websocket password (close code 4009). |
 | `ObsRequestError … code 600` | No source with that name: use the exact source name from the OBS *Sources* list. |
 | `ObsError: cannot connect` | WebSocket server not enabled in OBS, or another port than 4455. |
+| `nothing to resume` or `cannot resume …` | `--resume` found no stored session of this device, or one too old or from another device; the message says which. Drop `--resume` to start a new session. |
 | Port 8765 in use | Start with another port (`--port`, or `port=` in `start_server_thread`) and use it in the Browser Source URL. |
 | Need it on another machine | The service binds to `127.0.0.1` on purpose. Passing `host="0.0.0.0"` exposes read-only state to the local network; there is no authentication, so only do it on a trusted network. |

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import itertools
 import json
 import queue
 import threading
@@ -25,7 +26,7 @@ import numpy as np
 from dlns_live.db.store import Store, now_iso
 from dlns_live.engine.engine import FACTIONS, Engine, Tick
 from dlns_live.engine.structures import StructureFeed
-from dlns_live.video.source import Frame
+from dlns_live.video.source import Frame, capture_clock
 from dlns_live.vision.hud import HudObservation, observation_from_dict, read_hud
 from dlns_live.vision.layout import LayoutProfile, crop
 
@@ -70,8 +71,12 @@ class Pipeline:
         fps: float = 2.0,
         commit_every: int = 20,
         live_capture: bool = False,
+        keep_capture_clock: bool = False,
         extra_readers=(),
     ) -> None:
+        # A device or stream session: the clocks at each frame's capture are stored, so a
+        # process that resumes the session can measure the gap (docs/reports/live-resume.md).
+        self.keep_capture_clock = keep_capture_clock
         self.extra_readers = list(extra_readers)  # contract 6.3 hooks, vision/extra_readers.py
         # True only for a capture of a game being played now (device, declared live stream).
         self.live_capture = live_capture
@@ -233,7 +238,9 @@ class Pipeline:
             and self._n % self.postgame_every == 0
         ):
             obs.postgame = self.postgame.read(frame.image)
-        snapshot = self._advance(obs, persist_obs=True, publish=True, started=started)
+        snapshot = self._advance(
+            obs, persist_obs=True, publish=True, started=started, captured=frame.captured
+        )
         self._n += 1
         if self._n % 2 == 0:
             if self._continuing_finished:
@@ -251,7 +258,13 @@ class Pipeline:
             self.bus.publish(self.last_snapshot)
 
     def _advance(
-        self, obs: HudObservation, *, persist_obs: bool, publish: bool, started: float | None = None
+        self,
+        obs: HudObservation,
+        *,
+        persist_obs: bool,
+        publish: bool,
+        started: float | None = None,
+        captured: tuple[float, float] | None = None,
     ) -> dict:
         tick = self.engine.process(obs)
         self._structures(obs, tick)
@@ -279,6 +292,10 @@ class Pipeline:
                     "payload": json.dumps(dataclasses.asdict(obs)),
                 }
             )
+            if self.keep_capture_clock:
+                self.store.put_capture_clock(
+                    self.source_id, obs.video_time_s, *(captured or capture_clock())
+                )
         snapshot = dict(tick.state)
         prediction = None
         if m is not None and (obs.in_game or tick.new_events):
@@ -331,6 +348,8 @@ class Pipeline:
         self.last_snapshot = snapshot
         if publish and self.bus is not None and not self._continuing_finished:
             self.bus.publish(snapshot)
+        elif self._rebuilding and hasattr(self.bus, "restore"):
+            self.bus.restore(snapshot)  # the graph of a resumed session, sent to nobody
         return snapshot
 
     def _frame_key(self, obs: HudObservation, tick: Tick) -> str | None:
@@ -506,14 +525,18 @@ class Pipeline:
         realtime: bool = False,
         max_frames: int | None = None,
         ends_recording: bool = True,
+        backlog=None,
     ) -> int:
         """Process a source to its end. With `realtime`, only the newest frame is kept.
         `ends_recording`: the source's end is the recording's end; False for a bounded
-        segment (`--duration`), which may be continued (Codex week-52 r4 F)."""
+        segment (`--duration`), which may be continued (Codex week-52 r4 F). `backlog`:
+        frames captured before this call, all processed first and in order."""
         n = 0
         try:
             # Inside the recovery block: building the iterator can fail too (Codex late r3 #2).
             frames = _latest_only(source) if realtime else iter(source)
+            if backlog is not None:
+                frames = itertools.chain(backlog, frames)  # the source is read only after it
             for frame in frames:
                 if self._continuing_finished:
                     # The recording goes on: unmark it, in the same transaction as the
