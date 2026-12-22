@@ -24,6 +24,9 @@ from dlns_live.vision.layout import DLNS_2026
 CAM = "device:7@20261221T200000-aaaaaaaa"
 GAME_1, GAME_2 = 112691800, 112714806
 
+# Windows' monotonic clock moves in steps of about 16 ms.
+TICK = 0.05
+
 
 def record(db, observations, *, ended, source_id=CAM, kind="device", origin="device:7"):
     """A first process that stored `observations` and was killed; its last frame was captured
@@ -170,8 +173,8 @@ def test_short_gap_keeps_kills_events_and_a_complete_count(restart):
     assert [r[0] for r in store.conn.execute("SELECT source_id FROM sources")] == [CAM]
     t = times(store)
     assert len(t) == 375 and t == sorted(set(t))
-    assert t[299] == 399.0 and t[300] == pytest.approx(404.0, abs=0.01)  # the true 5 s
-    assert t[-1] == pytest.approx(404.0 + 74, abs=0.01)
+    assert t[299] == 399.0 and t[300] == pytest.approx(404.0, abs=TICK)  # the true 5 s
+    assert t[-1] == pytest.approx(404.0 + 74, abs=TICK)
     # Both deaths are counted, in one match, and the count is still complete: under 12 s.
     assert kills(store, key)["amber"] == (2, True) and deaths(store, key) == 2
     assert store.conn.execute("SELECT count(*) FROM matches").fetchone()[0] == 1
@@ -191,7 +194,7 @@ def test_long_gap_keeps_the_kills_but_marks_the_count_incomplete(restart, tmp_pa
     )
     key = f"{CAM}#{GAME_1}"
     t = times(store)
-    assert t[300] - t[299] == pytest.approx(20.0, abs=0.01)  # what GAP_BREAKS_KILLS_S sees
+    assert t[300] - t[299] == pytest.approx(20.0, abs=TICK)  # what GAP_BREAKS_KILLS_S sees
     # The death before the restart is kept; one in the 20 s could have been missed (D38).
     assert kills(store, key) == {"amber": (1, False), "sapphire": (0, False)}
     assert deaths(store, key) == 1
@@ -212,7 +215,7 @@ def test_a_second_restart_continues_the_same_session_again(restart):
     store = restart(script(20, shows(330, dead={("right", 2)})), began, "--resume")
     t = times(store)
     assert len(t) == 340 and t == sorted(set(t))
-    assert t[320] - t[319] == pytest.approx(6.0, abs=0.01)
+    assert t[320] - t[319] == pytest.approx(6.0, abs=TICK)
     assert kills(store, f"{CAM}#{GAME_1}")["amber"] == (1, True)
     assert store.conn.execute("SELECT count(*) FROM runs").fetchone()[0] == 3
 
@@ -452,7 +455,7 @@ def test_a_wall_clock_set_back_does_not_shorten_the_gap(restart):
         script(30, shows(320, dead={("right", 2)})), (wall + 20.0, mono + 20.0), "--resume"
     )
     t = times(store)
-    assert t[300] - t[299] == pytest.approx(20.0, abs=0.01)
+    assert t[300] - t[299] == pytest.approx(20.0, abs=TICK)
     assert kills(store, f"{CAM}#{GAME_1}")["amber"] == (1, False)
 
 
