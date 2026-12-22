@@ -125,6 +125,8 @@ COVERAGE: dict[str, tuple[str, ...]] = {
         "test_key_moments_are_the_largest_swings_of_at_least_10_points",
         "tests/winprob/test_timeline_moments.py::"
         "test_a_moment_lists_what_happened_in_its_stretch_only",
+        "tests/winprob/test_credit.py::test_kills_in_the_stretch_and_assist_and_soul_gains",
+        "tests/winprob/test_credit.py::test_order_is_takedowns_then_kills_then_souls",
         "tests/export/test_winprob.py::test_percentage_points_round_half_up",
         "tests/export/test_winprob.py::test_biggest_swing_record",
     ),

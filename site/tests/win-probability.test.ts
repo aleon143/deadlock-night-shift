@@ -9,6 +9,8 @@ import {
   momentWindow,
   pointText,
   seriesSummary,
+  playerSouls,
+  playerTakedowns,
   type KeyMoment,
 } from '../src/lib/win-probability';
 
@@ -27,6 +29,15 @@ const moment: KeyMoment = {
     { kind: 'shrine', lane: { value: null, unavailable_reason: 'not_applicable' }, taken_by_side: 'sapphire', t_s: 2030 },
   ],
   mid_boss: [{ claimed_by_side: 'sapphire', t_s: 2001 }],
+  top_players: [
+    {
+      player: { account_id: 1, name: 'broky', name_source: 'steam' },
+      hero: { hero_id: 2, name: 'Venator', portrait: null },
+      kills: 2,
+      assists: 1,
+      souls: 9379,
+    },
+  ],
 };
 
 describe('win probability', () => {
@@ -87,6 +98,13 @@ describe('win probability', () => {
       '33:31 Mid boss to Team Focus', // kill at 33:21, counts at 33:31 (Codex F5)
       '33:50 Shrine to Team Focus',
     ]);
+  });
+
+  it('words what a player did', () => {
+    expect(moment.top_players.map(playerTakedowns)).toEqual(['2 kills · 1 assist']);
+    expect(playerTakedowns({ kills: 1, assists: 0 })).toBe('1 kill · 0 assists');
+    expect(playerSouls({ souls: 9379 })).toBe('+9,379 souls');
+    expect(playerSouls({ souls: -120 })).toBe('−120 souls');
   });
 
   it('summarises the series', () => {

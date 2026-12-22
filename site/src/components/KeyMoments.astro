@@ -2,10 +2,12 @@
 /**
  * The match's key moments (page-match `key_moments`): the largest win-probability swings,
  * largest first, each with its stretch, the favoured side's chance before and after, and what
- * happened in it. Static: no island.
+ * happened in it and the favoured side's top players. Static: no island.
  */
+import EntityChip from './EntityChip.svelte';
 import SideBadge from './SideBadge.svelte';
-import { momentChange, momentEvents, momentWindow, type KeyMoment, type TeamNames } from '../lib/win-probability';
+import { assetHref, href } from '../lib/nav';
+import { momentChange, momentEvents, momentWindow, playerSouls, playerTakedowns, type KeyMoment, type TeamNames } from '../lib/win-probability';
 
 interface Props {
   moments: KeyMoment[];
@@ -30,6 +32,18 @@ const { moments, teams } = Astro.props;
         <ul class="events">
           {momentEvents(m, teams).map((e) => (
             <li class="num">{e}</li>
+          ))}
+        </ul>
+        <h3 class="players-title">Top players</h3>
+        <ul class="players">
+          {m.top_players.map((p) => (
+            <li data-testid="moment-player">
+              <EntityChip name={p.player.name} href={href(`player/${p.player.account_id}/`)} portrait={assetHref(p.hero.portrait)} side={m.side} sub={p.hero.name} subHref={href(`hero/${p.hero.hero_id}/`)} />
+              <span class="did num">
+                <span>{playerTakedowns(p)}</span>
+                <span class="souls">{playerSouls(p)}</span>
+              </span>
+            </li>
           ))}
         </ul>
       </li>
@@ -85,5 +99,38 @@ const { moments, teams } = Astro.props;
   }
   .events li + li {
     margin-top: 2px;
+  }
+  .players-title {
+    margin: var(--space-3) 0 var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border);
+    font-family: inherit;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .players {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .players li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .did {
+    flex: none;
+    display: grid;
+    text-align: right;
+    line-height: 1.25;
+    font-size: var(--text-xs);
+  }
+  .souls {
+    color: var(--text-muted);
   }
 </style>

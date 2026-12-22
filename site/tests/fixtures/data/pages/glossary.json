@@ -266,7 +266,7 @@
     },
     {
       "available": true,
-      "definition": "The change in win probability between two consecutive points, credited to the side it favours. A key moment is a swing of at least 10 percentage points; a match lists its three largest. Each lists the kills made by players, destroyed structures and Mid Boss claims of that stretch (a claim counts 10 s after the kill and is shown at that time): the model weighs them together, so it does not say which one caused the swing. Records list each match's largest swing.",
+      "definition": "The change in win probability between two consecutive points, credited to the side it favours. A key moment is a swing of at least 10 percentage points; a match lists its three largest. Each lists the kills made by players, destroyed structures and Mid Boss claims of that stretch (a claim counts 10 s after the kill and is shown at that time): the model weighs them together, so it does not say which one caused the swing. Its top players are the three on the favoured side with the most takedowns (kills plus assists) in that stretch, then kills, then souls gained: who did the most, not who caused it. Records list each match's largest swing.",
       "eligibility": ["eligible", "eligible_no_sides"],
       "facts_source": [],
       "formula": "|p(tᵢ) − p(tᵢ₋₁)| × 100, rounded to whole percentage points",
@@ -303,6 +303,6 @@
   ],
   "generated_at": "2026-12-17T00:00:00Z",
   "page": "glossary",
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null}
 }

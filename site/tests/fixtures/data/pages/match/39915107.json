@@ -134,7 +134,30 @@
       "rank": 1,
       "side": "amber",
       "start": {"amber": 0.5, "lead": 0, "t_s": 0},
-      "swing_pp": 15
+      "swing_pp": 15,
+      "top_players": [
+        {
+          "assists": 0,
+          "hero": {"hero_id": 16, "name": "Calico", "portrait": "data/heroes/16/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
+          "souls": 2637
+        },
+        {
+          "assists": 2,
+          "hero": {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
+          "souls": 2536
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
+          "souls": 2506
+        }
+      ]
     },
     {
       "end": {"amber": 0.8041, "lead": 6453, "t_s": 720},
@@ -163,7 +186,30 @@
       "rank": 2,
       "side": "amber",
       "start": {"amber": 0.6951, "lead": 2899, "t_s": 540},
-      "swing_pp": 11
+      "swing_pp": 11,
+      "top_players": [
+        {
+          "assists": 0,
+          "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
+          "kills": 3,
+          "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
+          "souls": 4254
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
+          "souls": 3484
+        },
+        {
+          "assists": 2,
+          "hero": {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
+          "souls": 3633
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -452,7 +498,7 @@
       "t_s": 601
     }
   ],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

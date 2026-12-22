@@ -141,7 +141,30 @@
       "rank": 1,
       "side": "sapphire",
       "start": {"amber": 0.5148, "lead": 355, "t_s": 360},
-      "swing_pp": 24
+      "swing_pp": 24,
+      "top_players": [
+        {
+          "assists": 1,
+          "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"},
+          "souls": 4191
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 407786402, "name": "reyache", "name_source": "steam"},
+          "souls": 3188
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 13, "name": "Haze", "portrait": "data/heroes/13/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 124540485, "name": "rz", "name_source": "steam"},
+          "souls": 3174
+        }
+      ]
     },
     {
       "end": {"amber": 0.4718, "lead": -1045, "t_s": 720},
@@ -164,7 +187,30 @@
       "rank": 2,
       "side": "amber",
       "start": {"amber": 0.2779, "lead": -4306, "t_s": 540},
-      "swing_pp": 19
+      "swing_pp": 19,
+      "top_players": [
+        {
+          "assists": 2,
+          "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
+          "souls": 2865
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
+          "souls": 4212
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+          "souls": 3200
+        }
+      ]
     },
     {
       "end": {"amber": 0.4687, "lead": -2934, "t_s": 1200},
@@ -201,7 +247,30 @@
       "rank": 3,
       "side": "sapphire",
       "start": {"amber": 0.6501, "lead": 2278, "t_s": 900},
-      "swing_pp": 18
+      "swing_pp": 18,
+      "top_players": [
+        {
+          "assists": 2,
+          "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"},
+          "souls": 8412
+        },
+        {
+          "assists": 4,
+          "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 1045169707, "name": "sai", "name_source": "steam"},
+          "souls": 5238
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 13, "name": "Haze", "portrait": "data/heroes/13/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 124540485, "name": "rz", "name_source": "steam"},
+          "souls": 5945
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -491,7 +560,7 @@
       "t_s": 344
     }
   ],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

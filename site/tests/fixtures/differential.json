@@ -2,7 +2,7 @@
   "description": "Differential fixture (plan section 7). Written by tests/differential; refresh with DLNS_UPDATE_FIXTURES=1 uv run pytest tests/differential. Do not edit by hand.",
   "facts": {
     "player_match": {
-      "schema_version": "1.7.0",
+      "schema_version": "1.8.0",
       "generated_at": "2026-12-19T06:00:00Z",
       "kind": "player_match",
       "dimensions": {
@@ -93,7 +93,7 @@
       ]
     },
     "team_match": {
-      "schema_version": "1.7.0",
+      "schema_version": "1.8.0",
       "generated_at": "2026-12-19T06:00:00Z",
       "kind": "team_match",
       "dimensions": {
@@ -120,7 +120,7 @@
       ]
     },
     "hero_match": {
-      "schema_version": "1.7.0",
+      "schema_version": "1.8.0",
       "generated_at": "2026-12-19T06:00:00Z",
       "kind": "hero_match",
       "dimensions": {

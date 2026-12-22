@@ -8,6 +8,7 @@ from typing import Any
 import duckdb
 from db.conftest import M1, M2, M3
 
+from dlns.export.refs import Refs
 from dlns.export.winprob import WinProbabilities, percentage_points
 from dlns.winprob.model import FrozenModel
 from dlns.winprob.moments import MIN_SWING, series
@@ -56,10 +57,14 @@ def test_key_moments_and_the_record_agree(toy_db: duckdb.DuckDBPyConnection) -> 
     largest = max(abs(b.p_amber - a.p_amber) for a, b in pairwise(points))
     win = WinProbabilities(toy_db)
     assert win.largest_swing_pp(M1) == percentage_points(largest)
-    moments = win.key_moments(M1)
+    moments = win.key_moments(M1, Refs(toy_db, {}))
     assert [m["rank"] for m in moments] == list(range(1, len(moments) + 1))
     if largest >= MIN_SWING:
         assert moments[0]["swing_pp"] == percentage_points(largest)
+    for moment in moments:
+        players = moment["top_players"]
+        assert len(players) == 3
+        assert set(players[0]) == {"player", "hero", "kills", "assists", "souls"}
     assert win.largest_swing_pp(M2) is None
     assert win.largest_swings_pp() == {M1: percentage_points(largest)}
 

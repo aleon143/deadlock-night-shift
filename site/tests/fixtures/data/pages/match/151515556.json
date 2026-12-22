@@ -155,7 +155,30 @@
       "rank": 1,
       "side": "sapphire",
       "start": {"amber": 0.2948, "lead": -5496, "t_s": 900},
-      "swing_pp": 15
+      "swing_pp": 15,
+      "top_players": [
+        {
+          "assists": 5,
+          "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+          "souls": 5257
+        },
+        {
+          "assists": 2,
+          "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+          "souls": 5274
+        },
+        {
+          "assists": 3,
+          "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+          "souls": 6750
+        }
+      ]
     },
     {
       "end": {"amber": 0.2922, "lead": -2858, "t_s": 360},
@@ -165,7 +188,30 @@
       "rank": 2,
       "side": "sapphire",
       "start": {"amber": 0.4304, "lead": -638, "t_s": 180},
-      "swing_pp": 14
+      "swing_pp": 14,
+      "top_players": [
+        {
+          "assists": 2,
+          "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+          "souls": 2471
+        },
+        {
+          "assists": 2,
+          "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
+          "souls": 1876
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 483770846, "name": "adofan12", "name_source": "steam"},
+          "souls": 3176
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -473,7 +519,7 @@
       "t_s": 1357
     }
   ],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

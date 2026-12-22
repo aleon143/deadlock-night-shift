@@ -30,6 +30,13 @@ test.describe('F18 win probability', () => {
       await expect(card).toContainText(`+${moment.swing_pp} pts`);
       await expect(card).toContainText(`Kills ${moment.kills[moment.side]}–${moment.kills[moment.side === 'amber' ? 'sapphire' : 'amber']}`);
       await expect(card.locator('.events li')).toHaveCount(1 + moment.objectives.length + moment.mid_boss.length);
+      const players = card.getByTestId('moment-player');
+      await expect(players).toHaveCount(moment.top_players.length);
+      for (const [j, p] of moment.top_players.entries()) {
+        await expect(players.nth(j).getByRole('link', { name: p.player.name, exact: true })).toHaveAttribute('href', new RegExp(`/player/${p.player.account_id}/$`));
+        await expect(players.nth(j)).toContainText(p.hero.name);
+        await expect(players.nth(j)).toContainText(`+${p.souls.toLocaleString('en-US')} souls`);
+      }
     }
 
     // The table view lists every point with both sides' chances.

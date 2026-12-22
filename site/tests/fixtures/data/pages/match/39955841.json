@@ -136,7 +136,30 @@
       "rank": 1,
       "side": "amber",
       "start": {"amber": 0.5889, "lead": 1594, "t_s": 1200},
-      "swing_pp": 31
+      "swing_pp": 31,
+      "top_players": [
+        {
+          "assists": 7,
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+          "souls": 8955
+        },
+        {
+          "assists": 9,
+          "hero": {"hero_id": 67, "name": "Paige", "portrait": "data/heroes/67/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+          "souls": 5128
+        },
+        {
+          "assists": 4,
+          "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
+          "kills": 4,
+          "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
+          "souls": 7016
+        }
+      ]
     },
     {
       "end": {"amber": 0.5889, "lead": 1594, "t_s": 1200},
@@ -165,7 +188,30 @@
       "rank": 2,
       "side": "sapphire",
       "start": {"amber": 0.865, "lead": 11694, "t_s": 900},
-      "swing_pp": 28
+      "swing_pp": 28,
+      "top_players": [
+        {
+          "assists": 1,
+          "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+          "kills": 3,
+          "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
+          "souls": 8858
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 7, "name": "Wraith", "portrait": "data/heroes/7/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"},
+          "souls": 9335
+        },
+        {
+          "assists": 3,
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
+          "souls": 6913
+        }
+      ]
     },
     {
       "end": {"amber": 0.8962, "lead": 11403, "t_s": 720},
@@ -175,7 +221,30 @@
       "rank": 3,
       "side": "amber",
       "start": {"amber": 0.6428, "lead": 2581, "t_s": 540},
-      "swing_pp": 25
+      "swing_pp": 25,
+      "top_players": [
+        {
+          "assists": 2,
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
+          "souls": 3027
+        },
+        {
+          "assists": 3,
+          "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 1387549649, "name": "lordnm", "name_source": "steam"},
+          "souls": 3007
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+          "souls": 4279
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -446,7 +515,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

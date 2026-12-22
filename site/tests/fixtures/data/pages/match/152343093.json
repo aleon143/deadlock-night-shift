@@ -146,7 +146,30 @@
       "rank": 1,
       "side": "sapphire",
       "start": {"amber": 0.3609, "lead": -3375, "t_s": 900},
-      "swing_pp": 28
+      "swing_pp": 28,
+      "top_players": [
+        {
+          "assists": 3,
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
+          "souls": 6246
+        },
+        {
+          "assists": 4,
+          "hero": {"hero_id": 88, "name": "Baba", "portrait": "data/heroes/88/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 348149028, "name": "Egg Man", "name_source": "steam"},
+          "souls": 6967
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
+          "kills": 3,
+          "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
+          "souls": 6600
+        }
+      ]
     },
     {
       "end": {"amber": 0.4345, "lead": -1320, "t_s": 720},
@@ -163,7 +186,30 @@
       "rank": 2,
       "side": "sapphire",
       "start": {"amber": 0.5951, "lead": 913, "t_s": 540},
-      "swing_pp": 16
+      "swing_pp": 16,
+      "top_players": [
+        {
+          "assists": 0,
+          "hero": {"hero_id": 88, "name": "Baba", "portrait": "data/heroes/88/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 348149028, "name": "Egg Man", "name_source": "steam"},
+          "souls": 2301
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
+          "souls": 3450
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 16, "name": "Calico", "portrait": "data/heroes/16/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 685742997, "name": "sunday", "name_source": "steam"},
+          "souls": 2665
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -459,7 +505,7 @@
       "t_s": 1173
     }
   ],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

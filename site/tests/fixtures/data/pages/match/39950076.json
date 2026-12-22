@@ -153,7 +153,30 @@
       "rank": 1,
       "side": "amber",
       "start": {"amber": 0.5134, "lead": 101, "t_s": 360},
-      "swing_pp": 33
+      "swing_pp": 33,
+      "top_players": [
+        {
+          "assists": 0,
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+          "souls": 4153
+        },
+        {
+          "assists": 2,
+          "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+          "souls": 3846
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
+          "souls": 3745
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -423,7 +446,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

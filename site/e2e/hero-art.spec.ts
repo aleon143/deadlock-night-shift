@@ -231,15 +231,15 @@ test.describe('hero portraits', () => {
     await page.goto(`/match/${matchId}/`);
     const line = match.sides.flatMap((s) => s.players).find((p) => p.hero.portrait !== null);
     if (!line) throw new Error('unreachable');
-    const img = page.locator(`main a.portrait[href$="/hero/${line.hero.hero_id}/"] img`).first();
+    const img = page.locator(`main .boards a.portrait[href$="/hero/${line.hero.hero_id}/"] img`).first();
     expect(pathOf(await img.evaluate((el: HTMLImageElement) => el.src))).toBe(`/${line.hero.portrait}`);
     await expect(img).toHaveAttribute('loading', 'lazy');
     await expect(img).toHaveAttribute('alt', '');
     const withArt = match.sides.flatMap((s) => s.players).filter((p) => p.hero.portrait !== null).length;
-    await expect(page.locator('main a.portrait img')).toHaveCount(withArt);
-    await expectLoaded(page.locator('main a.portrait img'));
+    await expect(page.locator('main .boards a.portrait img')).toHaveCount(withArt);
+    await expectLoaded(page.locator('main .boards a.portrait img'));
     // The link still names the hero for screen readers.
-    await expect(page.locator(`main a.portrait[href$="/hero/${line.hero.hero_id}/"]`).first()).toContainText(line.hero.name);
+    await expect(page.locator(`main .boards a.portrait[href$="/hero/${line.hero.hero_id}/"]`).first()).toContainText(line.hero.name);
   });
 
   test('heroes list: a portrait in every hero row', async ({ page }) => {

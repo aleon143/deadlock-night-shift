@@ -559,6 +559,45 @@
               ],
               "additionalProperties": false
             }
+          },
+          "top_players": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "description": "Players of the favoured side who did most in the stretch: by takedowns (kills + assists), then kills, then souls. What the data records per player, not who caused the swing; objective damage has no player.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "player": {
+                  "$ref": "defs.schema.json#/$defs/player_ref"
+                },
+                "hero": {
+                  "$ref": "defs.schema.json#/$defs/hero_ref"
+                },
+                "kills": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Kills of enemy players in the stretch, from the death log (as in kills)."
+                },
+                "assists": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Change in the player's assists between the two snapshots."
+                },
+                "souls": {
+                  "type": "integer",
+                  "description": "Souls (net worth) gained between the two snapshots."
+                }
+              },
+              "required": [
+                "player",
+                "hero",
+                "kills",
+                "assists",
+                "souls"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -569,7 +608,8 @@
           "end",
           "kills",
           "objectives",
-          "mid_boss"
+          "mid_boss",
+          "top_players"
         ],
         "additionalProperties": false
       }

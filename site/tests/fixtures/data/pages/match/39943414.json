@@ -161,7 +161,30 @@
       "rank": 1,
       "side": "sapphire",
       "start": {"amber": 0.439, "lead": -3640, "t_s": 900},
-      "swing_pp": 24
+      "swing_pp": 24,
+      "top_players": [
+        {
+          "assists": 4,
+          "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
+          "souls": 7326
+        },
+        {
+          "assists": 4,
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 139205933, "name": "j", "name_source": "steam"},
+          "souls": 7107
+        },
+        {
+          "assists": 5,
+          "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
+          "souls": 6414
+        }
+      ]
     },
     {
       "end": {"amber": 0.4231, "lead": -1525, "t_s": 720},
@@ -196,7 +219,30 @@
       "rank": 2,
       "side": "amber",
       "start": {"amber": 0.3056, "lead": -3920, "t_s": 540},
-      "swing_pp": 12
+      "swing_pp": 12,
+      "top_players": [
+        {
+          "assists": 2,
+          "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"},
+          "souls": 2956
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"},
+          "souls": 3861
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
+          "souls": 2283
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -467,7 +513,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

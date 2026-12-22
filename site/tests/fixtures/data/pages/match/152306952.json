@@ -161,7 +161,30 @@
       "rank": 1,
       "side": "sapphire",
       "start": {"amber": 0.4647, "lead": 1801, "t_s": 1200},
-      "swing_pp": 44
+      "swing_pp": 44,
+      "top_players": [
+        {
+          "assists": 7,
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 257532919, "name": "951", "name_source": "steam"},
+          "souls": 7144
+        },
+        {
+          "assists": 5,
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
+          "souls": 6992
+        },
+        {
+          "assists": 6,
+          "hero": {"hero_id": 13, "name": "Haze", "portrait": "data/heroes/13/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
+          "souls": 9946
+        }
+      ]
     },
     {
       "end": {"amber": 0.4647, "lead": 1801, "t_s": 1200},
@@ -184,7 +207,30 @@
       "rank": 2,
       "side": "sapphire",
       "start": {"amber": 0.8572, "lead": 10364, "t_s": 900},
-      "swing_pp": 39
+      "swing_pp": 39,
+      "top_players": [
+        {
+          "assists": 1,
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
+          "souls": 7311
+        },
+        {
+          "assists": 2,
+          "hero": {"hero_id": 13, "name": "Haze", "portrait": "data/heroes/13/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
+          "souls": 6942
+        },
+        {
+          "assists": 2,
+          "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 685742997, "name": "sunday", "name_source": "steam"},
+          "souls": 6561
+        }
+      ]
     },
     {
       "end": {"amber": 0.8572, "lead": 10364, "t_s": 900},
@@ -201,7 +247,30 @@
       "rank": 3,
       "side": "amber",
       "start": {"amber": 0.5261, "lead": 315, "t_s": 720},
-      "swing_pp": 33
+      "swing_pp": 33,
+      "top_players": [
+        {
+          "assists": 0,
+          "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 168768502, "name": "Adam", "name_source": "steam"},
+          "souls": 4445
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 1631346892, "name": "swagsire", "name_source": "steam"},
+          "souls": 5843
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 102585176, "name": "bubsdoge", "name_source": "steam"},
+          "souls": 5217
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -486,7 +555,7 @@
       "t_s": 9
     }
   ],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {
