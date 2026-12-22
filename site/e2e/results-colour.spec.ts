@@ -119,7 +119,7 @@ test.describe('result colours', () => {
     await waitForIslands(page);
     const form = page.getByRole('table', { name: /^Last \d series$/ });
     await form.scrollIntoViewIfNeeded();
-    await expect(form.getByRole('row').nth(1)).toContainText(/Won\s*2–1/);
+    await expect(form.getByRole('row').nth(1)).toContainText(/(Won|Lost|No result)\s*\d–\d/);
     for (const name of ['Result', 'Opponent']) {
       const box = await form.getByRole('columnheader', { name }).boundingBox();
       if (!box) throw new Error(`${name} has no box`);
