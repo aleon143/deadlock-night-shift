@@ -141,6 +141,22 @@ players or teams are unknown, so the answer could change), or when no match MVP 
 team. It is marked "est." as soon as one game's MVP is an estimate. The rule is ours: the game
 ranks matches, not series.
 
+### Event MVP — `event_mvp`
+
+One player per region of an event: EU and NA play separate brackets on the same night and never
+meet, so each has its own winner and MVP. Night Shift Open 1 had no regions and has one.
+
+- **Who won the region.** The winner of its last series of stage `finals`. Weeks 61 to 68 were
+  partly recorded without stages; there it is the last series, if it was not the only one and took
+  two wins (the series before it is a best of one). No counted result, no winner.
+- **MVP.** The series MVP rule over every series game that team played in the event, qualifiers
+  included: most match MVPs, then the same tie-breaks. None when one of those games' players or
+  teams are unknown; "est." as soon as one game's MVP is an estimate.
+
+The recap beside it shows the biggest comeback (the win from the lowest win chance, if that was
+25 % or lower, as on team pages) and the most kills, hero damage and healing by one player in one
+game, over every counted game of the event.
+
 ### KDA — `kda`
 
 (Σ kills + Σ assists) ÷ max(1, Σ deaths) over the games in scope. A deathless record divides by 1.

@@ -414,8 +414,88 @@
   ],
   "kind": "week",
   "page": "event",
+  "recap": {
+    "best_games": [
+      {
+        "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
+        "match_id": 39933352,
+        "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+        "record_id": "kills",
+        "tied": 1,
+        "value": 12
+      },
+      {
+        "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
+        "match_id": 39923394,
+        "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+        "record_id": "damage",
+        "tied": 0,
+        "value": 48902
+      },
+      {
+        "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
+        "match_id": 39923394,
+        "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
+        "record_id": "healing",
+        "tied": 0,
+        "value": 30647
+      }
+    ],
+    "biggest_comeback": {
+      "chance": 9,
+      "match_id": 39923394,
+      "opponent": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+      "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+    },
+    "regions": [
+      {
+        "final": {
+          "loser": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+          "score": {"loser": 0, "winner": 2},
+          "series_id": "ns-week-03-eu-finals",
+          "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+        },
+        "mvp": {
+          "assists": 28,
+          "deaths": 6,
+          "estimated": true,
+          "games": 2,
+          "heroes": [
+            {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"}
+          ],
+          "kills": 18,
+          "match_mvps": 1,
+          "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+          "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+        },
+        "region": "EU"
+      },
+      {
+        "final": {
+          "loser": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+          "score": {"loser": 0, "winner": 2},
+          "series_id": "ns-week-03-na-finals",
+          "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
+        },
+        "mvp": {
+          "assists": 35,
+          "deaths": 5,
+          "estimated": true,
+          "games": 2,
+          "heroes": [
+            {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"}
+          ],
+          "kills": 15,
+          "match_mvps": 1,
+          "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
+          "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
+        },
+        "region": "NA"
+      }
+    ]
+  },
   "regions": ["EU", "NA"],
-  "schema_version": "1.9.0",
+  "schema_version": "1.10.0",
   "scope": {"event_id": "ns-week-03", "label": "Night Shift #03", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

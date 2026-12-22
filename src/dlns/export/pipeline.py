@@ -81,7 +81,8 @@ def build_documents(
     yield Document("source-notes", source_notes_page(con, generated_at, refs))
     ctx = PageContext.load(con, refs, facts, series, dimensions)
     yield Document("page-home", home_page(con, ctx, generated_at))
-    for event_id, page in event_pages(con, ctx, generated_at):
+    comebacks = match_comebacks(win.series_by_match, team_games(facts.team))
+    for event_id, page in event_pages(con, ctx, generated_at, comebacks):
         yield Document("page-event", page, {"event_id": event_id})
     yield Document("page-players", players_page(ctx, generated_at))
     for account_id, page in player_pages(ctx, generated_at):
@@ -103,7 +104,7 @@ def build_documents(
             ctx,
             generated_at,
             win.largest_swings_pp(),
-            match_comebacks(win.series_by_match, team_games(facts.team)),
+            comebacks,
         ),
     )
     yield Document("page-ratings", ratings_page(ctx, generated_at))

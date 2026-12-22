@@ -233,7 +233,7 @@
     },
     "wins": 3
   },
-  "schema_version": "1.9.0",
+  "schema_version": "1.10.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_players": [
     {

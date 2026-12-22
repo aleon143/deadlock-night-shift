@@ -313,7 +313,12 @@ assists, souls}`, the favoured side's) to every `page-match.key_moments` entry. 
 (`{player, team, match_mvps, games, estimated}` or `null`) to every series summary; `mvps`
 (`match`, `match_estimated`, `series`, `series_estimated`) to `page-player`; `mvp` and
 `mvp_estimated` (0 or 1) to every `facts-player-match` row; the board `mvps` (total only) and
-`estimated` on every ranking entry (`null` on other boards) to `page-leaderboards`.
+`estimated` on every ranking entry (`null` on other boards) to `page-leaderboards`. `1.10.0`
+(event recap) adds the required `recap` to `page-event`: `regions` (`{region, final, mvp}`; `final`
+is `{series_id, winner, loser, score}` or `null`, `mvp` the series MVP's fields plus `heroes`,
+`kills`, `deaths`, `assists` over the event, or `null`), `biggest_comeback` (`{match_id, chance,
+team, opponent}` or `null`) and `best_games` (`{record_id, value, tied, match_id, player, hero}`
+for kills, damage and healing).
 
 ### Bans and drafts
 

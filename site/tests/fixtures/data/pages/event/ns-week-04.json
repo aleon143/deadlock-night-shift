@@ -397,8 +397,91 @@
   ],
   "kind": "week",
   "page": "event",
+  "recap": {
+    "best_games": [
+      {
+        "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
+        "match_id": 40961317,
+        "player": {"account_id": 139205933, "name": "j", "name_source": "steam"},
+        "record_id": "kills",
+        "tied": 0,
+        "value": 16
+      },
+      {
+        "hero": {"hero_id": 7, "name": "Wraith", "portrait": "data/heroes/7/portrait.webp"},
+        "match_id": 40973442,
+        "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"},
+        "record_id": "damage",
+        "tied": 0,
+        "value": 44309
+      },
+      {
+        "hero": {"hero_id": 66, "name": "Victor", "portrait": "data/heroes/66/portrait.webp"},
+        "match_id": 40953951,
+        "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+        "record_id": "healing",
+        "tied": 0,
+        "value": 34873
+      }
+    ],
+    "biggest_comeback": {
+      "chance": 2,
+      "match_id": 40961317,
+      "opponent": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+      "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
+    },
+    "regions": [
+      {
+        "final": {
+          "loser": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+          "score": {"loser": 1, "winner": 2},
+          "series_id": "ns-week-04-eu-finals",
+          "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+        },
+        "mvp": {
+          "assists": 59,
+          "deaths": 10,
+          "estimated": true,
+          "games": 4,
+          "heroes": [
+            {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+            {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
+            {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"}
+          ],
+          "kills": 27,
+          "match_mvps": 2,
+          "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
+          "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+        },
+        "region": "EU"
+      },
+      {
+        "final": {
+          "loser": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+          "score": {"loser": 0, "winner": 2},
+          "series_id": "ns-week-04-na-finals",
+          "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
+        },
+        "mvp": {
+          "assists": 21,
+          "deaths": 4,
+          "estimated": true,
+          "games": 2,
+          "heroes": [
+            {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+            {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"}
+          ],
+          "kills": 21,
+          "match_mvps": 1,
+          "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
+          "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
+        },
+        "region": "NA"
+      }
+    ]
+  },
   "regions": ["EU", "NA"],
-  "schema_version": "1.9.0",
+  "schema_version": "1.10.0",
   "scope": {"event_id": "ns-week-04", "label": "Night Shift #04", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {

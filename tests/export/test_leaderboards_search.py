@@ -145,7 +145,7 @@ def test_exports_index_lists_every_written_file(out_dir: Path, load: Loader) -> 
     assert by_path["search/index.json"]["schema_url"] == (
         "https://aleon143.github.io/deadlock-night-shift/contracts/search-index.schema.json"
     )
-    assert {f["schema_version"] for f in index["files"]} == {"1.9.0"}
+    assert {f["schema_version"] for f in index["files"]} == {"1.10.0"}
 
 
 class _StubContext:

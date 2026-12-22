@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aleon143.github.io/deadlock-night-shift/contracts/page-event.schema.json",
   "title": "Event",
-  "description": "Standings per region, series with scores, top performers and hero picks.",
+  "description": "Recap, standings per region, series with scores, top performers and hero picks.",
   "x-export-path": "pages/event/{event_id}.json",
   "$ref": "defs.schema.json#/$defs/payload_base",
   "type": "object",
@@ -46,6 +46,239 @@
         }
       ]
     },
+    "recap": {
+      "type": "object",
+      "description": "Who won each region, its MVP, the biggest comeback and the best single games.",
+      "properties": {
+        "regions": {
+          "type": "array",
+          "description": "One entry per region with a series (null region: an event without regions).",
+          "items": {
+            "type": "object",
+            "properties": {
+              "region": {
+                "anyOf": [
+                  {
+                    "$ref": "defs.schema.json#/$defs/region"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "final": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "series_id": {
+                        "$ref": "defs.schema.json#/$defs/series_id"
+                      },
+                      "winner": {
+                        "$ref": "defs.schema.json#/$defs/team_ref"
+                      },
+                      "loser": {
+                        "$ref": "defs.schema.json#/$defs/team_ref"
+                      },
+                      "score": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "winner": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "loser": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "winner",
+                              "loser"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Null for an awarded series."
+                      }
+                    },
+                    "required": [
+                      "series_id",
+                      "winner",
+                      "loser",
+                      "score"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The series that decided the region: the last finals or, in weeks recorded without stages, the last series if it took two wins. Null while it is unplayed or has no counted result."
+              },
+              "mvp": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "player": {
+                        "$ref": "defs.schema.json#/$defs/player_ref"
+                      },
+                      "team": {
+                        "$ref": "defs.schema.json#/$defs/team_ref"
+                      },
+                      "match_mvps": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "games": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "The winning team's counted series games in the event."
+                      },
+                      "estimated": {
+                        "type": "boolean"
+                      },
+                      "heroes": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "$ref": "defs.schema.json#/$defs/hero_ref"
+                        },
+                        "description": "Heroes the player used in those games, in order of play."
+                      },
+                      "kills": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "deaths": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "assists": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "player",
+                      "team",
+                      "match_mvps",
+                      "games",
+                      "estimated",
+                      "heroes",
+                      "kills",
+                      "deaths",
+                      "assists"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "A player of the region's winner, by the series MVP rule over all of that team's series games in the event (docs/metrics.md). Null without a winner, or when a played game's players or teams are unknown."
+              }
+            },
+            "required": [
+              "region",
+              "final",
+              "mvp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "biggest_comeback": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "match_id": {
+                  "$ref": "defs.schema.json#/$defs/match_id"
+                },
+                "chance": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "description": "The winner's lowest win chance, whole percent."
+                },
+                "team": {
+                  "$ref": "defs.schema.json#/$defs/team_ref"
+                },
+                "opponent": {
+                  "$ref": "defs.schema.json#/$defs/team_ref"
+                }
+              },
+              "required": [
+                "match_id",
+                "chance",
+                "team",
+                "opponent"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The win from the lowest win chance; null when none fell to 25 % or lower."
+        },
+        "best_games": {
+          "type": "array",
+          "description": "The best single game of the event for each record.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "record_id": {
+                "enum": [
+                  "kills",
+                  "damage",
+                  "healing"
+                ]
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tied": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Other player games level with this one."
+              },
+              "match_id": {
+                "$ref": "defs.schema.json#/$defs/match_id"
+              },
+              "player": {
+                "$ref": "defs.schema.json#/$defs/player_ref"
+              },
+              "hero": {
+                "$ref": "defs.schema.json#/$defs/hero_ref"
+              }
+            },
+            "required": [
+              "record_id",
+              "value",
+              "tied",
+              "match_id",
+              "player",
+              "hero"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "regions",
+        "biggest_comeback",
+        "best_games"
+      ],
+      "additionalProperties": false
+    },
     "standings": {
       "type": "array",
       "items": {
@@ -84,6 +317,7 @@
     "regions",
     "start_date",
     "end_date",
+    "recap",
     "standings",
     "series",
     "ungrouped_games",

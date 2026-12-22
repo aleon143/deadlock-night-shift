@@ -288,6 +288,6 @@
       "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
     }
   ],
-  "schema_version": "1.9.0",
+  "schema_version": "1.10.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null}
 }

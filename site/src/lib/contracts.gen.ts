@@ -501,7 +501,7 @@ export type PageCoverage = PayloadBase & {
   })[];
 };
 
-/** Standings per region, series with scores, top performers and hero picks. */
+/** Recap, standings per region, series with scores, top performers and hero picks. */
 export type PageEvent = PayloadBase & {
   page: 'event';
   event: EventRef;
@@ -509,6 +509,56 @@ export type PageEvent = PayloadBase & {
   regions: Region[];
   start_date: string | null;
   end_date: string | null;
+  /** Who won each region, its MVP, the biggest comeback and the best single games. */
+  recap: {
+    /** One entry per region with a series (null region: an event without regions). */
+    regions: ({
+      region: Region | null;
+      /** The series that decided the region: the last finals or, in weeks recorded without stages, the last series if it took two wins. Null while it is unplayed or has no counted result. */
+      final: {
+        series_id: SeriesId;
+        winner: TeamRef;
+        loser: TeamRef;
+        /** Null for an awarded series. */
+        score: {
+          winner: number;
+          loser: number;
+        } | null;
+      } | null;
+      /** A player of the region's winner, by the series MVP rule over all of that team's series games in the event (docs/metrics.md). Null without a winner, or when a played game's players or teams are unknown. */
+      mvp: {
+        player: PlayerRef;
+        team: TeamRef;
+        match_mvps: number;
+        /** The winning team's counted series games in the event. */
+        games: number;
+        estimated: boolean;
+        /** Heroes the player used in those games, in order of play. */
+        heroes: HeroRef[];
+        kills: number;
+        deaths: number;
+        assists: number;
+      } | null;
+    })[];
+    /** The win from the lowest win chance; null when none fell to 25 % or lower. */
+    biggest_comeback: {
+      match_id: MatchId;
+      /** The winner's lowest win chance, whole percent. */
+      chance: number;
+      team: TeamRef;
+      opponent: TeamRef;
+    } | null;
+    /** The best single game of the event for each record. */
+    best_games: ({
+      record_id: 'kills' | 'damage' | 'healing';
+      value: number;
+      /** Other player games level with this one. */
+      tied: number;
+      match_id: MatchId;
+      player: PlayerRef;
+      hero: HeroRef;
+    })[];
+  };
   standings: StandingsGroup[];
   series: SeriesSummary[];
   /** Games of the event without a series. */

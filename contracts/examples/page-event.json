@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.9.0",
+  "schema_version": "1.10.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "page": "event",
   "scope": {
@@ -21,6 +21,17 @@
   ],
   "start_date": "2026-12-11",
   "end_date": "2026-12-11",
+  "recap": {
+    "regions": [
+      {
+        "region": "APAC",
+        "final": null,
+        "mvp": null
+      }
+    ],
+    "biggest_comeback": null,
+    "best_games": []
+  },
   "standings": [
     {
       "region": "APAC",

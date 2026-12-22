@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 METRICS = "tests/export/test_metrics.py"
 FACTS = "tests/db/test_facts.py"
 MVP = "tests/export/test_mvp.py"
+RECAP = "tests/export/test_recap.py"
 
 COVERAGE: dict[str, tuple[str, ...]] = {
     "games": (
@@ -108,6 +109,11 @@ COVERAGE: dict[str, tuple[str, ...]] = {
         f"{MVP}::test_series_mvp_has_the_most_match_mvps_of_the_winning_team",
         f"{MVP}::test_series_mvp_tie_breaks",
         f"{MVP}::test_no_series_mvp_without_a_winner_or_a_winning_mvp",
+    ),
+    "event_mvp": (
+        f"{RECAP}::test_event_mvp_counts_every_series_of_the_winner_and_no_other",
+        f"{RECAP}::test_no_event_mvp_when_a_game_of_the_winner_is_unknown",
+        f"{RECAP}::test_the_last_finals_series_decides",
     ),
     "leaderboard_total": (
         "tests/export/test_leaderboards_search.py::test_totals_rank_every_player",

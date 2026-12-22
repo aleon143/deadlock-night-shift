@@ -386,7 +386,7 @@
       "player": {"account_id": 1090618511, "name": "7BBA53", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.9.0",
+  "schema_version": "1.10.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
