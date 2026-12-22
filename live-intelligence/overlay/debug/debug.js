@@ -86,6 +86,7 @@
       ['Engine fps', health.fps],
       ['Engine reason', health.reason],
       ['Model tier', wp.tier],
+      ['Model variant (kill count incomplete)', wp.variant],
       ['Model version', wp.model_version],
     ];
     var dl = $('facts');

@@ -296,6 +296,10 @@ class Pipeline:
                 "model_version": pred.model_version,
                 "missing": list(pred.missing),
             }
+            # Only when the kill count is incomplete and the model has a variant for that:
+            # its name says which inputs gave the probability (docs/reports/kill-gap.md).
+            if getattr(pred, "variant", None) is not None:
+                prediction["variant"] = pred.variant
             self.store.put_prediction(
                 m.match_key,
                 round(obs.video_time_s * 1000),

@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from dlns_live.ml.features import MAX_TIER, TIER_KEYS
+from dlns_live.ml.kills_unknown import KILL_KEYS, USE_ORDER
 from dlns_live.ml.model import Bundle, BundleError, derive
 
 
@@ -36,6 +37,10 @@ class Prediction:
     model_version: str
     missing: tuple[str, ...]
     used_context: tuple[str, ...] = ()
+    # None when a tier model gave the probability. Otherwise the name of the kills-unknown
+    # model that did (`ml.kills_unknown`): the cumulative kill count was absent, `tier` is
+    # still the highest tier whose inputs are all present, and `missing` lists the kill keys.
+    variant: str | None = None
 
 
 def _present(features: Mapping[str, float | None], key: str) -> bool:
@@ -78,7 +83,10 @@ class WinProbabilityModel:
         ):
             tier -= 1
         used: list[str] = []
-        if tier <= 0:
+        variant = self._kills_unknown(features) if max_tier is None and tier == 1 else None
+        if variant is not None:
+            p_amber = self.bundle.kills_unknown[variant].predict_features(features)
+        elif tier <= 0:
             p_amber = self.bundle.prior_amber
         else:
             model = self.bundle.tiers[tier]
@@ -93,8 +101,21 @@ class WinProbabilityModel:
             p_amber = float(model.predict(derived, context_features)[0])
         p_amber = min(max(p_amber, 0.0), 1.0)
         return Prediction(
-            p_amber, 1.0 - p_amber, tier, self.model_version, tuple(missing), tuple(used)
+            p_amber, 1.0 - p_amber, tier, self.model_version, tuple(missing), tuple(used), variant
         )
+
+    def _kills_unknown(self, features: Mapping[str, float | None]) -> str | None:
+        """The bundle's model for an incomplete kill count, if this is that state: neither
+        side's cumulative kills are given and one of the models has all its inputs. A stated
+        kill count is never set aside, so a game with complete kills is predicted as before."""
+        models = self.bundle.kills_unknown
+        if not models or any(_present(features, key) for key in KILL_KEYS):
+            return None
+        for name in USE_ORDER:
+            model = models.get(name)
+            if model is not None and all(_present(features, k) for k in model.required_keys()):
+                return name
+        return None
 
 
 def load_model(path: str | Path) -> WinProbabilityModel:

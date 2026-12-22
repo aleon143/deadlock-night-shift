@@ -14,6 +14,37 @@ training run printed them minutes before the final report; no decision changed a
 For v5 the decision rule was pre-registered before any result; the training runs' printed
 metrics went to log files and the DLNS test lines were read only after the decision.
 
+## v6 = v5 plus two models for an incomplete kill count (built 2026-12-21, not yet `current`)
+
+`models/v6`, `model_version = v6+14d4c965-bfcb9e40`. Its manifest is v5's with one section
+added (`kills_unknown`): tiers 1-3, prior and calibration are v5's own, so wherever the kill
+count is complete v6 and v5 give the same probability (all seven 1080p scans, every tick;
+[reports/kill-gap.md](reports/kill-gap.md) §5). `models/current` points at v6 here since
+2026-12-21; another worktree needs `models/v6` copied or rebuilt first (`ln -sfn v6 models/current`).
+
+- **When.** After a gap in coverage of 12 s or a start after 0:30 the engine's kill count is
+  incomplete for the rest of the game and `<side>_kills` is `None`. v5 then has only tier 1
+  (clock and souls). v6 uses, when neither side's kill count is given and structure state is
+  known, `structures` (souls, players alive, guardians, walkers, base structures) and, once
+  the 180 s kill count is whole again, `structures_k180` (the same plus that count). Without
+  structure state it is tier 1 as before.
+- **How fitted.** The v5 recipe on the same rows (`ml/kills_unknown.py`: ranked Eternus fit,
+  L2 strength on ranked validation, one Platt slope on DLNS train), same design as the tiers
+  (non-negative weights, no intercept: side swap gives `1 - p`, no advantage lowers `p`).
+  Neither model reads the cumulative kill count, souls per 180 s (weight 0 in v5) or Mid Boss
+  claims (no gain).
+- **Chosen by a rule written before the results**, on DLNS validation with simulated gaps of
+  15-180 s and late starts at 5-30 min, against tier 1, tier 3 fed the short count, and tier 3
+  with the unknown terms dropped. Distance to the uninterrupted tier-3 probability, median /
+  95th percentile: tier 1 2.1 / 16.3 points, v6 0.4 / 2.0 (gaps); 2.2 / 16.9 against
+  0.4 / 2.0 (late starts). Log loss against tier 1: -0.0179 [-0.0360, +0.0016] and -0.0172
+  [-0.0371, +0.0044]: **better on average, not established.** What v6 buys is consistency
+  (no drop to a souls-only model after a restart), not proven accuracy. DLNS test, read once
+  afterwards (exploratory): -0.0079 [-0.0279, +0.0146] and -0.0054 [-0.0280, +0.0201].
+- **Visible.** `Prediction.variant` and `win_probability.variant` name the model; `tier` stays
+  1 and `kills_complete` stays false (contract §2-§4). The overlay shows "Model tier 1 +
+  structures, no kill count".
+
 ## What ships: v5 = the v2 recipe, no team context
 
 `models/v5`, `model_version = v5+14d4c965-bfcb9e40` (datasets `dlns_f3` and
@@ -315,6 +346,8 @@ uv run python -m dlns_live.acquire.herostats download     # only for the ranked-
 uv run python -m dlns_live.ml.ablation                    # validation ablations
 uv run python -m dlns_live.ml.train --recipe highrank-dlnscal --name v5 --suffix _f3   # shipped
 uv run python scripts/ml_report.py --name v5 --context ""   # report (also re-saves models/v5)
+uv run python -m dlns_live.ml.kills_unknown --base v5 --name v6   # v6: v5 + kills-unknown models
+uv run python scripts/kill_gap.py                          # the comparison behind v6 (reports/kill-gap.md)
 uv run python -m dlns_live.ml.train --recipe highrank-dlnscal --name v5-elo --suffix _f3 --context elo_diff   # Elo head, per-fold tuned (not shipped)
 uv run python scripts/ml_report.py --name v2 --suffix "" --context ""   # the v2 report
 uv run python -m dlns_live.ml.train --recipe highrank-dlnscal --name v2 --seed 7   # one recipe
@@ -338,3 +371,5 @@ Seeds are fixed (7); LightGBM runs in deterministic mode; the logistic fits are 
   (see above). Draft priors from ranked data could not be validated at all. The league hero
   prior's shrinkage (ablation only) is still tuned once on DLNS train, not per CV fold.
 - `<side>_base_lost` counts base guardians and shrines only (not the Patron), per the contract.
+- v6's kills-unknown models were validated on API features with simulated gaps, and end to end
+  on one real game. Without structure state an incomplete kill count still means tier 1.

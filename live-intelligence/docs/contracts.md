@@ -38,6 +38,21 @@ Tier `n` models use tiers `0..n`. Inference picks the highest tier whose inputs 
 and reports which tier it used. Lane counts differ between patches (4 lanes before 2025, 3 now):
 counts are capped to what the payload contains, and the patch is recorded with each match.
 
+**Incomplete kill count (2026-12-21, [reports/kill-gap.md](reports/kill-gap.md)).** After a gap
+in coverage or a late start the engine gives `<side>_kills` as `None` for the rest of the game,
+so no tier above 1 is complete. A bundle may carry models fitted without the cumulative kill
+count for that state (`kills_unknown` in the manifest, v6): when neither side's `_kills` is
+given, the first of these whose inputs are all present is used:
+
+| Variant | Inputs |
+|---|---|
+| `structures_k180` | clock, souls, `_alive`, `_guardians_lost`, `_walkers_lost`, `_base_lost`, `_kills_180s` (whole again 180 s after the gap) |
+| `structures` | the same without `_kills_180s` |
+
+Without structure state there is no variant and tier 1 is used, as before. A given kill count
+is never set aside, and nothing is filled in: the engine's features and `kills_complete` are
+unchanged. A bundle without the section (v5 and older) behaves exactly as before.
+
 ## 3. Model interface
 
 ```python
@@ -49,7 +64,12 @@ pred.p_amber, pred.p_sapphire  # complementary, sum to 1
 pred.tier  # tier actually used
 pred.model_version  # from manifest.json
 pred.missing  # feature keys that forced a lower tier
+pred.variant  # None, or the kills-unknown model that gave the probability (§2); tier is then 1
 ```
+
+`tier` is the highest tier whose inputs are all present. With a variant it stays 1 (the kill
+count is incomplete) although players alive and structures were used, so a reader of `tier`
+alone never takes such a prediction for one with a complete kill count.
 
 `predict` must be deterministic, need no network, and take under 5 ms on CPU.
 
@@ -87,6 +107,9 @@ JSON object, one per engine tick:
   so), `unreliable` (state failed consistency checks), `idle` (no game on screen).
 - Any field may be `null` when not observed. `win_probability` is `null` outside `in_game` or
   when `health.status` is not `live`.
+- `win_probability.variant` (`structures` or `structures_k180`) is present only when a
+  kills-unknown model gave the probability (§2, §3); `sides.<side>.kills_complete` is then
+  false and `tier` is 1. The key is absent otherwise.
 
 ## 5. Label provenance
 

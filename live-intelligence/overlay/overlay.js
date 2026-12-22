@@ -436,7 +436,11 @@
     }
     el.conf.setAttribute('data-level', String(level));
     var tier = obj(snap.win_probability).tier;
-    el.meta.textContent = showing && isNumber(tier) ? 'Model tier ' + tier : demo ? 'Demo data' : '';
+    // A variant is named only when the kill count is incomplete (after a gap or a late
+    // start): the probability then comes from souls, players alive and structures.
+    var label = 'Model tier ' + tier;
+    if (obj(snap.win_probability).variant) label += ' + structures, no kill count';
+    el.meta.textContent = showing && isNumber(tier) ? label : demo ? 'Demo data' : '';
 
     drawEvents(snapshot);
     drawGraph();

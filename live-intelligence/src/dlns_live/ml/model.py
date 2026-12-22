@@ -524,6 +524,9 @@ class Bundle:
     prior_amber: float = 0.5
     meta: dict[str, Any] = field(default_factory=dict)
     context: ContextModel | None = None
+    # Optional models for the state "kill count incomplete" (`ml.kills_unknown`), by name.
+    # A bundle without them behaves exactly as before.
+    kills_unknown: dict[str, Any] = field(default_factory=dict)
 
     def predict_frame(self, frame: pd.DataFrame, tier: int = MAX_TIER) -> np.ndarray:
         if tier == 0:
@@ -563,6 +566,8 @@ class Bundle:
             | self.meta
             | (manifest_extra or {})
         )
+        if self.kills_unknown:
+            manifest["kills_unknown"] = {k: m.to_json() for k, m in self.kills_unknown.items()}
         (directory / "manifest.json").write_text(json.dumps(manifest, indent=1))
 
     @classmethod
@@ -633,11 +638,13 @@ class Bundle:
             context = None
             if manifest.get("context") is not None:
                 context = ContextModel.from_json(manifest["context"])
+            from dlns_live.ml.kills_unknown import load_variants
+
+            kills_unknown = load_variants(manifest.get("kills_unknown"))
         except (KeyError, TypeError, ValueError) as exc:
             if isinstance(exc, BundleError):
                 raise
             raise BundleError(f"malformed manifest: {exc!r}") from exc
-        meta = {
-            k: v for k, v in manifest.items() if k not in ("schema", "tier0", "tiers", "context")
-        }
-        return cls(tiers, prior, meta, context)
+        own = ("schema", "tier0", "tiers", "context", "kills_unknown")
+        meta = {k: v for k, v in manifest.items() if k not in own}
+        return cls(tiers, prior, meta, context, kills_unknown)
