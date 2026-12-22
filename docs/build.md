@@ -113,7 +113,7 @@ How a row is derived (`dlns.build.patch_history`):
 - `is_gameplay` starts as a guess (title names a date or says "update") and must be reviewed.
   Decisions made by hand so far: the hero releases "Paint the Town" (Violet) and "Shh... This
   Won't Hurt a Bit." (Nurse Harrow) are gameplay; "Ranked - Beta Season 2" and "Holiday
-  Greetings from NYC" are not.
+  Greetings from NYC" are not, nor is the "Street Brawl Hotfix" of 12-19-2026 (no league mode).
 
 **Patch of a match** = the latest row with `is_gameplay` and `effective_utc ≤ start_time`
 (a patch counts from its own second on). A match before the first gameplay row has
