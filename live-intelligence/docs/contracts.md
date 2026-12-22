@@ -223,6 +223,9 @@ A **source ID** names one timeline of stored frames (`observations`, keyed by so
   snapshots and events of a resumed session is therefore session time, monotonic across
   restarts, and the engine's gap rules (`GAP_BREAKS_KILLS_S` and the others) see the true gap.
   The gap is never less than one frame period, so a new frame never overwrites a stored one.
+- **Streams.** A segmented stream can start again with seconds already stored. Its frames are
+  left out until the game clock on screen has passed the last stored game second; the rest
+  follow by game time. Without a game or a readable clock the measured gap is used.
 - **Clocks.** Each stored frame of a device or stream session updates
   `meta['capture_clock:<source_id>']` = `{video_time_s, wall_s, mono_s}`: the wall clock and
   `time.monotonic()` when the process received the frame (`Frame.captured`). The gap is the

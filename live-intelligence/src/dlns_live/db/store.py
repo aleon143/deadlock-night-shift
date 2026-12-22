@@ -3,6 +3,7 @@ so processing the same footage twice leaves the same rows."""
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import json
 import sqlite3
@@ -44,6 +45,21 @@ class Store:
 
     def commit(self) -> None:
         self.conn.commit()
+
+    @contextlib.contextmanager
+    def whole_frame(self):
+        """Writes inside are undone together if one fails or is interrupted; the transaction
+        around them stays open, and committing it stays the caller's business."""
+        if not self.conn.in_transaction:
+            self.conn.execute("BEGIN")
+        self.conn.execute("SAVEPOINT frame")
+        try:
+            yield
+        except BaseException:
+            self.conn.execute("ROLLBACK TO frame")
+            self.conn.execute("RELEASE frame")
+            raise
+        self.conn.execute("RELEASE frame")
 
     def _upsert(self, table: str, row: dict[str, Any], keys: tuple[str, ...]) -> None:
         cols = list(row)

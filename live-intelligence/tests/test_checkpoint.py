@@ -174,3 +174,60 @@ def test_state_that_cannot_be_saved_does_not_stop_the_run(start, monkeypatch, ca
 def test_loading_refuses_anything_but_the_analyzers_own_classes(payload):
     with pytest.raises(pickle.UnpicklingError, match="not part of"):
         checkpoint.loads(payload, None)
+
+
+# --- Claude r1 #2, #3 -------------------------------------------------------------------------
+
+
+def test_a_frame_interrupted_while_it_is_written_leaves_nothing(start, monkeypatch):
+    seen = evening()
+    whole = feed(start("whole.sqlite"), seen)
+    at = whole.store.conn.execute(
+        "SELECT min(video_time_s) FROM events WHERE type='death'"
+    ).fetchone()[0]
+    p = start("a.sqlite")
+    put = Store.put_event
+
+    def interrupted(self, row):
+        if row["type"] == "death":
+            raise KeyboardInterrupt
+        return put(self, row)
+
+    monkeypatch.setattr(Store, "put_event", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        feed(p, seen)
+    p.store.commit()  # as `Pipeline.run` and `run.main` do on the way out
+    done = p.store.conn.execute("SELECT count(*) FROM observations").fetchone()[0]
+    assert seen[done].video_time_s >= at
+    p.store.conn.close()
+    monkeypatch.setattr(Store, "put_event", put)
+    p = start("a.sqlite")
+    assert p.resume_from_checkpoint()
+    assert rows(feed(p, seen[done:])) == rows(whole)
+
+
+def test_a_changed_data_file_changes_the_code_digest(tmp_path, monkeypatch):
+    package = tmp_path / "pkg"
+    for name in ("engine/e.py", "vision/v.py", "vision/minimap_model.json", "db/store.py",
+                 "pipeline.py", "checkpoint.py"):  # fmt: skip
+        (package / name).parent.mkdir(parents=True, exist_ok=True)
+        (package / name).write_text("1")
+    monkeypatch.setattr(checkpoint, "PACKAGE", package)
+    digest = checkpoint._code_digest.__wrapped__
+    seen = {digest()}
+    for name in ("vision/minimap_model.json", "db/store.py", "engine/e.py"):
+        (package / name).write_text("2")
+        seen.add(digest())
+    assert len(seen) == 4
+
+
+def test_a_key_that_cannot_be_made_stops_neither_the_run_nor_a_resume(start, monkeypatch):
+    p = feed(start("a.sqlite"), evening()[:60])
+    p.store.conn.close()
+
+    def unreadable(*args, **kw):
+        raise OSError("unreadable")
+
+    monkeypatch.setattr(checkpoint, "fingerprint", unreadable)
+    assert not start("a.sqlite").resume_from_checkpoint()
+    assert feed(start("b.sqlite"), evening()[:60])._n == 60

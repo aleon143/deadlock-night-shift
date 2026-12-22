@@ -14,7 +14,7 @@ training run printed them minutes before the final report; no decision changed a
 For v5 the decision rule was pre-registered before any result; the training runs' printed
 metrics went to log files and the DLNS test lines were read only after the decision.
 
-## v6 = v5 plus two models for an incomplete kill count (built 2026-12-21, not yet `current`)
+## v6 = v5 plus two models for an incomplete kill count (built 2026-12-21, `current`)
 
 `models/v6`, `model_version = v6+14d4c965-bfcb9e40`. Its manifest is v5's with one section
 added (`kills_unknown`): tiers 1-3, prior and calibration are v5's own, so wherever the kill

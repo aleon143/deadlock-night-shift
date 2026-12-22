@@ -26,10 +26,10 @@ PLAIN = {("collections", "deque"), ("builtins", "set"), ("builtins", "frozenset"
 
 @cache
 def _code_digest() -> str:
-    """The code that turns stored frames into state."""
+    """The code and data files that turn stored frames into state."""
     h = hashlib.sha256(sys.version.encode())
-    files = [*PACKAGE.glob("engine/*.py"), *PACKAGE.glob("vision/*.py")]
-    files += [PACKAGE / "pipeline.py", PACKAGE / "checkpoint.py"]
+    files = [f for d in ("engine", "vision") for f in PACKAGE.glob(f"{d}/*") if f.is_file()]
+    files += [PACKAGE / "pipeline.py", PACKAGE / "checkpoint.py", PACKAGE / "db" / "store.py"]
     for f in sorted(files):
         h.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
     return h.hexdigest()

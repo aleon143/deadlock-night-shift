@@ -382,6 +382,11 @@ class Engine:
     # --- identification -------------------------------------------------------------------
 
     @property
+    def last_live(self) -> tuple[int, float] | None:
+        """The current game's last trusted game second and its video time."""
+        return self._last_live
+
+    @property
     def held(self) -> str | None:
         """ "replay" while the screen shows a finished game (a highlight or a rerun),
         "pending" while it shows an ID that may be another game; None when frames may update

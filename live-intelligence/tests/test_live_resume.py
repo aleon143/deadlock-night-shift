@@ -5,6 +5,7 @@ device and of the picture reading (label_source = synthetic). Nothing here opens
 socket or a video.
 """
 
+import contextlib
 import json
 import time
 
@@ -16,7 +17,7 @@ from test_kill_gap import write_bundle
 from dlns_live import pipeline as pipeline_module
 from dlns_live import run
 from dlns_live.db.store import Store
-from dlns_live.pipeline import Pipeline
+from dlns_live.pipeline import Pipeline, Rejoin
 from dlns_live.video.source import Frame, LiveBuffer, SourceError
 from dlns_live.vision.layout import DLNS_2026
 
@@ -84,7 +85,7 @@ def restart(tmp_path, monkeypatch):
 
         def open_source(spec, **kw):
             opened.append(spec)
-            return Capture(len(script), began)
+            return go.capture(len(script), began)
 
         monkeypatch.setattr(pipeline_module, "read_hud", read_hud)
         monkeypatch.setattr(run, "open_source", open_source)
@@ -98,7 +99,7 @@ def restart(tmp_path, monkeypatch):
             run.main(argv)
         return Store(db)
 
-    go.db, go.opened = db, opened
+    go.db, go.opened, go.capture = db, opened, Capture
     return go
 
 
@@ -456,11 +457,16 @@ def test_a_wall_clock_set_back_does_not_shorten_the_gap(restart):
 
 
 def test_new_frames_never_overwrite_stored_ones():
-    last = {"video_time_s": 400.0, "wall_s": 1000.0, "mono_s": 50.0}
-    # Clocks that say almost no time passed: the next frame is still one period later.
-    assert run.resumed_offset(last, (0.25, (1000.001, 50.001)), 1.0) == pytest.approx(400.75)
-    assert run.resumed_offset(last, (0.25, (1000.001, 50.001)), 2.0) == pytest.approx(400.25)
-    assert run.resumed_offset(last, (3.0, (1030.0, 80.0)), 1.0) == pytest.approx(427.0)
+    # The last frame was 5 s old at 100.0 on this process's clock.
+    def offset(first, fps=1.0, **kw):
+        return run.resumed_offset({"video_time_s": 400.0}, 5.0, 100.0, first, fps, **kw)
+
+    assert offset((3.0, (0.0, 122.0))) == pytest.approx(424.0)  # 27 s unread
+    # Clocks that say almost no time passed: a device's next frame is one period later.
+    assert offset((0.25, (0.0, 95.001))) == pytest.approx(400.75)
+    assert offset((0.25, (0.0, 95.001)), fps=2.0) == pytest.approx(400.25)
+    # A stream that starts 12 s back keeps its true place.
+    assert offset((0.0, (0.0, 83.0)), may_overlap=True) == pytest.approx(388.0)
 
 
 def test_a_session_stored_before_capture_clocks_uses_when_its_frame_was_processed(tmp_path):
@@ -600,3 +606,93 @@ def test_pipeline_processes_the_backlog_first_and_in_order(tmp_path):
     p.process_frame = lambda frame: seen.append(frame.video_time_s)
     n = p.run(Scripted([tiny(9, 9)]), realtime=True, backlog=iter([tiny(k, k) for k in range(5)]))
     assert n == 6 and seen == [0.0, 1.0, 2.0, 3.0, 4.0, 9.0]
+
+
+# --- a segmented stream starts some segments back (Claude r1 #1) --------------------------------
+
+URL = "http://127.0.0.1:9/live.m3u8"
+STREAM = run.origin_for(URL) + "@20261221T200000-aaaaaaaa"
+
+
+@pytest.mark.parametrize("back", [0, 3, 4, 9, 14])
+@pytest.mark.parametrize("read_at", [2.0, 28.0])  # clocks that say 2 s passed, or 28 s
+def test_a_stream_that_shows_stored_seconds_again_goes_on_with_the_game(restart, back, read_at):
+    record(restart.db, first_game(), ended=(base := clocks(ago=40.0)), source_id=STREAM,
+           kind="live", origin=run.origin_for(URL))  # fmt: skip
+    began = (base[0] + read_at, base[1] + read_at)
+    script_ = script(85, shows(300 - back, dead={("right", 2)}))
+    store = restart(script_, began, "--resume", source=URL)
+    key = f"{STREAM}#{GAME_1}"
+    t = times(store, STREAM)
+    # Nothing is stored twice. Two frames past the stored game confirm it: with no second
+    # shown again, that costs the first new one.
+    lost = 1 if back == 0 else 0
+    assert len(t) == 300 + 85 - back - lost and t == sorted(set(t))
+    assert t[300] - t[299] == pytest.approx(1.0 + lost)
+    assert not store.conn.execute(
+        "SELECT 1 FROM observations WHERE clock_status='replay'"
+    ).fetchall()
+    assert last_state(store, key)["game_time_s"] == 299 - back + 85
+    assert kills(store, key)["amber"] == (1, True) and deaths(store, key) == 1
+
+
+def test_a_kept_open_stream_that_ends_is_not_a_finished_recording(restart):
+    class Ended(Capture):
+        def __iter__(self):
+            with contextlib.suppress(SourceError):
+                yield from super().__iter__()
+
+    for keep in (True, False):
+        restart.db.unlink(missing_ok=True)
+        restart.capture = Ended
+        more = ("--keep-open",) if keep else ()
+        store = restart(script(60, shows(0)), clocks(), "--source-id", STREAM, *more,
+                        source=URL, cut=False)  # fmt: skip
+        assert bool(store.finished(STREAM)) is not keep
+        store.close()
+
+
+def test_rejoin_places_frames_by_the_game_clock():
+    def rejoin(game_t=300):
+        return Rejoin(game_t, 400.0, 402.0, 1.0)
+
+    r = rejoin()
+    assert [r.place(410.0 + k, True, c) for k, c in enumerate([290, 299, 300, 301])] == [
+        None, None, None, 403.0,
+    ]  # fmt: skip
+    assert r.place(414.0, True, None) == 404.0  # placed once, for good
+    # A misread far ahead is not taken for the clock; the next two agree.
+    r = rejoin()
+    assert [r.place(410.0 + k, True, c) for k, c in enumerate([295, 900, 297, 304, 305])] == [
+        None, None, None, None, 405.0,
+    ]  # fmt: skip
+    # Another game's clock, a pause of ten minutes and no game before: the estimate.
+    assert rejoin(1500).place(480.0, True, 20) == 480.0
+    r = rejoin()
+    assert [r.place(1000.0 + k, True, 303 + k) for k in range(2)] == [None, 1001.0]
+    assert rejoin(None).place(380.0, True, 5) == 403.0  # never on a stored frame
+    # A break is not held back, and what follows stays after it.
+    r = rejoin()
+    assert [r.place(v, False, None) for v in (395.0, 396.0, 410.0)] == [403.0, 404.0, 410.0]
+    assert [r.place(411.0 + k, True, 301 + k) for k in range(2)] == [None, 411.0]
+    # A clock that cannot be read does not hold the stream back for good.
+    r = rejoin()
+    placed = [r.place(410.0 + k, True, None) for k in range(40)]
+    assert placed.index(440.0) == 30 and placed[:30] == [None] * 30
+
+
+def test_a_slow_consumer_leaves_the_backlog_for_the_newest_frame():
+    class Endless:
+        def __iter__(self):
+            for k in range(10_000):
+                time.sleep(0.001)
+                yield Frame(k, float(k), tiny(k, k).image, (float(k), float(k)))
+
+    buffer = LiveBuffer(Endless(), max_frames=20)
+    time.sleep(0.1)
+    n = 0
+    for _ in buffer.backlog():
+        time.sleep(0.004)
+        n += 1
+    assert 20 <= n <= 40
+    buffer.cancel()

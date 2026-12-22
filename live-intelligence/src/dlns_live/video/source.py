@@ -282,12 +282,17 @@ class LiveBuffer:
         return replace(frame, video_time_s=frame.video_time_s + self.offset)
 
     def backlog(self) -> Iterator[Frame]:
-        while True:
+        """Ends when nothing waits, or after twice the frames that waited at first: a consumer
+        slower than the source would never empty it, and must go on with the newest frame."""
+        with self._cond:
+            left = 2 * len(self._frames)
+        while left > 0:
             with self._cond:
                 if not self._frames:
                     return
-                frame = self._frames.popleft()
-            yield self._out(frame)
+                frame = self._out(self._frames.popleft())
+            left -= 1
+            yield frame
 
     def __iter__(self) -> Iterator[Frame]:
         while True:
@@ -297,8 +302,8 @@ class LiveBuffer:
                     if self._failure is not None:
                         raise self._failure
                     return
-                frame = self._frames.popleft()
-            yield self._out(frame)
+                frame = self._out(self._frames.popleft())
+            yield frame
 
     def cancel(self) -> None:
         with self._cond:

@@ -525,3 +525,17 @@ wrong registered game (#6, #7). The P2 were not reproduced here. **Owner decisio
 in `tests/test_misread_guard_traps.py`; the round 9 tests went with the guards. P2 #13 is older and
 stays in the backlog. The guards changed no frame of any 1080p scan; their only
 measured benefit was at 720p, which is not supported.
+
+## No-kill-count model, resume and saved state (D49-D51), Claude round 1 ([report](reviews/live-intelligence-claude-r1.md))
+
+Reviewed: ead0246, ba0f70a, 6f36731, by an independent Claude reviewer (owner's choice, 2026-12-21),
+not by Codex. Each fix has a regression test that fails on 6f36731.
+
+| # | Sev | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P1 | A stream resumed quickly stores seconds again; the rest of the game becomes a replay, or the resume is refused | Confirmed with the reviewer's script on the real process. A first fix by clocks failed there; frames are placed by the game clock on screen | Fixed: 5 of 5 restarts |
+| 2 | P2 | A frame interrupted while written keeps its observation without its events | Confirmed. One savepoint per frame | Fixed |
+| 3 | P2 | Saved state used after a minimap data file changed | Confirmed. Data files and `db/store.py` are in the key | Fixed |
+| - | <P2 | A consumer slower than the feed never leaves the start-up backlog | Confirmed. The backlog ends after twice its first length | Fixed |
+| - | <P2 | The key is made outside the guard, so an unreadable file could stop a live run | Confirmed. Inside it | Fixed |
+| - | <P2 | `model.md` says v6 is not yet current | Corrected | Fixed |

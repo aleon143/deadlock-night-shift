@@ -189,6 +189,26 @@ overlay side of it was **[verified here]** with the replay tool.
 | Cons | A public live stream arrives late, and it already contains everything composited by the production (including this overlay if it is on air); needs network; stream quality switches change the picture |
 | Expected latency | VOD or file: none that matters (offline). Live stream: the platform's delay, typically 3–20 s behind the program. An overlay driven this way is late by that much relative to the picture it is drawn over, so this option suits testing and second-screen use, not the program feed. Estimate, **not measured** |
 
+### One command for a broadcast
+
+```sh
+uv run python -m dlns_live.live --source device:2            # check, start, keep running
+uv run python -m dlns_live.live --source device:2 --check    # only check
+uv run python -m dlns_live.live --source device:2 --resume   # go on with the last session
+```
+
+It checks the port, the picture, the model, the minimap reader and the disk, and starts nothing
+if one says `FAIL`. Then it prints the overlay address. Look at the debug page once: a check
+cannot tell the OBS camera from another one. If the analyzer dies it is started again at once on
+the same session; if it hangs, after 6 s for a device and 20 s for a stream. If the camera is
+off it keeps trying; a stream that ends has 5 minutes to come back. A session that cannot be
+resumed three times in a row is given up for a new one. Ctrl-C stops everything.
+
+**[verified here]** on a replayed stream, with the analyzer killed, frozen and left without its
+feed: next frame stored 4 to 5 s after a kill, 24 s after a freeze (stream limit), 8 s after the
+feed came back, one session throughout. **[unverified]** with a real camera or OBS, and so is
+the 6 s limit on a real process.
+
 ### Restarting the analyzer during a broadcast
 
 If the analyzer crashes or has to be restarted while a game is on, start it again with
@@ -221,11 +241,8 @@ uv run python -m dlns_live.run --source device:2 --serve --resume
   (about 3 s after launch in the test, whatever the session's length) the service has no state
   to show. After a code, registry or model change the whole session is replayed instead: about
   50 s for each hour of it, so do not update the analyzer during a broadcast.
-- A shell loop can do the restart by itself (**[unverified]**; the test restarted the process
-  the same way, from a script):
-  `while true; do uv run python -m dlns_live.run --source device:2 --serve --resume; sleep 1; done`.
-  Run it only after the first, plain start has stored a session, and never run two analyzers
-  on one session: that is not detected.
+- `dlns_live.live` does the restart by itself (next section). Never run two analyzers on one
+  session: `run` does not detect it.
 
 ### Recommendation
 

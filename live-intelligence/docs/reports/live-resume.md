@@ -46,7 +46,8 @@ added for the time not seen, and every rule about gaps applies as it does inside
   the machine sleeps, so a positive difference of it is never more than the true time. The gap
   is the **larger of the two positive differences**. A wall clock set back between the two
   processes is then corrected on the same boot; an error that remains can only lengthen the
-  gap, which costs completeness and invents nothing. If neither clock gives a positive
+  gap, which for a device costs completeness and invents nothing (a stream may show stored
+  seconds again: section 8). If neither clock gives a positive
   difference, the resume is refused.
 - **What wall time was stored before.** Only `observations.processed_at` (when a frame was
   processed, not captured). It is used for a session stored by earlier code; it is a little
@@ -264,10 +265,8 @@ Whole suite: 1,031 passed (1,004 before, plus these 27). `ruff check` and `ruff 
   code, not looked at in a browser.
 - **A person is slower than 12 s.** Restarted by hand, the gap will nearly always mark the
   kill count incomplete; D49 then gives the probability. Only an automatic restart keeps it.
-- **Stream sources.** The gap is measured between the moments the frames were read. A stream
-  that buffers differently before and after the restart shifts it; too short by more than
-  1.6 s shows as a forward clock jump (the engine then marks the count incomplete), too long
-  only costs completeness. Not tested with a real HLS stream.
+- **Stream sources** are placed by the game clock on screen, not by the measured gap (section
+  8). Tested with a local HLS playlist, not with a real platform.
 - **A wall clock set back with a reboot or sleep in between** by less than the gap is not
   detected: the gap comes out short. Set back by more, the resume is refused.
 - **Two analyzers on one session** are not detected; both would write.
@@ -306,3 +305,32 @@ The graph differed at 11 of the 120 points: after a resume it also has the runni
 
 Not tested: a real camera or OBS. A code update during a broadcast makes the next resume a full
 replay, with the old limits. Scripts: `data/eval/resume/checkpoint_check.py`, `long_process.py`.
+
+## 8. Corrections after the Claude review (2026-12-21)
+
+[Review](../reviews/live-intelligence-claude-r1.md); findings and answers in the review log.
+
+**A stream starts again some segments back.** Its first frames after a quick restart show seconds
+that are already stored. Stored again as new, they set the game clock back, and from 4 s back the
+engine took the rest of the game for a replay; other restarts were refused as "clock set back".
+Clocks cannot settle it: a first fix that measured when each frame was shown failed on the real
+process, because a stream's delay can differ between two runs. The game clock on screen decides now
+(`pipeline.Rejoin`, streams only): frames up to the last stored game second are left out, and the
+first one past it, confirmed by a second reading, follows by the game time between them. With no
+game on screen, another game's clock, or no readable clock for 30 frames, the measured gap is used.
+
+| Five restarts of the real process on a local HLS playlist (5 s segments) | Before | After |
+|---|---|---|
+| Went on with the game at the first attempt | 0 | 5 |
+| Game clock across the restart, where the report gives it | back by 7 to 8 s | forward by 1 to 2 s |
+| Frames taken for a replay | up to the end of the run | 0 |
+
+(Before: the reviewer's run, by the same script with shorter runs.)
+
+**A frame's rows are now written all together or not at all** (a savepoint per frame), so an
+interrupted write cannot leave a frame without its events, which the saved state would never repair.
+**The saved state also depends on the data files** beside the code (minimap geometry and the
+others) and on `db/store.py`.
+
+Left as it is: a resumed stream still loses frames if its game clock is unreadable at the restart
+(up to 30 are left out), and a stream that had ended is not placed this way.

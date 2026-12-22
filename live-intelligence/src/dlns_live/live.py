@@ -1,0 +1,336 @@
+"""One command for a broadcast: check the set-up, start the analyzer, keep it running.
+
+    uv run python -m dlns_live.live --source device:2            # check, start, restart on failure
+    uv run python -m dlns_live.live --source device:2 --check    # only check
+    uv run python -m dlns_live.live --source device:2 --resume   # go on with the last session
+
+The analyzer (`dlns_live.run --serve`) runs as a child process. When it dies, or stops
+publishing, it is started again on the same session (`--resume`), so the game goes on with its
+kills, events and graph. Ctrl-C stops both. Options after `--` go to `dlns_live.run`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import json
+import os
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from collections.abc import Callable
+from pathlib import Path
+
+from dlns_live.config import DATA_ROOT
+from dlns_live.db.store import Store
+from dlns_live.run import load_minimap, load_win_model, resume_target, source_id_for
+from dlns_live.video.source import open_source
+
+PROBE_WAIT_S = 20.0  # for one frame of the source; the first start may ask for permission
+# Nothing published for this long, after something was: the analyzer hangs. A camera delivers
+# steadily, and with the 3 to 4 s of a restart the feed then goes unread for less than the 12 s
+# that keep the kill count complete. A stream may stop for a while to buffer.
+STALL_S = {"device": 6.0, "live": 20.0}
+END_WAIT_S = 300.0  # how long a stream that ended may take to come back
+NEW_START_S = 120.0  # for the first published state of a new session
+RESUME_START_S = 900.0  # a session without a usable saved state is replayed: ~50 s an hour
+BACKOFF_S = (0.0, 1.0, 2.0, 5.0, 10.0)  # before restarts that follow each other without success
+BAD_RESUMES = 3  # resumed starts that failed in a row, with a working source: a new session
+STEADY_S = 10.0  # publishing for this long is a start that worked
+STOP_WAIT_S = 10.0
+FREE_DISK_GB = 2.0
+
+
+def say(text: str) -> None:
+    print(f"[live {time.strftime('%H:%M:%S')}] {text}", flush=True)
+
+
+# --- checks ---------------------------------------------------------------------------------
+
+
+def probe(source: str, wait_s: float = PROBE_WAIT_S) -> tuple[bool, str]:
+    """Whether the source gives a picture now, and what was seen."""
+    result: list[tuple[bool, str]] = []
+    try:
+        feed = open_source(source, fps=1.0)
+    except Exception as exc:
+        return False, f"cannot open it: {exc}"
+
+    def read() -> None:
+        try:
+            for frame in feed:
+                light = float(frame.image.mean())
+                text = "a picture" if light >= 3.0 else "a black picture: is the video showing?"
+                result.append((True, text))
+                return
+            result.append((False, "it ended without a frame"))
+        except Exception as exc:
+            result.append((False, str(exc)))
+
+    worker = threading.Thread(target=read, daemon=True)
+    worker.start()
+    worker.join(wait_s)
+    feed.cancel()
+    worker.join(3.0)
+    return result[0] if result else (False, f"no frame in {wait_s:.0f} s")
+
+
+def port_free(host: str, port: int) -> bool:
+    with socket.socket() as s:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind((host, port))
+        except OSError:
+            return False
+    return True
+
+
+def check(source: str, host: str, port: int, db: Path, model: str | None) -> bool:
+    """Print one line per check; False if the analyzer could not work."""
+    good = True
+
+    def line(ok: bool | None, what: str, detail: str) -> None:
+        nonlocal good
+        good = good and ok is not False
+        print(
+            f"  {'ok  ' if ok else 'warn' if ok is None else 'FAIL'}  {what}: {detail}", flush=True
+        )
+
+    say("checking the set-up")
+    free = port_free(host, port)
+    line(free, "port", f"{port} is free" if free else f"{port} is in use: is an analyzer running?")
+    if free:  # another analyzer may hold the source
+        ok, text = probe(source)
+        line(
+            None if ok and "black" in text else ok,
+            "source",
+            f"{source} gives {text}" if ok else text,
+        )
+    try:
+        loaded = load_win_model(model)
+        line(True if loaded else None, "model",
+             loaded.model_version if loaded else "none found: no win probability")  # fmt: skip
+    except Exception as exc:
+        line(False, "model", f"cannot be loaded: {exc}")
+    try:
+        found = load_minimap() is not None
+        line(True if found else None, "minimap", "ready" if found else "no reader: no structures")
+    except Exception as exc:
+        line(False, "minimap", f"cannot be loaded: {exc}")
+    gb = shutil.disk_usage(next(p for p in (db, *db.parents) if p.exists())).free / 1e9
+    line(True if gb >= FREE_DISK_GB else None, "disk", f"{gb:.0f} GB free")
+    return good
+
+
+# --- the analyzer process -------------------------------------------------------------------
+
+
+def health(host: str, port: int) -> dict | None:
+    try:
+        with urllib.request.urlopen(f"http://{host}:{port}/health", timeout=2) as r:
+            return json.load(r)
+    except (OSError, ValueError):
+        return None
+
+
+class Supervisor:
+    """Starts `command(session, resume)` and starts it again whenever it fails."""
+
+    def __init__(
+        self,
+        source: str,
+        db: Path,
+        command: Callable[[str, bool], list[str]],
+        published: Callable[[], int | None],
+        *,
+        source_works: Callable[[], bool],
+        on_ready: Callable[[], None] = lambda: None,
+        sleep: Callable[[float], None] = time.sleep,
+        poll_s: float = 0.5,
+        stall_s: float | None = None,
+        end_wait_s: float = END_WAIT_S,
+        steady_s: float = STEADY_S,
+        start_s: float = NEW_START_S,
+        resume_start_s: float = RESUME_START_S,
+    ) -> None:
+        self.source, self.db = source, db
+        self.command, self.published = command, published
+        self.source_works, self.on_ready, self.sleep = source_works, on_ready, sleep
+        self.poll_s, self.steady_s, self.end_wait_s = poll_s, steady_s, end_wait_s
+        self.start_s, self.resume_start_s = start_s, resume_start_s
+        self.session, self.kind = source_id_for(source)
+        self.stall_s = STALL_S[self.kind] if stall_s is None else stall_s
+        self.child: subprocess.Popen | None = None
+
+    def next_start(self) -> bool:
+        """Whether to go on with the session. If it cannot be, a new one is named."""
+        store = Store(self.db)
+        try:
+            if store.last_frame(self.session) is None:
+                return False  # died before its first frame: the same, empty session
+            resume_target(store, self.source, self.kind, self.session)
+            return True
+        except SystemExit as why:
+            say(f"starting a new session: {why}")
+            self.session, _ = source_id_for(self.source)
+            return False
+        finally:
+            store.close()
+
+    def watch(self, resume: bool) -> tuple[str, bool]:
+        """Until the child ends or hangs: (what happened, whether it had worked)."""
+        assert self.child is not None
+        began = moved = time.monotonic()
+        seen: int | None = None
+        first = float("inf")  # when it first published
+        while True:
+            code = self.child.poll()
+            if code is not None:
+                what = "ended" if code == 0 else f"stopped with code {code}"
+                return what, time.monotonic() - first >= self.steady_s
+            count, now = self.published(), time.monotonic()
+            if count and count != seen:
+                if not seen:
+                    first = now
+                    self.on_ready()
+                seen, moved = count, now
+            limit = self.stall_s if seen else self.resume_start_s if resume else self.start_s
+            if now - (moved if seen else began) > limit:
+                return f"published nothing for {limit:.0f} s", now - first >= self.steady_s
+            self.sleep(self.poll_s)
+
+    def stop_child(self, *, gently: bool = False) -> None:
+        """End the child and what it started (ffmpeg): it has a process group of its own."""
+        child, self.child = self.child, None
+        if child is None:
+            return
+        if gently and child.poll() is None:
+            with contextlib.suppress(OSError):
+                os.kill(child.pid, signal.SIGINT)
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                child.wait(STOP_WAIT_S)
+        with contextlib.suppress(OSError):
+            os.killpg(child.pid, signal.SIGKILL)
+        child.wait()
+
+    def comes_back(self) -> bool:
+        end = time.monotonic() + self.end_wait_s
+        while time.monotonic() < end:
+            if self.source_works():
+                return True
+            self.sleep(1.0)
+        return False
+
+    def run(self, resume: bool = False) -> int:
+        failed = bad_resumes = 0  # starts in a row that did not work
+        try:
+            while True:
+                self.child = subprocess.Popen(
+                    self.command(self.session, resume), start_new_session=True
+                )
+                what, worked = self.watch(resume)
+                self.stop_child()
+                if what == "ended":
+                    # A lost connection looks the same as the end of the broadcast.
+                    say(f"the stream ended; waiting up to {self.end_wait_s:.0f} s for it")
+                    if not self.comes_back():
+                        say("it did not come back: done")
+                        return 0
+                    what, worked = "is needed again", True
+                failed = 0 if worked else failed + 1
+                say(f"the analyzer {what}; starting it again")
+                self.sleep(BACKOFF_S[min(failed, len(BACKOFF_S) - 1)])
+                if worked:
+                    bad_resumes = 0
+                elif not self.source_works():
+                    # The session is not at fault: keep it, and wait for the source.
+                    say(f"{self.source} gives no picture: is OBS running and its camera started?")
+                elif resume:
+                    bad_resumes += 1
+                resume = self.next_start()
+                if resume and bad_resumes >= BAD_RESUMES:
+                    say(f"the session could not be resumed {bad_resumes} times: starting a new one")
+                    self.session, _ = source_id_for(self.source)
+                    resume, bad_resumes = False, 0
+        except KeyboardInterrupt:
+            say("stopping")
+            return 0
+        finally:
+            self.stop_child(gently=True)
+
+
+def last_session(db: Path, source: str) -> tuple[str | None, str]:
+    """The session `--resume` would continue, or why there is none."""
+    store = Store(db)
+    try:
+        return resume_target(store, source, source_id_for(source)[1], None)[0], ""
+    except SystemExit as why:
+        return None, str(why)
+    finally:
+        store.close()
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("--source", required=True, help="device:<n> or a live stream URL")
+    ap.add_argument("--check", action="store_true", help="check the set-up and stop")
+    ap.add_argument("--resume", action="store_true", help="go on with the source's last session")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--db", default=str(DATA_ROOT / "live.sqlite"))
+    ap.add_argument("--model", default=None)
+    ap.add_argument("rest", nargs="*", help="after --: more options for dlns_live.run")
+    args = ap.parse_args(argv)
+    if source_id_for(args.source)[1] == "file":
+        ap.error("this is for a device or a live stream; use dlns_live.run for a video file")
+
+    db = Path(args.db)
+    if not check(args.source, args.host, args.port, db, args.model):
+        say("not started: fix what says FAIL first")
+        return 1
+    if args.check:
+        say("ready to start")
+        return 0
+
+    def command(session: str, resume: bool) -> list[str]:
+        cmd = [sys.executable, "-m", "dlns_live.run", "--source", args.source, "--serve"]
+        cmd += ["--keep-open"]
+        cmd += ["--host", args.host, "--port", str(args.port), "--db", args.db]
+        cmd += ["--source-id", session, *(["--model", args.model] if args.model else [])]
+        return cmd + (["--resume"] if resume else []) + args.rest
+
+    def published() -> int | None:
+        return ((health(args.host, args.port) or {}).get("bus") or {}).get("published")
+
+    def on_ready() -> None:
+        say(f"running. Overlay for OBS: http://{args.host}:{args.port}/overlay/")
+        say(f"check that it reads the right picture: http://{args.host}:{args.port}/debug/")
+
+    supervisor = Supervisor(
+        args.source, db, command, published,
+        source_works=lambda: probe(args.source)[0], on_ready=on_ready,
+    )  # fmt: skip
+    session, why = last_session(db, args.source)
+    if args.resume:
+        if session is None:
+            say(f"not started: {why}")
+            return 1
+        supervisor.session = session
+    elif session is not None:
+        say("a session of this source from the last 30 minutes is stored; this starts a new one.")
+        say("To go on with that one instead: Ctrl-C, then the same command with --resume.")
+
+    def terminate(*_) -> None:
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, terminate)
+    return supervisor.run(args.resume)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -57,6 +57,64 @@ def _archived_start(match_id: int | None) -> int | None:
 CHECKPOINT_EVERY = 20  # frames of a live session between two saved states
 
 
+class Rejoin:
+    """Places the first frames of a resumed stream on the stored timeline. A segmented stream
+    starts again some segments back, with a delay that may differ from the last run's, so
+    clocks say only roughly what its frames show. Stored again as new, seconds already stored
+    set the game clock back, and the engine takes the rest of the game for a replay (Claude r1
+    #1). The game clock on screen decides instead: frames up to the last stored game second
+    are left out, and the first one past it comes after that second by the game time between
+    them. What the picture cannot say (no game on screen, another game, a gap of which the
+    game clock covers only a part) is left to the estimate."""
+
+    BACK_MAX_S = 120  # further back is another game, not the same seconds again
+    HOLD_MAX = 120  # frames left out before giving up
+    UNREADABLE_MAX = 30  # of those, in a row and in game without a clock
+    CLOCK_SHORT_S = 90.0  # more real time than this beyond the game time: not one stretch
+
+    def __init__(self, game_t: int | None, game_v: float, last_v: float, period_s: float) -> None:
+        self.game_t, self.game_v = game_t, game_v  # the last trusted game second, and when
+        self.last_v, self.period_s = last_v, period_s  # the last stored frame
+        self.shift: float | None = None  # set once the frames are placed
+        self._held = self._unreadable = 0
+        self._ahead: int | None = None  # the previous frame's clock, if past the stored one
+
+    def place(self, v: float, in_game: bool, clock: int | None) -> float | None:
+        """The session time of a frame estimated at `v`, or None to leave it out."""
+        if self.shift is not None:
+            return v + self.shift
+        nearest = self.last_v + self.period_s  # never on or before a stored frame
+        if self.game_t is None:  # no game was running: nothing to line up with
+            self.shift = max(v, nearest) - v
+            return v + self.shift
+        if not in_game:
+            self.last_v = max(v, nearest)
+            return self.last_v
+        at = None
+        if clock is None:
+            self._unreadable += 1
+            self._ahead = None
+        else:
+            self._unreadable = 0
+            gain = clock - self.game_t
+            if gain < -self.BACK_MAX_S or (gain < 0 and v - self.last_v > self.BACK_MAX_S):
+                at = v
+            elif gain < 0:
+                self._ahead = None
+            elif self._ahead is None or not 0 <= clock - self._ahead <= 3:
+                self._ahead = clock  # one reading may be wrong: the next one confirms it
+            else:
+                at = self.game_v + gain
+                if v - at > self.CLOCK_SHORT_S:
+                    at = v
+        self._held += 1
+        if at is None and self._held <= self.HOLD_MAX and self._unreadable <= self.UNREADABLE_MAX:
+            return None
+        at = max(v if at is None else at, nearest)
+        self.shift = at - v
+        return at
+
+
 class Pipeline:
     def __init__(
         self,
@@ -110,6 +168,7 @@ class Pipeline:
         self._stored: tuple[object, str] | None = None
         self._rebuilding = False
         self._state_key: str | None = None  # what a saved state depends on, computed once
+        self._rejoin: Rejoin | None = None  # placing the frames of a resumed stream
         self._no_checkpoints = False  # saving the state failed once
         # A finished recording resumed to continue: its end is undone only when a new frame
         # actually arrives (Codex late r1 #3).
@@ -204,8 +263,6 @@ class Pipeline:
         reader = self.minimap[0] if self.minimap is not None else None
         if self._no_checkpoints or (reader is not None and not hasattr(reader, "learned")):
             return  # state that cannot be saved: a resume replays the session
-        if self._state_key is None:
-            self._state_key = self._checkpoint_key()
         state = {
             "engine": self.engine,
             "n": self._n + 1,  # the frame counts once it is stored
@@ -216,6 +273,8 @@ class Pipeline:
             "learned": reader.learned() if reader is not None else None,
         }
         try:
+            if self._state_key is None:
+                self._state_key = self._checkpoint_key()
             blob = checkpoint.dumps(state, self.store)
         except Exception as exc:  # a shortcut must not stop a live run
             self._no_checkpoints = True
@@ -236,11 +295,11 @@ class Pipeline:
         self.store.commit()
         if self.store.finished(self.source_id):
             return False
-        found = self.store.checkpoint(self.source_id, self._checkpoint_key())
-        if found is None:
-            return False
-        at_ms, blob = found
         try:
+            found = self.store.checkpoint(self.source_id, self._checkpoint_key())
+            if found is None:
+                return False
+            at_ms, blob = found
             state = checkpoint.loads(blob, self.store)
             self.engine = state["engine"]
             self._n, self._stored = state["n"], state["stored"]
@@ -263,6 +322,17 @@ class Pipeline:
             for snapshot in self.store.snapshots_of(self.engine.match.match_key):
                 self.bus.restore(snapshot)  # the graph, sent to nobody
         return True
+
+    def rejoin(self, last_v: float) -> None:
+        """The next frames come from a stream that may start again with what is stored."""
+        if self._continuing_finished:
+            return  # its first frame decides whether the recording goes on
+        live = self.engine.last_live
+        m = self.engine.match
+        if live is not None and m is not None and m.winner is None:
+            self._rejoin = Rejoin(live[0], live[1], last_v, 1.0 / self.fps)
+        else:
+            self._rejoin = Rejoin(None, last_v, last_v, 1.0 / self.fps)
 
     def _replay_stored(self, obs: HudObservation) -> None:
         """Advance the state over a frame whose derived rows are stored: `_advance` without
@@ -315,6 +385,13 @@ class Pipeline:
             read_static=static,
             dead_model=self.dead_model,
         )
+        if self._rejoin is not None:
+            at = self._rejoin.place(
+                obs.video_time_s, obs.in_game, obs.clock.value if obs.clock else None
+            )
+            if at is None:
+                return self.last_snapshot or {}  # already stored: nothing new on screen
+            obs.video_time_s = at
         for hook in self.extra_readers:
             hook(frame.image, self.layout, obs)
         if obs.in_game and self.minimap is not None:
@@ -359,6 +436,33 @@ class Pipeline:
         started: float | None = None,
         captured: tuple[float, float] | None = None,
     ) -> dict:
+        # A new frame's rows are kept all together or not at all: a resume from a saved state
+        # relies on it, and an interrupted run commits what it has (Claude r1 #2).
+        with self.store.whole_frame() if persist_obs else contextlib.nullcontext():
+            snapshot = self._write_frame(obs, persist_obs, started, captured)
+        # No periodic commit while a finished recording's continuation is unconfirmed: the
+        # first new frame commits it explicitly (Codex late r3 #2).
+        if (
+            self._n % self.commit_every == 0
+            and not self._rebuilding
+            and not self._continuing_finished
+        ):
+            self.store.commit()
+        self.last_snapshot = snapshot
+        if publish and self.bus is not None and not self._continuing_finished:
+            self.bus.publish(snapshot)
+        elif self._rebuilding and hasattr(self.bus, "restore"):
+            self.bus.restore(snapshot)  # the graph of a resumed session, sent to nobody
+        return snapshot
+
+    def _write_frame(
+        self,
+        obs: HudObservation,
+        persist_obs: bool,
+        started: float | None,
+        captured: tuple[float, float] | None,
+    ) -> dict:
+        """Advance the engine by one frame and write its rows, uncommitted; the snapshot."""
         tick = self.engine.process(obs)
         self._structures(obs, tick)
         m = tick.match
@@ -437,19 +541,6 @@ class Pipeline:
             and not self._continuing_finished
         ):
             self._save_checkpoint(obs)
-        # No periodic commit while a finished recording's continuation is unconfirmed: the
-        # first new frame commits it explicitly (Codex late r3 #2).
-        if (
-            self._n % self.commit_every == 0
-            and not self._rebuilding
-            and not self._continuing_finished
-        ):
-            self.store.commit()
-        self.last_snapshot = snapshot
-        if publish and self.bus is not None and not self._continuing_finished:
-            self.bus.publish(snapshot)
-        elif self._rebuilding and hasattr(self.bus, "restore"):
-            self.bus.restore(snapshot)  # the graph of a resumed session, sent to nobody
         return snapshot
 
     def _frame_key(self, obs: HudObservation, tick: Tick) -> str | None:

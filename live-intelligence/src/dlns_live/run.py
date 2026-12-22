@@ -115,7 +115,8 @@ def resume_target(
     named: str | None,
     now: tuple[float, float] | None = None,
 ) -> tuple[str, dict]:
-    """The stored session `--resume` continues, and its last frame; refuses with the reason
+    """The stored session `--resume` continues, and its last frame, with its age (`age_s`) at
+    a moment of this process's monotonic clock (`at_mono_s`); refuses with the reason
     when there is none that can be this broadcast. Without `--source-id` it is the session of
     this same device or address with the newest frame. A session named with `--source-id` must
     be of the same kind, and of the same device; a stream may come from another address
@@ -162,17 +163,29 @@ def resume_target(
             f"{RESUME_MAX_GAP_S / 60:.0f}-minute limit for the same broadcast. Drop --resume to "
             "start a new session."
         )
-    return source_id, last
+    return source_id, {**last, "age_s": age, "at_mono_s": mono_s}
 
 
-def resumed_offset(last: dict, first: tuple[float, tuple[float, float]], fps: float) -> float:
+def resumed_offset(
+    last: dict,
+    age_s: float,
+    at_mono_s: float,
+    first: tuple[float, tuple[float, float]],
+    fps: float,
+    *,
+    may_overlap: bool = False,
+) -> float:
     """What to add to the new capture's frame times so that they continue the stored
-    timeline: the first new frame comes after the last stored one by the time that really
-    passed between their captures, and never by less than one frame period."""
-    gap = elapsed_since(last, *first[1])
-    if gap is None:
-        raise SystemExit("cannot resume: the clock was set back while starting. Start again.")
-    return last["video_time_s"] + max(gap, 1.0 / fps) - first[0]
+    timeline. The last stored frame was `age_s` old when this process looked (`at_mono_s` on
+    its monotonic clock); the first new one came that much later, or, for a stream that starts
+    again some segments back, was shown before that moment. A device shows only the present, so
+    its first frame is at least one frame period after the last stored one. A stream may begin
+    with what is already stored (`may_overlap`), and its delay may differ from the last
+    run's, so for it this is only an estimate: `Pipeline.rejoin` places its frames."""
+    gap = age_s + first[1][1] - at_mono_s
+    if not may_overlap:
+        gap = max(gap, 1.0 / fps)
+    return last["video_time_s"] + gap - first[0]
 
 
 def build_reader(name: str):
@@ -290,6 +303,12 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument(
+        "--keep-open",
+        action="store_true",
+        help="the end of the source is not the end of the recording: a live stream may come "
+        "back (used by dlns_live.live)",
+    )
+    ap.add_argument(
         "--linger",
         type=float,
         default=0.0,
@@ -405,17 +424,22 @@ def _run(args, store: Store, source_id: str, kind: str, last_stored, buffer) -> 
         if not pipeline.resume_from_checkpoint():
             print("no usable saved state: replaying the whole session", flush=True)
             pipeline.resume(continuing=True)
+        stream = kind != "device"
         first = buffer.wait_first(FIRST_FRAME_WAIT_S)
         if first is None:
             store.conn.rollback()  # a session that had ended stays as it was stored
             raise SystemExit(f"cannot resume {source_id}: the source gave no frame.")
-        buffer.offset = resumed_offset(last_stored, first, args.fps)
-        gap = buffer.offset + first[0] - last_stored["video_time_s"]
-        print(
-            f"resuming {source_id} at {last_stored['video_time_s'] + gap:.1f}s: "
-            f"the feed went unread for {gap:.1f}s",
-            flush=True,
+        at, age, mono = (last_stored[k] for k in ("video_time_s", "age_s", "at_mono_s"))
+        buffer.offset = resumed_offset(last_stored, age, mono, first, args.fps, may_overlap=stream)
+        if stream:
+            pipeline.rejoin(at)  # it may start again with what is stored
+        gap = buffer.offset + first[0] - at
+        what = (
+            f"the feed went unread for {gap:.1f}s"
+            if gap > 0
+            else "the stream starts again in what is already stored"
         )
+        print(f"resuming {source_id} after {at:.1f}s: {what}", flush=True)
         source, backlog = buffer, buffer.backlog()
     else:
         source = open_source(
@@ -434,7 +458,7 @@ def _run(args, store: Store, source_id: str, kind: str, last_stored, buffer) -> 
         n = pipeline.run(
             source,
             realtime=args.realtime or live,
-            ends_recording=args.duration is None,
+            ends_recording=args.duration is None and not args.keep_open,
             backlog=backlog,
         )
     except KeyboardInterrupt:
