@@ -25,9 +25,10 @@ player skill stays out; Elo stays hidden).
 
 ### How far to trust the evaluation
 
-An audit on 2026-12-21 found no leakage: no match or series is shared between the splits, no
-input uses anything after its snapshot (checked on all 548 Night Shift matches), and refitting
-reproduces v5 exactly. Three limits remain:
+An audit on 2026-12-21 found no match or series shared between the splits, and refitting
+reproduces v5 exactly. Removing every later event from the 548 archived Night Shift matches left
+all inputs unchanged, under the rule that a Mid Boss claim counts 10 s after the kill. The API
+gives no claim time, so the real delay is unknown. Three limits remain:
 
 - **The test set is small.** Snapshots of one match are strongly correlated, so 817 snapshots
   say far less than 817 independent ones would. The calibration slope is about 1.0 (1.0 is
@@ -37,9 +38,11 @@ reproduces v5 exactly. Three limits remain:
   tune or calibrate, but the design was revised three times after test scores had been seen.
 - **The ranked games are not all earlier than the test matches.** The test matches run from
   2026-09-17 to 2026-12-11. 55 of the 102 started before the ranked games used for fitting
-  end, and 94 before those used for tuning end. No match is shared, and the model has no
-  team, player, hero or patch input, so this is not leakage, but it is not a strictly
-  forward-in-time test either. The Night Shift matches behind the Platt slope are all earlier.
+  end, and 94 before those used for tuning end. No match is shared, so no test result was
+  reused, but the fitted model has seen later game versions than many test matches were played
+  on: this is not a strictly forward-in-time test. The same recipe, fitted and recalibrated only
+  on games before 2026-11-05, scores log loss 0.501 (0.402–0.619) on the 43 Night Shift matches
+  after that date. The matches behind v5's Platt slope are all earlier than the test matches.
 
 ### Inputs at each snapshot
 
