@@ -4,6 +4,9 @@ import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
 import FilteredTable from '../../components/FilteredTable.svelte';
 import FormChart from '../../components/FormChart.svelte';
+import PatchTrendSection from '../../components/PatchTrendSection.astro';
+import SectionNav from '../../components/SectionNav.astro';
+import { sectionLinks } from '../../lib/section-nav';
 import StatTile from '../../components/StatTile.svelte';
 import { heroColours, heroHeaderArt, loadPlayer, playerIds } from '../../lib/data';
 import { mostPickedHero } from '../../lib/header-art';
@@ -45,6 +48,15 @@ const averages = [
 ] as const;
 const playerFacts = loadPlayerFacts();
 const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.player.account_id);
+const sections = sectionLinks([
+  { id: 'h-record', label: 'Record' },
+  { id: 'h-heroes', label: 'Heroes' },
+  { id: 'h-history', label: 'Match history' },
+  { id: 'h-form', label: 'Form' },
+  { id: 'h-by-patch', label: 'Patches' },
+  { id: 'h-mates', label: 'Teammates' },
+  p.teams.length > 0 && { id: 'h-teams', label: 'Teams' },
+]);
 ---
 
 <AppShell
@@ -61,6 +73,7 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
       <a class="btn" href={href(`compare/?a=${p.player.account_id}`)} aria-label={`Compare ${name} with another player`}>Compare</a>
     </Fragment>
   </PageHeader>
+  <SectionNav sections={sections} />
   <div class="container page">
     <section aria-labelledby="h-record">
       <h2 id="h-record">Record and averages</h2>
@@ -97,21 +110,6 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
       }
     </section>
 
-    <section aria-labelledby="h-by-patch">
-      <h2 id="h-by-patch">By patch</h2>
-      <DataTable
-        client:visible
-        id="by-patch"
-        caption="By patch"
-        hideCaption
-        columns={PATCH_TREND_COLUMNS}
-        rows={byPatch}
-        pageSize={0}
-        emptyTitle="No games"
-        emptyMessage="No counted games."
-      />
-    </section>
-
     <section aria-labelledby="h-heroes">
       <h2 id="h-heroes">Hero pool</h2>
       <DataTable
@@ -125,42 +123,6 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
         pageSize={0}
         emptyTitle="No heroes"
         emptyMessage="No counted games."
-      />
-    </section>
-
-    <section aria-labelledby="h-form">
-      <h2 id="h-form">Form</h2>
-      <FormChart client:visible points={formPoints(p.form)} />
-    </section>
-
-    {
-      p.teams.length > 0 && (
-        <section aria-labelledby="h-teams">
-          <h2 id="h-teams">Teams</h2>
-          <ul class="spans">
-            {teamSpans(p.teams).map((t) => (
-              <li>
-                <a href={t.href}>{t.name}</a> <span class="muted num">{t.range} · {t.games} {t.games === 1 ? 'game' : 'games'}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    <section aria-labelledby="h-mates">
-      <h2 id="h-mates">Teammates</h2>
-      <DataTable
-        client:visible
-        id="teammates"
-        caption="Teammates"
-        hideCaption
-        columns={TEAMMATE_COLUMNS}
-        rows={teammateRows(p.teammates)}
-        initialSort={{ key: 'games', direction: 'descending' }}
-        pageSize={10}
-        emptyTitle="No teammates"
-        emptyMessage="No counted games with known teammates."
       />
     </section>
 
@@ -178,6 +140,47 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
         initialSort={{ key: 'date', direction: 'descending' }}
       />
     </section>
+
+    <section aria-labelledby="h-form">
+      <h2 id="h-form">Form</h2>
+      <FormChart client:visible points={formPoints(p.form)} />
+    </section>
+
+    <section aria-labelledby="h-by-patch">
+      <h2 id="h-by-patch">By patch</h2>
+      <PatchTrendSection rows={byPatch} columns={PATCH_TREND_COLUMNS} />
+    </section>
+
+    <section aria-labelledby="h-mates">
+      <h2 id="h-mates">Teammates</h2>
+      <DataTable
+        client:visible
+        id="teammates"
+        caption="Teammates"
+        hideCaption
+        columns={TEAMMATE_COLUMNS}
+        rows={teammateRows(p.teammates)}
+        initialSort={{ key: 'games', direction: 'descending' }}
+        pageSize={10}
+        emptyTitle="No teammates"
+        emptyMessage="No counted games with known teammates."
+      />
+    </section>
+
+    {
+      p.teams.length > 0 && (
+        <section aria-labelledby="h-teams">
+          <h2 id="h-teams">Teams</h2>
+          <ul class="spans">
+            {teamSpans(p.teams).map((t) => (
+              <li>
+                <a href={t.href}>{t.name}</a> <span class="muted num">{t.range} · {t.games} {t.games === 1 ? 'game' : 'games'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </div>
 </AppShell>
 

@@ -22,10 +22,11 @@ const teams = hasData('pages/teams.json') ? loadTeams() : null;
           id="teams"
           caption="Teams"
           captionLevel={2}
+          withPage
           columns={TEAM_COLUMNS}
           rows={teamTableRows(teams.rows)}
           initialSort={{ key: 'games', direction: 'descending' }}
-          pageSize={50}
+          pageSize={0}
           emptyTitle="No teams yet"
           emptyMessage="No team has a counted game."
         />

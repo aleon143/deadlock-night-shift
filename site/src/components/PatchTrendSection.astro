@@ -1,8 +1,9 @@
 ---
 /**
- * A team's "By patch" table: the latest 5 patches, with every patch behind "Show all N patches"
+ * A "By patch" table, newest first: the latest 5 patches, with every patch behind "Show all N patches"
  * when there are more. The unknown-patch row (id 'unknown', last) is not one of the latest
- * patches; it stays in the full table. Shared by the team page and the gallery.
+ * patches; it stays in the full table. Shared by the team and player
+ * pages and the gallery.
  */
 import type { Column, TableRow } from '../lib/table-types';
 import { latest } from '../lib/disclosure';
@@ -14,7 +15,9 @@ interface Props {
   columns: Column[];
 }
 const { rows, columns } = Astro.props;
-const recent = latest(rows.filter((r) => r.id !== 'unknown'), 5);
+const known = rows.filter((r) => r.id !== 'unknown');
+const recent = latest(known, 5);
+const all = [...latest(known, known.length), ...rows.filter((r) => r.id === 'unknown')];
 const common = { hideCaption: true, columns, pageSize: 0, emptyTitle: 'No games', emptyMessage: 'No counted games.' };
 ---
 
@@ -23,10 +26,10 @@ const common = { hideCaption: true, columns, pageSize: 0, emptyTitle: 'No games'
     <>
       <DataTable client:visible id="by-patch-recent" caption="By patch" rows={recent} {...common} />
       <Disclosure summary={`Show all ${rows.length} patches`}>
-        <DataTable client:visible id="by-patch" caption="By patch, all patches" rows={rows} {...common} />
+        <DataTable client:visible id="by-patch" caption="By patch, all patches" rows={all} {...common} />
       </Disclosure>
     </>
   ) : (
-    <DataTable client:visible id="by-patch" caption="By patch" rows={rows} {...common} />
+    <DataTable client:visible id="by-patch" caption="By patch" rows={all} {...common} />
   )
 }

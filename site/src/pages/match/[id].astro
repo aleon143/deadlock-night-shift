@@ -19,6 +19,8 @@ import DataTable from '../../components/DataTable.svelte';
 import Disclosure from '../../components/Disclosure.astro';
 import EmptyState from '../../components/EmptyState.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
+import SectionNav from '../../components/SectionNav.astro';
+import { sectionLinks } from '../../lib/section-nav';
 import SideBadge from '../../components/SideBadge.svelte';
 import type { Side } from '../../lib/contracts.gen';
 import { LANE_LABELS, OBJECTIVE_LABELS } from '../../lib/win-probability';
@@ -122,6 +124,20 @@ const firstGuardian = m.first_guardian.value;
 /** Where dlns-stats shows other sides or teams (owner 2026-12-18: ours stand, say so). */
 const sourceNotes = notesForMatch(loadSourceNotes().notes, h.match_id);
 const strip = m.series_strip;
+const sections = sectionLinks([
+  // The strip draws only series of two or more games.
+  strip.length > 1 && { id: 'series-title', label: 'Series' },
+  { id: 'draft-title', label: 'Draft' },
+  { id: 'scoreboards-title', label: 'Scoreboard' },
+  { id: 'lead-title', label: 'Souls lead' },
+  { id: 'win-title', label: 'Win probability' },
+  m.key_moments.length > 0 && { id: 'moments-title', label: 'Key moments' },
+  { id: 'objectives-title', label: 'Objectives' },
+  { id: 'midboss-title', label: 'Mid boss' },
+  { id: 'pauses-title', label: 'Pauses' },
+]);
+/** `other` means the league gave the game no stage, so only the region is worth showing. */
+const stageText = h.stage === null ? 'Ungrouped' : h.stage === 'other' ? null : STAGE_LABELS[h.stage];
 ---
 
 <AppShell
@@ -137,7 +153,7 @@ const strip = m.series_strip;
 >
   <PageHeader cityMoon={cityMoon} art={art} eyebrow={h.event.name} title={title} subtitle={`${winnerName} won as ${SIDE_LABELS[h.winning_side]} in ${formatDuration(h.duration_s)}.`}>
     <dl class="meta-list" slot="meta">
-      <div><dt>Stage</dt><dd>{h.region && <RegionChip region={h.region} />}{isGrandFinal(h.stage) ? <FinalBadge /> : h.stage === null ? 'Ungrouped' : STAGE_LABELS[h.stage]}</dd></div>
+      {(h.region || stageText) && <div><dt>{stageText ? 'Stage' : 'Region'}</dt><dd>{h.region && <RegionChip region={h.region} />}{isGrandFinal(h.stage) ? <FinalBadge /> : stageText}</dd></div>}
       {/* The series strip shows this for series of two or more games. */}
       {h.game_number !== null && strip.length <= 1 && <div data-testid="series-game"><dt>Series game</dt><dd>{h.series_id !== null ? <a href={href(`series/${h.series_id}/`)}>Game {h.game_number}</a> : `Game ${h.game_number}`}</dd></div>}
       <div data-testid="match-mvp"><dt>MVP</dt><dd><a href={href(`player/${m.mvp.player.account_id}/`)}>{m.mvp.player.name}</a> <span class="muted">{m.mvp.hero.name}</span>{m.mvp.source === 'estimated' && <> <MvpBadge estimated /></>}</dd></div>
@@ -147,6 +163,7 @@ const strip = m.series_strip;
     </dl>
   </PageHeader>
 
+  <SectionNav sections={sections} />
   <div class="container match">
     {
       sourceNotes.length > 0 && (

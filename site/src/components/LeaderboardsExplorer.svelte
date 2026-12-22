@@ -295,6 +295,7 @@
         columns={rankColumns}
         rows={rankRows}
         pageSize={0}
+        withPage
         emptyTitle="No ranked players in this scope"
         emptyMessage={mode === 'average' ? 'Lower the minimum games or widen the scope.' : 'Widen the scope.'}
       />
@@ -311,6 +312,7 @@
         rows={recordRows}
         {barMax}
         pageSize={0}
+        withPage
         emptyTitle="No records in this scope"
         emptyMessage="No counted game in this scope recorded this stat."
       />

@@ -112,7 +112,7 @@
     {id}
     name="q"
     type="search"
-    placeholder="Search players, teams, match ids"
+    placeholder="Search players, teams, heroes, events"
     autocomplete="off"
     role="combobox"
     aria-autocomplete="list"

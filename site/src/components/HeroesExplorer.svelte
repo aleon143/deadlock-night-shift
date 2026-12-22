@@ -111,6 +111,7 @@
       {id}
       caption="Heroes"
       captionLevel={2}
+      withPage
       {note}
       columns={HERO_COLUMNS}
       rows={shown}

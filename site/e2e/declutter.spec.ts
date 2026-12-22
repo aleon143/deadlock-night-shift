@@ -96,7 +96,7 @@ test.describe('declutter: long-list sections (gallery samples)', () => {
     const recent = root.locator('#by-patch-recent-scroll tbody tr');
     await expect(recent).toHaveCount(5);
     const firstCells = async (rows: typeof recent) => rows.evaluateAll((els) => els.map((e) => e.querySelector('th, td')?.textContent?.trim()));
-    expect(await firstCells(recent)).toEqual([3, 4, 5, 6, 7].map((n) => expect.stringContaining(`Sample patch ${n}`)));
+    expect(await firstCells(recent)).toEqual([7, 6, 5, 4, 3].map((n) => expect.stringContaining(`Sample patch ${n}`)));
     const details = root.locator('details');
     await expect(details.locator('summary')).toHaveText('Show all 8 patches');
     await expect(details).not.toHaveAttribute('open', '');

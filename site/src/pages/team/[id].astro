@@ -4,6 +4,8 @@ import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
 import PatchTrendSection from '../../components/PatchTrendSection.astro';
 import TeamSeriesSection from '../../components/TeamSeriesSection.astro';
+import SectionNav from '../../components/SectionNav.astro';
+import { sectionLinks } from '../../lib/section-nav';
 import EmptyState from '../../components/EmptyState.svelte';
 import RosterCards from '../../components/RosterCards.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
@@ -80,6 +82,19 @@ const banLists = [
   { id: 'made', heading: `Bans by ${name}`, rows: t.bans.made },
   { id: 'against', heading: `Bans against ${name}`, rows: t.bans.against },
 ] as const;
+const sections = sectionLinks([
+  { id: 'h-record', label: 'Record' },
+  { id: 'h-roster', label: 'Roster' },
+  form.length > 0 && { id: 'h-match-history', label: 'Match history' },
+  { id: 'h-series', label: 'Series' },
+  { id: 'h-heroes', label: 'Heroes' },
+  { id: 'h-by-patch', label: 'Patches' },
+  { id: 'h-habits', label: 'Objectives' },
+  { id: 'h-comebacks', label: 'Comebacks' },
+  { id: 'h-bans', label: 'Bans' },
+  { id: 'h-h2h', label: 'Head-to-head' },
+  { id: 'h-history', label: 'Roster history' },
+]);
 const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 ---
 
@@ -94,6 +109,7 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
       <span><span class="eyebrow">Games</span> <b class="num">{t.record.wins}–{t.record.losses}</b></span>
     </Fragment>
   </PageHeader>
+  <SectionNav sections={sections} />
   <div class="container page">
     <div class="top">
       <section aria-labelledby="h-record">
@@ -130,11 +146,6 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
       )
     }
 
-    <section aria-labelledby="h-by-patch">
-      <h2 id="h-by-patch">By patch</h2>
-      <PatchTrendSection rows={byPatch} columns={PATCH_TREND_COLUMNS} />
-    </section>
-
     <section aria-labelledby="h-series">
       <h2 id="h-series">Series</h2>
       <TeamSeriesSection series={t.series} name={name} />
@@ -154,6 +165,11 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
         emptyTitle="No heroes"
         emptyMessage="No counted games."
       />
+    </section>
+
+    <section aria-labelledby="h-by-patch">
+      <h2 id="h-by-patch">By patch</h2>
+      <PatchTrendSection rows={byPatch} columns={PATCH_TREND_COLUMNS} />
     </section>
 
     <section aria-labelledby="h-habits">

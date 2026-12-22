@@ -161,7 +161,7 @@
       initialSort={{ key: 'date', direction: 'descending' }}
       emptyTitle="No matches in this scope"
       emptyMessage="No counted match fits every filter. Remove a filter or press Reset."
-      maxHeight="none"
+      withPage
     />
   {/if}
 </div>

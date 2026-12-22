@@ -27,11 +27,11 @@ describe('splitVisible', () => {
 describe('latest', () => {
   it('handles no items and short lists', () => {
     expect(latest([], 5)).toEqual([]);
-    expect(latest(range(3), 5)).toEqual([1, 2, 3]);
-    expect(latest(range(5), 5)).toEqual(range(5));
+    expect(latest(range(3), 5)).toEqual([3, 2, 1]);
+    expect(latest(range(5), 5)).toEqual([5, 4, 3, 2, 1]);
   });
-  it('takes the last 5 of 6 and of 25, keeping order', () => {
-    expect(latest(range(6), 5)).toEqual([2, 3, 4, 5, 6]);
-    expect(latest(range(25), 5)).toEqual([21, 22, 23, 24, 25]);
+  it('takes the last 5 of 6 and of 25, newest first', () => {
+    expect(latest(range(6), 5)).toEqual([6, 5, 4, 3, 2]);
+    expect(latest(range(25), 5)).toEqual([25, 24, 23, 22, 21]);
   });
 });

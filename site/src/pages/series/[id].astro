@@ -12,6 +12,8 @@ import { join } from 'node:path';
 import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import DataTable from '../../components/DataTable.svelte';
+import SectionNav from '../../components/SectionNav.astro';
+import { sectionLinks } from '../../lib/section-nav';
 import EmptyState from '../../components/EmptyState.svelte';
 import SeriesGameCards from '../../components/SeriesGameCards.astro';
 import SeriesList from '../../components/SeriesList.astro';
@@ -137,6 +139,11 @@ const sides = [page.team_a, page.team_b] as const;
 const scopeText = seriesScopeText(going);
 // Ungrouped eligible games are in the game record, so they count as a prior meeting too.
 const firstMeeting = isFirstMeeting(page.head_to_head.series, h2h.games);
+const sections = sectionLinks([
+  { id: 'h-games', label: 'Games' },
+  { id: 'h-rosters', label: 'Rosters' },
+  { id: 'h-h2h', label: 'Head-to-head' },
+]);
 ---
 
 <AppShell
@@ -170,6 +177,7 @@ const firstMeeting = isFirstMeeting(page.head_to_head.series, h2h.games);
       )}
     </Fragment>
   </PageHeader>
+  <SectionNav sections={sections} />
   <div class="container page">
     <section aria-labelledby="h-games">
       <h2 id="h-games">Games</h2>
@@ -196,6 +204,7 @@ const firstMeeting = isFirstMeeting(page.head_to_head.series, h2h.games);
               rows={rosterRows(side)}
               initialSort={{ key: 'games', direction: 'descending' }}
               pageSize={0}
+              maxHeight="none"
               emptyTitle="No roster"
               emptyMessage={`${side.team.name} has no eligible game yet.`}
             />

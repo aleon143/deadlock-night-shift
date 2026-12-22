@@ -108,21 +108,24 @@
         <button type="button" class="btn more" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>{expanded ? 'Fewer filters' : 'More filters'}</button>
       {/if}
     {/each}
-    <button type="button" class="btn reset" onclick={reset} disabled={active.length === 0}>Reset</button>
+    <div class="tail">
+      {#if howTo}<a class="how" href={`${href('glossary/')}#${howTo}`}>How it's counted</a>{/if}
+      <button type="button" class="btn reset" onclick={reset} disabled={active.length === 0}>Reset</button>
+    </div>
   </div>
-  <p class="summary" aria-live="polite">
+  <p class="summary" class:empty={pills.length === 0} aria-live="polite">
     {#if pills.length > 0}
       <span class="muted">Scope:</span>
       {#each pills as { f, value } (f.key)}
         <span class="pill"><span class="muted">{f.label}</span> {optionLabel(f, value)}</span>
       {/each}
     {/if}
-    {#if howTo}<a class="how" href={`${href('glossary/')}#${howTo}`}>How it's counted</a>{/if}
   </p>
 </form>
 
 <style>
   .bar {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -142,7 +145,9 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    min-width: 140px;
+    min-width: 128px;
+    /* A long option (a patch name) must not widen its box and push the others to a new line. */
+    max-width: 190px;
   }
   label {
     font-size: var(--text-xs);
@@ -187,8 +192,13 @@
     color: var(--text-muted);
     pointer-events: none;
   }
-  .reset {
+  /* The link and Reset share the last line of filters instead of taking two of their own. */
+  .tail {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
     margin-left: auto;
+    font-size: var(--text-xs);
   }
   .more {
     display: none;
@@ -200,6 +210,11 @@
     .folded .extra {
       display: none;
     }
+    /* Two filters a row. */
+    .field {
+      flex: 1 1 calc(50% - var(--space-3));
+      max-width: none;
+    }
   }
   .summary {
     display: flex;
@@ -209,8 +224,14 @@
     min-height: 22px;
     font-size: var(--text-xs);
   }
-  .how {
-    margin-left: auto;
+  /* Takes no line while empty, but stays rendered: a live region that appears together with its
+     first text is often not announced. */
+  .summary.empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
   }
   .pill {
     padding: 2px var(--space-2);

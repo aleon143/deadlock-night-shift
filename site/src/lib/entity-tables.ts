@@ -25,7 +25,6 @@ import type {
   StandingsGroup,
   Stat,
   TeamRef,
-  TopPerformer,
   HeroPickRow,
   UnavailableReason,
 } from './contracts.gen';
@@ -437,7 +436,6 @@ export function eventListRows(
           event: {
             text: event.name,
             ...(hasPage(event.event_id) ? { href: eventHref(event.event_id) } : {}),
-            sub: event.kind,
             chips: regionChips(event.regions),
           },
           date: {
@@ -471,30 +469,6 @@ export function standingsRows(group: StandingsGroup): TableRow[] {
       series: `${row.series_wins}–${row.series_losses}`,
       games: `${row.game_wins}–${row.game_losses}`,
       diff: row.game_diff,
-    },
-  }));
-}
-
-/** Glossary names by metric id, for top-performer labels. */
-export type MetricNames = Record<string, string>;
-
-export const PERFORMER_COLUMNS: Column[] = [
-  { key: 'metric', label: 'Metric', kind: 'text' },
-  { key: 'player', label: 'Player', kind: 'entity' },
-  { key: 'team', label: 'Team', kind: 'entity' },
-  { key: 'value', label: 'Value', kind: 'dec1' },
-  { key: 'n', label: 'Games', kind: 'int' },
-];
-
-export function performerRows(performers: readonly TopPerformer[], names: MetricNames): TableRow[] {
-  return performers.map((p, i) => ({
-    id: `${p.metric_id}-${p.player.account_id}-${i}`,
-    cells: {
-      metric: names[p.metric_id] ?? p.metric_id,
-      player: { text: p.player.name, href: playerHref(p.player.account_id) },
-      team: teamCellOr(p.team, 'No team'),
-      value: statCell(p.stat, p.metric_id === 'kda' ? 2 : p.metric_id.endsWith('_per_min') ? 0 : 1),
-      n: p.stat.n,
     },
   }));
 }

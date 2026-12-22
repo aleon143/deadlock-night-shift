@@ -15,15 +15,17 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* The one place for header clearance: the two-row sticky header (85 px) plus air. Targets set
-     no scroll-margin of their own, or the two would add up (Codex phase 5 r2). */
-  scroll-padding-top: 104px;
+  /* The one place for header clearance: the sticky header plus air, and below it the "On this
+     page" bar or a list's column headings where a page has them. Targets set no scroll-margin of
+     their own, or the two would add up (Codex phase 5 r2). */
+  scroll-padding-top: calc(var(--header-height) + 19px);
 }
-
-@media (max-width: 640px) {
-  /* The header scrolls away on phones (AppShell), so anchors need no clearance there. */
-  html {
-    scroll-padding-top: var(--space-4);
+html:has(.section-nav) {
+  scroll-padding-top: calc(var(--header-height) + var(--section-nav-height) + 19px);
+}
+@media (min-width: 1280px) {
+  html:has(.scroll.with-page) {
+    scroll-padding-top: calc(var(--header-height) + 36px + 19px);
   }
 }
 
