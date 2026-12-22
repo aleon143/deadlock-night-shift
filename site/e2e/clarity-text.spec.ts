@@ -185,6 +185,8 @@ test.describe('clarity: series empty states collapse', () => {
     await page.goto('/series/ns-week-03-eu-challenger/');
     await waitForIslands(page);
     await expect(page.getByTestId('series-first-meeting')).toHaveText('First meeting. Neither team had an earlier series.');
+    // No earlier series, so no line about what head-to-head and form count.
+    await expect(page.getByTestId('series-scope')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Recent form' })).toHaveCount(0);
     await expect(page.getByText('These teams had not met in a series before.')).toHaveCount(0);
     await expect(page.getByText('No earlier series', { exact: true })).toHaveCount(0);
@@ -199,6 +201,7 @@ test.describe('clarity: series empty states collapse', () => {
     await page.goto('/series/ns-week-03-eu-finals/');
     await waitForIslands(page);
     await expect(page.getByTestId('series-first-meeting')).toHaveText('First meeting.');
+    await expect(page.getByTestId('series-scope')).toHaveCount(1);
     await expect(page.getByTestId('series-no-form')).toHaveText(`${without.team.name} had no earlier series.`);
     await expect(page.getByRole('table', { name: `${withForm.team.name}: last ${withForm.recent_form.length} series` })).toBeVisible();
     await expect(page.getByRole('table', { name: new RegExp(`^${without.team.name}: last`) })).toHaveCount(0);

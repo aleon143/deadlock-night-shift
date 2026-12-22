@@ -245,7 +245,7 @@ describe('event page', () => {
       game({ game_number: 2, match_id: null, status: 'forfeit', winner: null, winning_side: null, duration_s: null }),
       game({ game_number: null, match_id: 7, status: 'eligible_no_sides', winner: null, winning_side: 'sapphire' }),
     ]);
-    expect(links[0]).toEqual({ label: 'Game 1', href: '/match/1/', detail: 'A won · 30:00', side: 'amber', winner: 'A won', rest: '30:00' });
+    expect(links[0]).toEqual({ label: 'Game 1', href: '/match/1/', detail: 'A won · 30:00', winner: 'A won', rest: '30:00' });
     expect(links[1]).toMatchObject({ label: 'Game 2', href: null, detail: 'Forfeit' });
     expect(links[2]).toMatchObject({ label: 'Game 3', href: '/match/7/', detail: 'Sapphire won · 30:00' });
     expect(links[1]).toMatchObject({ winner: null, rest: 'Forfeit' });

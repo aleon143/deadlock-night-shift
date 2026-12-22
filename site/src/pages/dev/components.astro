@@ -35,6 +35,8 @@ import RosterCardsView from '../../components/RosterCards.astro';
 import type { RosterCard } from '../../lib/roster-cards';
 import LatestEventPanelView from '../../components/LatestEventPanel.astro';
 import type { LatestEventPanel } from '../../lib/latest-event';
+import SeriesGameCards from '../../components/SeriesGameCards.astro';
+import { gameCards } from '../../lib/series-games';
 import SeriesList from '../../components/SeriesList.astro';
 import SeriesStrip from '../../components/SeriesStrip.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
@@ -229,6 +231,11 @@ const [exAmber, exSapphire] = exampleMatch.sides;
 if (!exAmber || !exSapphire) throw new Error('contract example: match sides missing');
 const exampleTeams = { amber: exAmber.team, sapphire: exSapphire.team };
 const exampleDraft = exampleMatch.draft;
+// Series game cards: a played game from the contract example, then one without a match page.
+const exampleGame = { match_id: exampleMatch.header.match_id, game_key: 'g1', game_number: 1, status: 'eligible' as const, duration_s: exampleMatch.header.duration_s, winning_side: exampleMatch.header.winning_side, winner: exampleMatch.sides.find((x) => x.won)?.team ?? null };
+const exampleCards = exAmber?.team && exSapphire?.team
+  ? gameCards({ team_a: exAmber.team, team_b: exSapphire.team, games: [exampleGame, { ...exampleGame, match_id: null, game_key: 'g2', game_number: 2, status: 'forfeit', duration_s: null, winning_side: null, winner: null }] }, () => exampleMatch)
+  : [];
 if (!exampleDraft) throw new Error('contract example: draft missing');
 const unorderedDraft = { ordered: false, entries: exampleDraft.entries.map((e) => ({ ...e, order: null })) };
 // Events list, every "Not counted" state: nothing, one part (singular and plural), several parts,
@@ -731,6 +738,10 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
       <div class="card pad stack">
         <h3 class="sub-h">Series list · green winner edge, tint and score against red loser; in progress, awarded 0–0 and no-result cards untinted; AUSKR has a logo, Team Focus none</h3>
         <SeriesList series={gallerySeries.series} label="Sample series" />
+      </div>
+      <div class="card pad stack">
+        <h3 class="sub-h">Series game cards · the whole card opens the match; a forfeit has no match page and no link</h3>
+        <SeriesGameCards games={exampleCards} />
       </div>
       <div class="card pad stack" data-testid="ranked-tile">
         <h3 class="sub-h">Ranked top-performer tile · leader block tinted, rank numbers, team logo</h3>
