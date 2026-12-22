@@ -520,6 +520,8 @@ Reviewed: D48 and D48a together (1bed54f). Verdict: do not sign off; 7 P1 and 6 
 behaviour the guards expose). The seven P1 were reproduced here on 1bed54f, and none occurs on the
 code before D48 (17afb11): a next game merged or left blank (#1, #5), a highlight inside a broadcast
 cut ending the game or giving a false confirmed death (#2, #3), a false death on a rerun (#4), the
-wrong registered game (#6, #7). The P2 were not reproduced here. **Nothing is fixed yet:** whether to
-remove the guards is an open owner decision. They change no frame of any 1080p scan; their only
-measured benefit is at 720p, which is not supported.
+wrong registered game (#6, #7). The P2 were not reproduced here. **Owner decision
+(2026-12-21): remove the guards** (D48b), which closes rounds 9 and 10. The seven sequences are kept
+in `tests/test_misread_guard_traps.py`; the round 9 tests went with the guards. P2 #13 is older and
+stays in the backlog. The guards changed no frame of any 1080p scan; their only
+measured benefit was at 720p, which is not supported.

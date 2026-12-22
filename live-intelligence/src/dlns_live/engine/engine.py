@@ -17,7 +17,7 @@ is filled in: an unknown stays `None`.
 from __future__ import annotations
 
 import hashlib
-from collections import Counter, deque
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -45,9 +45,6 @@ ID_MIN_DIGITS = 6
 MATCH_ID_MIN_SHARE = 0.6
 UNREGISTERED_MIN_VOTES = 5
 UNREGISTERED_MIN_SHARE = 0.8
-# Own reads a registered ID needs before unregistered misreads of it count for it (D48): one
-# could itself be a misread of a game that is not in the registry.
-REGISTERED_NEAR_MIN_READS = 2
 BREAK_HOLD_MAX_S = 15.0  # after a break, how long to wait for a readable match ID
 HUD_GAP_RESETS_ID_VOTES_S = 20.0  # after a break the next game may be a different match
 SOULS_FRESH_S = 15  # a team total older than this is not a current observation
@@ -270,10 +267,6 @@ class Engine:
         # across a HUD gap while the track continues; reads on another track never count
         # (Codex late r8 #1).
         self._cand_ids: tuple[float, set[int]] | None = None
-        # Unregistered misreads that helped to name a registered game -> its ID (D48a), and
-        # which IDs read so far are one digit from a registered game.
-        self._aliases: dict[int, int] = {}
-        self._neighbour: dict[int, bool] = {}
         # Scoreboard IDs whose result was read, voided or not: never read again (Codex late
         # r8 #3).
         self.ended_scoreboards: set[int] = set()
@@ -437,72 +430,9 @@ class Engine:
         known = self.registry is None or self.registry.registry_game(int(value)) is not None
         if known and n >= MATCH_ID_MIN_VOTES and share >= MATCH_ID_MIN_SHARE:
             return int(value), self.registry is not None, share
-        pooled = self._pooled_registered()
-        if pooled is not None:
-            return pooled[0], True, pooled[1]
         if not known and n >= UNREGISTERED_MIN_VOTES and share >= UNREGISTERED_MIN_SHARE:
-            votes = self._id_votes.votes
-            if self._registered_neighbour(int(value)) and len(votes) < (votes.maxlen or 0):
-                # One digit from a registered game: probably that game misread, so it needs
-                # a full window (at 720p 112691800 read as 112691900 on 59 frames).
-                return None
             return int(value), False, share
         return None
-
-    def _registered_neighbour(self, read: int) -> bool:
-        """Whether a registered game's ID differs from `read` in exactly one digit."""
-        if self.registry is None:
-            return False
-        if read not in self._neighbour:
-            text = str(read)
-            self._neighbour[read] = any(
-                self.registry.registry_game(int(text[:i] + d + text[i + 1 :])) is not None
-                for i in range(len(text))
-                for d in "0123456789"
-                if d != text[i]
-            )
-        return self._neighbour[read]
-
-    def _pooled_registered(self) -> tuple[int, float] | None:
-        """The registered game the current votes agree on (ID, share) once unregistered
-        misreads of it count as its votes. It must have been read itself at least
-        `REGISTERED_NEAR_MIN_READS` times, a misread that fits two registered games in the
-        window counts for neither, and the teams on screen must not contradict it."""
-        if self.registry is None:
-            return None
-        counts = Counter(int(x) for x in self._id_votes.votes)
-        registered = [x for x in counts if self.registry.registry_game(x) is not None]
-        pools = {r: [r] for r in registered}
-        for x in counts:
-            if x not in pools:
-                fits = [r for r in registered if _misread_of(x, r)]
-                if len(fits) == 1:
-                    pools[fits[0]].append(x)
-        total = sum(counts.values())
-        current = self.match.match_id if self.match is not None else None
-        for r, reads in pools.items():  # a share above one half: at most one can pass
-            if current is not None and current != r and _misread_of(current, r):
-                continue  # already followed under that ID: never renamed or started twice
-            support = sum(counts[x] for x in reads)
-            if (
-                counts[r] >= REGISTERED_NEAR_MIN_READS
-                and support >= MATCH_ID_MIN_VOTES
-                and support / total >= MATCH_ID_MIN_SHARE
-                and not self._teams_contradict(r)
-            ):
-                self._aliases = {x: r for x in reads if x != r}
-                return r, support / total
-        return None
-
-    def _teams_contradict(self, match_id: int) -> bool:
-        """Whether the teams read on screen for the still unnamed game are not the ones the
-        registry has for `match_id`, side by side."""
-        m = self.match
-        reg = self.registry.registry_game(match_id) if self.registry is not None else None
-        if m is None or m.match_id is not None or reg is None:
-            return False
-        shown = m.side_evidence.get("top_bar_team_ids") or {}
-        return any(shown.get(f) and shown[f] != reg[f"{f}_team"] for f in FACTIONS)
 
     def _read_identity(self, obs: HudObservation) -> None:
         v = obs.video_time_s
@@ -548,8 +478,6 @@ class Engine:
         if any(read == f or _misread_of(read, f) for f in self.finished_ids):
             self._hold, self._hold_ok, self._hold_by_break = "replay", 0, False
             return
-        if current is not None and self._aliases.get(read) == current:
-            read = current  # a misread that helped to name this game is a read of it
         if current is not None and read != current and _misread_of(read, current):
             return  # the current ID read badly: no vote, no evidence either way
         self._last_read, self._last_read_v = read, v
@@ -1443,8 +1371,6 @@ class Engine:
             on_track = (
                 ids[1] if ids is not None and ids[0] == self.clock.candidate_first_v else set()
             )
-            # A misread that helped to name the game is a read of it (late r9 #5).
-            on_track = {self._aliases.get(x, x) for x in on_track}
             if own is not None and on_track == {own}:
                 # The clock started over while the screen kept showing this game's own ID:
                 # the same game is being aired again. It is finished; what follows is a
