@@ -1,0 +1,136 @@
+---
+/**
+ * "On this page" bar for long pages: real anchor links to the section headings, in page order. It
+ * stays under the site header (at the top of the screen on phones, where the header scrolls away)
+ * and marks the section being read with the accent underline of the main nav. Without JavaScript
+ * the links still work. Anchor clearance for the bar is in base.css (`html:has(.section-nav)`).
+ */
+import type { SectionLink } from '../lib/section-nav';
+
+interface Props {
+  sections: readonly SectionLink[];
+  /** Landmark name; only the gallery overrides it. */
+  label?: string;
+}
+const { sections, label = 'On this page' } = Astro.props;
+---
+
+{
+  sections.length > 1 && (
+    <nav class="section-nav" aria-label={label}>
+      <ul class="container">
+        {sections.map((s) => (
+          <li>
+            <a href={`#${s.id}`}>{s.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  import { currentSection } from '../lib/section-nav';
+
+  for (const nav of document.querySelectorAll<HTMLElement>('.section-nav')) {
+    const strip = nav.querySelector('ul');
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
+    const headings = links.flatMap((link) => {
+      const heading = document.getElementById(link.hash.slice(1));
+      return heading ? [{ link, heading }] : [];
+    });
+    let shown: string | null = null;
+    let queued = false;
+
+    const update = () => {
+      queued = false;
+      const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const tops = headings.map(({ heading }) => ({ id: heading.id, top: Math.round(heading.getBoundingClientRect().top) }));
+      // A little below the bar: a heading an anchor just brought into view counts as reached.
+      const line = Math.round(nav.getBoundingClientRect().bottom) + 40;
+      const id = currentSection(tops, line, end && window.scrollY > 0, window.location.hash.slice(1) || null);
+      if (id === shown) return;
+      shown = id;
+      for (const { link, heading } of headings) {
+        if (heading.id === id) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+      // Keep the current link in view inside the strip; scrollIntoView would also move the page.
+      const link = headings.find(({ heading }) => heading.id === id)?.link;
+      if (strip && link) strip.scrollLeft = link.offsetLeft - (strip.clientWidth - link.offsetWidth) / 2;
+    };
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    window.addEventListener('hashchange', queue);
+    update();
+  }
+</script>
+
+<style>
+  .section-nav {
+    position: sticky;
+    top: var(--header-height);
+    z-index: calc(var(--z-nav) - 1);
+    /* Close to the page header it belongs to, not floating between it and the content. */
+    margin-top: calc(-1 * var(--space-4));
+    margin-bottom: var(--space-6);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  ul {
+    position: relative;
+    display: flex;
+    gap: var(--space-1);
+    margin: 0 auto;
+    /* Room for the 2px focus ring: overflow-x: auto also clips vertically. */
+    padding-block: 2px;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 var(--space-3);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  li:first-child a {
+    margin-left: calc(-1 * var(--space-3));
+  }
+  a:hover,
+  a[aria-current] {
+    color: var(--text);
+  }
+  a[aria-current]::after {
+    content: '';
+    position: absolute;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 8px 1px var(--glow);
+  }
+  @media (max-width: 640px) {
+    /* The strip runs to the screen edge, so a cut-off label shows there is more to swipe to. */
+    li:first-child a {
+      margin-left: 0;
+      padding-left: 0;
+    }
+    a {
+      padding: 0 var(--space-2);
+    }
+  }
+</style>

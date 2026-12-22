@@ -157,12 +157,13 @@
       {id}
       caption="Players"
       captionLevel={2}
+      withPage
       {note}
       {columns}
       rows={shown}
       {resetKey}
       initialSort={{ key: 'games', direction: 'descending' }}
-      pageSize={50}
+      pageSize={25}
       emptyTitle="No players in this scope"
       emptyMessage="Lower the minimum games or clear a filter to widen the scope."
     />

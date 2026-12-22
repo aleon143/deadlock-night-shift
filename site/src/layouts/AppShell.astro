@@ -354,6 +354,17 @@ const previewImage = new URL(href('og.png'), Astro.site).href;
       position: static;
     }
   }
+  @media (max-width: 640px) {
+    /* Phones: every link on screen, on two rows, instead of three of eight hidden off the edge. */
+    .nav {
+      flex-wrap: wrap;
+      gap: 0 var(--space-1);
+      padding-bottom: var(--space-1);
+    }
+    .nav a {
+      height: 36px;
+    }
+  }
   @media (max-width: 880px) {
     .bar {
       gap: var(--space-1) var(--space-4);

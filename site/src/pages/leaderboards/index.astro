@@ -14,10 +14,10 @@ const payload = hasData(path) ? (JSON.parse(readFileSync(join(dataDir(), path), 
 const { dimensions } = loadMatches();
 ---
 
-<AppShell title="Leaderboards and records" current="leaderboards" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Records' }]}>
+<AppShell title="Records" current="leaderboards" breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Records' }]}>
   <PageHeader liveMoon
     art={latestEventHeaderArt()}
-    title="Leaderboards and records"
+    title="Records"
     subtitle="Top players per stat."
   />
   <div class="container page">

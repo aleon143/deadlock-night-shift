@@ -79,7 +79,7 @@ test.describe('J5 global search', () => {
 test.describe('leaderboards, records and data exports', () => {
   test('metric picker, threshold and scope recompute the board; records link to matches', async ({ page }) => {
     await page.goto('/leaderboards/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Leaderboards and records' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Records' })).toBeVisible();
     await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0, null, { timeout: 15_000 });
     const filters = page.getByRole('search', { name: 'Leaderboard filters' });
     await filters.getByLabel('Statistic').selectOption('kda');

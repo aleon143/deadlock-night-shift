@@ -4,6 +4,8 @@ import HeroBanner from '../../components/HeroBanner.astro';
 import DataTable from '../../components/DataTable.svelte';
 import Disclosure from '../../components/Disclosure.astro';
 import FormChart from '../../components/FormChart.svelte';
+import SectionNav from '../../components/SectionNav.astro';
+import { sectionLinks } from '../../lib/section-nav';
 import StatTile from '../../components/StatTile.svelte';
 import { heroColours, heroIds, loadHero } from '../../lib/data';
 import { rateTile, statTile } from '../../lib/entity-tables';
@@ -39,6 +41,14 @@ const trends = [
   { id: 'patch', unit: 'patch', heading: 'Trend by patch', rows: h.by_patch },
   { id: 'event', unit: 'event', heading: 'Trend by event', rows: h.by_event },
 ] as const;
+const sections = sectionLinks([
+  { id: 'h-record', label: 'Rates' },
+  h.banned_by.length > 0 && { id: 'h-banned-by', label: 'Banned by' },
+  { id: 'h-patch', label: 'By patch' },
+  { id: 'h-event', label: 'By event' },
+  { id: 'h-top', label: 'Top players' },
+  { id: 'h-recent', label: 'Recent matches' },
+]);
 ---
 
 <AppShell
@@ -47,6 +57,7 @@ const trends = [
   breadcrumbs={[{ label: 'Home', href: href() }, { label: 'Heroes', href: href('heroes/') }, { label: name }]}
 >
   <HeroBanner name={name} art={h.art} />
+  <SectionNav sections={sections} />
   <div class="container page">
     <section aria-labelledby="h-record">
       <h2 id="h-record">Pick, ban and win rate</h2>

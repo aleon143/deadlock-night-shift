@@ -28,7 +28,8 @@
     /** Rows per page; 0 disables pagination. */
     pageSize?: number;
     hideCaption?: boolean;
-    /** Heading level of the visible caption: 2 when the table sits right under the page title. */
+    /** Caption heading level. 2: the table is the page's one list, so its caption repeats the page
+        title; it stays for screen readers and is not drawn. */
     captionLevel?: 2 | 3;
     /** Phones: a first column as narrow as its content and team names that wrap, so two teams fit. */
     tightOnPhone?: boolean;
@@ -36,6 +37,9 @@
     emptyMessage?: string;
     /** Scroll container height so the header can stick (CSS length). */
     maxHeight?: string;
+    /** The page's main list: no scroll box of its own. It scrolls with the page, and on wide screens
+        its column headings stay under the site header. */
+    withPage?: boolean;
     /** Extra line under the caption, e.g. sample size and threshold; shown even with `hideCaption`. */
     note?: string;
     id?: string;
@@ -65,6 +69,7 @@
     emptyTitle = 'No rows',
     emptyMessage = 'Nothing matches the current filters.',
     maxHeight = '70vh',
+    withPage = false,
     note,
     id = 'table',
     resetKey,
@@ -214,7 +219,7 @@
            counts, so it always shows (Codex phase 4 r1). -->
       {#if !hideCaption || note}
         <div>
-          {#if !hideCaption}<svelte:element this={`h${captionLevel}`} class="dt-caption" id="{id}-caption">{#if captionLead && caption.startsWith(captionLead.text)}<a class="entity" href={captionLead.href}>{captionLead.text}</a>{caption.slice(captionLead.text.length)}{:else}{caption}{/if}</svelte:element>{/if}
+          {#if !hideCaption}<svelte:element this={`h${captionLevel}`} class={captionLevel === 2 ? 'visually-hidden' : 'dt-caption'} id="{id}-caption">{#if captionLead && caption.startsWith(captionLead.text)}<a class="entity" href={captionLead.href}>{captionLead.text}</a>{caption.slice(captionLead.text.length)}{:else}{caption}{/if}</svelte:element>{/if}
           {#if note}<p class="dt-note" id="{id}-note">{note}</p>{/if}
         </div>
       {/if}
@@ -235,7 +240,7 @@
   <!-- Focusable so a keyboard can scroll a table that overflows on a phone, even when it has
        no links or sort buttons (axe scrollable-region-focusable, phase 6 QA). -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="scroll" id="{id}-scroll" style:max-height={maxHeight} tabindex="0" role="region" aria-label="{caption}, scrollable">
+  <div class="scroll" class:with-page={withPage} id="{id}-scroll" style:max-height={withPage ? 'none' : maxHeight} tabindex="0" role="region" aria-label="{caption}, scrollable">
     <table aria-labelledby={hideCaption ? undefined : `${id}-caption`} aria-label={hideCaption ? caption : undefined} aria-describedby={note ? `${id}-note` : undefined}>
       <thead>
         <tr>
@@ -433,6 +438,20 @@
        (34 px + its 1 px rule); the sticky first column is handled by lib/sticky-focus.ts. */
     scroll-padding-top: 36px;
   }
+  /* From 1280 px the main lists fit their container, so nothing needs a scroll box: without one,
+     the sticky headings follow the page. Narrower, the list still scrolls sideways in its box. */
+  @media (min-width: 1280px) {
+    .scroll.with-page {
+      overflow: visible;
+    }
+    .with-page thead th {
+      top: var(--header-height);
+    }
+    /* A long last cell (a patch name on Matches) wraps instead of pushing the list off the page. */
+    .with-page tbody td:last-child {
+      white-space: normal;
+    }
+  }
   table {
     width: 100%;
     font-size: var(--text-sm);
@@ -585,8 +604,8 @@
   .items {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-3);
-    margin: 0;
+    gap: var(--space-2) var(--space-3);
+    margin: var(--space-2) 0;
     padding: 0;
     list-style: none;
   }

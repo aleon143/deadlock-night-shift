@@ -24,7 +24,9 @@ import type {
   TeamRef,
   UnavailableReason,
 } from './contracts.gen';
+import { formatDate } from './entity-tables';
 import type { FilterDef, FilterOption } from './filters';
+import { DASH } from './format';
 import { href, teamLogoCell } from './nav';
 import { resolveScope, rowInScope, type ScopeFilter, type ScopeKeys } from './scope';
 import { isGrandFinal } from './stage-region';
@@ -71,16 +73,11 @@ export const REASON_LABELS: Record<UnavailableReason, string> = {
 
 export const SIDE_LABELS: Record<Side, string> = { amber: 'Amber', sapphire: 'Sapphire' };
 
-/** "2026-12-11" from an ISO timestamp (UTC). */
-export function formatDay(iso: string): string {
-  return iso.slice(0, 10);
-}
-
-/** "2026-12-11 11:45 UTC" from an ISO timestamp. */
+/** "11 Dec 2026, 11:45 UTC" from an ISO timestamp. */
 export function formatDateTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return `${d.toISOString().slice(0, 10)} ${d.toISOString().slice(11, 16)} UTC`;
+  return `${formatDate(iso)}, ${d.toISOString().slice(11, 16)} UTC`;
 }
 
 /** URL query keys of the matches filter bar, in display order. */
@@ -300,14 +297,16 @@ export function matchTableRows(rows: readonly MatchRow[]): TableRow[] {
       side: row.winning_side,
       ...(isGrandFinal(row.stage) ? { highlight: 'final' as const } : {}),
       cells: {
-        date: { text: formatDay(row.start_time), href: href(`match/${row.match_id}/`), sort: row.start_time },
+        date: { text: formatDate(row.start_time), href: href(`match/${row.match_id}/`), sort: row.start_time },
         event: { text: row.event.name, href: href(`event/${row.event.event_id}/`) },
         stage:
           row.stage === null
             ? 'Ungrouped'
             : isGrandFinal(row.stage)
               ? { text: STAGE_LABELS[row.stage], badge: 'final' as const }
-              : STAGE_LABELS[row.stage],
+              : row.stage === 'other'
+                ? DASH
+                : STAGE_LABELS[row.stage],
         amber: sideTeamCell(row.amber, 'amber', row.winning_side),
         sapphire: sideTeamCell(row.sapphire, 'sapphire', row.winning_side),
         winner: { text: winnerTeam ? winnerTeam.name : sideName, side: row.winning_side },

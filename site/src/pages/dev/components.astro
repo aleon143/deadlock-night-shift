@@ -42,6 +42,7 @@ import EventRecap from '../../components/EventRecap.astro';
 import SeriesStrip from '../../components/SeriesStrip.astro';
 import RosterTimeline from '../../components/RosterTimeline.astro';
 import TeamSeriesSection from '../../components/TeamSeriesSection.astro';
+import SectionNav from '../../components/SectionNav.astro';
 import PatchTrendSection from '../../components/PatchTrendSection.astro';
 import { PATCH_TREND_COLUMNS } from '../../lib/patch-trends';
 import { galleryLongSeries, galleryPatchRows, gallerySeries, galleryStrip, galleryPlayers, galleryForm, galleryHistory, galleryRoster, galleryRecap } from '../../fixtures/entity-sample';
@@ -1034,7 +1035,11 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
         <div id="team-series-sample" class="stack">
           <TeamSeriesSection series={galleryLongSeries} name="Team Focus" />
         </div>
-        <h3 class="sub-h">Patch trend section · 8 rows: the latest 5 known patches, all behind a disclosure</h3>
+        <h3 class="sub-h">Section bar · "On this page" links for long pages; sticky, the current section underlined</h3>
+        <div id="section-nav-sample">
+          <SectionNav label="Section bar sample" sections={[{ id: 'patch-trend-sample', label: 'Patch trend' }, { id: 'match', label: 'Match' }]} />
+        </div>
+        <h3 class="sub-h">Patch trend section · 8 rows: the latest 5 known patches, newest first, all behind a disclosure</h3>
         <div id="patch-trend-sample" class="stack">
           <PatchTrendSection rows={galleryPatchRows} columns={PATCH_TREND_COLUMNS} />
         </div>

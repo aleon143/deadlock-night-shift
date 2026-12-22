@@ -95,7 +95,7 @@ const rows: TableRow[] = METRICS.map(([key, label, digits]) => {
   </PageHeader>
   <div class="container page">
     <p class="muted sample">
-      {page.comparison.team_a.games} games{seriesRecord.unresolved > 0 ? ` · ${seriesRecord.unresolved} series without a result` : ''} · <a href={`${href('glossary/')}#series_result`}>How it's counted</a>
+      {page.comparison.team_a.games} {page.comparison.team_a.games === 1 ? 'game' : 'games'}{seriesRecord.unresolved > 0 ? ` · ${seriesRecord.unresolved} series without a result` : ''} · <a href={`${href('glossary/')}#series_result`}>How it's counted</a>
     </p>
 
     <section aria-labelledby="h-series">

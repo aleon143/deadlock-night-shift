@@ -9,7 +9,6 @@ import {
   differingSample,
   filterMatches,
   formatDateTime,
-  formatDay,
   matchFilterDefs,
   matchTableRows,
   matchesOfPlayer,
@@ -150,7 +149,7 @@ describe('matchTableRows', () => {
     expect(Object.keys(row.cells).sort()).toEqual(MATCH_COLUMNS.map((c) => c.key).sort());
   });
   it('links the match, event and teams and sorts the date by timestamp', () => {
-    expect(row.cells.date).toMatchObject({ text: '2026-12-11', href: '/match/152343093/', sort: '2026-12-11T11:45:38Z' });
+    expect(row.cells.date).toMatchObject({ text: '11 Dec 2026', href: '/match/152343093/', sort: '2026-12-11T11:45:38Z' });
     expect(row.cells.event).toMatchObject({ href: '/event/shift06-apac/' });
     expect(row.cells.amber).toMatchObject({ text: 'AUSKR', href: '/team/auskr/', side: 'amber' });
   });
@@ -188,8 +187,7 @@ describe('matchTableRows', () => {
 
 describe('dates', () => {
   it('formats UTC days and times', () => {
-    expect(formatDay('2026-12-11T11:45:38Z')).toBe('2026-12-11');
-    expect(formatDateTime('2026-12-11T11:45:38Z')).toBe('2026-12-11 11:45 UTC');
+    expect(formatDateTime('2026-12-11T11:45:38Z')).toBe('11 Dec 2026, 11:45 UTC');
     expect(formatDateTime('not a date')).toBe('not a date');
   });
 });

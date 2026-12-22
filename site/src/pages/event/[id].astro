@@ -5,18 +5,19 @@ import { moonPhase } from '../../lib/moon';
 import DataTable from '../../components/DataTable.svelte';
 import SeriesList from '../../components/SeriesList.astro';
 import EventRecap from '../../components/EventRecap.astro';
+import TopPerformers from '../../components/TopPerformers.astro';
+import SectionNav from '../../components/SectionNav.astro';
+import { sectionLinks } from '../../lib/section-nav';
 import EmptyState from '../../components/EmptyState.svelte';
 import RegionChip from '../../components/RegionChip.svelte';
 import { regionChips } from '../../lib/stage-region';
 import { eventHeaderArt, eventIds, hasData, heroColours, loadEvent, loadGlossary } from '../../lib/data';
 import {
   HERO_PICK_COLUMNS,
-  PERFORMER_COLUMNS,
   STANDINGS_COLUMNS,
   formatDate,
   gameLinks,
   heroPickRows,
-  performerRows,
   standingsCaption,
   standingsRows,
 } from '../../lib/entity-tables';
@@ -29,13 +30,19 @@ export function getStaticPaths() {
 
 const id = Astro.params.id as EventId;
 const event = loadEvent(id);
-const names = hasData('pages/glossary.json')
-  ? Object.fromEntries(loadGlossary().entries.map((e) => [e.metric_id, e.name]))
-  : {};
+const glossary = hasData('pages/glossary.json') ? loadGlossary() : null;
 const dates = event.start_date === event.end_date || event.end_date === null
   ? formatDate(event.start_date)
   : `${formatDate(event.start_date)} – ${formatDate(event.end_date)}`;
 const ungrouped = gameLinks(event.ungrouped_games);
+const hasRecap = event.recap.regions.length > 0 || event.recap.best_games.length > 0;
+const sections = sectionLinks([
+  hasRecap && { id: 'h-recap', label: 'Recap' },
+  { id: 'h-standings', label: 'Standings' },
+  { id: 'h-series', label: 'Series' },
+  { id: 'h-top', label: 'Top performers' },
+  { id: 'h-heroes', label: 'Hero picks' },
+]);
 ---
 
 <AppShell
@@ -46,13 +53,14 @@ const ungrouped = gameLinks(event.ungrouped_games);
   <PageHeader cityMoon={moonPhase(event.start_date)} art={eventHeaderArt(event)} title={event.event.name} subtitle={dates}>
     <Fragment slot="eyebrow-lead">{regionChips(event.regions).map((r) => <RegionChip region={r} />)}</Fragment>
   </PageHeader>
+  <SectionNav sections={sections} />
   <div class="container page">
     <p class="muted sample">
       {event.series.length} series{event.ungrouped_games.length > 0 && ` · ${event.ungrouped_games.length} ungrouped games`} · <a href={`${href('glossary/')}#standings`}>How it's counted</a>
     </p>
 
     {
-      (event.recap.regions.length > 0 || event.recap.best_games.length > 0) && (
+      hasRecap && (
         <section aria-labelledby="h-recap">
           <h2 id="h-recap">Recap</h2>
           <EventRecap recap={event.recap} />
@@ -103,17 +111,13 @@ const ungrouped = gameLinks(event.ungrouped_games);
 
     <section aria-labelledby="h-top">
       <h2 id="h-top">Top performers</h2>
-      <DataTable
-        client:visible
-        id="performers"
-        caption="Top performers"
-        hideCaption
-        columns={PERFORMER_COLUMNS}
-        rows={performerRows(event.top_performers, names)}
-        pageSize={0}
-        emptyTitle="No top performers"
-        emptyMessage="No player has enough counted games in this event."
-      />
+      {
+        event.top_performers.length === 0 ? (
+          <EmptyState title="No top performers" message="No player has enough counted games in this event." />
+        ) : (
+          <TopPerformers performers={event.top_performers} glossary={glossary} />
+        )
+      }
     </section>
 
     <section aria-labelledby="h-heroes">

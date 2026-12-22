@@ -1,6 +1,6 @@
 ---
 import type { LatestEventPanel } from '../lib/latest-event';
-import { formatDay } from '../lib/matches-list';
+import { formatDate } from '../lib/entity-tables';
 import { assetHref, href } from '../lib/nav';
 /**
  * Home panel for the latest event: per region the standings leaders (joint leaders when rank 1 is
@@ -17,7 +17,7 @@ interface Props {
   headingId?: string;
 }
 const { panel, art, colours, headingId = 'latest-event-title' } = Astro.props;
-const dates = [panel.event.start, panel.event.end].filter((d): d is string => d !== null).map(formatDay);
+const dates = [panel.event.start, panel.event.end].filter((d): d is string => d !== null).map(formatDate);
 const dateText = dates.length === 2 && dates[0] !== dates[1] ? `${dates[0]} to ${dates[1]}` : (dates[0] ?? null);
 ---
 
