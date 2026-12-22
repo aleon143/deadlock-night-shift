@@ -22,7 +22,7 @@ def event_pages(
     con: duckdb.DuckDBPyConnection,
     ctx: PageContext,
     generated_at: str,
-    comebacks: Iterable[JsonObject] = (),
+    comebacks: Iterable[JsonObject],
 ) -> Iterator[tuple[str, JsonObject]]:
     """One page per registered event, with or without counted matches.
 

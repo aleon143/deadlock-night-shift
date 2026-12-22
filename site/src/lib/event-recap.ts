@@ -24,7 +24,7 @@ export interface RecapRegion {
     href: string;
     estimated: boolean;
     heroes: { name: string; portrait: string | null }[];
-    /** Kills / deaths / assists over the event. */
+    /** Kills / deaths / assists over the team's series games. */
     kda: string;
     share: string;
   } | null;

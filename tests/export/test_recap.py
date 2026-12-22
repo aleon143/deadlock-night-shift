@@ -224,8 +224,15 @@ def test_best_games_name_the_first_and_count_the_ties(ctx: PageContext) -> None:
 
 
 def test_exported_recap(
-    toy_db: duckdb.DuckDBPyConnection, contracts: Contracts, tmp_path: Path
+    toy_db: duckdb.DuckDBPyConnection,
+    contracts: Contracts,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # The toy matches have no win probability. The larger comeback is another event's.
+    teams = {"came_back": "team-focus", "threw": "auskr"}
+    comebacks = [{"match_id": M1, "value": 91} | teams, {"match_id": 999, "value": 99} | teams]
+    monkeypatch.setattr("dlns.export.pipeline.match_comebacks", lambda *_: comebacks)
     _complete_toy_series(toy_db)
     export(toy_db, tmp_path, GENERATED_AT, contracts=contracts)
     event_id = load_series(toy_db)[SERIES].series.event_id
@@ -243,3 +250,5 @@ def test_exported_recap(
     ).fetchone()
     assert (mvp["kills"], mvp["deaths"], mvp["assists"]) == played
     assert [b["record_id"] for b in page["recap"]["best_games"]] == ["kills", "damage", "healing"]
+    best = page["recap"]["biggest_comeback"]
+    assert (best["match_id"], best["chance"], best["team"]["team_id"]) == (M1, 9, "team-focus")

@@ -271,7 +271,7 @@ scopes are recomputed in the browser from the facts files.
 ### Versions
 
 Every exported file carries `schema_version` (`defs.schema.json#/$defs/schema_version`), the
-semantic version of the contract set, currently `1.9.0` (`SCHEMA_VERSION` in
+semantic version of the contract set, currently `1.10.0` (`SCHEMA_VERSION` in
 `src/dlns/export/common.py`). The site publishes every schema at its `$id`
 (`/contracts/<name>.schema.json`) and lists the files in `index.json`.
 
@@ -316,7 +316,7 @@ assists, souls}`, the favoured side's) to every `page-match.key_moments` entry. 
 `estimated` on every ranking entry (`null` on other boards) to `page-leaderboards`. `1.10.0`
 (event recap) adds the required `recap` to `page-event`: `regions` (`{region, final, mvp}`; `final`
 is `{series_id, winner, loser, score}` or `null`, `mvp` the series MVP's fields plus `heroes`,
-`kills`, `deaths`, `assists` over the event, or `null`), `biggest_comeback` (`{match_id, chance,
+`kills`, `deaths`, `assists` over the team's series games, or `null`), `biggest_comeback` (`{match_id, chance,
 team, opponent}` or `null`) and `best_games` (`{record_id, value, tied, match_id, player, hero}`
 for kills, damage and healing).
 
