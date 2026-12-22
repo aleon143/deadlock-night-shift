@@ -87,7 +87,7 @@ test.describe('leaderboard disclosures', () => {
     const account = facts.rows[0]?.account_id;
     // One player never has damage recorded: unranked on the damage boards, and each of their
     // games is left out of the damage record.
-    const missing = facts.rows.filter((row) => row.account_id === account).length;
+    const missing = facts.rows.filter((row) => row.account_id === account && row.side === facts.rows[0]?.side).length;
     const served: FactsPlayerMatch = {
       ...facts,
       rows: facts.rows.map((row) => (row.account_id === account ? { ...row, damage: null } : row)),
@@ -99,7 +99,7 @@ test.describe('leaderboard disclosures', () => {
     await expect(page.getByText(/1 without a recorded value not ranked/)).toBeVisible();
     // The linked rule matches what the board does: only players with a recorded value are ranked.
     await expect(page.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#leaderboard_total$/);
-    await page.goto('/leaderboards/?stat=damage&last=8');
+    await page.goto(`/leaderboards/?stat=damage&side=${facts.rows[0]?.side}`);
     await waitForIslands(page);
     await expect(page.getByText(`${missing} player performances without this stat are left out, not counted as 0`, { exact: false })).toBeVisible();
     await page.goto('/glossary/');

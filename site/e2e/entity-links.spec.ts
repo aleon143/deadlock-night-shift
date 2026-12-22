@@ -23,7 +23,7 @@ async function expectVisibleUnderline(link: import('@playwright/test').Locator) 
 
 const teamId = fixtureIds('team')[0];
 
-for (const path of ['/players/?min=1', '/leaderboards/', `/team/${teamId}/`]) {
+for (const path of ['/players/?min=1', '/leaderboards/?min=1', `/team/${teamId}/`]) {
   test(`${path}: a player name links to its page with a visible underline`, async ({ page }) => {
     await page.goto(path);
     await waitForIslands(page);
