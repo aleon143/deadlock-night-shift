@@ -222,6 +222,9 @@ test.describe('declutter: home', () => {
       await waitForIslands(page);
       const main = page.locator('main');
       await expect(main.locator('h1')).toHaveCount(1);
+      // A repeated id gives a section another section's name for screen readers.
+      const ids = await page.locator('[id]').evaluateAll((els) => els.filter((e) => !e.closest('svg')).map((e) => e.id));
+      expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
       await expect(main.getByText(/\bCI \d|\bn ?= ?\d/)).toHaveCount(0);
       // A single-page table does not count its own rows, and an unfiltered one does not say "N of N".
       await expect(main.getByText(/^\s*(\d+) of \1 rows/)).toHaveCount(0);
