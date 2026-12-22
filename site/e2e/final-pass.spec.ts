@@ -47,6 +47,11 @@ test('phone: an opened hero pool wraps instead of stretching the table', async (
   const more = page.locator('details.pool-more').first();
   await more.locator('summary').click();
   await expect(more.locator('li').first()).toBeAttached();
+  // The fixture's pools hide one hero; real ones hide up to 29, so make the list that long.
+  await more.locator('.items').evaluate((ul) => {
+    const li = ul.firstElementChild;
+    for (let i = 0; li && i < 20; i++) ul.append(li.cloneNode(true));
+  });
   const width = await more.locator('.items').evaluate((el) => el.getBoundingClientRect().width);
   expect(width).toBeGreaterThan(0);
   expect(width).toBeLessThanOrEqual(281);
