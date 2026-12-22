@@ -315,7 +315,7 @@
           }
         ],
         "kda": {"n": 4, "value": 3.1904761904761907},
-        "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
+        "player": {"account_id": 139205933, "name": "j", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 1048.419746276889},
         "win_rate": {
           "denominator": 4,
@@ -353,7 +353,7 @@
           }
         ],
         "kda": {"n": 4, "value": 4.071428571428571},
-        "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+        "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 1201.4065085493658},
         "win_rate": {
           "denominator": 4,
@@ -447,7 +447,7 @@
           }
         ],
         "kda": {"n": 4, "value": 4.461538461538462},
-        "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
+        "player": {"account_id": 1090618511, "name": "7BBA53", "name_source": "steam"},
         "souls_per_min": {"n": 4, "value": 916.1583011583012},
         "win_rate": {
           "denominator": 4,

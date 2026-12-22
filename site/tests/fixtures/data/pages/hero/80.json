@@ -17,11 +17,11 @@
       "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
       "kda": {"n": 3, "value": 2.5833333333333335},
       "pick_rate": {
-        "denominator": 6,
-        "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
+        "denominator": 8,
+        "interval": {"high": 0.6942576053973727, "level": 0.95, "low": 0.13684428582359737},
         "low_sample": false,
         "numerator": 3,
-        "value": 0.5
+        "value": 0.375
       },
       "picks": 3,
       "win_rate": {
@@ -37,11 +37,11 @@
       "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
       "kda": {"n": 1, "value": 0.6},
       "pick_rate": {
-        "denominator": 2,
-        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "denominator": 3,
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
         "low_sample": false,
         "numerator": 1,
-        "value": 0.5
+        "value": 0.3333333333333333
       },
       "picks": 1,
       "win_rate": {
@@ -61,11 +61,11 @@
         "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
       },
       "pick_rate": {
-        "denominator": 8,
-        "interval": {"high": 0.7847839377861224, "level": 0.95, "low": 0.2152160622138776},
+        "denominator": 11,
+        "interval": {"high": 0.6461988254921511, "level": 0.95, "low": 0.15166471095367573},
         "low_sample": false,
         "numerator": 4,
-        "value": 0.5
+        "value": 0.36363636363636365
       },
       "picks": 4,
       "win_rate": {
@@ -103,7 +103,7 @@
       "kills": 6,
       "match_id": 151652821,
       "net_worth": 43906,
-      "player": {"account_id": 296965803, "name": "abiggerfish2015", "name_source": "steam"},
+      "player": {"account_id": 296965803, "name": "YFP Calc", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2026-12-10T03:00:15Z",
       "won": true
@@ -116,7 +116,7 @@
       "kills": 5,
       "match_id": 151593353,
       "net_worth": 31647,
-      "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
+      "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2026-12-10T00:44:01Z",
       "won": true
@@ -137,22 +137,22 @@
   ],
   "record": {
     "ban_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.2266936007412256, "level": 0.95, "low": 0.0084559878098264},
+      "denominator": 23,
+      "interval": {"high": 0.20991155070258874, "level": 0.95, "low": 0.007716666143453147},
       "low_sample": false,
       "numerator": 1,
-      "value": 0.047619047619047616
+      "value": 0.043478260869565216
     },
     "bans": 1,
-    "drafted_matches": 21,
+    "drafted_matches": 23,
     "losses": 2,
     "low_sample": true,
     "pick_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.40000564690204926, "level": 0.95, "low": 0.07667565052761793},
+      "denominator": 24,
+      "interval": {"high": 0.35853070649699065, "level": 0.95, "low": 0.0667867632863295},
       "low_sample": false,
       "numerator": 4,
-      "value": 0.19047619047619047
+      "value": 0.16666666666666666
     },
     "picks": 4,
     "win_rate": {

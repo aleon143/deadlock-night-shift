@@ -613,7 +613,7 @@
     },
     {
       "metric_id": "kda",
-      "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
+      "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
       "stat": {"n": 2, "value": 10.75},
       "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },
@@ -637,7 +637,7 @@
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
+      "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
       "stat": {"n": 2, "value": 1385.3776775648253},
       "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
     },

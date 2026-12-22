@@ -647,7 +647,7 @@
     },
     {
       "metric_id": "damage_per_min",
-      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+      "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"},
       "stat": {"n": 3, "value": 1074.1710296684118},
       "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
     },
@@ -665,7 +665,7 @@
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
+      "player": {"account_id": 1090618511, "name": "7BBA53", "name_source": "steam"},
       "stat": {"n": 3, "value": 523.8976148923792},
       "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
     }

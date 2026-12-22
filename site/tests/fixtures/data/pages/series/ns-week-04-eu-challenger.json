@@ -106,7 +106,7 @@
           }
         ],
         "kda": {"n": 3, "value": 5.9},
-        "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+        "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
         "souls_per_min": {"n": 3, "value": 1025.086313193588},
         "win_rate": {
           "denominator": 3,
@@ -290,7 +290,7 @@
           }
         ],
         "kda": {"n": 1, "value": 0.625},
-        "player": {"account_id": 130143991, "name": "пирочв", "name_source": "steam"},
+        "player": {"account_id": 130143991, "name": "ww3aBo3", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 1047.9937791601867},
         "win_rate": {
           "denominator": 1,
@@ -313,7 +313,7 @@
           }
         ],
         "kda": {"n": 1, "value": 0.7142857142857143},
-        "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"},
+        "player": {"account_id": 407786402, "name": "reyache", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 951.5085536547434},
         "win_rate": {
           "denominator": 1,
@@ -399,7 +399,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 124540485, "name": "арзло", "name_source": "steam"},
+        "player": {"account_id": 124540485, "name": "rz", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0

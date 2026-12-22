@@ -37,78 +37,170 @@
     "winner": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
   },
   "team_a": {
-    "recent_form": [],
+    "recent_form": [
+      {
+        "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+        "first_start_time": "2026-12-08T03:14:31Z",
+        "opponent": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+        "result": "won",
+        "score": {"opponent": 0, "team": 2},
+        "series_id": "ns-week-68-na-qualifier",
+        "stage": "qualifier"
+      }
+    ],
     "roster": [
       {
-        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "games": 0,
-        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "hero_pool": [],
-        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "damage_per_min": {"n": 2, "value": 866.5032444124009},
+        "games": 2,
+        "healing_per_min": {"n": 2, "value": 54.780100937274696},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
+            "wins": 2
+          }
+        ],
+        "kda": {"n": 2, "value": 6.375},
         "player": {"account_id": 80488228, "name": "NTMR Soÿer", "name_source": "steam"},
-        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
-        "wins": 0
+        "souls_per_min": {"n": 2, "value": 999.8413842826244},
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
       },
       {
-        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "games": 0,
-        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "hero_pool": [],
-        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 238401462, "name": "i2i", "name_source": "steam"},
-        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
-        "wins": 0
+        "damage_per_min": {"n": 2, "value": 177.21701514059123},
+        "games": 2,
+        "healing_per_min": {"n": 2, "value": 1678.197548666186},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 87, "name": "Nurse Harrow", "portrait": "data/heroes/87/portrait.webp"},
+            "wins": 2
+          }
+        ],
+        "kda": {"n": 2, "value": 5.142857142857143},
+        "player": {"account_id": 238401462, "name": "NTMR machine", "name_source": "steam"},
+        "souls_per_min": {"n": 2, "value": 897.9235760634464},
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
       },
       {
-        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "games": 0,
-        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "hero_pool": [],
-        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "damage_per_min": {"n": 2, "value": 1436.784426820476},
+        "games": 2,
+        "healing_per_min": {"n": 2, "value": 102.55227108868061},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+            "wins": 2
+          }
+        ],
+        "kda": {"n": 2, "value": 4.1},
         "player": {"account_id": 322867138, "name": "NTMR 1Worst", "name_source": "steam"},
-        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
-        "wins": 0
+        "souls_per_min": {"n": 2, "value": 1235.8183129055517},
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
       },
       {
-        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "games": 0,
-        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "hero_pool": [],
-        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "damage_per_min": {"n": 2, "value": 1168.4931506849316},
+        "games": 2,
+        "healing_per_min": {"n": 2, "value": 400.01441961067053},
+        "hero_pool": [
+          {
+            "games": 1,
+            "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"},
+            "wins": 1
+          }
+        ],
+        "kda": {"n": 2, "value": 16.0},
         "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
-        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
-        "wins": 0
+        "souls_per_min": {"n": 2, "value": 1281.888968997837},
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
       },
       {
-        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "games": 0,
-        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "hero_pool": [],
-        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "damage_per_min": {"n": 2, "value": 973.9437635183851},
+        "games": 2,
+        "healing_per_min": {"n": 2, "value": 330.0648882480173},
+        "hero_pool": [
+          {
+            "games": 1,
+            "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
+            "wins": 1
+          },
+          {
+            "games": 1,
+            "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+            "wins": 1
+          }
+        ],
+        "kda": {"n": 2, "value": 3.909090909090909},
         "player": {"account_id": 1030320959, "name": "NTMR Kashi", "name_source": "steam"},
-        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
-        "wins": 0
+        "souls_per_min": {"n": 2, "value": 1179.5674116798848},
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
       },
       {
-        "damage_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "games": 0,
-        "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "hero_pool": [],
-        "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
+        "damage_per_min": {"n": 2, "value": 1065.6236481614997},
+        "games": 2,
+        "healing_per_min": {"n": 2, "value": 122.24945926459986},
+        "hero_pool": [
+          {
+            "games": 2,
+            "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+            "wins": 2
+          }
+        ],
+        "kda": {"n": 2, "value": 5.2},
         "player": {"account_id": 1049109681, "name": "NTMR Bacas", "name_source": "steam"},
-        "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
-        "wins": 0
+        "souls_per_min": {"n": 2, "value": 1084.844989185292},
+        "win_rate": {
+          "denominator": 2,
+          "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
+          "low_sample": true,
+          "numerator": 2,
+          "value": 1.0
+        },
+        "wins": 2
       }
     ],
     "roster_source": "series",
     "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
-    "window": {"from": null, "to": "2026-12-10T00:44:01Z"}
+    "window": {"from": "2026-12-08T03:14:31Z", "to": "2026-12-10T00:44:01Z"}
   },
   "team_b": {
     "recent_form": [],
@@ -152,7 +244,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 296965803, "name": "abiggerfish2015", "name_source": "steam"},
+        "player": {"account_id": 296965803, "name": "YFP Calc", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -163,7 +255,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
+        "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0

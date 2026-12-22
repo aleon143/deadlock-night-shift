@@ -111,7 +111,7 @@
       "kills": 4,
       "match_id": 39950076,
       "net_worth": 25511,
-      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+      "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"},
       "side": "sapphire",
       "start_time": "2025-08-28T00:50:01Z",
       "won": false
@@ -119,22 +119,22 @@
   ],
   "record": {
     "ban_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.154639018924847, "level": 0.95, "low": 0},
+      "denominator": 23,
+      "interval": {"high": 0.14311661845042686, "level": 0.95, "low": 0},
       "low_sample": false,
       "numerator": 0,
       "value": 0.0
     },
     "bans": 0,
-    "drafted_matches": 21,
+    "drafted_matches": 23,
     "losses": 2,
     "low_sample": true,
     "pick_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.34636060280620945, "level": 0.95, "low": 0.0498101249972527},
+      "denominator": 24,
+      "interval": {"high": 0.31003881270500067, "level": 0.95, "low": 0.04344334080123444},
       "low_sample": false,
       "numerator": 3,
-      "value": 0.14285714285714285
+      "value": 0.125
     },
     "picks": 3,
     "win_rate": {

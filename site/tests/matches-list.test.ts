@@ -92,7 +92,7 @@ describe('readMatchFilter', () => {
 
 describe('filterMatches', () => {
   it('keeps everything without a filter', () => {
-    expect(filterMatches(rows, dimensions, none)).toHaveLength(21);
+    expect(filterMatches(rows, dimensions, none)).toHaveLength(24);
   });
   it('filters by event and team together (J2)', () => {
     const kept = filterMatches(rows, dimensions, { ...none, scope: { event_id: 'ns-week-04' }, team: 'lil-troops' });
@@ -102,18 +102,19 @@ describe('filterMatches', () => {
     expect(filterMatches(rows, dimensions, { ...none, scope: { last_n_events: 1 } }).map((r) => r.event.event_id)).toEqual([
       'shift06-apac',
       'shift06-apac',
+      'shift06-apac',
     ]);
     // Last 3 events (shift06-apac, ns-week-68, ns-week-04) ∩ NA: shift06-apac has no NA games, week 3 is out.
     const naLast3 = filterMatches(rows, dimensions, { ...none, scope: { last_n_events: 3, region: 'NA' } });
-    expect(ids(naLast3)).toEqual([40961317, 40968590, 40973442, 151593353, 151622057, 151652821]);
+    expect(ids(naLast3)).toEqual([40961317, 40968590, 40973442, 150631450, 150654016, 151593353, 151622057, 151652821]);
   });
   it('filters by stage and patch', () => {
-    expect(filterMatches(rows, dimensions, { ...none, scope: { stage: 'challenger' } })).toHaveLength(4);
-    expect(filterMatches(rows, dimensions, { ...none, scope: { patch_id: '2026-11-30-6890' } })).toHaveLength(8);
+    expect(filterMatches(rows, dimensions, { ...none, scope: { stage: 'challenger' } })).toHaveLength(5);
+    expect(filterMatches(rows, dimensions, { ...none, scope: { patch_id: '2026-11-30-6890' } })).toHaveLength(11);
   });
   it('filters by hero on either side', () => {
     expect(ids(filterMatches(rows, dimensions, { ...none, hero: 67 }))).toEqual([
-      39955841, 40948993, 40968590, 151593353, 151622057, 152324662, 152343093,
+      39955841, 40948993, 40968590, 150631450, 151593353, 151622057, 152306952, 152324662, 152343093,
     ]);
   });
   it('filters by player through the player facts', () => {

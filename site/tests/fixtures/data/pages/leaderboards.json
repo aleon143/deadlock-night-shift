@@ -12,7 +12,7 @@
             "interval": null,
             "low_sample": true,
             "n": 9,
-            "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+            "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
             "rank": 1,
             "value": 9
           },
@@ -132,7 +132,7 @@
             "interval": null,
             "low_sample": true,
             "n": 6,
-            "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
+            "player": {"account_id": 139205933, "name": "j", "name_source": "steam"},
             "rank": 12,
             "value": 6
           },
@@ -142,7 +142,7 @@
             "interval": null,
             "low_sample": true,
             "n": 6,
-            "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+            "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"},
             "rank": 12,
             "value": 6
           },
@@ -172,7 +172,7 @@
             "interval": null,
             "low_sample": true,
             "n": 6,
-            "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
+            "player": {"account_id": 1090618511, "name": "7BBA53", "name_source": "steam"},
             "rank": 12,
             "value": 6
           },
@@ -252,7 +252,7 @@
             "interval": null,
             "low_sample": true,
             "n": 4,
-            "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
+            "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
             "rank": 20,
             "value": 4
           }
@@ -287,7 +287,7 @@
             "interval": null,
             "low_sample": true,
             "n": 9,
-            "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+            "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
             "rank": 2,
             "value": 6
           },
@@ -467,7 +467,17 @@
             "interval": null,
             "low_sample": true,
             "n": 4,
-            "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
+            "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"},
+            "rank": 16,
+            "value": 3
+          },
+          {
+            "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "games": 3,
+            "interval": null,
+            "low_sample": true,
+            "n": 3,
+            "player": {"account_id": 257532919, "name": "951", "name_source": "steam"},
             "rank": 16,
             "value": 3
           },
@@ -477,49 +487,39 @@
             "interval": null,
             "low_sample": true,
             "n": 3,
-            "player": {"account_id": 296965803, "name": "abiggerfish2015", "name_source": "steam"},
+            "player": {"account_id": 296965803, "name": "YFP Calc", "name_source": "steam"},
             "rank": 16,
             "value": 3
           },
           {
-            "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
             "games": 3,
             "interval": null,
             "low_sample": true,
             "n": 3,
-            "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
+            "player": {"account_id": 348149028, "name": "Egg Man", "name_source": "steam"},
             "rank": 16,
             "value": 3
           },
           {
-            "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
-            "games": 6,
+            "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "games": 3,
             "interval": null,
             "low_sample": true,
-            "n": 6,
-            "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
-            "rank": 23,
-            "value": 2
+            "n": 3,
+            "player": {"account_id": 685742997, "name": "sunday", "name_source": "steam"},
+            "rank": 16,
+            "value": 3
           },
           {
-            "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
-            "games": 6,
+            "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "games": 3,
             "interval": null,
             "low_sample": true,
-            "n": 6,
-            "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
-            "rank": 23,
-            "value": 2
-          },
-          {
-            "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
-            "games": 6,
-            "interval": null,
-            "low_sample": true,
-            "n": 6,
-            "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
-            "rank": 23,
-            "value": 2
+            "n": 3,
+            "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
+            "rank": 16,
+            "value": 3
           }
         ],
         "label": "Wins",
@@ -582,7 +582,7 @@
             "interval": null,
             "low_sample": true,
             "n": 9,
-            "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+            "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
             "rank": 4,
             "value": 309804
           },
@@ -672,7 +672,7 @@
             "interval": null,
             "low_sample": true,
             "n": 6,
-            "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+            "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"},
             "rank": 13,
             "value": 200073
           },
@@ -682,7 +682,7 @@
             "interval": null,
             "low_sample": true,
             "n": 6,
-            "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
+            "player": {"account_id": 139205933, "name": "j", "name_source": "steam"},
             "rank": 14,
             "value": 173666
           },
@@ -722,7 +722,7 @@
             "interval": null,
             "low_sample": true,
             "n": 4,
-            "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
+            "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
             "rank": 18,
             "value": 159742
           },
@@ -762,7 +762,7 @@
             "interval": null,
             "low_sample": true,
             "n": 4,
-            "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
+            "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"},
             "rank": 22,
             "value": 151079
           },
@@ -772,29 +772,29 @@
             "interval": null,
             "low_sample": true,
             "n": 6,
-            "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
+            "player": {"account_id": 1090618511, "name": "7BBA53", "name_source": "steam"},
             "rank": 23,
             "value": 150907
           },
           {
-            "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
-            "games": 4,
+            "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "games": 3,
             "interval": null,
             "low_sample": true,
-            "n": 4,
-            "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"},
+            "n": 3,
+            "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
             "rank": 24,
-            "value": 147106
+            "value": 150258
           },
           {
-            "current_team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
-            "games": 4,
+            "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "games": 3,
             "interval": null,
             "low_sample": true,
-            "n": 4,
-            "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
+            "n": 3,
+            "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
             "rank": 25,
-            "value": 145310
+            "value": 149064
           }
         ],
         "label": "Total souls",
@@ -857,7 +857,7 @@
             "interval": null,
             "low_sample": true,
             "n": 9,
-            "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+            "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
             "rank": 5,
             "value": 204340
           },
@@ -922,13 +922,23 @@
             "value": 158550
           },
           {
+            "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "games": 3,
+            "interval": null,
+            "low_sample": true,
+            "n": 3,
+            "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
+            "rank": 12,
+            "value": 152530
+          },
+          {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
             "games": 6,
             "interval": null,
             "low_sample": true,
             "n": 6,
-            "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
-            "rank": 12,
+            "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"},
+            "rank": 13,
             "value": 151174
           },
           {
@@ -938,7 +948,7 @@
             "low_sample": true,
             "n": 6,
             "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
-            "rank": 13,
+            "rank": 14,
             "value": 140121
           },
           {
@@ -947,9 +957,19 @@
             "interval": null,
             "low_sample": true,
             "n": 4,
-            "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
-            "rank": 14,
+            "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"},
+            "rank": 15,
             "value": 130366
+          },
+          {
+            "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+            "games": 3,
+            "interval": null,
+            "low_sample": true,
+            "n": 3,
+            "player": {"account_id": 322867138, "name": "NTMR 1Worst", "name_source": "steam"},
+            "rank": 16,
+            "value": 130106
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
@@ -958,7 +978,7 @@
             "low_sample": true,
             "n": 3,
             "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
-            "rank": 15,
+            "rank": 17,
             "value": 128777
           },
           {
@@ -968,7 +988,7 @@
             "low_sample": true,
             "n": 2,
             "player": {"account_id": 1477660209, "name": "C9 League", "name_source": "steam"},
-            "rank": 16,
+            "rank": 18,
             "value": 126051
           },
           {
@@ -977,8 +997,8 @@
             "interval": null,
             "low_sample": true,
             "n": 6,
-            "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
-            "rank": 17,
+            "player": {"account_id": 139205933, "name": "j", "name_source": "steam"},
+            "rank": 19,
             "value": 125522
           },
           {
@@ -988,7 +1008,7 @@
             "low_sample": true,
             "n": 4,
             "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"},
-            "rank": 18,
+            "rank": 20,
             "value": 124523
           },
           {
@@ -998,7 +1018,7 @@
             "low_sample": true,
             "n": 4,
             "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
-            "rank": 19,
+            "rank": 21,
             "value": 123680
           },
           {
@@ -1008,7 +1028,7 @@
             "low_sample": true,
             "n": 6,
             "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
-            "rank": 20,
+            "rank": 22,
             "value": 120207
           },
           {
@@ -1018,18 +1038,8 @@
             "low_sample": true,
             "n": 4,
             "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
-            "rank": 21,
+            "rank": 23,
             "value": 118428
-          },
-          {
-            "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
-            "games": 2,
-            "interval": null,
-            "low_sample": true,
-            "n": 2,
-            "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
-            "rank": 22,
-            "value": 118272
           },
           {
             "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
@@ -1038,7 +1048,7 @@
             "low_sample": true,
             "n": 4,
             "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
-            "rank": 23,
+            "rank": 24,
             "value": 118063
           },
           {
@@ -1048,18 +1058,8 @@
             "low_sample": true,
             "n": 4,
             "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
-            "rank": 24,
-            "value": 113887
-          },
-          {
-            "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
-            "games": 6,
-            "interval": null,
-            "low_sample": true,
-            "n": 6,
-            "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
             "rank": 25,
-            "value": 101262
+            "value": 113887
           }
         ],
         "label": "Total damage",
@@ -1077,13 +1077,23 @@
       "total": {
         "entries": [
           {
+            "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+            "games": 3,
+            "interval": null,
+            "low_sample": true,
+            "n": 3,
+            "player": {"account_id": 238401462, "name": "NTMR machine", "name_source": "steam"},
+            "rank": 1,
+            "value": 118993
+          },
+          {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
             "games": 7,
             "interval": null,
             "low_sample": true,
             "n": 7,
             "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
-            "rank": 1,
+            "rank": 2,
             "value": 94584
           },
           {
@@ -1093,7 +1103,7 @@
             "low_sample": true,
             "n": 8,
             "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
-            "rank": 2,
+            "rank": 3,
             "value": 85476
           },
           {
@@ -1103,7 +1113,7 @@
             "low_sample": true,
             "n": 7,
             "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
-            "rank": 3,
+            "rank": 4,
             "value": 78856
           },
           {
@@ -1113,7 +1123,7 @@
             "low_sample": true,
             "n": 4,
             "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"},
-            "rank": 4,
+            "rank": 5,
             "value": 71119
           },
           {
@@ -1122,8 +1132,8 @@
             "interval": null,
             "low_sample": true,
             "n": 6,
-            "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
-            "rank": 5,
+            "player": {"account_id": 1090618511, "name": "7BBA53", "name_source": "steam"},
+            "rank": 6,
             "value": 67384
           },
           {
@@ -1133,7 +1143,7 @@
             "low_sample": true,
             "n": 4,
             "player": {"account_id": 244109796, "name": "C9 JonJon", "name_source": "steam"},
-            "rank": 6,
+            "rank": 7,
             "value": 63592
           },
           {
@@ -1143,7 +1153,7 @@
             "low_sample": true,
             "n": 7,
             "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
-            "rank": 7,
+            "rank": 8,
             "value": 63217
           },
           {
@@ -1153,7 +1163,7 @@
             "low_sample": true,
             "n": 8,
             "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
-            "rank": 8,
+            "rank": 9,
             "value": 58707
           },
           {
@@ -1163,7 +1173,7 @@
             "low_sample": true,
             "n": 8,
             "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
-            "rank": 9,
+            "rank": 10,
             "value": 57303
           },
           {
@@ -1172,8 +1182,8 @@
             "interval": null,
             "low_sample": true,
             "n": 6,
-            "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
-            "rank": 10,
+            "player": {"account_id": 139205933, "name": "j", "name_source": "steam"},
+            "rank": 11,
             "value": 56882
           },
           {
@@ -1183,7 +1193,7 @@
             "low_sample": true,
             "n": 6,
             "player": {"account_id": 246214695, "name": "vitium", "name_source": "steam"},
-            "rank": 11,
+            "rank": 12,
             "value": 54830
           },
           {
@@ -1193,7 +1203,7 @@
             "low_sample": true,
             "n": 8,
             "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
-            "rank": 12,
+            "rank": 13,
             "value": 54239
           },
           {
@@ -1203,7 +1213,7 @@
             "low_sample": true,
             "n": 3,
             "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
-            "rank": 13,
+            "rank": 14,
             "value": 51059
           },
           {
@@ -1212,8 +1222,8 @@
             "interval": null,
             "low_sample": true,
             "n": 9,
-            "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
-            "rank": 14,
+            "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
+            "rank": 15,
             "value": 50022
           },
           {
@@ -1223,7 +1233,7 @@
             "low_sample": true,
             "n": 7,
             "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
-            "rank": 15,
+            "rank": 16,
             "value": 47433
           },
           {
@@ -1233,7 +1243,7 @@
             "low_sample": true,
             "n": 2,
             "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"},
-            "rank": 16,
+            "rank": 17,
             "value": 46028
           },
           {
@@ -1243,8 +1253,18 @@
             "low_sample": true,
             "n": 4,
             "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"},
-            "rank": 17,
+            "rank": 18,
             "value": 44030
+          },
+          {
+            "current_team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 278919272, "name": "Parzelion", "name_source": "steam"},
+            "rank": 19,
+            "value": 43725
           },
           {
             "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
@@ -1253,7 +1273,7 @@
             "low_sample": true,
             "n": 6,
             "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
-            "rank": 18,
+            "rank": 20,
             "value": 41464
           },
           {
@@ -1263,8 +1283,18 @@
             "low_sample": true,
             "n": 5,
             "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
-            "rank": 19,
+            "rank": 21,
             "value": 40591
+          },
+          {
+            "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+            "games": 3,
+            "interval": null,
+            "low_sample": true,
+            "n": 3,
+            "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+            "rank": 22,
+            "value": 40239
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
@@ -1273,7 +1303,7 @@
             "low_sample": true,
             "n": 3,
             "player": {"account_id": 483770846, "name": "adofan12", "name_source": "steam"},
-            "rank": 20,
+            "rank": 23,
             "value": 39590
           },
           {
@@ -1283,7 +1313,7 @@
             "low_sample": true,
             "n": 7,
             "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
-            "rank": 21,
+            "rank": 24,
             "value": 39525
           },
           {
@@ -1293,38 +1323,8 @@
             "low_sample": true,
             "n": 4,
             "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
-            "rank": 22,
-            "value": 39133
-          },
-          {
-            "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
-            "games": 6,
-            "interval": null,
-            "low_sample": true,
-            "n": 6,
-            "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
-            "rank": 23,
-            "value": 37600
-          },
-          {
-            "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
-            "games": 4,
-            "interval": null,
-            "low_sample": true,
-            "n": 4,
-            "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
-            "rank": 24,
-            "value": 37251
-          },
-          {
-            "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
-            "games": 4,
-            "interval": null,
-            "low_sample": true,
-            "n": 4,
-            "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
             "rank": 25,
-            "value": 32578
+            "value": 39133
           }
         ],
         "label": "Total healing",
@@ -1370,6 +1370,7 @@
     {"hero_id": 80, "name": "Silver", "portrait": "data/heroes/80/portrait.webp"},
     {"hero_id": 85, "name": "Solomon", "portrait": "data/heroes/85/portrait.webp"},
     {"hero_id": 86, "name": "Violet", "portrait": "data/heroes/86/portrait.webp"},
+    {"hero_id": 87, "name": "Nurse Harrow", "portrait": "data/heroes/87/portrait.webp"},
     {"hero_id": 88, "name": "Baba", "portrait": "data/heroes/88/portrait.webp"}
   ],
   "match_comebacks": [
@@ -1452,6 +1453,18 @@
       "value": 50
     },
     {
+      "came_back": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "match_id": 150631450,
+      "threw": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "value": 90
+    },
+    {
+      "came_back": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "match_id": 150654016,
+      "threw": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "value": 94
+    },
+    {
       "came_back": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
       "match_id": 151515556,
       "threw": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
@@ -1489,6 +1502,12 @@
     },
     {
       "came_back": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+      "match_id": 152306952,
+      "threw": {"logo": null, "name": "OT", "team_id": "ot"},
+      "value": 86
+    },
+    {
+      "came_back": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "match_id": 152324662,
       "threw": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
       "value": 95
@@ -1514,12 +1533,15 @@
     {"match_id": 40961317, "value": 33},
     {"match_id": 40968590, "value": 26},
     {"match_id": 40973442, "value": 32},
+    {"match_id": 150631450, "value": 58},
+    {"match_id": 150654016, "value": 43},
     {"match_id": 151515556, "value": 15},
     {"match_id": 151543724, "value": 33},
     {"match_id": 151564134, "value": 26},
     {"match_id": 151593353, "value": 34},
     {"match_id": 151622057, "value": 41},
     {"match_id": 151652821, "value": 73},
+    {"match_id": 152306952, "value": 44},
     {"match_id": 152324662, "value": 87},
     {"match_id": 152343093, "value": 28}
   ],
@@ -1547,6 +1569,10 @@
       "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"}
     },
     {
+      "current_team": {"logo": null, "name": "OT", "team_id": "ot"},
+      "player": {"account_id": 50835554, "name": "nicoos", "name_source": "steam"}
+    },
+    {
       "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
       "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"}
     },
@@ -1567,12 +1593,24 @@
       "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"}
     },
     {
+      "current_team": {"logo": null, "name": "OT", "team_id": "ot"},
+      "player": {"account_id": 102585176, "name": "bubsdoge", "name_source": "steam"}
+    },
+    {
+      "current_team": {"logo": null, "name": "OT", "team_id": "ot"},
+      "player": {"account_id": 105057608, "name": "ARandomDeadDude", "name_source": "steam"}
+    },
+    {
       "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"}
     },
     {
       "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
       "player": {"account_id": 108672673, "name": "/", "name_source": "steam"}
+    },
+    {
+      "current_team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "player": {"account_id": 108710262, "name": "dew", "name_source": "steam"}
     },
     {
       "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
@@ -1584,15 +1622,15 @@
     },
     {
       "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
-      "player": {"account_id": 124540485, "name": "арзло", "name_source": "steam"}
+      "player": {"account_id": 124540485, "name": "rz", "name_source": "steam"}
     },
     {
       "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
-      "player": {"account_id": 130143991, "name": "пирочв", "name_source": "steam"}
+      "player": {"account_id": 130143991, "name": "ww3aBo3", "name_source": "steam"}
     },
     {
       "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
-      "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"}
+      "player": {"account_id": 139205933, "name": "j", "name_source": "steam"}
     },
     {
       "current_team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
@@ -1600,11 +1638,15 @@
     },
     {
       "current_team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
-      "player": {"account_id": 164010109, "name": "FaxFox", "name_source": "steam"}
+      "player": {"account_id": 164010109, "name": "xyz", "name_source": "steam"}
+    },
+    {
+      "current_team": {"logo": null, "name": "OT", "team_id": "ot"},
+      "player": {"account_id": 168768502, "name": "Adam", "name_source": "steam"}
     },
     {
       "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
-      "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"}
+      "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"}
     },
     {
       "current_team": {"logo": null, "name": "PKP", "team_id": "pkp"},
@@ -1616,7 +1658,7 @@
     },
     {
       "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
-      "player": {"account_id": 238401462, "name": "i2i", "name_source": "steam"}
+      "player": {"account_id": 238401462, "name": "NTMR machine", "name_source": "steam"}
     },
     {
       "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
@@ -1639,24 +1681,32 @@
       "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"}
     },
     {
+      "current_team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "player": {"account_id": 278919272, "name": "Parzelion", "name_source": "steam"}
+    },
+    {
       "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
       "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"}
     },
     {
       "current_team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
-      "player": {"account_id": 281768392, "name": "FISTS OF FURY", "name_source": "steam"}
+      "player": {"account_id": 281768392, "name": "kapten", "name_source": "steam"}
     },
     {
       "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
-      "player": {"account_id": 296965803, "name": "abiggerfish2015", "name_source": "steam"}
+      "player": {"account_id": 296965803, "name": "YFP Calc", "name_source": "steam"}
     },
     {
       "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
-      "player": {"account_id": 298155885, "name": "together", "name_source": "steam"}
+      "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"}
     },
     {
       "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
       "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"}
+    },
+    {
+      "current_team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "player": {"account_id": 308362270, "name": "Konr", "name_source": "steam"}
     },
     {
       "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
@@ -1676,11 +1726,11 @@
     },
     {
       "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
-      "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"}
+      "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"}
     },
     {
       "current_team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
-      "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"}
+      "player": {"account_id": 407786402, "name": "reyache", "name_source": "steam"}
     },
     {
       "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
@@ -1705,6 +1755,10 @@
     {
       "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
       "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"}
+    },
+    {
+      "current_team": {"logo": null, "name": "OT", "team_id": "ot"},
+      "player": {"account_id": 895552198, "name": "fletch", "name_source": "steam"}
     },
     {
       "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
@@ -1752,7 +1806,7 @@
     },
     {
       "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
-      "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"}
+      "player": {"account_id": 1090618511, "name": "7BBA53", "name_source": "steam"}
     },
     {
       "current_team": {"logo": null, "name": "Lotos", "team_id": "lotos"},
@@ -1768,7 +1822,7 @@
     },
     {
       "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
-      "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"}
+      "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"}
     },
     {
       "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
@@ -1791,8 +1845,20 @@
       "player": {"account_id": 1595498032, "name": "Insane but cute (‘ω^＼)", "name_source": "steam"}
     },
     {
+      "current_team": {"logo": null, "name": "OT", "team_id": "ot"},
+      "player": {"account_id": 1631346892, "name": "swagsire", "name_source": "steam"}
+    },
+    {
+      "current_team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "player": {"account_id": 1676299122, "name": "eidorian", "name_source": "steam"}
+    },
+    {
+      "current_team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "player": {"account_id": 1682391475, "name": "adofan11", "name_source": "steam"}
+    },
+    {
       "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
-      "player": {"account_id": 1730032433, "name": "C9 Zeno", "name_source": "steam"}
+      "player": {"account_id": 1730032433, "name": "ФРИ РИО", "name_source": "steam"}
     },
     {
       "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
@@ -1811,6 +1877,10 @@
       "player": {"account_id": 1840902834, "name": "oses/```````````````````````", "name_source": "steam"}
     },
     {
+      "current_team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "player": {"account_id": 1841436897, "name": ":-)", "name_source": "steam"}
+    },
+    {
       "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
       "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"}
     },
@@ -1820,7 +1890,7 @@
     },
     {
       "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
-      "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"}
+      "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"}
     }
   ],
   "records": [
@@ -1830,17 +1900,35 @@
           "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
           "match_id": 40961317,
-          "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
+          "player": {"account_id": 139205933, "name": "j", "name_source": "steam"},
           "rank": 1,
           "teams": null,
           "value": 16
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"},
+          "match_id": 150654016,
+          "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+          "rank": 2,
+          "teams": null,
+          "value": 15
         },
         {
           "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
           "match_id": 40973442,
           "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
-          "rank": 2,
+          "rank": 3,
+          "teams": null,
+          "value": 14
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+          "match_id": 152306952,
+          "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
+          "rank": 3,
           "teams": null,
           "value": 14
         },
@@ -1849,7 +1937,7 @@
           "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
           "match_id": 39933352,
           "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
-          "rank": 3,
+          "rank": 5,
           "teams": null,
           "value": 12
         },
@@ -1857,8 +1945,8 @@
           "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
           "match_id": 39955841,
-          "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
-          "rank": 3,
+          "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
+          "rank": 5,
           "teams": null,
           "value": 12
         },
@@ -1867,7 +1955,7 @@
           "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
           "match_id": 40943703,
           "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
-          "rank": 3,
+          "rank": 5,
           "teams": null,
           "value": 12
         },
@@ -1876,7 +1964,7 @@
           "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
           "match_id": 39950076,
           "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
-          "rank": 6,
+          "rank": 8,
           "teams": null,
           "value": 11
         },
@@ -1885,34 +1973,16 @@
           "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
           "match_id": 40953951,
           "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
-          "rank": 6,
+          "rank": 8,
           "teams": null,
           "value": 11
         },
         {
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-          "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
-          "match_id": 151515556,
-          "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
-          "rank": 6,
-          "teams": null,
-          "value": 11
-        },
-        {
-          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-          "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
-          "match_id": 151564134,
-          "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"},
-          "rank": 6,
-          "teams": null,
-          "value": 11
-        },
-        {
-          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
           "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
-          "match_id": 152324662,
-          "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
-          "rank": 6,
+          "match_id": 150654016,
+          "player": {"account_id": 108710262, "name": "dew", "name_source": "steam"},
+          "rank": 8,
           "teams": null,
           "value": 11
         }
@@ -1946,7 +2016,7 @@
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
           "match_id": 151622057,
-          "player": {"account_id": 1730032433, "name": "C9 Zeno", "name_source": "steam"},
+          "player": {"account_id": 1730032433, "name": "ФРИ РИО", "name_source": "steam"},
           "rank": 2,
           "teams": null,
           "value": 11
@@ -1982,7 +2052,16 @@
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "hero": {"hero_id": 80, "name": "Silver", "portrait": "data/heroes/80/portrait.webp"},
           "match_id": 151593353,
-          "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
+          "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"},
+          "rank": 4,
+          "teams": null,
+          "value": 10
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
+          "match_id": 152306952,
+          "player": {"account_id": 895552198, "name": "fletch", "name_source": "steam"},
           "rank": 4,
           "teams": null,
           "value": 10
@@ -2001,16 +2080,7 @@
           "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
           "match_id": 39915107,
           "player": {"account_id": 1045169707, "name": "sai", "name_source": "steam"},
-          "rank": 9,
-          "teams": null,
-          "value": 9
-        },
-        {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-          "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
-          "match_id": 39923394,
-          "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
-          "rank": 9,
+          "rank": 10,
           "teams": null,
           "value": 9
         }
@@ -2041,11 +2111,20 @@
           "value": 26
         },
         {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 67, "name": "Paige", "portrait": "data/heroes/67/portrait.webp"},
+          "match_id": 152306952,
+          "player": {"account_id": 348149028, "name": "Egg Man", "name_source": "steam"},
+          "rank": 2,
+          "teams": null,
+          "value": 26
+        },
+        {
           "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
           "match_id": 40961317,
           "player": {"account_id": 1014484221, "name": "Shai", "name_source": "steam"},
-          "rank": 3,
+          "rank": 4,
           "teams": null,
           "value": 25
         },
@@ -2054,7 +2133,16 @@
           "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"},
           "match_id": 151564134,
           "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
-          "rank": 4,
+          "rank": 5,
+          "teams": null,
+          "value": 24
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+          "match_id": 152306952,
+          "player": {"account_id": 257532919, "name": "951", "name_source": "steam"},
+          "rank": 5,
           "teams": null,
           "value": 24
         },
@@ -2063,7 +2151,7 @@
           "hero": {"hero_id": 7, "name": "Wraith", "portrait": "data/heroes/7/portrait.webp"},
           "match_id": 39933352,
           "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
-          "rank": 5,
+          "rank": 7,
           "teams": null,
           "value": 23
         },
@@ -2072,7 +2160,7 @@
           "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
           "match_id": 39950076,
           "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
-          "rank": 5,
+          "rank": 7,
           "teams": null,
           "value": 23
         },
@@ -2081,36 +2169,18 @@
           "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
           "match_id": 40961317,
           "player": {"account_id": 108601750, "name": "gfreek", "name_source": "steam"},
-          "rank": 5,
+          "rank": 7,
           "teams": null,
           "value": 23
         },
         {
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-          "hero": {"hero_id": 15, "name": "Bebop", "portrait": "data/heroes/15/portrait.webp"},
-          "match_id": 151564134,
-          "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
-          "rank": 5,
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+          "match_id": 150631450,
+          "player": {"account_id": 1049109681, "name": "NTMR Bacas", "name_source": "steam"},
+          "rank": 7,
           "teams": null,
           "value": 23
-        },
-        {
-          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-          "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
-          "match_id": 151564134,
-          "player": {"account_id": 984254212, "name": "overseas", "name_source": "steam"},
-          "rank": 5,
-          "teams": null,
-          "value": 23
-        },
-        {
-          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-          "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
-          "match_id": 151515556,
-          "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
-          "rank": 10,
-          "teams": null,
-          "value": 22
         }
       ],
       "name": "Most assists",
@@ -2176,10 +2246,19 @@
         },
         {
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"},
+          "match_id": 150654016,
+          "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+          "rank": 7,
+          "teams": null,
+          "value": 54126
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
           "match_id": 151622057,
           "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
-          "rank": 7,
+          "rank": 8,
           "teams": null,
           "value": 53345
         },
@@ -2188,7 +2267,7 @@
           "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
           "match_id": 39923394,
           "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
-          "rank": 8,
+          "rank": 9,
           "teams": null,
           "value": 52720
         },
@@ -2197,18 +2276,9 @@
           "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
           "match_id": 39923394,
           "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
-          "rank": 9,
-          "teams": null,
-          "value": 51357
-        },
-        {
-          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-          "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
-          "match_id": 151652821,
-          "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
           "rank": 10,
           "teams": null,
-          "value": 51279
+          "value": 51357
         }
       ],
       "name": "Most souls",
@@ -2238,19 +2308,55 @@
         },
         {
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+          "match_id": 150654016,
+          "player": {"account_id": 278919272, "name": "Parzelion", "name_source": "steam"},
+          "rank": 3,
+          "teams": null,
+          "value": 67338
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
           "match_id": 151622057,
           "player": {"account_id": 1477660209, "name": "C9 League", "name_source": "steam"},
-          "rank": 3,
+          "rank": 4,
           "teams": null,
           "value": 58271
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+          "match_id": 150654016,
+          "player": {"account_id": 322867138, "name": "NTMR 1Worst", "name_source": "steam"},
+          "rank": 5,
+          "teams": null,
+          "value": 57760
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"},
+          "match_id": 150654016,
+          "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+          "rank": 6,
+          "teams": null,
+          "value": 56591
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
+          "match_id": 150654016,
+          "player": {"account_id": 108710262, "name": "dew", "name_source": "steam"},
+          "rank": 7,
+          "teams": null,
+          "value": 52622
         },
         {
           "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
           "hero": {"hero_id": 85, "name": "Solomon", "portrait": "data/heroes/85/portrait.webp"},
           "match_id": 152324662,
           "player": {"account_id": 446919781, "name": "Inspo", "name_source": "steam"},
-          "rank": 4,
+          "rank": 8,
           "teams": null,
           "value": 50707
         },
@@ -2259,54 +2365,18 @@
           "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
           "match_id": 151515556,
           "player": {"account_id": 483770846, "name": "adofan12", "name_source": "steam"},
-          "rank": 5,
+          "rank": 9,
           "teams": null,
           "value": 50132
         },
         {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-          "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
-          "match_id": 39923394,
-          "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
-          "rank": 6,
-          "teams": null,
-          "value": 48902
-        },
-        {
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-          "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
-          "match_id": 151593353,
-          "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
-          "rank": 7,
-          "teams": null,
-          "value": 47601
-        },
-        {
-          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-          "hero": {"hero_id": 69, "name": "The Doorman", "portrait": "data/heroes/69/portrait.webp"},
-          "match_id": 151515556,
-          "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
-          "rank": 8,
-          "teams": null,
-          "value": 47234
-        },
-        {
-          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-          "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
-          "match_id": 151593353,
-          "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
-          "rank": 9,
-          "teams": null,
-          "value": 46819
-        },
-        {
-          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-          "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
-          "match_id": 151622057,
-          "player": {"account_id": 1285605078, "name": "11111", "name_source": "steam"},
+          "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
+          "match_id": 150654016,
+          "player": {"account_id": 1030320959, "name": "NTMR Kashi", "name_source": "steam"},
           "rank": 10,
           "teams": null,
-          "value": 46060
+          "value": 49049
         }
       ],
       "name": "Most hero damage",
@@ -2318,19 +2388,46 @@
       "entries": [
         {
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": {"hero_id": 87, "name": "Nurse Harrow", "portrait": "data/heroes/87/portrait.webp"},
+          "match_id": 150654016,
+          "player": {"account_id": 238401462, "name": "NTMR machine", "name_source": "steam"},
+          "rank": 1,
+          "teams": null,
+          "value": 78200
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+          "match_id": 150654016,
+          "player": {"account_id": 278919272, "name": "Parzelion", "name_source": "steam"},
+          "rank": 2,
+          "teams": null,
+          "value": 40915
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"},
           "match_id": 151543724,
           "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
-          "rank": 1,
+          "rank": 3,
           "teams": null,
           "value": 39850
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": {"hero_id": 87, "name": "Nurse Harrow", "portrait": "data/heroes/87/portrait.webp"},
+          "match_id": 150631450,
+          "player": {"account_id": 238401462, "name": "NTMR machine", "name_source": "steam"},
+          "rank": 4,
+          "teams": null,
+          "value": 38183
         },
         {
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"},
           "match_id": 151515556,
           "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
-          "rank": 2,
+          "rank": 5,
           "teams": null,
           "value": 37713
         },
@@ -2339,7 +2436,7 @@
           "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"},
           "match_id": 151564134,
           "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
-          "rank": 3,
+          "rank": 6,
           "teams": null,
           "value": 36177
         },
@@ -2348,7 +2445,7 @@
           "hero": {"hero_id": 66, "name": "Victor", "portrait": "data/heroes/66/portrait.webp"},
           "match_id": 40953951,
           "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
-          "rank": 4,
+          "rank": 7,
           "teams": null,
           "value": 34873
         },
@@ -2357,7 +2454,7 @@
           "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
           "match_id": 151593353,
           "player": {"account_id": 1822530191, "name": "Lenny", "name_source": "steam"},
-          "rank": 5,
+          "rank": 8,
           "teams": null,
           "value": 34460
         },
@@ -2366,7 +2463,7 @@
           "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
           "match_id": 151515556,
           "player": {"account_id": 483770846, "name": "adofan12", "name_source": "steam"},
-          "rank": 6,
+          "rank": 9,
           "teams": null,
           "value": 33471
         },
@@ -2374,37 +2471,10 @@
           "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
           "match_id": 40961317,
-          "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
-          "rank": 7,
-          "teams": null,
-          "value": 33314
-        },
-        {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-          "hero": {"hero_id": 66, "name": "Victor", "portrait": "data/heroes/66/portrait.webp"},
-          "match_id": 40973442,
-          "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"},
-          "rank": 8,
-          "teams": null,
-          "value": 32616
-        },
-        {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-          "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
-          "match_id": 39923394,
-          "player": {"account_id": 1055638874, "name": "saintmxsm", "name_source": "steam"},
-          "rank": 9,
-          "teams": null,
-          "value": 30647
-        },
-        {
-          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-          "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
-          "match_id": 151564134,
-          "player": {"account_id": 906011648, "name": "sanya_sniper", "name_source": "steam"},
+          "player": {"account_id": 1090618511, "name": "7BBA53", "name_source": "steam"},
           "rank": 10,
           "teams": null,
-          "value": 29421
+          "value": 33314
         }
       ],
       "name": "Most healing",
@@ -2525,7 +2595,7 @@
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
           "match_id": 151652821,
-          "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
+          "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
           "rank": 1,
           "teams": null,
           "value": 13
@@ -2534,7 +2604,7 @@
           "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
           "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
           "match_id": 152343093,
-          "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
+          "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
           "rank": 3,
           "teams": null,
           "value": 12
@@ -2552,7 +2622,7 @@
           "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
           "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
           "match_id": 40961317,
-          "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+          "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"},
           "rank": 4,
           "teams": null,
           "value": 11
@@ -2631,9 +2701,18 @@
         {
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "hero": null,
-          "match_id": 151652821,
+          "match_id": 150654016,
           "player": null,
           "rank": 3,
+          "teams": null,
+          "value": 2376
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": null,
+          "match_id": 151652821,
+          "player": null,
+          "rank": 4,
           "teams": null,
           "value": 2365
         },
@@ -2642,16 +2721,25 @@
           "hero": null,
           "match_id": 151622057,
           "player": null,
-          "rank": 4,
+          "rank": 5,
           "teams": null,
           "value": 2351
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": null,
+          "match_id": 152306952,
+          "player": null,
+          "rank": 6,
+          "teams": null,
+          "value": 2198
         },
         {
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "hero": null,
           "match_id": 151515556,
           "player": null,
-          "rank": 5,
+          "rank": 7,
           "teams": null,
           "value": 2192
         },
@@ -2660,7 +2748,7 @@
           "hero": null,
           "match_id": 40961317,
           "player": null,
-          "rank": 6,
+          "rank": 8,
           "teams": null,
           "value": 2110
         },
@@ -2669,7 +2757,7 @@
           "hero": null,
           "match_id": 152343093,
           "player": null,
-          "rank": 7,
+          "rank": 9,
           "teams": null,
           "value": 2037
         },
@@ -2678,27 +2766,9 @@
           "hero": null,
           "match_id": 151593353,
           "player": null,
-          "rank": 8,
-          "teams": null,
-          "value": 1977
-        },
-        {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-          "hero": null,
-          "match_id": 39955841,
-          "player": null,
-          "rank": 9,
-          "teams": null,
-          "value": 1954
-        },
-        {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-          "hero": null,
-          "match_id": 39933352,
-          "player": null,
           "rank": 10,
           "teams": null,
-          "value": 1944
+          "value": 1977
         }
       ],
       "name": "Longest match",
@@ -2729,9 +2799,36 @@
         {
           "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
           "hero": null,
-          "match_id": 151622057,
+          "match_id": 150631450,
           "player": null,
           "rank": 3,
+          "teams": null,
+          "value": 58
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": null,
+          "match_id": 152306952,
+          "player": null,
+          "rank": 4,
+          "teams": null,
+          "value": 44
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": null,
+          "match_id": 150654016,
+          "player": null,
+          "rank": 5,
+          "teams": null,
+          "value": 43
+        },
+        {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": null,
+          "match_id": 151622057,
+          "player": null,
+          "rank": 6,
           "teams": null,
           "value": 41
         },
@@ -2740,7 +2837,7 @@
           "hero": null,
           "match_id": 40948993,
           "player": null,
-          "rank": 4,
+          "rank": 7,
           "teams": null,
           "value": 40
         },
@@ -2749,7 +2846,7 @@
           "hero": null,
           "match_id": 39923394,
           "player": null,
-          "rank": 5,
+          "rank": 8,
           "teams": null,
           "value": 39
         },
@@ -2758,7 +2855,7 @@
           "hero": null,
           "match_id": 40953951,
           "player": null,
-          "rank": 6,
+          "rank": 9,
           "teams": null,
           "value": 36
         },
@@ -2767,36 +2864,9 @@
           "hero": null,
           "match_id": 151593353,
           "player": null,
-          "rank": 7,
+          "rank": 10,
           "teams": null,
           "value": 34
-        },
-        {
-          "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
-          "hero": null,
-          "match_id": 39950076,
-          "player": null,
-          "rank": 8,
-          "teams": null,
-          "value": 33
-        },
-        {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-          "hero": null,
-          "match_id": 40943703,
-          "player": null,
-          "rank": 8,
-          "teams": null,
-          "value": 33
-        },
-        {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-          "hero": null,
-          "match_id": 40961317,
-          "player": null,
-          "rank": 8,
-          "teams": null,
-          "value": 33
         }
       ],
       "name": "Biggest swing",
@@ -2843,11 +2913,23 @@
           "value": 95
         },
         {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": null,
+          "match_id": 150654016,
+          "player": null,
+          "rank": 4,
+          "teams": {
+            "came_back": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+            "threw": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"}
+          },
+          "value": 94
+        },
+        {
           "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": null,
           "match_id": 39923394,
           "player": null,
-          "rank": 4,
+          "rank": 5,
           "teams": {
             "came_back": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
             "threw": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
@@ -2855,14 +2937,38 @@
           "value": 91
         },
         {
+          "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+          "hero": null,
+          "match_id": 150631450,
+          "player": null,
+          "rank": 6,
+          "teams": {
+            "came_back": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+            "threw": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"}
+          },
+          "value": 90
+        },
+        {
           "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
           "hero": null,
           "match_id": 39933352,
           "player": null,
-          "rank": 5,
+          "rank": 7,
           "teams": {
             "came_back": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
             "threw": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+          },
+          "value": 86
+        },
+        {
+          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+          "hero": null,
+          "match_id": 152306952,
+          "player": null,
+          "rank": 7,
+          "teams": {
+            "came_back": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "threw": {"logo": null, "name": "OT", "team_id": "ot"}
           },
           "value": 86
         },
@@ -2871,7 +2977,7 @@
           "hero": null,
           "match_id": 151622057,
           "player": null,
-          "rank": 6,
+          "rank": 9,
           "teams": {
             "came_back": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
             "threw": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
@@ -2883,48 +2989,12 @@
           "hero": null,
           "match_id": 40937186,
           "player": null,
-          "rank": 7,
+          "rank": 10,
           "teams": {
             "came_back": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
             "threw": {"logo": null, "name": "Lotos", "team_id": "lotos"}
           },
           "value": 72
-        },
-        {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-          "hero": null,
-          "match_id": 40953951,
-          "player": null,
-          "rank": 8,
-          "teams": {
-            "came_back": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
-            "threw": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
-          },
-          "value": 68
-        },
-        {
-          "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-          "hero": null,
-          "match_id": 40943703,
-          "player": null,
-          "rank": 9,
-          "teams": {
-            "came_back": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-            "threw": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
-          },
-          "value": 65
-        },
-        {
-          "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-          "hero": null,
-          "match_id": 152343093,
-          "player": null,
-          "rank": 10,
-          "teams": {
-            "came_back": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
-            "threw": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
-          },
-          "value": 60
         }
       ],
       "name": "Biggest comeback",

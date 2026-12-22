@@ -20,19 +20,19 @@
   "recent_matches": [],
   "record": {
     "ban_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.2266936007412256, "level": 0.95, "low": 0.0084559878098264},
+      "denominator": 23,
+      "interval": {"high": 0.20991155070258874, "level": 0.95, "low": 0.007716666143453147},
       "low_sample": false,
       "numerator": 1,
-      "value": 0.047619047619047616
+      "value": 0.043478260869565216
     },
     "bans": 1,
-    "drafted_matches": 21,
+    "drafted_matches": 23,
     "losses": 0,
     "low_sample": true,
     "pick_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.154639018924847, "level": 0.95, "low": 0},
+      "denominator": 24,
+      "interval": {"high": 0.1379762046749802, "level": 0.95, "low": 0},
       "low_sample": false,
       "numerator": 0,
       "value": 0.0

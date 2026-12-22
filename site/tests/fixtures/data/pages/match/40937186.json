@@ -486,7 +486,7 @@
     },
     {
       "duration_s": 0,
-      "player": {"account_id": 130143991, "name": "пирочв", "name_source": "steam"},
+      "player": {"account_id": 130143991, "name": "ww3aBo3", "name_source": "steam"},
       "player_slot": 11,
       "t_s": 344
     }
@@ -537,7 +537,7 @@
           "last_hits": 145,
           "level": 27,
           "net_worth": 34166,
-          "player": {"account_id": 298155885, "name": "together", "name_source": "steam"},
+          "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
           "player_slot": 2,
           "raw_assigned_lane": 1
         },
@@ -664,7 +664,7 @@
           "last_hits": 197,
           "level": 26,
           "net_worth": 33066,
-          "player": {"account_id": 124540485, "name": "арзло", "name_source": "steam"},
+          "player": {"account_id": 124540485, "name": "rz", "name_source": "steam"},
           "player_slot": 9,
           "raw_assigned_lane": 6
         },
@@ -698,7 +698,7 @@
           "last_hits": 151,
           "level": 26,
           "net_worth": 33245,
-          "player": {"account_id": 130143991, "name": "пирочв", "name_source": "steam"},
+          "player": {"account_id": 130143991, "name": "ww3aBo3", "name_source": "steam"},
           "player_slot": 11,
           "raw_assigned_lane": 1
         },
@@ -715,7 +715,7 @@
           "last_hits": 142,
           "level": 25,
           "net_worth": 29844,
-          "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"},
+          "player": {"account_id": 407786402, "name": "reyache", "name_source": "steam"},
           "player_slot": 12,
           "raw_assigned_lane": 4
         }

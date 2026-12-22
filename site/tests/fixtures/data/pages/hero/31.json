@@ -1,10 +1,10 @@
 {
   "art": {"accent": "#4174BB", "background": "data/heroes/31/background.webp", "card": "data/heroes/31/card.webp"},
   "averages": {
-    "damage_per_min": {"n": 14, "value": 747.5900338907303},
-    "healing_per_min": {"n": 14, "value": 247.11258426129382},
-    "kda": {"n": 14, "value": 3.0655737704918034},
-    "souls_per_min": {"n": 14, "value": 1023.997616476109}
+    "damage_per_min": {"n": 17, "value": 755.943992773261},
+    "healing_per_min": {"n": 17, "value": 266.54561878952126},
+    "kda": {"n": 17, "value": 2.9594594594594597},
+    "souls_per_min": {"n": 17, "value": 1030.2619692863595}
   },
   "banned_by": [
     {
@@ -59,41 +59,41 @@
     },
     {
       "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-      "kda": {"n": 3, "value": 1.3125},
+      "kda": {"n": 5, "value": 2.130434782608696},
       "pick_rate": {
-        "denominator": 6,
-        "interval": {"high": 0.8123836935173494, "level": 0.95, "low": 0.1876163064826506},
+        "denominator": 8,
+        "interval": {"high": 0.8631557141764027, "level": 0.95, "low": 0.3057423946026273},
+        "low_sample": false,
+        "numerator": 5,
+        "value": 0.625
+      },
+      "picks": 5,
+      "win_rate": {
+        "denominator": 5,
+        "interval": {"high": 0.6244653702374747, "level": 0.95, "low": 0.03622410863243013},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 0.2
+      },
+      "wins": 1
+    },
+    {
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "kda": {"n": 3, "value": 2.3125},
+      "pick_rate": {
+        "denominator": 3,
+        "interval": {"high": 1, "level": 0.95, "low": 0.4385029682449545},
         "low_sample": false,
         "numerator": 3,
-        "value": 0.5
+        "value": 1.0
       },
       "picks": 3,
       "win_rate": {
         "denominator": 3,
-        "interval": {"high": 0.5614970317550455, "level": 0.95, "low": 0},
-        "low_sample": true,
-        "numerator": 0,
-        "value": 0.0
-      },
-      "wins": 0
-    },
-    {
-      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
-      "kda": {"n": 2, "value": 3.3},
-      "pick_rate": {
-        "denominator": 2,
-        "interval": {"high": 1, "level": 0.95, "low": 0.3423802275066531},
-        "low_sample": false,
-        "numerator": 2,
-        "value": 1.0
-      },
-      "picks": 2,
-      "win_rate": {
-        "denominator": 2,
-        "interval": {"high": 0.9054687942657693, "level": 0.95, "low": 0.09453120573423071},
+        "interval": {"high": 0.7923403991979523, "level": 0.95, "low": 0.061491944720396215},
         "low_sample": true,
         "numerator": 1,
-        "value": 0.5
+        "value": 0.3333333333333333
       },
       "wins": 1
     }
@@ -122,26 +122,26 @@
       "wins": 3
     },
     {
-      "kda": {"n": 5, "value": 2.076923076923077},
+      "kda": {"n": 8, "value": 2.2051282051282053},
       "patch": {
         "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
       },
       "pick_rate": {
-        "denominator": 8,
-        "interval": {"high": 0.8631557141764027, "level": 0.95, "low": 0.3057423946026273},
+        "denominator": 11,
+        "interval": {"high": 0.9025394070997511, "level": 0.95, "low": 0.43435469882387095},
         "low_sample": false,
-        "numerator": 5,
-        "value": 0.625
+        "numerator": 8,
+        "value": 0.7272727272727273
       },
-      "picks": 5,
+      "picks": 8,
       "win_rate": {
-        "denominator": 5,
-        "interval": {"high": 0.6244653702374747, "level": 0.95, "low": 0.03622410863243013},
+        "denominator": 8,
+        "interval": {"high": 0.5907245696898311, "level": 0.95, "low": 0.07147921275210901},
         "low_sample": true,
-        "numerator": 1,
-        "value": 0.2
+        "numerator": 2,
+        "value": 0.25
       },
-      "wins": 1
+      "wins": 2
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
@@ -173,6 +173,19 @@
       "side": "sapphire",
       "start_time": "2026-12-11T10:31:37Z",
       "won": true
+    },
+    {
+      "assists": 3,
+      "deaths": 6,
+      "duration_s": 2198,
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "kills": 1,
+      "match_id": 152306952,
+      "net_worth": 37287,
+      "player": {"account_id": 102585176, "name": "bubsdoge", "name_source": "steam"},
+      "side": "amber",
+      "start_time": "2026-12-11T09:17:17Z",
+      "won": false
     },
     {
       "assists": 4,
@@ -212,6 +225,32 @@
       "side": "amber",
       "start_time": "2026-12-09T22:38:44Z",
       "won": false
+    },
+    {
+      "assists": 4,
+      "deaths": 6,
+      "duration_s": 2376,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "kills": 2,
+      "match_id": 150654016,
+      "net_worth": 39934,
+      "player": {"account_id": 1841436897, "name": ":-)", "name_source": "steam"},
+      "side": "sapphire",
+      "start_time": "2026-12-08T04:03:42Z",
+      "won": false
+    },
+    {
+      "assists": 18,
+      "deaths": 1,
+      "duration_s": 1785,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "kills": 4,
+      "match_id": 150631450,
+      "net_worth": 34773,
+      "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+      "side": "sapphire",
+      "start_time": "2026-12-08T03:14:31Z",
+      "won": true
     },
     {
       "assists": 4,
@@ -333,32 +372,32 @@
   ],
   "record": {
     "ban_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.34636060280620945, "level": 0.95, "low": 0.0498101249972527},
+      "denominator": 23,
+      "interval": {"high": 0.32127482270095964, "level": 0.95, "low": 0.04537659093631236},
       "low_sample": false,
       "numerator": 3,
-      "value": 0.14285714285714285
+      "value": 0.13043478260869565
     },
     "bans": 3,
-    "drafted_matches": 21,
-    "losses": 10,
+    "drafted_matches": 23,
+    "losses": 12,
     "low_sample": false,
     "pick_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.8280524739491651, "level": 0.95, "low": 0.45373451974255247},
+      "denominator": 24,
+      "interval": {"high": 0.8508535180303913, "level": 0.95, "low": 0.5083230633550336},
       "low_sample": false,
-      "numerator": 14,
-      "value": 0.6666666666666666
+      "numerator": 17,
+      "value": 0.7083333333333334
     },
-    "picks": 14,
+    "picks": 17,
     "win_rate": {
-      "denominator": 14,
-      "interval": {"high": 0.5464908432989318, "level": 0.95, "low": 0.1172137864457692},
+      "denominator": 17,
+      "interval": {"high": 0.5313311006653985, "level": 0.95, "low": 0.1327998961029523},
       "low_sample": false,
-      "numerator": 4,
-      "value": 0.2857142857142857
+      "numerator": 5,
+      "value": 0.29411764705882354
     },
-    "wins": 4
+    "wins": 5
   },
   "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},

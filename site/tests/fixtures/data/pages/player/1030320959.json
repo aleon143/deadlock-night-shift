@@ -1,31 +1,59 @@
 {
   "averages": {
-    "assists_per_game": {"n": 1, "value": 11.0},
-    "damage_per_min": {"n": 1, "value": 722.8224582701062},
-    "deaths_per_game": {"n": 1, "value": 9.0},
-    "healing_per_min": {"n": 1, "value": 108.74051593323216},
-    "kda": {"n": 1, "value": 1.6666666666666667},
-    "kills_per_game": {"n": 1, "value": 4.0},
-    "last_hits_per_min": {"n": 1, "value": 2.974203338391502},
-    "souls_per_min": {"n": 1, "value": 916.9044006069802}
+    "assists_per_game": {"n": 3, "value": 13.0},
+    "damage_per_min": {"n": 3, "value": 893.0596285434996},
+    "deaths_per_game": {"n": 3, "value": 6.666666666666667},
+    "healing_per_min": {"n": 3, "value": 258.7781036168133},
+    "kda": {"n": 3, "value": 2.9},
+    "kills_per_game": {"n": 3, "value": 6.333333333333333},
+    "last_hits_per_min": {"n": 3, "value": 3.6754643206256112},
+    "souls_per_min": {"n": 3, "value": 1094.9657869012708}
   },
   "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
   "form": [
     {
       "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
-      "games": 1,
-      "kda": {"n": 1, "value": 1.6666666666666667},
+      "games": 3,
+      "kda": {"n": 3, "value": 2.9},
       "win_rate": {
-        "denominator": 1,
-        "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+        "denominator": 3,
+        "interval": {"high": 0.9385080552796037, "level": 0.95, "low": 0.20765960080204768},
         "low_sample": true,
-        "numerator": 0,
-        "value": 0.0
+        "numerator": 2,
+        "value": 0.6666666666666666
       }
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
   "hero_pool": [
+    {
+      "games": 1,
+      "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
+      "kda": {"n": 1, "value": 2.625},
+      "souls_per_min": {"n": 1, "value": 1152.7777777777778},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
+    {
+      "games": 1,
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+      "kda": {"n": 1, "value": 7.333333333333333},
+      "souls_per_min": {"n": 1, "value": 1215.2268907563025},
+      "win_rate": {
+        "denominator": 1,
+        "interval": {"high": 1, "level": 0.95, "low": 0.20654931437723742},
+        "low_sample": true,
+        "numerator": 1,
+        "value": 1.0
+      },
+      "wins": 1
+    },
     {
       "games": 1,
       "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
@@ -56,55 +84,85 @@
       "start_time": "2026-12-10T00:44:01Z",
       "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
       "won": false
+    },
+    {
+      "assists": 14,
+      "deaths": 8,
+      "duration_s": 2376,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
+      "kills": 7,
+      "match_id": 150654016,
+      "net_worth": 45650,
+      "opponent": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "side": "amber",
+      "start_time": "2026-12-08T04:03:42Z",
+      "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "won": true
+    },
+    {
+      "assists": 14,
+      "deaths": 3,
+      "duration_s": 1785,
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+      "kills": 8,
+      "match_id": 150631450,
+      "net_worth": 36153,
+      "opponent": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "side": "sapphire",
+      "start_time": "2026-12-08T03:14:31Z",
+      "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "won": true
     }
   ],
   "page": "player",
   "player": {"account_id": 1030320959, "name": "NTMR Kashi", "name_source": "steam"},
   "record": {
-    "games": 1,
+    "games": 3,
     "losses": 1,
     "win_rate": {
-      "denominator": 1,
-      "interval": {"high": 0.7934506856227626, "level": 0.95, "low": 0},
+      "denominator": 3,
+      "interval": {"high": 0.9385080552796037, "level": 0.95, "low": 0.20765960080204768},
       "low_sample": true,
-      "numerator": 0,
-      "value": 0.0
+      "numerator": 2,
+      "value": 0.6666666666666666
     },
-    "wins": 0
+    "wins": 2
   },
   "schema_version": "1.7.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {
-      "games": 1,
+      "games": 3,
       "player": {"account_id": 80488228, "name": "NTMR Soÿer", "name_source": "steam"},
-      "wins": 0
+      "wins": 2
     },
     {
-      "games": 1,
-      "player": {"account_id": 238401462, "name": "i2i", "name_source": "steam"},
-      "wins": 0
+      "games": 3,
+      "player": {"account_id": 238401462, "name": "NTMR machine", "name_source": "steam"},
+      "wins": 2
     },
     {
-      "games": 1,
+      "games": 3,
       "player": {"account_id": 322867138, "name": "NTMR 1Worst", "name_source": "steam"},
-      "wins": 0
+      "wins": 2
     },
     {
-      "games": 1,
+      "games": 3,
       "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
-      "wins": 0
+      "wins": 2
     },
     {
-      "games": 1,
+      "games": 3,
       "player": {"account_id": 1049109681, "name": "NTMR Bacas", "name_source": "steam"},
-      "wins": 0
+      "wins": 2
     }
   ],
   "teams": [
     {
-      "first_start": "2026-12-10T00:44:01Z",
-      "games": 1,
+      "first_start": "2026-12-08T03:14:31Z",
+      "games": 3,
       "last_start": "2026-12-10T00:44:01Z",
       "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"}
     }

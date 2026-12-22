@@ -1,5 +1,5 @@
 {
-  "coverage": {"eligible_games": 21, "eligible_no_sides_games": 0, "events_covered": 4, "pending_games": 0},
+  "coverage": {"eligible_games": 24, "eligible_no_sides_games": 0, "events_covered": 4, "pending_games": 0},
   "current_event": {
     "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
     "standings": [
@@ -7,19 +7,28 @@
         "region": "APAC",
         "rows": [
           {
-            "game_diff": 2,
+            "game_diff": 3,
             "game_losses": 0,
-            "game_wins": 2,
+            "game_wins": 3,
             "rank": 1,
             "series_losses": 0,
-            "series_wins": 1,
+            "series_wins": 2,
             "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+          },
+          {
+            "game_diff": -1,
+            "game_losses": 1,
+            "game_wins": 0,
+            "rank": 2,
+            "series_losses": 1,
+            "series_wins": 0,
+            "team": {"logo": null, "name": "OT", "team_id": "ot"}
           },
           {
             "game_diff": -2,
             "game_losses": 2,
             "game_wins": 0,
-            "rank": 2,
+            "rank": 3,
             "series_losses": 1,
             "series_wins": 0,
             "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
@@ -36,19 +45,28 @@
           "region": "APAC",
           "rows": [
             {
-              "game_diff": 2,
+              "game_diff": 3,
               "game_losses": 0,
-              "game_wins": 2,
+              "game_wins": 3,
               "rank": 1,
               "series_losses": 0,
-              "series_wins": 1,
+              "series_wins": 2,
               "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+            },
+            {
+              "game_diff": -1,
+              "game_losses": 1,
+              "game_wins": 0,
+              "rank": 2,
+              "series_losses": 1,
+              "series_wins": 0,
+              "team": {"logo": null, "name": "OT", "team_id": "ot"}
             },
             {
               "game_diff": -2,
               "game_losses": 2,
               "game_wins": 0,
-              "rank": 2,
+              "rank": 3,
               "series_losses": 1,
               "series_wins": 0,
               "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
@@ -105,12 +123,12 @@
               "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
             },
             {
-              "game_diff": -1,
+              "game_diff": 1,
               "game_losses": 1,
-              "game_wins": 0,
+              "game_wins": 2,
               "rank": 2,
               "series_losses": 1,
-              "series_wins": 0,
+              "series_wins": 1,
               "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"}
             },
             {
@@ -121,6 +139,15 @@
               "series_losses": 1,
               "series_wins": 0,
               "team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"}
+            },
+            {
+              "game_diff": -2,
+              "game_losses": 2,
+              "game_wins": 0,
+              "rank": 3,
+              "series_losses": 1,
+              "series_wins": 0,
+              "team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"}
             }
           ]
         }
@@ -132,96 +159,130 @@
     {
       "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
       "pick_rate": {
-        "denominator": 21,
-        "interval": {"high": 0.8937198697736353, "level": 0.95, "low": 0.5490882631704924},
+        "denominator": 24,
+        "interval": {"high": 0.9075517464714814, "level": 0.95, "low": 0.5952954674681135},
         "low_sample": false,
-        "numerator": 16,
-        "value": 0.7619047619047619
+        "numerator": 19,
+        "value": 0.7916666666666666
       },
       "win_rate": {
-        "denominator": 16,
-        "interval": {"high": 0.5559564416525933, "level": 0.95, "low": 0.14164643854782036},
+        "denominator": 19,
+        "interval": {"high": 0.5398959232467253, "level": 0.95, "low": 0.1536437908779228},
         "low_sample": false,
-        "numerator": 5,
-        "value": 0.3125
-      }
-    },
-    {
-      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
-      "pick_rate": {
-        "denominator": 21,
-        "interval": {"high": 0.8618613704787786, "level": 0.95, "low": 0.5004361928391441},
-        "low_sample": false,
-        "numerator": 15,
-        "value": 0.7142857142857143
-      },
-      "win_rate": {
-        "denominator": 15,
-        "interval": {"high": 0.8910254667430763, "level": 0.95, "low": 0.48049565944019434},
-        "low_sample": false,
-        "numerator": 11,
-        "value": 0.7333333333333333
+        "numerator": 6,
+        "value": 0.3157894736842105
       }
     },
     {
       "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
       "pick_rate": {
-        "denominator": 21,
-        "interval": {"high": 0.8618613704787786, "level": 0.95, "low": 0.5004361928391441},
+        "denominator": 24,
+        "interval": {"high": 0.8800063377140499, "level": 0.95, "low": 0.55100555994846},
         "low_sample": false,
-        "numerator": 15,
-        "value": 0.7142857142857143
+        "numerator": 18,
+        "value": 0.75
       },
       "win_rate": {
-        "denominator": 15,
-        "interval": {"high": 0.7519046463426261, "level": 0.95, "low": 0.30116980025498397},
+        "denominator": 18,
+        "interval": {"high": 0.7969475342783637, "level": 0.95, "low": 0.3861904160223791},
         "low_sample": false,
-        "numerator": 8,
-        "value": 0.5333333333333333
+        "numerator": 11,
+        "value": 0.6111111111111112
+      }
+    },
+    {
+      "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+      "pick_rate": {
+        "denominator": 24,
+        "interval": {"high": 0.8508535180303913, "level": 0.95, "low": 0.5083230633550336},
+        "low_sample": false,
+        "numerator": 17,
+        "value": 0.7083333333333334
+      },
+      "win_rate": {
+        "denominator": 17,
+        "interval": {"high": 0.9044495567791989, "level": 0.95, "low": 0.5273820188043501},
+        "low_sample": false,
+        "numerator": 13,
+        "value": 0.7647058823529411
       }
     },
     {
       "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
       "pick_rate": {
-        "denominator": 21,
-        "interval": {"high": 0.8280524739491651, "level": 0.95, "low": 0.45373451974255247},
+        "denominator": 24,
+        "interval": {"high": 0.8508535180303913, "level": 0.95, "low": 0.5083230633550336},
+        "low_sample": false,
+        "numerator": 17,
+        "value": 0.7083333333333334
+      },
+      "win_rate": {
+        "denominator": 17,
+        "interval": {"high": 0.5313311006653985, "level": 0.95, "low": 0.1327998961029523},
+        "low_sample": false,
+        "numerator": 5,
+        "value": 0.29411764705882354
+      }
+    },
+    {
+      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+      "pick_rate": {
+        "denominator": 24,
+        "interval": {"high": 0.7553239739018824, "level": 0.95, "low": 0.38834665865228757},
         "low_sample": false,
         "numerator": 14,
-        "value": 0.6666666666666666
+        "value": 0.5833333333333334
       },
       "win_rate": {
         "denominator": 14,
-        "interval": {"high": 0.5464908432989318, "level": 0.95, "low": 0.1172137864457692},
+        "interval": {"high": 0.9599060787285351, "level": 0.95, "low": 0.6005862050302965},
         "low_sample": false,
-        "numerator": 4,
-        "value": 0.2857142857142857
+        "numerator": 12,
+        "value": 0.8571428571428571
       }
     },
     {
       "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
       "pick_rate": {
-        "denominator": 21,
-        "interval": {"high": 0.7924898863143551, "level": 0.95, "low": 0.4087865377511576},
+        "denominator": 24,
+        "interval": {"high": 0.7553239739018824, "level": 0.95, "low": 0.38834665865228757},
         "low_sample": false,
-        "numerator": 13,
-        "value": 0.6190476190476191
+        "numerator": 14,
+        "value": 0.5833333333333334
       },
       "win_rate": {
-        "denominator": 13,
-        "interval": {"high": 0.7679393219046168, "level": 0.95, "low": 0.29143795714506004},
+        "denominator": 14,
+        "interval": {"high": 0.7861920109552588, "level": 0.95, "low": 0.32590644579650746},
         "low_sample": false,
-        "numerator": 7,
-        "value": 0.5384615384615384
+        "numerator": 8,
+        "value": 0.5714285714285714
       }
     },
     {
-      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
       "pick_rate": {
-        "denominator": 21,
-        "interval": {"high": 0.7924898863143551, "level": 0.95, "low": 0.4087865377511576},
+        "denominator": 24,
+        "interval": {"high": 0.7553239739018824, "level": 0.95, "low": 0.38834665865228757},
+        "low_sample": false,
+        "numerator": 14,
+        "value": 0.5833333333333334
+      },
+      "win_rate": {
+        "denominator": 14,
+        "interval": {"high": 0.6740935542034925, "level": 0.95, "low": 0.2138079890447412},
+        "low_sample": false,
+        "numerator": 6,
+        "value": 0.42857142857142855
+      }
+    },
+    {
+      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+      "pick_rate": {
+        "denominator": 24,
+        "interval": {"high": 0.72108666268789, "level": 0.95, "low": 0.3507486535891948},
         "low_sample": false,
         "numerator": 13,
-        "value": 0.6190476190476191
+        "value": 0.5416666666666666
       },
       "win_rate": {
         "denominator": 13,
@@ -232,71 +293,37 @@
       }
     },
     {
-      "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+      "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
       "pick_rate": {
-        "denominator": 21,
-        "interval": {"high": 0.7553003107462404, "level": 0.95, "low": 0.3654655436930671},
+        "denominator": 24,
+        "interval": {"high": 0.72108666268789, "level": 0.95, "low": 0.3507486535891948},
         "low_sample": false,
-        "numerator": 12,
-        "value": 0.5714285714285714
+        "numerator": 13,
+        "value": 0.5416666666666666
       },
       "win_rate": {
-        "denominator": 12,
-        "interval": {"high": 0.7462184023662939, "level": 0.95, "low": 0.2537815976337061},
+        "denominator": 13,
+        "interval": {"high": 0.7085620428549398, "level": 0.95, "low": 0.23206067809538303},
         "low_sample": false,
         "numerator": 6,
-        "value": 0.5
-      }
-    },
-    {
-      "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
-      "pick_rate": {
-        "denominator": 21,
-        "interval": {"high": 0.7553003107462404, "level": 0.95, "low": 0.3654655436930671},
-        "low_sample": false,
-        "numerator": 12,
-        "value": 0.5714285714285714
-      },
-      "win_rate": {
-        "denominator": 12,
-        "interval": {"high": 0.7462184023662939, "level": 0.95, "low": 0.2537815976337061},
-        "low_sample": false,
-        "numerator": 6,
-        "value": 0.5
-      }
-    },
-    {
-      "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
-      "pick_rate": {
-        "denominator": 21,
-        "interval": {"high": 0.7165599389846582, "level": 0.95, "low": 0.32369534582844434},
-        "low_sample": false,
-        "numerator": 11,
-        "value": 0.5238095238095238
-      },
-      "win_rate": {
-        "denominator": 11,
-        "interval": {"high": 0.9837678271141151, "level": 0.95, "low": 0.6226415635484044},
-        "low_sample": false,
-        "numerator": 10,
-        "value": 0.9090909090909091
+        "value": 0.46153846153846156
       }
     },
     {
       "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
       "pick_rate": {
-        "denominator": 21,
-        "interval": {"high": 0.7165599389846582, "level": 0.95, "low": 0.32369534582844434},
+        "denominator": 24,
+        "interval": {"high": 0.6857257418042665, "level": 0.95, "low": 0.31427425819573357},
         "low_sample": false,
-        "numerator": 11,
-        "value": 0.5238095238095238
+        "numerator": 12,
+        "value": 0.5
       },
       "win_rate": {
-        "denominator": 11,
-        "interval": {"high": 0.9486323102539149, "level": 0.95, "low": 0.523019438039156},
+        "denominator": 12,
+        "interval": {"high": 0.9110583316059452, "level": 0.95, "low": 0.46769466506643437},
         "low_sample": false,
         "numerator": 9,
-        "value": 0.8181818181818182
+        "value": 0.75
       }
     }
   ],
@@ -332,6 +359,31 @@
       "stage": "finals",
       "status": "completed",
       "team_a": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"},
+      "team_b": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+      "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
+      "first_start_time": "2026-12-11T09:17:17Z",
+      "format": "bo1",
+      "games": [
+        {
+          "duration_s": 2198,
+          "game_key": "shift06-apac-challenger-g1",
+          "game_number": 1,
+          "match_id": 152306952,
+          "status": "eligible",
+          "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+          "winning_side": "sapphire"
+        }
+      ],
+      "region": "APAC",
+      "result_source": "inferred",
+      "score": {"team_a": 0, "team_b": 1},
+      "series_id": "shift06-apac-challenger",
+      "stage": "challenger",
+      "status": "completed",
+      "team_a": {"logo": null, "name": "OT", "team_id": "ot"},
       "team_b": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
       "winner": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
@@ -454,6 +506,40 @@
       "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
     },
     {
+      "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
+      "first_start_time": "2026-12-08T03:14:31Z",
+      "format": "bo3",
+      "games": [
+        {
+          "duration_s": 1785,
+          "game_key": "ns-week-68-na-qualifier-g1",
+          "game_number": 1,
+          "match_id": 150631450,
+          "status": "eligible",
+          "winner": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+          "winning_side": "sapphire"
+        },
+        {
+          "duration_s": 2376,
+          "game_key": "ns-week-68-na-qualifier-g2",
+          "game_number": 2,
+          "match_id": 150654016,
+          "status": "eligible",
+          "winner": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+          "winning_side": "amber"
+        }
+      ],
+      "region": "NA",
+      "result_source": "inferred",
+      "score": {"team_a": 2, "team_b": 0},
+      "series_id": "ns-week-68-na-qualifier",
+      "stage": "qualifier",
+      "status": "completed",
+      "team_a": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+      "team_b": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+      "winner": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"}
+    },
+    {
       "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
       "first_start_time": "2025-09-04T01:27:32Z",
       "format": "bo3",
@@ -486,74 +572,6 @@
       "team_a": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
       "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
       "winner": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
-    },
-    {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "first_start_time": "2025-09-04T00:19:57Z",
-      "format": "bo1",
-      "games": [
-        {
-          "duration_s": 2110,
-          "game_key": "ns-week-04-na-challenger-g1",
-          "game_number": 1,
-          "match_id": 40961317,
-          "status": "eligible",
-          "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
-          "winning_side": "sapphire"
-        }
-      ],
-      "region": "NA",
-      "result_source": "inferred",
-      "score": {"team_a": 0, "team_b": 1},
-      "series_id": "ns-week-04-na-challenger",
-      "stage": "challenger",
-      "status": "completed",
-      "team_a": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
-      "team_b": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
-      "winner": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
-    },
-    {
-      "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
-      "first_start_time": "2025-09-03T21:21:31Z",
-      "format": "bo3",
-      "games": [
-        {
-          "duration_s": 1846,
-          "game_key": "ns-week-04-eu-finals-g1",
-          "game_number": 1,
-          "match_id": 40943703,
-          "status": "eligible",
-          "winner": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-          "winning_side": "amber"
-        },
-        {
-          "duration_s": 1648,
-          "game_key": "ns-week-04-eu-finals-g2",
-          "game_number": 2,
-          "match_id": 40948993,
-          "status": "eligible",
-          "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
-          "winning_side": "sapphire"
-        },
-        {
-          "duration_s": 1761,
-          "game_key": "ns-week-04-eu-finals-g3",
-          "game_number": 3,
-          "match_id": 40953951,
-          "status": "eligible",
-          "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
-          "winning_side": "sapphire"
-        }
-      ],
-      "region": "EU",
-      "result_source": "inferred",
-      "score": {"team_a": 1, "team_b": 2},
-      "series_id": "ns-week-04-eu-finals",
-      "stage": "finals",
-      "status": "completed",
-      "team_a": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
-      "team_b": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
-      "winner": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
     }
   ],
   "page": "home",
@@ -562,44 +580,50 @@
   "top_performers": [
     {
       "metric_id": "kda",
-      "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
-      "stat": {"n": 2, "value": 20.5},
+      "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
+      "stat": {"n": 3, "value": 11.666666666666666},
       "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "kda",
       "player": {"account_id": 348149028, "name": "Egg Man", "name_source": "steam"},
-      "stat": {"n": 2, "value": 8.333333333333334},
+      "stat": {"n": 3, "value": 11.0},
       "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "kda",
-      "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
-      "stat": {"n": 2, "value": 8.0},
+      "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
+      "stat": {"n": 3, "value": 6.6},
       "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "souls_per_min",
       "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
-      "stat": {"n": 2, "value": 1401.573033707865},
+      "stat": {"n": 3, "value": 1320.7559331966013},
       "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "souls_per_min",
       "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
-      "stat": {"n": 2, "value": 1287.3552290406221},
+      "stat": {"n": 3, "value": 1310.260767653091},
       "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "souls_per_min",
-      "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
-      "stat": {"n": 2, "value": 1186.6464995678477},
+      "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
+      "stat": {"n": 3, "value": 1223.653677116906},
       "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "damage_per_min",
       "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
-      "stat": {"n": 2, "value": 1533.344857389801},
+      "stat": {"n": 3, "value": 1340.726633460299},
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+    },
+    {
+      "metric_id": "damage_per_min",
+      "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
+      "stat": {"n": 3, "value": 922.7922648696161},
       "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
@@ -609,12 +633,6 @@
       "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
     },
     {
-      "metric_id": "damage_per_min",
-      "player": {"account_id": 685742997, "name": "sunday", "name_source": "steam"},
-      "stat": {"n": 2, "value": 850.7735522904062},
-      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
-    },
-    {
       "metric_id": "healing_per_min",
       "player": {"account_id": 1834819806, "name": "birdring", "name_source": "steam"},
       "stat": {"n": 2, "value": 341.29213483146066},
@@ -622,14 +640,14 @@
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 907919993, "name": "Decay", "name_source": "steam"},
-      "stat": {"n": 2, "value": 278.1676750216076},
-      "team": {"logo": "data/teams/auskr/logo.webp", "name": "AUSKR", "team_id": "auskr"}
+      "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
+      "stat": {"n": 3, "value": 283.62437738060356},
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     },
     {
       "metric_id": "healing_per_min",
-      "player": {"account_id": 685742997, "name": "sunday", "name_source": "steam"},
-      "stat": {"n": 2, "value": 262.01382886776145},
+      "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
+      "stat": {"n": 3, "value": 279.74802226779957},
       "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
     }
   ]

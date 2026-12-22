@@ -51,11 +51,11 @@
   "current_roster": [
     {
       "games": 2,
-      "player": {"account_id": 130143991, "name": "пирочв", "name_source": "steam"}
+      "player": {"account_id": 130143991, "name": "ww3aBo3", "name_source": "steam"}
     },
     {
       "games": 2,
-      "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"}
+      "player": {"account_id": 407786402, "name": "reyache", "name_source": "steam"}
     },
     {
       "games": 2,
@@ -71,7 +71,7 @@
     },
     {
       "games": 1,
-      "player": {"account_id": 124540485, "name": "арзло", "name_source": "steam"}
+      "player": {"account_id": 124540485, "name": "rz", "name_source": "steam"}
     }
   ],
   "generated_at": "2026-12-17T00:00:00Z",
@@ -239,19 +239,19 @@
       "first_start": "2025-09-03T20:21:06Z",
       "games": 1,
       "last_start": "2025-09-03T20:21:06Z",
-      "player": {"account_id": 124540485, "name": "арзло", "name_source": "steam"}
+      "player": {"account_id": 124540485, "name": "rz", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T20:21:00Z",
       "games": 2,
       "last_start": "2025-09-03T20:21:06Z",
-      "player": {"account_id": 130143991, "name": "пирочв", "name_source": "steam"}
+      "player": {"account_id": 130143991, "name": "ww3aBo3", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T20:21:00Z",
       "games": 2,
       "last_start": "2025-09-03T20:21:06Z",
-      "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"}
+      "player": {"account_id": 407786402, "name": "reyache", "name_source": "steam"}
     },
     {
       "first_start": "2025-08-27T20:21:00Z",

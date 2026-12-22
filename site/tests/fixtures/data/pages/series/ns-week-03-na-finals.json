@@ -87,7 +87,7 @@
         "healing_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "hero_pool": [],
         "kda": {"n": 0, "unavailable_reason": "no_games", "value": null},
-        "player": {"account_id": 399289886, "name": "C9 avg", "name_source": "steam"},
+        "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
         "souls_per_min": {"n": 0, "unavailable_reason": "no_games", "value": null},
         "win_rate": {"denominator": 0, "interval": null, "low_sample": true, "numerator": 0, "unavailable_reason": "no_games", "value": null},
         "wins": 0
@@ -167,7 +167,7 @@
           }
         ],
         "kda": {"n": 1, "value": 21.0},
-        "player": {"account_id": 139205933, "name": "stroodl", "name_source": "steam"},
+        "player": {"account_id": 139205933, "name": "j", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 1202.5219573400252},
         "win_rate": {
           "denominator": 1,
@@ -190,7 +190,7 @@
           }
         ],
         "kda": {"n": 1, "value": 9.0},
-        "player": {"account_id": 176115006, "name": "the hero of hell A625", "name_source": "steam"},
+        "player": {"account_id": 176115006, "name": "i-love-u(meow)a625 thesinofbeing", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 1376.5746549560854},
         "win_rate": {
           "denominator": 1,
@@ -259,7 +259,7 @@
           }
         ],
         "kda": {"n": 1, "value": 10.0},
-        "player": {"account_id": 1090618511, "name": "stillwater", "name_source": "steam"},
+        "player": {"account_id": 1090618511, "name": "7BBA53", "name_source": "steam"},
         "souls_per_min": {"n": 1, "value": 1081.1668757841908},
         "win_rate": {
           "denominator": 1,

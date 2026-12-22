@@ -17,11 +17,11 @@
       "event": {"event_id": "ns-week-68", "name": "Night Shift #68"},
       "kda": {"n": 2, "value": 2.2857142857142856},
       "pick_rate": {
-        "denominator": 6,
-        "interval": {"high": 0.7000066848616079, "level": 0.95, "low": 0.09677141110578043},
+        "denominator": 8,
+        "interval": {"high": 0.5907245696898311, "level": 0.95, "low": 0.07147921275210901},
         "low_sample": false,
         "numerator": 2,
-        "value": 0.3333333333333333
+        "value": 0.25
       },
       "picks": 2,
       "win_rate": {
@@ -41,11 +41,11 @@
         "value": {"label": "Minor Update - 11-30-2026", "patch_id": "2026-11-30-6890"}
       },
       "pick_rate": {
-        "denominator": 8,
-        "interval": {"high": 0.5907245696898311, "level": 0.95, "low": 0.07147921275210901},
+        "denominator": 11,
+        "interval": {"high": 0.4769805619608442, "level": 0.95, "low": 0.05136768974608512},
         "low_sample": false,
         "numerator": 2,
-        "value": 0.25
+        "value": 0.18181818181818182
       },
       "picks": 2,
       "win_rate": {
@@ -91,22 +91,22 @@
   ],
   "record": {
     "ban_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.2266936007412256, "level": 0.95, "low": 0.0084559878098264},
+      "denominator": 23,
+      "interval": {"high": 0.20991155070258874, "level": 0.95, "low": 0.007716666143453147},
       "low_sample": false,
       "numerator": 1,
-      "value": 0.047619047619047616
+      "value": 0.043478260869565216
     },
     "bans": 1,
-    "drafted_matches": 21,
+    "drafted_matches": 23,
     "losses": 1,
     "low_sample": true,
     "pick_rate": {
-      "denominator": 21,
-      "interval": {"high": 0.2891413907391826, "level": 0.95, "low": 0.02651876743807452},
+      "denominator": 24,
+      "interval": {"high": 0.2584880219321068, "level": 0.95, "low": 0.023158815297043313},
       "low_sample": false,
       "numerator": 2,
-      "value": 0.09523809523809523
+      "value": 0.08333333333333333
     },
     "picks": 2,
     "win_rate": {

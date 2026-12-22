@@ -65,7 +65,7 @@
     },
     {
       "games": 2,
-      "player": {"account_id": 164010109, "name": "FaxFox", "name_source": "steam"}
+      "player": {"account_id": 164010109, "name": "xyz", "name_source": "steam"}
     },
     {
       "games": 2,
@@ -269,7 +269,7 @@
       "first_start": "2026-12-11T10:31:37Z",
       "games": 2,
       "last_start": "2026-12-11T11:45:38Z",
-      "player": {"account_id": 164010109, "name": "FaxFox", "name_source": "steam"}
+      "player": {"account_id": 164010109, "name": "xyz", "name_source": "steam"}
     },
     {
       "first_start": "2026-12-11T10:31:37Z",

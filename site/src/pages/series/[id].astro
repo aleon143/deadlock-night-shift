@@ -141,10 +141,17 @@ const ROSTER_SOURCE = {
   latest_game: 'Latest game players',
   none: 'No eligible game yet',
 } as const;
+// A team can play two series in one night (challenger, then finals): name the day once.
+const windowDates = (from: string, to: string | null): string => {
+  const start = formatDate(from);
+  if (to === null) return `${start} to date`;
+  const end = formatDate(to);
+  return start === end ? `earlier on ${end}` : `${start} to before ${end}`;
+};
 const windowText = (side: PageSeries['team_a']): string =>
   side.window.from === null
     ? `${ROSTER_SOURCE[side.roster_source]} · ${needsAllGames(side) ? 'all counted games' : 'no earlier series'}`
-    : `${ROSTER_SOURCE[side.roster_source]} · ${formatDate(side.window.from)} ${side.window.to === null ? 'to date' : `to before ${formatDate(side.window.to)}`}`;
+    : `${ROSTER_SOURCE[side.roster_source]} · ${windowDates(side.window.from, side.window.to)}`;
 const sides = [page.team_a, page.team_b] as const;
 const scopeText = seriesScopeText(going);
 // First meeting and no earlier series for either team: one line instead of two empty sections.

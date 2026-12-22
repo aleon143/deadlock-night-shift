@@ -448,7 +448,7 @@
     },
     {
       "duration_s": 0,
-      "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
+      "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
       "player_slot": 9,
       "t_s": 1173
     },
@@ -565,7 +565,7 @@
           "last_hits": 128,
           "level": 28,
           "net_worth": 27461,
-          "player": {"account_id": 164010109, "name": "FaxFox", "name_source": "steam"},
+          "player": {"account_id": 164010109, "name": "xyz", "name_source": "steam"},
           "player_slot": 5,
           "raw_assigned_lane": 6
         },
@@ -641,7 +641,7 @@
           "last_hits": 191,
           "level": 33,
           "net_worth": 40927,
-          "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
+          "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
           "player_slot": 9,
           "raw_assigned_lane": 4
         },

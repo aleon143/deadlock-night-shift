@@ -47,7 +47,7 @@
   "current_roster": [
     {
       "games": 1,
-      "player": {"account_id": 281768392, "name": "FISTS OF FURY", "name_source": "steam"}
+      "player": {"account_id": 281768392, "name": "kapten", "name_source": "steam"}
     },
     {
       "games": 1,
@@ -55,7 +55,7 @@
     },
     {
       "games": 1,
-      "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"}
+      "player": {"account_id": 407786402, "name": "reyache", "name_source": "steam"}
     },
     {
       "games": 1,
@@ -187,7 +187,7 @@
       "first_start": "2026-12-09T21:31:26Z",
       "games": 1,
       "last_start": "2026-12-09T21:31:26Z",
-      "player": {"account_id": 281768392, "name": "FISTS OF FURY", "name_source": "steam"}
+      "player": {"account_id": 281768392, "name": "kapten", "name_source": "steam"}
     },
     {
       "first_start": "2026-12-09T21:31:26Z",
@@ -199,7 +199,7 @@
       "first_start": "2026-12-09T21:31:26Z",
       "games": 1,
       "last_start": "2026-12-09T21:31:26Z",
-      "player": {"account_id": 407786402, "name": "12342352642365", "name_source": "steam"}
+      "player": {"account_id": 407786402, "name": "reyache", "name_source": "steam"}
     },
     {
       "first_start": "2026-12-09T21:31:26Z",

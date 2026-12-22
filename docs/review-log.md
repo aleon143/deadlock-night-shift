@@ -199,6 +199,8 @@ Independent reviews by Codex (read-only, `codex exec -s read-only`), threshold: 
 | REC-1 | Records page Codex r1 | P2 | Total rankings still showed Min games, and changing it fetched facts that could replace the ranking with an error | Fix | Min games shows and counts toward the scope only for average rankings; value kept for switching back; e2e with a failed facts request | Yes (r2) |
 | REC-2 | Records page Codex r1 | P2 | On phones "More filters" came after the controls it opens, so Tab skipped them | Fix | Button sits right after the primary menus in the DOM; keyboard e2e at 375 px | Yes (r2) |
 | REC-3 | Records page Codex r1 | P2 | Compare percentiles lost the metric's own game count along with the marker | Fix | Every ranked percentile shows "rank x of y · n games"; test where n differs from the player's games | Yes (r2) |
+| DR-1 | Data refresh W69 Codex r1 | P2 | The committed site fixture lacked the three games the refresh added to its events | Fix | Fixture regenerated (24 games), assertions updated. It exposed "11 Dec 2026 to before 11 Dec 2026" on a series page of a team that played twice in one night; now "earlier on 11 Dec 2026", with an e2e check | |
+| DR-2 | Data refresh W69 Codex r1 | P2 | Credits and "every match checked against dlns-stats" ignored the games from SLMN.GG | Fix | SLMN.GG credited for tournament data (footer, data and match pages, README); the cross-check claim is scoped to its 548 matches (README, coverage page, `metrics.md`) | |
 Round 3 also marked PLAN-2, PLAN-7 and PLAN-10 resolved; PLAN-11 and PLAN-12 partial (tracked as 11b, 12b).
 
 ## Decisions by the project owner

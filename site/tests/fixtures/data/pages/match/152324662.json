@@ -600,7 +600,7 @@
           "last_hits": 187,
           "level": 33,
           "net_worth": 39200,
-          "player": {"account_id": 164010109, "name": "FaxFox", "name_source": "steam"},
+          "player": {"account_id": 164010109, "name": "xyz", "name_source": "steam"},
           "player_slot": 4,
           "raw_assigned_lane": 1
         },
@@ -693,7 +693,7 @@
           "last_hits": 194,
           "level": 36,
           "net_worth": 50603,
-          "player": {"account_id": 1920728237, "name": "Just", "name_source": "steam"},
+          "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
           "player_slot": 9,
           "raw_assigned_lane": 4
         },

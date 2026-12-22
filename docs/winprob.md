@@ -41,7 +41,7 @@ gives exactly `1 − p`: there is no side bias. The first point is the prior, 50
 
 A match gets no win probability (`not_recorded`) if a side does not have six players, a
 snapshot is missing players, a death has no respawn time, or there is no usable snapshot. It also has none when the match has no objective rows (structure losses unknown). All
-548 counted matches in the current archive have one.
+582 counted matches in the current archive have one.
 
 ### Key moments
 
@@ -71,7 +71,7 @@ prior, so a side's lowest chance is at most 50 and its highest at least 50
   with the highest; ties go to the earlier match.
 - The pages say "came back", "threw", "comeback" and "throw" only past those lines; other
   results get neutral words (`site/src/lib/comebacks.ts`).
-- Only `eligible` games count (sides and teams known): 500 of the 548 counted matches. The
+- Only `eligible` games count (sides and teams known): 534 of the 582 counted matches. The
   existing **Comeback wins** objective habit is a different, soul-based measure (won after
   trailing by 10 % of combined souls).
 

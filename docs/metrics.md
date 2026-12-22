@@ -19,8 +19,8 @@ numbers already in the pages). The full specification is §11 of the
   every few minutes) comes from Valve's match metadata, fetched through
   [deadlock-api](https://deadlock-api.com) and kept in an archive, so numbers never change after
   the fact.
-- **Checked against other sites.** Every player and match number in all 548 matches agrees with
-  dlns-stats, and ten matches were also checked value by value against deadlock-api's analytics
+- **Checked against other sites.** Every player and match number in the 548 matches counted on
+  2026-12-18 agrees with dlns-stats (later matches come from SLMN.GG and are not in that check), and ten matches were also checked value by value against deadlock-api's analytics
   (healing, last hits, denies, level and sides too). See
   [cross-check-full.md](research/cross-check-full.md) and [cross-check.md](research/cross-check.md).
   On 17 matches dlns-stats differs on the teams: on 14 it has the sides the other way round, on 3
