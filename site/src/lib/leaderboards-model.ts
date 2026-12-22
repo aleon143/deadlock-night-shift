@@ -11,6 +11,7 @@
  * - `low_sample` is `n < LOW_SAMPLE_GAMES`, where `n` is the games that recorded the value
  *   (missing damage or healing, abandons in per-minute rates); `minGames` is only the average
  *   boards' eligibility threshold;
+ * - `mvps` lists players with at least one match MVP; `estimated` is how many are our estimate;
  * - order: value descending, more games, lower account id; standard competition ranks;
  * - records: single player-match values (match duration for `duration`), highest first, ties
  *   by match id then account id; rows without the stat are counted in `unrecorded`;
@@ -30,7 +31,7 @@ export type MetricId = Board['metric_id'];
 export type RecordId = BoardRecord['record_id'];
 export type Mode = 'average' | 'total';
 
-type Column = 'games' | 'wins' | 'net_worth' | 'damage' | 'healing';
+type Column = 'games' | 'wins' | 'net_worth' | 'damage' | 'healing' | 'mvp';
 type RecordColumn = 'kills' | 'deaths' | 'assists' | 'net_worth' | 'damage' | 'healing' | 'last_hits' | 'denies' | 'duration_s';
 
 /** The summary field each average board ranks by, and the facts column each total sums. */
@@ -41,6 +42,7 @@ export const BOARD_SOURCES: Record<MetricId, { average: keyof PlayerSummary | nu
   souls_per_min: { average: 'souls_per_min', total: 'net_worth' },
   damage_per_min: { average: 'damage_per_min', total: 'damage' },
   healing_per_min: { average: 'healing_per_min', total: 'healing' },
+  mvps: { average: null, total: 'mvp' },
 };
 
 /** Records with one value per match: no player or hero. */
@@ -147,6 +149,7 @@ function average(
         interval: isRate ? metric.interval : null,
         // The flag follows the games behind this value (n), not all games (Codex phase 4 r1).
         low_sample: isLowSample(n),
+        estimated: null,
       },
     });
   }
@@ -175,11 +178,13 @@ function total(
       unranked += 1;
       continue;
     }
+    // A ranking of MVPs lists who has one, not everyone who has none.
+    if (column === 'mvp' && sum === 0) continue;
     candidates.push({
       value: sum,
       games: rows.length,
       account,
-      entry: { games: rows.length, value: sum, n: recorded, interval: null, low_sample: isLowSample(recorded) },
+      entry: { games: rows.length, value: sum, n: recorded, interval: null, low_sample: isLowSample(recorded), estimated: column === 'mvp' ? rows.reduce((n, row) => n + row.mvp_estimated, 0) : null },
     });
   }
   return { label, entries: ranked(candidates, limit, names), unranked };

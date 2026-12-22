@@ -284,6 +284,12 @@
     {"claimed_by_side": "sapphire", "killed_by_side": "sapphire", "t_s": 1781},
     {"claimed_by_side": "sapphire", "killed_by_side": "sapphire", "t_s": 2163}
   ],
+  "mvp": {
+    "hero": {"hero_id": 77, "name": "Apollo", "portrait": "data/heroes/77/portrait.webp"},
+    "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
+    "side": "sapphire",
+    "source": "game"
+  },
   "objectives": [
     {
       "destroyed_s": {"value": 416},
@@ -548,7 +554,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

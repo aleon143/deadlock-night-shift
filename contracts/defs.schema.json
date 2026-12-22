@@ -893,6 +893,38 @@
       ],
       "additionalProperties": false
     },
+    "series_mvp": {
+      "type": "object",
+      "description": "The series' MVP: a player of the winning team, by most match MVPs, then the game's second and third places, then takedowns, then souls (docs/metrics.md). estimated = at least one game's MVP is our estimate, not the game's pick.",
+      "properties": {
+        "player": {
+          "$ref": "#/$defs/player_ref"
+        },
+        "team": {
+          "$ref": "#/$defs/team_ref"
+        },
+        "match_mvps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "games": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Counted games of the series."
+        },
+        "estimated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "player",
+        "team",
+        "match_mvps",
+        "games",
+        "estimated"
+      ],
+      "additionalProperties": false
+    },
     "series_summary": {
       "type": "object",
       "properties": {
@@ -966,6 +998,17 @@
           ],
           "description": "awarded = official awarded_winner; inferred = completed series that reached the format's win condition; none = no counted result (excluded from records)."
         },
+        "mvp": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/series_mvp"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null without a counted result, or when a played game's players or teams are unknown."
+        },
         "first_start_time": {
           "anyOf": [
             {
@@ -997,6 +1040,7 @@
         "score",
         "winner",
         "result_source",
+        "mvp",
         "first_start_time",
         "games"
       ],

@@ -31,6 +31,7 @@ const series: SeriesSummary[] = [
     score: { team_a: 1, team_b: 2 },
     winner: focus,
     result_source: 'inferred',
+    mvp: null,
     first_start_time: '2026-12-11T10:31:37Z',
     games: [
       { game_key: 'g1', game_number: 1, match_id: 152324662, status: 'eligible', winning_side: 'sapphire', winner: focus, duration_s: 2591 },
@@ -50,6 +51,7 @@ const series: SeriesSummary[] = [
     score: { team_a: 1, team_b: 0 },
     winner: null,
     result_source: 'none',
+    mvp: null,
     first_start_time: null,
     games: [
       { game_key: 'g1', game_number: 1, match_id: 152324662, status: 'eligible', winning_side: 'amber', winner: focus, duration_s: 2400 },
@@ -69,6 +71,7 @@ const series: SeriesSummary[] = [
     score: { team_a: 0, team_b: 0 },
     winner: focus,
     result_source: 'awarded',
+    mvp: null,
     first_start_time: null,
     games: [],
   },
@@ -84,6 +87,7 @@ const series: SeriesSummary[] = [
     score: { team_a: 1, team_b: 1 },
     winner: null,
     result_source: 'none',
+    mvp: null,
     first_start_time: null,
     games: [],
   },

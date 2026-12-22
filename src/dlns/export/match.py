@@ -14,6 +14,7 @@ from collections.abc import Iterator
 import duckdb
 
 from dlns.export.common import JsonObject, fetch_dicts, maybe, payload_base, utc_sql
+from dlns.export.mvp import Mvps
 from dlns.export.refs import Refs
 from dlns.export.series import SeriesRecord
 from dlns.export.winprob import WinProbabilities
@@ -136,6 +137,7 @@ class MatchPages:
         self._refs = refs
         self._win = win or WinProbabilities(con)
         self._series = series
+        self._mvps = Mvps.load(con).by_match
         self._headers = fetch_dicts(con, HEADER_SQL)
         self._players = _grouped(fetch_dicts(con, PLAYERS_SQL))
         self._objective_damage = {
@@ -162,6 +164,7 @@ class MatchPages:
                 "header": self._header(header),
                 "draft": self._draft(match_id),
                 "series_strip": self._strip(header["series_id"]),
+                "mvp": self._mvps[match_id].as_json(self._refs),
                 "sides": [self._side(header, side) for side in SIDES],
                 "souls_lead": {"points": [_souls_point(p) for p in self._souls[match_id]]},
                 "win_probability": self._win.win_probability(match_id),

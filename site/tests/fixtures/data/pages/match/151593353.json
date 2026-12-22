@@ -282,6 +282,12 @@
     {"claimed_by_side": "sapphire", "killed_by_side": "amber", "t_s": 1217},
     {"claimed_by_side": "sapphire", "killed_by_side": "sapphire", "t_s": 1705}
   ],
+  "mvp": {
+    "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+    "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
+    "side": "sapphire",
+    "source": "game"
+  },
   "objectives": [
     {
       "destroyed_s": {"value": 401},
@@ -546,7 +552,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

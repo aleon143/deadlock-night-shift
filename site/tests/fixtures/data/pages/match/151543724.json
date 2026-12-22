@@ -255,6 +255,12 @@
   "mid_boss": [
     {"claimed_by_side": "sapphire", "killed_by_side": "sapphire", "t_s": 1367}
   ],
+  "mvp": {
+    "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
+    "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"},
+    "side": "sapphire",
+    "source": "game"
+  },
   "objectives": [
     {
       "destroyed_s": {"value": 445},
@@ -532,7 +538,7 @@
       "t_s": 403
     }
   ],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

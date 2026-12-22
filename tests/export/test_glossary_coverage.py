@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 METRICS = "tests/export/test_metrics.py"
 FACTS = "tests/db/test_facts.py"
+MVP = "tests/export/test_mvp.py"
 
 COVERAGE: dict[str, tuple[str, ...]] = {
     "games": (
@@ -97,6 +98,16 @@ COVERAGE: dict[str, tuple[str, ...]] = {
     "percentile": (
         f"{METRICS}::test_percentile_ranks_from_the_bottom_with_ties_sharing_the_lower_rank",
         "tests/export/test_percentile_parity.py::test_python_percentile_reproduces_the_shared_cases",
+    ),
+    "mvps": (
+        f"{MVP}::test_estimate_is_the_winners_best_player_by_mvp_points",
+        f"{MVP}::test_estimate_weights_and_ties",
+        f"{MVP}::test_the_games_own_pick_beats_the_estimate",
+    ),
+    "series_mvp": (
+        f"{MVP}::test_series_mvp_has_the_most_match_mvps_of_the_winning_team",
+        f"{MVP}::test_series_mvp_tie_breaks",
+        f"{MVP}::test_no_series_mvp_without_a_winner_or_a_winning_mvp",
     ),
     "leaderboard_total": (
         "tests/export/test_leaderboards_search.py::test_totals_rank_every_player",

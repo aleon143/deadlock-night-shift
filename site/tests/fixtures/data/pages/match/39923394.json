@@ -279,6 +279,12 @@
     {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 1687},
     {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 2501}
   ],
+  "mvp": {
+    "hero": {"hero_id": 7, "name": "Wraith", "portrait": "data/heroes/7/portrait.webp"},
+    "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+    "side": "amber",
+    "source": "estimated"
+  },
   "objectives": [
     {
       "destroyed_s": {"value": 319},
@@ -562,7 +568,7 @@
       "t_s": 902
     }
   ],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

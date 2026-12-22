@@ -71,7 +71,7 @@
     "games": {"team_a": 2, "team_b": 3},
     "series": {"team_a": 1, "team_b": 1, "unresolved": 0}
   },
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -109,6 +109,7 @@
       ],
       "region": "EU",
       "result_source": "inferred",
+      "mvp": null,
       "score": {"team_a": 1, "team_b": 2},
       "series_id": "ns-week-04-eu-finals",
       "stage": "finals",
@@ -143,6 +144,7 @@
       ],
       "region": "EU",
       "result_source": "inferred",
+      "mvp": null,
       "score": {"team_a": 2, "team_b": 0},
       "series_id": "ns-week-03-eu-finals",
       "stage": "finals",

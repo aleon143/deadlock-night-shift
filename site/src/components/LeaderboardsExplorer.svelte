@@ -122,7 +122,7 @@
   /** Glossary entry behind "How it's counted"; plain single-game counts need none. */
   const howTo = $derived(
     !isRecord
-      ? mode === 'total'
+      ? mode === 'total' && board.metric_id !== 'mvps'
         ? 'leaderboard_total'
         : board.metric_id
       : record.record_id === 'biggest_swing'
@@ -144,6 +144,7 @@
     } else {
       text = formatInt(entry.value);
     }
+    if (entry.estimated) sub = `${entry.estimated} est.`;
     if (!sub && entry.n !== entry.games) sub = `from ${entry.n} of ${entry.games} games`;
     return { text, sort: entry.value, ...(sub ? { sub } : {}) };
   }
@@ -152,7 +153,8 @@
     { key: 'rank', label: 'Rank', kind: 'int', priority: 'primary' },
     { key: 'player', label: 'Player', kind: 'entity', priority: 'primary' },
     { key: 'team', label: 'Team', kind: 'entity', priority: 'secondary' },
-    { key: 'games', label: 'Games', kind: 'int' },
+    // MVPs carry an "est." count beside the value, which needs the room on a phone.
+    { key: 'games', label: 'Games', kind: 'int', priority: board.metric_id === 'mvps' ? 'secondary' : undefined },
     { key: 'value', label: ranking?.label ?? board.name, kind: 'int', align: 'end', priority: 'primary', bar: {} },
   ]);
   const rankRows = $derived<TableRow[]>(
@@ -169,6 +171,7 @@
   );
   const rankNote = $derived(
     [
+      board.metric_id === 'mvps' ? "The game's own picks; before 2026 our estimate (est.)" : null,
       mode === 'average' ? `Players with ${query.minGames}+ games` : 'Every player, no games threshold',
       `top ${payload.top_n}`,
       ranking && ranking.unranked > 0 ? `${ranking.unranked} without a recorded value not ranked` : null,
@@ -283,7 +286,7 @@
   {:else if !isRecord}
     <section class="block" aria-labelledby="{id}-board-h">
       <h2 id="{id}-board-h" class="heading">
-        {board.name} · {mode === 'average' ? 'average' : 'total'}
+        {board.name}{board.metric_id === 'mvps' ? '' : ` · ${mode === 'average' ? 'average' : 'total'}`}
       </h2>
       <DataTable
         id="{id}-board"

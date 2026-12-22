@@ -288,6 +288,7 @@ describe('event page', () => {
       score: { team_a: 2, team_b: 1 },
       winner: { team_id: 'a', name: 'A', logo: null },
       result_source: 'awarded',
+      mvp: null,
       first_start_time: '2026-12-11T10:00:00Z',
       games: [game({})],
     };

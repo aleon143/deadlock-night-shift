@@ -295,6 +295,12 @@
     {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 1416},
     {"claimed_by_side": "sapphire", "killed_by_side": "amber", "t_s": 1870}
   ],
+  "mvp": {
+    "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"},
+    "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+    "side": "amber",
+    "source": "game"
+  },
   "objectives": [
     {
       "destroyed_s": {"value": 329},
@@ -584,7 +590,7 @@
       "t_s": 1806
     }
   ],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

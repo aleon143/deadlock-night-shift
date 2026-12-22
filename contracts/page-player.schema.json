@@ -83,6 +83,35 @@
       ],
       "additionalProperties": false
     },
+    "mvps": {
+      "type": "object",
+      "description": "Match and series MVPs; the _estimated counts are the part that rests on our estimate.",
+      "properties": {
+        "match": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "match_estimated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "series": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "series_estimated": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "match",
+        "match_estimated",
+        "series",
+        "series_estimated"
+      ],
+      "additionalProperties": false
+    },
     "averages": {
       "type": "object",
       "properties": {
@@ -303,6 +332,7 @@
     "current_team",
     "teams",
     "record",
+    "mvps",
     "averages",
     "hero_pool",
     "form",

@@ -415,7 +415,7 @@
   "kind": "week",
   "page": "event",
   "regions": ["EU", "NA"],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": "ns-week-03", "label": "Night Shift #03", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -433,6 +433,13 @@
           "winning_side": "amber"
         }
       ],
+      "mvp": {
+        "estimated": true,
+        "games": 1,
+        "match_mvps": 1,
+        "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
+        "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+      },
       "region": "EU",
       "result_source": "inferred",
       "score": {"team_a": 1, "team_b": 0},
@@ -467,6 +474,13 @@
           "winning_side": "amber"
         }
       ],
+      "mvp": {
+        "estimated": true,
+        "games": 2,
+        "match_mvps": 1,
+        "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+        "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+      },
       "region": "EU",
       "result_source": "inferred",
       "score": {"team_a": 2, "team_b": 0},
@@ -492,6 +506,13 @@
           "winning_side": "sapphire"
         }
       ],
+      "mvp": {
+        "estimated": true,
+        "games": 1,
+        "match_mvps": 1,
+        "player": {"account_id": 139205933, "name": "j", "name_source": "steam"},
+        "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
+      },
       "region": "NA",
       "result_source": "inferred",
       "score": {"team_a": 0, "team_b": 1},
@@ -526,6 +547,13 @@
           "winning_side": "amber"
         }
       ],
+      "mvp": {
+        "estimated": true,
+        "games": 2,
+        "match_mvps": 1,
+        "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
+        "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
+      },
       "region": "NA",
       "result_source": "inferred",
       "score": {"team_a": 2, "team_b": 0},

@@ -598,6 +598,7 @@ export interface SeriesView {
   /** "Team A won (awarded)", "In progress", … */
   result: string;
   games: GameLink[];
+  mvp: SeriesSummary['mvp'];
 }
 
 const SERIES_STATUS: Record<SeriesSummary['status'], string> = {
@@ -658,6 +659,7 @@ export function seriesView(series: SeriesSummary): SeriesView {
     scoreB: series.score.team_b,
     result,
     games: gameLinks(series.games),
+    mvp: series.mvp,
   };
 }
 

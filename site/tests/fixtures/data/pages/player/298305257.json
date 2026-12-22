@@ -214,6 +214,7 @@
       "won": true
     }
   ],
+  "mvps": {"match": 2, "match_estimated": 2, "series": 1, "series_estimated": 1},
   "page": "player",
   "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
   "record": {
@@ -228,7 +229,7 @@
     },
     "wins": 5
   },
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

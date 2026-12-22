@@ -218,6 +218,16 @@ export type GameSummary = {
   duration_s: number | null;
 };
 
+/** The series' MVP: a player of the winning team, by most match MVPs, then the game's second and third places, then takedowns, then souls (docs/metrics.md). estimated = at least one game's MVP is our estimate, not the game's pick. */
+export type SeriesMvp = {
+  player: PlayerRef;
+  team: TeamRef;
+  match_mvps: number;
+  /** Counted games of the series. */
+  games: number;
+  estimated: boolean;
+};
+
 export type SeriesSummary = {
   series_id: SeriesId;
   event: EventRef;
@@ -236,6 +246,8 @@ export type SeriesSummary = {
   winner: TeamRef | null;
   /** awarded = official awarded_winner; inferred = completed series that reached the format's win condition; none = no counted result (excluded from records). */
   result_source: 'awarded' | 'inferred' | 'none';
+  /** Null without a counted result, or when a played game's players or teams are unknown. */
+  mvp: SeriesMvp | null;
   first_start_time: string | null;
   games: GameSummary[];
 };
@@ -395,6 +407,10 @@ export type FactsPlayerMatch = {
     duration_s: number;
     /** 1 = player abandoned; exclude the row from per-minute rates. */
     abandoned: 0 | 1;
+    /** 1 for the match's MVP (the game's pick, else our estimate). */
+    mvp: 0 | 1;
+    /** 1 when this MVP is our estimate. */
+    mvp_estimated: 0 | 1;
   })[];
 };
 
@@ -718,7 +734,7 @@ export type PageLeaderboards = PayloadBase & {
   records_top_n: number;
   boards: ({
     /** Glossary metric (pages/glossary.json). */
-    metric_id: 'games' | 'win_rate' | 'kda' | 'souls_per_min' | 'damage_per_min' | 'healing_per_min';
+    metric_id: 'games' | 'win_rate' | 'kda' | 'souls_per_min' | 'damage_per_min' | 'healing_per_min' | 'mvps';
     name: string;
     average: {
       label: string;
@@ -731,6 +747,8 @@ export type PageLeaderboards = PayloadBase & {
         n: number;
         interval: WilsonInterval | null;
         low_sample: boolean;
+        /** Board mvps only: how many of the MVPs are our estimate; null on other boards. */
+        estimated: number | null;
       })[];
       /** Qualifying players left out because their value is unavailable (e.g. damage without a stats snapshot). */
       unranked: number;
@@ -746,6 +764,8 @@ export type PageLeaderboards = PayloadBase & {
         n: number;
         interval: WilsonInterval | null;
         low_sample: boolean;
+        /** Board mvps only: how many of the MVPs are our estimate; null on other boards. */
+        estimated: number | null;
       })[];
       /** Qualifying players left out because their value is unavailable (e.g. damage without a stats snapshot). */
       unranked: number;
@@ -812,6 +832,13 @@ export type PageMatch = PayloadBase & {
   };
   /** Every game of the series, this one included. */
   series_strip: GameSummary[];
+  /** The match's MVP. source game = the game's own pick (every counted match since January 2026); estimated = the winner's player with the most MVP points (docs/metrics.md). */
+  mvp: {
+    player: PlayerRef;
+    hero: HeroRef;
+    side: Side;
+    source: 'game' | 'estimated';
+  };
   sides: ({
     side: Side;
     team: TeamRef | null;
@@ -1026,6 +1053,13 @@ export type PagePlayer = PayloadBase & {
     wins: number;
     losses: number;
     win_rate: Rate;
+  };
+  /** Match and series MVPs; the _estimated counts are the part that rests on our estimate. */
+  mvps: {
+    match: number;
+    match_estimated: number;
+    series: number;
+    series_estimated: number;
   };
   averages: {
     kda: Stat;

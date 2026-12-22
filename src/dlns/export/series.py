@@ -15,6 +15,7 @@ import duckdb
 
 from dlns.domain.sides import Side
 from dlns.export.common import JsonObject, fetch_dicts, utc_sql
+from dlns.export.mvp import Mvps, SeriesMvp
 from dlns.export.refs import Refs
 from dlns.registry.enums import GameStatus, SeriesStatus
 from dlns.registry.models import Game, Series
@@ -37,6 +38,8 @@ class SeriesRecord:
     duration_s: dict[int, int] = field(default_factory=dict)
     #: RFC 3339 UTC start time of each match that has data.
     start_time: dict[int, str] = field(default_factory=dict)
+    #: Match MVPs of the whole database, shared by every record; ``None`` in hand-built records.
+    mvps: Mvps | None = None
 
     def score(self) -> tuple[int, int]:
         """Eligible game wins of team A and team B."""
@@ -47,6 +50,16 @@ class SeriesRecord:
         """The plan section 11 result: awarded, inferred or unresolved with a reason."""
         winners = eligible_game_winners(self.games, self.winning_side)
         return series_result(self.series, winners, missing_game_numbers(self.games))
+
+    def mvp(self) -> SeriesMvp | None:
+        """The series' MVP (:mod:`dlns.export.mvp`); ``None`` when a played game is not eligible."""
+        unplayed = (GameStatus.FORFEIT, GameStatus.REJECTED)
+        played = [g for g in self.games if g.status not in unplayed]
+        if self.mvps is None or any(g.status is not GameStatus.ELIGIBLE for g in played):
+            return None
+        return self.mvps.of_series(
+            self.result().winner, [g.match_id for g in played if g.match_id is not None]
+        )
 
     def strip(self, refs: Refs) -> list[JsonObject]:
         """Every game of the series as ``defs.schema.json#/$defs/game_summary``.
@@ -99,6 +112,7 @@ class SeriesRecord:
             {m: s for m, s in self.winning_side.items() if m in ids},
             {m: d for m, d in self.duration_s.items() if m in ids},
             {m: t for m, t in self.start_time.items() if m in ids},
+            self.mvps,
         )
 
     def summary(self, refs: Refs) -> JsonObject:
@@ -109,6 +123,7 @@ class SeriesRecord:
         """
         result = self.result()
         team_a, team_b = self.score()
+        mvp = self.mvp()
         source = {
             ResultBasis.AWARDED: "awarded",
             ResultBasis.INFERRED: "inferred",
@@ -126,6 +141,7 @@ class SeriesRecord:
             "score": {"team_a": team_a, "team_b": team_b},
             "winner": refs.team(result.winner),
             "result_source": source,
+            "mvp": None if mvp is None else mvp.as_json(refs),
             "first_start_time": self.first_start_time(),
             "games": self.strip(refs),
         }
@@ -162,6 +178,7 @@ def game_summary(
 
 def load_series(con: duckdb.DuckDBPyConnection) -> dict[str, SeriesRecord]:
     """Every series keyed by id, games in game-number order."""
+    mvps = Mvps.load(con)
     records = {
         row["series_id"]: SeriesRecord(
             Series(
@@ -175,7 +192,8 @@ def load_series(con: duckdb.DuckDBPyConnection) -> dict[str, SeriesRecord]:
                 status=row["status"],
                 awarded_winner=row["awarded_winner"],
                 vod=row["vod_url"],
-            )
+            ),
+            mvps=mvps,
         )
         for row in fetch_dicts(con, "SELECT * FROM series ORDER BY series_id")
     }

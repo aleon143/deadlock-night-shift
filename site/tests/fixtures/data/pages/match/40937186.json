@@ -277,6 +277,12 @@
     {"claimed_by_side": "sapphire", "killed_by_side": "sapphire", "t_s": 1126},
     {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 1798}
   ],
+  "mvp": {
+    "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+    "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
+    "side": "amber",
+    "source": "estimated"
+  },
   "objectives": [
     {
       "destroyed_s": {"value": 524},
@@ -560,7 +566,7 @@
       "t_s": 344
     }
   ],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

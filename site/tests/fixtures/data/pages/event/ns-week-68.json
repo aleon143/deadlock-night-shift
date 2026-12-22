@@ -551,7 +551,7 @@
   "kind": "week",
   "page": "event",
   "regions": ["EU", "NA"],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": "ns-week-68", "label": "Night Shift #68", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -578,6 +578,13 @@
           "winning_side": "amber"
         }
       ],
+      "mvp": {
+        "estimated": false,
+        "games": 2,
+        "match_mvps": 1,
+        "player": {"account_id": 1049109681, "name": "NTMR Bacas", "name_source": "steam"},
+        "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"}
+      },
       "region": "NA",
       "result_source": "inferred",
       "score": {"team_a": 2, "team_b": 0},
@@ -603,6 +610,13 @@
           "winning_side": "sapphire"
         }
       ],
+      "mvp": {
+        "estimated": false,
+        "games": 1,
+        "match_mvps": 1,
+        "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+        "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+      },
       "region": "EU",
       "result_source": "inferred",
       "score": {"team_a": 0, "team_b": 1},
@@ -637,6 +651,13 @@
           "winning_side": "sapphire"
         }
       ],
+      "mvp": {
+        "estimated": false,
+        "games": 2,
+        "match_mvps": 2,
+        "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"},
+        "team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"}
+      },
       "region": "EU",
       "result_source": "inferred",
       "score": {"team_a": 0, "team_b": 2},
@@ -662,6 +683,13 @@
           "winning_side": "sapphire"
         }
       ],
+      "mvp": {
+        "estimated": false,
+        "games": 1,
+        "match_mvps": 1,
+        "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
+        "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
+      },
       "region": "NA",
       "result_source": "inferred",
       "score": {"team_a": 0, "team_b": 1},
@@ -696,6 +724,13 @@
           "winning_side": "sapphire"
         }
       ],
+      "mvp": {
+        "estimated": false,
+        "games": 2,
+        "match_mvps": 1,
+        "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"},
+        "team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"}
+      },
       "region": "NA",
       "result_source": "inferred",
       "score": {"team_a": 2, "team_b": 0},

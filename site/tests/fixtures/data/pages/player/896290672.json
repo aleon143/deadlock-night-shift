@@ -102,6 +102,7 @@
       "won": true
     }
   ],
+  "mvps": {"match": 0, "match_estimated": 0, "series": 0, "series_estimated": 0},
   "page": "player",
   "player": {"account_id": 896290672, "name": "cfk1234", "name_source": "steam"},
   "record": {
@@ -116,7 +117,7 @@
     },
     "wins": 3
   },
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

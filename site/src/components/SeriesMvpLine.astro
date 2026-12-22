@@ -1,0 +1,35 @@
+---
+/** One line naming a series' MVP, for series cards; nothing when the series has none. */
+import type { SeriesSummary } from '../lib/contracts.gen';
+import { playerHref } from '../lib/entity-tables';
+import MvpBadge from './MvpBadge.svelte';
+
+interface Props {
+  mvp: SeriesSummary['mvp'];
+}
+const { mvp } = Astro.props;
+---
+
+{
+  mvp && (
+    <p class="series-mvp" data-testid="series-mvp">
+      <MvpBadge label={mvp.games > 1 ? 'Series MVP' : 'MVP'} estimated={mvp.estimated} />
+      <a href={playerHref(mvp.player.account_id)}>{mvp.player.name}</a>
+    </p>
+  )
+}
+
+<style>
+  .series-mvp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .series-mvp a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+</style>

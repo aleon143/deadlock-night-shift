@@ -13,6 +13,7 @@ import { perMinute } from '../lib/metrics';
 import { assetHref, href } from '../lib/nav';
 import EntityChip from './EntityChip.svelte';
 import SideBadge from './SideBadge.svelte';
+import MvpBadge from './MvpBadge.svelte';
 
 type MatchSide = PageMatch['sides'][number];
 
@@ -20,12 +21,14 @@ interface Props {
   side: MatchSide;
   /** Match length; souls/min divides by it unless the player left early. */
   durationS: number;
+  /** The match's MVP: a badge beside that player, when they played on this side. */
+  mvp?: PageMatch['mvp'];
   /** Link players and the team to their pages (off in the gallery). */
   links?: boolean;
   /** Element id prefix; must be unique on the page (default `sb-<side>`). */
   id?: string;
 }
-const { side, durationS, links = true, id } = Astro.props;
+const { side, durationS, mvp, links = true, id } = Astro.props;
 
 const sideName = SIDE_LABELS[side.side];
 const teamName = side.team?.name ?? `${sideName} side`;
@@ -88,7 +91,8 @@ const players = side.players.map((p) => {
           players.map((p) => (
             <tr>
               <th scope="row" class="sticky">
-                <EntityChip
+                <span class="player">
+                  <EntityChip
                   kind="hero"
                   name={p.player.name}
                   sub={p.hero.name}
@@ -97,6 +101,8 @@ const players = side.players.map((p) => {
                   href={links ? href(`player/${p.player.account_id}/`) : undefined}
                   subHref={links ? href(`hero/${p.hero.hero_id}/`) : undefined}
                 />
+                {mvp?.player.account_id === p.player.account_id && <MvpBadge estimated={mvp.source === 'estimated'} />}
+                </span>
               </th>
               <td class="r">
                 {p.kills}
@@ -237,6 +243,22 @@ const players = side.players.map((p) => {
   }
   tbody th {
     font-weight: 500;
+  }
+  .player {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  /* Phones: the badge goes under the name, so the pinned column stays narrow. */
+  @media (max-width: 640px) {
+    .player {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+    .player > :global(.mvp-badge) {
+      margin-bottom: var(--space-1);
+    }
   }
   .r {
     text-align: end;

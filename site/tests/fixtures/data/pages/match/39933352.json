@@ -262,6 +262,12 @@
   "mid_boss": [
     {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 1510}
   ],
+  "mvp": {
+    "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
+    "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+    "side": "amber",
+    "source": "estimated"
+  },
   "objectives": [
     {
       "destroyed_s": {"value": 294},
@@ -533,7 +539,7 @@
       "t_s": 841
     }
   ],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

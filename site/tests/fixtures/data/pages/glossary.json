@@ -230,6 +230,30 @@
     },
     {
       "available": true,
+      "definition": "The match's best player. Since January 2026 the game picks one itself, always from the winning team so far, and we show that pick. Matches from 2025 have none, so we estimate it: the player of the winning team with the most MVP points. On the matches where the game did pick, this formula names the same player in about 7 of 10. Estimated MVPs are marked \"est.\" wherever they are shown or counted.",
+      "eligibility": ["eligible", "eligible_no_sides"],
+      "facts_source": ["player_match.mvp", "player_match.mvp_estimated"],
+      "formula": "the game's pick, else max of: kills + assists / 2 − 0.75 × deaths + souls / 4,000",
+      "low_sample_threshold": 10,
+      "metric_id": "mvps",
+      "name": "MVP",
+      "unavailable_reason": null,
+      "unit": "count"
+    },
+    {
+      "available": true,
+      "definition": "A player of the team that won the series: the one with the most match MVPs in it. If players are level, the one with more second places, then third places, in the game's own ranking; then the most takedowns (kills plus assists) over the series; then the most souls. A series without a counted result has no MVP, nor has one with a game whose players or teams are unknown. It is marked \"est.\" when any of its games has an estimated MVP.",
+      "eligibility": ["eligible"],
+      "facts_source": ["player_match.mvp", "player_match.kills", "player_match.assists", "player_match.net_worth"],
+      "formula": "max of (match MVPs, 2nd places, 3rd places, Σ kills + Σ assists, Σ souls)",
+      "low_sample_threshold": 10,
+      "metric_id": "series_mvp",
+      "name": "Series MVP",
+      "unavailable_reason": null,
+      "unit": "label"
+    },
+    {
+      "available": true,
       "definition": "Teams of an event region are ranked by series wins, then game difference (game wins minus game losses), then game wins. Teams equal on all three share a rank (1, 1, 3) and are listed by name. Series wins count only series with a result; game results count eligible games of the series.",
       "eligibility": ["eligible"],
       "facts_source": ["team_match.wins"],
@@ -303,6 +327,6 @@
   ],
   "generated_at": "2026-12-17T00:00:00Z",
   "page": "glossary",
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null}
 }

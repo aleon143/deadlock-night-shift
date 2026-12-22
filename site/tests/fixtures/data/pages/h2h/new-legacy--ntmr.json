@@ -65,7 +65,7 @@
     "games": {"team_a": 0, "team_b": 2},
     "series": {"team_a": 0, "team_b": 1, "unresolved": 0}
   },
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -92,6 +92,13 @@
           "winning_side": "amber"
         }
       ],
+      "mvp": {
+        "estimated": false,
+        "games": 2,
+        "match_mvps": 1,
+        "player": {"account_id": 1049109681, "name": "NTMR Bacas", "name_source": "steam"},
+        "team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"}
+      },
       "region": "NA",
       "result_source": "inferred",
       "score": {"team_a": 2, "team_b": 0},

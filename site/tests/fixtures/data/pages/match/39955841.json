@@ -251,6 +251,12 @@
     {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 1409},
     {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 1868}
   ],
+  "mvp": {
+    "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
+    "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
+    "side": "amber",
+    "source": "estimated"
+  },
   "objectives": [
     {
       "destroyed_s": {"value": 303},
@@ -515,7 +521,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

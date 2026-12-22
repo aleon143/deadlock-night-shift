@@ -16,6 +16,7 @@ import SideBadge from '../components/SideBadge.svelte';
 import ResultTag from '../components/ResultTag.astro';
 import RegionChip from '../components/RegionChip.svelte';
 import FinalBadge from '../components/FinalBadge.svelte';
+import SeriesMvpLine from '../components/SeriesMvpLine.astro';
 import type { PageHome, Rate } from '../lib/contracts.gen';
 import { eventHeaderArt, hasData, heroColours, loadCoverage, loadEvent, loadGlossary, loadHome, loadMatches } from '../lib/data';
 import { latestResultText, seriesOutcome } from '../lib/entity-tables';
@@ -163,6 +164,7 @@ const counters: [string, number | null][] = home
                       </span>
                     </p>
                     <p class:list={['result', 'muted', o.a !== 'none' && 'visually-hidden']}>{latestResultText(s)}</p>
+                    <SeriesMvpLine mvp={s.mvp} />
                     <ol class="games">
                       {s.games.map((g) =>
                         g.match_id !== null && g.status.startsWith('eligible') ? (

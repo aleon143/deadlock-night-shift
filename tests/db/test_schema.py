@@ -63,7 +63,7 @@ BAD_ROWS = {
     "duplicate slot": (
         "INSERT INTO hero VALUES (1, 'Infernus', 'hero_inferno', NULL);"
         f"INSERT INTO player_match VALUES ({M1}, 555, 1, 0, 'amber', 'auskr', 1, NULL, NULL,"
-        " 0, 0, 0, 0, 0, 0, 0, NULL, NULL, NULL)"
+        " 0, 0, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL)"
     ),
     "negative kills": f"UPDATE player_match SET kills = -1 WHERE match_id = {M1}",
     "raw zero destroyed time": (

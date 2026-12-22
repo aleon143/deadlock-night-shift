@@ -9,7 +9,7 @@
     "series": []
   },
   "page": "series",
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": {
     "event": {"event_id": "shift06-apac", "name": "Night Shift #06 APAC"},
@@ -35,6 +35,13 @@
         "winning_side": "sapphire"
       }
     ],
+    "mvp": {
+      "estimated": false,
+      "games": 2,
+      "match_mvps": 1,
+      "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
+      "team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"}
+    },
     "region": "APAC",
     "result_source": "inferred",
     "score": {"team_a": 0, "team_b": 2},

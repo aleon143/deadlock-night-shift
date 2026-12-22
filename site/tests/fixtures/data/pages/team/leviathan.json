@@ -242,7 +242,7 @@
       "player": {"account_id": 984254212, "name": "overseas", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -269,6 +269,13 @@
           "winning_side": "sapphire"
         }
       ],
+      "mvp": {
+        "estimated": false,
+        "games": 2,
+        "match_mvps": 2,
+        "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"},
+        "team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"}
+      },
       "region": "EU",
       "result_source": "inferred",
       "score": {"team_a": 0, "team_b": 2},

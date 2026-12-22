@@ -328,7 +328,7 @@
       "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"}
     }
   ],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -355,6 +355,13 @@
           "winning_side": "amber"
         }
       ],
+      "mvp": {
+        "estimated": true,
+        "games": 2,
+        "match_mvps": 1,
+        "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
+        "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
+      },
       "region": "NA",
       "result_source": "inferred",
       "score": {"team_a": 2, "team_b": 0},
@@ -389,6 +396,13 @@
           "winning_side": "amber"
         }
       ],
+      "mvp": {
+        "estimated": true,
+        "games": 2,
+        "match_mvps": 1,
+        "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
+        "team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"}
+      },
       "region": "NA",
       "result_source": "inferred",
       "score": {"team_a": 2, "team_b": 0},

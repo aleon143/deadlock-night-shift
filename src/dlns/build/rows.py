@@ -64,6 +64,7 @@ COLUMNS: Mapping[str, tuple[str, ...]] = {
         "damage",
         "healing",
         "abandoned_s",
+        "mvp_rank",
     ),
     "snapshot": (
         "match_id",
@@ -203,6 +204,7 @@ def _player_row(info: MatchInfo, player: Player, team_id: str | None) -> Row:
         last.player_damage if last else None,
         last.player_healing if last else None,
         _none_if_zero(player.abandon_match_time_s),
+        _none_if_zero(player.mvp_rank),
     )
 
 

@@ -22,6 +22,13 @@
             "winning_side": "amber"
           }
         ],
+        "mvp": {
+          "estimated": true,
+          "games": 1,
+          "match_mvps": 1,
+          "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
+          "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+        },
         "region": "EU",
         "result_source": "inferred",
         "score": {"team_a": 1, "team_b": 0},
@@ -35,7 +42,7 @@
     ]
   },
   "page": "series",
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": {
     "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
@@ -52,6 +59,13 @@
         "winning_side": "amber"
       }
     ],
+    "mvp": {
+      "estimated": true,
+      "games": 1,
+      "match_mvps": 1,
+      "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
+      "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+    },
     "region": "EU",
     "result_source": "inferred",
     "score": {"team_a": 1, "team_b": 0},

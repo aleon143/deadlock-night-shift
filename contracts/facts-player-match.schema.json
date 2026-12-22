@@ -165,6 +165,22 @@
               1
             ],
             "description": "1 = player abandoned; exclude the row from per-minute rates."
+          },
+          "mvp": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "1 for the match's MVP (the game's pick, else our estimate)."
+          },
+          "mvp_estimated": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "1 when this MVP is our estimate."
           }
         },
         "required": [
@@ -190,7 +206,9 @@
           "damage",
           "healing",
           "duration_s",
-          "abandoned"
+          "abandoned",
+          "mvp",
+          "mvp_estimated"
         ],
         "additionalProperties": false
       }

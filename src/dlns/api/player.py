@@ -106,6 +106,9 @@ class Player(ApiModel):
     level: int
     assigned_lane: int
     abandon_match_time_s: int | None
+    #: The game's own ranking of the match's best players: 1 = MVP, then 2 and 3. Not in
+    #: payloads of matches before January 2026.
+    mvp_rank: int | None = None
     death_details: list[DeathDetail]
     stats: list[StatsSnapshot]
 

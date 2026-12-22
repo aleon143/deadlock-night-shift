@@ -37,7 +37,8 @@
               "kda",
               "souls_per_min",
               "damage_per_min",
-              "healing_per_min"
+              "healing_per_min",
+              "mvps"
             ],
             "description": "Glossary metric (pages/glossary.json)."
           },
@@ -101,6 +102,18 @@
                         },
                         "low_sample": {
                           "type": "boolean"
+                        },
+                        "estimated": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Board mvps only: how many of the MVPs are our estimate; null on other boards."
                         }
                       },
                       "required": [
@@ -111,7 +124,8 @@
                         "value",
                         "n",
                         "interval",
-                        "low_sample"
+                        "low_sample",
+                        "estimated"
                       ],
                       "additionalProperties": false
                     }
@@ -190,6 +204,18 @@
                         },
                         "low_sample": {
                           "type": "boolean"
+                        },
+                        "estimated": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Board mvps only: how many of the MVPs are our estimate; null on other boards."
                         }
                       },
                       "required": [
@@ -200,7 +226,8 @@
                         "value",
                         "n",
                         "interval",
-                        "low_sample"
+                        "low_sample",
+                        "estimated"
                       ],
                       "additionalProperties": false
                     }

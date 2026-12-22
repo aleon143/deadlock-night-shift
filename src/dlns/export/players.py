@@ -12,6 +12,7 @@ from collections.abc import Iterator, Sequence
 from dlns.export.common import JsonObject, payload_base
 from dlns.export.context import PageContext
 from dlns.export.metrics import LOW_SAMPLE_GAMES, summarize_player_rows
+from dlns.export.mvp import player_mvps
 
 #: Default of the players list's minimum-games control (the low-sample threshold).
 MIN_GAMES_DEFAULT = LOW_SAMPLE_GAMES
@@ -46,6 +47,7 @@ def player_pages(ctx: PageContext, generated_at: str) -> Iterator[tuple[int, Jso
     """One profile per player with a counted game."""
     mates = _teammates(ctx.facts.player)
     teams = _teams_by_match(ctx.facts.team)
+    series_mvps = [mvp for record in ctx.series.values() if (mvp := record.mvp()) is not None]
     for account, rows in sorted(ctx.player_rows().items()):
         summary = summarize_player_rows(rows)
         yield (
@@ -58,6 +60,7 @@ def player_pages(ctx: PageContext, generated_at: str) -> Iterator[tuple[int, Jso
                     s.as_json(ctx.refs, by="team") for s in ctx.spells if s.account_id == account
                 ],
                 "record": {key: summary[key] for key in ("games", "wins", "losses", "win_rate")},
+                "mvps": player_mvps(rows, series_mvps, account),
                 "averages": {
                     key: summary[key]
                     for key in (

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "page": "home",
   "scope": {
@@ -38,6 +38,7 @@
       },
       "winner": null,
       "result_source": "none",
+      "mvp": null,
       "first_start_time": "2026-12-11T10:31:37Z",
       "games": [
         {
