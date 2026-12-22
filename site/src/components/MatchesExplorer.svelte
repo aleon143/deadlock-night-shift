@@ -110,7 +110,7 @@
 </script>
 
 <div class="explorer">
-  <FilterBar {filters} label="Match filters" howTo="games" />
+  <FilterBar {filters} label="Match filters" howTo="games" primary={['event', 'team']} />
 
   <p class="sample" aria-live="polite" data-testid="sample-size">
     {#if partial && rowsError === null}
@@ -153,6 +153,7 @@
       id="matches"
       caption="Matches"
       hideCaption
+      tightOnPhone
       {columns}
       {rows}
       {resetKey}

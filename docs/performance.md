@@ -48,21 +48,24 @@ of the limit as borderline.
 
 All three budgets are met on all three templates.
 
-### Full-data build (548 matches, 1,491 pages), 5 runs per page
+### Full-data build (582 matches, 1,588 pages), 3 runs per page (2026-12-21)
 
-The match and player pages are the largest of their kind in the export (115 KB and 414 KB of
-HTML).
+The match and player pages are the largest of their kind in the export. Totals grew since the
+2026-12-18 measurement mostly from hero portraits and team logos, which load after the text.
 
 | Page | JS (KB gz) | Total (KB) | LCP (ms) | Perf | A11y |
 |---|---:|---:|---:|---:|---:|
-| `/` | 30.9 | 148.9 | 1,562 | 1.00 | 1.00 |
-| `/match/116137293/` | 30.9 | 177.9 | 1,851 | 1.00 | 1.00 |
-| `/player/298305257/` | 30.9 | 192.9 | 1,953 | 0.99 | 1.00 |
-| `/players/` | 48.9 | 228.8 | 2,414 | 0.98 | 0.99 |
-| `/matches/` | 48.2 | 246.5 | 2,410 | 0.97 | 1.00 |
-| `/leaderboards/` | 50.6 | 186.8 | 2,407 | 0.98 | 1.00 |
-| `/compare/` | 54.5 | 409.6 | 2,299 | 0.96 | 1.00 |
-| `/heroes/` | 48.7 | 174.4 | 2,260 | 0.99 | 0.99 |
+| `/` | 32.8 | 359.8 | 1,882 | 1.00 | 1.00 |
+| `/match/116137293/` | 32.8 | 356.1 | 1,957 | 0.99 | 1.00 |
+| `/player/298305257/` | 32.8 | 543.2 | 1,882 | 1.00 | 1.00 |
+| `/players/` | 53.3 | 407.9 | 2,112 | 0.99 | 1.00 |
+| `/matches/` | 51.5 | 378.6 | 2,032 | 0.99 | 1.00 |
+| `/leaderboards/` | 55.6 | 267.1 | 2,148 | 0.99 | 1.00 |
+| `/compare/` | 58.7 | 208.9 | 2,454 | 0.97 | 1.00 |
+| `/heroes/` | 53.3 | 668.1 | 2,008 | 0.99 | 1.00 |
+
+`/compare/` no longer downloads the match facts (239 KB) on load: it fetches them when a picker
+gets focus or the link names a player.
 
 The three budgeted templates meet every budget with full data too. `/matches/` and `/players/`
 were at 2.70 s and 2.52 s before they stopped embedding every row (owner decision 2026-12-18):
@@ -99,10 +102,8 @@ Loading each page at 412 px and scrolling to the bottom (Playwright, gzip level 
 
 1. **Charts take a page past 100 KB once they scroll into view** (125–131 KB on match, player,
    team and hero pages). The budget as Lighthouse measures it, at load, is met with a wide
-   margin (31 KB). The owner accepted this on 2026-12-18: Observable Plot stays, lazy-loaded;
+   margin (33 KB). The owner accepted this on 2026-12-18: Observable Plot stays, lazy-loaded;
    getting the scrolled total under 100 KB would mean replacing it (plan §7, "Charts").
 2. **The list pages' first rows are final only in the default view.** Until the full list
    arrives, any other filter or sort scope shows a loading state (an error if the request
    fails); sorting a column before it arrives sorts the first 100 rows.
-3. `/players/` and `/heroes/` lose 0.01 accessibility for `heading-order` (the table caption is
-   an `h3` directly under the page's `h1`). Not a serious or critical axe finding.

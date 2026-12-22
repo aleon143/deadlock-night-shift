@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, expectNoSeriousViolations, idsOf } from './entity-helpers';
+import { openFilters } from './journey-utils';
 
 // J1 (plan §17), the leg from a match to its players and their team: match → player → team.
 // Also covers the players and teams lists the leg starts from.
@@ -44,6 +45,7 @@ test.describe('J1 match → player → team', () => {
 
     await page.getByLabel('Min games').selectOption('1');
     await expect(page).toHaveURL(/[?&]min=1/);
+    await openFilters(page);
     const side = page.getByLabel('Side');
     await side.selectOption('amber');
     await expect(page).toHaveURL(/[?&]side=amber/);

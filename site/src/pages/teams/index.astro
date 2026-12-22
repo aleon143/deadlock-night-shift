@@ -21,6 +21,7 @@ const teams = hasData('pages/teams.json') ? loadTeams() : null;
           client:load
           id="teams"
           caption="Teams"
+          captionLevel={2}
           columns={TEAM_COLUMNS}
           rows={teamTableRows(teams.rows)}
           initialSort={{ key: 'games', direction: 'descending' }}

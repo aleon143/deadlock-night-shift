@@ -48,7 +48,7 @@ const ungrouped = gameLinks(event.ungrouped_games);
   </PageHeader>
   <div class="container page">
     <p class="muted sample">
-      {event.scope.label} · {event.series.length} series · {event.ungrouped_games.length} ungrouped games · <a href={`${href('glossary/')}#standings`}>How it's counted</a>
+      {event.scope.label} · {event.series.length} series{event.ungrouped_games.length > 0 && ` · ${event.ungrouped_games.length} ungrouped games`} · <a href={`${href('glossary/')}#standings`}>How it's counted</a>
     </p>
 
     <section aria-labelledby="h-standings">

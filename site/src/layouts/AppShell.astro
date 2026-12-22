@@ -30,6 +30,9 @@ interface Props {
 const { title, description = 'Deadlock Night Shift statistics: matches, players, teams and heroes.', current, breadcrumbs = [], noindex = false } = Astro.props;
 const navItems = mainNav(current);
 const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Shift Stats`;
+// Absolute URLs: link previews (Discord, X) do not resolve relative ones.
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const previewImage = new URL(href('og.png'), Astro.site).href;
 ---
 
 <!doctype html>
@@ -41,6 +44,17 @@ const fullTitle = title === 'Home' ? 'Night Shift Stats' : `${title} · Night Sh
     <meta name="theme-color" content="#070b10" />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Night Shift Stats" />
+    <meta property="og:title" content={title === 'Home' ? 'Night Shift Stats' : title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={previewImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Night Shift Stats: a moon over a city skyline" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
     <title>{fullTitle}</title>
   </head>

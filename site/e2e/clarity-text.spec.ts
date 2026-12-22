@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { PageSeries } from '../src/lib/contracts.gen';
-import { expectNoSeriousA11yViolations, fixture, fixtureIds, waitForIslands } from './journey-utils';
+import { FULL_DATA, expectNoSeriousA11yViolations, fixture, fixtureIds, waitForIslands } from './journey-utils';
 
 // Clarity (2026-12-20): short subtitles, one "How it's counted" link per affected page, a hero
 // pool that shows five heroes then "+N more", the series empty-state collapse, no week strip.
@@ -175,6 +175,7 @@ test.describe('clarity: series empty states collapse', () => {
   const load = (id: string) => fixture<PageSeries>(`pages/series/${id}.json`);
 
   test('first meeting, neither team had an earlier series: one line', async ({ page }) => {
+    test.skip(FULL_DATA, 'asserts the committed fixture slice');
     const s = load('ns-week-03-eu-challenger');
     expect(s.head_to_head.series).toHaveLength(0);
     expect(s.team_a.recent_form.length + s.team_b.recent_form.length).toBe(0);

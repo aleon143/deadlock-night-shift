@@ -10,6 +10,15 @@ import { expect, type Page } from '@playwright/test';
  */
 export const FIXTURE_DIR = resolve(process.cwd(), process.env.DLNS_DATA_DIR ?? 'tests/fixtures/data');
 
+/** A full export instead of the committed slice: tests that name the slice's own games are skipped. */
+export const FULL_DATA = process.env.DLNS_DATA_DIR !== undefined && !process.env.DLNS_DATA_DIR.endsWith('tests/fixtures/data');
+
+/** Opens the filters a phone folds behind "More filters"; does nothing on wider screens. */
+export async function openFilters(page: Page): Promise<void> {
+  const more = page.getByRole('button', { name: 'More filters' });
+  if (await more.isVisible()) await more.click();
+}
+
 export function fixture<T>(path: string): T {
   return JSON.parse(readFileSync(resolve(FIXTURE_DIR, path), 'utf-8')) as T;
 }

@@ -305,11 +305,13 @@ test.describe('hero portraits', () => {
       const table = page.getByRole('table', { name: `${side.team.name} roster` });
       await table.scrollIntoViewIfNeeded();
       await expect(table.locator('tbody tr')).toHaveCount(side.roster.length);
+      // A long pool folds its tail behind "+N more".
+      for (const more of await table.locator('details.pool-more > summary').all()) await more.click();
       for (const player of side.roster) {
         const row = table.locator('tbody tr', { has: page.getByRole('link', { name: player.player.name, exact: true }) });
-        await expect(row.locator('ul.items li')).toHaveCount(player.hero_pool.length);
+        await expect(row.locator('ul.items li:not(.more)')).toHaveCount(player.hero_pool.length);
         for (const entry of player.hero_pool) {
-          const item = row.locator('ul.items li', { has: page.getByRole('link', { name: entry.hero.name, exact: true }) });
+          const item = row.locator('ul.items li:not(.more)', { has: page.getByRole('link', { name: entry.hero.name, exact: true }) });
           await expect(item.getByRole('link')).toHaveAttribute('href', new RegExp(`/hero/${entry.hero.hero_id}/$`));
           await expect(item).toContainText(`(${entry.games})`);
           if (entry.hero.portrait === null) {

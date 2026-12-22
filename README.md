@@ -3,8 +3,9 @@
 **Live site: <https://aleon143.github.io/deadlock-night-shift/>**
 
 A statistics dashboard for the **Deadlock Night Shift** community tournaments: every counted
-game since week 1, with match scoreboards, player and team records, hero pick and win rates,
-event standings, series previews for casters and player comparisons. It is a
+game since week 1, with match scoreboards, win-probability charts and their key moments, player
+and team records, hero pick, ban and win rates, event standings, series previews for casters and
+player comparisons. It is a
 static site, rebuilt every week, with no server to keep alive on event night.
 
 The tournament record behind it (which game belongs to which week, series and team) comes from
@@ -19,24 +20,28 @@ See [Credits](#credits).
 
 - **Matches and match pages**: sortable, filterable list (event, region, stage, team, player,
   hero, patch, last N events) with every filter in the URL. Each match has a scoreboard
-  per side, the soul lead over time with objectives, an objective timeline by lane, and links
-  to the other games of its series.
+  per side, the hero bans and picks, the soul lead over time with objectives, an objective
+  timeline by lane, and links to the other games of its series.
+- **Win probability and key moments**: each match charts both teams' chance of winning at every
+  stats snapshot, and lists its biggest swings with what happened and the players who did the most
+  in them. It is an estimate; the [model card](docs/winprob.md) says how it was trained and tested
+  and where it falls short.
 - **Players**: record, per-minute averages with sample sizes, hero pool, form by patch and by
-  event, teams over time and full match history. A threshold hides small samples instead of
-  ranking them.
+  event, teams over time and full match history.
 - **Teams**: record, roster history, series list, hero pool, objective habits (first guardian,
-  mid boss, soul lead at 12:00, comebacks) and side split, with head-to-head pages for every
+  mid boss, soul lead at 12:00), comebacks and throws, bans and side split, with head-to-head pages for every
   pair that has met.
 - **Events and series**: standings per region (series and game records), series results, and a
   **series preview** for casters: head-to-head history, recent form and each roster's hero
   pools.
-- **Heroes**: pick and win rates with 95% Wilson intervals, trend by patch, top players.
-- **Records**: leaderboards with minimum-game thresholds, and single-game records.
+- **Heroes**: pick, ban and win rates with 95% Wilson intervals, trend by patch, top players.
+- **Records**: one menu for every statistic: leaderboards with a minimum number of games, and
+  single-game records such as the biggest comeback and the biggest swing.
 - **Compare**: two players side by side over a shared scope, with percentiles among players
   with enough games.
 - **Search** across players (handle, Steam name or account id), teams (any former name),
   heroes, events and match ids.
-- **Honest numbers**: every rate shows its sample size, small samples are flagged in text, and
+- **Honest numbers**: every rate shows its sample size, leaderboards ask for a minimum number of games, and
   data that does not exist is shown as unavailable, never as zero. The
   [glossary](https://aleon143.github.io/deadlock-night-shift/glossary/) gives every formula and
   the [coverage page](https://aleon143.github.io/deadlock-night-shift/coverage/) lists every
@@ -50,8 +55,8 @@ See [Credits](#credits).
 | Match | Player | Compare |
 |---|---|---|
 | ![Match page scoreboard](docs/images/match.png) | ![Player page record and averages](docs/images/player.png) | ![Two players compared](docs/images/compare.png) |
-| **Event, on a phone** | | |
-| ![Event standings on a phone](docs/images/event-phone.png) | | |
+| **Win probability and key moments** | **Event, on a phone** | |
+| ![A match's win-probability chart with its three key moments](docs/images/win-probability.png) | ![Event standings on a phone](docs/images/event-phone.png) | |
 
 How each number is calculated is explained for casters and judges in
 [docs/metrics.md](docs/metrics.md); page weight and speed budgets are in
@@ -63,7 +68,7 @@ How each number is calculated is explained for casters and judges in
 flowchart LR
   DS[dlns-stats<br/>results and week pages] -->|discover: proposed rows| REG
   ORG[Organizers, VODs] -->|rows by hand| REG
-  SLMN[SLMN.GG<br/>bans and drafts] -->|fetch_drafts: drafts.csv| REG
+  SLMN[SLMN.GG<br/>bans and drafts, some games] -->|fetch_drafts, rows by hand| REG
   REG[Registry<br/>data/nightshift/*.csv<br/>reviewed in pull requests] --> ING
   API[(deadlock-api<br/>match metadata)] --> ING[ingest sync<br/>fetch once, keep raw payload]
   ING --> ARC[(Raw archive<br/>match-archive release)]
@@ -156,8 +161,8 @@ sweep of every page template (axe, keyboard only, no sideways scrolling, no pers
 
 Ten real matches were checked against dlns-stats and deadlock-api's analytics, then all
 548 matches counted on 2026-12-18 against dlns-stats: player statistics agree on all of them.
-Matches added since from SLMN.GG were checked against its picks and winners instead. Where dlns-stats shows
-a game's sides or a team differently, this site keeps its own record, because the players on
+Matches added since from SLMN.GG were checked against its picks and winners instead. Where
+dlns-stats shows a game's sides or a team differently, this site keeps its own record, because the players on
 each side play for the team named here, and says so on the match page and the coverage page.
 Details: [docs/research/cross-check-full.md](docs/research/cross-check-full.md).
 

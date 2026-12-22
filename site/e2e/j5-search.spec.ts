@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { SearchIndex } from '../src/lib/contracts.gen';
-import { expectNoSeriousA11yViolations, fixture, waitForIslands } from './journey-utils';
+import { expectNoSeriousA11yViolations, fixture, openFilters, waitForIslands } from './journey-utils';
 
 // J5 (plan §17): global search finds a player alias, a team alias and a match id. Every id and
 // name is read from the committed fixture's search index.
@@ -83,11 +83,15 @@ test.describe('leaderboards, records and data exports', () => {
     await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0, null, { timeout: 15_000 });
     const filters = page.getByRole('search', { name: 'Leaderboard filters' });
     await filters.getByLabel('Statistic').selectOption('kda');
+    await openFilters(page);
     await filters.getByLabel('Min games').selectOption('1');
     await expect(page).toHaveURL(/stat=kda/);
     const board = page.getByRole('table', { name: 'KDA leaderboard' });
     await expect(board.getByRole('row')).toHaveCount(26); // header + top 25
     await expect(board.locator('a[href*="/player/"]').first()).toBeVisible();
+
+    const fewer = page.getByRole('button', { name: 'Fewer filters' });
+    if (await fewer.isVisible()) await fewer.click();
 
     // The reported bug: picking a record changed a table far below the fold. One table shows, and
     // the pick is on screen without scrolling.

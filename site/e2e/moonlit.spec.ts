@@ -144,7 +144,9 @@ test.describe('moonlit week strip', () => {
     ];
     let checked = 0;
     const kinds = new Set<string>();
-    for (const c of cases) {
+    // About 40 pages, spread over every week, however large the export is.
+    const step = Math.max(1, Math.floor(cases.length / 40));
+    for (const c of cases.filter((_, i) => i % step === 0)) {
       await page.goto(c.path);
       const header = page.locator('main header.page-header');
       if ((await header.getAttribute('data-art')) !== 'yes') continue;
