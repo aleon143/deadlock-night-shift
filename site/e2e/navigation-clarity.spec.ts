@@ -3,7 +3,7 @@
  * whole main nav, the list pages scroll with the page, and lists read newest first.
  */
 import { expect, test } from '@playwright/test';
-import type { PageEvent } from '../src/lib/contracts.gen';
+import type { PageEvent, PageMatch } from '../src/lib/contracts.gen';
 import { mainNav } from '../src/components/about-nav';
 import { waitForIslands } from './entity-helpers';
 import { fixture, fixtureIds } from './journey-utils';
@@ -14,7 +14,7 @@ const LONG = [
   `/hero/${fixtureIds('hero')[0]}/`,
   '/event/ns-week-04/',
   '/series/ns-week-04-eu-finals/',
-  `/match/${fixtureIds('match')[0]}/`,
+  ...[1, 2].flatMap((games) => fixtureIds('match').filter((id) => Math.min(2, fixture<PageMatch>(`pages/match/${id}.json`).series_strip.length) === games).slice(0, 1)).map((id) => `/match/${id}/`),
 ];
 
 for (const path of LONG) {
@@ -23,7 +23,7 @@ for (const path of LONG) {
     const nav = page.getByRole('navigation', { name: 'On this page' });
     const targets = await nav.getByRole('link').evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).hash.slice(1)));
     expect(targets.length).toBeGreaterThan(2);
-    const headings = await page.locator('main h2[id]').evaluateAll((els) => els.map((e) => e.id));
+    const headings = await page.locator('main h2').evaluateAll((els) => els.map((e) => e.id));
     expect(headings.filter((id) => targets.includes(id))).toEqual(targets);
     expect(headings.filter((id) => !targets.includes(id))).toEqual([]);
   });
@@ -71,6 +71,8 @@ for (const path of ['/matches/', '/events/', '/players/', '/teams/', '/heroes/',
       const box = page.locator('main .scroll').first();
       expect(await box.evaluate((el) => el.scrollHeight - el.clientHeight), `${width} px: no inner scroll`).toBeLessThanOrEqual(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width} px`).toBeLessThanOrEqual(0);
+      // A tab stop only where there is something to scroll.
+      await expect(box).toHaveJSProperty('tabIndex', width < 1280 ? 0 : -1);
       if (width < 1280) continue;
       await box.locator('tbody tr').last().evaluate((row) => window.scrollTo(0, row.getBoundingClientRect().top + window.scrollY - 120));
       const header = await page.locator('header.topbar').boundingBox();

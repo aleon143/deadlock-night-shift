@@ -132,5 +132,13 @@ const { sections, label = 'On this page' } = Astro.props;
     a {
       padding: 0 var(--space-2);
     }
+    /* The underline spans the label, as on wide screens. */
+    a[aria-current]::after {
+      left: var(--space-2);
+      right: var(--space-2);
+    }
+    li:first-child a[aria-current]::after {
+      left: 0;
+    }
   }
 </style>

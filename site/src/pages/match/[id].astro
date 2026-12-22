@@ -125,6 +125,8 @@ const firstGuardian = m.first_guardian.value;
 const sourceNotes = notesForMatch(loadSourceNotes().notes, h.match_id);
 const strip = m.series_strip;
 const sections = sectionLinks([
+  // The strip draws only series of two or more games.
+  strip.length > 1 && { id: 'series-title', label: 'Series' },
   { id: 'draft-title', label: 'Draft' },
   { id: 'scoreboards-title', label: 'Scoreboard' },
   { id: 'lead-title', label: 'Souls lead' },

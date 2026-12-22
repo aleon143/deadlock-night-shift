@@ -31,7 +31,7 @@ const STATUS_LABELS: Record<GameStatus, string> = {
   games.length > 1 && (
     <nav class="strip" aria-label="Games in this series">
       <div class="strip-head">
-        <h2 class="section-title">Series</h2>
+        <h2 id="series-title" class="section-title">Series</h2>
         {seriesId !== null && <a href={href(`series/${seriesId}/`)}>Series preview and result</a>}
       </div>
       <ol>

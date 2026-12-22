@@ -473,9 +473,6 @@ export function standingsRows(group: StandingsGroup): TableRow[] {
   }));
 }
 
-/** Glossary names by metric id, for top-performer labels. */
-export type MetricNames = Record<string, string>;
-
 export const HERO_PICK_COLUMNS: Column[] = [
   { key: 'hero', label: 'Hero', kind: 'entity', sortable: true },
   rateColumn('pick_rate', 'Pick rate', 'Pick rate'),

@@ -125,6 +125,7 @@
 
 <style>
   .bar {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -223,8 +224,14 @@
     min-height: 22px;
     font-size: var(--text-xs);
   }
+  /* Takes no line while empty, but stays rendered: a live region that appears together with its
+     first text is often not announced. */
   .summary.empty {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
   }
   .pill {
     padding: 2px var(--space-2);

@@ -82,6 +82,16 @@
   let page = $state(1);
   let moreColumns = $state(false);
   let announcement = $state('');
+  /** False for a page's main list on wide screens, where it has no scroll box to focus. */
+  let scrolls = $state(true);
+  $effect(() => {
+    if (!withPage) return;
+    const wide = window.matchMedia('(min-width: 1280px)');
+    const read = () => (scrolls = !wide.matches);
+    read();
+    wide.addEventListener('change', read);
+    return () => wide.removeEventListener('change', read);
+  });
 
   const sorted = $derived(sortRows(rows, sort));
   const info = $derived(pageInfo(sorted.length, page, pageSize));
@@ -240,7 +250,7 @@
   <!-- Focusable so a keyboard can scroll a table that overflows on a phone, even when it has
        no links or sort buttons (axe scrollable-region-focusable, phase 6 QA). -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="scroll" class:with-page={withPage} id="{id}-scroll" style:max-height={withPage ? 'none' : maxHeight} tabindex="0" role="region" aria-label="{caption}, scrollable">
+  <div class="scroll" class:with-page={withPage} id="{id}-scroll" style:max-height={withPage ? 'none' : maxHeight} tabindex={scrolls ? 0 : undefined} role={scrolls ? 'region' : undefined} aria-label={scrolls ? `${caption}, scrollable` : undefined}>
     <table aria-labelledby={hideCaption ? undefined : `${id}-caption`} aria-label={hideCaption ? caption : undefined} aria-describedby={note ? `${id}-note` : undefined}>
       <thead>
         <tr>
