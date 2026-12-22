@@ -100,7 +100,7 @@ test.describe('result colours', () => {
     // Fixture, newest first: Abrahams won, won, lost, won.
     await page.goto('/team/abrahams/');
     await waitForIslands(page);
-    await expect(page.getByRole('heading', { level: 2, name: 'Match history', exact: true })).toBeVisible();
+    for (const name of ['Match history', 'Roster history']) await expect(page.getByRole('region', { name, exact: true })).toHaveCount(1);
     await expect(page.getByRole('heading', { name: 'Recent form' })).toHaveCount(0);
     const form = page.getByRole('table', { name: 'Last 4 series' });
     await expect(form.locator('tbody tr')).toHaveCount(4);

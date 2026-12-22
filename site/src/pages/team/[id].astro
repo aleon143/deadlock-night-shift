@@ -123,8 +123,8 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 
     {
       form.length > 0 && (
-        <section aria-labelledby="h-history">
-          <h2 id="h-history">Match history</h2>
+        <section aria-labelledby="h-match-history">
+          <h2 id="h-match-history">Match history</h2>
           <DataTable client:visible id="team-form" caption={`Last ${form.length} series`} hideCaption columns={FORM_COLUMNS} rows={form} pageSize={0} />
         </section>
       )
