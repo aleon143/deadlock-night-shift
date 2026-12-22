@@ -4,10 +4,11 @@
 only runs on macOS. Can a reader that also runs on Windows replace it without losing accuracy?
 
 **Answer:** yes, on these recordings. Six games in three broadcasts give the same result with
-either reader. Everything here ran on a Mac; nothing has been run on Windows.
+either reader. These measurements ran on a Mac. The reader is now built in as `portable` (D55) and its
+tests, on six crops from these broadcasts, pass on Windows.
 
 Candidate: RapidOCR 3.10.1 (PP-OCRv6 small models) on onnxruntime 1.32.0, in a separate
-environment. It is not a project dependency yet.
+environment for these runs.
 
 ## Single readings
 

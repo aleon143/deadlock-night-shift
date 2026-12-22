@@ -80,9 +80,8 @@ honest reason, not a plan.
 9. Live capture from the stream URL end to end (blocker B2: terms not read; only VODs used).
 10. Scene awareness from obs-websocket. The frame-based scene reader exists (D27); the OBS
     side does not.
-11. Windows and Linux: Apple Vision OCR is macOS only. The glyph reader is the portable path;
-    the post-game scoreboard reader has no portable equivalent yet. RapidOCR gives the same
-    results on six games ([report](reports/text-readers.md)); it is not built in yet.
+11. Windows: built and passing its automated tests there (D55); the test on a real PC with OBS
+    is open ([windows.md](windows.md)). Linux uses the same readers and is untested.
 12. Correction tooling: corrections are rows in the database (`set_match_id`, `set_sides`,
     `void_event`) with no interface to enter them.
 

@@ -19,11 +19,11 @@ uv sync                      # Python 3.12; installs ffmpeg and yt-dlp inside .v
 uv run pytest                # offline, about 5 s
 ```
 
-Three text readers (`--reader`): `glyph` reads the numeric fields (clock, souls) with a small
-model of its own, about 8 ms a frame and portable; `vision` uses Apple's Vision framework
-(`ocrmac`, macOS only), about 135 ms; `hybrid`, the default on macOS, uses the glyph reader
-for numbers and Vision for the match ID and team names. The post-game scoreboard needs
-Vision. Without macOS there is no match ID, so no team attribution from the registry.
+Text readers (`--reader`): `glyph` reads the numeric fields (clock, souls) with a small model
+of its own, about 8 ms a frame. Match ID, team names and the post-game scoreboard need a general
+reader beside it: `hybrid`, the default on macOS, uses Apple's Vision framework (`ocrmac`);
+`portable`, the default elsewhere, uses RapidOCR. `vision` reads everything with Apple's.
+Windows: see [docs/windows.md](docs/windows.md).
 
 The win-probability model is not in Git (`models/` is ignored). Build it with the commands
 in [docs/model.md](docs/model.md); `models/current` is what a run loads. Without a model

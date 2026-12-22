@@ -124,7 +124,8 @@ also blanks `win_probability` in what it serves whenever the status is not `live
 
 ## 3. Feeding the analyzer
 
-The analyzer needs clean game frames (the HUD regions it reads). Three ways to get them on macOS:
+The analyzer needs clean game frames (the HUD regions it reads). Three ways to get them (written for macOS;
+for Windows see [windows.md](windows.md)):
 
 ### a. OBS Virtual Camera, read with OpenCV (AVFoundation)
 
