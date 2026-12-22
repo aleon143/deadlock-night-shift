@@ -223,11 +223,27 @@ def test_player_mvps_count_their_own_and_their_estimates() -> None:
     }
 
 
+def _complete_toy_series(con: duckdb.DuckDBPyConnection) -> None:
+    """Mark the toy series completed; its games are detached meanwhile (foreign key)."""
+    keys = con.execute(
+        "SELECT game_number, game_key FROM game WHERE series_id = ?", [SERIES]
+    ).fetchall()
+    con.execute(
+        "UPDATE game SET series_id = NULL, game_number = NULL WHERE series_id = ?", [SERIES]
+    )
+    con.execute("UPDATE series SET status = 'completed' WHERE series_id = ?", [SERIES])
+    con.executemany(
+        "UPDATE game SET series_id = ?, game_number = ? WHERE game_key = ?",
+        [(SERIES, number, key) for number, key in keys],
+    )
+
+
 def test_export_counts_picks_and_estimates(
     toy_db: duckdb.DuckDBPyConnection, contracts: Contracts, tmp_path: Path
 ) -> None:
     # M1: slot 11, estimated. M2: slot 11, the game's pick. M3: slot 1, estimated.
     _set(toy_db, M2, 11, "mvp_rank = 1")
+    _complete_toy_series(toy_db)
     export(toy_db, tmp_path, GENERATED_AT, contracts=contracts)
 
     def page(path: str) -> Any:
@@ -238,7 +254,19 @@ def test_export_counts_picks_and_estimates(
     assert [
         (e["player"]["account_id"], e["value"], e["estimated"]) for e in board["total"]["entries"]
     ] == [(SLOT[11], 2, 1), (SLOT[1], 1, 1)]  # nobody without an MVP
-    assert page(f"player/{SLOT[11]}.json")["mvps"]["match_estimated"] == 1
+    assert page(f"player/{SLOT[11]}.json")["mvps"] == {
+        "match": 2,
+        "match_estimated": 1,
+        "series": 1,
+        "series_estimated": 1,
+    }
+    best = page(f"series/{SERIES}.json")["series"]["mvp"]
+    assert (best["player"]["account_id"], best["match_mvps"], best["games"], best["estimated"]) == (
+        SLOT[11],
+        2,
+        2,
+        True,
+    )
     assert [page(f"match/{m}.json")["mvp"]["source"] for m in (M1, M2)] == ["estimated", "game"]
 
 
