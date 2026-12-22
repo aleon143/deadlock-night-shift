@@ -54,6 +54,8 @@ function playerRow(overrides: Partial<PlayerMatchRow>): PlayerMatchRow {
     healing: 0,
     duration_s: 1800,
     abandoned: 0,
+    mvp: 0,
+    mvp_estimated: 0,
     ...overrides,
   };
 }

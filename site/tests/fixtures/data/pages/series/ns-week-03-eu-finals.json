@@ -9,7 +9,7 @@
     "series": []
   },
   "page": "series",
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": {
     "event": {"event_id": "ns-week-03", "name": "Night Shift #03"},
@@ -35,6 +35,13 @@
         "winning_side": "amber"
       }
     ],
+    "mvp": {
+      "estimated": true,
+      "games": 2,
+      "match_mvps": 1,
+      "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+      "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+    },
     "region": "EU",
     "result_source": "inferred",
     "score": {"team_a": 2, "team_b": 0},

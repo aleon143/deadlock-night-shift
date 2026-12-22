@@ -33,6 +33,7 @@
         ],
         "region": "EU",
         "result_source": "inferred",
+        "mvp": null,
         "score": {"team_a": 2, "team_b": 0},
         "series_id": "ns-week-03-eu-finals",
         "stage": "finals",
@@ -44,7 +45,7 @@
     ]
   },
   "page": "series",
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": {
     "event": {"event_id": "ns-week-04", "name": "Night Shift #04"},
@@ -81,6 +82,7 @@
     ],
     "region": "EU",
     "result_source": "inferred",
+    "mvp": null,
     "score": {"team_a": 1, "team_b": 2},
     "series_id": "ns-week-04-eu-finals",
     "stage": "finals",

@@ -15,6 +15,7 @@ import EmptyState from '../../components/EmptyState.svelte';
 import SeriesList from '../../components/SeriesList.astro';
 import RegionChip from '../../components/RegionChip.svelte';
 import FinalBadge from '../../components/FinalBadge.svelte';
+import MvpBadge from '../../components/MvpBadge.svelte';
 import { isFirstMeeting } from '../../components/first-meeting';
 import type { PageSeries } from '../../lib/contracts.gen';
 import { dataDir, hasData, heroHeaderArt, loadHeroes, loadMatches, loadPlayerFacts } from '../../lib/data';
@@ -182,6 +183,14 @@ const goingIn = firstMeeting && noForm.length === sides.length;
         <a href={view.teamB.href}>{view.teamB.name}</a>
       </span>
       <span><span class="eyebrow">Result</span> {view.result}</span>
+      {s.mvp && (
+        <span class="mvp-line" data-testid="series-mvp">
+          <MvpBadge label="Series MVP" estimated={s.mvp.estimated} />
+          <a href={playerHref(s.mvp.player.account_id)}>{s.mvp.player.name}</a>
+          {s.mvp.games > 1 && <span class="muted">MVP of {s.mvp.match_mvps} of {s.mvp.games} games</span>}
+          <a class="how" href={`${href('glossary/')}#series_mvp`}>How it's chosen</a>
+        </span>
+      )}
     </Fragment>
   </PageHeader>
   <div class="container page">
@@ -288,6 +297,15 @@ const goingIn = firstMeeting && noForm.length === sides.length;
 </AppShell>
 
 <style>
+  .mvp-line {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+  .how {
+    font-size: var(--text-xs);
+  }
   .page {
     display: flex;
     flex-direction: column;

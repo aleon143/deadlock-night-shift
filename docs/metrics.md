@@ -103,6 +103,42 @@ A series has a winner only when we can be sure of it:
 3. Anything else is **unresolved**: it is left out of series records, standings and
    head-to-head records, though its individual games still count as game wins and losses.
 
+### MVP — `mvps`
+
+The best player of a match, always one per counted match.
+
+- **The game's pick.** Since January 2026 the match data names the game's own top three
+  (`mvp_rank` 1 to 3). We show rank 1 as it is; it has always been on the winning team.
+- **Our estimate, marked "est."** The data of the 129 matches played in 2025 has no pick. For
+  those the MVP is the winning team's player with the most **MVP points**:
+  kills + assists ÷ 2 − 0.75 × deaths + souls ÷ 4,000 (level: more kills, then more souls, then
+  the lower player slot).
+
+The weights were fitted to the 453 matches where the game did pick, and are deliberately round.
+On those the estimate names the same player in 319 (70.4%), and one of the game's top three in
+89%. With whole series held out of the fit the agreement is 69.5%, so it is not a product of
+fitting. Choosing among six winners at random would agree 17% of the time, and the best KDA 45%.
+It agrees far more often when one player stands out: 90% in the quarter of matches with the widest
+gap in MVP points between the winners' best two, 54% in the closest quarter. So read an estimate as
+a good guess, not as what the game would have said. Players' damage and healing were tried and added almost nothing.
+The 2025 matches themselves cannot be checked: nobody recorded an answer.
+
+`uv run python tools/mvp_agreement.py data/dlns.duckdb` prints the agreement for a built database.
+
+MVPs count `eligible` and `eligible_no_sides` games. The Records board lists players with at least
+one, and says how many of each player's are estimates.
+
+### Series MVP — `series_mvp`
+
+One player of the team that won the series, chosen among that team's match MVPs: the most match
+MVPs; if level, the most second places, then third places, in the game's own ranking; then the
+most takedowns (kills + assists) over the series; then the most souls; then the lower account id.
+
+There is none when the series has no result, when one of its played games is not `eligible` (its
+players or teams are unknown, so the answer could change), or when no match MVP was on the winning
+team. It is marked "est." as soon as one game's MVP is an estimate. The rule is ours: the game
+ranks matches, not series.
+
 ### KDA — `kda`
 
 (Σ kills + Σ assists) ÷ max(1, Σ deaths) over the games in scope. A deathless record divides by 1.

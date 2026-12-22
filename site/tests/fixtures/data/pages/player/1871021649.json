@@ -199,6 +199,7 @@
       "won": true
     }
   ],
+  "mvps": {"match": 1, "match_estimated": 1, "series": 1, "series_estimated": 1},
   "page": "player",
   "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
   "record": {
@@ -213,7 +214,7 @@
     },
     "wins": 4
   },
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "teammates": [
     {

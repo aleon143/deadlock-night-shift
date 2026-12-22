@@ -154,7 +154,7 @@ def _insert_m1(con: duckdb.DuckDBPyConnection) -> None:
             ]
         )
     con.executemany(
-        "INSERT INTO player_match VALUES (" + ", ".join(["?"] * 19) + ")",
+        "INSERT INTO player_match VALUES (" + ", ".join(["?"] * 19) + ", NULL)",
         rows,
     )
     snaps = []
@@ -258,7 +258,7 @@ def _insert_toy_players(
                 None,
             ]
         )
-    con.executemany("INSERT INTO player_match VALUES (" + ", ".join(["?"] * 19) + ")", rows)
+    con.executemany("INSERT INTO player_match VALUES (" + ", ".join(["?"] * 19) + ", NULL)", rows)
 
 
 def _insert_m2(con: duckdb.DuckDBPyConnection) -> None:

@@ -98,7 +98,16 @@ const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.play
             );
           })
         }
+        {
+          (
+            [
+              ['Match MVPs', p.mvps.match, p.mvps.match_estimated],
+              ['Series MVPs', p.mvps.series, p.mvps.series_estimated],
+            ] as const
+          ).map(([label, count, estimated]) => <StatTile label={label} value={count} unit={estimated > 0 ? `${estimated} est.` : undefined} />)
+        }
       </div>
+      <p class="muted sample">MVPs are the game's own picks; the game recorded none before 2026, so those are our estimate (est.). <a href={`${href('glossary/')}#mvps`}>How MVPs are chosen</a></p>
     </section>
 
     <section aria-labelledby="h-by-patch">

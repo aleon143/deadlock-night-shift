@@ -264,6 +264,12 @@
     {"claimed_by_side": "sapphire", "killed_by_side": "sapphire", "t_s": 971},
     {"claimed_by_side": "sapphire", "killed_by_side": "sapphire", "t_s": 1467}
   ],
+  "mvp": {
+    "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
+    "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+    "side": "sapphire",
+    "source": "estimated"
+  },
   "objectives": [
     {
       "destroyed_s": {"value": 464},
@@ -541,7 +547,7 @@
       "t_s": 949
     }
   ],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

@@ -277,6 +277,12 @@
     {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 1635},
     {"claimed_by_side": "amber", "killed_by_side": "amber", "t_s": 2072}
   ],
+  "mvp": {
+    "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+    "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"},
+    "side": "amber",
+    "source": "game"
+  },
   "objectives": [
     {
       "destroyed_s": {"value": 380},
@@ -541,7 +547,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

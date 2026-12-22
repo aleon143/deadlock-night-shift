@@ -113,6 +113,7 @@ These tables are rebuilt from the raw archive on every `build`. Field sources re
 | `last_hits`, `denies`, `level` | count | top-level | |
 | `damage`, `healing` | HP | last `stats[]` sample `player_damage`, `player_healing`; NULL if there is no sample | Damage, healing |
 | `abandoned_s` | s, > 0 or NULL | `abandon_match_time_s` (0 → NULL) | Excluded from per-minute rates |
+| `mvp_rank` | 1–3 or NULL | `mvp_rank` (0 or absent → NULL) | The game's own MVP and next two; not in payloads before January 2026. `v_match_mvp` picks each counted match's MVP from it, else estimates |
 
 There is deliberately **no per-player objective damage**. `objectives[].player_damage` carries
 no player id (plan §4, PLAN-4).
@@ -180,6 +181,7 @@ through `dimensions.events[].order`.
 | player_match | `games`, `wins` | games, win rate (+ Wilson) |
 | | `kills`, `deaths`, `assists` | KDA = (Σk + Σa) / max(1, Σd) |
 | | `net_worth`, `last_hits`, `denies`, `damage`, `healing`, `duration_s` | per-minute rates = Σ stat / (Σ duration_s / 60). Rows with `abandoned = 1` are excluded, and rows with a NULL stat leave both terms |
+| | `mvp`, `mvp_estimated` | match MVPs (Σ `mvp`), of which our estimate (Σ `mvp_estimated`) |
 | | all | percentile (rank among players with ≥ 10 games) |
 | team_match | `games`, `wins`, `side` | team win rate, side win rate, standings and series inputs |
 | | `objective_damage` | objective damage (team level only) |
@@ -269,7 +271,7 @@ scopes are recomputed in the browser from the facts files.
 ### Versions
 
 Every exported file carries `schema_version` (`defs.schema.json#/$defs/schema_version`), the
-semantic version of the contract set, currently `1.8.0` (`SCHEMA_VERSION` in
+semantic version of the contract set, currently `1.9.0` (`SCHEMA_VERSION` in
 `src/dlns/export/common.py`). The site publishes every schema at its `$id`
 (`/contracts/<name>.schema.json`) and lists the files in `index.json`.
 
@@ -306,7 +308,12 @@ probability, for scoped recomputation) to `page-leaderboards`; the required
 `comebacks_and_throws` (`games`, `comebacks`, `throws`, `biggest_comeback` and `biggest_throw`
 as `{match_id, chance, opponent}` or `null`) to `page-team`; and the unit `percent` to glossary
 entries. `1.8.0` (player credit) adds the required `top_players` (1 to 3 of `{player, hero, kills,
-assists, souls}`, the favoured side's) to every `page-match.key_moments` entry.
+assists, souls}`, the favoured side's) to every `page-match.key_moments` entry. `1.9.0` (MVPs) adds, all required: `mvp`
+(`{player, hero, side, source}`, `source` `game` or `estimated`) to `page-match`; `mvp`
+(`{player, team, match_mvps, games, estimated}` or `null`) to every series summary; `mvps`
+(`match`, `match_estimated`, `series`, `series_estimated`) to `page-player`; `mvp` and
+`mvp_estimated` (0 or 1) to every `facts-player-match` row; the board `mvps` (total only) and
+`estimated` on every ranking entry (`null` on other boards) to `page-leaderboards`.
 
 ### Bans and drafts
 

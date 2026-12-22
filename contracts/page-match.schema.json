@@ -117,6 +117,35 @@
         "$ref": "defs.schema.json#/$defs/game_summary"
       }
     },
+    "mvp": {
+      "type": "object",
+      "description": "The match's MVP. source game = the game's own pick (every counted match since January 2026); estimated = the winner's player with the most MVP points (docs/metrics.md).",
+      "properties": {
+        "player": {
+          "$ref": "defs.schema.json#/$defs/player_ref"
+        },
+        "hero": {
+          "$ref": "defs.schema.json#/$defs/hero_ref"
+        },
+        "side": {
+          "$ref": "defs.schema.json#/$defs/side"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "game",
+            "estimated"
+          ]
+        }
+      },
+      "required": [
+        "player",
+        "hero",
+        "side",
+        "source"
+      ],
+      "additionalProperties": false
+    },
     "sides": {
       "type": "array",
       "items": {
@@ -856,6 +885,7 @@
     "header",
     "draft",
     "series_strip",
+    "mvp",
     "sides",
     "souls_lead",
     "win_probability",

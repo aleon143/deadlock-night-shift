@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "kind": "player_match",
   "dimensions": {
@@ -47,7 +47,9 @@
       "damage": 50707,
       "healing": 203,
       "duration_s": 2591,
-      "abandoned": 0
+      "abandoned": 0,
+      "mvp": 0,
+      "mvp_estimated": 0
     },
     {
       "match_id": 152324662,
@@ -72,7 +74,9 @@
       "damage": 27547,
       "healing": 14069,
       "duration_s": 2591,
-      "abandoned": 0
+      "abandoned": 0,
+      "mvp": 0,
+      "mvp_estimated": 0
     },
     {
       "match_id": 152324662,
@@ -97,7 +101,9 @@
       "damage": 42863,
       "healing": 15726,
       "duration_s": 2591,
-      "abandoned": 0
+      "abandoned": 0,
+      "mvp": 0,
+      "mvp_estimated": 0
     },
     {
       "match_id": 152324662,
@@ -122,7 +128,9 @@
       "damage": 29165,
       "healing": 1765,
       "duration_s": 2591,
-      "abandoned": 0
+      "abandoned": 0,
+      "mvp": 0,
+      "mvp_estimated": 0
     },
     {
       "match_id": 152324662,
@@ -147,7 +155,9 @@
       "damage": 31697,
       "healing": 8657,
       "duration_s": 2591,
-      "abandoned": 0
+      "abandoned": 0,
+      "mvp": 0,
+      "mvp_estimated": 0
     },
     {
       "match_id": 152324662,
@@ -172,7 +182,9 @@
       "damage": 26100,
       "healing": 15713,
       "duration_s": 2591,
-      "abandoned": 0
+      "abandoned": 0,
+      "mvp": 0,
+      "mvp_estimated": 0
     },
     {
       "match_id": 152324662,
@@ -197,7 +209,9 @@
       "damage": 32291,
       "healing": 10668,
       "duration_s": 2591,
-      "abandoned": 0
+      "abandoned": 0,
+      "mvp": 0,
+      "mvp_estimated": 0
     },
     {
       "match_id": 152324662,
@@ -222,7 +236,9 @@
       "damage": 38634,
       "healing": 14776,
       "duration_s": 2591,
-      "abandoned": 0
+      "abandoned": 0,
+      "mvp": 0,
+      "mvp_estimated": 0
     },
     {
       "match_id": 152324662,
@@ -247,7 +263,9 @@
       "damage": 34073,
       "healing": 3559,
       "duration_s": 2591,
-      "abandoned": 0
+      "abandoned": 0,
+      "mvp": 0,
+      "mvp_estimated": 0
     },
     {
       "match_id": 152324662,
@@ -272,7 +290,9 @@
       "damage": 27145,
       "healing": 5506,
       "duration_s": 2591,
-      "abandoned": 0
+      "abandoned": 0,
+      "mvp": 0,
+      "mvp_estimated": 0
     },
     {
       "match_id": 152324662,
@@ -297,7 +317,9 @@
       "damage": 91775,
       "healing": 1882,
       "duration_s": 2591,
-      "abandoned": 0
+      "abandoned": 0,
+      "mvp": 0,
+      "mvp_estimated": 0
     },
     {
       "match_id": 152324662,
@@ -322,7 +344,9 @@
       "damage": 24877,
       "healing": 6509,
       "duration_s": 2591,
-      "abandoned": 0
+      "abandoned": 0,
+      "mvp": 0,
+      "mvp_estimated": 0
     }
   ]
 }

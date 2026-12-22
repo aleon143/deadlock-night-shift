@@ -26,6 +26,7 @@ import ErrorState from '../../components/ErrorState.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
 import RegionChip from '../../components/RegionChip.svelte';
 import FinalBadge from '../../components/FinalBadge.svelte';
+import MvpBadge from '../../components/MvpBadge.svelte';
 import PlayersExplorer from '../../components/PlayersExplorer.svelte';
 import HeroesExplorer from '../../components/HeroesExplorer.svelte';
 import FilteredTable from '../../components/FilteredTable.svelte';
@@ -575,6 +576,9 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
           <div class="row-wrap" data-testid="final-badge-states">
             <FinalBadge />
             <FinalBadge label="Final" />
+            <MvpBadge />
+            <MvpBadge estimated />
+            <MvpBadge label="Series MVP" />
           </div>
           <p class="caption">A region's grand final (stage Finals): the badge above a gold-bordered series card ("Grand final") or in the matches table's Stage column ("Final", with a gold edge on the row). The star is decorative. Weeks without stage data are never highlighted.</p>
         </div>

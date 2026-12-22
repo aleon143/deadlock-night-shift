@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "page": "match",
   "scope": {
@@ -232,6 +232,20 @@
       "duration_s": 2591
     }
   ],
+  "mvp": {
+    "player": {
+      "account_id": 1810436837,
+      "name": "1810436837",
+      "name_source": "account_id"
+    },
+    "hero": {
+      "hero_id": 50,
+      "name": "Pocket",
+      "portrait": null
+    },
+    "side": "sapphire",
+    "source": "game"
+  },
   "sides": [
     {
       "side": "amber",

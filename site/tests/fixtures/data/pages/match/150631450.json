@@ -176,6 +176,12 @@
     {"claimed_by_side": "sapphire", "killed_by_side": "sapphire", "t_s": 1241},
     {"claimed_by_side": "sapphire", "killed_by_side": "sapphire", "t_s": 1677}
   ],
+  "mvp": {
+    "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+    "player": {"account_id": 1049109681, "name": "NTMR Bacas", "name_source": "steam"},
+    "side": "sapphire",
+    "source": "game"
+  },
   "objectives": [
     {
       "destroyed_s": {"value": 476},
@@ -453,7 +459,7 @@
       "t_s": 319
     }
   ],
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

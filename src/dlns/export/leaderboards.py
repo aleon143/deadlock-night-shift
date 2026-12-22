@@ -12,6 +12,8 @@ player stat). The site's leaderboards island recomputes other scopes and thresho
   that recorded the stat, abandons left out of per-minute rates) is under
   ``LOW_SAMPLE_GAMES`` (10). It is separate from the ``min_games`` eligibility threshold, which
   counts games: a player with 10 games but damage recorded in 3 is ranked and flagged.
+- ``mvps`` ranks players with at least one match MVP; ``estimated`` says how many of an entry's
+  MVPs are estimates (:mod:`dlns.export.mvp`), and is ``None`` on every other board.
 - A player whose value is unavailable is not ranked (never ranked as 0); the ranking counts
   them in ``unranked``.
 - Order: value descending, then more games, then the lower account id. Ranks are standard
@@ -45,6 +47,7 @@ BOARDS: tuple[tuple[str, str, str | None, str | None, str], ...] = (
     ("souls_per_min", "Souls per minute", "souls_per_min", "net_worth", "Total souls"),
     ("damage_per_min", "Damage per minute", "damage_per_min", "damage", "Total damage"),
     ("healing_per_min", "Healing per minute", "healing_per_min", "healing", "Total healing"),
+    ("mvps", "Match MVPs", None, "mvp", "MVPs"),
 )
 
 #: ``(record_id, name, unit, facts column)``; ``duration`` is one value per match.
@@ -101,6 +104,7 @@ def _average(
             "n": n,
             "interval": metric["interval"] if is_rate else None,
             "low_sample": is_low_sample(n),
+            "estimated": None,
         }
         candidates.append((metric["value"], summary["games"], account, entry))
     return {"entries": _ranked(candidates, limit, ctx), "unranked": unranked}
@@ -121,12 +125,16 @@ def _total(
             unranked += 1
             continue
         total = sum(recorded)
+        # A ranking of MVPs lists who has one, not everyone who has none.
+        if column == "mvp" and total == 0:
+            continue
         entry = {
             "games": games,
             "value": total,
             "n": len(recorded),
             "interval": None,
             "low_sample": is_low_sample(len(recorded)),
+            "estimated": sum(row["mvp_estimated"] for row in rows) if column == "mvp" else None,
         }
         candidates.append((total, games, account, entry))
     return {"entries": _ranked(candidates, limit, ctx), "unranked": unranked}

@@ -8,6 +8,7 @@
         "entries": [
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 9,
             "interval": null,
             "low_sample": true,
@@ -18,6 +19,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 9,
             "interval": null,
             "low_sample": true,
@@ -28,6 +30,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -38,6 +41,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -48,6 +52,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -58,6 +63,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -68,6 +74,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -78,6 +85,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -88,6 +96,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -98,6 +107,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -108,6 +118,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -118,6 +129,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -128,6 +140,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -138,6 +151,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -148,6 +162,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -158,6 +173,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -168,6 +184,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -178,6 +195,7 @@
           },
           {
             "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -188,6 +206,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 5,
             "interval": null,
             "low_sample": true,
@@ -198,6 +217,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -208,6 +228,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -218,6 +239,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -228,6 +250,7 @@
           },
           {
             "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -238,6 +261,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -248,6 +272,7 @@
           },
           {
             "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -273,6 +298,7 @@
         "entries": [
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -283,6 +309,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 9,
             "interval": null,
             "low_sample": true,
@@ -293,6 +320,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 9,
             "interval": null,
             "low_sample": true,
@@ -303,6 +331,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -313,6 +342,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -323,6 +353,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -333,6 +364,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -343,6 +375,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -353,6 +386,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -363,6 +397,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -373,6 +408,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -383,6 +419,7 @@
           },
           {
             "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -393,6 +430,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -403,6 +441,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -413,6 +452,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -423,6 +463,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 5,
             "interval": null,
             "low_sample": true,
@@ -433,6 +474,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -443,6 +485,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -453,6 +496,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -463,6 +507,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -473,6 +518,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -483,6 +529,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -493,6 +540,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -503,6 +551,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -513,6 +562,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -548,6 +598,7 @@
         "entries": [
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 9,
             "interval": null,
             "low_sample": true,
@@ -558,6 +609,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -568,6 +620,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -578,6 +631,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 9,
             "interval": null,
             "low_sample": true,
@@ -588,6 +642,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -598,6 +653,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -608,6 +664,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -618,6 +675,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -628,6 +686,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -638,6 +697,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -648,6 +708,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -658,6 +719,7 @@
           },
           {
             "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -668,6 +730,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -678,6 +741,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -688,6 +752,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -698,6 +763,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -708,6 +774,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 5,
             "interval": null,
             "low_sample": true,
@@ -718,6 +785,7 @@
           },
           {
             "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -728,6 +796,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -738,6 +807,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -748,6 +818,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -758,6 +829,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -768,6 +840,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -778,6 +851,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -788,6 +862,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -813,6 +888,7 @@
         "entries": [
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 9,
             "interval": null,
             "low_sample": true,
@@ -823,6 +899,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -833,6 +910,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -843,6 +921,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -853,6 +932,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 9,
             "interval": null,
             "low_sample": true,
@@ -863,6 +943,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -873,6 +954,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -883,6 +965,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -893,6 +976,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -903,6 +987,7 @@
           },
           {
             "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -913,6 +998,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -923,6 +1009,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -933,6 +1020,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -943,6 +1031,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -953,6 +1042,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -963,6 +1053,7 @@
           },
           {
             "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -973,6 +1064,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -983,6 +1075,7 @@
           },
           {
             "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": null,
             "games": 2,
             "interval": null,
             "low_sample": true,
@@ -993,6 +1086,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -1003,6 +1097,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -1013,6 +1108,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -1023,6 +1119,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -1033,6 +1130,7 @@
           },
           {
             "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -1043,6 +1141,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -1053,6 +1152,7 @@
           },
           {
             "current_team": {"logo": "data/teams/kastalia/logo.webp", "name": "Kastalia", "team_id": "kastalia"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -1078,6 +1178,7 @@
         "entries": [
           {
             "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -1088,6 +1189,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -1098,6 +1200,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -1108,6 +1211,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -1118,6 +1222,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -1128,6 +1233,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -1138,6 +1244,7 @@
           },
           {
             "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -1148,6 +1255,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -1158,6 +1266,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -1168,6 +1277,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -1178,6 +1288,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -1188,6 +1299,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -1198,6 +1310,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 8,
             "interval": null,
             "low_sample": true,
@@ -1208,6 +1321,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -1218,6 +1332,7 @@
           },
           {
             "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": null,
             "games": 9,
             "interval": null,
             "low_sample": true,
@@ -1228,6 +1343,7 @@
           },
           {
             "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -1238,6 +1354,7 @@
           },
           {
             "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+            "estimated": null,
             "games": 2,
             "interval": null,
             "low_sample": true,
@@ -1248,6 +1365,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -1258,6 +1376,7 @@
           },
           {
             "current_team": {"logo": "data/teams/new-legacy/logo.webp", "name": "New Legacy", "team_id": "new-legacy"},
+            "estimated": null,
             "games": 2,
             "interval": null,
             "low_sample": true,
@@ -1268,6 +1387,7 @@
           },
           {
             "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": null,
             "games": 6,
             "interval": null,
             "low_sample": true,
@@ -1278,6 +1398,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 5,
             "interval": null,
             "low_sample": true,
@@ -1288,6 +1409,7 @@
           },
           {
             "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -1298,6 +1420,7 @@
           },
           {
             "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": null,
             "games": 3,
             "interval": null,
             "low_sample": true,
@@ -1308,6 +1431,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 7,
             "interval": null,
             "low_sample": true,
@@ -1318,6 +1442,7 @@
           },
           {
             "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": null,
             "games": 4,
             "interval": null,
             "low_sample": true,
@@ -1328,6 +1453,215 @@
           }
         ],
         "label": "Total healing",
+        "unranked": 0
+      }
+    },
+    {
+      "average": null,
+      "metric_id": "mvps",
+      "name": "Match MVPs",
+      "total": {
+        "entries": [
+          {
+            "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": 2,
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+            "rank": 1,
+            "value": 2
+          },
+          {
+            "current_team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"},
+            "estimated": 2,
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 139205933, "name": "j", "name_source": "steam"},
+            "rank": 1,
+            "value": 2
+          },
+          {
+            "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": 0,
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
+            "rank": 1,
+            "value": 2
+          },
+          {
+            "current_team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"},
+            "estimated": 2,
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
+            "rank": 1,
+            "value": 2
+          },
+          {
+            "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "estimated": 0,
+            "games": 3,
+            "interval": null,
+            "low_sample": true,
+            "n": 3,
+            "player": {"account_id": 1920728237, "name": "broky", "name_source": "steam"},
+            "rank": 1,
+            "value": 2
+          },
+          {
+            "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": 0,
+            "games": 2,
+            "interval": null,
+            "low_sample": true,
+            "n": 2,
+            "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"},
+            "rank": 1,
+            "value": 2
+          },
+          {
+            "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": 1,
+            "games": 9,
+            "interval": null,
+            "low_sample": true,
+            "n": 9,
+            "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
+            "rank": 7,
+            "value": 1
+          },
+          {
+            "current_team": {"logo": "data/teams/leviathan/logo.webp", "name": "Leviathan", "team_id": "leviathan"},
+            "estimated": 1,
+            "games": 9,
+            "interval": null,
+            "low_sample": true,
+            "n": 9,
+            "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+            "rank": 7,
+            "value": 1
+          },
+          {
+            "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": 1,
+            "games": 8,
+            "interval": null,
+            "low_sample": true,
+            "n": 8,
+            "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+            "rank": 7,
+            "value": 1
+          },
+          {
+            "current_team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"},
+            "estimated": 0,
+            "games": 8,
+            "interval": null,
+            "low_sample": true,
+            "n": 8,
+            "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+            "rank": 7,
+            "value": 1
+          },
+          {
+            "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": 1,
+            "games": 7,
+            "interval": null,
+            "low_sample": true,
+            "n": 7,
+            "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+            "rank": 7,
+            "value": 1
+          },
+          {
+            "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": 1,
+            "games": 6,
+            "interval": null,
+            "low_sample": true,
+            "n": 6,
+            "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
+            "rank": 7,
+            "value": 1
+          },
+          {
+            "current_team": {"logo": null, "name": "Hydra Nation", "team_id": "hydra-nation"},
+            "estimated": 1,
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 279125228, "name": "rocaine", "name_source": "steam"},
+            "rank": 7,
+            "value": 1
+          },
+          {
+            "current_team": {"logo": "data/teams/cloud9/logo.webp", "name": "Cloud9", "team_id": "cloud9"},
+            "estimated": 1,
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 399289886, "name": "bronzeplayer900", "name_source": "steam"},
+            "rank": 7,
+            "value": 1
+          },
+          {
+            "current_team": {"logo": "data/teams/yfp/logo.webp", "name": "Yfp", "team_id": "yfp"},
+            "estimated": 0,
+            "games": 4,
+            "interval": null,
+            "low_sample": true,
+            "n": 4,
+            "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"},
+            "rank": 7,
+            "value": 1
+          },
+          {
+            "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+            "estimated": 0,
+            "games": 3,
+            "interval": null,
+            "low_sample": true,
+            "n": 3,
+            "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+            "rank": 7,
+            "value": 1
+          },
+          {
+            "current_team": {"logo": "data/teams/ntmr/logo.webp", "name": "Ntmr", "team_id": "ntmr"},
+            "estimated": 0,
+            "games": 3,
+            "interval": null,
+            "low_sample": true,
+            "n": 3,
+            "player": {"account_id": 1049109681, "name": "NTMR Bacas", "name_source": "steam"},
+            "rank": 7,
+            "value": 1
+          },
+          {
+            "current_team": {"logo": null, "name": "Team Focus", "team_id": "team-focus"},
+            "estimated": 0,
+            "games": 3,
+            "interval": null,
+            "low_sample": true,
+            "n": 3,
+            "player": {"account_id": 1810436837, "name": "Fono", "name_source": "steam"},
+            "rank": 7,
+            "value": 1
+          }
+        ],
+        "label": "MVPs",
         "unranked": 0
       }
     }
@@ -3004,7 +3338,7 @@
     }
   ],
   "records_top_n": 10,
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "top_n": 25
 }

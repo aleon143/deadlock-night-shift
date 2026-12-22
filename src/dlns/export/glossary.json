@@ -329,6 +329,43 @@
     "unavailable_reason": null
   },
   {
+    "metric_id": "mvps",
+    "name": "MVP",
+    "definition": "The match's best player. Since January 2026 the game picks one itself, always from the winning team so far, and we show that pick. Matches from 2025 have none, so we estimate it: the player of the winning team with the most MVP points. On the matches where the game did pick, this formula names the same player in about 7 of 10. Estimated MVPs are marked \"est.\" wherever they are shown or counted.",
+    "formula": "the game's pick, else max of: kills + assists / 2 − 0.75 × deaths + souls / 4,000",
+    "unit": "count",
+    "eligibility": [
+      "eligible",
+      "eligible_no_sides"
+    ],
+    "facts_source": [
+      "player_match.mvp",
+      "player_match.mvp_estimated"
+    ],
+    "low_sample_threshold": 10,
+    "available": true,
+    "unavailable_reason": null
+  },
+  {
+    "metric_id": "series_mvp",
+    "name": "Series MVP",
+    "definition": "A player of the team that won the series: the one with the most match MVPs in it. If players are level, the one with more second places, then third places, in the game's own ranking; then the most takedowns (kills plus assists) over the series; then the most souls. A series without a counted result has no MVP, nor has one with a game whose players or teams are unknown. It is marked \"est.\" when any of its games has an estimated MVP.",
+    "formula": "max of (match MVPs, 2nd places, 3rd places, Σ kills + Σ assists, Σ souls)",
+    "unit": "label",
+    "eligibility": [
+      "eligible"
+    ],
+    "facts_source": [
+      "player_match.mvp",
+      "player_match.kills",
+      "player_match.assists",
+      "player_match.net_worth"
+    ],
+    "low_sample_threshold": 10,
+    "available": true,
+    "unavailable_reason": null
+  },
+  {
     "metric_id": "standings",
     "name": "Standings",
     "definition": "Teams of an event region are ranked by series wins, then game difference (game wins minus game losses), then game wins. Teams equal on all three share a rank (1, 1, 3) and are listed by name. Series wins count only series with a result; game results count eligible games of the series.",

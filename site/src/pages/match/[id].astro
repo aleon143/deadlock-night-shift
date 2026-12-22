@@ -6,6 +6,7 @@
 import AppShell from '../../layouts/AppShell.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import FinalBadge from '../../components/FinalBadge.svelte';
+import MvpBadge from '../../components/MvpBadge.svelte';
 import RegionChip from '../../components/RegionChip.svelte';
 import { isGrandFinal } from '../../lib/stage-region';
 import MatchScoreboard from '../../components/MatchScoreboard.astro';
@@ -138,6 +139,7 @@ const strip = m.series_strip;
     <dl class="meta-list" slot="meta">
       <div><dt>Stage</dt><dd>{h.region && <RegionChip region={h.region} />}{isGrandFinal(h.stage) ? <FinalBadge /> : h.stage === null ? 'Ungrouped' : STAGE_LABELS[h.stage]}</dd></div>
       {h.game_number !== null && <div><dt>Series game</dt><dd>{h.series_id !== null ? <a href={href(`series/${h.series_id}/`)}>Game {h.game_number}</a> : `Game ${h.game_number}`}</dd></div>}
+      <div data-testid="match-mvp"><dt>MVP</dt><dd><a href={href(`player/${m.mvp.player.account_id}/`)}>{m.mvp.player.name}</a> <span class="muted">{m.mvp.hero.name}</span>{m.mvp.source === 'estimated' && <> <MvpBadge estimated /></>}</dd></div>
       <div><dt>Date</dt><dd><time datetime={h.start_time}>{formatDateTime(h.start_time)}</time></dd></div>
       <div><dt>Duration</dt><dd class="num">{formatDuration(h.duration_s)}</dd></div>
       <div><dt>Patch</dt><dd>{h.patch.value !== null ? h.patch.value.label : REASON_LABELS[h.patch.unavailable_reason]}</dd></div>
@@ -183,8 +185,12 @@ const strip = m.series_strip;
     <section aria-labelledby="scoreboards-title">
       <h2 id="scoreboards-title" class="section-title">Scoreboard</h2>
       <div class="boards">
-        {sides.map((s) => <MatchScoreboard side={s} durationS={h.duration_s} />)}
+        {sides.map((s) => <MatchScoreboard side={s} durationS={h.duration_s} mvp={m.mvp} />)}
       </div>
+      <p class="muted credit" data-testid="mvp-note">
+        {m.mvp.source === 'estimated' ? 'The game recorded no MVP for this match, so this one is our estimate.' : "MVP: the game's own pick."}{' '}
+        <a href={`${href('glossary/')}#mvps`}>How the MVP is chosen</a>
+      </p>
     </section>
 
     <section aria-labelledby="lead-title" class="lead">

@@ -59,7 +59,7 @@
     "games": {"team_a": 0, "team_b": 1},
     "series": {"team_a": 0, "team_b": 1, "unresolved": 0}
   },
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -77,6 +77,13 @@
           "winning_side": "sapphire"
         }
       ],
+      "mvp": {
+        "estimated": true,
+        "games": 1,
+        "match_mvps": 1,
+        "player": {"account_id": 139205933, "name": "j", "name_source": "steam"},
+        "team": {"logo": null, "name": "Lil Troops", "team_id": "lil-troops"}
+      },
       "region": "NA",
       "result_source": "inferred",
       "score": {"team_a": 0, "team_b": 1},

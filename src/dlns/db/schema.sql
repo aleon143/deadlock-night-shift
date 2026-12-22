@@ -190,6 +190,7 @@ CREATE TABLE player_match (
     damage             BIGINT CHECK (damage >= 0),   -- last snapshot player_damage
     healing            BIGINT CHECK (healing >= 0),  -- last snapshot player_healing
     abandoned_s        INTEGER CHECK (abandoned_s > 0),  -- raw 0 (did not abandon) -> NULL
+    mvp_rank           SMALLINT CHECK (mvp_rank BETWEEN 1 AND 3),  -- the game's MVP (1) and next two; NULL before 2026
     PRIMARY KEY (match_id, account_id),
     UNIQUE (match_id, player_slot),
     UNIQUE (match_id, hero_id),
@@ -322,6 +323,38 @@ WHERE g.status IN ('eligible', 'eligible_no_sides');
 -- numerator and the denominator of any rate (plan section 11, "Missing values").
 ------------------------------------------------------------------------------------------------
 
+-- The MVP of every counted match, one row each. The game's own pick (mvp_rank 1) when it made
+-- one, else an estimate: the winning side's player with the most MVP points,
+--   kills + assists / 2 - 3/4 deaths + souls / 4000,
+-- fitted to the game's picks (docs/metrics.md, "MVP"; tools/mvp_agreement.py measures it).
+-- Ties: more kills, then more souls, then the lower slot. Points are compared times 4000, so in
+-- whole numbers.
+CREATE VIEW v_match_mvp AS
+SELECT
+    match_id,
+    account_id,
+    hero_id,
+    side,
+    team_id,
+    CASE WHEN mvp_rank = 1 THEN 'game' ELSE 'estimated' END AS source
+FROM (
+    SELECT
+        pm.*,
+        ROW_NUMBER() OVER (
+            PARTITION BY pm.match_id
+            ORDER BY
+                COALESCE(pm.mvp_rank = 1, FALSE) DESC,
+                pm.side = sc.winning_side DESC,
+                4000 * pm.kills + 2000 * pm.assists - 3000 * pm.deaths + pm.net_worth DESC,
+                pm.kills DESC,
+                pm.net_worth DESC,
+                pm.player_slot
+        ) AS place
+    FROM v_match_scope AS sc
+    JOIN player_match AS pm ON pm.match_id = sc.match_id
+)
+WHERE place = 1;
+
 -- One row per player per eligible or eligible_no_sides match.
 CREATE VIEW v_player_match_facts AS
 SELECT
@@ -348,9 +381,13 @@ SELECT
     pm.healing,
     sc.duration_s,
     -- Abandoned players stay in results but are excluded from per-minute rates (section 11).
-    CAST(pm.abandoned_s IS NOT NULL AS INTEGER) AS abandoned
+    CAST(pm.abandoned_s IS NOT NULL AS INTEGER) AS abandoned,
+    -- 1 for the match's MVP (v_match_mvp); mvp_estimated = 1 when that is our estimate.
+    CAST(mvp.account_id IS NOT NULL AS INTEGER) AS mvp,
+    CAST(COALESCE(mvp.source = 'estimated', FALSE) AS INTEGER) AS mvp_estimated
 FROM v_match_scope AS sc
-JOIN player_match AS pm ON pm.match_id = sc.match_id;
+JOIN player_match AS pm ON pm.match_id = sc.match_id
+LEFT JOIN v_match_mvp AS mvp ON mvp.match_id = pm.match_id AND mvp.account_id = pm.account_id;
 
 -- One row per hero per side per eligible or eligible_no_sides match (a hero appears at most
 -- once per match, so this is also one row per hero per match).

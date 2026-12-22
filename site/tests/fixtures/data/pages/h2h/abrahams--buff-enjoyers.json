@@ -71,7 +71,7 @@
     "games": {"team_a": 2, "team_b": 3},
     "series": {"team_a": 1, "team_b": 1, "unresolved": 0}
   },
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series": [
     {
@@ -107,6 +107,13 @@
           "winning_side": "sapphire"
         }
       ],
+      "mvp": {
+        "estimated": true,
+        "games": 3,
+        "match_mvps": 1,
+        "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
+        "team": {"logo": "data/teams/abrahams/logo.webp", "name": "Abrahams", "team_id": "abrahams"}
+      },
       "region": "EU",
       "result_source": "inferred",
       "score": {"team_a": 1, "team_b": 2},
@@ -141,6 +148,13 @@
           "winning_side": "amber"
         }
       ],
+      "mvp": {
+        "estimated": true,
+        "games": 2,
+        "match_mvps": 1,
+        "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+        "team": {"logo": "data/teams/buff-enjoyers/logo.webp", "name": "Buff Enjoyers", "team_id": "buff-enjoyers"}
+      },
       "region": "EU",
       "result_source": "inferred",
       "score": {"team_a": 2, "team_b": 0},

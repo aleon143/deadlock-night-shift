@@ -47,6 +47,16 @@ def test_observed_lanes_by_slot(query: Query, match_id: int, lanes: str) -> None
     assert "".join(row[0] for row in rows) == lanes
 
 
+def test_the_games_mvp_ranks_are_stored(query: Query) -> None:
+    ranks = "SELECT mvp_rank, player_slot FROM player_match WHERE match_id = ? AND mvp_rank > 0"
+    assert sorted(query(ranks, M1)) == [(1, 11), (2, 3), (3, 1)]
+    # The payload says 0 for everyone else, which is not a rank.
+    assert query(
+        "SELECT COUNT(*) FROM player_match WHERE match_id = ? AND mvp_rank IS NULL", M1
+    ) == [(9,)]
+    assert query("SELECT source FROM v_match_mvp WHERE match_id = ?", M1) == [("game",)]
+
+
 def test_every_side_splits_two_per_lane(query: Query) -> None:
     assert query("SELECT DISTINCT COUNT(*) FROM player_match GROUP BY match_id, side, lane") == [
         (2,)
