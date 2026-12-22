@@ -303,7 +303,7 @@ own classes.
 The graph differed at 11 of the 120 points: after a resume it also has the running game's first
 13 points, from before its match ID was read, which a live graph drops when the ID appears.
 
-Not tested: a real camera or OBS. A code update during a broadcast makes the next resume a full
+Tested with OBS later: [obs-restart.md](obs-restart.md). A code update during a broadcast makes the next resume a full
 replay, with the old limits. Scripts: `data/eval/resume/checkpoint_check.py`, `long_process.py`.
 
 ## 8. Corrections after the Claude review (2026-12-21)

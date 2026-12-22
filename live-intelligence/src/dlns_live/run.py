@@ -338,6 +338,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.resume and args.fresh:
         ap.error("--resume continues a stored session and --fresh discards it: give one")
     if args.stop_with_parent:
+        # A launcher in the background (`nohup … &`) hands down an ignored SIGINT, which is how
+        # it asks this process to end: it then waited 10 s and killed it.
+        signal.signal(signal.SIGINT, signal.default_int_handler)
         threading.Thread(target=stop_with_parent, args=(os.getppid(),), daemon=True).start()
 
     source_id, kind = source_id_for(args.source)

@@ -272,7 +272,7 @@ time.sleep(600)
 
 @pytest.fixture
 def set_up(monkeypatch, tmp_path):
-    monkeypatch.setattr(live, "probe", lambda source: (True, "a picture"))
+    monkeypatch.setattr(live, "probe", lambda source, **_: (True, "a picture"))
     monkeypatch.setattr(live, "port_free", lambda host, port: True)
     monkeypatch.setattr(live, "load_win_model", lambda name: None)
     monkeypatch.setattr(live, "load_minimap", lambda: None)
@@ -284,14 +284,14 @@ def set_up(monkeypatch, tmp_path):
 
 
 def test_nothing_starts_when_a_check_fails(set_up, monkeypatch, capsys):
-    monkeypatch.setattr(live, "probe", lambda source: (False, "no frame in 20 s"))
+    monkeypatch.setattr(live, "probe", lambda source, **_: (False, "no frame in 20 s"))
     assert set_up() == (1, [])
     assert "FAIL  source: no frame in 20 s" in capsys.readouterr().out
 
 
 def test_a_busy_port_is_named_and_the_source_is_left_alone(set_up, monkeypatch, capsys):
     monkeypatch.setattr(live, "port_free", lambda host, port: False)
-    monkeypatch.setattr(live, "probe", lambda source: pytest.fail("source opened"))
+    monkeypatch.setattr(live, "probe", lambda source, **_: pytest.fail("source opened"))
     assert set_up() == (1, [])
     assert "is an analyzer running?" in capsys.readouterr().out
 
@@ -353,6 +353,60 @@ def test_probe_reports_what_the_source_gives(monkeypatch):
     monkeypatch.setattr(live, "open_source", lambda s, fps: Feed(0))
     ok, text = live.probe(SOURCE)
     assert ok and "black" in text
+
+
+def test_a_camera_that_is_off_is_noticed_by_its_still_picture(monkeypatch, tmp_path, capsys):
+    """OBS's Virtual Camera gives a logo when it is off, which passed for the game."""
+    import numpy as np
+
+    from dlns_live.video.source import Frame
+
+    monkeypatch.setattr(live, "port_free", lambda host, port: True)
+    monkeypatch.setattr(live, "load_win_model", lambda name: None)
+    monkeypatch.setattr(live, "load_minimap", lambda: None)
+
+    class Feed(list):
+        def cancel(self):
+            pass
+
+    def feed(*levels):
+        return Feed(
+            Frame(i, float(i), np.full((4, 4, 3), v, np.uint8)) for i, v in enumerate(levels)
+        )
+
+    for levels, moves, expected in (
+        ((90, 90), True, live.STILL),
+        ((90, 91), True, "a picture"),
+        ((90,), True, "a picture"),  # a stream that ends after one frame
+        ((90, 90), False, "a picture"),  # between restarts one frame is enough
+    ):
+        monkeypatch.setattr(live, "open_source", lambda s, fps, levels=levels: feed(*levels))
+        assert live.probe(SOURCE, moves=moves) == (True, expected)
+    monkeypatch.setattr(live, "open_source", lambda s, fps: feed(90, 90))
+    assert (
+        live.main(["--source", SOURCE, "--check", "--db", str(tmp_path / "x.sqlite")]) == 0
+    )  # a still picture may be meant
+    assert "warn  source: device:7 gives a picture that does not move" in capsys.readouterr().out
+
+
+def test_an_analyzer_started_from_the_background_still_ends_on_sigint():
+    """A shell starts a background job with SIGINT ignored, and children inherit that."""
+    code = (
+        "import signal, time\n"
+        "signal.signal(signal.SIGINT, signal.SIG_IGN)\n"
+        "from dlns_live import run\n"
+        "def wait(source):\n    print('ready', flush=True)\n    time.sleep(60)\n"
+        "run.source_id_for = wait\n"
+        "try:\n    run.main(['--source', 'device:7', '--stop-with-parent'])\n"
+        "except KeyboardInterrupt:\n    print('stopped')"
+    )
+    p = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True)
+    assert p.stdout.readline() == "ready\n"
+    p.send_signal(signal.SIGINT)
+    try:
+        assert p.communicate(timeout=20)[0] == "stopped\n"
+    finally:
+        p.kill()
 
 
 def test_the_help_runs_as_a_module():

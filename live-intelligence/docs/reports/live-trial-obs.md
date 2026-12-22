@@ -57,7 +57,7 @@ taken while the VOD was rewound; it is left out.
 
 ## Not tested
 
-Restarting OBS or the service mid-game (the page's reconnect was tested in Chromium, part 1);
+Restarting OBS or the service mid-game (done since: [obs-restart.md](obs-restart.md));
 *Refresh browser when scene becomes active*; a production that already uses the virtual camera;
 a real live game (the analyzer ran without `--live`, so no pre-game ratings); 720p
 ([res720.md](res720.md)).

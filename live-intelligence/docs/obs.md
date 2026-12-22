@@ -209,8 +209,20 @@ launcher itself is killed, the analyzer stops too. `--source-id <name>` names th
 
 **[verified here]** on a replayed stream, with the analyzer killed, frozen and left without its
 feed: next frame stored 4 to 6 s after a kill, 25 s after a freeze (stream limit), 9 s after the
-feed came back, one session throughout. **[unverified]** with a real camera or OBS, and so is
-the 6 s limit on a real process.
+feed came back, one session throughout. **[verified in OBS]** with the Virtual Camera
+([report](reports/obs-restart.md)): next frame 11 to 16 s after a kill and 19 s after a freeze
+(3 to 5 s and 12 s of the game missed), and the same session after the camera was off and after
+OBS was quit and reopened.
+
+With OBS, in this order:
+
+1. Start OBS and press *Start Virtual Camera* (the `--startvirtualcam` option did not work here).
+2. Start the launcher. `warn … a picture that does not move` means that the camera is off, or
+   that OBS shows a still picture. `FAIL source` with OBS running: stop and start the camera.
+3. If the overlay is empty because OBS was opened first, refresh the Browser Source; by itself
+   it took up to two minutes.
+
+After an OBS restart only the Virtual Camera has to be started again; leave the launcher running.
 
 ### Restarting the analyzer during a broadcast
 
@@ -226,7 +238,8 @@ uv run python -m dlns_live.run --source device:2 --serve --resume
 ```
 
 - **[verified here]** with a stream replayed from the week 57 VOD and the process killed with
-  `SIGKILL` ([report](reports/live-resume.md)); **[unverified]** with a real camera or OBS.
+  `SIGKILL` ([report](reports/live-resume.md)); **[verified in OBS]** through the launcher
+  ([report](reports/obs-restart.md)).
 - Without `--resume` nothing changes: a new session with its own ID, as before.
 - `--resume` takes the session of the same device with the newest frame. To name one, add
   `--source-id <id>`; the ID is printed at every start (`source=device:2@2026…`). A stream

@@ -27,6 +27,8 @@ import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
+import numpy as np
+
 from dlns_live.config import DATA_ROOT
 from dlns_live.db.store import Store
 from dlns_live.run import load_minimap, load_win_model, resume_target, source_id_for
@@ -67,8 +69,13 @@ def stored(db: Path, session: str) -> bool:
 # --- checks ---------------------------------------------------------------------------------
 
 
-def probe(source: str, wait_s: float = PROBE_WAIT_S) -> tuple[bool, str]:
-    """Whether the source gives a picture now, and what was seen."""
+STILL = "a picture that does not move: is the OBS Virtual Camera started?"
+BLACK = "a black picture: is the video showing?"
+
+
+def probe(source: str, wait_s: float = PROBE_WAIT_S, *, moves: bool = False) -> tuple[bool, str]:
+    """Whether the source gives a picture now, and what was seen. With `moves`, two frames a
+    second apart are compared: a Virtual Camera that is off gives OBS's logo, always the same."""
     result: list[tuple[bool, str]] = []
     try:
         feed = open_source(source, fps=1.0)
@@ -76,15 +83,23 @@ def probe(source: str, wait_s: float = PROBE_WAIT_S) -> tuple[bool, str]:
         return False, f"cannot open it: {exc}"
 
     def read() -> None:
+        before = None
         try:
             for frame in feed:
+                if before is not None:
+                    if np.array_equal(before, frame.image):
+                        result[0] = (True, STILL)
+                    return
                 light = float(frame.image.mean())
-                text = "a picture" if light >= 3.0 else "a black picture: is the video showing?"
-                result.append((True, text))
+                result.append((True, "a picture" if light >= 3.0 else BLACK))
+                if light < 3.0 or not moves:
+                    return
+                before = frame.image.copy()
+            if result:
                 return
             result.append((False, "it ended without a frame"))
         except Exception as exc:
-            result.append((False, str(exc)))
+            result[:] = [(False, str(exc))]
 
     worker = threading.Thread(target=read, daemon=True)
     worker.start()
@@ -119,9 +134,9 @@ def check(source: str, host: str, port: int, db: Path, model: str | None) -> boo
     free = port_free(host, port)
     line(free, "port", f"{port} is free" if free else f"{port} is in use: is an analyzer running?")
     if free:  # another analyzer may hold the source
-        ok, text = probe(source)
+        ok, text = probe(source, moves=True)
         line(
-            None if ok and "black" in text else ok,
+            None if ok and text in (BLACK, STILL) else ok,
             "source",
             f"{source} gives {text}" if ok else text,
         )
