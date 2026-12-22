@@ -71,7 +71,7 @@ const highlights = recapHighlights(recap);
         {highlights.map((h) => (
           <li class="card highlight" data-highlight={h.id}>
             <h3>{h.label}</h3>
-            <p class="value num">{h.value}</p>
+            <p class="value num">{h.value}{h.unit && <span class="unit"> {h.unit}</span>}</p>
             <p class="small"><a class="name" href={h.who.href}>{h.who.name}</a> <span class="muted">{h.detail}</span></p>
             <a class="open small" href={h.matchHref} aria-label={`Open the match: ${h.label}`}>Open the match</a>
           </li>
@@ -179,6 +179,14 @@ const highlights = recapHighlights(recap);
     font-size: var(--text-xl);
     font-weight: 600;
     line-height: 1.2;
+  }
+  .unit {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-weight: 400;
+  }
+  .who .num {
+    white-space: nowrap;
   }
   .open {
     align-self: flex-start;

@@ -30,7 +30,7 @@ describe('event recap', () => {
   it('lists the comeback first and says when a best game is shared', () => {
     const all = recapHighlights(recap);
     expect(all.map((h) => h.label)).toEqual(['Biggest comeback', 'Most kills', 'Most hero damage', 'Most healing']);
-    expect(all[0]).toMatchObject({ value: '5% chance', who: { name: 'Yfp' }, detail: 'beat Cloud9' });
+    expect(all[0]).toMatchObject({ value: '5%', unit: 'win chance', who: { name: 'Yfp' }, detail: 'beat Cloud9' });
     const tied = (n: number) => recapHighlights({ ...recap, biggest_comeback: null, best_games: [{ ...bestGame, tied: n }] });
     expect(tied(0)[0]?.detail).not.toContain('level');
     expect(tied(1)[0]?.detail).toMatch(/ · level with 1 other$/);

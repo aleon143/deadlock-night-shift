@@ -34,6 +34,8 @@ export interface RecapHighlight {
   id: string;
   label: string;
   value: string;
+  /** Set small after the value. */
+  unit?: string;
   /** The player or team, linked, then the rest of the line. */
   who: { name: string; href: string };
   detail: string;
@@ -81,7 +83,8 @@ export function recapHighlights(recap: Recap): RecapHighlight[] {
     out.push({
       id: 'comeback',
       label: 'Biggest comeback',
-      value: `${c.chance}% chance`,
+      value: `${c.chance}%`,
+      unit: 'win chance',
       who: { name: c.team.name, href: teamHref(c.team.team_id) },
       detail: `beat ${c.opponent.name}`,
       matchHref: matchHref(c.match_id),
