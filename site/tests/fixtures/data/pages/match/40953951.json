@@ -147,7 +147,30 @@
       "rank": 1,
       "side": "sapphire",
       "start": {"amber": 0.6836, "lead": 2336, "t_s": 360},
-      "swing_pp": 36
+      "swing_pp": 36,
+      "top_players": [
+        {
+          "assists": 2,
+          "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+          "souls": 3644
+        },
+        {
+          "assists": 2,
+          "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
+          "souls": 3208
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
+          "souls": 3868
+        }
+      ]
     },
     {
       "end": {"amber": 0.6527, "lead": 1549, "t_s": 180},
@@ -157,7 +180,30 @@
       "rank": 2,
       "side": "amber",
       "start": {"amber": 0.5, "lead": 0, "t_s": 0},
-      "swing_pp": 15
+      "swing_pp": 15,
+      "top_players": [
+        {
+          "assists": 0,
+          "hero": {"hero_id": 27, "name": "Yamato", "portrait": "data/heroes/27/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+          "souls": 2404
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
+          "souls": 2241
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+          "souls": 2371
+        }
+      ]
     },
     {
       "end": {"amber": 0.0797, "lead": -15929, "t_s": 1200},
@@ -188,7 +234,30 @@
       "rank": 3,
       "side": "sapphire",
       "start": {"amber": 0.1955, "lead": -8117, "t_s": 900},
-      "swing_pp": 12
+      "swing_pp": 12,
+      "top_players": [
+        {
+          "assists": 4,
+          "hero": {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 1009703898, "name": "freemok", "name_source": "steam"},
+          "souls": 5628
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 12, "name": "Kelvin", "portrait": "data/heroes/12/portrait.webp"},
+          "kills": 3,
+          "player": {"account_id": 1912069048, "name": "amalgamation", "name_source": "steam"},
+          "souls": 8373
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 17, "name": "Grey Talon", "portrait": "data/heroes/17/portrait.webp"},
+          "kills": 3,
+          "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+          "souls": 7382
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -472,7 +541,7 @@
       "t_s": 949
     }
   ],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

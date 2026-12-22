@@ -71,9 +71,19 @@ A swing is the change in amber's chance between two consecutive points. Key mome
 three largest swings of at least 10 percentage points, largest first; ties go to the earlier
 stretch. Each lists the kills, destroyed structures and Mid Boss claims in the stretch
 `(start, end]`: kills by players (not by non-hero units), and Mid Boss claims at the time they
-count (kill + 10 s). It lists what happened, not what caused the swing. **Biggest swing** is a
-match's largest swing, rounded to whole points. A match without a win probability is left out
-of the record and counted as unrecorded, never ranked as 0.
+count (kill + 10 s). It lists what happened, not what caused the swing.
+
+**Top players** of a moment (`dlns/winprob/credit.py`) are the three players of the favoured side
+with the most takedowns (kills + assists) in the stretch, ties by kills, then souls gained. A
+stretch runs from one snapshot to the next, so assists and souls are exact differences between
+two samples. Kills come from the death log, by the same rule as the team kills beside them; the
+snapshot kill counter differs from the log by one or two in about 5 % of player stretches.
+Because assists come from the counter, a player's takedowns can exceed the team's logged kills
+(25 of 1,600 moments). Objective damage is not credited: the per-player counter adds up to
+between 60 % and 100 % of the team's objective damage, so it could name the wrong player.
+
+**Biggest swing** is a match's largest swing, rounded to whole points. A match without a win
+probability is left out of the record and counted as unrecorded, never ranked as 0.
 
 ### Comebacks and throws
 

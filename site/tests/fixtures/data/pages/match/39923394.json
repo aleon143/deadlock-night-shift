@@ -155,7 +155,30 @@
       "rank": 1,
       "side": "amber",
       "start": {"amber": 0.1867, "lead": -16837, "t_s": 1500},
-      "swing_pp": 39
+      "swing_pp": 39,
+      "top_players": [
+        {
+          "assists": 2,
+          "hero": {"hero_id": 35, "name": "Viscous", "portrait": "data/heroes/35/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+          "souls": 9617
+        },
+        {
+          "assists": 3,
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 87241154, "name": "hoot", "name_source": "steam"},
+          "souls": 9554
+        },
+        {
+          "assists": 3,
+          "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 97533101, "name": "lystic", "name_source": "steam"},
+          "souls": 8966
+        }
+      ]
     },
     {
       "end": {"amber": 0.9054, "lead": 11672, "t_s": 2100},
@@ -190,7 +213,30 @@
       "rank": 2,
       "side": "amber",
       "start": {"amber": 0.5784, "lead": 2567, "t_s": 1800},
-      "swing_pp": 33
+      "swing_pp": 33,
+      "top_players": [
+        {
+          "assists": 0,
+          "hero": {"hero_id": 7, "name": "Wraith", "portrait": "data/heroes/7/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 35187362, "name": "Zerggy", "name_source": "steam"},
+          "souls": 7514
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 81662458, "name": "shhh", "name_source": "steam"},
+          "souls": 6742
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 3, "name": "Vindicta", "portrait": "data/heroes/3/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 911856667, "name": "obikym", "name_source": "steam"},
+          "souls": 6263
+        }
+      ]
     },
     {
       "end": {"amber": 0.0878, "lead": -15703, "t_s": 1200},
@@ -202,7 +248,30 @@
       "rank": 3,
       "side": "sapphire",
       "start": {"amber": 0.257, "lead": -6700, "t_s": 900},
-      "swing_pp": 17
+      "swing_pp": 17,
+      "top_players": [
+        {
+          "assists": 5,
+          "hero": {"hero_id": 31, "name": "Lash", "portrait": "data/heroes/31/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 409056238, "name": "1", "name_source": "steam"},
+          "souls": 6536
+        },
+        {
+          "assists": 7,
+          "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 1444662928, "name": "Tas", "name_source": "steam"},
+          "souls": 5510
+        },
+        {
+          "assists": 3,
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
+          "kills": 3,
+          "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
+          "souls": 5600
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -493,7 +562,7 @@
       "t_s": 902
     }
   ],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

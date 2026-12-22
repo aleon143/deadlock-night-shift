@@ -165,7 +165,7 @@ class MatchPages:
                 "sides": [self._side(header, side) for side in SIDES],
                 "souls_lead": {"points": [_souls_point(p) for p in self._souls[match_id]]},
                 "win_probability": self._win.win_probability(match_id),
-                "key_moments": self._win.key_moments(match_id),
+                "key_moments": self._win.key_moments(match_id, self._refs),
                 "objectives": [_objective(o) for o in self._objectives[match_id]],
                 "first_guardian": self._first_guardian_of(match_id),
                 "mid_boss": self._mid_boss[match_id],

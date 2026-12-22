@@ -173,7 +173,30 @@
       "rank": 1,
       "side": "sapphire",
       "start": {"amber": 0.3439, "lead": -6927, "t_s": 1200},
-      "swing_pp": 34
+      "swing_pp": 34,
+      "top_players": [
+        {
+          "assists": 5,
+          "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
+          "souls": 10027
+        },
+        {
+          "assists": 6,
+          "hero": {"hero_id": 67, "name": "Paige", "portrait": "data/heroes/67/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 59313281, "name": "zirbzy", "name_source": "steam"},
+          "souls": 7737
+        },
+        {
+          "assists": 4,
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+          "souls": 9631
+        }
+      ]
     },
     {
       "end": {"amber": 0.1239, "lead": -8274, "t_s": 720},
@@ -196,7 +219,30 @@
       "rank": 2,
       "side": "sapphire",
       "start": {"amber": 0.3283, "lead": -3547, "t_s": 540},
-      "swing_pp": 20
+      "swing_pp": 20,
+      "top_players": [
+        {
+          "assists": 2,
+          "hero": {"hero_id": 80, "name": "Silver", "portrait": "data/heroes/80/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 1285605078, "name": "^_^", "name_source": "steam"},
+          "souls": 3091
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+          "kills": 3,
+          "player": {"account_id": 225764206, "name": "braeden", "name_source": "steam"},
+          "souls": 4380
+        },
+        {
+          "assists": 2,
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+          "souls": 3668
+        }
+      ]
     },
     {
       "end": {"amber": 0.2884, "lead": -5720, "t_s": 900},
@@ -206,7 +252,30 @@
       "rank": 3,
       "side": "amber",
       "start": {"amber": 0.1239, "lead": -8274, "t_s": 720},
-      "swing_pp": 16
+      "swing_pp": 16,
+      "top_players": [
+        {
+          "assists": 1,
+          "hero": {"hero_id": 1, "name": "Infernus", "portrait": "data/heroes/1/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 1030320959, "name": "NTMR Kashi", "name_source": "steam"},
+          "souls": 2375
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 60, "name": "Sinclair", "portrait": "data/heroes/60/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 238401462, "name": "NTMR machine", "name_source": "steam"},
+          "souls": 3674
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 25, "name": "Warden", "portrait": "data/heroes/25/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 322867138, "name": "NTMR 1Worst", "name_source": "steam"},
+          "souls": 5001
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -477,7 +546,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

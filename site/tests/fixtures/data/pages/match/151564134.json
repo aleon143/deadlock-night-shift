@@ -146,7 +146,30 @@
       "rank": 1,
       "side": "sapphire",
       "start": {"amber": 0.5, "lead": 0, "t_s": 0},
-      "swing_pp": 26
+      "swing_pp": 26,
+      "top_players": [
+        {
+          "assists": 1,
+          "hero": {"hero_id": 15, "name": "Bebop", "portrait": "data/heroes/15/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+          "souls": 2374
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 298155885, "name": "тайк майсон", "name_source": "steam"},
+          "souls": 2316
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 18, "name": "Mo & Krill", "portrait": "data/heroes/18/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 984254212, "name": "overseas", "name_source": "steam"},
+          "souls": 2115
+        }
+      ]
     },
     {
       "end": {"amber": 0.0012, "lead": -34329, "t_s": 1200},
@@ -183,7 +206,30 @@
       "rank": 2,
       "side": "sapphire",
       "start": {"amber": 0.1058, "lead": -10409, "t_s": 900},
-      "swing_pp": 10
+      "swing_pp": 10,
+      "top_players": [
+        {
+          "assists": 8,
+          "hero": {"hero_id": 50, "name": "Pocket", "portrait": "data/heroes/50/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 5278896, "name": "empty dreams", "name_source": "steam"},
+          "souls": 7610
+        },
+        {
+          "assists": 10,
+          "hero": {"hero_id": 79, "name": "Rem", "portrait": "data/heroes/79/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 298305257, "name": "Dimov", "name_source": "steam"},
+          "souls": 7873
+        },
+        {
+          "assists": 5,
+          "hero": {"hero_id": 15, "name": "Bebop", "portrait": "data/heroes/15/portrait.webp"},
+          "kills": 4,
+          "player": {"account_id": 888853854, "name": "ABL", "name_source": "steam"},
+          "souls": 6704
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -454,7 +500,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

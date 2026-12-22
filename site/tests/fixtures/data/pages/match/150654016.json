@@ -165,7 +165,30 @@
       "rank": 1,
       "side": "amber",
       "start": {"amber": 0.4412, "lead": 1730, "t_s": 1500},
-      "swing_pp": 43
+      "swing_pp": 43,
+      "top_players": [
+        {
+          "assists": 0,
+          "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"},
+          "kills": 4,
+          "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+          "souls": 8533
+        },
+        {
+          "assists": 4,
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 322867138, "name": "NTMR 1Worst", "name_source": "steam"},
+          "souls": 7476
+        },
+        {
+          "assists": 4,
+          "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 80488228, "name": "NTMR Soÿer", "name_source": "steam"},
+          "souls": 6187
+        }
+      ]
     },
     {
       "end": {"amber": 0.4412, "lead": 1730, "t_s": 1500},
@@ -177,7 +200,30 @@
       "rank": 2,
       "side": "amber",
       "start": {"amber": 0.0612, "lead": -16037, "t_s": 1200},
-      "swing_pp": 38
+      "swing_pp": 38,
+      "top_players": [
+        {
+          "assists": 2,
+          "hero": {"hero_id": 63, "name": "Mina", "portrait": "data/heroes/63/portrait.webp"},
+          "kills": 4,
+          "player": {"account_id": 445350335, "name": "NTMR Sniper", "name_source": "steam"},
+          "souls": 8585
+        },
+        {
+          "assists": 4,
+          "hero": {"hero_id": 2, "name": "Seven", "portrait": "data/heroes/2/portrait.webp"},
+          "kills": 2,
+          "player": {"account_id": 322867138, "name": "NTMR 1Worst", "name_source": "steam"},
+          "souls": 10523
+        },
+        {
+          "assists": 4,
+          "hero": {"hero_id": 65, "name": "Venator", "portrait": "data/heroes/65/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 80488228, "name": "NTMR Soÿer", "name_source": "steam"},
+          "souls": 6063
+        }
+      ]
     },
     {
       "end": {"amber": 0.1931, "lead": -6015, "t_s": 900},
@@ -218,7 +264,30 @@
       "rank": 3,
       "side": "sapphire",
       "start": {"amber": 0.4384, "lead": -1099, "t_s": 720},
-      "swing_pp": 25
+      "swing_pp": 25,
+      "top_players": [
+        {
+          "assists": 0,
+          "hero": {"hero_id": 19, "name": "Shiv", "portrait": "data/heroes/19/portrait.webp"},
+          "kills": 3,
+          "player": {"account_id": 108710262, "name": "dew", "name_source": "steam"},
+          "souls": 6619
+        },
+        {
+          "assists": 3,
+          "hero": {"hero_id": 4, "name": "Lady Geist", "portrait": "data/heroes/4/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 278919272, "name": "Parzelion", "name_source": "steam"},
+          "souls": 2944
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 52, "name": "Mirage", "portrait": "data/heroes/52/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 1682391475, "name": "adofan11", "name_source": "steam"},
+          "souls": 4341
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -515,7 +584,7 @@
       "t_s": 1806
     }
   ],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

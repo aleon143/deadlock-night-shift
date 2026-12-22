@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "generated_at": "2026-12-16T06:00:00Z",
   "page": "match",
   "scope": {
@@ -836,6 +836,53 @@
           "claimed_by_side": "sapphire",
           "t_s": 2068
         }
+      ],
+      "top_players": [
+        {
+          "assists": 5,
+          "hero": {
+            "hero_id": 14,
+            "name": "Holliday",
+            "portrait": "data/heroes/14/portrait.webp"
+          },
+          "kills": 0,
+          "player": {
+            "account_id": 257532919,
+            "name": "951",
+            "name_source": "steam"
+          },
+          "souls": 8421
+        },
+        {
+          "assists": 2,
+          "hero": {
+            "hero_id": 65,
+            "name": "Venator",
+            "portrait": "data/heroes/65/portrait.webp"
+          },
+          "kills": 2,
+          "player": {
+            "account_id": 1920728237,
+            "name": "broky",
+            "name_source": "steam"
+          },
+          "souls": 9379
+        },
+        {
+          "assists": 3,
+          "hero": {
+            "hero_id": 31,
+            "name": "Lash",
+            "portrait": "data/heroes/31/portrait.webp"
+          },
+          "kills": 1,
+          "player": {
+            "account_id": 685742997,
+            "name": "sunday",
+            "name_source": "steam"
+          },
+          "souls": 10836
+        }
       ]
     },
     {
@@ -866,7 +913,54 @@
           "t_s": 1250
         }
       ],
-      "mid_boss": []
+      "mid_boss": [],
+      "top_players": [
+        {
+          "assists": 1,
+          "hero": {
+            "hero_id": 72,
+            "name": "Billy",
+            "portrait": "data/heroes/72/portrait.webp"
+          },
+          "kills": 1,
+          "player": {
+            "account_id": 24362522,
+            "name": "Bischu",
+            "name_source": "steam"
+          },
+          "souls": 8733
+        },
+        {
+          "assists": 0,
+          "hero": {
+            "hero_id": 19,
+            "name": "Shiv",
+            "portrait": "data/heroes/19/portrait.webp"
+          },
+          "kills": 1,
+          "player": {
+            "account_id": 907919993,
+            "name": "Decay",
+            "name_source": "steam"
+          },
+          "souls": 9523
+        },
+        {
+          "assists": 1,
+          "hero": {
+            "hero_id": 25,
+            "name": "Warden",
+            "portrait": "data/heroes/25/portrait.webp"
+          },
+          "kills": 0,
+          "player": {
+            "account_id": 1834819806,
+            "name": "birdring",
+            "name_source": "steam"
+          },
+          "souls": 6946
+        }
+      ]
     },
     {
       "rank": 3,
@@ -904,7 +998,54 @@
           "t_s": 534
         }
       ],
-      "mid_boss": []
+      "mid_boss": [],
+      "top_players": [
+        {
+          "assists": 2,
+          "hero": {
+            "hero_id": 16,
+            "name": "Calico",
+            "portrait": "data/heroes/16/portrait.webp"
+          },
+          "kills": 1,
+          "player": {
+            "account_id": 147680253,
+            "name": "Fragmaz",
+            "name_source": "steam"
+          },
+          "souls": 2236
+        },
+        {
+          "assists": 0,
+          "hero": {
+            "hero_id": 85,
+            "name": "Solomon",
+            "portrait": "data/heroes/85/portrait.webp"
+          },
+          "kills": 2,
+          "player": {
+            "account_id": 446919781,
+            "name": "Inspo",
+            "name_source": "steam"
+          },
+          "souls": 2898
+        },
+        {
+          "assists": 2,
+          "hero": {
+            "hero_id": 72,
+            "name": "Billy",
+            "portrait": "data/heroes/72/portrait.webp"
+          },
+          "kills": 0,
+          "player": {
+            "account_id": 24362522,
+            "name": "Bischu",
+            "name_source": "steam"
+          },
+          "souls": 2079
+        }
+      ]
     }
   ],
   "objectives": [

@@ -141,7 +141,30 @@
       "rank": 1,
       "side": "amber",
       "start": {"amber": 0.6261, "lead": 1282, "t_s": 180},
-      "swing_pp": 26
+      "swing_pp": 26,
+      "top_players": [
+        {
+          "assists": 0,
+          "hero": {"hero_id": 72, "name": "Billy", "portrait": "data/heroes/72/portrait.webp"},
+          "kills": 3,
+          "player": {"account_id": 114943410, "name": "YFP Lefaa", "name_source": "steam"},
+          "souls": 3380
+        },
+        {
+          "assists": 3,
+          "hero": {"hero_id": 67, "name": "Paige", "portrait": "data/heroes/67/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 39488687, "name": "swarm it", "name_source": "steam"},
+          "souls": 3017
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"},
+          "souls": 2832
+        }
+      ]
     },
     {
       "end": {"amber": 0.6261, "lead": 1282, "t_s": 180},
@@ -151,7 +174,30 @@
       "rank": 2,
       "side": "amber",
       "start": {"amber": 0.5, "lead": 0, "t_s": 0},
-      "swing_pp": 13
+      "swing_pp": 13,
+      "top_players": [
+        {
+          "assists": 0,
+          "hero": {"hero_id": 6, "name": "Abrams", "portrait": "data/heroes/6/portrait.webp"},
+          "kills": 1,
+          "player": {"account_id": 271562520, "name": "ᵃ", "name_source": "steam"},
+          "souls": 2709
+        },
+        {
+          "assists": 1,
+          "hero": {"hero_id": 14, "name": "Holliday", "portrait": "data/heroes/14/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 1871021649, "name": "C9 Lomein", "name_source": "steam"},
+          "souls": 2455
+        },
+        {
+          "assists": 0,
+          "hero": {"hero_id": 10, "name": "Paradox", "portrait": "data/heroes/10/portrait.webp"},
+          "kills": 0,
+          "player": {"account_id": 1387549649, "name": "lordnm", "name_source": "steam"},
+          "souls": 2280
+        }
+      ]
     }
   ],
   "mid_boss": [
@@ -421,7 +467,7 @@
   ],
   "page": "match",
   "pauses": [],
-  "schema_version": "1.7.0",
+  "schema_version": "1.8.0",
   "scope": {"event_id": null, "label": "All events", "last_n_events": null, "patch_id": null, "region": null, "side": null, "stage": null},
   "series_strip": [
     {

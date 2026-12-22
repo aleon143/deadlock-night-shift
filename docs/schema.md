@@ -245,7 +245,7 @@ head-to-head).
 | `facts-hero-match` | `facts/hero_match.json` | one row per hero per counted match, plus `scope_matches` |
 | `page-home` | `pages/home.json` | latest series; `current_events`: standings of every event in the newest event's ISO week (by `start_date`), newest first (only the newest event when it has no `start_date`); `current_event`: the newest event (the first of `current_events`), kept for compatibility; top performers (newest event), hero pick leaders, coverage line |
 | `page-matches` | `pages/matches.json` | every counted match: date, event, stage, series score, teams, winner, duration, patch, heroes |
-| `page-match` | `pages/match/{match_id}.json` | header, series strip, two sides with scoreboards and totals, souls lead points (amber − sapphire), win probability (frozen model, amber's chance at 0:00 and each snapshot before the end) and up to 3 key moments (largest swings ≥ 10 points, with the kills, structures and mid boss claims in each stretch), objectives (sorted by destruction time), first guardian, mid boss, pauses |
+| `page-match` | `pages/match/{match_id}.json` | header, series strip, two sides with scoreboards and totals, souls lead points (amber − sapphire), win probability (frozen model, amber's chance at 0:00 and each snapshot before the end) and up to 3 key moments (largest swings ≥ 10 points, with the kills, structures and mid boss claims in each stretch, and the favoured side's top 3 players), objectives (sorted by destruction time), first guardian, mid boss, pauses |
 | `page-players` | `pages/players.json` | per player: record, win rate, KDA, souls/min, damage/min, low-sample flag |
 | `page-player` | `pages/player/{account_id}.json` | teams history, record, averages, hero pool, form by event, teammates, match history |
 | `page-heroes` | `pages/heroes.json` | per hero picked: picks, pick rate, win rate, KDA, souls/min, damage/min, low-sample flag, plus the pick-rate denominator |
@@ -269,7 +269,7 @@ scopes are recomputed in the browser from the facts files.
 ### Versions
 
 Every exported file carries `schema_version` (`defs.schema.json#/$defs/schema_version`), the
-semantic version of the contract set, currently `1.7.0` (`SCHEMA_VERSION` in
+semantic version of the contract set, currently `1.8.0` (`SCHEMA_VERSION` in
 `src/dlns/export/common.py`). The site publishes every schema at its `$id`
 (`/contracts/<name>.schema.json`) and lists the files in `index.json`.
 
@@ -305,7 +305,8 @@ refs for `biggest_comeback`, `null` otherwise), `match_comebacks` (per eligible 
 probability, for scoped recomputation) to `page-leaderboards`; the required
 `comebacks_and_throws` (`games`, `comebacks`, `throws`, `biggest_comeback` and `biggest_throw`
 as `{match_id, chance, opponent}` or `null`) to `page-team`; and the unit `percent` to glossary
-entries.
+entries. `1.8.0` (player credit) adds the required `top_players` (1 to 3 of `{player, hero, kills,
+assists, souls}`, the favoured side's) to every `page-match.key_moments` entry.
 
 ### Bans and drafts
 

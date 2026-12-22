@@ -6,7 +6,7 @@
  */
 import type { Lane, ObjectiveKind, PageMatch, Side } from './contracts.gen';
 import { sidedSeries } from './chart';
-import { formatDuration } from './format';
+import { formatDuration, formatInt } from './format';
 
 export type WinPoint = { t_s: number; amber: number; lead: number };
 export type KeyMoment = PageMatch['key_moments'][number];
@@ -99,6 +99,20 @@ export function momentEvents(m: KeyMoment, teams: TeamNames): string[] {
     ...m.mid_boss.map((b) => ({ t: b.t_s + MID_BOSS_CLAIM_DELAY_S, text: `Mid boss to ${teams[b.claimed_by_side]}` })),
   ].sort((a, b) => a.t - b.t);
   return [kills, ...timed.map((e) => `${formatDuration(e.t)} ${e.text}`)];
+}
+
+type MomentPlayer = KeyMoment['top_players'][number];
+
+const count = (n: number, one: string): string => `${n} ${n === 1 ? one : `${one}s`}`;
+
+/** "2 kills · 1 assist" */
+export function playerTakedowns(p: Pick<MomentPlayer, 'kills' | 'assists'>): string {
+  return `${count(p.kills, 'kill')} · ${count(p.assists, 'assist')}`;
+}
+
+/** "+10,836 souls" */
+export function playerSouls(p: Pick<MomentPlayer, 'souls'>): string {
+  return `${p.souls < 0 ? '−' : '+'}${formatInt(Math.abs(p.souls))} souls`;
 }
 
 /** One-sentence summary for the chart's accessible description. */

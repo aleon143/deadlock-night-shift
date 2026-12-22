@@ -156,7 +156,7 @@ P0 = needed for a submittable product; P1 = full dashboard; P2 = advanced; P3 = 
 | F15 | Player vs player comparison, percentiles | P2 |
 | F16 | Team ratings (Elo) and rating history. Hidden on the site, code and export dormant (owner decision 2026-12-19, see review log) | P2 |
 | F17 | Trends across patches and events (meta evolution) | P2 |
-| F18 | Win-probability chart on match pages (design.md phase 2), key moments and the biggest-swing record. Built 2026-12-21 with the frozen research model v5 ([winprob.md](winprob.md)); comeback record and team comebacks and throws added 2026-12-21 (contract 1.7.0) | P3 (done) |
+| F18 | Win-probability chart on match pages (design.md phase 2), key moments and the biggest-swing record. Built 2026-12-21 with the frozen research model v5 ([winprob.md](winprob.md)); comeback record and team comebacks and throws added 2026-12-21 (contract 1.7.0); top players of each key moment added 2026-12-21 (contract 1.8.0) | P3 (done) |
 | F19 | Builds, map replay, item analytics, draft (if data appears) | Deferred |
 
 ## 6. MVP scope and subsequent enhancements

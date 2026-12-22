@@ -11,6 +11,8 @@ from __future__ import annotations
 import duckdb
 
 from dlns.export.common import JsonObject, maybe
+from dlns.export.refs import Refs
+from dlns.winprob.credit import Credits, PlayerCredit
 from dlns.winprob.model import FrozenModel
 from dlns.winprob.moments import Moment, Point, key_moments, largest_swing, series
 from dlns.winprob.timeline import Timeline, load_timelines
@@ -28,7 +30,17 @@ def _point(point: Point) -> JsonObject:
     return {"t_s": point.t_s, "amber": round(point.p_amber, DIGITS), "lead": point.lead}
 
 
-def _moment(moment: Moment) -> JsonObject:
+def _player(credit: PlayerCredit, refs: Refs) -> JsonObject:
+    return {
+        "player": refs.player(credit.account_id),
+        "hero": refs.hero(credit.hero_id),
+        "kills": credit.kills,
+        "assists": credit.assists,
+        "souls": credit.souls,
+    }
+
+
+def _moment(moment: Moment, players: list[PlayerCredit], refs: Refs) -> JsonObject:
     return {
         "rank": moment.rank,
         "side": moment.side,
@@ -46,6 +58,7 @@ def _moment(moment: Moment) -> JsonObject:
             for s in moment.structures
         ],
         "mid_boss": [{"claimed_by_side": c.claimed_by_side, "t_s": c.t_s} for c in moment.mid_boss],
+        "top_players": [_player(p, refs) for p in players],
     }
 
 
@@ -56,6 +69,7 @@ class WinProbabilities:
         self.model = model or FrozenModel.load()
         self._series: dict[int, tuple[Point, ...]] = {}
         self._moments: dict[int, list[Moment]] = {}
+        self._credits = Credits(con)
         for match_id, timeline in load_timelines(con).items():
             if isinstance(timeline, Timeline):
                 points = series(self.model, timeline)
@@ -75,9 +89,12 @@ class WinProbabilities:
             "not_recorded",
         )
 
-    def key_moments(self, match_id: int) -> list[JsonObject]:
+    def key_moments(self, match_id: int, refs: Refs) -> list[JsonObject]:
         """The ``key_moments`` section (empty without a series or a large enough swing)."""
-        return [_moment(m) for m in self._moments.get(match_id, [])]
+        return [
+            _moment(m, self._credits.top_players(match_id, m), refs)
+            for m in self._moments.get(match_id, [])
+        ]
 
     @property
     def series_by_match(self) -> dict[int, tuple[Point, ...]]:

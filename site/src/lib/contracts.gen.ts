@@ -910,6 +910,17 @@ export type PageMatch = PayloadBase & {
       claimed_by_side: Side;
       t_s: number;
     })[];
+    /** Players of the favoured side who did most in the stretch: by takedowns (kills + assists), then kills, then souls. What the data records per player, not who caused the swing; objective damage has no player. */
+    top_players: ({
+      player: PlayerRef;
+      hero: HeroRef;
+      /** Kills of enemy players in the stretch, from the death log (as in kills). */
+      kills: number;
+      /** Change in the player's assists between the two snapshots. */
+      assists: number;
+      /** Souls (net worth) gained between the two snapshots. */
+      souls: number;
+    })[];
   })[];
   /** In order of destruction; never-destroyed last. */
   objectives: ({
