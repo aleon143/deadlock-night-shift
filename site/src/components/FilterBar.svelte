@@ -12,17 +12,20 @@
     howTo?: string;
     /** Keys that do not apply to the current view: no control and no scope pill, value kept. */
     hidden?: readonly string[];
+    /** Keys always on screen; on phones the others open with "More filters". Default: all of them. */
+    primary?: readonly string[];
   }
-  let { filters, label = 'Filters', howTo, hidden = [] }: Props = $props();
+  let { filters, label = 'Filters', howTo, hidden = [], primary }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const schema = schemaFromFilters(filters);
-  let state = $state<Record<string, string | number>>(defaults(schema));
+  let values = $state<Record<string, string | number>>(defaults(schema));
+  let expanded = $state(false);
   const uid = $props.id();
 
   const active = $derived(
     filters
-      .map((f) => ({ f, value: String(state[f.key]) }))
+      .map((f) => ({ f, value: String(values[f.key]) }))
       .filter(({ f, value }) => value !== (f.options[0]?.value ?? '')),
   );
 
@@ -41,23 +44,23 @@
   }
 
   function readUrl() {
-    state = parseQuery(window.location.search, schema);
+    values = parseQuery(window.location.search, schema);
   }
 
   function writeUrl() {
-    const search = mergeQuery(window.location.search, state, schema);
+    const search = mergeQuery(window.location.search, values, schema);
     const url = `${window.location.pathname}${search}${window.location.hash}`;
     window.history.replaceState(window.history.state, '', url);
-    window.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: { ...state } }));
+    window.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: { ...values } }));
   }
 
   function set(key: string, value: string) {
-    state = { ...state, [key]: value };
+    values = { ...values, [key]: value };
     writeUrl();
   }
 
   function reset() {
-    state = defaults(schema);
+    values = defaults(schema);
     writeUrl();
   }
 
@@ -67,7 +70,7 @@
 
   onMount(() => {
     readUrl();
-    window.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: { ...state } }));
+    window.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: { ...values } }));
     const onPop = () => readUrl();
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -75,15 +78,15 @@
 </script>
 
 <form class="bar" role="search" aria-label={label} onsubmit={(e) => e.preventDefault()}>
-  <div class="fields">
+  <div class="fields" class:folded={primary !== undefined && !expanded}>
     {#each shown as f (f.key)}
-      <div class="field">
+      <div class="field" class:extra={primary !== undefined && !primary.includes(f.key)}>
         <label for="{uid}-{f.key}">{f.label}</label>
-        <span class="select-wrap" class:set={String(state[f.key]) !== f.options[0]?.value}>
+        <span class="select-wrap" class:set={String(values[f.key]) !== f.options[0]?.value}>
           <select
             id="{uid}-{f.key}"
             name={f.key}
-            value={String(state[f.key])}
+            value={String(values[f.key])}
             onchange={(e) => set(f.key, e.currentTarget.value)}
           >
             {#each groups(f) as g, i (i)}
@@ -100,6 +103,9 @@
         </span>
       </div>
     {/each}
+    {#if primary}
+      <button type="button" class="btn more" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>{expanded ? 'Fewer filters' : 'More filters'}</button>
+    {/if}
     <button type="button" class="btn reset" onclick={reset} disabled={active.length === 0}>Reset</button>
   </div>
   <p class="summary" aria-live="polite">
@@ -181,6 +187,17 @@
   }
   .reset {
     margin-left: auto;
+  }
+  .more {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .more {
+      display: inline-flex;
+    }
+    .folded .extra {
+      display: none;
+    }
   }
   .summary {
     display: flex;

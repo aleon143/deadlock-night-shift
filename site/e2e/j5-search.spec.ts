@@ -112,6 +112,20 @@ test.describe('leaderboards, records and data exports', () => {
     await expect(page.getByLabel('Statistic').locator('option[value="games"]')).toHaveCount(0);
   });
 
+  test('phone: the picked statistic is on screen, scope filters open on demand', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/leaderboards/');
+    await waitForIslands(page);
+    await page.getByLabel('Statistic').selectOption('kills');
+    await expect(page.getByRole('table', { name: 'Most kills record' }).locator('tbody tr').first()).toBeInViewport();
+    await expect(page.getByLabel('Region')).toBeHidden();
+    await page.getByRole('button', { name: 'More filters' }).click();
+    await page.getByLabel('Region').selectOption('APAC');
+    await expect(page).toHaveURL(/stat=kills&region=APAC/);
+    await expect(page.getByRole('button', { name: 'Fewer filters' })).toHaveAttribute('aria-expanded', 'true');
+    await expectNoSeriousA11yViolations(page);
+  });
+
   test('a link from before the single menu opens its record on screen', async ({ page }) => {
     await page.goto('/leaderboards/?record=biggest_comeback');
     await waitForIslands(page);

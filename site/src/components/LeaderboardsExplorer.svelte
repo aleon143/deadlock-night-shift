@@ -274,7 +274,7 @@
 </script>
 
 <div class="explorer">
-  <FilterBar {filters} label={filterLabel} {howTo} {hidden} />
+  <FilterBar {filters} label={filterLabel} {howTo} {hidden} primary={['stat', 'mode']} />
   {#if view === 'loading'}
     <LoadingState variant="table" rows={6} label="Recomputing leaderboards for this scope" />
   {:else if view === 'error'}
