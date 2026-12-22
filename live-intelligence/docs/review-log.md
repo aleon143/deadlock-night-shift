@@ -566,3 +566,15 @@ rounds: the fixes below have regression tests but were not reviewed again.
 | 1 | P2 | The analyzer stays when its output went with the launcher | Confirmed. The signal is sent first | Fixed |
 | 2 | P2 | A cut-off playlist reply ends the launcher | Confirmed. Any failure to read it means "not over" | Fixed |
 | - | <P2 | `nohup` no longer protects the launcher; `Rejoin` counts frames instead of seconds; a flaky test | Confirmed | Fixed |
+
+## Clock skips, freeze limit and the OBS-test fixes (D54), Claude round 4 ([report](reviews/live-intelligence-claude-r4.md))
+
+Reviewed: 587f9c6..6d940a3 (owner's choice, 2026-12-22), by an independent Claude reviewer, not by
+Codex. No P0 or P1. The fixes have regression tests and were repeated with the reviewer's scripts;
+they were not reviewed again.
+
+| # | Sev | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P2 | A death at a short skip loses its kill line and is left out while the count still says complete; two skips close together hide a whole death | Confirmed with the reviewer's script. An unwitnessed death within 5 s of a skip marks the count incomplete, and a second skip within 12 s is a full break | Fixed |
+| 2 | P2 | With 4 s a healthy analyzer is taken for hung while it reads the first draft panel (4.36 s) | Confirmed on the recorded publish times. 5 s | Fixed: 0 of 10 watches (4 to 6 of 10 at 4 s) |
+| - | older | A feed that stops for 8 s has the same hole as #1 | Confirmed; predates the change | Backlog |

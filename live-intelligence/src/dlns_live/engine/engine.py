@@ -30,6 +30,9 @@ from dlns_live.vision.parse import normalize_name
 FACTIONS = ("amber", "sapphire")
 DEAD_P = 0.5
 GAP_BREAKS_KILLS_S = 12.0  # an unobserved stretch this long can hide a whole death
+# A kill line stays up 4 to 9 s. A death this close to seconds the feed skipped can have lost
+# its line to them, so a missing line says nothing there (Claude r4 #1).
+SKIP_HIDES_LINE_S = 5
 # Owner decision D38 (2026-12-20): nobody dies before this game time. Over all 548 DLNS
 # matches (label_source = api) the earliest first death is at 36 s and none is at or before
 # 30 s. A stretch the engine did not see that ends by then hid no death, so a game picked up
@@ -341,6 +344,7 @@ class Engine:
         ):
             self.extras.draft = pending[1]
         self._last_live: tuple[int, float] | None = None  # (game time, video time)
+        self._skip_span: tuple[int, int] | None = None  # game time either side of the last skip
         self._full_cover_v: float | None = None  # last frame with clock and all portraits
         self._now_v: float | None = None
         self._reconfirm = 0  # consistent frames still needed after a contradicting one
@@ -747,10 +751,13 @@ class Engine:
         clock read a little low was corrected). They went unseen like the seconds of a feed
         that stops, and the same limit holds: `GAP_BREAKS_KILLS_S` of game time, for the feed
         and, with what it had been unread before, for each portrait (D54)."""
-        last = self._last_live
-        if last is None or t - last[0] >= GAP_BREAKS_KILLS_S:
+        last, before = self._last_live, self._skip_span
+        # Two skips with little seen in between can hide a death that neither hides alone.
+        again = before is not None and last is not None and last[0] - before[1] < GAP_BREAKS_KILLS_S
+        if last is None or again or t - last[0] >= GAP_BREAKS_KILLS_S:
             self._coverage_break(m, t)
             return
+        self._skip_span = (last[0], t)
         skipped = max((t - last[0]) - (v - last[1]), 0.0)
         for s in SCREENS:
             self._slot_seen_v[s] = [
@@ -1026,7 +1033,17 @@ class Engine:
         )
         if e.status != "voided" and counted:
             m.kills[other(d["faction"])] += 1
+        elif e.status != "voided" and unwitnessed and not after_result and self._near_skip(d):
+            m.kills_complete = False
+            self._window_gap_t = max(self._window_gap_t or 0, game_t)
         return e
+
+    def _near_skip(self, d: dict) -> bool:
+        """Whether the kill line of this death may have been lost to skipped seconds."""
+        if self._skip_span is None:
+            return False
+        before, after = self._skip_span
+        return before - SKIP_HIDES_LINE_S <= d["first_t"] <= after + SKIP_HIDES_LINE_S
 
     def _units(self, d: dict) -> list[tuple]:
         lo, hi = REVIVE_WITNESS_WINDOW_S if d["revive"] else WITNESS_WINDOW_S
