@@ -18,7 +18,7 @@ player skill stays out; Elo stays hidden).
 | Model | `v5`, `model_version` `v5+14d4c965-bfcb9e40` (recipe `highrank-dlnscal`, seed 7, trained 2026-12-19, research commit `18d71e74`) |
 | File | `src/dlns/winprob/v5.json`, format `dlns/winprob-frozen/1`, made by `tools/freeze_winprob.py` from the research branch's `models/v5/manifest.json` |
 | Type | Logistic regression on side advantages (amber minus sapphire), tier 3 (all features), no intercept, non-negative weights, Platt scaling `sigmoid(a·z)` with `a = 1.4314`, `b = 0` |
-| Training data | Weights fitted on 13,664 ranked public matches (Eternus lobbies, 2026-09-21 to 2026-11-03, deadlock-api), tuned on 2,928 later ones (to 2026-12-05); the Platt slope fitted on the 341 matches of the Night Shift training split. The Night Shift validation (105) and test (102) matches were not used for fitting; validation was used to choose the recipe and the inputs. The site shows all 548, so most charts are of matches the slope saw (one number, not per-match fitting) |
+| Training data | Weights fitted on 13,664 ranked public matches (Eternus lobbies, 2026-09-21 to 2026-11-03, deadlock-api), tuned on 2,928 later ones (to 2026-12-05); the Platt slope fitted on the 341 matches of the Night Shift training split. The Night Shift validation (105) and test (102) matches were not used for fitting; validation was used to choose the recipe and the inputs. The site also charts matches added since; most charts are still of matches the slope saw (one number, not per-match fitting) |
 | Evaluation (Night Shift test, 102 matches, 817 snapshots; **exploratory**, see [below](#how-far-to-trust-the-evaluation)) | log loss 0.494 (0.439–0.556), Brier 0.164 (0.144–0.188), ECE 0.035 (0.030–0.096), AUC 0.839 (0.791–0.882); 95 % intervals, resampling whole matches |
 | Evaluation (high-rank test, 2,929 matches) | log loss 0.596, AUC 0.755 |
 | Credit | Match timelines and results come from deadlock-api; the Night Shift match list builds on dlns-stats |
@@ -26,9 +26,9 @@ player skill stays out; Elo stays hidden).
 ### How far to trust the evaluation
 
 An audit on 2026-12-21 found no match or series shared between the splits, and refitting
-reproduces v5 exactly. Removing every later event from the 548 archived Night Shift matches left
-all inputs unchanged, under the rule that a Mid Boss claim counts 10 s after the kill. The API
-gives no claim time, so the real delay is unknown. Three limits remain:
+reproduces v5 exactly. Removing every later event from the 548 Night Shift matches archived at
+the time left all inputs unchanged, under the rule that a Mid Boss claim counts 10 s after the
+kill. The API gives no claim time, so the real delay is unknown. Three limits remain:
 
 - **The test set is small.** Snapshots of one match are strongly correlated, so 817 snapshots
   say far less than 817 independent ones would. The calibration slope is about 1.0 (1.0 is
@@ -105,8 +105,8 @@ Like the swing, these depend on the model; swapping it (below) changes them on t
   and the loader's rejections (wrong format, negative weights, a side prior).
 - `tests/build/test_winprob_parity.py`: on the fixture database, inputs equal and probabilities
   within 1e-12 of the research code's (`tests/fixtures/winprob/golden.json`).
-- Checked once by hand on all 548 archive matches against the research code: 0 input
-  mismatches, largest difference in probability 2.2e-16.
+- Checked once by hand on the 548 matches archived at the time against the research code: 0
+  input mismatches, largest difference in probability 2.2e-16.
 
 ## Updating the model
 
