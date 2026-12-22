@@ -1,0 +1,41 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { PageTeam, SeriesSummary } from '../src/lib/contracts.gen';
+import { recentFormRows } from '../src/lib/recent-form';
+
+const team = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'tests/fixtures/data/pages/team/abrahams.json'), 'utf-8'),
+) as PageTeam;
+const [newest] = team.series;
+if (!newest) throw new Error('fixture team has no series');
+const at = (day: number, over: Partial<SeriesSummary> = {}): SeriesSummary => ({
+  ...newest,
+  series_id: `s${day}`,
+  first_start_time: `2026-12-${String(day).padStart(2, '0')}T20:00:00Z`,
+  ...over,
+});
+
+describe('recentFormRows', () => {
+  it('scores each series from the team\'s point of view, whichever side it is listed on', () => {
+    // Buff Enjoyers 1, Abrahams 2.
+    expect(recentFormRows([newest], 'abrahams')[0]?.cells).toMatchObject({ score: '2–1', result: { text: 'Won', outcome: 'won' }, opponent: { text: 'Buff Enjoyers' } });
+    expect(recentFormRows([newest], 'buff-enjoyers')[0]?.cells).toMatchObject({ score: '1–2', result: { text: 'Lost', outcome: 'lost' }, opponent: { text: 'Abrahams' } });
+  });
+
+  it('keeps the five latest, newest first, and skips series that never started', () => {
+    const rows = recentFormRows([at(3), at(9), at(1), at(5), at(7), at(8), at(20, { first_start_time: null })], 'abrahams');
+    expect(rows.map((r) => r.id)).toEqual(['s9', 's8', 's7', 's5', 's3']);
+  });
+
+  it('a series without a counted result is neither a win nor a loss', () => {
+    const [row] = recentFormRows([at(2, { winner: null, result_source: 'none', status: 'unresolved' })], 'abrahams');
+    expect(row?.cells.result).toEqual({ text: 'No result' });
+  });
+
+  it('links the series, and leaves out the stage label "Other"', () => {
+    const [row] = recentFormRows([at(2, { stage: 'other' })], 'abrahams');
+    expect(row?.cells.date).toMatchObject({ href: '/series/s2/' });
+    expect(row?.cells.event).not.toHaveProperty('sub');
+  });
+});

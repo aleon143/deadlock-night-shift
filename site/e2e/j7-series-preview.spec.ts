@@ -20,16 +20,14 @@ test.describe('J7 event → series preview → game', () => {
     await waitForIslands(page);
 
     // The series' own games come first, the head-to-head last (owner 2026-12-22).
-    await expect(page.locator('main h2')).toHaveText(['Games', 'Recent form', 'Rosters', 'Head-to-head']);
+    await expect(page.locator('main h2')).toHaveText(['Games', 'Rosters', 'Head-to-head']);
 
     // Head-to-head going in: the earlier meeting is listed.
     const earlier = page.getByRole('list', { name: `Earlier series between ${title}` });
     await expect(earlier.locator('li[data-series]')).toHaveCount(series.head_to_head.series.length);
 
-    // Recent form and rosters, one table per team, before any chart.
+    // One roster per team; recent form is on the team pages (owner 2026-12-22).
     for (const side of [series.team_a, series.team_b]) {
-      const form = page.getByRole('table', { name: `${side.team.name}: last ${side.recent_form.length} series` });
-      await expect(form.locator('tbody tr')).toHaveCount(side.recent_form.length);
       const roster = page.getByRole('table', { name: `${side.team.name} roster` });
       await expect(roster.locator('tbody tr')).toHaveCount(side.roster.length);
     }

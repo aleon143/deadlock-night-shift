@@ -1,8 +1,9 @@
 ---
 /**
  * Series preview / result, the "broadcast kit" (plan §12): teams header → the games as cards →
- * recent form (last 5 series) → rosters with hero pools and per-minute stats → head-to-head history
- * (games first, head-to-head last: owner 2026-12-22). Everything below the games is "going in": head-to-head and recent form count only what started before the series' first game
+ * rosters with hero pools and per-minute stats → head-to-head history
+ * (games first, head-to-head last, recent form on the team page only: owner 2026-12-22). Everything
+ * below the games is "going in": head-to-head counts only what started before the series' first game
  * (`cutoff`); rosters use their own window, or all counted games for a team's first series.
  * Every number comes from the payload (`dlns.export.metrics`, the mirror of metrics.ts).
  */
@@ -22,7 +23,6 @@ import type { PageSeries } from '../../lib/contracts.gen';
 import { dataDir, hasData, heroHeaderArt, loadHeroes, loadMatch, loadMatches, loadPlayerFacts } from '../../lib/data';
 import { mostPickedHero } from '../../lib/header-art';
 import {
-  STAGE_LABEL,
   eventHref,
   eventStartDates,
   seriesMoon,
@@ -33,10 +33,9 @@ import {
   seriesFraming,
   seriesView,
   statCell,
-  teamHref,
 } from '../../lib/entity-tables';
 import { formatInt } from '../../lib/format';
-import { assetHref, href, teamLogoCell } from '../../lib/nav';
+import { assetHref, href } from '../../lib/nav';
 import type { Column, TableRow } from '../../lib/table-types';
 import { gameCards } from '../../lib/series-games';
 import { needsAllGames, rosterFromFacts, seriesScopeText, type RosterEntry } from '../../lib/series-roster';
@@ -72,26 +71,6 @@ for (const side of [page.team_a, page.team_b]) {
 const art = heroHeaderArt(mostPickedHero([...poolTotals.values()]));
 // One week, one moon: the event's start-date moon (none when the event has no date).
 const cityMoon = seriesMoon(s.event.event_id, hasData('pages/matches.json') ? eventStartDates(loadMatches().dimensions) : null);
-
-const RESULT_TEXT = { won: 'Won', lost: 'Lost', unresolved: 'No result' } as const;
-const FORM_COLUMNS: Column[] = [
-  { key: 'date', label: 'Series', kind: 'entity' },
-  { key: 'event', label: 'Event', kind: 'entity' },
-  { key: 'opponent', label: 'Opponent', kind: 'entity' },
-  { key: 'score', label: 'Score', kind: 'text', align: 'end' },
-  { key: 'result', label: 'Result', kind: 'text' },
-];
-const formRows = (side: PageSeries['team_a']): TableRow[] =>
-  side.recent_form.map((f) => ({
-    id: f.series_id,
-    cells: {
-      date: { text: formatDate(f.first_start_time), href: href(`series/${f.series_id}/`), sort: f.first_start_time },
-      event: { text: f.event.name, href: eventHref(f.event.event_id), sub: STAGE_LABEL[f.stage] },
-      opponent: { text: f.opponent.name, href: teamHref(f.opponent.team_id), ...teamLogoCell(f.opponent) },
-      score: `${f.score.team}–${f.score.opponent}`,
-      result: { text: RESULT_TEXT[f.result], ...(f.result === 'unresolved' ? {} : { outcome: f.result }) },
-    },
-  }));
 
 const ROSTER_COLUMNS: Column[] = [
   { key: 'player', label: 'Player', kind: 'entity', sortable: true, priority: 'primary' },
@@ -156,17 +135,13 @@ const windowText = (side: PageSeries['team_a']): string =>
     : `${ROSTER_SOURCE[side.roster_source]} · ${windowDates(side.window.from, side.window.to)}`;
 const sides = [page.team_a, page.team_b] as const;
 const scopeText = seriesScopeText(going);
-// First meeting and no earlier series for either team: one line instead of two empty sections.
 // Ungrouped eligible games are in the game record, so they count as a prior meeting too.
 const firstMeeting = isFirstMeeting(page.head_to_head.series, h2h.games);
-const noForm = sides.filter((side) => side.recent_form.length === 0);
-const withForm = sides.filter((side) => side.recent_form.length > 0);
-const goingIn = firstMeeting && noForm.length === sides.length;
 ---
 
 <AppShell
   title={`${view.title}, ${s.event.name}`}
-  description={`${view.title}, ${s.event.name}: games, recent form, rosters and head-to-head.`}
+  description={`${view.title}, ${s.event.name}: games, rosters and head-to-head.`}
   current="events"
   breadcrumbs={[
     { label: 'Home', href: href() },
@@ -207,38 +182,6 @@ const goingIn = firstMeeting && noForm.length === sides.length;
       }
     </section>
 
-    {/* Nothing to scope when neither team has an earlier series. */}
-    {!goingIn && <p class="muted sample" data-testid="series-scope">{scopeText} <a href={`${href('glossary/')}#series_result`}>How it's counted</a></p>}
-
-    {
-      !goingIn && (
-        <section aria-labelledby="h-form">
-          <h2 id="h-form">Recent form</h2>
-          {noForm.length === sides.length ? (
-            <p class="line" data-testid="series-no-form">Neither team had an earlier series.</p>
-          ) : (
-            <>
-              <div class="two">
-                {withForm.map((side) => (
-                  <DataTable
-                    client:visible
-                    id={`form-${side === page.team_a ? 'a' : 'b'}`}
-                    caption={`${side.team.name}: last ${side.recent_form.length} series`}
-                    columns={FORM_COLUMNS}
-                    rows={formRows(side)}
-                    pageSize={0}
-                  />
-                ))}
-              </div>
-              {noForm.map((side) => (
-                <p class="line" data-testid="series-no-form">{side.team.name} had no earlier series.</p>
-              ))}
-            </>
-          )}
-        </section>
-      )
-    }
-
     <section aria-labelledby="h-rosters">
       <h2 id="h-rosters">Rosters</h2>
       {
@@ -265,16 +208,17 @@ const goingIn = firstMeeting && noForm.length === sides.length;
       <h2 id="h-h2h">Head-to-head</h2>
       {firstMeeting ? (
         <p class="line">
-          <span data-testid="series-first-meeting">First meeting.{goingIn && ' Neither team had an earlier series.'}</span>{' '}
+          <span data-testid="series-first-meeting">First meeting.</span>{' '}
           {h2hHref && <a href={h2hHref}>Full head-to-head</a>}
         </p>
       ) : (
         <>
           <p class="line">
-            Series <b class="num">{h2h.series.team_a}–{h2h.series.team_b}</b>{h2h.series.unresolved > 0 ? ` (${h2h.series.unresolved} without a result)` : ''}
+            Series <b class="num">{h2h.series.team_a}–{h2h.series.team_b}</b>{h2h.series.unresolved > 0 ? ` (${h2h.series.unresolved} without a result)` : ''}{' '}
             · games <b class="num">{h2h.games.team_a}–{h2h.games.team_b}</b> ({s.team_a.name} first){' '}
             {h2hHref && <a href={h2hHref}>Full head-to-head</a>}
           </p>
+          <p class="muted sample" data-testid="series-scope">{scopeText} <a href={`${href('glossary/')}#series_result`}>How it's counted</a></p>
           {page.head_to_head.series.length > 0 && <SeriesList series={page.head_to_head.series} label={`Earlier series between ${view.title}`} />}
         </>
       )}
@@ -317,10 +261,5 @@ const goingIn = firstMeeting && noForm.length === sides.length;
   .line {
     margin: 0;
     font-size: var(--text-sm);
-  }
-  .two {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-    gap: var(--space-6);
   }
 </style>

@@ -99,7 +99,7 @@ describe('rosterFromFacts', () => {
 
 describe('seriesScopeText (one short line)', () => {
   it('limits the cutoff to head-to-head and form', () => {
-    expect(seriesScopeText('before Dec 11, 2026')).toBe('Head-to-head and form count only what started before Dec 11, 2026.');
-    expect(seriesScopeText('to date')).toBe('Head-to-head and form count only what started to date.');
+    expect(seriesScopeText('before Dec 11, 2026')).toBe('Counts only what started before Dec 11, 2026.');
+    expect(seriesScopeText('to date')).toBe('Counts only what started to date.');
   });
 });

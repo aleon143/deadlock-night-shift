@@ -177,15 +177,14 @@ test.describe('clarity: hero pool', () => {
 test.describe('clarity: series empty states collapse', () => {
   const load = (id: string) => fixture<PageSeries>(`pages/series/${id}.json`);
 
-  test('first meeting, neither team had an earlier series: one line', async ({ page }) => {
+  test('first meeting: one line, no scope', async ({ page }) => {
     test.skip(FULL_DATA, 'asserts the committed fixture slice');
     const s = load('ns-week-03-eu-challenger');
     expect(s.head_to_head.series).toHaveLength(0);
-    expect(s.team_a.recent_form.length + s.team_b.recent_form.length).toBe(0);
     await page.goto('/series/ns-week-03-eu-challenger/');
     await waitForIslands(page);
-    await expect(page.getByTestId('series-first-meeting')).toHaveText('First meeting. Neither team had an earlier series.');
-    // No earlier series, so no line about what head-to-head and form count.
+    await expect(page.getByTestId('series-first-meeting')).toHaveText('First meeting.');
+    // Nothing counted, so no line about what counts.
     await expect(page.getByTestId('series-scope')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Recent form' })).toHaveCount(0);
     await expect(page.getByText('These teams had not met in a series before.')).toHaveCount(0);
@@ -193,25 +192,14 @@ test.describe('clarity: series empty states collapse', () => {
     await expectNoSeriousA11yViolations(page);
   });
 
-  test('first meeting, only one team had earlier form: a per-team line and one table', async ({ page }) => {
-    const s = load('ns-week-03-eu-finals');
-    const [withForm, without] = s.team_a.recent_form.length > 0 ? [s.team_a, s.team_b] : [s.team_b, s.team_a];
-    expect(withForm.recent_form.length).toBeGreaterThan(0);
-    expect(without.recent_form).toHaveLength(0);
-    await page.goto('/series/ns-week-03-eu-finals/');
-    await waitForIslands(page);
-    await expect(page.getByTestId('series-first-meeting')).toHaveText('First meeting.');
-    await expect(page.getByTestId('series-scope')).toHaveCount(1);
-    await expect(page.getByTestId('series-no-form')).toHaveText(`${without.team.name} had no earlier series.`);
-    await expect(page.getByRole('table', { name: `${withForm.team.name}: last ${withForm.recent_form.length} series` })).toBeVisible();
-    await expect(page.getByRole('table', { name: new RegExp(`^${without.team.name}: last`) })).toHaveCount(0);
-  });
-
-  test('a series with history keeps its head-to-head and form tables', async ({ page }) => {
+  test('a series with history has its head-to-head and scope, and no recent form', async ({ page }) => {
     await page.goto('/series/ns-week-04-eu-finals/');
     await waitForIslands(page);
     await expect(page.getByTestId('series-first-meeting')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Head-to-head' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Recent form' })).toBeVisible();
+    const scope = page.locator('section[aria-labelledby="h-h2h"]').getByTestId('series-scope');
+    await expect(scope).toContainText('Counts only what started before');
+    await expect(scope.getByRole('link', { name: "How it's counted" })).toHaveAttribute('href', /glossary\/#series_result$/);
+    await expect(page.getByRole('heading', { name: 'Recent form' })).toHaveCount(0);
   });
 });

@@ -25,6 +25,7 @@ import type { TableRow } from '../../lib/table-types';
 import { PATCH_TREND_COLUMNS, teamPatchRows } from '../../lib/patch-trends';
 import { loadTeamFacts } from '../../lib/data';
 import { rosterCards } from '../../lib/roster-cards';
+import { FORM_COLUMNS, recentFormRows } from '../../lib/recent-form';
 import { extremeLines } from '../../lib/comebacks';
 
 export function getStaticPaths() {
@@ -70,6 +71,7 @@ const h2hRows = headToHeadRows(t.head_to_head).map((row) => {
     : { ...row.cells, details };
   return { ...row, cells };
 });
+const form = recentFormRows(t.series, t.team.team_id);
 const teamFacts = loadTeamFacts();
 const byPatch = teamPatchRows(teamFacts.rows, teamFacts.dimensions, t.team.team_id);
 const heroRefs = new Map(loadHeroes().rows.map((r) => [r.hero.hero_id, { name: r.hero.name, portrait: r.hero.portrait }]));
@@ -118,6 +120,15 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
         }
       </section>
     </div>
+
+    {
+      form.length > 0 && (
+        <section aria-labelledby="h-form">
+          <h2 id="h-form">Recent form</h2>
+          <DataTable client:visible id="team-form" caption={`Last ${form.length} series`} hideCaption columns={FORM_COLUMNS} rows={form} pageSize={0} />
+        </section>
+      )
+    }
 
     <section aria-labelledby="h-by-patch">
       <h2 id="h-by-patch">By patch</h2>
