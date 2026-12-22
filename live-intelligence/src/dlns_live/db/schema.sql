@@ -151,3 +151,12 @@ CREATE TABLE IF NOT EXISTS evaluation_results (
     details      TEXT,
     PRIMARY KEY (eval_id, scope, metric)
 );
+
+-- The analyzer's state of a live session after one frame, so that `run --resume` replays only
+-- the frames after it. A shortcut: dropping a row costs time, never data.
+CREATE TABLE IF NOT EXISTS checkpoints (
+    source_id     TEXT PRIMARY KEY,
+    video_time_ms INTEGER NOT NULL,
+    key           TEXT NOT NULL,              -- code, registry, corrections, settings
+    state         BLOB NOT NULL
+);

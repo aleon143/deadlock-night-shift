@@ -238,6 +238,10 @@ A **source ID** names one timeline of stored frames (`observations`, keyed by so
   is added for the gap. A gap of 12 s or more marks the kill count incomplete as always (§2,
   D49); a game with another match ID, or with a clock that started over, is a new match with
   nothing inherited.
+- **Saved state.** Every 20 frames a live session saves the analyzer's state (`checkpoints`, one
+  row per session). `--resume` continues from it and the frames stored after it; the result is
+  the same as a replay of all frames. It is ignored, and the session replayed in full, when the
+  code, registry, corrections, model or settings changed, or when the session had ended.
 - **Frames during start-up.** With `--resume` the capture is opened before the readers and
   the model load, and its frames wait in order (`LiveBuffer`, at most 90 frames, about 560 MB;
   beyond that the oldest is dropped and counted). They are processed first, then the newest

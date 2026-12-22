@@ -23,6 +23,7 @@ from typing import Any
 import cv2
 import numpy as np
 
+from dlns_live import checkpoint
 from dlns_live.db.store import Store, now_iso
 from dlns_live.engine.engine import FACTIONS, Engine, Tick
 from dlns_live.engine.structures import StructureFeed
@@ -51,6 +52,9 @@ def _archived_start(match_id: int | None) -> int | None:
         return _start_epoch(load_match(match_id)["start_time"])
     except Exception:  # not archived or no usable start time
         return None
+
+
+CHECKPOINT_EVERY = 20  # frames of a live session between two saved states
 
 
 class Pipeline:
@@ -105,6 +109,8 @@ class Pipeline:
         # its id(): a finished match is freed and its id() can be handed to a later one.
         self._stored: tuple[object, str] | None = None
         self._rebuilding = False
+        self._state_key: str | None = None  # what a saved state depends on, computed once
+        self._no_checkpoints = False  # saving the state failed once
         # A finished recording resumed to continue: its end is undone only when a new frame
         # actually arrives (Codex late r1 #3).
         self._continuing_finished = False
@@ -181,6 +187,93 @@ class Pipeline:
         # once a new frame has been processed; until then a failure or an empty continuation
         # rolls it back (`_restore_finished`, Codex late r2 #3).
         return last
+
+    def _checkpoint_key(self) -> str:
+        reader = self.minimap[0] if self.minimap is not None else None
+        return checkpoint.fingerprint(
+            self.store,
+            self.engine.corrections,
+            fps=self.fps,
+            model=getattr(self.model, "model_version", None),
+            minimap=type(reader).__name__ if reader is not None else None,
+        )
+
+    def _save_checkpoint(self, obs: HudObservation) -> None:
+        """Save the state after this frame, in the frame's own transaction. Objects shared
+        between the parts (the match) are pickled together, so they stay shared."""
+        reader = self.minimap[0] if self.minimap is not None else None
+        if self._no_checkpoints or (reader is not None and not hasattr(reader, "learned")):
+            return  # state that cannot be saved: a resume replays the session
+        if self._state_key is None:
+            self._state_key = self._checkpoint_key()
+        state = {
+            "engine": self.engine,
+            "n": self._n + 1,  # the frame counts once it is stored
+            "stored": self._stored,
+            "last_trusted_v": self._last_trusted_v,
+            "last_in_game_v": self._last_in_game_v,
+            "feed": self._structure_feed.state() if self._structure_feed is not None else None,
+            "learned": reader.learned() if reader is not None else None,
+        }
+        try:
+            blob = checkpoint.dumps(state, self.store)
+        except Exception as exc:  # a shortcut must not stop a live run
+            self._no_checkpoints = True
+            self.store.drop_checkpoint(self.source_id)
+            print(f"state not saved from here on ({type(exc).__name__}: {exc})", flush=True)
+            return
+        self.store.put_checkpoint(
+            self.source_id, round(obs.video_time_s * 1000), self._state_key, blob
+        )
+
+    def resume_from_checkpoint(self) -> bool:
+        """Continue a live session from its last saved state and the frames stored after it,
+        instead of replaying all of it. Every frame was committed together with the rows
+        derived from it, so those rows are already right and nothing is written. False, with
+        nothing changed that `resume` does not reset, when there is no state saved under the
+        same code, registry, corrections and settings, or when the session had ended (its
+        settled end must be undone, which a full rebuild does)."""
+        self.store.commit()
+        if self.store.finished(self.source_id):
+            return False
+        found = self.store.checkpoint(self.source_id, self._checkpoint_key())
+        if found is None:
+            return False
+        at_ms, blob = found
+        try:
+            state = checkpoint.loads(blob, self.store)
+            self.engine = state["engine"]
+            self._n, self._stored = state["n"], state["stored"]
+            self._last_trusted_v = state["last_trusted_v"]
+            self._last_in_game_v = state["last_in_game_v"]
+            if self._structure_feed is not None:
+                self._structure_feed.restore(state["feed"])
+            if self.minimap is not None:
+                self.minimap[0].relearn(state["learned"])
+            for r in self.store.conn.execute(
+                "SELECT payload FROM observations WHERE source_id=? AND video_time_ms>? "
+                "ORDER BY video_time_ms",
+                (self.source_id, at_ms),
+            ).fetchall():
+                self._replay_stored(observation_from_dict(json.loads(r["payload"])))
+        except Exception as exc:  # any doubt: the full rebuild is always right
+            print(f"saved state not used ({type(exc).__name__}: {exc})", flush=True)
+            return False
+        if self.engine.match is not None and hasattr(self.bus, "restore"):
+            for snapshot in self.store.snapshots_of(self.engine.match.match_key):
+                self.bus.restore(snapshot)  # the graph, sent to nobody
+        return True
+
+    def _replay_stored(self, obs: HudObservation) -> None:
+        """Advance the state over a frame whose derived rows are stored: `_advance` without
+        its writes."""
+        tick = self.engine.process(obs)
+        self._structures(obs, tick)
+        m = tick.match
+        if m is not None and (obs.in_game or tick.new_events):
+            self._stored = (m, m.match_key)
+        self.last_snapshot = {**tick.state, "health": self._health(obs, tick, None)}
+        self._n += 1
 
     def _restore_finished(self, *, publish: bool = False, quiet: bool = False) -> None:
         """Undo an unconfirmed continuation of a finished recording: the database returns to
@@ -337,6 +430,13 @@ class Pipeline:
                 snapshot,
                 tick.features,
             )
+        if (
+            self.keep_capture_clock
+            and persist_obs
+            and self._n % CHECKPOINT_EVERY == CHECKPOINT_EVERY - 1
+            and not self._continuing_finished
+        ):
+            self._save_checkpoint(obs)
         # No periodic commit while a finished recording's continuation is unconfirmed: the
         # first new frame commits it explicitly (Codex late r3 #2).
         if (

@@ -330,6 +330,7 @@ def main(argv: list[str] | None = None) -> None:
             "DELETE FROM meta WHERE key IN (?, ?)",
             (f"capture_clock:{source_id}", f"origin:{source_id}"),
         )
+        store.drop_checkpoint(source_id)
         store.clear_finished(source_id)  # the replacement has not ended (Codex week-52 r4 F)
     if kind != "file":
         store.set_origin(source_id, origin_for(args.source))
@@ -401,7 +402,9 @@ def _run(args, store: Store, source_id: str, kind: str, last_stored, buffer) -> 
         duration = max(args.start + duration - start, 0.0)
     backlog = None
     if buffer is not None:
-        pipeline.resume(continuing=True)
+        if not pipeline.resume_from_checkpoint():
+            print("no usable saved state: replaying the whole session", flush=True)
+            pipeline.resume(continuing=True)
         first = buffer.wait_first(FIRST_FRAME_WAIT_S)
         if first is None:
             store.conn.rollback()  # a session that had ended stays as it was stored

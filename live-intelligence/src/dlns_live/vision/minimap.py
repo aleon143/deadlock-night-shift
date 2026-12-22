@@ -407,6 +407,13 @@ class MultiMinimapReader:
         self._evidence = None
         self.last_fills = None
 
+    def learned(self) -> list[float] | None:
+        """The evidence so far, for a checkpoint of the analyzer's state."""
+        return self._evidence
+
+    def relearn(self, evidence: list[float] | None) -> None:
+        self._evidence = evidence
+
     def is_minimap_visible(self, minimap_bgr: np.ndarray) -> bool:
         return any(r.is_minimap_visible(minimap_bgr) for r in self.readers)
 

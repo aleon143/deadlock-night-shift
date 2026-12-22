@@ -60,6 +60,13 @@ class StructureFeed:
         self.first_game_t: float | None = None
         self.mismatch: str | None = None  # why structure state is off for this match
 
+    def state(self) -> dict[str, Any]:
+        """What `reset` clears, for a checkpoint of the analyzer's state."""
+        return {k: v for k, v in vars(self).items() if k not in ("tracker_factory", "fps")}
+
+    def restore(self, state: dict[str, Any]) -> None:
+        vars(self).update(state)
+
     @staticmethod
     def live(obs: HudObservation, tick) -> bool:
         """True when the frame's minimap readings belong to the live game: a match, readings,

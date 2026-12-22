@@ -221,6 +221,32 @@ class Store:
         wall = datetime.fromisoformat(row["processed_at"]).timestamp()
         return {"video_time_s": v, "wall_s": wall, "mono_s": None}
 
+    def put_checkpoint(self, source_id: str, video_time_ms: int, key: str, blob: bytes) -> None:
+        """The analyzer's state after the frame at `video_time_ms`: one per session."""
+        self.conn.execute(
+            "INSERT OR REPLACE INTO checkpoints VALUES (?,?,?,?)",
+            (source_id, video_time_ms, key, blob),
+        )
+
+    def checkpoint(self, source_id: str, key: str) -> tuple[int, bytes] | None:
+        """(video time in ms, state), if the stored one was made under the same `key` and its
+        frame is stored."""
+        row = self.conn.execute(
+            "SELECT c.video_time_ms, c.state FROM checkpoints c JOIN observations o "
+            "USING (source_id, video_time_ms) WHERE c.source_id=? AND c.key=?",
+            (source_id, key),
+        ).fetchone()
+        return (row[0], row[1]) if row else None
+
+    def drop_checkpoint(self, source_id: str) -> None:
+        self.conn.execute("DELETE FROM checkpoints WHERE source_id=?", (source_id,))
+
+    def snapshots_of(self, match_key: str) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT state FROM snapshots WHERE match_key=? ORDER BY video_time_ms", (match_key,)
+        )
+        return [json.loads(r[0]) for r in rows]
+
     def set_origin(self, source_id: str, origin: str) -> None:
         """What a capture session was recorded from (`device:0`, `url:<digest>`)."""
         self.conn.execute(

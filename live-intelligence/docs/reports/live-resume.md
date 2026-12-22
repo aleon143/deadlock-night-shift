@@ -253,13 +253,9 @@ Whole suite: 1,031 passed (1,004 before, plus these 27). `ruff check` and `ruff 
   launch, most of it ffmpeg probing the stream; a device has no such step.
 - **One game, one machine, four analyzers at once.** Start-up times were measured under that
   load.
-- **Start-up grows with the session.** The rebuild took about 13.5 ms per stored frame here
-  (11 ms alone, restart-test.md): 9 s after 11 minutes, 18 s after 23 minutes, so about 50 s
-  after an hour and 2.5 minutes after three hours at 1 fps. Frames wait meanwhile, but only 90
-  of them. By that rate, after about two hours of session at 1 fps (about half an hour at
-  2 fps, where 90 frames are 45 s) a restart drops so many of the oldest that the gap passes
-  12 s. Computed from the rate, not run. Rebuilding only the running match would fix it; that
-  was not attempted (the engine's state depends on the earlier games of the session).
+- **Start-up no longer grows with the session** when the saved state is used (section 7). It
+  still does in a full replay (about 9 to 13.5 ms a stored frame), the fallback when the code,
+  the registry, the corrections, the model or the settings changed since the state was saved.
 - **During catch-up the overlay is behind.** The waiting frames are published as they are
   processed, each with its own game clock: up to 22 s old for about 2 s in the test.
 - **Nothing is shown between the restart and the first processed frame** (7 to 25 s in
@@ -284,3 +280,29 @@ Whole suite: 1,031 passed (1,004 before, plus these 27). `ruff check` and `ruff 
   through HTTP).
 
 Scripts and raw output: `data/eval/resume/` (git-ignored).
+
+## 7. Resuming from a saved state (added in review, 2026-12-21)
+
+Sections 1 to 6 describe the first version, which replayed the whole session. Now a live session
+saves the analyzer's state (engine, structure tracker, minimap choice; about 60 to 125 KB, 2 to
+4 ms) every 20 frames, in the frame's own transaction, one row per session (`checkpoints`).
+`--resume` loads it and reads only the frames stored after it. Each of those was committed
+together with the rows derived from it, so nothing is written again.
+
+The state is a function of the stored frames, the code, the registry, the corrections and the
+settings. It is used only if all of those are unchanged; if not, if it cannot be read, or if the
+session had ended, the whole session is replayed as before. Loading accepts only the analyzer's
+own classes.
+
+| Check | Result |
+|---|---|
+| Seven 1080p scans joined into one session (40,712 frames, 11.4 h, 12 games, minimap, model v6), dropped at 120 random frames and resumed each time | every row of matches, events, snapshots, predictions and observations equal to an uninterrupted run (wall times and latency aside) |
+| Restoring at those 120 points | median 0.04 s, max 0.1 s |
+| At the end of that session | saved state 0.05 s, full replay 331 s |
+| Real process on a stored 10.5 h session (37,473 frames), fed the week 57 relay, started three times, SIGKILL between | first new frame stored 3.0 to 3.4 s after launch, feed unread for 2.9 to 3.9 s |
+
+The graph differed at 11 of the 120 points: after a resume it also has the running game's first
+13 points, from before its match ID was read, which a live graph drops when the ID appears.
+
+Not tested: a real camera or OBS. A code update during a broadcast makes the next resume a full
+replay, with the old limits. Scripts: `data/eval/resume/checkpoint_check.py`, `long_process.py`.

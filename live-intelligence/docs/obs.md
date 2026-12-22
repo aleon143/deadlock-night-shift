@@ -218,7 +218,9 @@ uv run python -m dlns_live.run --source device:2 --serve --resume
 - The overlay page needs no reload: it reconnects by itself (**[verified here, in Chromium]**
   earlier) and fetches the graph again; that the graph is whole after a resume is covered by a
   test of the service, **not seen** in a browser or in OBS. Until the first frame is processed
-  (7 to 25 s in the test, longer late in a long session) the service has no state to show.
+  (about 3 s after launch in the test, whatever the session's length) the service has no state
+  to show. After a code, registry or model change the whole session is replayed instead: about
+  50 s for each hour of it, so do not update the analyzer during a broadcast.
 - A shell loop can do the restart by itself (**[unverified]**; the test restarted the process
   the same way, from a script):
   `while true; do uv run python -m dlns_live.run --source device:2 --serve --resume; sleep 1; done`.
