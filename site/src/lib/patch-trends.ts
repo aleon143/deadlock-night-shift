@@ -7,8 +7,6 @@
 import type { PatchId, ScopeDimensions } from './contracts.gen';
 import { rateCell, statCell } from './entity-tables';
 import {
-  LOW_SAMPLE_GAMES,
-  isLowSample,
   summarizePlayerRows,
   summarizeTeamRows,
   type PlayerMatchRow,
@@ -75,21 +73,16 @@ interface TrendSummary {
   win_rate: Parameters<typeof rateCell>[0];
   kda: Parameters<typeof statCell>[0];
   souls_per_min: Parameters<typeof statCell>[0];
-  low_sample: boolean;
 }
 
 /**
  * Souls/min with its own sample. Abandoned games (and games without the stat) count in the
- * Games column but leave per-minute stats (§11), so the cell always shows the games it uses and
- * is flagged low sample on that n when it differs from the row's games (the row flag covers the
- * equal case).
+ * Games column but leave per-minute stats (§11), so the cell always shows the games it uses.
  */
-function soulsPerMinCell(stat: TrendSummary['souls_per_min'], games: number): ReturnType<typeof statCell> {
+function soulsPerMinCell(stat: TrendSummary['souls_per_min']): ReturnType<typeof statCell> {
   const cell = statCell(stat, 0);
   if (stat.value === null) return cell;
-  const n = `${stat.n} ${stat.n === 1 ? 'game' : 'games'}`;
-  const flagged = stat.n !== games && isLowSample(stat.n, LOW_SAMPLE_GAMES);
-  return { ...cell, sub: flagged ? `${n} · low sample` : n };
+  return { ...cell, sub: `${stat.n} ${stat.n === 1 ? 'game' : 'games'}` };
 }
 
 function trendRows<Row extends { patch_id: PatchId | null }>(
@@ -100,14 +93,13 @@ function trendRows<Row extends { patch_id: PatchId | null }>(
     const s = summarize(group.rows);
     return {
       id: group.patchId ?? 'unknown',
-      lowSample: s.low_sample,
       cells: {
         // Sorting by patch keeps the chronological order (unknown last).
         patch: { text: group.label, sort: index },
         games: s.games,
         win_rate: rateCell(s.win_rate),
         kda: statCell(s.kda, 2),
-        spm: soulsPerMinCell(s.souls_per_min, s.games),
+        spm: soulsPerMinCell(s.souls_per_min),
       },
     };
   });

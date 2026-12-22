@@ -132,7 +132,6 @@ export interface TileValue {
   n: number;
   interval: [number, number] | null;
   unavailableReason?: string;
-  lowSample: boolean;
 }
 
 export function rateTile(r: Rate): TileValue {
@@ -141,17 +140,15 @@ export function rateTile(r: Rate): TileValue {
     n: r.denominator,
     interval: r.interval ? [r.interval.low, r.interval.high] : null,
     ...(r.value === null ? { unavailableReason: reasonText(r.unavailable_reason) } : {}),
-    lowSample: r.low_sample,
   };
 }
 
-export function statTile(s: Stat, lowSampleThreshold = LOW_SAMPLE_GAMES): TileValue {
+export function statTile(s: Stat): TileValue {
   return {
     value: s.value,
     n: s.n,
     interval: null,
     ...(s.value === null ? { unavailableReason: reasonText(s.unavailable_reason) } : {}),
-    lowSample: s.value !== null && s.n < lowSampleThreshold,
   };
 }
 
@@ -186,7 +183,6 @@ export const PLAYER_COLUMNS: Column[] = [
 export function playerTableRows(rows: readonly PlayerListRow[]): TableRow[] {
   return rows.map((row) => ({
     id: String(row.player.account_id),
-    lowSample: row.low_sample,
     cells: {
       player: { text: row.player.name, href: playerHref(row.player.account_id) },
       team: teamCellOr(row.current_team, 'No team'),
@@ -346,7 +342,6 @@ export function teamTableRows(rows: PageTeams['rows']): TableRow[] {
     const aliases = otherAliases(row.team.name, row.aliases);
     return {
       id: row.team.team_id,
-      lowSample: row.record.win_rate.low_sample,
       cells: {
         team: {
           text: row.team.name,
@@ -496,7 +491,6 @@ export const PERFORMER_COLUMNS: Column[] = [
 export function performerRows(performers: readonly TopPerformer[], names: MetricNames): TableRow[] {
   return performers.map((p, i) => ({
     id: `${p.metric_id}-${p.player.account_id}-${i}`,
-    lowSample: p.stat.n < LOW_SAMPLE_GAMES,
     cells: {
       metric: names[p.metric_id] ?? p.metric_id,
       player: { text: p.player.name, href: playerHref(p.player.account_id) },
@@ -517,7 +511,6 @@ export const HERO_PICK_COLUMNS: Column[] = [
 export function heroPickRows(rows: readonly HeroPickRow[], colours?: HeroColours): TableRow[] {
   return rows.map((row) => ({
     id: String(row.hero.hero_id),
-    lowSample: row.win_rate.low_sample,
     cells: {
       hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait), ...hueOf(colours, row.hero.hero_id) },
       pick_rate: rateCell(row.pick_rate),
@@ -681,7 +674,6 @@ export const HERO_POOL_COLUMNS: Column[] = [
 export function playerHeroPoolRows(pool: PagePlayer['hero_pool'], colours?: HeroColours): TableRow[] {
   return pool.map((row) => ({
     id: String(row.hero.hero_id),
-    lowSample: row.win_rate.low_sample,
     ...hueOf(colours, row.hero.hero_id),
     cells: {
       hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait), ...hueOf(colours, row.hero.hero_id) },
@@ -703,7 +695,6 @@ export interface FormPoint {
   high: number | null;
   kda: string;
   reason: string | null;
-  lowSample: boolean;
 }
 
 /** Form by event, oldest first (the payload's order is kept; it is chronological). */
@@ -716,7 +707,6 @@ export function formPoints(form: PagePlayer['form']): FormPoint[] {
     high: row.win_rate.interval?.high ?? null,
     kda: statCell(row.kda, 2).text,
     reason: row.win_rate.value === null ? reasonText(row.win_rate.unavailable_reason) : null,
-    lowSample: row.win_rate.low_sample,
   }));
 }
 
@@ -882,7 +872,6 @@ export const TEAM_HERO_POOL_COLUMNS: Column[] = [
 export function teamHeroPoolRows(pool: PageTeam['hero_pool'], colours?: HeroColours): TableRow[] {
   return pool.map((row) => ({
     id: String(row.hero.hero_id),
-    lowSample: row.win_rate.low_sample,
     ...hueOf(colours, row.hero.hero_id),
     cells: { hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait), ...hueOf(colours, row.hero.hero_id) }, picks: row.picks, win_rate: rateCell(row.win_rate) },
   }));

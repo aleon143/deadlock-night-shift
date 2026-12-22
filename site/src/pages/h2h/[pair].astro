@@ -67,7 +67,6 @@ const rows: TableRow[] = METRICS.map(([key, label, digits]) => {
   const vb = page.comparison.team_b[key];
   return {
     id: key,
-    lowSample: (isRate(va) && va.low_sample) || (isRate(vb) && vb.low_sample),
     cells: {
       metric: label,
       a: cell(va, digits),
@@ -109,7 +108,7 @@ const rows: TableRow[] = METRICS.map(([key, label, digits]) => {
       <div class="tiles">
         {
           tiles.map(([team, r]) => (
-            <StatTile label={`${team.name} win rate`} value={r.value} digits={1} unit="%" n={r.n} interval={r.interval} unavailableReason={r.unavailableReason} lowSample={r.lowSample} />
+            <StatTile label={`${team.name} win rate`} value={r.value} digits={1} unit="%" n={r.n} interval={r.interval} unavailableReason={r.unavailableReason} />
           ))
         }
       </div>

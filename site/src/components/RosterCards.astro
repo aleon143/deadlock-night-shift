@@ -2,10 +2,8 @@
 import type { RosterCard } from '../lib/roster-cards';
 import { formatDecimal, formatInt, formatPercent } from '../lib/format';
 import { assetHref, href } from '../lib/nav';
-import LowSampleBadge from './LowSampleBadge.svelte';
 /**
- * Current roster as player cards: linked name, games with the team, win rate (low-sample badge
- * when flagged), KDA and the three most played heroes as ringed 32 px portraits. Numbers are
+ * Current roster as player cards: linked name, games with the team, win rate, KDA and the three most played heroes as ringed 32 px portraits. Numbers are
  * team-scoped. Hero colours (already lifted) only draw rings and a 1 px top edge.
  */
 interface Props {
@@ -34,7 +32,6 @@ const edge = (c: RosterCard): string | undefined => {
             <dt class="eyebrow">Win rate</dt>
             <dd class="num">
               {formatPercent(c.win_rate.value)}
-              {c.win_rate.value !== null && c.win_rate.low_sample && <LowSampleBadge compact n={c.win_rate.denominator} />}
             </dd>
           </div>
           <div>

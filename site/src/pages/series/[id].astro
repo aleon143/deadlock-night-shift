@@ -113,7 +113,6 @@ const rosterOf = (side: PageSeries['team_a']): RosterEntry[] => (needsAllGames(s
 const rosterRows = (side: PageSeries['team_a']): TableRow[] =>
   rosterOf(side).map((p) => ({
     id: String(p.player.account_id),
-    lowSample: p.win_rate.low_sample,
     cells: {
       player: { text: p.player.name, href: playerHref(p.player.account_id) },
       games: p.games,

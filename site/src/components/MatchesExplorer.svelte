@@ -17,14 +17,12 @@
     type MatchFilter,
   } from '../lib/matches-list';
   import { fetchRows } from '../lib/initial-rows';
-  import { isLowSample, LOW_SAMPLE_GAMES } from '../lib/metrics';
   import { dataUrl } from '../lib/nav';
   import { defaults, parseQuery } from '../lib/url-state';
   import DataTable from './DataTable.svelte';
   import ErrorState from './ErrorState.svelte';
   import FilterBar from './FilterBar.svelte';
   import LoadingState from './LoadingState.svelte';
-  import LowSampleBadge from './LowSampleBadge.svelte';
 
   interface Props {
     payload: Pick<PageMatches, 'rows' | 'dimensions'>;
@@ -65,7 +63,6 @@
   const columns = $derived(complete ? MATCH_COLUMNS : MATCH_COLUMNS.map((c) => ({ ...c, sortable: false })));
   const resetKey = $derived(JSON.stringify(filter));
   const rows = $derived(matchTableRows(kept));
-  const low = $derived(kept.length > 0 && isLowSample(kept.length));
 
   async function loadPlayerFacts() {
     if (playerFacts !== null || loadingFacts) return;
@@ -125,10 +122,6 @@
       {#if rowsError === null}<span class="muted">Loading the rest; sorting starts when it arrives.</span>{/if}
     {:else if !partial}
       <span class="num"><strong>{kept.length.toLocaleString('en-US')}</strong> of {total.toLocaleString('en-US')} matches</span>
-      {#if low}
-        <LowSampleBadge n={kept.length} />
-        <span class="muted">Under {LOW_SAMPLE_GAMES} games: treat rates in this scope with caution.</span>
-      {/if}
     {/if}
   </p>
 

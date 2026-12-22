@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { boardsFromRows, recordsFromRows, scopedRows, unrecordedNote } from '../src/lib/leaderboards-model';
+import { boardsFromRows, recordsFromRows, scopedRows, unrecordedNote, migrateStatQuery, offeredBoards } from '../src/lib/leaderboards-model';
 import { buildSearch, entryHref } from '../src/lib/search-index';
 import type { FactsPlayerMatch, PageLeaderboards, SearchIndex } from '../src/lib/contracts.gen';
 
@@ -200,5 +200,26 @@ describe('unrecordedNote (P4-10)', () => {
     expect(unrecordedNote('duration', 2)).toBe('2 matches without this stat are left out, not counted as 0');
     expect(unrecordedNote('biggest_swing', 1)).toBe('1 match without this stat is left out, not counted as 0');
     expect(unrecordedNote('kills', 0)).toBeNull();
+  });
+});
+
+describe('one Statistic menu (owner report 2026-12-21)', () => {
+  const metrics = ['win_rate', 'kda'];
+  const records = ['kills', 'biggest_comeback'];
+  const migrate = (search: string) => migrateStatQuery(search, metrics, records);
+
+  it('translates links from the separate Metric and Record menus', () => {
+    expect(migrate('?record=biggest_comeback&event=ns-week-03')).toBe('?event=ns-week-03&stat=biggest_comeback');
+    expect(migrate('?metric=kda&mode=average')).toBe('?mode=average&stat=kda');
+    expect(migrate('?metric=kda&record=kills')).toBe('?stat=kills'); // a record link was about the record
+    expect(migrate('?metric=kda&record=nope')).toBe('?stat=kda');
+    expect(migrate('?metric=kda&stat=win_rate')).toBe('?stat=win_rate');
+  });
+
+  it('drops the removed Games board and leaves current links alone', () => {
+    expect(migrate('?metric=games')).toBe('');
+    expect(migrate('?stat=kda')).toBeNull();
+    expect(migrate('')).toBeNull();
+    expect(offeredBoards([{ metric_id: 'games' }, { metric_id: 'kda' }] as unknown as Parameters<typeof offeredBoards>[0]).map((b) => b.metric_id)).toEqual(['kda']);
   });
 });

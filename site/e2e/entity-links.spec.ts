@@ -23,7 +23,7 @@ async function expectVisibleUnderline(link: import('@playwright/test').Locator) 
 
 const teamId = fixtureIds('team')[0];
 
-for (const path of ['/players/?min=1', '/leaderboards/', `/team/${teamId}/`]) {
+for (const path of ['/players/?min=1', '/leaderboards/?min=1', `/team/${teamId}/`]) {
   test(`${path}: a player name links to its page with a visible underline`, async ({ page }) => {
     await page.goto(path);
     await waitForIslands(page);
@@ -64,7 +64,7 @@ test('phone: a plain first-column label (a patch) wraps instead of being cut (VR
 });
 
 test('leaderboards: record bars keep the unfiltered scale under a region filter (VR-9)', async ({ page }) => {
-  await page.goto('/leaderboards/?region=APAC&record=kills');
+  await page.goto('/leaderboards/?region=APAC&stat=kills');
   await waitForIslands(page);
   const widths = await page
     .getByRole('table', { name: 'Most kills record' })

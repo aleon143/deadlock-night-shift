@@ -46,7 +46,7 @@ test.describe('F18 win probability', () => {
     if (record === undefined) return;
     const top = record.entries[0];
     if (top === undefined) return;
-    await page.goto('/leaderboards/?record=biggest_swing');
+    await page.goto('/leaderboards/?stat=biggest_swing');
     await expect(page.getByRole('cell', { name: `${top.value} pts` }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: String(top.match_id) }).first()).toBeVisible();
   });

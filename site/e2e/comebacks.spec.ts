@@ -10,7 +10,7 @@ test.describe('comebacks and throws', () => {
     const top = record?.entries[0];
     test.skip(top?.teams == null, 'no biggest-comeback record in the fixture');
     if (!top?.teams) return;
-    await page.goto('/leaderboards/?record=biggest_comeback');
+    await page.goto('/leaderboards/?stat=biggest_comeback');
     const table = page.getByRole('table', { name: 'Biggest comeback record' });
     await expect(table.getByRole('columnheader', { name: /Won from/ })).toBeVisible();
     const first = table.locator('tbody tr').first();
@@ -29,7 +29,7 @@ test.describe('comebacks and throws', () => {
     const level = board.match_comebacks.find((c) => c.match_id === 39915107);
     test.skip(level === undefined, 'match 39915107 is not in the data');
     expect(level?.value).toBe(50);
-    await page.goto('/leaderboards/?record=biggest_comeback&event=ns-week-03');
+    await page.goto('/leaderboards/?stat=biggest_comeback&event=ns-week-03');
     const row = page.getByRole('table', { name: 'Biggest comeback record' }).locator('tbody tr').filter({ hasText: '39915107' });
     await expect(row).toContainText('won');
     await expect(row).toContainText('lost');

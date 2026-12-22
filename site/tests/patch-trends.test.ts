@@ -46,13 +46,12 @@ describe('groupByPatch', () => {
 const text = (cell: unknown): string => (cell as RichCell).text;
 
 describe('player and team "By patch" rows from the fixture', () => {
-  it('player rows sum to the player page record and carry intervals and low-sample flags', () => {
+  it('player rows sum to the player page record and carry a win rate', () => {
     for (const file of readdirSync(`${DATA}pages/player`)) {
       const page = read<PagePlayer>(`pages/player/${file}`);
       const rows = playerPatchRows(playerFacts.rows, playerFacts.dimensions, page.player.account_id);
       expect(rows.reduce((n, r) => n + (r.cells.games as number), 0)).toBe(page.record.games);
       for (const r of rows) {
-        expect(r.lowSample).toBe((r.cells.games as number) < 10);
         expect(text(r.cells.win_rate)).toMatch(/%$/);
       }
     }
@@ -100,18 +99,17 @@ describe('souls/min sample (abandons leave per-minute stats, §11)', () => {
     abandoned,
   });
 
-  it('shows the souls/min n and flags it low-sample on its own n', () => {
+  it('shows the souls/min n when it differs from the games column', () => {
     const rows = Array.from({ length: 10 }, (_, i) => make(i, i === 0 ? 1 : 0));
     const [row] = playerPatchRows(rows, { ...playerFacts.dimensions, patches }, first.account_id);
     const r = must(row);
     expect(r.cells.games).toBe(10);
-    expect(r.lowSample).toBe(false);
     const spm = r.cells.spm as RichCell;
     expect(spm.text).toBe('1,000');
-    expect(spm.sub).toBe('9 games · low sample');
+    expect(spm.sub).toBe('9 games');
   });
 
-  it('shows the n without a flag when it matches the games column', () => {
+  it('shows the n when it matches the games column', () => {
     const rows = Array.from({ length: 10 }, (_, i) => make(i, 0));
     const [row] = playerPatchRows(rows, { ...playerFacts.dimensions, patches }, first.account_id);
     expect((must(row).cells.spm as RichCell).sub).toBe('10 games');

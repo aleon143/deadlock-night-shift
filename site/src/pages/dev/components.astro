@@ -24,7 +24,6 @@ import EmptyState from '../../components/EmptyState.svelte';
 import LoadingState from '../../components/LoadingState.svelte';
 import ErrorState from '../../components/ErrorState.svelte';
 import PartialDataNotice from '../../components/PartialDataNotice.svelte';
-import LowSampleBadge from '../../components/LowSampleBadge.svelte';
 import RegionChip from '../../components/RegionChip.svelte';
 import FinalBadge from '../../components/FinalBadge.svelte';
 import PlayersExplorer from '../../components/PlayersExplorer.svelte';
@@ -138,7 +137,7 @@ const rate = (n: number, d: number, low: boolean) => ({ value: n / d, numerator:
 const kdaStat = (v: number, n: number) => ({ value: v, n }) as RosterCard['kda'];
 const galleryCards: RosterCard[] = [
   { account_id: 1, name: 'Full card', games: 24, win_rate: rate(15, 24, false), kda: kdaStat(2.84, 24), heroes: galleryHeroes.slice(0, 3).map((h) => ({ ...h, games: h.picks })) },
-  { account_id: 2, name: 'Low sample', games: 3, win_rate: rate(2, 3, true), kda: kdaStat(1.5, 3), heroes: [{ hero_id: 3, name: 'No accent', portrait: galleryPortrait, games: 2 }, { hero_id: 4, name: 'No portrait', portrait: null, games: 1 }] },
+  { account_id: 2, name: 'Few games', games: 3, win_rate: rate(2, 3, true), kda: kdaStat(1.5, 3), heroes: [{ hero_id: 3, name: 'No accent', portrait: galleryPortrait, games: 2 }, { hero_id: 4, name: 'No portrait', portrait: null, games: 1 }] },
   { account_id: 3, name: 'No games', games: 0, win_rate: unknownRate, kda: { value: null, n: 0, unavailable_reason: 'no_games' } as unknown as RosterCard['kda'], heroes: [] },
 ];
 const galleryLeader = (name: string) => ({ team_id: name, name, series_wins: 4, series_losses: 1 });
@@ -505,10 +504,10 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
       <div class="tiles">
         <StatTile label="Win rate" value={(vesper.wins / vesper.games) * 100} display={`${((vesper.wins / vesper.games) * 100).toFixed(1)}`} unit="%" n={vesper.games} interval={vesperCi} />
         <StatTile label="Souls per minute" value={1218.4} digits={1} unit="souls/min" n={38} delta={84.2} deltaLabel="vs. event average" />
-        <StatTile label="Deaths" value={0} unit="per game" n={1} lowSample />
+        <StatTile label="Deaths" value={0} unit="per game" n={1} />
         <StatTile label="Mid boss control" value={null} n={38} unavailableReason="Mid boss events not recorded for this event" />
         <StatTile label="Damage per minute" value={1004.4} digits={1} n={38} delta={-61.5} deltaLabel="vs. role average" />
-        <StatTile label="Win rate" value={71.4} display="71.4" unit="%" n={7} interval={wilson(5, 7)} lowSample />
+        <StatTile label="Win rate" value={71.4} display="71.4" unit="%" n={7} interval={wilson(5, 7)} />
       </div>
       <div class="tiles" data-testid="hue-tiles" style="--tile-hue: #C93C26; margin-top: var(--space-3)">
         <StatTile label="Win rate · hero-tinted" value={58.3} display="58.3" unit="%" n={24} interval={wilson(14, 24)} />
@@ -561,11 +560,6 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
             <SideBadge side="sapphire" label="Team Focus" won />
             <SideBadge side="amber" size="sm" />
             <SideBadge side="sapphire" size="sm" />
-          </div>
-          <h3 class="sub-h">Low-sample flag</h3>
-          <div class="row-wrap">
-            <LowSampleBadge n={4} />
-            <LowSampleBadge compact />
           </div>
           <p class="caption">Sides differ by shape (diamond / circle) and label as well as hue.</p>
           <h3 class="sub-h">Region chips</h3>
@@ -986,7 +980,7 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
             </>
           ))
         }
-        <h3 class="sub-h">Roster cards · full card, low sample, no games (rings in hero colours; top edge in the first hero's colour or the theme accent)</h3>
+        <h3 class="sub-h">Roster cards · full card, few games, no games (rings in hero colours; top edge in the first hero's colour or the theme accent)</h3>
         <div class="banner-frame" data-roster-cards>
           <RosterCardsView cards={galleryCards} team="Team Alpha" colours={galleryColours} />
         </div>
@@ -1025,7 +1019,7 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
         <Disclosure summary="Show roster history" open>
           <p>The same component, starting open.</p>
         </Disclosure>
-        <h3 class="sub-h">MatchesExplorer · URL-bound filters, sample-size line with low-sample flag, table</h3>
+        <h3 class="sub-h">MatchesExplorer · URL-bound filters, sample-size line, table</h3>
         <MatchesExplorer client:visible payload={{ rows: exampleMatches.rows, dimensions: exampleMatches.dimensions }} filters={exampleFilters} />
       </div>
     </section>

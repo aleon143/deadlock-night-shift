@@ -16,7 +16,6 @@
     interval?: [number, number] | null;
     /** Why the value is unavailable, e.g. "Not recorded before patch 11-14". */
     unavailableReason?: string;
-    lowSample?: boolean;
     /** Signed change vs. comparison scope; shown with arrow and sign. */
     delta?: number | null;
     deltaLabel?: string;
@@ -31,7 +30,6 @@
     nLabel = 'games',
     interval = null,
     unavailableReason = 'Not available for this scope',
-    lowSample = false,
     delta = null,
     deltaLabel = 'vs. scope average',
   }: Props = $props();
@@ -81,14 +79,6 @@
   <div class="foot">
     {#if n !== undefined}
       <span class="n num">n = {n.toLocaleString('en-US')} {nLabel}</span>
-    {/if}
-    {#if lowSample && !unavailable}
-      <span class="low">
-        <svg aria-hidden="true" viewBox="0 0 12 12" width="10" height="10">
-          <path d="M6 1 11 10.5H1Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-        </svg>
-        Low sample
-      </span>
     {/if}
   </div>
 </div>
@@ -159,11 +149,5 @@
   }
   .foot:empty {
     display: none;
-  }
-  .low {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--warning);
   }
 </style>

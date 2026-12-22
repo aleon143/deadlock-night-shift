@@ -20,6 +20,8 @@
   import LoadingState from './LoadingState.svelte';
   import {
     boardsFromRows,
+    migrateStatQuery,
+    offeredBoards,
     recordsFromRows,
     scopedRows,
     unrecordedNote,
@@ -44,11 +46,17 @@
 
   // svelte-ignore state_referenced_locally
   const { boards: defaultBoards, records: defaultRecords, min_games_default: minDefault } = payload;
+  const offered = offeredBoards(defaultBoards);
+  // One menu for every statistic and one table under it, so a choice always changes what is on
+  // screen (owner report 2026-12-21: the records table sat below a 25-row leaderboard).
   const pickers: FilterDef[] = [
     {
-      key: 'metric',
-      label: 'Metric',
-      options: defaultBoards.map((b) => ({ value: b.metric_id, label: b.name })),
+      key: 'stat',
+      label: 'Statistic',
+      options: [
+        ...offered.map((b) => ({ value: b.metric_id, label: b.name, group: 'Player leaderboards' })),
+        ...defaultRecords.map((r) => ({ value: r.record_id, label: r.name, group: 'Single-game records' })),
+      ],
     },
     {
       key: 'mode',
@@ -58,19 +66,27 @@
         { value: 'total', label: 'Total' },
       ],
     },
-    {
-      key: 'record',
-      label: 'Record',
-      options: defaultRecords.map((r) => ({ value: r.record_id, label: r.name })),
-    },
   ];
+  // Before FilterBar mounts and reads the URL.
+  // svelte-ignore state_referenced_locally
+  if (typeof window !== 'undefined' && !pinned) {
+    const search = migrateStatQuery(window.location.search, offered.map((b) => b.metric_id), defaultRecords.map((r) => r.record_id));
+    if (search !== null) window.history.replaceState(window.history.state, '', `${window.location.pathname}${search}${window.location.hash}`);
+  }
   // svelte-ignore state_referenced_locally
   const filters = [...pickers, ...playerFilterDefs(dimensions, minDefault)];
   const schema = schemaFromFilters(filters);
 
   let params = $state<Record<string, string | number>>({});
   const query = $derived(playerQuery(params, minDefault));
-  const isDefault = $derived(query.isDefaultScope && query.minGames === minDefault);
+  const isRecord = $derived(defaultRecords.some((r) => r.record_id === params.stat));
+  // Which rankings a board has never depends on the scope, so the exported board answers this
+  // before any facts load. A board without the chosen mode falls back to the one it has.
+  const modes = $derived(offered.find((b) => b.metric_id === params.stat) ?? (offered[0] as Board));
+  const mode = $derived<Mode>(params.mode === 'total' ? (modes.total ? 'total' : 'average') : modes.average ? 'average' : 'total');
+  /** Min games is the threshold of an average ranking; totals and single-game records have none. */
+  const usesMin = $derived(!isRecord && mode === 'average');
+  const isDefault = $derived(query.isDefaultScope && (!usesMin || query.minGames === minDefault));
   let facts = $state<FactsPlayerMatch | null>(null);
   // svelte-ignore state_referenced_locally
   let status = $state<'ready' | 'loading' | 'error'>(pinned ?? 'ready');
@@ -99,11 +115,21 @@
         ),
   );
 
-  const board = $derived(boards.find((b) => b.metric_id === params.metric) ?? (boards[0] as Board));
-  const record = $derived(records.find((r) => r.record_id === params.record) ?? (records[0] as BoardRecord));
-  // A board without the chosen mode falls back to the one it has.
-  const mode = $derived<Mode>(
-    params.mode === 'total' ? (board.total ? 'total' : 'average') : board.average ? 'average' : 'total',
+  const board = $derived(boards.find((b) => b.metric_id === params.stat) ?? (offeredBoards(boards)[0] as Board));
+  const record = $derived(records.find((r) => r.record_id === params.stat) ?? (records[0] as BoardRecord));
+  /** Menus that would do nothing for the chosen statistic. */
+  const hidden = $derived([...(isRecord || !modes.average || !modes.total ? ['mode'] : []), ...(usesMin ? [] : ['min'])]);
+  /** Glossary entry behind "How it's counted"; plain single-game counts need none. */
+  const howTo = $derived(
+    !isRecord
+      ? mode === 'total'
+        ? 'leaderboard_total'
+        : board.metric_id
+      : record.record_id === 'biggest_swing'
+        ? 'win_probability_swing'
+        : record.record_id === 'biggest_comeback'
+          ? 'comeback'
+          : undefined,
   );
   const ranking = $derived(mode === 'average' ? board.average : board.total);
 
@@ -132,7 +158,6 @@
   const rankRows = $derived<TableRow[]>(
     (ranking?.entries ?? []).map((entry) => ({
       id: String(entry.player.account_id),
-      lowSample: entry.low_sample,
       cells: {
         rank: entry.rank,
         player: { text: entry.player.name, href: playerHref(entry.player.account_id) },
@@ -250,16 +275,15 @@
 </script>
 
 <div class="explorer">
-  <FilterBar {filters} label={filterLabel} howTo={mode === 'total' ? 'leaderboard_total' : board.metric_id} />
+  <FilterBar {filters} label={filterLabel} {howTo} {hidden} primary={['stat', 'mode']} />
   {#if view === 'loading'}
     <LoadingState variant="table" rows={6} label="Recomputing leaderboards for this scope" />
   {:else if view === 'error'}
     <ErrorState detail={failure || `GET ${factsUrl} failed`} />
-  {:else}
+  {:else if !isRecord}
     <section class="block" aria-labelledby="{id}-board-h">
       <h2 id="{id}-board-h" class="heading">
         {board.name} · {mode === 'average' ? 'average' : 'total'}
-        {#if (mode === 'average' ? board.total : board.average) === null}<span class="only">(only {mode === 'average' ? 'an average' : 'a total'} exists)</span>{/if}
       </h2>
       <DataTable
         id="{id}-board"
@@ -273,8 +297,9 @@
         emptyMessage={mode === 'average' ? 'Lower the minimum games or widen the scope.' : 'Widen the scope.'}
       />
     </section>
+  {:else}
     <section class="block" aria-labelledby="{id}-record-h">
-      <h2 id="{id}-record-h" class="heading">Records · {record.name}</h2>
+      <h2 id="{id}-record-h" class="heading">{record.name} · single game</h2>
       <DataTable
         id="{id}-record"
         caption="{record.name} record"
@@ -305,12 +330,5 @@
   .heading {
     margin: 0;
     font-size: var(--text-lg);
-  }
-  .only {
-    margin-left: var(--space-2);
-    font-family: var(--font-body);
-    font-size: var(--text-sm);
-    font-weight: 400;
-    color: var(--text-muted);
   }
 </style>

@@ -53,7 +53,6 @@ test.describe('source notes and per-patch trends', () => {
     await expect(table.locator('tbody tr').first()).toBeVisible();
     const games = await table.locator('tbody tr td:nth-child(2)').allInnerTexts();
     expect(games.reduce((n, t) => n + Number(t.replace(/\D/g, '')), 0)).toBe(player.record.games);
-    await expect(table).toContainText('Low sample');
     await expectNoSeriousViolations(page);
 
     const team = player.current_team;

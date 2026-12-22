@@ -259,7 +259,7 @@
     {
       "metric_id": "hero_win_rate",
       "name": "Hero win rate",
-      "definition": "Wins \u00f7 picks; under 10 picks is low sample.",
+      "definition": "Wins \u00f7 picks.",
       "formula": "\u03a3 wins / \u03a3 picks",
       "unit": "proportion",
       "eligibility": [

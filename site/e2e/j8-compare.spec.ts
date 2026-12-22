@@ -81,10 +81,9 @@ test.describe('J8 compare two players', () => {
     await expect(page).toHaveURL(new RegExp(`event=${sharedEvent.event_id}`));
     await expect(page).toHaveURL(/min=1/);
     await expect(page.getByTestId('compare-percentiles').getByText(/\d+(st|nd|rd|th) percentile/).first()).toBeVisible();
-    // Ranked with a pool of 1+, yet under 10 games: each value still says "low sample" in text.
+    // Ranked with a pool of 1+, yet under 10 games: each value shows its games.
     const winRateRow = page.getByRole('table', { name: `${A.name} vs ${B.name}` }).getByRole('row', { name: /^Win rate/ });
-    await expect(winRateRow).toContainText('low sample');
-    await expect(page.getByTestId('compare-percentiles').getByText(/low sample \(\d+ games?\)/).first()).toBeVisible();
+    await expect(winRateRow).toContainText(/\d+ games?/);
     const scopedGames = facts.rows.filter((row) => row.account_id === A.account_id && row.event_id === sharedEvent.event_id).length;
     await expect(page.getByTestId('compare-games-a')).toHaveText(String(scopedGames));
     const before = await snapshot(page);

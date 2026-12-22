@@ -10,38 +10,59 @@
     label?: string;
     /** Glossary entry (`metric_id`) behind the "How it's counted" link at the end of the scope line. */
     howTo?: string;
+    /** Keys that do not apply to the current view: no control and no scope pill, value kept. */
+    hidden?: readonly string[];
+    /** Keys always on screen; on phones the others open with "More filters". Default: all of them. */
+    primary?: readonly string[];
   }
-  let { filters, label = 'Filters', howTo }: Props = $props();
+  let { filters, label = 'Filters', howTo, hidden = [], primary }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const schema = schemaFromFilters(filters);
-  let state = $state<Record<string, string | number>>(defaults(schema));
+  let values = $state<Record<string, string | number>>(defaults(schema));
+  let expanded = $state(false);
   const uid = $props.id();
 
   const active = $derived(
     filters
-      .map((f) => ({ f, value: String(state[f.key]) }))
+      .map((f) => ({ f, value: String(values[f.key]) }))
       .filter(({ f, value }) => value !== (f.options[0]?.value ?? '')),
   );
 
+  const shown = $derived(filters.filter((f) => !hidden.includes(f.key)));
+  /** "More filters" comes right before the controls it opens, so Tab reaches them next. */
+  const lastPrimary = $derived(primary === undefined ? -1 : shown.findLastIndex((f) => primary.includes(f.key)));
+  const pills = $derived(active.filter(({ f }) => !hidden.includes(f.key)));
+
+  /** Options in order, split where the group changes; ungrouped filters give one plain run. */
+  function groups(f: FilterDef): { label: string | undefined; options: FilterDef['options'] }[] {
+    const out: { label: string | undefined; options: FilterDef['options'] }[] = [];
+    for (const o of f.options) {
+      const last = out[out.length - 1];
+      if (last && last.label === o.group) last.options.push(o);
+      else out.push({ label: o.group, options: [o] });
+    }
+    return out;
+  }
+
   function readUrl() {
-    state = parseQuery(window.location.search, schema);
+    values = parseQuery(window.location.search, schema);
   }
 
   function writeUrl() {
-    const search = mergeQuery(window.location.search, state, schema);
+    const search = mergeQuery(window.location.search, values, schema);
     const url = `${window.location.pathname}${search}${window.location.hash}`;
     window.history.replaceState(window.history.state, '', url);
-    window.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: { ...state } }));
+    window.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: { ...values } }));
   }
 
   function set(key: string, value: string) {
-    state = { ...state, [key]: value };
+    values = { ...values, [key]: value };
     writeUrl();
   }
 
   function reset() {
-    state = defaults(schema);
+    values = defaults(schema);
     writeUrl();
   }
 
@@ -51,7 +72,7 @@
 
   onMount(() => {
     readUrl();
-    window.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: { ...state } }));
+    window.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: { ...values } }));
     const onPop = () => readUrl();
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -59,31 +80,40 @@
 </script>
 
 <form class="bar" role="search" aria-label={label} onsubmit={(e) => e.preventDefault()}>
-  <div class="fields">
-    {#each filters as f (f.key)}
-      <div class="field">
+  <div class="fields" class:folded={primary !== undefined && !expanded}>
+    {#each shown as f, i (f.key)}
+      <div class="field" class:extra={primary !== undefined && !primary.includes(f.key)}>
         <label for="{uid}-{f.key}">{f.label}</label>
-        <span class="select-wrap" class:set={String(state[f.key]) !== f.options[0]?.value}>
+        <span class="select-wrap" class:set={String(values[f.key]) !== f.options[0]?.value}>
           <select
             id="{uid}-{f.key}"
             name={f.key}
-            value={String(state[f.key])}
+            value={String(values[f.key])}
             onchange={(e) => set(f.key, e.currentTarget.value)}
           >
-            {#each f.options as o (o.value)}
-              <option value={o.value}>{o.label}</option>
+            {#each groups(f) as g, gi (gi)}
+              {#if g.label}
+                <optgroup label={g.label}>
+                  {#each g.options as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
+                </optgroup>
+              {:else}
+                {#each g.options as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
+              {/if}
             {/each}
           </select>
           <svg aria-hidden="true" viewBox="0 0 10 6" width="10" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
         </span>
       </div>
+      {#if i === lastPrimary}
+        <button type="button" class="btn more" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>{expanded ? 'Fewer filters' : 'More filters'}</button>
+      {/if}
     {/each}
     <button type="button" class="btn reset" onclick={reset} disabled={active.length === 0}>Reset</button>
   </div>
   <p class="summary" aria-live="polite">
-    {#if active.length > 0}
+    {#if pills.length > 0}
       <span class="muted">Scope:</span>
-      {#each active as { f, value } (f.key)}
+      {#each pills as { f, value } (f.key)}
         <span class="pill"><span class="muted">{f.label}</span> {optionLabel(f, value)}</span>
       {/each}
     {/if}
@@ -159,6 +189,17 @@
   }
   .reset {
     margin-left: auto;
+  }
+  .more {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .more {
+      display: inline-flex;
+    }
+    .folded .extra {
+      display: none;
+    }
   }
   .summary {
     display: flex;

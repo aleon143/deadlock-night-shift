@@ -1,7 +1,6 @@
 ---
 /**
- * Glossary (plan §12): every metric's definition, formula, unit, eligibility and low-sample
- * threshold, from `pages/glossary.json`. Each entry has an anchor (`#<metric_id>`) so other
+ * Glossary (plan §12): every metric's definition, formula, unit and eligibility, from `pages/glossary.json`. Each entry has an anchor (`#<metric_id>`) so other
  * pages can link a metric to its formula.
  */
 import AppShell from '../../layouts/AppShell.astro';
@@ -75,10 +74,6 @@ const entries = glossary.entries.filter((e) => !isRatingTerm({ term: e.name, id:
                 <div>
                   <dt>Counts</dt>
                   <dd>{e.eligibility.map((s) => STATUS_TEXT[s]).join(' and ')}</dd>
-                </div>
-                <div>
-                  <dt>Low sample</dt>
-                  <dd>{e.low_sample_threshold === null ? 'No threshold' : `Flagged under ${e.low_sample_threshold} games`}</dd>
                 </div>
                 <div>
                   <dt>Source</dt>

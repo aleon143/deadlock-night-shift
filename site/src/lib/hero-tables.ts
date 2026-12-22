@@ -54,7 +54,6 @@ export function heroTableRows(rows: readonly HeroListRow[], colours?: HeroColour
     const hue = colours?.get(row.hero.hero_id);
     return {
       id: String(row.hero.hero_id),
-      lowSample: row.low_sample,
       ...(hue ? { hue } : {}),
       cells: {
         hero: { text: row.hero.name, href: heroHref(row.hero.hero_id), portrait: assetHref(row.hero.portrait), ...(hue ? { hue } : {}) },
@@ -132,7 +131,6 @@ export function trendPoints(rows: readonly HeroTrendRow[]): FormPoint[] {
     high: row.win_rate.interval?.high ?? null,
     kda: statCell(row.kda, 2).text,
     reason: row.win_rate.value === null ? reasonText(row.win_rate.unavailable_reason) : null,
-    lowSample: row.win_rate.low_sample,
   }));
 }
 
@@ -148,7 +146,6 @@ export const TREND_COLUMNS = (label: string): Column[] => [
 export function trendRows(rows: readonly HeroTrendRow[]): TableRow[] {
   return rows.map((row, index) => ({
     id: 'event' in row ? row.event.event_id : (row.patch.value?.patch_id ?? `unknown-${index}`),
-    lowSample: row.win_rate.low_sample,
     cells: {
       label: 'event' in row ? { text: row.event.name, href: eventHref(row.event.event_id) } : { text: trendLabel(row) },
       picks: row.picks,
@@ -172,7 +169,6 @@ export const TOP_PLAYER_COLUMNS: Column[] = [
 export function topPlayerRows(rows: PageHero['top_players']): TableRow[] {
   return rows.map((row) => ({
     id: String(row.player.account_id),
-    lowSample: row.low_sample,
     cells: {
       player: { text: row.player.name, href: playerHref(row.player.account_id) },
       games: row.games,
