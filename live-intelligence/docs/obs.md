@@ -202,7 +202,8 @@ if one says `FAIL`. Then it prints the overlay address. Look at the debug page o
 cannot tell the OBS camera from another one. If the analyzer dies it is started again at once on
 the same session; if it hangs, after 6 s for a device and 20 s for a stream. If the camera is
 off it keeps trying. A stream that ends has 5 minutes to come back, unless its playlist says that
-the broadcast is over. A session that cannot be
+the broadcast is over; the same 5 minutes hold for a stream that stands still. Until then the last
+seconds of a stream may be stored more than once when no game is on. A session that cannot be
 resumed three times in a row is given up for a new one. Ctrl-C or closing the terminal stops everything; if the
 launcher itself is killed, the analyzer stops too. `--source-id <name>` names the session.
 

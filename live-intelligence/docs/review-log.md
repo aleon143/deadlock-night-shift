@@ -554,3 +554,15 @@ regression test; A, C and D were also repeated with the reviewer's scripts.
 | E | P2 | A session named after `--` is never resumed | Confirmed. `live --source-id`; options the launcher sets are refused after `--` | Fixed |
 | - | <P2 | Left-out frames publish nothing, so the launcher could take the analyzer for hung | Confirmed. An `idle` state is published | Fixed |
 | - | <P2 | A second Ctrl-C skips the clean-up | Confirmed by reading | Fixed |
+
+## Fixes of Claude round 2, Claude round 3 ([report](reviews/live-intelligence-claude-r3.md))
+
+Reviewed: 2a490a4. A, B, E and the notes resolved; C and D partial. No P1. This was the last of three
+rounds: the fixes below have regression tests but were not reviewed again.
+
+| # | Sev | Finding | Response | Status |
+|---|---|---|---|---|
+| C | P2 | A playlist that is no longer written to, without an end marker, is still restarted for ever | Confirmed. The 5-minute deadline also counts stalls of a stream | Fixed |
+| 1 | P2 | The analyzer stays when its output went with the launcher | Confirmed. The signal is sent first | Fixed |
+| 2 | P2 | A cut-off playlist reply ends the launcher | Confirmed. Any failure to read it means "not over" | Fixed |
+| - | <P2 | `nohup` no longer protects the launcher; `Rejoin` counts frames instead of seconds; a flaky test | Confirmed | Fixed |

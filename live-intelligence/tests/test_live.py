@@ -12,6 +12,7 @@ import pytest
 
 from dlns_live import live
 from dlns_live.db.store import Store
+from dlns_live.run import origin_for
 
 SOURCE = "device:7"
 ACTOR = textwrap.dedent(
@@ -36,10 +37,10 @@ def play(tmp_path):
     """Runs a supervisor whose analyzer plays `parts` in turn; returns the starts it saw."""
     db, log, count = tmp_path / "live.sqlite", tmp_path / "log", tmp_path / "count"
 
-    def store_frame(session, ago=1.0):
+    def store_frame(session, source, ago=1.0):
         s = Store(db)
-        s.add_source(session, "device", None)
-        s.set_origin(session, SOURCE)
+        s.add_source(session, live.source_id_for(source)[1], None)
+        s.set_origin(session, origin_for(source))
         s.put_observation({
             "source_id": session, "video_time_ms": 5000, "run_id": "r", "processed_at": "2026",
             "match_key": None, "in_game": 0, "clock_status": None, "game_time_s": None,
@@ -49,7 +50,15 @@ def play(tmp_path):
         s.close()
 
     def go(
-        parts, *, source_works=True, end_wait_s=0.0, over=False, stores=True, ago=1.0, resume=False
+        parts,
+        *,
+        source_works=True,
+        end_wait_s=0.0,
+        over=False,
+        source=SOURCE,
+        stores=True,
+        ago=1.0,
+        resume=False,
     ):
         waits, children = [], []
 
@@ -58,7 +67,7 @@ def play(tmp_path):
             part = parts[len(children)]
             children.append(session)
             if stores:
-                store_frame(session, ago)
+                store_frame(session, source, ago)
             return [sys.executable, "-c", ACTOR, str(log), str(count), part, session, str(resume)]
 
         def published():
@@ -67,7 +76,7 @@ def play(tmp_path):
 
         works = source_works if callable(source_works) else lambda: source_works
         s = live.Supervisor(
-            SOURCE, db, command, published, source_works=works,
+            source, db, command, published, source_works=works,
             sleep=lambda x: (waits.append(x) if x != 0.01 else None, time.sleep(min(x, 0.01))),
             poll_s=0.01, stall_s=1.0, end_wait_s=end_wait_s, steady_s=0.1, start_s=5.0,
             resume_start_s=5.0, over=lambda: over,
@@ -134,6 +143,18 @@ def test_a_playlist_that_ended_but_stays_up_is_given_up(play, capsys):
     assert "it did not come back: done" in capsys.readouterr().out
 
 
+def test_a_stream_that_stands_still_is_given_up_but_a_camera_is_not(play, capsys):
+    url = "http://127.0.0.1:9/live.m3u8"
+    starts, _ = play(["hangs"] * 50, end_wait_s=3.0, source=url)
+    assert 2 <= len(starts) <= 4 and "stands still: done" in capsys.readouterr().out
+    # One stall, then a run that works: the broadcast goes on.
+    starts, _ = play(["hangs", "ends"], source=url)
+    assert starts[-1][1] == "True" and "stands still" not in capsys.readouterr().out
+    before = len(starts)
+    starts, _ = play(["hangs"] * 5 + ["ends"], end_wait_s=0.0)
+    assert len(starts) - before == 6
+
+
 def test_a_broadcast_that_says_it_is_over_is_not_waited_for(play, capsys):
     starts, _ = play(["ends"], end_wait_s=60.0, over=True)
     assert len(starts) == 1 and "the broadcast is over" in capsys.readouterr().out
@@ -165,7 +186,28 @@ def test_playlist_over_reads_the_end_marker(tmp_path, last, over):
     assert not live.playlist_over("device:2")
 
 
-def test_an_analyzer_stops_when_its_launcher_is_gone(tmp_path):
+@pytest.mark.parametrize(
+    "reply",
+    [b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nff\r\n#EXTM3U", b"nonsense\r\n\r\n"],
+)
+def test_a_broken_playlist_reply_is_no_end(reply):
+    import socket
+    import threading
+
+    with socket.create_server(("127.0.0.1", 0)) as server:
+
+        def answer():
+            conn, _ = server.accept()
+            with conn:
+                conn.recv(4096)
+                conn.sendall(reply)
+
+        threading.Thread(target=answer, daemon=True).start()
+        assert not live.playlist_over(f"http://127.0.0.1:{server.getsockname()[1]}/x.m3u8")
+
+
+@pytest.mark.parametrize("output", [None, subprocess.PIPE])  # a pipe breaks with the launcher
+def test_an_analyzer_stops_when_its_launcher_is_gone(tmp_path, output):
     child = (
         "import os, sys, threading, time\n"
         "from dlns_live.run import stop_with_parent\n"
@@ -179,12 +221,15 @@ def test_an_analyzer_stops_when_its_launcher_is_gone(tmp_path):
         f"subprocess.Popen([sys.executable, '-c', {child!r}], start_new_session=True)\n"
         "time.sleep(60)"
     )
-    p = subprocess.Popen([sys.executable, "-c", launcher])
-    end = time.monotonic() + 20
+    p = subprocess.Popen([sys.executable, "-c", launcher], stdout=output, stderr=output)
+    end = time.monotonic() + 60
     while not (tmp_path / "pid").exists() and time.monotonic() < end:
         time.sleep(0.05)
     time.sleep(0.3)
     p.kill()
+    if output:
+        p.stdout.close()
+        p.stderr.close()
     p.wait()
     while not (tmp_path / "said").exists() and time.monotonic() < end:
         time.sleep(0.05)

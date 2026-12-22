@@ -74,8 +74,8 @@ class Rejoin:
 
     BACK_S = 30.0  # how far back a stream may start, and how wrong the estimate may be
     OTHER_GAME_S = 120  # further behind than this is another game
-    HOLD_MAX = 120  # frames left out before giving up
-    UNREADABLE_MAX = 30  # of those, in a row and in game without a clock
+    HOLD_MAX_S = 120.0  # frames left out before giving up
+    UNREADABLE_MAX_S = 30.0  # of those, in a row and in game without a clock
     CLOCK_SHORT_S = 90.0  # more real time than this beyond the game time: not one stretch
     AGREE = 3  # readings that must run together, and more than half of the last `RECENT`
     RECENT = 10
@@ -85,7 +85,7 @@ class Rejoin:
         self.last_v, self.period_s = last_v, period_s  # the last stored frame
         self.shift: float | None = None  # set once the frames are placed
         self._began: float | None = None
-        self._held = self._unreadable = 0
+        self._held = self._unreadable = 0.0  # seconds
         self._read: deque[tuple[float, int]] = deque(maxlen=self.RECENT)
 
     def place(self, v: float, in_game: bool, clock: int | None) -> float | None:
@@ -101,15 +101,16 @@ class Rejoin:
         if not in_game:
             self.last_v = max(v, nearest)
             return self.last_v
-        self._held += 1
+        self._held += self.period_s
         if clock is None:
-            self._unreadable += 1
+            self._unreadable += self.period_s
             at = None
         else:
-            self._unreadable = 0
+            self._unreadable = 0.0
             self._read.append((v, clock))
             at = self._by_clock(v, clock)
-        if at is None and self._held <= self.HOLD_MAX and self._unreadable <= self.UNREADABLE_MAX:
+        waited = self._held > self.HOLD_MAX_S or self._unreadable > self.UNREADABLE_MAX_S
+        if at is None and not waited:
             return None
         at = max(v if at is None else at, nearest)
         self.shift = at - v

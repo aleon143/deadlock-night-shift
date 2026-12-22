@@ -697,6 +697,13 @@ def test_rejoin_leaves_the_rest_to_the_estimate():
     assert r.place(380.0, True, 5) == 401.0
 
 
+def test_rejoin_counts_seconds_not_frames():
+    r = Rejoin(1799, 400.0, 400.0, 0.1)  # 10 fps, 14 s shown again
+    kept = [(k, v) for k in range(200) if (v := r.place(402.0 + k / 10, True, 1786 + k // 10))]
+    # From the last tenth of the stored second on: ten equal readings look like a pause.
+    assert kept[0] == (139, pytest.approx(400.1)) and len(kept) == 61
+
+
 def test_an_ended_stream_session_goes_on_without_writing_over_itself(restart):
     first = first_game()
     record(restart.db, first, ended=(base := clocks(ago=20.0)), source_id=STREAM,

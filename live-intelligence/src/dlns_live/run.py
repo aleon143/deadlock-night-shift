@@ -196,8 +196,9 @@ def stop_with_parent(parent: int, poll_s: float = 1.0, wait_s: float = 10.0) -> 
     camera, the port and the session: end as by Ctrl-C, or at once if that does not work."""
     while os.getppid() == parent:
         time.sleep(poll_s)
-    print("the launcher is gone: stopping", flush=True)
     os.kill(os.getpid(), signal.SIGINT)
+    with contextlib.suppress(Exception):  # the output may have gone with the launcher
+        print("the launcher is gone: stopping", flush=True)
     time.sleep(wait_s)
     os._exit(1)
 

@@ -272,6 +272,14 @@ class Supervisor:
                         say("it did not come back: done")
                         return 0
                     what, worked = "is needed again", True
+                elif what.startswith("published nothing") and self.kind == "live":
+                    # The analyzer hangs, or the stream does: a playlist that is no longer
+                    # written to stays up and gives its last segments to every new run.
+                    if until is None:
+                        until = time.monotonic() + self.end_wait_s
+                    elif self.over() or time.monotonic() >= until:
+                        say("the stream stands still: done")
+                        return 0
                 failed = 0 if worked else failed + 1
                 say(f"the analyzer {what}; starting it again")
                 self.sleep(BACKOFF_S[min(failed, len(BACKOFF_S) - 1)])
@@ -304,7 +312,7 @@ def playlist_over(source: str) -> bool:
             with urllib.request.urlopen(url, timeout=5) as r:
                 lines = r.read(4_000_000).decode(errors="replace").splitlines()
                 url = r.url
-        except (OSError, ValueError):
+        except Exception:  # whatever a server that is going down answers
             return False
         if not lines or not lines[0].startswith("#EXTM3U"):
             return False
@@ -395,8 +403,9 @@ def main(argv: list[str] | None = None) -> int:
     def terminate(*_) -> None:
         raise KeyboardInterrupt
 
-    for sig in (signal.SIGTERM, signal.SIGHUP):  # SIGHUP: the terminal was closed
-        signal.signal(sig, terminate)
+    signal.signal(signal.SIGTERM, terminate)
+    if signal.getsignal(signal.SIGHUP) != signal.SIG_IGN:  # ignored under nohup
+        signal.signal(signal.SIGHUP, terminate)  # the terminal was closed
     return supervisor.run(args.resume)
 
 
