@@ -140,7 +140,7 @@
 </script>
 
 <div class="explorer">
-  <FilterBar {filters} label={filterLabel} howTo="win_rate" />
+  <FilterBar {filters} label={filterLabel} howTo="win_rate" primary={['min', 'event']} />
   {#if view === 'loading'}
     <LoadingState variant="table" rows={6} label={partial ? 'Loading all players' : 'Recomputing players for this scope'} />
   {:else if view === 'error'}
@@ -156,6 +156,7 @@
     <DataTable
       {id}
       caption="Players"
+      captionLevel={2}
       {note}
       {columns}
       rows={shown}

@@ -28,6 +28,8 @@
     /** Rows per page; 0 disables pagination. */
     pageSize?: number;
     hideCaption?: boolean;
+    /** Heading level of the visible caption: 2 when the table sits right under the page title. */
+    captionLevel?: 2 | 3;
     emptyTitle?: string;
     emptyMessage?: string;
     /** Scroll container height so the header can stick (CSS length). */
@@ -56,6 +58,7 @@
     initialSort = null,
     pageSize = 25,
     hideCaption = false,
+    captionLevel = 3,
     emptyTitle = 'No rows',
     emptyMessage = 'Nothing matches the current filters.',
     maxHeight = '70vh',
@@ -208,7 +211,7 @@
            counts, so it always shows (Codex phase 4 r1). -->
       {#if !hideCaption || note}
         <div>
-          {#if !hideCaption}<h3 class="dt-caption" id="{id}-caption">{#if captionLead && caption.startsWith(captionLead.text)}<a class="entity" href={captionLead.href}>{captionLead.text}</a>{caption.slice(captionLead.text.length)}{:else}{caption}{/if}</h3>{/if}
+          {#if !hideCaption}<svelte:element this={`h${captionLevel}`} class="dt-caption" id="{id}-caption">{#if captionLead && caption.startsWith(captionLead.text)}<a class="entity" href={captionLead.href}>{captionLead.text}</a>{caption.slice(captionLead.text.length)}{:else}{caption}{/if}</svelte:element>{/if}
           {#if note}<p class="dt-note" id="{id}-note">{note}</p>{/if}
         </div>
       {/if}
@@ -814,6 +817,10 @@
   }
 
   @media (max-width: 640px) {
+    /* A hero pool stays on one line: squeezed, it made every roster row five lines tall. */
+    .items {
+      flex-wrap: nowrap;
+    }
     /* Phones: the sticky first column takes at most 45 % of the screen, so the stats stay
        reachable (Codex visual refresh r1). The name keeps one line and ends in an ellipsis
        (its link text and title stay whole; a label without a link wraps instead); an alias stacks under it. */
@@ -863,6 +870,8 @@
     }
     .more-toggle {
       display: inline-flex;
+      flex: none;
+      white-space: nowrap;
     }
     .secondary {
       display: none;

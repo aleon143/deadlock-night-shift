@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { PagePlayer, PageSeries, SourceNotes } from '../src/lib/contracts.gen';
 import { expectNoSeriousViolations, waitForIslands } from './entity-helpers';
-import { fixture, fixtureIds } from './journey-utils';
+import { FULL_DATA, fixture, fixtureIds } from './journey-utils';
 
 // Phase 5 task 3: a disputed match shows its source note, coverage lists every note, a player's
 // and a team's "By patch" table renders, and a first series' roster falls back to all games.
@@ -65,6 +65,7 @@ test.describe('source notes and per-patch trends', () => {
   });
 
   test("a first series' roster shows all counted games and says so", async ({ page }) => {
+    test.skip(FULL_DATA, 'asserts the committed fixture slice');
     const series = fixture<PageSeries>('pages/series/shift06-apac-finals.json');
     await page.goto('/series/shift06-apac-finals/');
     await waitForIslands(page);

@@ -252,7 +252,8 @@ export function filterMatches(
 /** Columns of the matches table (§12: date, event, stage, series score, teams, winner, duration, patch). */
 export const MATCH_COLUMNS: Column[] = [
   { key: 'date', label: 'Date', title: 'Start date (UTC); links to the match', sortable: true, defaultDirection: 'descending' },
-  { key: 'event', label: 'Event', kind: 'entity', sortable: true },
+  // Secondary, so a phone shows who played next to the date.
+  { key: 'event', label: 'Event', kind: 'entity', sortable: true, priority: 'secondary' },
   { key: 'stage', label: 'Stage', sortable: true, priority: 'secondary' },
   { key: 'amber', label: 'Amber', title: 'Team on the Amber side', kind: 'entity', sortable: true },
   { key: 'sapphire', label: 'Sapphire', title: 'Team on the Sapphire side', kind: 'entity', sortable: true },

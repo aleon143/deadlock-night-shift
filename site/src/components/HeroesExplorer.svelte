@@ -101,7 +101,7 @@
 </script>
 
 <div class="explorer">
-  <FilterBar {filters} label={filterLabel} howTo="pick_rate" />
+  <FilterBar {filters} label={filterLabel} howTo="pick_rate" primary={['event', 'patch']} />
   {#if view === 'loading'}
     <LoadingState variant="table" rows={6} label="Recomputing heroes for this scope" />
   {:else if view === 'error'}
@@ -110,6 +110,7 @@
     <DataTable
       {id}
       caption="Heroes"
+      captionLevel={2}
       {note}
       columns={HERO_COLUMNS}
       rows={shown}

@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 import type { PageMatches } from '../src/lib/contracts.gen';
-import { fixture, waitForIslands } from './journey-utils';
+import { FULL_DATA, fixture, waitForIslands } from './journey-utils';
 
 // Clarity: green winner, red loser, everywhere a result is shown (computed colours).
 const WIN = 'rgb(90, 209, 154)'; // --win
@@ -96,6 +96,7 @@ test.describe('result colours', () => {
   });
 
   test('series page: recent form has three wins in green and one loss in red', async ({ page }) => {
+    test.skip(FULL_DATA, 'asserts the committed fixture slice');
     // Fixture: Buff Enjoyers 1 win; Abrahams won, lost, won.
     await page.goto('/series/ns-week-04-eu-finals/');
     await waitForIslands(page);

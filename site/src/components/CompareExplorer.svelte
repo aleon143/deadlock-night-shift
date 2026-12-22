@@ -72,6 +72,10 @@
   // svelte-ignore state_referenced_locally
   let status = $state<'ready' | 'loading' | 'error'>(pinned ?? (givenFacts ? 'ready' : 'loading'));
   let failure = $state('');
+  /** The URL's players are known: before that, a shared comparison must not say "Choose two players". */
+  let urlRead = $state(false);
+  /** Nobody is picked yet: the prompt needs no facts, so it does not wait for them. */
+  const nobodyPicked = $derived(urlRead && !pinned && !ids.a && !ids.b);
 
   const view = $derived(
     facts === null ? null : comparePlayers(facts, query.filter, ids, directory, heroNames, query.minGames, heroPortraits),
@@ -91,8 +95,11 @@
       : `Percentiles need ${view.minGames}+ games`,
   );
 
+  let requested = false;
+  /** Loads the facts (about 240 KB gzipped) once: for players in the URL, or when a picker gets focus. */
   async function ensureFacts() {
-    if (facts !== null || pinned || status === 'error') return;
+    if (requested || facts !== null || pinned) return;
+    requested = true;
     try {
       const response = await fetch(factsUrl);
       if (!response.ok) throw new Error(`GET ${factsUrl} → ${response.status}`);
@@ -108,19 +115,24 @@
     if (gallery) return;
     query = playerQuery(parseQuery(window.location.search, schema), PERCENTILE_MIN_GAMES);
     ids = parseQuery(window.location.search, COMPARE_PLAYER_SCHEMA);
+    urlRead = true;
+    if (ids.a || ids.b) void ensureFacts();
   }
 
   function setPlayer(slot: CompareSlot, accountId: number) {
     ids = { ...ids, [slot]: accountId };
     if (gallery) return;
+    void ensureFacts();
     const search = mergeQuery(window.location.search, ids, COMPARE_PLAYER_SCHEMA);
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${search}${window.location.hash}`);
   }
 
   onMount(() => {
     readUrl();
-    void ensureFacts();
-    if (gallery) return;
+    if (gallery) {
+      void ensureFacts();
+      return;
+    }
     window.addEventListener(FILTER_EVENT, readUrl);
     window.addEventListener('popstate', readUrl);
     return () => {
@@ -134,9 +146,9 @@
 </script>
 
 <div class="compare">
-  {#if !gallery}<FilterBar {filters} label="Comparison scope" howTo="percentile" />{/if}
+  {#if !gallery}<FilterBar {filters} label="Comparison scope" howTo="percentile" primary={['min', 'event']} />{/if}
 
-  <div class="pickers">
+  <div class="pickers" onfocusin={() => void ensureFacts()}>
     {#each SLOTS as slot (slot)}
       <div class="slot" data-slot={slot}>
         <PlayerPicker
@@ -162,7 +174,9 @@
     {/each}
   </div>
 
-  {#if status === 'loading'}
+  {#if status === 'loading' && nobodyPicked}
+    <EmptyState title="Choose two players" message="Search two players above." />
+  {:else if status === 'loading'}
     <LoadingState variant="table" rows={8} label="Loading player facts" />
   {:else if status === 'error'}
     <ErrorState detail={failure || `GET ${factsUrl} failed`} />

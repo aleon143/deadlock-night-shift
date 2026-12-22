@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { PageHero, PageMatch } from '../src/lib/contracts.gen';
 import { expectNoSeriousViolations } from './entity-helpers';
-import { fixture, fixtureIds, waitForIslands } from './journey-utils';
+import { fixture, fixtureIds, openFilters, waitForIslands } from './journey-utils';
 
 // J6 (plan §17): match → hero page → top player. The match and hero are read from the fixture:
 // the first match with a hero that has a top player.
@@ -59,6 +59,7 @@ test.describe('J6 match → hero → top player', () => {
     await expect(table.locator('tbody tr').first()).toBeVisible();
     await expectNoSeriousViolations(page);
 
+    await openFilters(page);
     await page.getByLabel('Side').selectOption('amber');
     await expect(page).toHaveURL(/[?&]side=amber/);
     await expect(table.locator('tbody tr').first()).toBeVisible();

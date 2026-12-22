@@ -1,7 +1,7 @@
 /** Home standings: one block per event of the newest ISO week (`current_events`), newest first. */
 import { expect, test } from '@playwright/test';
 import type { PageHome } from '../src/lib/contracts.gen';
-import { expectNoSeriousA11yViolations, fixture } from './journey-utils';
+import { FULL_DATA, expectNoSeriousA11yViolations, fixture } from './journey-utils';
 
 test('home shows a standings block per event of the newest week, each linking its event', async ({ page }) => {
   const home = fixture<PageHome>('pages/home.json');
@@ -27,6 +27,7 @@ test('home shows a standings block per event of the newest week, each linking it
 });
 
 test('the fixture week renders #06 APAC then #68, each with its own heading, tables and link', async ({ page }) => {
+  test.skip(FULL_DATA, 'asserts the committed fixture slice');
   // The committed fixture holds two real events of 2026-W50: shift06-apac (12-11) and ns-week-68 (12-09).
   const home = fixture<PageHome>('pages/home.json');
   expect(home.current_events.map((e) => e.event.event_id)).toEqual(['shift06-apac', 'ns-week-68']);
