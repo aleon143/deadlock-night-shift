@@ -108,7 +108,7 @@ test.describe('hero, team, coverage, glossary, credits', () => {
       await page.goto(path);
       await expect(page.locator('footer a[href="https://dlns.slmn.gg"]').first()).toBeVisible();
     }
-    // Credited twice: games dlns-stats does not list, and drafts.
+    // Credited twice: the games added from it, and drafts.
     await expect(page.getByRole('main').getByRole('link', { name: 'SLMN.GG' })).toHaveCount(2);
   });
 });

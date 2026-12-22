@@ -216,8 +216,8 @@ hand in reviewed CSV files.
   from, read from the public
   [dlns-stats-site repository](https://github.com/Jonesyboy07/dlns-stats-site) (MIT,
   Copyright (c) 2025 DLNS Stats) and its week pages. Thank you.
-- **[SLMN.GG](https://dlns.slmn.gg)** (tournament record): teams, rounds and match ids of games
-  dlns-stats does not list, such as the APAC shifts and week 69.
+- **[SLMN.GG](https://dlns.slmn.gg)** (tournament record): teams, rounds and match ids of the games
+  added from it: APAC shifts, week 69 and some qualifiers.
 - **[deadlock-api](https://deadlock-api.com)**: match metadata, hero data, patch history and
   Steam display names, and the official hero art it serves (portraits, hero cards and
   backgrounds, copies pinned in `data/assets/heroes/`).
@@ -244,7 +244,7 @@ profile links.
 
 The code and the exported JSON data files are under the [MIT licence](LICENSE); credit
 deadlock-api (match data), dlns-stats (tournament schedules, series and match ids) and SLMN.GG
-(hero bans and drafts, and the games dlns-stats does not list) when you
+(hero bans and drafts, and the games added from it) when you
 reuse the data. Tournament metadata derived from dlns-stats is used under its MIT licence
 (above). The hero artwork is not covered by the MIT licence: the files pinned in
 `data/assets/heroes/` and exported beside the data in `data/heroes/` (portraits, cards and

@@ -114,8 +114,8 @@ the GitHub web editor or locally:
 
 **When dlns-stats is behind**, SLMN.GG (the source of the drafts) usually has the week: every
 match with its teams, round, best-of and score, and the match id of each game as
-`replay_code`. Discovery does not read it. On 2026-12-21 dlns-stats ended at 2026-12-11, and
-week 69, APAC shifts 01 to 05 and 07 and some qualifiers came from SLMN.GG by hand (source
+`replay_code`. Discovery does not read it. (dlns-stats' match list also shows APAC games that its week pages,
+which discovery reads, do not.) On 2026-12-21 dlns-stats ended at 2026-12-11, and week 69, APAC shifts 01 to 05 and 07 and some qualifiers came from SLMN.GG by hand (source
 `manual`, `source_ref` `SLMN.GG match <record id>`). Rosters settle the sides of known teams;
 for teams new to the registry, compare the six picks SLMN.GG lists per team with the heroes of
 each side in the archived match, and the recorded winner with the match result. Leave out Street
