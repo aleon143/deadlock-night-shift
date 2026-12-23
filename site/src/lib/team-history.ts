@@ -4,7 +4,7 @@
  * disclosure; there is no second list of the same series.
  */
 import type { SeriesSummary } from './contracts.gen';
-import { STAGE_LABEL, eventHref, formatDate, playerHref, seriesOutcome, teamHref } from './entity-tables';
+import { SERIES_STATUS, STAGE_LABEL, eventHref, formatDate, playerHref, seriesOutcome, teamHref } from './entity-tables';
 import { href, teamLogoCell } from './nav';
 import type { Column, TableRow } from './table-types';
 
@@ -36,7 +36,10 @@ export function teamSeriesRows(series: readonly SeriesSummary[], teamId: string)
         cells: {
           date: { text: s.first_start_time === null ? 'No date' : formatDate(s.first_start_time), href: href(`series/${s.series_id}/`), sort: s.first_start_time },
           // An awarded series was not decided by its score, which can be 0–0.
-          result: { text: RESULT_TEXT[outcome], sub: awarded ? 'awarded' : `${own}–${theirs}`, ...(outcome === 'none' ? {} : { outcome }) },
+          result:
+            outcome === 'none' && (s.status === 'scheduled' || s.status === 'in_progress')
+              ? { text: SERIES_STATUS[s.status] }
+              : { text: RESULT_TEXT[outcome], sub: awarded ? 'awarded' : `${own}–${theirs}`, ...(outcome === 'none' ? {} : { outcome }) },
           opponent: { text: opponent.name, href: teamHref(opponent.team_id), ...teamLogoCell(opponent) },
           event: { text: s.event.name, href: eventHref(s.event.event_id), ...(s.stage === 'other' ? {} : { sub: STAGE_LABEL[s.stage] }) },
           mvp: s.mvp ? { text: s.mvp.player.name, href: playerHref(s.mvp.player.account_id), ...(s.mvp.estimated ? { sub: 'est.' } : {}) } : null,

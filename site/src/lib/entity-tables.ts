@@ -576,7 +576,7 @@ export interface SeriesView {
   mvp: SeriesSummary['mvp'];
 }
 
-const SERIES_STATUS: Record<SeriesSummary['status'], string> = {
+export const SERIES_STATUS: Record<SeriesSummary['status'], string> = {
   scheduled: 'Scheduled',
   in_progress: 'In progress',
   completed: 'Completed',

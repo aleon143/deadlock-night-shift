@@ -34,6 +34,13 @@ describe('teamSeriesRows', () => {
     expect(row?.cells.result).toEqual({ text: 'No result', sub: '2–1' });
   });
 
+  it('an upcoming or running series says so instead of "No result"', () => {
+    for (const [status, text] of [['scheduled', 'Scheduled'], ['in_progress', 'In progress']] as const) {
+      const [row] = teamSeriesRows([at(2, { winner: null, result_source: 'none', status })], 'abrahams');
+      expect(row?.cells.result).toEqual({ text });
+    }
+  });
+
   it('says an awarded series was awarded instead of a score that does not decide it', () => {
     const [row] = teamSeriesRows([at(2, { result_source: 'awarded', score: { team_a: 0, team_b: 0 } })], 'abrahams');
     expect(row?.cells.result).toEqual({ text: 'Won', sub: 'awarded', outcome: 'won' });

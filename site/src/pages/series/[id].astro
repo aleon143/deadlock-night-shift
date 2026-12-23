@@ -39,7 +39,7 @@ import {
 import { formatInt } from '../../lib/format';
 import { assetHref, href } from '../../lib/nav';
 import type { Column, TableRow } from '../../lib/table-types';
-import { gameCards } from '../../lib/series-games';
+import { earlierSeriesShown, gameCards } from '../../lib/series-games';
 import { needsAllGames, rosterFromFacts, seriesScopeText, type RosterEntry } from '../../lib/series-roster';
 
 export function getStaticPaths() {
@@ -137,11 +137,9 @@ const windowText = (side: PageSeries['team_a']): string =>
     : `${ROSTER_SOURCE[side.roster_source]} · ${windowDates(side.window.from, side.window.to)}`;
 const sides = [page.team_a, page.team_b] as const;
 const scopeText = seriesScopeText(going);
-// Ungrouped eligible games are in the game record, so they count as a prior meeting too.
-/** The latest earlier series; the head-to-head page lists them all. */
-const EARLIER_SHOWN = 3;
 const earlier = page.head_to_head.series;
-const earlierShown = h2hHref ? earlier.slice(0, EARLIER_SHOWN) : earlier;
+const earlierShown = earlierSeriesShown(earlier, h2hHref !== null);
+// Ungrouped eligible games are in the game record, so they count as a prior meeting too.
 const firstMeeting = isFirstMeeting(page.head_to_head.series, h2h.games);
 const sections = sectionLinks([
   { id: 'h-games', label: 'Games' },

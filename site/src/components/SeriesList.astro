@@ -15,7 +15,7 @@ import SeriesMvpLine from './SeriesMvpLine.astro';
 import { href } from '../lib/nav';
 
 interface Props {
-  series: SeriesSummary[];
+  series: readonly SeriesSummary[];
   /** Accessible name of the list. */
   label: string;
   /** Heading level of each card title. */

@@ -28,7 +28,7 @@ See [Credits](#credits).
   and where it falls short.
 - **Players**: record, per-minute averages with sample sizes, hero pool, form by patch and by
   event, teams over time and full match history.
-- **Teams**: record, match history, roster history, series list, hero pool, objective habits (first guardian,
+- **Teams**: record, match history, roster history, hero pool, objective habits (first guardian,
   mid boss, soul lead at 12:00), comebacks and throws, bans and side split, with head-to-head pages for every
   pair that has met.
 - **Events and series**: a recap of the night (each region's winner and MVP, the biggest comeback, the

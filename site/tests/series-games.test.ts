@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { PageMatch, PageSeries } from '../src/lib/contracts.gen';
-import { gameCards } from '../src/lib/series-games';
+import { earlierSeriesShown, gameCards } from '../src/lib/series-games';
 
 const load = <T>(path: string): T =>
   JSON.parse(readFileSync(resolve(process.cwd(), 'tests/fixtures/data/pages', path), 'utf-8')) as T;
@@ -41,5 +41,17 @@ describe('gameCards', () => {
     const [card] = gameCards(series, unnamed);
     expect(card?.teams).toEqual([]);
     expect(card?.winner).toBe(`${first.winner?.name} won`);
+  });
+});
+
+describe('earlierSeriesShown', () => {
+  it('keeps the latest three when a head-to-head page lists them all', () => {
+    expect(earlierSeriesShown([], true)).toEqual([]);
+    expect(earlierSeriesShown([1, 2, 3], true)).toEqual([1, 2, 3]);
+    expect(earlierSeriesShown([1, 2, 3, 4, 5], true)).toEqual([1, 2, 3]);
+  });
+
+  it('keeps all of them when there is no such page', () => {
+    expect(earlierSeriesShown([1, 2, 3, 4, 5], false)).toEqual([1, 2, 3, 4, 5]);
   });
 });
