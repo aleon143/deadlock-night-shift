@@ -2,8 +2,9 @@
 
 Eligibility (see ``docs/how-it-works/data.md``): ``match_mode == Ranked``,
 ``game_mode == Normal``, a decided match, and lobby ``average_badge >= 110``
-(Eternus; badge = tier * 10 + subrank, tier 11 is the top tier). The filter is applied server-side and re-checked on every payload client-side; a
-payload whose eligibility cannot be established is rejected and counted, never kept.
+(Eternus; badge = tier * 10 + subrank, tier 11 is the top tier). The filter is applied
+server-side and re-checked on every payload client-side; a payload whose
+eligibility cannot be established is rejected and counted, never kept.
 
 Layout under ``<data_root>/api_highrank/<stratum>/``::
 
