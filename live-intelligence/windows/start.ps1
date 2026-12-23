@@ -1,8 +1,8 @@
 # Starts the live win probability for a show and keeps it running. Ctrl-C stops it.
-#   windows\start.cmd            a show
-#   windows\start.cmd -Practice  a recording: kept apart from real evenings
-#   windows\start.cmd -Resume    go on with the last session after everything was closed
-#   windows\start.cmd -Check     only check the set-up
+#   start.cmd            a show
+#   start.cmd -Practice  a recording: kept apart from real evenings
+#   start.cmd -Resume    go on with the last session after everything was closed
+#   start.cmd -Check     only check the set-up
 param(
     [switch]$Practice,
     [switch]$Resume,
@@ -11,26 +11,30 @@ param(
     [string]$Source = 'obs'      # or device:<n>, from: uv run python -m dlns_live.live --cameras
 )
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $project = Split-Path $PSScriptRoot -Parent
-$repo = Split-Path $project -Parent
 Set-Location $project
 # A program that setup has just installed is on the path of later sign-ins only.
 $env:Path += ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
     [Environment]::GetEnvironmentVariable('Path', 'User')
 
-# The current teams and matches, from the dashboard's branch; this one's own copy is old.
-$folder = Join-Path $project 'data\registry'
-$registry = Join-Path $folder 'data\nightshift'
-$archive = Join-Path $project 'data\registry.tar'
-New-Item -ItemType Directory -Force $folder | Out-Null
-git -C $repo fetch --quiet origin main
-if ($LASTEXITCODE -eq 0) { git -C $repo archive -o $archive FETCH_HEAD data/nightshift }
-if ($LASTEXITCODE -eq 0) { & "$env:SystemRoot\System32\tar.exe" -xf $archive -C $folder }
-if ($LASTEXITCODE -eq 0) { Write-Host '[start] teams and matches are up to date' }
-elseif (Test-Path (Join-Path $registry 'games.csv')) {
-    Write-Host '[start] WARNING: teams and matches could not be updated; using the last ones'
+# The current teams and matches, from the dashboard's public registry. All files or none.
+$registry = Join-Path $project 'data\registry'
+$new = Join-Path $project 'data\registry-new'
+New-Item -ItemType Directory -Force $registry, $new | Out-Null
+try {
+    foreach ($name in 'games', 'series', 'teams', 'team_aliases', 'patches') {
+        Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -OutFile "$new\$name.csv" "https://raw.githubusercontent.com/aleon143/deadlock-night-shift/main/data/nightshift/$name.csv"
+    }
+    if (-not ((Get-Content "$new\games.csv" -TotalCount 1) -match 'match_id')) { throw 'not a list of matches' }
+    Copy-Item "$new\*.csv" $registry -Force
+    Write-Host '[start] teams and matches are up to date'
 }
-else { throw 'teams and matches could not be downloaded: check the internet connection' }
+catch {
+    if (-not (Test-Path "$registry\games.csv")) { throw "teams and matches could not be downloaded: $_" }
+    Write-Host "[start] WARNING: teams and matches could not be updated, using the last ones ($_)"
+}
 if ($Prepare) { return }
 
 $env:DLNS_REGISTRY_DIR = $registry
@@ -38,5 +42,5 @@ $options = @('--source', $Source)
 if ($Practice) { $options += @('--db', (Join-Path $project 'data\practice.sqlite')) }
 if ($Resume) { $options += '--resume' }
 if ($Check) { $options += '--check' }
-uv run --locked python -m dlns_live.live @options
+uv run --locked --no-dev python -m dlns_live.live @options
 exit $LASTEXITCODE

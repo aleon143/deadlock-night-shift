@@ -33,51 +33,47 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run pytest -q -p no:cacheprovider -m "not network and not footage"
 
-  # What docs/show-day.md asks of a new PC, in the PowerShell that every Windows has. There is no
-  # OBS and no model here, so it must end with "NOT READY" and refuse to start.
-  setup:
+  # What docs/show-day.md and docs/windows-manual-setup.md ask of a new PC, with the ZIP it gets, in the
+  # PowerShell that every Windows has. No OBS here, so the start must say so; the model is a stand-in.
+  package:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Set up from nothing
+      - name: Build the ZIP and unpack it
         shell: powershell
         run: |
-          Get-Content live-intelligence/windows/setup.ps1 -Raw | iex 6>&1 | Tee-Object -Variable said
-          if (-not ("$said" -match 'NOT READY: the model is missing')) { throw 'unexpected end' }
-          if (-not (Test-Path $HOME/deadlock-night-shift/live-intelligence/data/registry/data/nightshift/games.csv)) { throw 'no registry' }
-      - name: Again, with a model in Downloads
-        shell: powershell
-        run: |
-          New-Item -ItemType Directory -Force $HOME/Downloads/v6 | Out-Null
-          Set-Content $HOME/Downloads/v6/manifest.json '{}'
-          Get-Content live-intelligence/windows/setup.ps1 -Raw | iex 6>&1 | Tee-Object -Variable said
-          if (-not ("$said" -match '\] READY')) { throw 'the model was not taken' }
-      - name: Start without OBS
+          winget install --id astral-sh.uv -e --accept-source-agreements --accept-package-agreements | Out-Null
+          $env:Path += ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+          git fetch --depth 1 origin main
+          cd live-intelligence
+          New-Item -ItemType Directory -Force models/v6 | Out-Null
+          Set-Content models/v6/manifest.json '{}'
+          uv run --locked python scripts/make_package.py --registry-ref FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Expand-Archive data/package/night-shift-live.zip $HOME/one
+          Expand-Archive data/package/night-shift-live.zip $HOME
+      - name: 1-setup.cmd and 2-start.cmd
         shell: cmd
         run: |
-          call live-intelligence\windows\start.cmd -Check > said.txt 2>&1
+          cd /d %USERPROFILE%\one\night-shift-live
+          call 1-setup.cmd > said.txt 2>&1
+          type said.txt
+          findstr /c:"] READY" said.txt || exit /b 1
+          findstr /c:"up to date" said.txt || exit /b 1
+          call 2-start.cmd -Check > said.txt 2>&1
           set code=%errorlevel%
           type said.txt
           if %code%==0 exit /b 1
           findstr /c:"no OBS Virtual Camera found" said.txt
-
-  # The commands of docs/windows-manual-setup.md, taken from the page itself (steps 2 to 6).
-  manual-setup:
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - name: Type every command of the page
+      - name: Every command of the manual guide
         shell: powershell
         run: |
+          $env:Path += ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
           $page = Get-Content live-intelligence/docs/windows-manual-setup.md -Raw
           $blocks = [regex]::Matches($page, '(?s)```powershell\r?\n(.*?)```') | ForEach-Object { $_.Groups[1].Value }
-          if ($blocks.Count -ne 7) { throw "the page has $($blocks.Count) blocks" }
-          New-Item -ItemType Directory -Force $HOME/Downloads/v6 | Out-Null
-          Set-Content $HOME/Downloads/v6/manifest.json '{}'
-          foreach ($i in 0..4) {
+          if ($blocks.Count -ne 6) { throw "the page has $($blocks.Count) blocks" }
+          foreach ($i in 0..3) {
             foreach ($line in $blocks[$i].Trim() -split '\r?\n') {
               Write-Host "> $line"
               $global:LASTEXITCODE = 0
@@ -85,9 +81,13 @@ jobs:
               if (-not $? -or $LASTEXITCODE -ne 0) { throw "failed: $line" }
             }
           }
-          foreach ($file in 'models/v6/manifest.json', 'data/registry/data/nightshift/games.csv') {
-            if (-not (Test-Path $file)) { throw "missing: $file" }
-          }
-          Invoke-Expression $blocks[5] | Tee-Object -Variable said
+          Invoke-Expression $blocks[4] | Tee-Object -Variable said
           if (-not ("$said" -match 'no OBS Virtual Camera found')) { throw 'unexpected answer' }
+          exit 0
+      - name: The setup script straight from the web
+        shell: powershell
+        run: |
+          Remove-Item $HOME/night-shift-live -Recurse -Force
+          Get-Content live-intelligence/windows/setup.ps1 -Raw | iex 6>&1 | Tee-Object -Variable said
+          if (-not ("$said" -match 'NOT READY: the model is missing')) { throw 'unexpected end' }
           exit 0

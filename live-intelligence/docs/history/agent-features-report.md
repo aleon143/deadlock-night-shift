@@ -1,8 +1,8 @@
 # Model-features agent report (2026-12-19, branch `research/li-features`)
 
 Every number comes from `python -m dlns_live.ml.ablation` (validation, written to
-[reports/model-eval-ablation.md](reports/model-eval-ablation.md)) or `scripts/ml_report.py
---name v3 --context elo_diff` ([reports/model-eval.md](reports/model-eval.md) §3b). Features
+[reports/model-eval-ablation.md](../reports/model-eval-ablation.md)) or `scripts/ml_report.py
+--name v3 --context elo_diff` ([reports/model-eval.md](../reports/model-eval.md) §3b). Features
 were chosen on the DLNS **validation** split (105 matches); test (102 matches) was read once
 afterwards and is exploratory (it had already been seen under three earlier designs). Paired
 differences are candidate minus v2 recipe, 95 % match-level bootstrap intervals; label source

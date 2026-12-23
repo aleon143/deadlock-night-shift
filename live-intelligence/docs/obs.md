@@ -35,7 +35,7 @@ uv run python -m dlns_live.serve.replay --file overlay/sample/state_sample.jsonl
 | `/events` | Server-Sent Events: `state` on every snapshot, `heartbeat` every second |
 
 With the real analyzer the pipeline starts the same server itself (see
-`docs/agent-serve-report.md`, "API for the pipeline").
+`docs/history/agent-serve-report.md`, "API for the pipeline").
 
 ## 2. Add the overlay as a Browser Source
 

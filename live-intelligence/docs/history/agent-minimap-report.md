@@ -1,6 +1,6 @@
 # Minimap agent report
 
-Branch `research/li-minimap`, 2026-12-19. Details and all tables: [minimap.md](minimap.md).
+Branch `research/li-minimap`, 2026-12-19. Details and all tables: [minimap.md](../minimap.md).
 
 ## Delivered
 

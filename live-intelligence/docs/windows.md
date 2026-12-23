@@ -20,17 +20,13 @@ On macOS `--reader portable` uses the Windows reader for `dlns_live.run`.
 
 ## Set up
 
-[show-day.md](show-day.md) is the checklist for the broadcast PC. In short: the folder `v6` from the Mac
-(`live-intelligence/models/`; models are not in Git) goes into Downloads, then in PowerShell
+`uv run python scripts/make_package.py` makes `data/package/night-shift-live.zip`: program, model, current teams
+and matches, and the two guides for the broadcast PC, [show-day.md](show-day.md) (checklist) and
+[windows-manual-setup.md](windows-manual-setup.md) (the same by hand). On the PC, `1-setup.cmd` installs uv and
+Microsoft's Visual C++ runtime if they are missing, then Python and the packages. `2-start.cmd` updates teams and
+matches, finds the OBS camera by its name (`--source obs`) and starts.
 
-```powershell
-irm https://raw.githubusercontent.com/aleon143/deadlock-night-shift/research/live-intelligence/live-intelligence/windows/setup.ps1 | iex
-```
-
-does the setup ([the same by hand](windows-manual-setup.md)): it installs what is missing (Git, uv, Microsoft's Visual C++ runtime, which the text reader needs),
-downloads the project into the user folder and fetches the current teams and matches. GitHub's Windows machine runs
-this same script on every change. `windows\start.cmd` starts a show; it updates teams and matches, and finds
-the OBS camera by its name (`--source obs`).
+GitHub's Windows machine builds the ZIP, sets it up and types the commands of the manual guide on every change.
 
 ## The test on a real PC (about an hour)
 

@@ -7,16 +7,10 @@ broadcast itself is not affected.
 ## Once: set up the PC
 
 - [ ] A current OBS is installed (tested with 33 on a Mac), canvas and output **1920x1080** (*Settings → Video*).
-- [ ] The folder `v6` from the Mac is in this PC's **Downloads** (from
-      `live-intelligence/models/` there; it holds one small file).
-- [ ] In PowerShell, paste this line and wait for **READY**:
-
-  ```powershell
-  irm https://raw.githubusercontent.com/aleon143/deadlock-night-shift/research/live-intelligence/live-intelligence/windows/setup.ps1 | iex
-  ```
-
-      Rather type every step yourself? Follow [windows-manual-setup.md](windows-manual-setup.md) instead.
-
+- [ ] Copy `night-shift-live.zip` to the PC. Right-click it → *Properties* → tick **Unblock** if it is there
+      (Windows marks downloaded files) → *Extract All* into your user folder.
+- [ ] Double-click `1-setup.cmd` in the new folder and wait for **READY** (a few minutes; Windows may ask
+      for permission once). Rather do it by hand? [windows-manual-setup.md](windows-manual-setup.md)
 - [ ] **A clean game scene.** One OBS scene with the game and all league graphics (team names, clock,
       match ID in the bottom right corner), **without** the overlay.
 - [ ] **The on-air scene** contains that clean scene as a source, and above it a **Browser** source:
@@ -24,14 +18,11 @@ broadcast itself is not affected.
       becomes active* on.
 - [ ] Virtual camera (gear next to *Start Virtual Camera*): output type **Scene**, the **clean** scene.
 
-The program is in `deadlock-night-shift\live-intelligence\windows` in your user folder. Below,
-"start" means double-clicking `start.cmd` there.
-
 ## Once: test it with a recording (about two hours)
 
 - [ ] Play a recorded show with two or more games in the clean scene, and let OBS **stream or record**
       as on a real show.
-- [ ] Open PowerShell in the `windows` folder and run `.\start.cmd -Practice`, before the first draft.
+- [ ] Before the first draft, open PowerShell, type `cd $HOME\night-shift-live` and then `.\2-start.cmd -Practice`.
 - [ ] `http://127.0.0.1:8765/debug/` shows the game picture with teams, clock, souls and kills.
 - [ ] The card shows the right teams and score in **both** games, also after the teams change sides.
 - [ ] In Task Manager, end the `python.exe` that uses the most processor time: the card is back by
@@ -48,11 +39,11 @@ Send back: the text of the black window, the processor load, and the time of any
 
 1. [ ] Start OBS, then **Start Virtual Camera**.
 2. [ ] **Hide** the overlay source.
-3. [ ] Start. Wait for `running`. Every line above it says `ok` (a `warn` about a picture that does not
+3. [ ] Double-click `2-start.cmd`. Wait for `running`. Every line above it says `ok` (a `warn` about a picture that does not
        move is fine while nothing plays).
 4. [ ] The debug page shows the clean scene.
 
-First game (start **before the draft**; a start after 0:30 of game time leaves the kill count incomplete):
+First game (the program must run **before the draft**; a start after 0:30 of game time leaves the kill count incomplete):
 
 5. [ ] Look at the card in a browser on this PC, not on air: `http://127.0.0.1:8765/overlay/?bg=dark`
 6. [ ] Teams, clock, souls and kills agree with the game. Then show the overlay source.
@@ -71,7 +62,7 @@ stop the virtual camera.
 | *Reading unreliable* for longer than a minute | Is the clean scene complete and 1080p? See the debug page |
 | `no OBS Virtual Camera found` | Restart OBS and start its virtual camera once |
 | `port … is in use` | Another black window is still open: close it |
-| The black window was closed | `.\start.cmd -Resume` within 30 minutes goes on with the same game |
+| The black window was closed | In PowerShell: `cd $HOME\night-shift-live`, then `.\2-start.cmd -Resume`. Within 30 minutes it goes on with the same game |
 
 The number is an estimate: weakest in the first ten minutes, and sometimes the favourite loses. The
 "Experimental" label can be removed by adding `?experimental=0` to the overlay address.

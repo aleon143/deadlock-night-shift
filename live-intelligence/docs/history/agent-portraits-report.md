@@ -1,6 +1,6 @@
 # Agent report: portrait state (contract §6.3)
 
-Branch `research/li-portraits`. Details, tables and method in [portraits.md](portraits.md).
+Branch `research/li-portraits`. Details, tables and method in [portraits.md](../portraits.md).
 
 ## Built
 
