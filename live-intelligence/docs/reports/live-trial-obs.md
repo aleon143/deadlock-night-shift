@@ -66,3 +66,22 @@ Reproduce (OBS playing the VOD, virtual camera started as above):
 
     uv run python -m dlns_live.run --source device:2 --serve \
         --db data/live_trial/obs_full.db --fresh
+
+## Again with the current code (2026-12-22, 34b3b23)
+
+Same video and set-up, started by the launcher on the draft screen, current registry, own database, one `kill -9`
+at game second 300. A repeat on a known game: it tests the program, not the model.
+
+| | |
+|---|---|
+| After the kill | number back in 9 s by itself (6.6 s of feed unread), same session, tier 3 kept; the overlay reconnected |
+| Tier | 3 on 1,665 of 1,712 predictions, 2 on 45 |
+| Win probability against API inputs, 7 snapshots | median 1.4, largest 4.0 points |
+| Deaths | 52 of 54 counted, none extra counted, 8 left uncertain |
+| Winner, length, match ID from the scoreboard | right (amber, 1,789 s, 107374334) |
+| Draft panels | one read about every ten seconds, up to 4.2 s without a new state; no restart by the launcher |
+| Background model | 1,711 frames stored, in none of 4,171 polled states |
+| Ctrl-C | clean stop |
+
+The two missed deaths (737 and 751 s) fall in one fight in which the game clock could not be read for up to 7 s at a time;
+no frame was lost. The Browser Source had to be refreshed by hand once at the start, as the guide says.
