@@ -27,7 +27,7 @@ On macOS `--reader portable` uses the Windows reader for `dlns_live.run`.
 irm https://raw.githubusercontent.com/aleon143/deadlock-night-shift/research/live-intelligence/live-intelligence/windows/setup.ps1 | iex
 ```
 
-installs what is missing (Git, uv, Microsoft's Visual C++ runtime, which the text reader needs),
+does the setup ([the same by hand](windows-manual-setup.md)): it installs what is missing (Git, uv, Microsoft's Visual C++ runtime, which the text reader needs),
 downloads the project into the user folder and fetches the current teams and matches. GitHub's Windows machine runs
 this same script on every change. `windows\start.cmd` starts a show; it updates teams and matches, and finds
 the OBS camera by its name (`--source obs`).

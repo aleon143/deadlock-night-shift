@@ -61,3 +61,33 @@ jobs:
           type said.txt
           if %code%==0 exit /b 1
           findstr /c:"no OBS Virtual Camera found" said.txt
+
+  # The commands of docs/windows-manual-setup.md, taken from the page itself (steps 2 to 6).
+  manual-setup:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Type every command of the page
+        shell: powershell
+        run: |
+          $page = Get-Content live-intelligence/docs/windows-manual-setup.md -Raw
+          $blocks = [regex]::Matches($page, '(?s)```powershell\r?\n(.*?)```') | ForEach-Object { $_.Groups[1].Value }
+          if ($blocks.Count -ne 7) { throw "the page has $($blocks.Count) blocks" }
+          New-Item -ItemType Directory -Force $HOME/Downloads/v6 | Out-Null
+          Set-Content $HOME/Downloads/v6/manifest.json '{}'
+          foreach ($i in 0..4) {
+            foreach ($line in $blocks[$i].Trim() -split '\r?\n') {
+              Write-Host "> $line"
+              $global:LASTEXITCODE = 0
+              Invoke-Expression $line
+              if (-not $? -or $LASTEXITCODE -ne 0) { throw "failed: $line" }
+            }
+          }
+          foreach ($file in 'models/v6/manifest.json', 'data/registry/data/nightshift/games.csv') {
+            if (-not (Test-Path $file)) { throw "missing: $file" }
+          }
+          Invoke-Expression $blocks[5] | Tee-Object -Variable said
+          if (-not ("$said" -match 'no OBS Virtual Camera found')) { throw 'unexpected answer' }
+          exit 0

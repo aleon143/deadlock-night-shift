@@ -15,6 +15,8 @@ broadcast itself is not affected.
   irm https://raw.githubusercontent.com/aleon143/deadlock-night-shift/research/live-intelligence/live-intelligence/windows/setup.ps1 | iex
   ```
 
+      Rather type every step yourself? Follow [windows-manual-setup.md](windows-manual-setup.md) instead.
+
 - [ ] **A clean game scene.** One OBS scene with the game and all league graphics (team names, clock,
       match ID in the bottom right corner), **without** the overlay.
 - [ ] **The on-air scene** contains that clean scene as a source, and above it a **Browser** source:
