@@ -26,10 +26,12 @@ START_HERE = """NIGHT SHIFT LIVE WIN PROBABILITY (experimental)
 2. Set up the scenes in OBS: docs\\show-day.md
 3. Start OBS and its virtual camera, then double-click 2-start.cmd.
 
+The guides open in Notepad. Easier to read, with the code, online:
+https://github.com/aleon143/deadlock-night-shift/tree/{commit}/live-intelligence
+
 It reads the picture of the OBS Virtual Camera and serves a page that only this PC can open.
 It does not upload the picture and does not change OBS. To remove it, delete this folder.
 
-Code: https://github.com/aleon143/deadlock-night-shift/tree/{commit}/live-intelligence
 Match data: dlns-stats community project (https://dlns-stats.co.uk) and the Deadlock API.
 Not endorsed by Valve.
 """
