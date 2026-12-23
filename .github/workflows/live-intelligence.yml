@@ -56,7 +56,8 @@ jobs:
       - name: Start without OBS
         shell: cmd
         run: |
-          live-intelligence\windows\start.cmd -Check > said.txt 2>&1
-          if %errorlevel%==0 exit /b 1
+          call live-intelligence\windows\start.cmd -Check > said.txt 2>&1
+          set code=%errorlevel%
           type said.txt
+          if %code%==0 exit /b 1
           findstr /c:"no OBS Virtual Camera found" said.txt

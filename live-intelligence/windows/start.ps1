@@ -14,6 +14,9 @@ $ErrorActionPreference = 'Stop'
 $project = Split-Path $PSScriptRoot -Parent
 $repo = Split-Path $project -Parent
 Set-Location $project
+# A program that setup has just installed is on the path of later sign-ins only.
+$env:Path += ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
+    [Environment]::GetEnvironmentVariable('Path', 'User')
 
 # The current teams and matches, from the dashboard's branch; this one's own copy is old.
 $folder = Join-Path $project 'data\registry'
