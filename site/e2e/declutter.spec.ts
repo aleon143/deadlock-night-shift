@@ -125,6 +125,9 @@ test.describe('declutter: hero and match', () => {
     for (const id of ['h-patch', 'h-event']) {
       const section = page.locator(`section[aria-labelledby="${id}"]`);
       await expect(section.locator('details')).toHaveCount(0);
+      // The chart hydrates once it is in view; a click before that does nothing.
+      await section.scrollIntoViewIfNeeded();
+      await expect(section.locator('astro-island[ssr]')).toHaveCount(0);
       await section.getByRole('button', { name: 'Show as table' }).click();
       const table = section.getByRole('table');
       await expect(table).toHaveCount(1);
