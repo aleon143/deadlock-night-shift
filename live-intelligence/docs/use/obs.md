@@ -43,7 +43,7 @@ When it is unsure, the number goes away:
 | Replay, Paused | The broadcast shows a replay, or the game is paused |
 | Calculating | The game clock could not be read for more than 2 seconds. Until then the last number stays |
 | Reading unreliable | The clock is not confirmed yet (countdown), or team names and match ID contradict each other. `http://127.0.0.1:8765/debug/` says which |
-| Signal lost | The game clock could not be read for 5 seconds, as in a long fight, or no picture arrives |
+| Signal lost | The game clock could not be read for 5 seconds, as in a long fight or the countdown of a later game, or no picture arrives |
 | Disconnected | The program is not running. The card comes back by itself |
 | No kill count | It missed part of this game, so it goes on without the number of kills |
 

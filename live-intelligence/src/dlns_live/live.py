@@ -25,7 +25,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import numpy as np
@@ -138,7 +138,13 @@ def port_free(host: str, port: int) -> bool:
 
 
 def check(
-    source: str | None, host: str, port: int, db: Path, model: str | None, reader: str | None = None
+    source: str | None,
+    host: str,
+    port: int,
+    db: Path,
+    model: str | None,
+    reader: str | None = None,
+    skip: Sequence[str] = (),
 ) -> bool:
     """Print one line per check; False if the analyzer could not work. Without a source, port and
     picture are left out."""
@@ -181,13 +187,15 @@ def check(
     except (Exception, SystemExit) as exc:
         line(False, "text", f"no reader for match ID and team names: {exc}")
     broken = []
-    names = [n for n in extra_readers.ALL if n != "draft" or not extra_readers.draft_left_out()]
+    names = [n for n in extra_readers.ALL if n not in skip]
+    if "draft" in names and extra_readers.draft_left_out():
+        names.remove("draft")
     for n in names:
         try:
             extra_readers.BUILDERS[n]()
         except Exception as exc:
             broken.append(f"{n} cannot be loaded: {exc}")
-    line(not broken, "screen", "; ".join(broken) or f"readers {', '.join(names)} ready")
+    line(not broken, "screen", "; ".join(broken) or f"readers {', '.join(names) or 'none'} ready")
     gb = shutil.disk_usage(next(p for p in (db, *db.parents) if p.exists())).free / 1e9
     line(True if gb >= FREE_DISK_GB else None, "disk", f"{gb:.0f} GB free")
     return good
@@ -483,8 +491,11 @@ def main(argv: list[str] | None = None) -> int:
     db = Path(args.db)
     chosen = argparse.ArgumentParser(add_help=False)
     chosen.add_argument("--reader", choices=READERS)
-    reader = chosen.parse_known_args(args.rest)[0].reader
-    if not check(args.source, args.host, args.port, db, args.model, reader):
+    chosen.add_argument("--skip", nargs="*", default=[])
+    chosen.add_argument("--no-extras", action="store_true")
+    run_with = chosen.parse_known_args(args.rest)[0]
+    skip = extra_readers.ALL if run_with.no_extras else run_with.skip
+    if not check(args.source, args.host, args.port, db, args.model, run_with.reader, skip):
         say("not started: fix what says FAIL first")
         return 1
     if args.check:

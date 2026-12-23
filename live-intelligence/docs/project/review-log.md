@@ -616,7 +616,7 @@ Mac after #3 is fixed and one clean rehearsal. The fixes were not reviewed again
 
 Reviewed: b2ebab9..74d84a2 (owner's request, 2026-12-22), by an independent Claude reviewer, not by Codex. No P0 or
 P1. Fit for the supervised test on the PC; #1 to #4 before the first show. All nine round 6 findings resolved, #3 with
-a gap (#5 here). The fixes were not reviewed again.
+a gap (#5 here). The fixes were reviewed in round 8.
 
 | # | Sev | Finding | Response | Status |
 |---|---|---|---|---|
@@ -628,3 +628,14 @@ a gap (#5 here). The fixes were not reviewed again.
 | 6 | P3 | `-Resume` after a practice run looks in the wrong database | Confirmed. In the checklist | Fixed |
 | 7 | P3 | Clicked inside the ZIP, the window closes without a word | Confirmed by reading. The two starters say to unpack; the checklist no longer needs a fixed folder | Fixed |
 | 8 | P3 | Six small contradictions between documents and code | Confirmed. Corrected, new overlay picture | Fixed |
+
+## Round 7 fixes, Claude round 8 ([report](../reviews/live-intelligence-claude-r8.md))
+
+Reviewed: 74d84a2..6b0712c (owner's request, 2026-12-22), by an independent Claude reviewer, not by Codex. No P0, P1 or
+P2. **Fit for the test on the real PC.** All eight round 7 findings resolved. The three fixes below were not reviewed again.
+
+| # | Sev | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P3 | From the second game on, the countdown says *Signal lost* | Confirmed. Both guides say so; the engine stays as it is before the PC test | Fixed in the documents |
+| 2 | P3 | The new check refuses a start because of a reader that is switched off | Confirmed. `--skip` and `--no-extras` count in the check | Fixed |
+| 3 | P3 | Setup from the web probably stops at Windows' default script policy | Accepted by reading. The script runs in its own process, as in `1-setup.cmd` | Fixed, not tried under that policy |

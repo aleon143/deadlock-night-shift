@@ -21,7 +21,7 @@
 ## Known gaps
 
 - 720p is not supported.
-- The fixes made after the last review round (round 7) have tests but were not reviewed again.
+- The fixes made after the last review round (round 8, three small ones) have tests but were not reviewed again.
 - Smaller open items: [old backlog](../history/backlog.md).
 
 ## For the owner to confirm

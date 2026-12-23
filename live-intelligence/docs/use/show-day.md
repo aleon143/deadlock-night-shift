@@ -60,7 +60,7 @@ stop the virtual camera.
 | Wrong teams or score, or anything that looks silly | Hide the overlay source; show it again when the card is right |
 | Card is empty or says *Disconnected* | Right-click the Browser source → *Refresh*. Then look at the black window |
 | *Waiting for match* during a game | The picture does not show the game: is the virtual camera started, and set to the clean scene? The program goes on by itself |
-| *Signal lost* | Normal for some seconds in a long fight. If it stays, look at the debug page: does it show the game with its clock? Do not restart the camera while it does |
+| *Signal lost* | Normal for some seconds in a long fight, and in the countdown of a later game. If it stays, look at the debug page: does it show the game with its clock? Do not restart the camera while it does |
 | *Calculating* or no number for some seconds in a fight | Normal: the clock could not be read |
 | *Reading unreliable* for longer than a minute | Is the clean scene complete and 1080p? See the debug page |
 | `no OBS Virtual Camera found` | Restart OBS and start its virtual camera once |

@@ -60,7 +60,9 @@
         }
     }
 
-    & (Join-Path $project 'windows\start.ps1') -Prepare
+    # In its own process: Windows does not let a command from the web run a script file directly.
+    powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $project 'windows\start.ps1') -Prepare
+    if ($LASTEXITCODE -ne 0) { throw 'the current teams and matches could not be fetched' }
 
     # READY means that the program really loads here: packages, model and every reader.
     uv run --locked --no-dev --project $project python -m dlns_live.live --self-test

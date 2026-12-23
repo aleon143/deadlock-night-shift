@@ -418,6 +418,11 @@ def test_the_self_test_needs_no_camera_but_a_model_and_every_reader(set_up, monk
     monkeypatch.setitem(live.extra_readers.BUILDERS, "killfeed", broken)
     assert live.main(["--self-test"]) == 1
     assert "FAIL  screen: killfeed cannot be loaded: arrow.png" in capsys.readouterr().out
+    # One that is switched off does not stop a start (Claude r8 #2).
+    monkeypatch.setattr(live, "probe", lambda source, **_: (True, "a picture"))
+    assert set_up("--check")[0] == 1
+    assert set_up("--check", "--", "--skip", "scene", "killfeed")[0] == 0
+    assert set_up("--check", "--", "--no-extras")[0] == 0
 
 
 def test_resume_needs_a_session(set_up, capsys):

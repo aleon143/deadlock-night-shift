@@ -1,7 +1,7 @@
 """The second-iteration readers (contract 6.3) as frame hooks for the pipeline and the scan
 tool. Each hook takes (image, layout, obs) and fills one `HudObservation` field with plain
-JSON-ready data. A reader whose module or model is missing is left out with a warning, so the
-first-iteration system keeps working without it."""
+JSON-ready data. `build` leaves a reader out with a warning when its module or model is
+missing; the launcher's check refuses to start then, unless the reader is switched off."""
 
 from __future__ import annotations
 
