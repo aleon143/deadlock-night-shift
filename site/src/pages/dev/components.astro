@@ -145,28 +145,25 @@ const galleryCards: RosterCard[] = [
   { account_id: 2, name: 'Few games', games: 3, win_rate: rate(2, 3, true), kda: kdaStat(1.5, 3), heroes: [{ hero_id: 3, name: 'No accent', portrait: galleryPortrait, games: 2 }, { hero_id: 4, name: 'No portrait', portrait: null, games: 1 }] },
   { account_id: 3, name: 'No games', games: 0, win_rate: unknownRate, kda: { value: null, n: 0, unavailable_reason: 'no_games' } as unknown as RosterCard['kda'], heroes: [] },
 ];
-const galleryLeader = (name: string) => ({ team_id: name, name, series_wins: 4, series_losses: 1 });
+const galleryMvp = (region: string | null, name: string, estimated = false) => ({ region, name, team: 'Team Alpha', estimated, share: 'Match MVP in 2 of 3 games', kda: '20 / 11 / 52' });
 const eventPanels: { id: string; title: string; panel: LatestEventPanel; art: boolean }[] = [
   {
     id: 'two-regions',
-    title: 'two regions with finals (joint leaders, awarded final)',
+    title: 'two regions (the second MVP estimated)',
     art: true,
     panel: {
       event: { id: 'demo', name: 'Example Cup', start: '2026-12-01', end: '2026-12-09' },
-      regions: [
-        { region: 'EU', leaders: [galleryLeader('Team Alpha')], final: { winner: 'Team Alpha', loser: 'Team Beta', score: [3, 1], awarded: false } },
-        { region: 'NA', leaders: [galleryLeader('Team Gamma'), galleryLeader('Team Epsilon')], final: { winner: 'Team Delta', loser: 'Team Gamma', score: null, awarded: true } },
-      ],
+      mvps: [galleryMvp('EU', 'Player one'), galleryMvp('NA', 'Player two', true)],
       heroes: galleryHeroes,
     },
   },
   {
     id: 'one-region',
-    title: 'single region, no finals, no art',
+    title: 'single region, no art',
     art: false,
     panel: {
       event: { id: 'demo', name: 'Example Cup', start: '2026-12-01', end: null },
-      regions: [{ region: null, leaders: [galleryLeader('Team Alpha')], final: null }],
+      mvps: [galleryMvp(null, 'Player one')],
       heroes: galleryHeroes,
     },
   },
@@ -176,7 +173,7 @@ const eventPanels: { id: string; title: string; panel: LatestEventPanel; art: bo
     art: false,
     panel: {
       event: { id: 'demo', name: 'Example Cup', start: null, end: null },
-      regions: [{ region: 'EU', leaders: [galleryLeader('Team Alpha')], final: null }],
+      mvps: [galleryMvp('EU', 'Player one')],
       heroes: [],
     },
   },
@@ -1031,9 +1028,9 @@ const poolSample = Array.from({ length: 7 }, (_, i) => ({ text: `Hero ${i + 1}`,
             <p>Longer content that starts collapsed but stays in the page.</p>
           </Disclosure>
         </div>
-        <h3 class="sub-h">Team series section · 10 series: the first 6, the rest behind a disclosure</h3>
+        <h3 class="sub-h">Team series section · 10 series: the latest 5, all behind a disclosure</h3>
         <div id="team-series-sample" class="stack">
-          <TeamSeriesSection series={galleryLongSeries} name="Team Focus" />
+          <TeamSeriesSection series={galleryLongSeries} teamId="team-focus" />
         </div>
         <h3 class="sub-h">Section bar · "On this page" links for long pages; sticky, the current section underlined</h3>
         <div id="section-nav-sample">

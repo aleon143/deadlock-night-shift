@@ -40,13 +40,20 @@
     columns: [
       { key: 'event', label: unitTitle },
       { key: 'games', label: countLabel, align: 'end' as const },
+      ...(points.some((p) => p.pick)
+        ? [
+            { key: 'matches', label: 'Matches', align: 'end' as const },
+            { key: 'pick', label: 'Pick rate', align: 'end' as const },
+          ]
+        : []),
       { key: 'wr', label: 'Win rate', align: 'end' as const },
       { key: 'ci', label: '95% interval', align: 'end' as const },
       { key: 'kda', label: 'KDA', align: 'end' as const },
     ],
     rows: points.map((p) => ({
-      event: p.label,
+      event: p.href ? { text: p.label, href: p.href } : p.label,
       games: formatInt(p.games),
+      ...(p.pick ? { matches: formatInt(p.pick.matches), pick: p.pick.rate } : {}),
       wr: p.reason ?? formatPercent(p.winRate),
       ci: p.low === null || p.high === null ? '—' : `${formatPercent(p.low, 0)}–${formatPercent(p.high, 0)}`,
       kda: p.kda,

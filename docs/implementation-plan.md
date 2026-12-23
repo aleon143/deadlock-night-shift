@@ -399,14 +399,14 @@ flowchart TD
 
 Every page has: global search, breadcrumb, scope filters (event, region, stage, patch, side, last N events; the finite set from §7) stored in the URL, and a sample-size line.
 
-- **Home**: latest series results → current event standings → top performers (last event) → hero pick leaders → coverage line (eligible games, events covered, pending count).
+- **Home**: latest event (each region's MVP and the most picked heroes; the results follow below) → latest series results → current event standings → top performers (last event) → hero pick leaders → coverage line (eligible games, events covered, pending count).
 - **Matches**: filter bar (event, region, stage, team, player, hero, patch, last N events) → sortable table (date, event, stage, series score, teams, winner, duration, patch) → pagination.
 - **Match**: header (event, stage, series, game, date, duration, patch, VOD) → series strip (other games) → scoreboard per side (player, hero, K/D/A, souls, souls/min, damage, healing, last hits/denies, level) → soul lead chart with objective markers → objective timeline by lane → mid boss → pauses.
 - **Event**: recap (each region's winner and MVP, biggest comeback, best single games; owner 2026-12-22) → standings per region (series W–L, game W–L, game diff) → series list with scores → top performers → hero picks.
 - **Series preview / result**: teams header → games as overview cards, each opening its match page → roster with each player's hero pool and per-minute stats → head-to-head history (order: owner, 2026-12-22).
 - **Players**: threshold control → sortable table (handle, current team, games, win rate ± interval, KDA, souls/min, damage/min).
 - **Player**: header (handle, current team, teams history) → record and averages → teams → hero pool table → match history (sortable, filterable) → form chart by event → by patch (latest 5, newest first) → teammates.
-- **Teams / Team**: record, current roster → match history (last 5 series; here only, not on series pages: owner, 2026-12-22) → series list → hero pool → by patch → objective habits (first guardian %, mid boss control %, soul lead at 12:00) → comebacks → bans → roster history → head-to-head links.
+- **Teams / Team**: record, current roster → match history (the last 5 series, all behind "Show all"; the only list of series here, and not on series pages: owner, 2026-12-22) → hero pool → by patch → objective habits (first guardian %, mid boss control %, soul lead at 12:00) → comebacks → bans → roster history → head-to-head links.
 - **Head-to-head**: series history, game record, stat comparison table.
 - **Heroes / Hero**: pick rate, win rate ± interval, trend by patch, top players (threshold), matches.
 - **Leaderboards & records**: one Statistic menu (player leaderboards and single-game records) with one table under it; average vs total and threshold where they apply; no Games board. The page is titled Records, like its nav link.

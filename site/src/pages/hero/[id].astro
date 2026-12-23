@@ -2,7 +2,6 @@
 import AppShell from '../../layouts/AppShell.astro';
 import HeroBanner from '../../components/HeroBanner.astro';
 import DataTable from '../../components/DataTable.svelte';
-import Disclosure from '../../components/Disclosure.astro';
 import FormChart from '../../components/FormChart.svelte';
 import SectionNav from '../../components/SectionNav.astro';
 import { sectionLinks } from '../../lib/section-nav';
@@ -12,11 +11,9 @@ import { rateTile, statTile } from '../../lib/entity-tables';
 import {
   RECENT_MATCH_COLUMNS,
   TOP_PLAYER_COLUMNS,
-  TREND_COLUMNS,
   recentMatchRows,
   topPlayerRows,
   trendPoints,
-  trendRows,
 } from '../../lib/hero-tables';
 import EntityChip from '../../components/EntityChip.svelte';
 import { assetHref, href } from '../../lib/nav';
@@ -124,19 +121,6 @@ const sections = sectionLinks([
             countLabel="Picks"
             points={trendPoints(t.rows)}
           />
-          <Disclosure summary={`Show the table by ${t.unit}`}>
-            <DataTable
-              client:visible
-              id={`by-${t.id}`}
-              caption={`Pick and win rate by ${t.unit}`}
-              hideCaption
-              columns={TREND_COLUMNS(t.unit === 'patch' ? 'Patch' : 'Event')}
-              rows={trendRows(t.rows)}
-              pageSize={0}
-              emptyTitle={t.unit === 'patch' ? 'No patches' : 'No events'}
-              emptyMessage="No counted games."
-            />
-          </Disclosure>
         </section>
       ))
     }

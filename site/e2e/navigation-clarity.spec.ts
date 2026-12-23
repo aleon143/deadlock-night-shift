@@ -35,7 +35,7 @@ for (const size of [{ width: 1280, height: 800 }, { width: 375, height: 700 }]) 
     await page.goto('/team/cloud9/');
     await waitForIslands(page);
     const nav = page.getByRole('navigation', { name: 'On this page' });
-    for (const name of ['Series', 'Heroes', 'Bans', 'Roster history']) {
+    for (const name of ['Match history', 'Heroes', 'Bans', 'Roster history']) {
       const link = nav.getByRole('link', { name, exact: true });
       await link.click();
       await expect(link).toHaveAttribute('aria-current', 'true');

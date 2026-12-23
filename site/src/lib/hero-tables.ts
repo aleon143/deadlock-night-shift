@@ -125,34 +125,15 @@ export function trendLabel(row: HeroTrendRow): string {
 export function trendPoints(rows: readonly HeroTrendRow[]): FormPoint[] {
   return rows.map((row) => ({
     label: trendLabel(row),
+    ...('event' in row ? { href: eventHref(row.event.event_id) } : {}),
     games: row.picks,
+    // Each row's pick-rate denominator differs, so it is shown (plan §11; Codex phase 4 r1).
+    pick: { matches: row.pick_rate.denominator, rate: rateCell(row.pick_rate).text },
     winRate: row.win_rate.value,
     low: row.win_rate.interval?.low ?? null,
     high: row.win_rate.interval?.high ?? null,
     kda: statCell(row.kda, 2).text,
     reason: row.win_rate.value === null ? reasonText(row.win_rate.unavailable_reason) : null,
-  }));
-}
-
-export const TREND_COLUMNS = (label: string): Column[] => [
-  { key: 'label', label, kind: 'entity' },
-  { key: 'picks', label: 'Picks', kind: 'int' },
-  // Each row's pick-rate denominator differs, so it is shown (plan §11; Codex phase 4 r1).
-  { key: 'matches', label: 'Matches', title: 'Counted matches in that ' + label.toLowerCase() + ' (pick-rate denominator)', kind: 'int' },
-  rateColumn('pick_rate', 'Pick rate', 'Matches with the hero over matches in that ' + label.toLowerCase()),
-  rateColumn('win_rate', 'Win rate', 'Wins over picks'),
-];
-
-export function trendRows(rows: readonly HeroTrendRow[]): TableRow[] {
-  return rows.map((row, index) => ({
-    id: 'event' in row ? row.event.event_id : (row.patch.value?.patch_id ?? `unknown-${index}`),
-    cells: {
-      label: 'event' in row ? { text: row.event.name, href: eventHref(row.event.event_id) } : { text: trendLabel(row) },
-      picks: row.picks,
-      matches: row.pick_rate.denominator,
-      pick_rate: rateCell(row.pick_rate),
-      win_rate: rateCell(row.win_rate),
-    },
   }));
 }
 

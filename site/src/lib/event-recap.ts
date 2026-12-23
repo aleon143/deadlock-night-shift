@@ -22,6 +22,8 @@ export interface RecapRegion {
   mvp: {
     name: string;
     href: string;
+    /** Their team: the region's winner. */
+    team: string;
     estimated: boolean;
     heroes: { name: string; portrait: string | null }[];
     /** Kills / deaths / assists over the team's series games. */
@@ -68,6 +70,7 @@ export function recapRegions(recap: Recap): RecapRegion[] {
     mvp: mvp && {
       name: mvp.player.name,
       href: playerHref(mvp.player.account_id),
+      team: mvp.team.name,
       estimated: mvp.estimated,
       heroes: mvp.heroes.map((h) => ({ name: h.name, portrait: h.portrait })),
       kda: `${mvp.kills} / ${mvp.deaths} / ${mvp.assists}`,
