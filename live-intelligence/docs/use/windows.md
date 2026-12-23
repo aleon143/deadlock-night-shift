@@ -6,7 +6,7 @@ Setting up a PC? Follow [show-day.md](show-day.md).
 
 | | |
 |---|---|
-| Tested automatically on GitHub's Windows machine, on every change | Building the ZIP; setup from it, up to loading the model and every reader, in a folder with an accent and a space; the commands of the manual guide, up to the missing camera; the code tests; restart after a crash |
+| Tested automatically on GitHub's Windows machine, on every change | Building the ZIP; setup from it, up to loading the model and every reader, in a folder with a space; the commands of the manual guide, up to the missing camera; the code tests; restart after a crash |
 | **Not yet tested on a real Windows PC** | OBS and its virtual camera, the overlay in OBS, a whole game, speed. The checklist's [test](show-day.md#once-test-it-with-a-recording-about-two-hours) covers these |
 
 ## Make the ZIP
