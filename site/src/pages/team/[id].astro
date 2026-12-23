@@ -92,8 +92,8 @@ const sections = sectionLinks([
   { id: 'h-habits', label: 'Objectives' },
   { id: 'h-comebacks', label: 'Comebacks' },
   { id: 'h-bans', label: 'Bans' },
-  { id: 'h-h2h', label: 'Head-to-head' },
   { id: 'h-history', label: 'Roster history' },
+  { id: 'h-h2h', label: 'Head-to-head' },
 ]);
 const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
 ---
@@ -245,6 +245,19 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
       <p class="muted sample">{t.bans.drafted_games > 0 && `From ${t.bans.drafted_games} drafted ${t.bans.drafted_games === 1 ? 'game' : 'games'}. `}Drafts from <a href="https://dlns.slmn.gg" rel="external">SLMN.GG</a>.</p>
     </section>
 
+    <section aria-labelledby="h-history">
+      <h2 id="h-history">Roster history</h2>
+      {
+        t.roster_history.length > 0 ? (
+          <Disclosure summary="Show roster history">
+            <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
+          </Disclosure>
+        ) : (
+          <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
+        )
+      }
+    </section>
+
     <section aria-labelledby="h-h2h">
       <h2 id="h-h2h">Head-to-head</h2>
       <DataTable
@@ -258,19 +271,6 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
         emptyTitle="No opponents"
         emptyMessage="No counted games against another team."
       />
-    </section>
-
-    <section aria-labelledby="h-history">
-      <h2 id="h-history">Roster history</h2>
-      {
-        t.roster_history.length > 0 ? (
-          <Disclosure summary="Show roster history">
-            <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
-          </Disclosure>
-        ) : (
-          <RosterTimeline roster={t.roster_history} label={`${name} roster history`} />
-        )
-      }
     </section>
   </div>
 </AppShell>

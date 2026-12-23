@@ -53,6 +53,38 @@ for (const size of [{ width: 1280, height: 800 }, { width: 375, height: 700 }]) 
   });
 }
 
+for (const size of [{ width: 1920, height: 1080 }, { width: 2560, height: 1440 }, { width: 900, height: 1200 }, { width: 375, height: 812 }]) {
+  test(`every section link brings its heading to the bar, the last ones too, at ${size.width} px`, async ({ page }) => {
+    await page.setViewportSize(size);
+    // The match with the most Mid boss rows: they push Pauses down where the two sections stack.
+    const bosses = (id: string) => fixture<PageMatch>(`pages/match/${id}.json`).mid_boss.length;
+    const busiest = fixtureIds('match').reduce((a, b) => (bosses(b) > bosses(a) ? b : a));
+    for (const path of [...LONG, `/match/${busiest}/`]) {
+      await page.goto(path);
+      await waitForIslands(page);
+      const nav = page.getByRole('navigation', { name: 'On this page' });
+      for (const link of await nav.getByRole('link').all()) {
+        await link.click();
+        const id = (await link.getAttribute('href'))?.slice(1) ?? '';
+        const bar = await nav.boundingBox();
+        const heading = await page.locator(`#${id}`).boundingBox();
+        const gap = (heading?.y ?? 0) - ((bar?.y ?? 0) + (bar?.height ?? 0));
+        expect(gap, `${path} ${id}`).toBeGreaterThanOrEqual(0);
+        expect(gap, `${path} ${id}`).toBeLessThanOrEqual(40);
+      }
+    }
+  });
+}
+
+test('short sections do not end a page: Teams follows Record, Roster history precedes Head-to-head', async ({ page }) => {
+  const labels = () => page.getByRole('navigation', { name: 'On this page' }).getByRole('link').allInnerTexts();
+  await page.goto(`/player/${fixtureIds('player')[0]}/`);
+  expect((await labels()).slice(0, 2)).toEqual(['Record', 'Teams']);
+  expect((await labels()).at(-1)).toBe('Teammates');
+  await page.goto('/team/cloud9/');
+  expect((await labels()).slice(-2)).toEqual(['Roster history', 'Head-to-head']);
+});
+
 for (const width of [320, 375]) {
   test(`every main nav link is on screen at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 700 });

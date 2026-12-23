@@ -50,12 +50,12 @@ const playerFacts = loadPlayerFacts();
 const byPatch = playerPatchRows(playerFacts.rows, playerFacts.dimensions, p.player.account_id);
 const sections = sectionLinks([
   { id: 'h-record', label: 'Record' },
+  p.teams.length > 0 && { id: 'h-teams', label: 'Teams' },
   { id: 'h-heroes', label: 'Heroes' },
   { id: 'h-history', label: 'Match history' },
   { id: 'h-form', label: 'Form' },
   { id: 'h-by-patch', label: 'Patches' },
   { id: 'h-mates', label: 'Teammates' },
-  p.teams.length > 0 && { id: 'h-teams', label: 'Teams' },
 ]);
 ---
 
@@ -109,6 +109,21 @@ const sections = sectionLinks([
         )
       }
     </section>
+
+    {
+      p.teams.length > 0 && (
+        <section aria-labelledby="h-teams">
+          <h2 id="h-teams">Teams</h2>
+          <ul class="spans">
+            {teamSpans(p.teams).map((t) => (
+              <li>
+                <a href={t.href}>{t.name}</a> <span class="muted num">{t.range} · {t.games} {t.games === 1 ? 'game' : 'games'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
 
     <section aria-labelledby="h-heroes">
       <h2 id="h-heroes">Hero pool</h2>
@@ -166,21 +181,6 @@ const sections = sectionLinks([
         emptyMessage="No counted games with known teammates."
       />
     </section>
-
-    {
-      p.teams.length > 0 && (
-        <section aria-labelledby="h-teams">
-          <h2 id="h-teams">Teams</h2>
-          <ul class="spans">
-            {teamSpans(p.teams).map((t) => (
-              <li>
-                <a href={t.href}>{t.name}</a> <span class="muted num">{t.range} · {t.games} {t.games === 1 ? 'game' : 'games'}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
   </div>
 </AppShell>
 
