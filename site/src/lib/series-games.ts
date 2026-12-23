@@ -63,3 +63,10 @@ function cardTeam(side: MatchSide): GameCardTeam {
     heroes: side.players.map((p) => ({ hero_id: p.hero.hero_id, name: p.hero.name, portrait: p.hero.portrait })),
   };
 }
+
+const EARLIER_SHOWN = 3;
+
+/** A series page's earlier series (newest first): the latest three, or all without a head-to-head page to list them. */
+export function earlierSeriesShown<T>(earlier: readonly T[], hasHeadToHeadPage: boolean): readonly T[] {
+  return hasHeadToHeadPage ? earlier.slice(0, EARLIER_SHOWN) : earlier;
+}

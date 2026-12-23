@@ -27,7 +27,6 @@ import type { TableRow } from '../../lib/table-types';
 import { PATCH_TREND_COLUMNS, teamPatchRows } from '../../lib/patch-trends';
 import { loadTeamFacts } from '../../lib/data';
 import { rosterCards } from '../../lib/roster-cards';
-import { FORM_COLUMNS, recentFormRows } from '../../lib/recent-form';
 import { extremeLines } from '../../lib/comebacks';
 
 export function getStaticPaths() {
@@ -41,7 +40,6 @@ const winRate = rateTile(t.record.win_rate);
 const habits = [
   ['First guardian', rateTile(t.objective_habits.first_guardian_rate), 1, '%', 'decided games'],
   ['Mid boss control', rateTile(t.objective_habits.mid_boss_control), 1, '%', 'claims'],
-  ['Comeback wins', rateTile(t.objective_habits.comeback_rate), 1, '%', 'wins'],
   ['Soul lead at 12:00', statTile(t.objective_habits.soul_lead_720), 0, 'souls', 'games'],
   ['Objective damage', statTile(t.objective_habits.objective_damage_per_game), 0, 'per game', 'games'],
 ] as const;
@@ -73,7 +71,6 @@ const h2hRows = headToHeadRows(t.head_to_head).map((row) => {
     : { ...row.cells, details };
   return { ...row, cells };
 });
-const form = recentFormRows(t.series, t.team.team_id);
 const teamFacts = loadTeamFacts();
 const byPatch = teamPatchRows(teamFacts.rows, teamFacts.dimensions, t.team.team_id);
 const heroRefs = new Map(loadHeroes().rows.map((r) => [r.hero.hero_id, { name: r.hero.name, portrait: r.hero.portrait }]));
@@ -85,8 +82,7 @@ const banLists = [
 const sections = sectionLinks([
   { id: 'h-record', label: 'Record' },
   { id: 'h-roster', label: 'Roster' },
-  form.length > 0 && { id: 'h-match-history', label: 'Match history' },
-  { id: 'h-series', label: 'Series' },
+  { id: 'h-match-history', label: 'Match history' },
   { id: 'h-heroes', label: 'Heroes' },
   { id: 'h-by-patch', label: 'Patches' },
   { id: 'h-habits', label: 'Objectives' },
@@ -137,18 +133,9 @@ const aliases = t.aliases.map((a) => a.alias).filter((a) => a !== name);
       </section>
     </div>
 
-    {
-      form.length > 0 && (
-        <section aria-labelledby="h-match-history">
-          <h2 id="h-match-history">Match history</h2>
-          <DataTable client:visible id="team-form" caption={`Last ${form.length} series`} hideCaption columns={FORM_COLUMNS} rows={form} pageSize={0} />
-        </section>
-      )
-    }
-
-    <section aria-labelledby="h-series">
-      <h2 id="h-series">Series</h2>
-      <TeamSeriesSection series={t.series} name={name} />
+    <section aria-labelledby="h-match-history">
+      <h2 id="h-match-history">Match history</h2>
+      <TeamSeriesSection series={t.series} teamId={t.team.team_id} />
     </section>
 
     <section aria-labelledby="h-heroes">

@@ -39,7 +39,7 @@ import {
 import { formatInt } from '../../lib/format';
 import { assetHref, href } from '../../lib/nav';
 import type { Column, TableRow } from '../../lib/table-types';
-import { gameCards } from '../../lib/series-games';
+import { earlierSeriesShown, gameCards } from '../../lib/series-games';
 import { needsAllGames, rosterFromFacts, seriesScopeText, type RosterEntry } from '../../lib/series-roster';
 
 export function getStaticPaths() {
@@ -137,6 +137,8 @@ const windowText = (side: PageSeries['team_a']): string =>
     : `${ROSTER_SOURCE[side.roster_source]} · ${windowDates(side.window.from, side.window.to)}`;
 const sides = [page.team_a, page.team_b] as const;
 const scopeText = seriesScopeText(going);
+const earlier = page.head_to_head.series;
+const earlierShown = earlierSeriesShown(earlier, h2hHref !== null);
 // Ungrouped eligible games are in the game record, so they count as a prior meeting too.
 const firstMeeting = isFirstMeeting(page.head_to_head.series, h2h.games);
 const sections = sectionLinks([
@@ -228,7 +230,10 @@ const sections = sectionLinks([
             {h2hHref && <a href={h2hHref}>Full head-to-head</a>}
           </p>
           <p class="muted sample" data-testid="series-scope">{scopeText} <a href={`${href('glossary/')}#series_result`}>How it's counted</a></p>
-          {page.head_to_head.series.length > 0 && <SeriesList series={page.head_to_head.series} label={`Earlier series between ${view.title}`} />}
+          {earlierShown.length > 0 && <SeriesList series={earlierShown} label={`Earlier series between ${view.title}`} />}
+          {earlierShown.length < earlier.length && (
+            <p class="muted sample">Showing the latest {earlierShown.length} of {earlier.length} earlier series. The full head-to-head has them all.</p>
+          )}
         </>
       )}
     </section>

@@ -10,11 +10,9 @@ import {
   heroTableRows,
   type HeroListRow,
   recentMatchRows,
-  TREND_COLUMNS,
   topPlayerRows,
   trendLabel,
   trendPoints,
-  trendRows,
 } from '../src/lib/hero-tables';
 import { rate } from '../src/lib/metrics';
 import { assetHref, href } from '../src/lib/nav';
@@ -117,7 +115,6 @@ describe('hero page', () => {
     if (first === undefined) throw new Error('fixture hero has no patch row');
     const unknown = { ...first, patch: { value: null, unavailable_reason: 'patch_unknown' as const } };
     expect(trendLabel(unknown)).toBe('Patch unknown');
-    expect(trendRows([unknown])[0]?.id).toBe('unknown-0');
   });
 
   it('charts each trend row with its picks as the sample size', () => {
@@ -131,12 +128,11 @@ describe('hero page', () => {
     if (first === undefined) throw new Error('fixture hero has no event row');
     const six = { ...first, picks: 2, pick_rate: rate(2, 6) };
     const forty = { ...first, picks: 8, pick_rate: rate(8, 40) };
-    expect(TREND_COLUMNS('Event').map((c) => c.key)).toContain('matches');
-    const rows = trendRows([six, forty]);
-    expect(rows.map((r) => r.cells.matches)).toEqual([6, 40]);
-    expect(rows.map((r) => r.cells.picks)).toEqual([2, 8]);
-    const patchRows = trendRows(page.by_patch);
-    expect(patchRows.map((r) => r.cells.matches)).toEqual(page.by_patch.map((r) => r.pick_rate.denominator));
+    expect(trendPoints([six, forty]).map((p) => [p.games, p.pick])).toEqual([[2, { matches: 6, rate: '33.3%' }], [8, { matches: 40, rate: '20.0%' }]]);
+    expect(trendPoints(page.by_patch).map((p) => p.pick?.matches)).toEqual(page.by_patch.map((r) => r.pick_rate.denominator));
+    // Events link to their page; patches have none.
+    expect(trendPoints([six])[0]?.href).toBe(`/event/${first.event.event_id}/`);
+    expect(trendPoints(page.by_patch)[0]?.href).toBeUndefined();
   });
 
   it('links top players and recent matches', () => {

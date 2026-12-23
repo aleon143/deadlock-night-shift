@@ -24,7 +24,7 @@ test.describe('J7 event → series preview → game', () => {
 
     // Head-to-head going in: the earlier meeting is listed.
     const earlier = page.getByRole('list', { name: `Earlier series between ${title}` });
-    await expect(earlier.locator('li[data-series]')).toHaveCount(series.head_to_head.series.length);
+    await expect(earlier.locator('li[data-series]')).toHaveCount(Math.min(3, series.head_to_head.series.length));
 
     // One roster per team; match history is on the team pages (owner 2026-12-22).
     for (const side of [series.team_a, series.team_b]) {

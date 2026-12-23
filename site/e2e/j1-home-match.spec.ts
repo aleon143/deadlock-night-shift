@@ -8,7 +8,7 @@ import { isRatingTerm } from '../src/lib/glossary-filter';
 import { expectNoSeriousA11yViolations, fixture, fixtureIds } from './journey-utils';
 
 test.describe('J1 home → match', () => {
-  test('the latest event panel links the event, names each region leader and the top heroes', async ({ page }) => {
+  test('the latest event panel links the event, names each region MVP and the top heroes, not the result shown below it', async ({ page }) => {
     const home = fixture<PageHome>('pages/home.json');
     const eventId = home.current_event?.event.event_id;
     test.skip(eventId === undefined, 'no current event in the fixture');
@@ -18,21 +18,14 @@ test.describe('J1 home → match', () => {
     const heading = panel.getByRole('heading', { level: 2 });
     await expect(heading).toHaveText(event.event.name);
     await expect(heading.getByRole('link')).toHaveAttribute('href', new RegExp(`/event/${eventId}/$`));
-    for (const group of event.standings) {
-      // Every team sharing rank 1 is named (joint leaders).
-      const top = group.rows.filter((r) => r.rank === 1);
-      for (const leader of top.length > 0 ? top : group.rows.slice(0, 1)) {
-        await expect(panel.getByText(leader.team.name, { exact: true }).first()).toBeVisible();
-      }
-    }
+    const mvps = event.recap.regions.flatMap((r) => (r.mvp ? [r.mvp] : []));
+    expect(mvps.length).toBeGreaterThan(0);
+    for (const m of mvps) await expect(panel.getByText(m.player.name, { exact: true })).toBeVisible();
     const top = [...event.hero_picks]
       .sort((a, b) => b.pick_rate.numerator - a.pick_rate.numerator || a.hero.hero_id - b.hero.hero_id)
       .slice(0, 3);
     for (const h of top) await expect(panel.getByText(h.hero.name, { exact: true })).toBeVisible();
-    // Inline pieces keep their spaces: "Leader Team 1–0", never "Leader Team1–0".
-    const text = ((await panel.textContent()) ?? '').replace(/\s+/g, ' ');
-    expect(text).toMatch(/Leader .+? \d+–\d+/);
-    expect(text).not.toMatch(/[A-Za-z]\d+–\d+|\d–\d+against/);
+    await expect(panel.getByText(/Leader|Final|won/)).toHaveCount(0);
     await expectNoSeriousA11yViolations(page);
   });
 

@@ -9,7 +9,8 @@
   }
   export interface FrameTable {
     columns: { key: string; label: string; align?: 'start' | 'end' }[];
-    rows: Record<string, string>[];
+    /** A cell is text, or text with a link. */
+    rows: Record<string, string | { text: string; href: string }>[];
   }
 
   interface Props {
@@ -75,7 +76,8 @@
             {#each table.rows as row, i (i)}
               <tr>
                 {#each table.columns as c (c.key)}
-                  <td class:r={c.align === 'end'}>{row[c.key] ?? '—'}</td>
+                  {@const cell = row[c.key] ?? '—'}
+                  <td class:r={c.align === 'end'}>{#if typeof cell === 'string'}{cell}{:else}<a href={cell.href}>{cell.text}</a>{/if}</td>
                 {/each}
               </tr>
             {/each}

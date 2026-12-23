@@ -8,29 +8,26 @@ interface TeamFile {
 }
 const teams = fixtureIds('team').map((id) => ({ id, n: fixture<TeamFile>(`pages/team/${id}.json`).series.length }));
 const longest = teams.reduce((a, b) => (b.n > a.n ? b : a));
-const short = teams.find((t) => t.n <= 6 && t.n > 0);
-const hasLong = longest.n > 6;
+const short = teams.find((t) => t.n <= 5 && t.n > 0);
 
 test.describe('declutter: team page', () => {
-  test('team: shows the 6 latest series and the rest behind "Show all N series"', async ({ page }) => {
-    await page.goto(`/team/${longest.id}/`);
-    const section = page.locator('section[aria-labelledby="h-series"]');
-    await expect(section.locator('> ul.series-list > li')).toHaveCount(Math.min(6, longest.n));
-    test.skip(!hasLong, `fixture has no team with more than 6 series (max ${longest.n})`);
-    const details = section.locator('details');
-    await expect(details.locator('summary')).toHaveText(`Show all ${longest.n} series`);
-    await expect(details).not.toHaveAttribute('open', '');
-    await details.locator('summary').click();
-    await expect(details.locator('li.series')).toHaveCount(longest.n - 6);
-    await expect(section.locator('li.series')).toHaveCount(longest.n);
+  // Owner 2026-12-22: Match history and Series listed the same series twice.
+  test('team: each series is listed once, with no second Series section', async ({ page }) => {
+    if (!short) throw new Error('fixture needs a team with 1 to 5 series');
+    await page.goto(`/team/${short.id}/`);
+    const section = page.locator('section[aria-labelledby="h-match-history"]');
+    await expect(section.locator('details')).toHaveCount(0);
+    await expect(section.locator('tbody tr')).toHaveCount(short.n);
+    await expect(page.getByRole('heading', { name: 'Series', exact: true })).toHaveCount(0);
+    const links = await page.locator('main a[href*="/series/"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+    expect(links).toHaveLength(short.n);
+    expect(new Set(links).size).toBe(short.n);
   });
 
-  test('team: a team with at most 6 series has no disclosure', async ({ page }) => {
-    test.skip(!short, 'no fixture team with 1 to 6 series');
-    if (!short) return;
-    await page.goto(`/team/${short.id}/`);
-    await expect(page.locator('section[aria-labelledby="h-series"] details')).toHaveCount(0);
-    await expect(page.locator('section[aria-labelledby="h-series"] li.series')).toHaveCount(short.n);
+  test('team: one count of comebacks', async ({ page }) => {
+    await page.goto(`/team/${longest.id}/`);
+    await expect(page.getByTestId('comebacks-and-throws')).toBeVisible();
+    await expect(page.locator('main').getByText('Comeback wins')).toHaveCount(0);
   });
 
   test('team: by patch shows the latest 5 patches', async ({ page }) => {
@@ -70,24 +67,23 @@ test.describe('declutter: team page', () => {
   });
 });
 
-// The committed fixture has no team with more than 6 series or 5 patches, so the long-list
+// The committed fixture has no team with more than 5 series or 5 patches, so the long-list
 // disclosures are exercised through gallery samples (10 series, 8 patch rows, the last unknown).
 test.describe('declutter: long-list sections (gallery samples)', () => {
   const sampleIds = Array.from({ length: 10 }, (_, i) => `sample-series-${String(i + 1).padStart(2, '0')}`);
 
-  test('team series: 6 visible in order, the rest behind "Show all 10 series"', async ({ page }) => {
+  test('team series: the latest 5, all of them behind "Show all 10 series"', async ({ page }) => {
     await page.goto('/dev/components/');
     const root = page.locator('#team-series-sample');
-    const visible = root.locator('> ul.series-list > li.series');
-    await expect(visible).toHaveCount(6);
-    expect(await visible.evaluateAll((els) => els.map((e) => e.getAttribute('data-series')))).toEqual(sampleIds.slice(0, 6));
+    const hrefs = async (id: string) => root.locator(`#${id}-scroll tbody tr td:first-child a, #${id}-scroll tbody tr th a`).evaluateAll((els) => els.map((e) => /series\/([^/]+)\//.exec(e.getAttribute('href') ?? '')?.[1]));
+    const all = await hrefs('team-series');
+    expect([...all].sort()).toEqual(sampleIds);
+    expect(await hrefs('team-series-recent')).toEqual(all.slice(0, 5));
     const details = root.locator('details');
     await expect(details.locator('summary')).toHaveText('Show all 10 series');
     await expect(details).not.toHaveAttribute('open', '');
     await details.locator('summary').click();
-    const all = root.locator('li.series');
-    await expect(all).toHaveCount(10);
-    expect(await all.evaluateAll((els) => els.map((e) => e.getAttribute('data-series')))).toEqual(sampleIds);
+    await expect(root.locator('#team-series-scroll tbody tr')).toHaveCount(10);
   });
 
   test('patch trend: the last 5 known patches, the full table behind "Show all 8 patches"', async ({ page }) => {
@@ -123,24 +119,20 @@ test('gallery: disclosure opens with the keyboard', async ({ page }) => {
 test.describe('declutter: hero and match', () => {
   const heroId = fixtureIds('hero')[0];
 
-  test('hero: each trend leads with its chart; the table is behind "Show the table by <unit>"', async ({ page }) => {
+  test('hero: each trend is one chart whose single table has the pick rate too', async ({ page }) => {
     await page.goto(`/hero/${heroId}/`);
-    for (const [id, unit] of [
-      ['h-patch', 'patch'],
-      ['h-event', 'event'],
-    ]) {
+    await waitForIslands(page);
+    for (const id of ['h-patch', 'h-event']) {
       const section = page.locator(`section[aria-labelledby="${id}"]`);
-      const tags = await section.evaluate((el) => [...el.children].map((c) => c.tagName));
-      expect(tags.indexOf('DETAILS'), 'disclosure after heading and chart').toBeGreaterThan(1);
-      expect(tags.filter((t) => t === 'DETAILS')).toHaveLength(1);
-      const details = section.locator('details');
-      await expect(details).not.toHaveAttribute('open', '');
-      await expect(details.locator('summary')).toHaveText(`Show the table by ${unit}`);
-      const table = section.getByRole('table', { name: `Pick and win rate by ${unit}`, includeHidden: true });
-      await expect(table).toBeAttached();
-      await expect(table).toBeHidden();
-      await details.locator('summary').click();
-      await expect(table).toBeVisible();
+      await expect(section.locator('details')).toHaveCount(0);
+      // The chart hydrates once it is in view; a click before that does nothing.
+      await section.scrollIntoViewIfNeeded();
+      await expect(section.locator('astro-island[ssr]')).toHaveCount(0);
+      await section.getByRole('button', { name: 'Show as table' }).click();
+      const table = section.getByRole('table');
+      await expect(table).toHaveCount(1);
+      await expect(table.getByRole('columnheader')).toHaveText([id === 'h-patch' ? 'Patch' : 'Event', 'Picks', 'Matches', 'Pick rate', 'Win rate', '95% interval', 'KDA']);
+      await expect(table.locator('tbody a[href*="/event/"]')).toHaveCount(id === 'h-event' ? await table.locator('tbody tr').count() : 0);
     }
   });
 

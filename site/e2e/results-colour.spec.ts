@@ -102,7 +102,7 @@ test.describe('result colours', () => {
     await waitForIslands(page);
     for (const name of ['Match history', 'Roster history']) await expect(page.getByRole('region', { name, exact: true })).toHaveCount(1);
     await expect(page.getByRole('heading', { name: 'Recent form' })).toHaveCount(0);
-    const form = page.getByRole('table', { name: 'Last 4 series' });
+    const form = page.getByRole('table', { name: 'All series' });
     await expect(form.locator('tbody tr')).toHaveCount(4);
     await expect(form.locator('tbody tr').first()).toContainText('2–1');
     const won = form.locator('td.out-won');
@@ -119,7 +119,7 @@ test.describe('result colours', () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/team/abrahams/');
     await waitForIslands(page);
-    const form = page.getByRole('table', { name: /^Last \d series$/ });
+    const form = page.getByRole('table', { name: /^(Last 5|All) series$/ }).first();
     await form.scrollIntoViewIfNeeded();
     await expect(form.getByRole('row').nth(1)).toContainText(/(Won|Lost|No result)\s*\d–\d/);
     for (const name of ['Result', 'Opponent']) {
@@ -138,18 +138,6 @@ test.describe('result colours', () => {
     expect(await prop(score.locator('[data-outcome="won"]'), 'color')).toBe(WIN);
     await expect(score.locator('[data-outcome="lost"]')).toHaveText('1');
     await expect(score.locator('[data-outcome="won"]')).toHaveText('2');
-  });
-
-  test('home latest-event final: winner green, loser red', async ({ page }) => {
-    await page.goto('/');
-    const finals = page.getByTestId('latest-event').locator('.final');
-    const n = await finals.count();
-    expect(n).toBeGreaterThan(0);
-    for (let i = 0; i < n; i++) {
-      const final = finals.nth(i);
-      expect(await prop(final.locator('strong.won'), 'color')).toBe(WIN);
-      expect(await prop(final.locator('.lost').last(), 'color')).toBe(LOSS);
-    }
   });
 
   test('team page head-to-head: a leading record is green, a trailing one red, level neutral', async ({ page }) => {

@@ -1,26 +1,32 @@
 ---
 /**
- * A team's series: the 6 most recent as cards, the rest behind "Show all N series". Shared by the
- * team page and the gallery (which exercises the long-list case).
+ * A team's match history: its latest 5 series as a table, all of them behind "Show all N series"
+ * when there are more. Shared by the team page and the gallery (which exercises the long-list case).
  */
 import type { SeriesSummary } from '../lib/contracts.gen';
-import { splitVisible } from '../lib/disclosure';
+import { RECENT_SERIES, TEAM_SERIES_COLUMNS, teamSeriesRows } from '../lib/team-history';
+import DataTable from './DataTable.svelte';
 import Disclosure from './Disclosure.astro';
-import SeriesList from './SeriesList.astro';
 
 interface Props {
   series: SeriesSummary[];
-  name: string;
+  teamId: string;
 }
-const { series, name } = Astro.props;
-const { shown, rest } = splitVisible(series, 6);
+const { series, teamId } = Astro.props;
+const rows = teamSeriesRows(series, teamId);
+const sortable = TEAM_SERIES_COLUMNS.map((c) => ({ ...c, sortable: true }));
+const common = { hideCaption: true, pageSize: 0, emptyTitle: 'No series', emptyMessage: 'No series recorded yet.' };
 ---
 
-<SeriesList series={shown} label={`Series of ${name}`} />
 {
-  rest.length > 0 && (
-    <Disclosure summary={`Show all ${series.length} series`}>
-      <SeriesList series={rest} label={`Older series of ${name}`} />
-    </Disclosure>
+  rows.length > RECENT_SERIES ? (
+    <>
+      <DataTable client:visible id="team-series-recent" caption={`Last ${RECENT_SERIES} series`} columns={TEAM_SERIES_COLUMNS} rows={rows.slice(0, RECENT_SERIES)} {...common} />
+      <Disclosure summary={`Show all ${rows.length} series`}>
+        <DataTable client:visible id="team-series" caption="All series" columns={sortable} rows={rows} {...common} />
+      </Disclosure>
+    </>
+  ) : (
+    <DataTable client:visible id="team-series" caption="All series" columns={TEAM_SERIES_COLUMNS} rows={rows} {...common} />
   )
 }

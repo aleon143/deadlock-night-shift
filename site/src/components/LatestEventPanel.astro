@@ -1,12 +1,12 @@
 ---
+import MvpBadge from './MvpBadge.svelte';
 import type { LatestEventPanel } from '../lib/latest-event';
 import { formatDate } from '../lib/entity-tables';
 import { assetHref, href } from '../lib/nav';
 /**
- * Home panel for the latest event: per region the standings leaders (joint leaders when rank 1 is
- * shared) and, when decided, the final (an awarded final is labelled and shows no score);
- * the event's top heroes as ringed portraits. One stretched link (the heading) opens the event.
- * Winners carry the word "won" and a heavier weight, never colour alone. Hero colours (already
+ * Home panel for the latest event: each region's MVP and the event's top heroes as ringed
+ * portraits; the results and standings below it say who won. One stretched link (the heading) opens
+ * the event. Hero colours (already
  * lifted) only draw rings and a 1 px edge; the header art is dimmed like PageHeader's.
  */
 interface Props {
@@ -27,35 +27,13 @@ const dateText = dates.length === 2 && dates[0] !== dates[1] ? `${dates[0]} to $
     <p class="eyebrow">Latest event{dateText && <span class="muted"> · {dateText}</span>}</p>
     <h2 id={headingId}><a href={href(`event/${panel.event.id}/`)}>{panel.event.name}</a></h2>
     {
-      panel.regions.length > 0 && (
-        <ul class="regions">
-          {panel.regions.map((r) => (
+      panel.mvps.length > 0 && (
+        <ul class="regions" aria-label="Event MVPs">
+          {panel.mvps.map((m) => (
             <li class="region">
-              {r.region && <p class="eyebrow">{r.region}</p>}
-              <p class="leader">
-                <span class="muted">{r.leaders.length > 1 ? 'Leaders' : 'Leader'}</span>{' '}
-                {r.leaders.map((l, i) => (
-                  <>
-                    <strong>{l.name}</strong> <span class="num muted">{l.series_wins}–{l.series_losses}</span>
-                    {i < r.leaders.length - 1 && ', '}
-                  </>
-                ))}
-              </p>
-              {r.final && (
-                <p class="final">
-                  <span class="muted">Final</span> <strong class="won">{r.final.winner}</strong>{' '}
-                  {r.final.awarded ? (
-                    <span class="muted">(awarded)</span>
-                  ) : r.final.score ? (
-                    <>
-                      won <span class="num"><span class="won">{r.final.score[0]}</span>–<span class="lost">{r.final.score[1]}</span></span>
-                    </>
-                  ) : (
-                    'won'
-                  )}{' '}
-                  <span class="muted">against</span> <span class="lost">{r.final.loser}</span>
-                </p>
-              )}
+              {m.region && <p class="eyebrow">{m.region}</p>}
+              <p class="mvp"><MvpBadge estimated={m.estimated} /> <strong>{m.name}</strong> <span class="muted">{m.team}</span></p>
+              <p class="muted">{m.share} · <span class="num"><abbr title="Kills / deaths / assists over the team's series games">K/D/A</abbr> {m.kda}</span></p>
             </li>
           ))}
         </ul>
@@ -179,15 +157,11 @@ const dateText = dates.length === 2 && dates[0] !== dates[1] ? `${dates[0]} to $
     gap: var(--space-1);
     font-size: var(--text-sm);
   }
-  .leader strong,
-  .final strong {
-    font-weight: 700;
-  }
-  .final .won {
-    color: var(--win);
-  }
-  .final .lost {
-    color: var(--loss);
+  .mvp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
   }
   .heroes {
     gap: var(--space-3);

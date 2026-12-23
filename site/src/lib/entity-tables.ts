@@ -576,7 +576,7 @@ export interface SeriesView {
   mvp: SeriesSummary['mvp'];
 }
 
-const SERIES_STATUS: Record<SeriesSummary['status'], string> = {
+export const SERIES_STATUS: Record<SeriesSummary['status'], string> = {
   scheduled: 'Scheduled',
   in_progress: 'In progress',
   completed: 'Completed',
@@ -675,6 +675,10 @@ export function playerHeroPoolRows(pool: PagePlayer['hero_pool'], colours?: Hero
 /** One point of the form chart: an event's win rate with its interval. */
 export interface FormPoint {
   label: string;
+  /** Page of the event, linked from the chart's table. */
+  href?: string;
+  /** Hero trends only: the hero's pick rate and its denominator, the matches in that patch or event. */
+  pick?: { matches: number; rate: string };
   games: number;
   /** Proportion, null when unavailable. */
   winRate: number | null;
