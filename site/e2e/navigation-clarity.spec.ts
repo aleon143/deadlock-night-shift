@@ -53,6 +53,26 @@ for (const size of [{ width: 1280, height: 800 }, { width: 375, height: 700 }]) 
   });
 }
 
+for (const size of [{ width: 1920, height: 1080 }, { width: 2560, height: 1440 }, { width: 375, height: 812 }]) {
+  test(`every section link brings its heading to the bar, the last ones too, at ${size.width} px`, async ({ page }) => {
+    await page.setViewportSize(size);
+    for (const path of LONG) {
+      await page.goto(path);
+      await waitForIslands(page);
+      const nav = page.getByRole('navigation', { name: 'On this page' });
+      for (const link of await nav.getByRole('link').all()) {
+        await link.click();
+        const id = (await link.getAttribute('href'))?.slice(1) ?? '';
+        const bar = await nav.boundingBox();
+        const heading = await page.locator(`#${id}`).boundingBox();
+        const gap = (heading?.y ?? 0) - ((bar?.y ?? 0) + (bar?.height ?? 0));
+        expect(gap, `${path} ${id}`).toBeGreaterThanOrEqual(0);
+        expect(gap, `${path} ${id}`).toBeLessThanOrEqual(40);
+      }
+    }
+  });
+}
+
 for (const width of [320, 375]) {
   test(`every main nav link is on screen at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 700 });
