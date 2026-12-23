@@ -1,6 +1,7 @@
 """The background model inside the pipeline: stored, never shown, never in the way."""
 
 import copy
+import sqlite3
 
 import pytest
 from test_pipeline import Bus, Model, feed, make
@@ -76,3 +77,19 @@ def test_a_failure_leaves_the_live_prediction_alone(tmp_path, capsys):
 @pytest.mark.parametrize("kw", [{"teams": ("a", None)}, {"variant": "structures"}, {"live": False}])
 def test_silent_without_teams_kickoff_or_a_tier_model(tmp_path, kw):
     assert "v6+team1" not in run(tmp_path, "a", Shadow(), **kw)[1]
+
+
+def test_a_full_disk_is_the_frames_failure(tmp_path):
+    """SQLite may undo the whole transaction then; the frame must not go on (Claude r6 #7)."""
+    store = Store(tmp_path / "a.sqlite")
+    p = make(store, live_capture=True)
+    p.model, p.shadow = ContextModel(), Shadow()
+    p.engine.context = lambda: {"amber_team": "a", "sapphire_team": "b"}
+
+    def full(features, tier, gap):
+        store.conn.execute("ROLLBACK")
+        raise sqlite3.OperationalError("database or disk is full")
+
+    p.shadow.predict = full
+    with pytest.raises(sqlite3.OperationalError):
+        feed(p, 12)

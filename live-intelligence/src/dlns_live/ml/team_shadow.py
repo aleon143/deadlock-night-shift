@@ -20,7 +20,9 @@ import hashlib
 import json
 import sqlite3
 import time
+import zlib
 from collections.abc import Iterable, Mapping
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -28,18 +30,21 @@ import numpy as np
 import pandas as pd
 
 from dlns_live.acquire.paths import dlns_archive_dir, dlns_registry_dir
-from dlns_live.config import DATA_ROOT, MODELS_ROOT, writable_path
+from dlns_live.config import DATA_ROOT, MODELS_ROOT, PROJECT_ROOT, writable_path
 from dlns_live.ml.context import GameResult, TeamRatings
 from dlns_live.ml.evaluate import paired
 from dlns_live.ml.features import normalize_match
 from dlns_live.ml.model import ContextHead, TierModel, _sigmoid, derive
 
 FILE = Path(__file__).with_name("team_shadow.json")
+# What was found at each look, written once and committed: a later run never repeats a look.
+LOOKS_FILE = PROJECT_ROOT / "docs" / "reports" / "team-strength-looks.json"
 CAP = 300.0  # largest rating gap used, in Elo points, when fitting and when predicting
 C = 10.0  # L2 strength of the rating weights, as in every earlier test
 FEATURE = "elo_diff"
 # Numbers of rated matches at which the results are looked at, and nowhere in between.
 LOOKS = (70, 200, 400)
+GO_ON = "go on"
 EARLY_S = 600  # the first ten minutes: where team strength helps, and the main measure
 
 Results = dict[int, GameResult]
@@ -57,6 +62,10 @@ def base_digest(tiers: Mapping[int, TierModel]) -> str:
         for t, m in sorted(tiers.items())
     }
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def calibration(tiers: Mapping[int, TierModel]) -> dict[str, list[float]]:
+    return {str(t): [m.cal_a, m.cal_b] for t, m in sorted(tiers.items())}
 
 
 class TeamShadow:
@@ -98,18 +107,29 @@ class TeamShadow:
         )
 
 
+def first_kickoffs(conn: sqlite3.Connection) -> dict[int, int]:
+    """The earliest kickoff estimated for each match in any session. A recording shown again
+    later gets a later estimate, which would let in the results of that evening (r6 #6)."""
+    out: dict[int, int] = {}
+    for key, value in conn.execute("SELECT key, value FROM meta WHERE key LIKE 'kickoff_utc:%'"):
+        match_id = int(key.rsplit(":", 1)[1])
+        out[match_id] = min(int(value), out.get(match_id, int(value)))
+    return out
+
+
 def results_of_evening(conn: sqlite3.Connection) -> Results:
     """Games the analyzer itself saw end in a live capture: teams, winner and length as read from
     the broadcast, start as estimated at the first prediction. A pause makes the end time too
     early, never past the next kickoff of the same broadcast."""
     out: Results = {}
     for r in conn.execute(
-        "SELECT o.match_id, k.value, o.duration_s, m.amber_team_id, m.sapphire_team_id, "
-        "o.winner_side FROM outcomes o JOIN matches m ON m.match_id = o.match_id "
+        "SELECT o.match_id, CAST(k.value AS INTEGER), o.duration_s, "
+        "m.amber_team_id, m.sapphire_team_id, o.winner_side "
+        "FROM outcomes o JOIN matches m ON m.match_id = o.match_id "
         "JOIN meta k ON k.key = 'kickoff_utc:' || m.source_id || ':' || m.match_id "
         "WHERE o.label_source = 'broadcast' AND o.duration_s IS NOT NULL "
         "AND m.amber_team_id <> m.sapphire_team_id "
-        "AND coalesce(m.side_status, '') <> 'conflict' ORDER BY m.match_key"
+        "AND coalesce(m.side_status, '') <> 'conflict' ORDER BY 2, m.match_key"
     ):
         start = int(r[1])
         out.setdefault(int(r[0]), _result(start, start + r[2], r[3], r[4], r[5] == "amber"))
@@ -129,7 +149,9 @@ def archived_results(skip: Iterable[int], registry: Path, archive: Path) -> Resu
         try:
             with gzip.open(path, "rt", encoding="utf-8") as fh:
                 m = normalize_match(json.load(fh))
-        except (OSError, ValueError, KeyError):  # an unusable payload is not a result
+        # An unusable payload is not a result, and no reason to go without the others.
+        except (OSError, EOFError, zlib.error, ValueError, LookupError, TypeError, AttributeError):
+            print(f"team strength: the archived file of match {match_id} is unusable", flush=True)
             continue
         if m.winner is not None:
             out[match_id] = _result(
@@ -139,18 +161,41 @@ def archived_results(skip: Iterable[int], registry: Path, archive: Path) -> Resu
     return out
 
 
+def unregistered(registry: Path, archive: Path) -> set[str]:
+    with open(registry / "games.csv", encoding="utf-8", newline="") as fh:
+        known = {g["match_id"] for g in csv.DictReader(fh)}
+    return {p.name.removesuffix(".json.gz") for p in archive.glob("*.json.gz")} - known
+
+
 def load_shadow(model: Any, file: Path = FILE) -> TeamShadow | None:
     """The background model for ``model``, or None (with the reason printed): it must never keep
     the live one from starting. Without registry or archive the frozen results are used."""
     try:
         frozen = json.loads(file.read_text(encoding="utf-8"))
+        tiers = {t: model.bundle.tiers[t] for t in (1, 2, 3)}
+        # The live arm of the comparison must stay what it was, its calibration too (r6 #5).
+        if (model.model_version, calibration(tiers)) != (
+            frozen["base_model_version"], frozen["base_calibration"]
+        ):  # fmt: skip
+            raise ValueError(f"made for {frozen['base_model_version']}, not for this model")
         try:
-            later = archived_results(
-                {r[0] for r in frozen["results"]}, dlns_registry_dir(), dlns_archive_dir()
-            )
+            registry, archive = dlns_registry_dir(), dlns_archive_dir()
+            later = archived_results({r[0] for r in frozen["results"]}, registry, archive)
+            missing = len(unregistered(registry, archive))
         except OSError:
-            later = {}
-        return TeamShadow(frozen, {t: model.bundle.tiers[t] for t in (1, 2, 3)}, later)
+            later, missing = {}, 0
+        shadow = TeamShadow(frozen, tiers, later)
+        newest = max(g.available_at for g in shadow.results.values())
+        print(
+            f"team strength in the background: {len(shadow.results)} results, the newest from "
+            f"{datetime.fromtimestamp(newest, UTC):%Y-%m-%d}", flush=True,
+        )  # fmt: skip
+        if missing:
+            print(
+                f"  {missing} archived matches are not in the registry at {registry}: it is out "
+                "of date, and so are the ratings (docs/obs.md, 'Before a show')", flush=True,
+            )  # fmt: skip
+        return shadow
     except Exception as exc:
         print(f"team strength in the background: off ({type(exc).__name__}: {exc})", flush=True)
         return None
@@ -177,6 +222,7 @@ def freeze(data: str, base: str, now: int) -> dict[str, Any]:
         "model_version": f"{base}+team1",
         "base_model_version": model.model_version,
         "base_digest": base_digest(tiers),
+        "base_calibration": calibration(tiers),
         "frozen_at": now,
         "k": elo["k"],
         "half_life_days": elo["half_life_days"],
@@ -236,8 +282,13 @@ def score_rows(shadow: TeamShadow, live: Any, frame: pd.DataFrame) -> pd.DataFra
     return rows
 
 
-def first_matches(rows: pd.DataFrame, n: int) -> pd.DataFrame:
-    return rows[rows["match_id"].isin(rows["match_id"].drop_duplicates().iloc[:n])]
+def first_matches(rows: pd.DataFrame, n: int, seen: Iterable[int] = ()) -> pd.DataFrame:
+    """The first ``n`` matches; those of an earlier look (``seen``) stay in, so that a match
+    archived late counts at the next look instead of changing an earlier one."""
+    ids = list(rows["match_id"].drop_duplicates())
+    seen = set(seen)
+    order = [i for i in ids if i in seen] + [i for i in ids if i not in seen]
+    return rows[rows["match_id"].isin(order[:n])]
 
 
 def decide(rows: pd.DataFrame, look: int) -> tuple[str, dict[str, Any]]:
@@ -261,7 +312,7 @@ def decide(rows: pd.DataFrame, look: int) -> tuple[str, dict[str, Any]]:
     ):
         verdict = "better: propose it to the owner"
     else:
-        verdict = "not shown to be better: drop it" if look == LOOKS[-1] else "go on"
+        verdict = "not shown to be better: drop it" if look == LOOKS[-1] else GO_ON
     return verdict, {"first ten minutes": first, "whole game": whole}
 
 
@@ -279,40 +330,90 @@ def favourites(rows: pd.DataFrame, column: str) -> dict[str, list[float]]:
     return out
 
 
-def score(shadow: TeamShadow, live: Any, frame: pd.DataFrame) -> dict[str, Any]:
-    """The results at the last look reached. Before the first look, and between looks, only the
-    number of matches is given: figures seen early would turn into decisions."""
-    rows = score_rows(shadow, live, frame)
-    n = int(rows["match_id"].nunique())
-    out: dict[str, Any] = {"model_version": shadow.model_version, "new rated matches": n}
-    reached = [look for look in LOOKS if look <= n]
-    out["next look at"] = next((look for look in LOOKS if look > n), None)
-    if not reached:
-        return out
-    rows = first_matches(rows, reached[-1])
-    verdict, parts = decide(rows, reached[-1])
-    teams = {i: shadow.results[int(i)] for i in rows["match_id"].unique()}
-    cloud9 = rows["match_id"].map(
-        {i: "cloud9" in (g.amber_team, g.sapphire_team) for i, g in teams.items()}
-    )
-    out |= {"look": reached[-1], "verdict": verdict} | parts
+def digest(rows: pd.DataFrame) -> str:
+    values = rows[["match_id", "game_time_s", "label", "live_2", "team_2"]].round(4)
+    return hashlib.sha256(values.to_csv(index=False).encode()).hexdigest()[:16]
+
+
+def look_at(shadow: TeamShadow, rows: pd.DataFrame, look: int) -> dict[str, Any]:
+    verdict, parts = decide(rows, look)
+    with_cloud9 = [
+        "cloud9" in (shadow.results[i].amber_team, shadow.results[i].sapphire_team)
+        for i in rows["match_id"].astype(int)
+    ]
+    others = rows[~np.array(with_cloud9)]
+    out: dict[str, Any] = {"look": look, "verdict": verdict} | parts
     # Reported, decides nothing.
     out["ratings alone"] = paired(rows, "team_2", "slope_2")
-    if (~cloud9).any():
-        out["without cloud9"] = paired(rows[~cloud9], "team_2", "live_2")
+    if len(others):
+        out["without cloud9"] = paired(others, "team_2", "live_2")
     out["favourites"] = {m: favourites(rows, f"{m}_2") for m in ("live", "team")}
-    return out
+    out["match_ids"] = [int(i) for i in rows["match_id"].drop_duplicates()]
+    out["digest"] = digest(rows)
+    return json.loads(json.dumps(out))  # as it will be read back
 
 
-def recorded(conn: sqlite3.Connection, shadow: TeamShadow) -> dict[int, int]:
-    """Frames per match for which the analyzer stored the background probability."""
-    return dict(
-        conn.execute(
-            "SELECT m.match_id, count(*) FROM predictions p JOIN matches m USING (match_key) "
-            "WHERE p.model_version = ? AND m.match_id IS NOT NULL GROUP BY 1",
-            (shadow.model_version,),
-        ).fetchall()
-    )
+def score(
+    shadow: TeamShadow, live: Any, frame: pd.DataFrame, looks: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """The state of the test. ``looks``: what earlier runs found; a look reached since is added
+    to it, each in its turn and none after a final verdict (Claude r6 #1). Before the first look,
+    and between looks, only the number of matches is given: figures seen early would turn into
+    decisions."""
+    rows = score_rows(shadow, live, frame)
+    n = int(rows["match_id"].nunique())
+    changed = []
+    for i, look in enumerate(LOOKS):
+        if looks and looks[-1]["verdict"] != GO_ON and len(looks) <= i:
+            break
+        if len(looks) > i:
+            same = rows[rows["match_id"].isin(looks[i]["match_ids"])]
+            if digest(same) != looks[i]["digest"]:
+                changed.append(look)
+        elif n >= look:
+            seen = looks[-1]["match_ids"] if looks else ()
+            looks.append(look_at(shadow, first_matches(rows, look, seen), look))
+        else:
+            break
+    over = bool(looks) and looks[-1]["verdict"] != GO_ON
+    return {
+        "model_version": shadow.model_version,
+        "new rated matches": n,
+        "next look at": None if over or len(looks) == len(LOOKS) else LOOKS[len(looks)],
+        "looks": looks,
+        "data changed since the look at": changed,
+    }
+
+
+def recorded(conn: sqlite3.Connection, shadow: TeamShadow) -> dict[int, dict[str, float]]:
+    """Per match the analyzer recorded: frames, and how far its probability was from the one
+    computed with every result known today (mean, in points). A large difference means the live
+    ratings missed results, so the scorer tests something the live system did not do. It says
+    nothing about who won."""
+    kickoffs, evening = first_kickoffs(conn), results_of_evening(conn)
+    gaps: dict[int, float | None] = {}
+    off: dict[int, list[float]] = {}
+    for match_id, amber, sapphire, tier, p, features in conn.execute(
+        "SELECT m.match_id, m.amber_team_id, m.sapphire_team_id, p.tier, p.p_amber, s.features "
+        "FROM predictions p JOIN matches m USING (match_key) "
+        "JOIN snapshots s USING (match_key, video_time_ms) "
+        "WHERE p.model_version = ? AND m.match_id IS NOT NULL",
+        (shadow.model_version,),
+    ):
+        if match_id not in gaps:
+            known = shadow.results.get(match_id)
+            start = known.start if known else kickoffs.get(match_id)
+            ready = start is not None and amber and sapphire
+            gaps[match_id] = (
+                shadow.gap(match_id, amber, sapphire, start, evening) if ready else None
+            )
+        gap = gaps[match_id]
+        now = None if gap is None else shadow.predict(json.loads(features), tier, gap)
+        off.setdefault(match_id, []).append(np.nan if now is None else abs(now - p) * 100)
+    return {
+        i: {"frames": len(v), "points from today's value": round(float(np.mean(v)), 2)}
+        for i, v in off.items()
+    }
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -341,10 +442,15 @@ def main(argv: list[str] | None = None) -> None:
     shadow = load_shadow(live)
     if shadow is None:
         raise SystemExit(1)
-    result = score(shadow, live, build_dlns(dlns_archive_dir(), dlns_registry_dir())[0])
+    looks = json.loads(LOOKS_FILE.read_text(encoding="utf-8")) if LOOKS_FILE.exists() else []
+    before = len(looks)
+    result = score(shadow, live, build_dlns(dlns_archive_dir(), dlns_registry_dir())[0], looks)
+    if len(looks) > before:
+        LOOKS_FILE.write_text(json.dumps(looks, indent=1) + "\n", encoding="utf-8")
+        print(f"new look written to {LOOKS_FILE}: commit it")
     if args.db:
         conn = sqlite3.connect(f"{Path(args.db).resolve().as_uri()}?mode=ro", uri=True)
-        result["recorded live (frames per match)"] = recorded(conn, shadow)
+        result["recorded live"] = recorded(conn, shadow)
         conn.close()
     text = json.dumps(result, indent=1)
     out = writable_path(args.out)

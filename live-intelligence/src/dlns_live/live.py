@@ -33,6 +33,7 @@ from dlns_live import process
 from dlns_live.config import DATA_ROOT
 from dlns_live.db.store import Store
 from dlns_live.run import (
+    READERS,
     build_reader,
     default_reader,
     load_minimap,
@@ -190,6 +191,21 @@ def health(host: str, port: int) -> dict | None:
         return None
 
 
+def one_answer(
+    ask: Callable[[], dict | None],
+) -> tuple[Callable[[], int | None], Callable[[], bool]]:
+    """`published` and `slow_read` for the supervisor, the second from the same answer as the
+    first: asked again, a slow read that ended in between looks like a hang (Claude r6 #3)."""
+    last: dict = {}
+
+    def published() -> int | None:
+        last.clear()
+        last.update((ask() or {}).get("bus") or {})
+        return last.get("published")
+
+    return published, lambda: bool(last.get("slow_read"))
+
+
 class Supervisor:
     """Starts `command(session, resume)` and starts it again whenever it fails."""
 
@@ -262,7 +278,7 @@ class Supervisor:
             if seen and limit < still <= self.slow_read_s and self.slow_read():
                 pass
             elif still > limit:
-                return f"published nothing for {limit:.0f} s", now - first >= self.steady_s
+                return f"published nothing for {still:.0f} s", now - first >= self.steady_s
             self.sleep(self.poll_s)
 
     def stop_child(self, *, gently: bool = False) -> None:
@@ -417,7 +433,7 @@ def main(argv: list[str] | None = None) -> int:
 
     db = Path(args.db)
     chosen = argparse.ArgumentParser(add_help=False)
-    chosen.add_argument("--reader")
+    chosen.add_argument("--reader", choices=READERS)
     reader = chosen.parse_known_args(args.rest)[0].reader
     if not check(args.source, args.host, args.port, db, args.model, reader):
         say("not started: fix what says FAIL first")
@@ -433,11 +449,7 @@ def main(argv: list[str] | None = None) -> int:
         cmd += ["--source-id", session, *(["--model", args.model] if args.model else [])]
         return cmd + (["--resume"] if resume else []) + args.rest
 
-    def bus() -> dict:
-        return (health(args.host, args.port) or {}).get("bus") or {}
-
-    def published() -> int | None:
-        return bus().get("published")
+    published, slow_read = one_answer(lambda: health(args.host, args.port))
 
     def on_ready() -> None:
         say(f"running. Overlay for OBS: http://{args.host}:{args.port}/overlay/")
@@ -446,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
     supervisor = Supervisor(
         args.source, db, command, published,
         source_works=lambda: probe(args.source)[0], on_ready=on_ready,
-        over=lambda: playlist_over(args.source), slow_read=lambda: bool(bus().get("slow_read")),
+        over=lambda: playlist_over(args.source), slow_read=slow_read,
     )  # fmt: skip
     session, why = last_session(db, args.source, args.source_id)
     if args.resume:

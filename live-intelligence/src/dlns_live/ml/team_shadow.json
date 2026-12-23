@@ -2,6 +2,7 @@
  "model_version": "v6+team1",
  "base_model_version": "v6+14d4c965-bfcb9e40",
  "base_digest": "1e65d81884d63d82",
+ "base_calibration": {"1": [1.2911398350535699, 0.0], "2": [1.3242372714763595, 0.0], "3": [1.4314054358535886, 0.0]},
  "frozen_at": 1797986010,
  "k": 64.0,
  "half_life_days": null,

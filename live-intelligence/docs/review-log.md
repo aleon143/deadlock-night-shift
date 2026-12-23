@@ -593,3 +593,21 @@ test on a PC shows no false restart. The fixes were not reviewed again.
 | 4 | P3 | The wait in steps was not where the main thread waits | Confirmed. `_latest_only` and `wait_first` | Fixed |
 | 5 | P3 | `--cameras` can list a microphone | Confirmed in the pattern. The device path decides | Fixed |
 | 6 | P3 | The guide does not name the Visual C++ runtime | Added | Fixed |
+
+## Background team strength (D57) and the round 5 fixes, Claude round 6 ([report](reviews/live-intelligence-claude-r6.md))
+
+Reviewed: 97cc13b..b2ebab9 and 49f4b60..529ff21 (owner's request, 2026-12-22), by an independent Claude
+reviewer, not by Codex. No P0 or P1. Fit for a supervised private rehearsal; for a public broadcast on this
+Mac after #3 is fixed and one clean rehearsal. The fixes were not reviewed again.
+
+| # | Sev | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P2 | The scorer takes only the last look reached and can change an earlier one | Confirmed. Looks are taken in turn, written once to `docs/reports/team-strength-looks.json`, and end at a final verdict; a match archived late counts at the next look; changed data is reported | Fixed |
+| 2 | P2 | By default the registry is this branch's old copy: ratings miss 34 archived matches and nothing says so | Confirmed. The start names the number of results, the newest date and what is missing; the guide shows how to take the current registry; the scorer compares recorded with recomputed probabilities | Fixed |
+| 3 | P2 | A slow read that ends between two requests of the launcher looks like a hang | Confirmed. Both values come from one answer, and the flag is cleared after the new state is out | Fixed |
+| 4 | P3 | One cut-off archive file turns the background model off | Confirmed. That file is skipped and named | Fixed |
+| 5 | P3 | The live model's calibration is not covered by the check | Confirmed. Model version and calibration are compared; `base_calibration` was added to the frozen file, nothing else in it changed and no match had been scored | Fixed |
+| 6 | P3 | An unarchived evening shown twice rates game 1 with the later games | Confirmed. The earliest kickoff known for a match counts; a separate database for rehearsals is in the guide | Fixed |
+| 7 | P3 | A full disk during the background write ends the frame's transaction, and the frame goes on | Confirmed. That error is the frame's own | Fixed |
+| 8 | P3 | The stall message names the limit, not the time | Confirmed | Fixed |
+| 9 | P3 | `--check` accepts a reader that does not exist | Confirmed | Fixed |

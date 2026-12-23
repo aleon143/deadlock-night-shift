@@ -100,7 +100,7 @@ def test_a_crash_is_followed_at_once_by_a_resume_of_the_same_session(play, capsy
 def test_an_analyzer_that_hangs_is_killed_and_resumed(play, capsys):
     starts, _ = play(["hangs", "ends"])
     assert [r for _, r in starts] == ["False", "True"] and starts[0][0] == starts[1][0]
-    assert "published nothing for 1 s" in capsys.readouterr().out
+    assert "published nothing for " in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(
@@ -119,6 +119,44 @@ def test_a_slow_read_without_a_game_gets_more_time(tmp_path, monkeypatch, answer
     s.child = type("Child", (), {"poll": lambda self: None})()
     assert s.watch(False)[0].startswith("published nothing")
     assert now[0] == pytest.approx(seconds, abs=0.25)
+
+
+def test_a_slow_read_that_ends_between_two_looks_is_not_a_hang(tmp_path, monkeypatch):
+    """Both values come from one answer; whatever the moment of the look (Claude r6 #3)."""
+    now = [0.0]
+    monkeypatch.setattr(live.time, "monotonic", lambda: now[0])
+
+    def ask():
+        t = now[0]  # reads for 6 s, then publishes every second
+        now[0] += 0.02
+        return {"bus": {"published": 7 + max(0, int(t - 5)), "slow_read": t < 6}}
+
+    for i in range(200):
+        now[0] = i * 0.0026
+        published, slow_read = live.one_answer(ask)
+        s = live.Supervisor(
+            SOURCE, tmp_path / "x", lambda *_: [], published, source_works=lambda: True,
+            sleep=lambda x: now.__setitem__(0, now[0] + x), stall_s=5.0, slow_read=slow_read,
+        )  # fmt: skip
+        s.child = type("Child", (), {"poll": lambda self: 0 if now[0] > 12 else None})()
+        assert s.watch(False)[0] == "ended"
+
+
+def test_the_message_names_the_time_that_passed(tmp_path, monkeypatch):
+    now = [0.0]
+    monkeypatch.setattr(live.time, "monotonic", lambda: now[0])
+    s = live.Supervisor(
+        SOURCE, tmp_path / "x", lambda *_: [], lambda: 7, source_works=lambda: True,
+        sleep=lambda x: now.__setitem__(0, now[0] + x), stall_s=5.0, slow_read=lambda: True,
+    )  # fmt: skip
+    s.child = type("Child", (), {"poll": lambda self: None})()
+    assert s.watch(False)[0] in ("published nothing for 30 s", "published nothing for 31 s")
+
+
+def test_a_reader_that_does_not_exist_is_refused(capsys):
+    with pytest.raises(SystemExit):
+        live.main(["--source", SOURCE, "--check", "--", "--reader", "bogus"])
+    assert "invalid choice" in capsys.readouterr().err
 
 
 def test_a_start_that_stored_nothing_is_simply_repeated(play):

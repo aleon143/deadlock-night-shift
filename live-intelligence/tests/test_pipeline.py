@@ -187,3 +187,10 @@ def test_the_service_knows_of_a_slow_read_only_without_a_game(tmp_path, monkeypa
     with pytest.raises(RuntimeError):
         pipeline.process_frame(Frame(0, 0.0, np.zeros((4, 4, 3), np.uint8)))
     assert seen == [not in_game] and bus.stats()["slow_read"] is False
+
+    at_publish = []
+    pipeline.extra_readers = []
+    monkeypatch.setattr(bus, "publish", lambda s: at_publish.append(bus.stats()["slow_read"]))
+    pipeline.process_frame(Frame(1, 1.0, np.zeros((4, 4, 3), np.uint8)))
+    # Cleared only once the new state is out (Claude r6 #3).
+    assert at_publish == [not in_game] and bus.stats()["slow_read"] is False

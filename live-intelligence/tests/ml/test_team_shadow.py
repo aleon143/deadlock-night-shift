@@ -31,7 +31,8 @@ def frozen(results=(), **kw):
     head = {"features": ["elo_diff"], "a": 1.0, "coef": [2.0, 1.0], "b": 0.0}
     return {
         "model_version": "v6+team1", "base_model_version": "v6", "base_digest":
-        ts.base_digest(tiers()), "frozen_at": T0, "k": 64.0, "half_life_days": None, "cap": 300.0,
+        ts.base_digest(tiers()), "base_calibration":
+        ts.calibration(tiers()), "frozen_at": T0, "k": 64.0, "half_life_days": None, "cap": 300.0,
         "heads": {str(t): head for t in (1, 2, 3)}, "slopes_without": {"1": 1, "2": 1, "3": 1},
         "results": [list(r) for r in results],
     } | kw  # fmt: skip
@@ -87,12 +88,17 @@ def test_it_refuses_another_base_model_and_never_stops_the_start(tmp_path, capsy
     monkeypatch.setattr(ts, "dlns_registry_dir", lambda: tmp_path / "none")
     monkeypatch.setattr(ts, "dlns_archive_dir", lambda: tmp_path / "none")
     file = tmp_path / "f.json"
-    model = SimpleNamespace(bundle=SimpleNamespace(tiers=tiers()))
+    model = SimpleNamespace(model_version="v6", bundle=SimpleNamespace(tiers=tiers()))
     file.write_text(json.dumps(frozen([game(1, T0)])))
     assert len(ts.load_shadow(model, file).results) == 1  # no archive: the frozen results
     file.write_text(json.dumps(frozen(base_digest="other")))
     assert ts.load_shadow(model, file) is None
     assert ts.load_shadow(object(), file) is None
+    file.write_text(json.dumps(frozen([game(1, T0)])))
+    model.bundle.tiers[2].cal_a = 1.5  # the live arm of the comparison would change (r6 #5)
+    assert ts.load_shadow(model, file) is None
+    model.bundle.tiers[2].cal_a, model.model_version = 1.0, "v7"
+    assert ts.load_shadow(model, file) is None
     assert "off" in capsys.readouterr().out
 
 
@@ -104,14 +110,19 @@ def test_the_committed_file_is_complete():
     assert len({r[0] for r in data["results"]}) == len(data["results"])
 
 
-def test_archived_results_skip_the_known_the_unidentified_and_the_broken(tmp_path, monkeypatch):
+def test_archived_results_skip_the_known_the_unidentified_and_the_broken(
+    tmp_path, monkeypatch, capsys
+):
     rows = ["match_id,amber_team,sapphire_team,status"]
     rows += ["1,a,b,eligible", "2,a,b,eligible", "3,,,eligible_no_sides", "4,a,b,eligible"]
-    rows += ["5,a,b,eligible", "6,a,b,void"]
+    rows += ["5,a,b,eligible", "6,a,b,void", "7,a,b,eligible"]
     (tmp_path / "games.csv").write_text("\n".join(rows))
     for i in (1, 2, 3, 4, 6):
         with gzip.open(tmp_path / f"{i}.json.gz", "wt") as fh:
             json.dump({"id": i}, fh)
+
+    whole = gzip.compress(json.dumps({"id": 7, "x": "y" * 500}).encode())
+    (tmp_path / "7.json.gz").write_bytes(whole[:-12])  # cut off (Claude r6 #4)
 
     def fake(payload):
         if payload["id"] == 4:
@@ -120,6 +131,9 @@ def test_archived_results_skip_the_known_the_unidentified_and_the_broken(tmp_pat
 
     monkeypatch.setattr(ts, "normalize_match", fake)
     found = ts.archived_results([1], tmp_path, tmp_path)
+    log = capsys.readouterr().out
+    assert "match 4 is unusable" in log
+    assert "match 7 is unusable" in log
     assert list(found) == [2] and found[2].amber_won is False and found[2].end == T0 + 100
 
 
@@ -144,6 +158,37 @@ def test_the_evening_results_come_from_confirmed_live_games_only():
     assert ts.results_of_evening(evening_store(side_status="conflict").conn) == {}
     assert ts.results_of_evening(evening_store(kickoff=False).conn) == {}  # a recording
     assert ts.results_of_evening(evening_store(sapphire=None).conn) == {}
+
+
+def test_a_recording_shown_again_keeps_its_first_kickoff():
+    store = evening_store()
+    store.conn.execute("INSERT INTO meta VALUES ('kickoff_utc:device:2:7', ?)", (str(T0 + DAY),))
+    assert ts.first_kickoffs(store.conn) == {7: T0}
+
+
+def test_a_registry_that_is_out_of_date_is_named(tmp_path, monkeypatch, capsys):
+    (tmp_path / "games.csv").write_text("match_id,amber_team,sapphire_team,status\n1,a,b,void")
+    (tmp_path / "2.json.gz").write_bytes(b"")
+    monkeypatch.setattr(ts, "dlns_registry_dir", lambda: tmp_path)
+    monkeypatch.setattr(ts, "dlns_archive_dir", lambda: tmp_path)
+    file = tmp_path / "f.json"
+    file.write_text(json.dumps(frozen([game(1, T0)])))
+    model = SimpleNamespace(model_version="v6", bundle=SimpleNamespace(tiers=tiers()))
+    assert ts.load_shadow(model, file) is not None
+    log = capsys.readouterr().out
+    assert "1 results" in log and "1 archived matches are not in the registry" in log
+
+
+def test_what_was_recorded_live_is_compared_with_todays_ratings():
+    store, s = evening_store(), shadow([game(1, T0 - DAY)])
+    gap = s.gap(7, "a", "b", T0)
+    p = s.predict(FEATURES, 1, gap)
+    for ms, value in ((1000, p), (2000, p + 0.02)):
+        store.conn.execute(
+            "INSERT INTO snapshots VALUES ('s#7', ?, 'r', 60, '{}', ?)", (ms, json.dumps(FEATURES))
+        )
+        store.put_prediction("s#7", ms, "v6+team1", 1, value)
+    assert ts.recorded(store.conn, s) == {7: {"frames": 2, "points from today's value": 1.0}}
 
 
 # -- scoring --------------------------------------------------------------------------------
@@ -201,14 +246,44 @@ def scored(n, monkeypatch, start=T0):
 
 def test_nothing_is_shown_before_a_look_and_a_look_uses_its_first_matches(monkeypatch):
     monkeypatch.setattr(ts, "LOOKS", (4, 8, 12))
-    s, live, frame = scored(3, monkeypatch)
-    assert ts.score(s, live, frame) == {
-        "model_version": "v6+team1", "new rated matches": 3, "next look at": 4
-    }  # fmt: skip
-    s, live, frame = scored(7, monkeypatch)
-    out = ts.score(s, live, frame)
-    assert out["look"] == 4 and out["next look at"] == 8
-    assert out["whole game"][2]["matches"] == 4
+    decide = ts.decide
+    monkeypatch.setattr(ts, "decide", lambda rows, look: (ts.GO_ON, decide(rows, look)[1]))
+    looks = []
+    out = ts.score(*scored(3, monkeypatch), looks)
+    assert out["new rated matches"] == 3 and out["next look at"] == 4 and looks == []
+    out = ts.score(*scored(7, monkeypatch), looks)
+    assert out["next look at"] == 8 and [x["look"] for x in looks] == [4]
+    assert looks[0]["match_ids"] == [0, 1, 2, 3] and looks[0]["whole game"]["2"]["matches"] == 4
+
+
+def verdicts(monkeypatch, *given):
+    """`decide` answers these, look by look."""
+    answers = iter(given)
+    monkeypatch.setattr(ts, "LOOKS", (4, 8, 12))
+    monkeypatch.setattr(ts, "decide", lambda rows, look: (next(answers), {}))
+
+
+def test_a_look_that_nobody_ran_is_still_taken_and_a_final_verdict_ends_the_test(monkeypatch):
+    verdicts(monkeypatch, "worse: drop it")  # a second question would fail
+    looks = []
+    for n in (9, 13):  # nobody ran it between 4 and 8 (Claude r6 #1)
+        out = ts.score(*scored(n, monkeypatch), looks)
+        assert [x["look"] for x in out["looks"]] == [4] and out["next look at"] is None
+
+
+def test_a_look_is_never_repeated_when_matches_arrive_late(monkeypatch):
+    verdicts(monkeypatch, ts.GO_ON, ts.GO_ON)
+    s, live, frame = scored(9, monkeypatch)
+    late = frame["match_id"] == 1
+    looks = []
+    out = ts.score(s, live, frame[~late & (frame["match_id"] < 6)], looks)
+    assert looks[0]["match_ids"] == [0, 2, 3, 4] and out["data changed since the look at"] == []
+    ts.score(s, live, frame, looks)
+    assert looks[0]["match_ids"] == [0, 2, 3, 4]
+    assert looks[1]["match_ids"] == [0, 1, 2, 3, 4, 5, 6, 7]
+    s.results[2] = ts._result(T0 + 2 * DAY, T0 + 2 * DAY + 1800, "b", "a", True)  # corrected
+    out = ts.score(s, live, frame, looks)
+    assert out["data changed since the look at"] == [4, 8] and len(looks) == 2
 
 
 def test_only_rated_matches_after_the_freeze_count(monkeypatch):

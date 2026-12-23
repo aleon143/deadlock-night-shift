@@ -27,7 +27,7 @@ from dlns_live import checkpoint
 from dlns_live.db.store import Store, now_iso
 from dlns_live.engine.engine import FACTIONS, Engine, Tick
 from dlns_live.engine.structures import StructureFeed
-from dlns_live.ml.team_shadow import results_of_evening
+from dlns_live.ml.team_shadow import first_kickoffs, results_of_evening
 from dlns_live.video.source import Frame, capture_clock
 from dlns_live.vision.hud import HudObservation, observation_from_dict, read_hud
 from dlns_live.vision.layout import LayoutProfile, crop
@@ -428,12 +428,12 @@ class Pipeline:
             self.bus.slow_read = not obs.in_game
         try:
             self._read_more(frame, obs)
-        finally:
+            snapshot = self._advance(
+                obs, persist_obs=True, publish=True, started=started, captured=frame.captured
+            )
+        finally:  # only once the new state is out: the launcher sees one or the other
             if self.bus is not None:
                 self.bus.slow_read = False
-        snapshot = self._advance(
-            obs, persist_obs=True, publish=True, started=started, captured=frame.captured
-        )
         self._n += 1
         if self._n % 2 == 0:
             if self._continuing_finished:
@@ -639,9 +639,11 @@ class Pipeline:
         """Store the background model's probability for a frame the live model predicted
         (docs/reports/team-strength.md, section 5). It is in no snapshot and never published.
         Nothing without both teams and a kickoff, nor when a kills-unknown model gave the live
-        number: there is no such model with ratings. A failure turns it off, nothing else."""
+        number: there is no such model with ratings. A failure turns it off, nothing else; one
+        that ended the frame's transaction (a full disk) is the frame's failure (Claude r6 #7)."""
         if self.shadow is None or getattr(pred, "variant", None) is not None:
             return
+        writing = self.store.conn.in_transaction
         try:
             c = self._pregame
             teams = (c.get("amber_team"), c.get("sapphire_team"))
@@ -649,8 +651,10 @@ class Pipeline:
                 return
             key = (m.match_id, *teams, int(c["match_start_utc"]))
             if self._shadow_gap is None or self._shadow_gap[0] != key:
-                evening = results_of_evening(self.store.conn)
-                self._shadow_gap = (key, self.shadow.gap(*key, evening))
+                conn = self.store.conn
+                start = min(key[3], first_kickoffs(conn).get(m.match_id, key[3]))
+                gap = self.shadow.gap(*key[:3], start, results_of_evening(conn))
+                self._shadow_gap = (key, gap)
             p = self.shadow.predict(features, pred.tier, self._shadow_gap[1])
             if p is not None:
                 self.store.put_prediction(
@@ -658,6 +662,8 @@ class Pipeline:
                 )
         except Exception as exc:
             self.shadow = None
+            if writing and not self.store.conn.in_transaction:
+                raise
             print(f"team strength in the background: off ({type(exc).__name__}: {exc})", flush=True)
 
     def _live_kickoff(self, m, game_time_s: int | None) -> int | None:

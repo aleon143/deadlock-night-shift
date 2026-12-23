@@ -225,6 +225,23 @@ With OBS, in this order:
 
 After an OBS restart only the Virtual Camera has to be started again; leave the launcher running.
 
+### Before a show: the current registry
+
+Team names, known matches and the background ratings come from the dashboard's registry. This branch's own
+copy is old. Take the current one, without touching the branch, and name it when starting
+**[verified here]**:
+
+```sh
+git fetch origin main
+mkdir -p data/registry
+git -C .. archive origin/main data/nightshift | tar -x -C data/registry
+export DLNS_REGISTRY_DIR=$PWD/data/registry/data/nightshift
+```
+
+The start prints how many results the background ratings know and the date of the newest, and warns when
+archived matches are missing from the registry. Show a recording for practice with its own database
+(`--db data/rehearsal.sqlite`), so that nothing from it mixes with real evenings.
+
 ### Restarting the analyzer during a broadcast
 
 If the analyzer crashes or has to be restarted while a game is on, start it again with

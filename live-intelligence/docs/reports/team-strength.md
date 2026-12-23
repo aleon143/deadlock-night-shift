@@ -117,8 +117,13 @@ needs about 410 matches there and about 740 over the whole game for an 80% chanc
 test. With the two looks the chance is roughly 40% at 200 and 70% at 400. **It can therefore stay
 undecided although it works**, and it is more likely if the old gain was partly luck.
 
+Each look is written once to `docs/reports/team-strength-looks.json` (to be committed) and never repeated.
+A match archived late counts at the next look. This and the check of the live model's calibration were added
+after a review ([round 6](../reviews/live-intelligence-claude-r6.md)), before any match was scored.
+
 Also reported, decides nothing: the ratings alone (same slope refit in both arms), without Cloud9, favourites above
-80% and 85%, and how many frames the live system recorded.
+80% and 85%, and how far the
+probabilities recorded live were from those with every result known.
 
 ```sh
 # needs the current registry (DLNS_REGISTRY_DIR) and archive
