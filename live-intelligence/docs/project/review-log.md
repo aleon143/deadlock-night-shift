@@ -611,3 +611,20 @@ Mac after #3 is fixed and one clean rehearsal. The fixes were not reviewed again
 | 7 | P3 | A full disk during the background write ends the frame's transaction, and the frame goes on | Confirmed. That error is the frame's own | Fixed |
 | 8 | P3 | The stall message names the limit, not the time | Confirmed | Fixed |
 | 9 | P3 | `--check` accepts a reader that does not exist | Confirmed | Fixed |
+
+## Round 6 fixes, Windows package and documents, Claude round 7 ([report](../reviews/live-intelligence-claude-r7.md))
+
+Reviewed: b2ebab9..74d84a2 (owner's request, 2026-12-22), by an independent Claude reviewer, not by Codex. No P0 or
+P1. Fit for the supervised test on the PC; #1 to #4 before the first show. All nine round 6 findings resolved, #3 with
+a gap (#5 here). The fixes were not reviewed again.
+
+| # | Sev | Finding | Response | Status |
+|---|---|---|---|---|
+| 1 | P2 | The checklist sends the operator to restart a working camera at *Signal lost*, and has no row for a camera that is off | Confirmed in `_health`. Both rows rewritten, `obs.md` too | Fixed |
+| 2 | P2 | A path with an accent probably crashes the analyzer at the first game frame on Windows | Confirmed in the code. Images are read without OpenCV opening the file (`vision/images.py`), and at the start; the Windows job runs in such a folder | Fixed |
+| 3 | P2 | The draft reader is missing from the package | Confirmed. Left out on purpose, without the message, and documented (D61) | Fixed |
+| 4 | P2 | READY and the Windows job do not show that the program can start | Confirmed. Setup runs `--self-test` (model and every reader) before it says READY; the job does the same with a stand-in model and uv's own Python. A PC without the Visual C++ runtime stays untested | Fixed as far as possible without a PC |
+| 5 | P3 | One late answer during a slow read ends a healthy analyzer | Confirmed. Two in a row are needed | Fixed |
+| 6 | P3 | `-Resume` after a practice run looks in the wrong database | Confirmed. In the checklist | Fixed |
+| 7 | P3 | Clicked inside the ZIP, the window closes without a word | Confirmed by reading. The two starters say to unpack; the checklist no longer needs a fixed folder | Fixed |
+| 8 | P3 | Six small contradictions between documents and code | Confirmed. Corrected, new overlay picture | Fixed |

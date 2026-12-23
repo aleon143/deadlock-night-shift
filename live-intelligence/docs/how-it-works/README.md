@@ -15,7 +15,8 @@ flowchart LR
 3. **Estimate.** The model looks at the clock, souls, kills, living players,
    standing structures and the Mid Boss. It learned from
    high-ranked games and was then adjusted to Night Shift games. It does not know which teams are playing.
-4. **Show.** The overlay shows the number, or says why there is none. It never keeps an old number.
+4. **Show.** The overlay shows the number, or says why there is none. An old number
+   stays for 2 seconds at most.
 
 Everything runs on the broadcast PC. If the analyzer stops, it is started again and goes on with the same game.
 

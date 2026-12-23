@@ -142,6 +142,31 @@ def test_a_slow_read_that_ends_between_two_looks_is_not_a_hang(tmp_path, monkeyp
         assert s.watch(False)[0] == "ended"
 
 
+@pytest.mark.parametrize("silent, killed", [(1, False), (2, True)])
+def test_one_request_without_an_answer_does_not_end_a_slow_read(
+    tmp_path, monkeypatch, silent, killed
+):
+    """Claude r7 #5: a busy PC answers late once. Two in a row are a hang."""
+    now = [0.0]
+    monkeypatch.setattr(live.time, "monotonic", lambda: now[0])
+    left = [silent]
+
+    def ask():
+        if now[0] > 7 and left[0]:
+            left[0] -= 1
+            now[0] += 2.0
+            return None
+        return {"bus": {"published": 7 + max(0, int(now[0] - 11)), "slow_read": now[0] < 12}}
+
+    published, slow_read = live.one_answer(ask)
+    s = live.Supervisor(
+        SOURCE, tmp_path / "x", lambda *_: [], published, source_works=lambda: True,
+        sleep=lambda x: now.__setitem__(0, now[0] + x), stall_s=5.0, slow_read=slow_read,
+    )  # fmt: skip
+    s.child = type("Child", (), {"poll": lambda self: 0 if now[0] > 20 else None})()
+    assert s.watch(False)[0].startswith("published nothing") == killed
+
+
 def test_the_message_names_the_time_that_passed(tmp_path, monkeypatch):
     now = [0.0]
     monkeypatch.setattr(live.time, "monotonic", lambda: now[0])
@@ -378,6 +403,21 @@ def test_the_reader_that_will_be_used_is_the_one_checked(set_up, monkeypatch, ca
     monkeypatch.setattr(live, "build_reader", missing)
     assert set_up("--", "--reader=hybrid")[0] == 1
     assert "FAIL  text" in capsys.readouterr().out
+
+
+def test_the_self_test_needs_no_camera_but_a_model_and_every_reader(set_up, monkeypatch, capsys):
+    monkeypatch.setattr(live, "probe", lambda source, **_: pytest.fail("source opened"))
+    assert live.main(["--self-test"]) == 1  # no model
+    monkeypatch.setattr(live, "load_win_model", lambda name: type("M", (), {"model_version": "x"}))
+    assert live.main(["--self-test"]) == 0
+    assert "ok    screen: readers portraits, killfeed" in capsys.readouterr().out
+
+    def broken():
+        raise FileNotFoundError("arrow.png")
+
+    monkeypatch.setitem(live.extra_readers.BUILDERS, "killfeed", broken)
+    assert live.main(["--self-test"]) == 1
+    assert "FAIL  screen: killfeed cannot be loaded: arrow.png" in capsys.readouterr().out
 
 
 def test_resume_needs_a_session(set_up, capsys):

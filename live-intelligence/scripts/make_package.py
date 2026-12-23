@@ -19,6 +19,14 @@ ROOT = "night-shift-live"
 CONTENT = ("pyproject.toml", "uv.lock", "src", "overlay", "windows",
            "docs/use/show-day.md", "docs/use/windows-manual-setup.md")  # fmt: skip
 REGISTRY = ("games", "series", "teams", "team_aliases", "patches")
+LAUNCHER = """@echo off
+if exist "%~dp0windows\\SCRIPT.cmd" goto found
+echo The other files are missing here. Unpack the whole ZIP first: right-click it, "Extract All".
+if not defined CI pause
+exit /b 1
+:found
+"%~dp0windows\\SCRIPT.cmd" %*
+"""
 START_HERE = """NIGHT SHIFT LIVE WIN PROBABILITY (experimental)
 
 1. Double-click 1-setup.cmd and wait for READY. Needed once.
@@ -59,7 +67,7 @@ def build(out: Path, model: Path, registry_ref: str) -> list[str]:
             "show", f"{registry_ref}:data/nightshift/{name}.csv"
         )
     for name, script in (("1-setup.cmd", "setup"), ("2-start.cmd", "start")):
-        files[name] = dos(f'@echo off\n"%~dp0windows\\{script}.cmd" %*\n').encode()
+        files[name] = dos(LAUNCHER.replace("SCRIPT", script)).encode()
     files["START HERE.txt"] = dos(START_HERE.format(commit=commit)).encode()
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:

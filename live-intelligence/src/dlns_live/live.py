@@ -3,6 +3,7 @@
     uv run python -m dlns_live.live --source device:2            # check, start, restart on failure
     uv run python -m dlns_live.live --source device:2 --check    # only check
     uv run python -m dlns_live.live --source device:2 --resume   # go on with the last session
+    uv run python -m dlns_live.live --self-test                  # load everything, no camera
 
 The analyzer (`dlns_live.run --serve`) runs as a child process. When it dies, or stops
 publishing, it is started again on the same session (`--resume`), so the game goes on with its
@@ -42,6 +43,7 @@ from dlns_live.run import (
     source_id_for,
 )
 from dlns_live.video.source import camera_names, open_source
+from dlns_live.vision import extra_readers
 
 PROBE_WAIT_S = 20.0  # for one frame of the source; the first start may ask for permission
 # Nothing published for this long, after something was: the analyzer hangs. A camera delivers
@@ -136,9 +138,10 @@ def port_free(host: str, port: int) -> bool:
 
 
 def check(
-    source: str, host: str, port: int, db: Path, model: str | None, reader: str | None = None
+    source: str | None, host: str, port: int, db: Path, model: str | None, reader: str | None = None
 ) -> bool:
-    """Print one line per check; False if the analyzer could not work."""
+    """Print one line per check; False if the analyzer could not work. Without a source, port and
+    picture are left out."""
     good = True
 
     def line(ok: bool | None, what: str, detail: str) -> None:
@@ -149,9 +152,11 @@ def check(
         )
 
     say("checking the set-up")
-    free = port_free(host, port)
-    line(free, "port", f"{port} is free" if free else f"{port} is in use: is an analyzer running?")
-    if free:  # another analyzer may hold the source
+    free = source is not None and port_free(host, port)
+    if source is not None:
+        text = "is free" if free else "is in use: is an analyzer running?"
+        line(free, "port", f"{port} {text}")
+    if source is not None and free:  # another analyzer may hold the source
         ok, text = probe(source, moves=True)
         line(
             None if ok and text in (BLACK, STILL) else ok,
@@ -175,6 +180,14 @@ def check(
         line(True, "text", f"reader {name} ready")
     except (Exception, SystemExit) as exc:
         line(False, "text", f"no reader for match ID and team names: {exc}")
+    broken = []
+    names = [n for n in extra_readers.ALL if n != "draft" or not extra_readers.draft_left_out()]
+    for n in names:
+        try:
+            extra_readers.BUILDERS[n]()
+        except Exception as exc:
+            broken.append(f"{n} cannot be loaded: {exc}")
+    line(not broken, "screen", "; ".join(broken) or f"readers {', '.join(names)} ready")
     gb = shutil.disk_usage(next(p for p in (db, *db.parents) if p.exists())).free / 1e9
     line(True if gb >= FREE_DISK_GB else None, "disk", f"{gb:.0f} GB free")
     return good
@@ -195,12 +208,20 @@ def one_answer(
     ask: Callable[[], dict | None],
 ) -> tuple[Callable[[], int | None], Callable[[], bool]]:
     """`published` and `slow_read` for the supervisor, the second from the same answer as the
-    first: asked again, a slow read that ended in between looks like a hang (Claude r6 #3)."""
+    first: asked again, a slow read that ended in between looks like a hang (Claude r6 #3). One
+    request without an answer does not end a slow read, two in a row do (Claude r7 #5)."""
     last: dict = {}
+    unanswered = 0
 
     def published() -> int | None:
-        last.clear()
-        last.update((ask() or {}).get("bus") or {})
+        nonlocal unanswered
+        answer = ask()
+        unanswered = 0 if answer else unanswered + 1
+        if unanswered == 1:
+            last.pop("published", None)
+        else:
+            last.clear()
+            last.update((answer or {}).get("bus") or {})
         return last.get("published")
 
     return published, lambda: bool(last.get("slow_read"))
@@ -424,6 +445,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--source", help="device:<n>, a live stream URL, or obs (Windows)")
     ap.add_argument("--cameras", action="store_true", help="Windows: list the cameras and stop")
     ap.add_argument("--check", action="store_true", help="check the set-up and stop")
+    ap.add_argument("--self-test", action="store_true", help="load everything, without a camera")
     ap.add_argument("--resume", action="store_true", help="go on with the source's last session")
     ap.add_argument("--source-id", default=None, help="name the session (default: a new ID)")
     ap.add_argument("--host", default="127.0.0.1")
@@ -435,6 +457,12 @@ def main(argv: list[str] | None = None) -> int:
     process.plain_output()
     if args.cameras:
         return list_cameras()
+    if args.self_test:
+        ok = check(None, args.host, args.port, Path(args.db), args.model)
+        if ok and load_win_model(args.model) is None:
+            ok = False
+        say("everything needed is here" if ok else "something needed is missing: see above")
+        return 0 if ok else 1
     if args.source is None:
         ap.error("--source is needed: device:<n> or a live stream URL")
     if args.source == "obs":
@@ -495,7 +523,8 @@ def main(argv: list[str] | None = None) -> int:
         supervisor.session = args.source_id
     elif session is not None:
         say("a session of this source from the last 30 minutes is stored; this starts a new one.")
-        say("To go on with that one instead: Ctrl-C, then the same command with --resume.")
+        say("To go on with that one instead: Ctrl-C, then the same command with --resume")
+        say("(2-start.cmd: with -Resume).")
 
     def terminate(*_) -> None:
         raise KeyboardInterrupt

@@ -85,6 +85,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from dlns_live.vision.images import read_image
 from dlns_live.vision.killfeed import FeedEntry, faction_masks
 
 Box = tuple[int, int, int, int]
@@ -129,9 +130,15 @@ CAPTURE_GREY_W = (164, 180)  # "CAPTURED REJUVENATOR" panel edges 166-175; urn e
 CAPTURE_GREY_SPAN = 260  # columns searched for the panel's end
 
 
+def load_templates() -> None:
+    """Read both now, so that a missing file shows at the start and not in a game."""
+    _arrow()
+    _friendly()
+
+
 @cache
 def _arrow() -> np.ndarray:
-    t = cv2.imread(str(ARROW_FILE), cv2.IMREAD_GRAYSCALE)
+    t = read_image(ARROW_FILE, cv2.IMREAD_GRAYSCALE)
     if t is None:
         raise FileNotFoundError(ARROW_FILE)
     return t
@@ -139,7 +146,7 @@ def _arrow() -> np.ndarray:
 
 @cache
 def _friendly() -> np.ndarray:
-    t = cv2.imread(str(FRIENDLY_FILE), cv2.IMREAD_GRAYSCALE)
+    t = read_image(FRIENDLY_FILE, cv2.IMREAD_GRAYSCALE)
     if t is None:
         raise FileNotFoundError(FRIENDLY_FILE)
     return t

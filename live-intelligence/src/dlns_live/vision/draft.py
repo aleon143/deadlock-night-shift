@@ -30,6 +30,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from dlns_live.vision.images import read_image
 from dlns_live.vision.layout import Box, LayoutProfile
 
 SCREENS = ("left", "right")
@@ -117,7 +118,7 @@ def default_card_dir() -> Path:
 
 def _load_card(path: Path) -> np.ndarray | None:
     """BGR card composited on black (the transparent background carries no information)."""
-    im = cv2.imread(str(path), cv2.IMREAD_UNCHANGED) if path.exists() else None
+    im = read_image(path, cv2.IMREAD_UNCHANGED)
     if im is None or im.ndim != 3 or im.shape[1] < 200:
         return None  # placeholder art (unreleased heroes) is 128 px square
     if im.shape[2] == 4:

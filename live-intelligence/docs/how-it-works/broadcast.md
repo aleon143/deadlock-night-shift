@@ -27,7 +27,7 @@ with a stated rule. Status says what this project does today.
 | Item | Class | Where | Status |
 |---|---|---|---|
 | Game clock | Observable | Centre of the top bar | Read every frame; tracked for pauses and replays |
-| Match ID | Observable | Bottom-right, `MATCH: 112691800` | Read; needs 3 agreeing reads and a registry hit |
+| Match ID | Observable | Bottom-right, `MATCH: 112691800` | Read; 3 agreeing reads if the registry knows it, else 5 reads that mostly agree (a new game) |
 | Team names | Observable | Top bar, next to each bar | Read; matched to registry aliases |
 | Team logos | Observable | Top bar corners | Not used (names suffice) |
 | Faction of each screen side | Observable | Colour of the soul bars | Read every frame; never assumed from position |
@@ -44,7 +44,7 @@ with a stated rule. Status says what this project does today.
 | Mid Boss kill, Rejuvenator | Observable (partly) | Icons under the soul bars, kill feed | Read; a revive is told apart from a death |
 | Soul Urn, Unstable Rift | Observable | Minimap / announcements | Not read |
 | Series score | Observable | Diamonds beside the bans, draft screen | Not read; the registry gives game number |
-| Bans | Observable | Icons beside the team name; draft screen | Read from the draft screen; see [draft.md](../readers/draft.md) |
+| Bans | Observable | Icons beside the team name; draft screen | Read from the draft screen ([draft.md](../readers/draft.md)); not on the broadcast PC, whose package has no hero cards. Shown nowhere and used by no model |
 | Match start | Inferable | New match ID, or clock restarting near 0:00 | Emitted as `match_start` |
 | Match end and winner | Observable | Post-game scoreboard | Read |
 | Patron health, item builds, ability levels | Unavailable | Only on the observed player's own HUD, if at all | Not used |

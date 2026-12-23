@@ -6,6 +6,7 @@ first-iteration system keeps working without it."""
 from __future__ import annotations
 
 import dataclasses
+import os
 import sys
 from collections.abc import Callable
 
@@ -37,7 +38,10 @@ def _portraits() -> Hook:
 
 def _killfeed() -> Hook:
     from dlns_live.vision.killfeed import read_banner, read_killfeed
+    from dlns_live.vision.killfeed_compact import load_templates
     from dlns_live.vision.killfeed_style import FeedStyle
+
+    load_templates()
 
     style = FeedStyle()  # a hook serves one recording, so one broadcast
 
@@ -92,9 +96,19 @@ BUILDERS: dict[str, Callable[[], Hook]] = {
 }
 
 
+def draft_left_out() -> bool:
+    """The package for the broadcast PC has no hero cards, so picks and bans are not read there.
+    Nothing shown depends on them: heroes come from the portraits, and no model uses either."""
+    from dlns_live.vision.draft import default_card_dir
+
+    return "DLNS_HERO_CARDS" not in os.environ and not default_card_dir().is_dir()
+
+
 def build(names: tuple[str, ...] | list[str] = ALL) -> list[Hook]:
     hooks = []
     for name in names:
+        if name == "draft" and draft_left_out():
+            continue
         try:
             hooks.append(BUILDERS[name]())
         except (ImportError, FileNotFoundError, OSError) as exc:

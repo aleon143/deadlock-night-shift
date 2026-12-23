@@ -26,7 +26,7 @@
     }
 
     $runtime = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64' -ErrorAction SilentlyContinue
-    if ($runtime -and $runtime.Installed -eq 1) { Say 'the Visual C++ runtime is here' }
+    if ($runtime -and $runtime.Installed -eq 1 -and $runtime.Minor -ge 40) { Say 'a current Visual C++ runtime is here' }
     elseif (Get-Command winget -ErrorAction SilentlyContinue) {
         Say 'installing the Visual C++ runtime (Windows may ask for permission)'
         winget install --id 'Microsoft.VCRedist.2015+.x64' -e --accept-source-agreements --accept-package-agreements | Out-Host
@@ -62,8 +62,16 @@
 
     & (Join-Path $project 'windows\start.ps1') -Prepare
 
+    # READY means that the program really loads here: packages, model and every reader.
+    uv run --locked --no-dev --project $project python -m dlns_live.live --self-test
+    $works = $LASTEXITCODE -eq 0
+
     Write-Host ''
-    if (Test-Path $model) { Say "READY. Start OBS and its virtual camera, then open $project\windows\start.cmd" }
+    if ($works) { Say "READY. Start OBS and its virtual camera, then open $project\windows\start.cmd" }
+    elseif (Test-Path $model) {
+        Say 'NOT READY: see the line with FAIL, or the last error above. "FAIL text": install'
+        Say 'https://aka.ms/vs/17/release/vc_redist.x64.exe and run this again'
+    }
     else {
         Say 'NOT READY: the model is missing. Put the folder "v6" that you were given into Downloads and'
         Say "run this again, or put it here: $project\models\v6"

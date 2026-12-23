@@ -34,15 +34,16 @@ Add them to the address, for example `http://127.0.0.1:8765/overlay/?pos=lower&c
 
 ### What the card says
 
-It never shows an old number as if it were current. When it is unsure, the number goes away:
+When it is unsure, the number goes away:
 
 | Message | Meaning |
 |---|---|
-| Waiting for match, Draft, Game over | No game is being played |
+| Waiting for match | No game on the picture it reads: before a game, in the draft, or the virtual camera is off or shows another scene |
+| Game over | The result was read |
 | Replay, Paused | The broadcast shows a replay, or the game is paused |
-| Calculating | The game clock could not be read for a moment |
-| Reading unreliable | Two readings contradict each other. `http://127.0.0.1:8765/debug/` says which |
-| Signal lost | No new picture for 5 seconds |
+| Calculating | The game clock could not be read for more than 2 seconds. Until then the last number stays |
+| Reading unreliable | The clock is not confirmed yet (countdown), or team names and match ID contradict each other. `http://127.0.0.1:8765/debug/` says which |
+| Signal lost | The game clock could not be read for 5 seconds, as in a long fight, or no picture arrives |
 | Disconnected | The program is not running. The card comes back by itself |
 | No kill count | It missed part of this game, so it goes on without the number of kills |
 
@@ -75,10 +76,12 @@ export DLNS_REGISTRY_DIR=$PWD/data/registry
 ### Start
 
 ```sh
-uv run python -m dlns_live.live --cameras                     # which number is the OBS Virtual Camera?
 uv run python -m dlns_live.live --source device:2 --check     # only check
 uv run python -m dlns_live.live --source device:2             # check, start, keep running
 ```
+
+The number after `device:` depends on your cameras: try 0, 1, 2 with `--check`, then look at the debug page to see that it
+is the OBS picture. (On Windows, `--cameras` lists them.)
 
 It starts nothing if a check says `FAIL`. If the analyzer crashes or hangs it is started again by itself and goes on with
 the same game. Ctrl-C stops everything.
