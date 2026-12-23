@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from dlns_live.config import MODELS_ROOT, writable_path
-from dlns_live.ml.context import ContextModel, TeamRatings, games_from_context_frame
+from dlns_live.ml.context import ContextModel, TeamRatings, games_from_context_frame, with_end_times
 from dlns_live.ml.context_fit import context_arrays, match_context, tune_elo_games
 from dlns_live.ml.evaluate import auc, ece
 from dlns_live.ml.inference import load_model
@@ -36,14 +36,21 @@ def blocks_of(frame: pd.DataFrame) -> np.ndarray:
     return frame["group"].map({g: i * BLOCKS // len(order) for i, g in enumerate(order)}).to_numpy()
 
 
-def walk(frame: pd.DataFrame, ctx: pd.DataFrame, tiers: dict) -> tuple[pd.DataFrame, list[dict]]:
-    """Held-out predictions of both arms for blocks ``BURN_IN`` and later."""
+def walk(
+    frame: pd.DataFrame, ctx: pd.DataFrame, tiers: dict, *, refresh: str = "game",
+    cap: float | None = None, burn_in: int = BURN_IN,
+) -> tuple[pd.DataFrame, list[dict]]:  # fmt: skip
+    """Held-out predictions of both arms for blocks ``burn_in`` and later. ``refresh``: held
+    ratings know every result before the game, or before its series, or before its block.
+    ``cap``: largest rating gap used, in Elo points. The planned test has the defaults."""
     games = games_from_context_frame(ctx)
     teams = {t for g in games for t in (g.amber_team, g.sapphire_team) if t}
     block = blocks_of(frame)
     ends = frame["start_time"] + frame["duration_s"]
     out, info = [], []
-    for b in range(BURN_IN, BLOCKS):
+    first = frame.groupby("group")["start_time"].min()
+    series_of = frame.groupby("match_id")["group"].first()
+    for b in range(burn_in, BLOCKS):
         held = frame[block == b]
         cutoff = int(held["start_time"].min())
         fit = frame[(block < b) & (ends < cutoff)]
@@ -54,11 +61,17 @@ def walk(frame: pd.DataFrame, ctx: pd.DataFrame, tiers: dict) -> tuple[pd.DataFr
             ratings = TeamRatings(source, elo["k"], elo["half_life_days"])
             model = ContextModel(ratings=ratings, heroes=None, ranked=None, known_teams=teams)
             wanted = ctx[ctx["match_id"].isin(rows["match_id"])]
+            if refresh == "series":
+                wanted = wanted.assign(start_time=wanted["match_id"].map(series_of).map(first))
             return rows[["match_id"]].merge(match_context(model, wanted), on="match_id", how="left")
 
         c_fit = context_arrays(features(past, fit), NAMES)
-        held_features = features(games, held)
-        c_held = context_arrays(held_features, NAMES)
+        c_held = context_arrays(features(past if refresh == "block" else games, held), NAMES)
+        if cap is not None:
+            c_fit, c_held = (
+                {k: np.clip(v, -cap / 400, cap / 400) for k, v in c.items()}
+                for c in (c_fit, c_held)
+            )
         kept = held[["match_id", "group", "start_time", "game_time_s", "label"]].copy()
         kept["elo_diff"], kept["block"] = c_held["elo_diff"], b
         weights = {}
@@ -98,20 +111,55 @@ def paired(rows: pd.DataFrame, a: str, b: str) -> dict:
     }  # fmt: skip
 
 
+def variants(frame: pd.DataFrame, ctx: pd.DataFrame, tiers: dict, reported: set) -> None:
+    """Chosen after the result was known (independent check): these decide nothing."""
+    two = {2: tiers[2]}
+    teams = ctx.set_index("match_id")[["amber_team", "sapphire_team"]]
+    for name, kw in {
+        "as planned": {},
+        "ratings before the series": {"refresh": "series"},
+        "ratings before the block": {"refresh": "block"},
+        "gap at most 300": {"cap": 300.0},
+        "before the series, at most 300": {"refresh": "series", "cap": 300.0},
+        "learn from 3 blocks": {"burn_in": 3},
+        "learn from 4 blocks": {"burn_in": 4},
+    }.items():
+        rows, _ = walk(frame, ctx, two, **kw)
+        cloud9 = rows["match_id"].map((teams == "cloud9").any(axis=1))
+        for part, x in {
+            "all": rows,
+            "not reported before": rows[~rows["match_id"].isin(reported)],
+            "without cloud9": rows[~cloud9],
+        }.items():
+            r = paired(x, "with_2", "without_2")
+            print(f"{name:32} {part:20} n={r['matches']:3} {r['diff']:+.4f} "
+                  f"[{r['ci95'][0]:+.4f}, {r['ci95'][1]:+.4f}]")  # fmt: skip
+        f = rows.sort_values("game_time_s").groupby("match_id").first()
+        p = np.maximum(f["with_2"], 1 - f["with_2"])
+        won = np.where(f["with_2"] > 0.5, f["label"], 1 - f["label"])
+        for lo in (0.8, 0.85):
+            k = (p > lo).to_numpy()
+            print(f"    first snapshot over {lo}: {k.sum()} matches, shown {p[k].mean():.2f}, "
+                  f"won {won[k].mean():.2f}, highest {p.max():.2f}")  # fmt: skip
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data", default="dlns_f4")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--variants", action="store_true", help="after the planned test: section 3")
     args = ap.parse_args()
     frame = load_dataset(args.data)[0]
     ctx = load_dataset(args.data.replace("dlns", "dlns_context"))[0]
-    ctx = ctx.merge(frame.groupby("match_id")["duration_s"].first(), on="match_id", how="left")
-    ctx["end_time"] = ctx["start_time"] + ctx["duration_s"]
+    ctx = with_end_times(ctx, frame)
     old = load_dataset("dlns_f3")[0]
     split = chrono_split(old, (0.6, 0.2))
     reported = set(split.val["match_id"]) | set(split.test["match_id"])
     shipped = load_model(MODELS_ROOT / "v6")
     tiers = {t: shipped.bundle.tiers[t] for t in (1, 2, 3)}
+    if args.variants:
+        variants(frame, ctx, tiers, reported)
+        return
     rows, info = walk(frame, ctx, tiers)
     rows["v6_2"] = [
         shipped.predict(r, max_tier=2).p_amber
