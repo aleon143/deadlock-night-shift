@@ -1,5 +1,5 @@
 """Layout registry and detector. Synthetic frames (`label_source = synthetic`) painted with
-each layout's colour patches; real-footage results are in docs/layouts.md."""
+each layout's colour patches; real-footage results are in docs/readers/layouts.md."""
 
 from __future__ import annotations
 

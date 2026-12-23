@@ -23,7 +23,7 @@ from typing import Any
 SIDES = ("amber", "sapphire")
 WINDOW_S = 180
 # The API stamps a mid-boss entry with the kill time, but which side claims the rejuvenator
-# is only observable 4-10 s later (docs/minimap.md). A claim is credited once this delay has
+# is only observable 4-10 s later (docs/readers/minimap.md). A claim is credited once this delay has
 # passed, so a snapshot never knows a claimant before a viewer could.
 MID_BOSS_CLAIM_DELAY_S = 10
 LABEL_SOURCE_API = "api"  # contract §5

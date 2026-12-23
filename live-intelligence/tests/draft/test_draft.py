@@ -1,6 +1,6 @@
 """Draft panel reader. Synthetic frames (`label_source = synthetic`): they test the logic
 (geometry, mirroring, scaling, uniqueness, faction tiles), not real-footage accuracy, which
-is in docs/draft.md."""
+is in docs/readers/draft.md."""
 
 from __future__ import annotations
 

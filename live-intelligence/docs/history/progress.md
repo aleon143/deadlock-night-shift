@@ -1,3 +1,5 @@
+> Kept as a record; parts are out of date. For the current state see [../project/status.md](../project/status.md).
+
 # Progress and morning handoff: live intelligence (research)
 
 Branch `research/live-intelligence`, worktree `.claude/worktrees/live-intelligence/`, project
@@ -51,37 +53,37 @@ readers and the model work on their own branches; all four are merged here.
 | Status badge fix (D43) | keep a dead portrait dead under the badge | Badge misses 20 → 0 side-seconds; over-counts 211 → 191; kills one-to-one unchanged; one-too-low +3 side-seconds. Scans updated with `tools.enrich --badges-only` **Revised by D45a (Codex late r1).** |
 | Souls accuracy and fixes (D44) | how well souls are read; read them more finely | Reader at the rounding limit once the HUD's ~3 s delay is allowed for. Player boxes now narrow the total early (difference error 0-10 min median 319 -> 148); the 180 s souls gain now spans 300 s after 15 min like the training snapshots (late difference error median 3,296 -> 320; v5 does not weight it). End to end 0-10 min median gap 2.1 -> 1.4 points, later unchanged; kills unchanged (`docs/reports/souls.md`) |
 | Unseen broadcast: week 55 NA Challenger | do the readers carry over to a broadcast never tuned on (one game, 104761941) | Kills 47/51 matched (1 extra); alive 93.4 % exact, 99.5 % within ±1; souls difference median 227; badge misses 0; win probability vs API median 1.6, max 5.6 points (tier 2 throughout). Minimap gave no structure counts, so no tier 3 (`docs/reports/week55-clean-test.md`) |
-| Round minimap (D45) | read structures on the regular-season round map (weeks 40, 52, 55) | Own geometry measured on week 52; geometry choice sticky over the broadcast. Losses declared after the API time 108 of 109 (patron excluded), none invented; week 55 (unseen) 16 of 16. Round-map games reach tier 3; week 55 median gap to the API-input probability 1.57 -> 0.64 points; finals unchanged (`docs/minimap.md`) |
-| Codex review of D40d-D45, round 1 | independent check of the late decisions | Do not sign off: 12 findings (3 P1), all confirmed and fixed (D45a). Replay frames no longer steer the minimap geometry; late kills leave the result; a no-op continuation keeps settled deaths; souls gain matches training at the first snapshot. Corrected claims: D43 has no measured gain within the API timeline (its misses were all postgame); kill errors move v5 up to 2.7 points at a given second, not 0.7. Kills unchanged (`docs/review-log.md`) |
-| Codex review of D40d-D45, round 2 | check of the round-1 fixes | Do not sign off: 6 of 12 resolved, 6 partly; 10 new (3 P1), all confirmed and fixed (D45b). A resumed pipeline keeps the minimap geometry; a voided result bounds no kills; a failed continuation keeps the settled recording. Kill target refined to both the kill difference and the 180 s kill difference within 3 (tier 3 at most 2.5 points p90). Kills and alive unchanged (`docs/review-log.md`) |
-| Codex review of D40d-D45, round 3 (last allowed) | check of the round-2 fixes | Do not sign off: 5 of 10 resolved, 5 partly; 6 new (2 P1), all confirmed and fixed (D45c): a voided result bounds no waiting death; a continuation never commits before its first new frame; kill target bound 2.7 points p90 with both sides off. A fourth round needs the owner (`docs/review-log.md`) |
+| Round minimap (D45) | read structures on the regular-season round map (weeks 40, 52, 55) | Own geometry measured on week 52; geometry choice sticky over the broadcast. Losses declared after the API time 108 of 109 (patron excluded), none invented; week 55 (unseen) 16 of 16. Round-map games reach tier 3; week 55 median gap to the API-input probability 1.57 -> 0.64 points; finals unchanged (`docs/readers/minimap.md`) |
+| Codex review of D40d-D45, round 1 | independent check of the late decisions | Do not sign off: 12 findings (3 P1), all confirmed and fixed (D45a). Replay frames no longer steer the minimap geometry; late kills leave the result; a no-op continuation keeps settled deaths; souls gain matches training at the first snapshot. Corrected claims: D43 has no measured gain within the API timeline (its misses were all postgame); kill errors move v5 up to 2.7 points at a given second, not 0.7. Kills unchanged (`docs/project/review-log.md`) |
+| Codex review of D40d-D45, round 2 | check of the round-1 fixes | Do not sign off: 6 of 12 resolved, 6 partly; 10 new (3 P1), all confirmed and fixed (D45b). A resumed pipeline keeps the minimap geometry; a voided result bounds no kills; a failed continuation keeps the settled recording. Kill target refined to both the kill difference and the 180 s kill difference within 3 (tier 3 at most 2.5 points p90). Kills and alive unchanged (`docs/project/review-log.md`) |
+| Codex review of D40d-D45, round 3 (last allowed) | check of the round-2 fixes | Do not sign off: 5 of 10 resolved, 5 partly; 6 new (2 P1), all confirmed and fixed (D45c): a voided result bounds no waiting death; a continuation never commits before its first new frame; kill target bound 2.7 points p90 with both sides off. A fourth round needs the owner (`docs/project/review-log.md`) |
 | Codex review of D40d-D45, round 4 (owner-approved) | check of the round-3 fixes | Do not sign off on one P2: all 18 earlier open items resolved; the overlay could keep a rolled-back frame after a failed commit, fixed (D45d) |
 | Codex review of D40d-D45, round 5 (owner-approved) | check of D45d and the wider late range | Do not sign off on two P1 and four P2: structures counted twice when a provisional ID was confirmed, live play after an accepted result, a rejected continuation frame on the bus, recovery after a second commit failure, a revive past the final clock, structure counts ahead of a stepped-back clock; all fixed with tests (D45e); kills and tier-3 snapshots unchanged, tier-3 per-second population 11,116 -> 11,138 (r6 #7) |
 | Codex review of D40d-D45, round 6 (the last owner-approved) | check of D45e | Do not sign off on two P1 and five P2, mostly side effects of the round-5 result guard (a later game suppressed, the next unnamed game held as a rerun, a void lost after a correction, lane order after a step back, post-game health, a cleanup rollback) and one D45e claim; all fixed with tests (D45f), unreviewed by Codex |
 | Codex review of D40d-D45, round 7 (narrow, the last) | check of D45f | Do not sign off on two P1 and one P2, all regressions of D45f (a rerun named only on its first frame went live, a finished game's scoreboard could be re-accepted, an old void stopped applying); fixed with tests (D45g), replays unchanged; reviews end here per the owner, D45g unreviewed |
-| Second unseen broadcast: week 57 NA Challenger (`mALd-gdHnHQ`, match 107374334, DLNS test split) | readers and model on a broadcast used for no fit and held out from the model | Kills 54 of 54; structures 42 of 42 and tier 3 at 7 of 7 snapshots, 1.4 points (median) from the API-input probability; alive 91.7 % exact; weak spots: Mid Boss 10 of 14, souls difference median 495, one 14 s alive run. Model log loss 0.95 on this game ([report](docs/reports/week57-clean-test.md)) |
-| Capture-line reader (D46) | Mid Boss handovers on the compact feed | Week 57 Mid Boss 10 -> 14 of 14 side-snapshots (both claims right); weeks 40/52 Mid Boss and every kill and tier-3 baseline unchanged. Written after the week-57 miss, so week 57 no longer tests Mid Boss cleanly ([D46](docs/decisions.md)) |
-| Codex late round 8 (D46a) | review of D45g, week 57 and D46 | Do not sign off: 4 P1, 6 P2, all confirmed and fixed with regression tests; capture sessions decided by the last capture, urn lines rejected by panel width, rerun evidence per clock track, voided scoreboards never reread; all baselines unchanged ([review log](docs/review-log.md)) |
-| Live trial, part 1: real time from a file (D47) | the full chain paced like a live feed, overlay served | Keeps up (57 ms a frame, at most 0.65 s behind), tier 3 on 97 %, result and both Mid Boss claims right; found 2 fps double-counting deaths (default now 1 fps) and a flickering card (2 s hold). OBS part waits for the owner ([report](docs/reports/live-trial-file.md)) |
-| 720p input measured | three games re-encoded at 720p (3 Mbit/s) against the same segments at 1080p | Not safe as it is: the match ID (an 8 read as a 9) and the clock (a 5 as a 6) are misread at full confidence, losing one game entirely and another's kill count for 20 min; souls, structures and Mid Boss carry over; kills 7-10 fewer per game, alive about 2 points lower ([report](docs/reports/res720.md)) |
-| Live trial, part 2: OBS in the loop | week-57 VOD played in OBS 33.0.3, Virtual Camera into the analyzer, overlay as a Browser Source | Works end to end: overlay clock equal to the OBS picture or 1 s behind (734 samples), no state gap over 2 s, tier 3 on 89 % of in-game states, result and both Mid Boss claims right, 53 of 54 deaths with no extra; joining after 0:30 keeps the weakest model all game (D38) ([report](docs/reports/live-trial-obs.md)) |
-| Digit-misread guards (D48) | a clock jump or match ID one digit off is treated as a misread | 720p week 57 on tier 3 at 6 of 7 snapshots (was 1 of 6), 720p finals named correctly with the registry; every 1080p scan identical tick for tick; kills missed at 720p unchanged ([report](docs/reports/res720.md)) |
-| Codex late round 9 on the guards (D48a) | 11 findings (5 P1), all confirmed | Guards simplified: held clock frames carry no clock, a followed game is never renamed; same 720p gains, every 1080p scan identical tick for tick; not re-reviewed ([report](docs/reviews/live-intelligence-late-r9.md)) |
-| Codex late round 10 on D48a | 13 findings (7 P1, all reproduced) | Not signed off: the guards cause failures the code before them does not have; removed, see the next row ([report](docs/reviews/live-intelligence-late-r10.md)) |
-| Guards removed (D48b) | owner decision; engine back at the OBS-trial version | 1080p unaffected; 720p stays unsupported, its two failures are back; the seven failing sequences kept as tests ([D48b](docs/decisions.md)) |
-| Analyzer restart mid-game, measured | five restart points, 5-60 s lost, and a real SIGKILL | A live restart forgets everything: weakest model for the rest of the game (medians 2-4 points off, up to 42); resuming alone does not save the full model, since it takes 19-21 s and 12 s is the limit ([report](docs/reports/restart-test.md)) |
-| Incomplete kill count: models without it (D49, model v6) | simulated on DLNS validation; replayed on week 57 | After a gap or late start the probability stays near the uninterrupted one: median / p95 distance 2.1 / 16.3 -> 0.4 / 2.0 points; restart replay medians 1.6-4.2 -> 0.0-0.4. Better accuracy on outcomes is not established (intervals include 0). Needs a readable minimap; a new late session takes 75-90 s to get there. The kill count itself stays incomplete ([report](docs/reports/kill-gap.md)) |
-| Resume a live game after a restart (`--resume`, D50) | real process killed and restarted on a simulated week 57 feed, and with OBS ([report](docs/reports/obs-restart.md)) | Kills, events, graph and Mid Boss claims kept; no stored frame lost. Restarted at once: 3 s gap, full model kept. After 20 s: count incomplete, D49 models. From a saved state (D51) the first new frame is stored about 3 s after launch even on a 10.5 h session ([report](docs/reports/live-resume.md)) |
-| One command for a broadcast (`dlns_live.live`, D53) | real process on a replayed stream: killed, frozen, feed lost; with OBS: also camera off and OBS restarted ([report](docs/reports/obs-restart.md)); not a real live game | Checks the set-up, restarts the analyzer by itself on the same session: next frame 4-6 s after a kill ([how](docs/obs.md)) |
-| Small clock jumps keep the kill count (D54) | seven scans, seven live sessions, dense read of the live digit reader | A broadcast skip of a few seconds or one low clock reading no longer costs the kill count; no kill gained or lost; Claude round 4: two P2, fixed ([report](docs/reports/clock-skips.md)) |
-| Runs on Windows (D55) | 1,123 tests on a GitHub Windows machine, with the real launcher on a live stream; six games read with the portable reader on the Mac | Same matches, winners and event counts as with Apple's reader; never tried on a Windows PC or with OBS there; Claude round 5: one P2 and five P3, fixed ([guide](docs/windows.md), [report](docs/reports/text-readers.md)) |
-| Team strength tested again (D56) | 474 held-out matches walk-forward, rule set in advance, independent check | Real signal, mostly before minute 10; not established under live conditions, so not shipped ([report](docs/reports/team-strength.md)) |
+| Second unseen broadcast: week 57 NA Challenger (`mALd-gdHnHQ`, match 107374334, DLNS test split) | readers and model on a broadcast used for no fit and held out from the model | Kills 54 of 54; structures 42 of 42 and tier 3 at 7 of 7 snapshots, 1.4 points (median) from the API-input probability; alive 91.7 % exact; weak spots: Mid Boss 10 of 14, souls difference median 495, one 14 s alive run. Model log loss 0.95 on this game ([report](../reports/week57-clean-test.md)) |
+| Capture-line reader (D46) | Mid Boss handovers on the compact feed | Week 57 Mid Boss 10 -> 14 of 14 side-snapshots (both claims right); weeks 40/52 Mid Boss and every kill and tier-3 baseline unchanged. Written after the week-57 miss, so week 57 no longer tests Mid Boss cleanly ([D46](../project/decisions.md)) |
+| Codex late round 8 (D46a) | review of D45g, week 57 and D46 | Do not sign off: 4 P1, 6 P2, all confirmed and fixed with regression tests; capture sessions decided by the last capture, urn lines rejected by panel width, rerun evidence per clock track, voided scoreboards never reread; all baselines unchanged ([review log](../project/review-log.md)) |
+| Live trial, part 1: real time from a file (D47) | the full chain paced like a live feed, overlay served | Keeps up (57 ms a frame, at most 0.65 s behind), tier 3 on 97 %, result and both Mid Boss claims right; found 2 fps double-counting deaths (default now 1 fps) and a flickering card (2 s hold). OBS part waits for the owner ([report](../reports/live-trial-file.md)) |
+| 720p input measured | three games re-encoded at 720p (3 Mbit/s) against the same segments at 1080p | Not safe as it is: the match ID (an 8 read as a 9) and the clock (a 5 as a 6) are misread at full confidence, losing one game entirely and another's kill count for 20 min; souls, structures and Mid Boss carry over; kills 7-10 fewer per game, alive about 2 points lower ([report](../reports/res720.md)) |
+| Live trial, part 2: OBS in the loop | week-57 VOD played in OBS 33.0.3, Virtual Camera into the analyzer, overlay as a Browser Source | Works end to end: overlay clock equal to the OBS picture or 1 s behind (734 samples), no state gap over 2 s, tier 3 on 89 % of in-game states, result and both Mid Boss claims right, 53 of 54 deaths with no extra; joining after 0:30 keeps the weakest model all game (D38) ([report](../reports/live-trial-obs.md)) |
+| Digit-misread guards (D48) | a clock jump or match ID one digit off is treated as a misread | 720p week 57 on tier 3 at 6 of 7 snapshots (was 1 of 6), 720p finals named correctly with the registry; every 1080p scan identical tick for tick; kills missed at 720p unchanged ([report](../reports/res720.md)) |
+| Codex late round 9 on the guards (D48a) | 11 findings (5 P1), all confirmed | Guards simplified: held clock frames carry no clock, a followed game is never renamed; same 720p gains, every 1080p scan identical tick for tick; not re-reviewed ([report](../reviews/live-intelligence-late-r9.md)) |
+| Codex late round 10 on D48a | 13 findings (7 P1, all reproduced) | Not signed off: the guards cause failures the code before them does not have; removed, see the next row ([report](../reviews/live-intelligence-late-r10.md)) |
+| Guards removed (D48b) | owner decision; engine back at the OBS-trial version | 1080p unaffected; 720p stays unsupported, its two failures are back; the seven failing sequences kept as tests ([D48b](../project/decisions.md)) |
+| Analyzer restart mid-game, measured | five restart points, 5-60 s lost, and a real SIGKILL | A live restart forgets everything: weakest model for the rest of the game (medians 2-4 points off, up to 42); resuming alone does not save the full model, since it takes 19-21 s and 12 s is the limit ([report](../reports/restart-test.md)) |
+| Incomplete kill count: models without it (D49, model v6) | simulated on DLNS validation; replayed on week 57 | After a gap or late start the probability stays near the uninterrupted one: median / p95 distance 2.1 / 16.3 -> 0.4 / 2.0 points; restart replay medians 1.6-4.2 -> 0.0-0.4. Better accuracy on outcomes is not established (intervals include 0). Needs a readable minimap; a new late session takes 75-90 s to get there. The kill count itself stays incomplete ([report](../reports/kill-gap.md)) |
+| Resume a live game after a restart (`--resume`, D50) | real process killed and restarted on a simulated week 57 feed, and with OBS ([report](../reports/obs-restart.md)) | Kills, events, graph and Mid Boss claims kept; no stored frame lost. Restarted at once: 3 s gap, full model kept. After 20 s: count incomplete, D49 models. From a saved state (D51) the first new frame is stored about 3 s after launch even on a 10.5 h session ([report](../reports/live-resume.md)) |
+| One command for a broadcast (`dlns_live.live`, D53) | real process on a replayed stream: killed, frozen, feed lost; with OBS: also camera off and OBS restarted ([report](../reports/obs-restart.md)); not a real live game | Checks the set-up, restarts the analyzer by itself on the same session: next frame 4-6 s after a kill ([how](../use/obs.md)) |
+| Small clock jumps keep the kill count (D54) | seven scans, seven live sessions, dense read of the live digit reader | A broadcast skip of a few seconds or one low clock reading no longer costs the kill count; no kill gained or lost; Claude round 4: two P2, fixed ([report](../reports/clock-skips.md)) |
+| Runs on Windows (D55) | 1,123 tests on a GitHub Windows machine, with the real launcher on a live stream; six games read with the portable reader on the Mac | Same matches, winners and event counts as with Apple's reader; never tried on a Windows PC or with OBS there; Claude round 5: one P2 and five P3, fixed ([guide](../use/windows.md), [report](../reports/text-readers.md)) |
+| Team strength tested again (D56) | 474 held-out matches walk-forward, rule set in advance, independent check | Real signal, mostly before minute 10; not established under live conditions, so not shipped ([report](../reports/team-strength.md)) |
 | Team strength in the background (D57) | Settings frozen 2026-12-22, rule set in advance; replay of a stored broadcast with and without it | Shown output identical; first look after 70 new matches (about two months) |
 | Tier 3 on video with the minimap (D37) | validated on 4 finals games; guarded on week 40 | finals at tier 2 reach tier 3 on 14 of 14 snapshots, median distance to the API probability 0.014 -> 0.011 and 0.005 -> 0.002; minimap counts equal the API on 56 side-snapshots: guardians 51, walkers 53, base 56; every miss one structure late. Week 40's older map read base_lost 5 against 0; the guard switches structure state off there |
 | Respawn countdown on week 40 (D34) | fixed, fitted there | digits sit 7 px higher on that broadcast; read rate 0 -> 0.77 of API-dead portraits (finals 0.966), revives found 0 -> 7 |
 
 Reports: `docs/reports/readers-on-footage.md`, `model-on-video.md`, `model-eval-ablation.md`;
-reader docs `docs/portraits.md`, `killfeed.md`, `draft.md`, `scene.md`, `layouts.md`.
+reader docs `docs/readers/portraits.md`, `killfeed.md`, `draft.md`, `scene.md`, `layouts.md`.
 Decisions D25 to D29. Codex reviewed the engine use of the readers twice: round 1 (15
 findings) and round 2 (20 findings, 9 of them P0), fixed with tests except two open items; see section 11.
 
@@ -148,7 +150,7 @@ With the default hybrid reader the held-out broadcast gives the same deaths (63 
 
 Both whole recordings also run through one engine as tests (`tests/test_footage_replay.py`):
 exactly two matches each, nothing applied from the second airing of game 2 or from highlight
-blocks. Details and caveats: [docs/reports/cv-eval.md](docs/reports/cv-eval.md).
+blocks. Details and caveats: [docs/reports/cv-eval.md](../reports/cv-eval.md).
 
 ## 4. Computer-vision techniques and why
 
@@ -225,11 +227,11 @@ uv run python -m dlns_live.run --source data/footage/vod/kSoLtekXbKk.mp4 \
 ```
 
 The footage, scans and models exist on this machine only. On another machine see
-[README.md](README.md) for downloading a recording and retraining.
+[README.md](../../README.md) for downloading a recording and retraining.
 
 ## 9. OBS
 
-[docs/obs.md](docs/obs.md): add a Browser Source pointing at the overlay URL; use the OBS
+[docs/use/obs.md](../use/obs.md): add a Browser Source pointing at the overlay URL; use the OBS
 Virtual Camera as `--source device:<n>` to read the programme output. **None of this was run
 inside OBS** (it is not installed here, blocker B1), and no existing OBS configuration was
 touched.
@@ -254,7 +256,7 @@ touched.
 ## 11. Codex findings outstanding
 
 Four reviews were run (reports in `docs/reviews/`, every finding in
-[docs/review-log.md](docs/review-log.md)).
+[docs/project/review-log.md](../project/review-log.md)).
 
 - Vision and engine: three rounds, the maximum. Round 3 said **do not sign off** (7 P1,
   12 P2). Sixteen were fixed afterwards and **those fixes are unreviewed**. Open: r3 #12,
@@ -273,7 +275,7 @@ Four reviews were run (reports in `docs/reviews/`, every finding in
 
 ## 12. Next steps
 
-[docs/backlog.md](docs/backlog.md), in order: a fresh review of the unreviewed fixes; look at
+[docs/history/backlog.md](backlog.md), in order: a fresh review of the unreviewed fixes; look at
 the held-out extras and misses by eye; try it in OBS; more broadcasts; Mid Boss and
 Rejuvenator.
 
@@ -283,8 +285,8 @@ Rejuvenator.
 - Worktree `.claude/worktrees/live-intelligence/`; agent worktrees `li-ml`, `li-serve`,
   `li-glyph`, `li-minimap`, `li-features`, `li-portraits`, `li-killfeed`, `li-draft` (branches `research/li-*`, local only, all merged into the
   research branch; safe to remove).
-- Decisions `docs/decisions.md`, blockers `docs/blockers.md`, architecture
-  `docs/architecture.md`, bibliography `docs/research/`.
+- Decisions `docs/project/decisions.md`, blockers `docs/history/blockers.md`, architecture
+  `docs/how-it-works/architecture.md`, bibliography `docs/research/`.
 
 ## 14. Dashboard and main
 

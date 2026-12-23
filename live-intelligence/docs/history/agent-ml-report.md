@@ -20,7 +20,7 @@ Branch `research/li-ml`, worktree `.claude/worktrees/li-ml`. Final state, 2026-1
 | Raw high-rank data + manifest | `.../data/api_highrank/eternus/` (21 MB, allowlisted fields only) |
 | Snapshot datasets + manifests | `.../data/datasets/` |
 | Evaluation report | `docs/reports/model-eval.md` (+ `.json`, 4 PNG) |
-| Model and data docs | `docs/model.md`, `docs/data.md` |
+| Model and data docs | `docs/how-it-works/model.md`, `docs/how-it-works/data.md` |
 
 ## Environment and commands
 

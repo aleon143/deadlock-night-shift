@@ -35,7 +35,8 @@ from dlns_live.vision.minimap import MinimapReader, StructureTracker
 
 # team_objective_id -> key suffix (tier + lane as drawn on the minimap). Ids from the dashboard
 # (`src/dlns/domain/objectives.py`); lane 1 = left, 3 = centre, 4 = right (`docs/labeling.md`).
-# Shrine index 0/1 = TitanShieldGenerator1/2; which icon is which was measured (docs/minimap.md).
+# Shrine index 0/1 = TitanShieldGenerator1/2; which icon is which was measured
+# (docs/readers/minimap.md).
 OBJECTIVE_KEYS = {
     0: "patron",
     1: "guardian:left",

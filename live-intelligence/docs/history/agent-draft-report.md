@@ -1,7 +1,7 @@
 # Agent report: draft reader, scene classifier, older layouts
 
-Branch `research/li-draft`. The details are in [draft.md](../draft.md), [scene.md](../scene.md) and
-[layouts.md](../layouts.md). Every number below comes from a command that was run. Provenance
+Branch `research/li-draft`. The details are in [draft.md](../readers/draft.md), [scene.md](../readers/scene.md) and
+[layouts.md](../readers/layouts.md). Every number below comes from a command that was run. Provenance
 follows contracts §5. Hero card art is from the deadlock-api assets.
 
 ## Interfaces as built

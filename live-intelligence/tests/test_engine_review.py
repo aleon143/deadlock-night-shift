@@ -1,5 +1,5 @@
 """Regressions for the Codex cv-engine review, round 1 (label_source = synthetic).
-Each test names the finding it reproduces; see docs/review-log.md."""
+Each test names the finding it reproduces; see docs/project/review-log.md."""
 
 from helpers import REGISTRY, game, obs
 

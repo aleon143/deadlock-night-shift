@@ -33,7 +33,7 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run pytest -q -p no:cacheprovider -m "not network and not footage"
 
-  # What docs/show-day.md and docs/windows-manual-setup.md ask of a new PC, with the ZIP it gets, in the
+  # What docs/use/show-day.md and docs/use/windows-manual-setup.md ask of a new PC, with the ZIP it gets, in the
   # PowerShell that every Windows has. No OBS here, so the start must say so; the model is a stand-in.
   package:
     runs-on: windows-latest
@@ -70,7 +70,7 @@ jobs:
         shell: powershell
         run: |
           $env:Path += ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
-          $page = Get-Content live-intelligence/docs/windows-manual-setup.md -Raw
+          $page = Get-Content live-intelligence/docs/use/windows-manual-setup.md -Raw
           $blocks = [regex]::Matches($page, '(?s)```powershell\r?\n(.*?)```') | ForEach-Object { $_.Groups[1].Value }
           if ($blocks.Count -ne 6) { throw "the page has $($blocks.Count) blocks" }
           foreach ($i in 0..3) {

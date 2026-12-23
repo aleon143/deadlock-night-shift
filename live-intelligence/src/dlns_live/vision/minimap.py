@@ -5,7 +5,7 @@ at a fixed place (positions and sizes in `minimap_model.json`, measured on VOD k
 An icon is drawn in its owner's colour (gold = amber, blue = sapphire); it drains to a dark
 shade of the same hue as the structure loses health and disappears when it is destroyed.
 Identity of every icon (tier and lane) was established against API destruction times, see
-`docs/minimap.md`.
+`docs/readers/minimap.md`.
 
 `MinimapReader.read` is stateless. For each structure it measures, inside the icon's diamond:
 
@@ -276,7 +276,8 @@ class StructureTracker:
         return True if self._armed(key) else None
 
     def lost_counts(self) -> dict[str, int | None]:
-        """Lost structures per side as the contract's state features (docs/contracts.md §2):
+        """Lost structures per side as the contract's state features
+        (docs/how-it-works/contracts.md §2):
         `<side>_guardians_lost`, `<side>_walkers_lost`, `<side>_base_lost` (base guardians +
         shrines). A count is None until the state of every structure behind it is known;
         structures lost before the tracker joined are included."""

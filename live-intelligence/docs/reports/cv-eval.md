@@ -130,7 +130,7 @@ API. One frame is not a measurement of reliability.
 ## Not measured
 
 - Any broadcast layout other than the 2026 one; any resolution other than 1080p source.
-- The glyph reader inside this evaluation (it has its own report, `docs/glyph-reader.md`).
-- Minimap objectives inside the live pipeline (the reader's own numbers: `docs/minimap.md`).
+- The glyph reader inside this evaluation (it has its own report, `docs/readers/glyph-reader.md`).
+- Minimap objectives inside the live pipeline (the reader's own numbers: `docs/readers/minimap.md`).
 - Live capture. Everything above is recorded video.
 - Player identity: slots are paired with API players after the fact, for scoring only.

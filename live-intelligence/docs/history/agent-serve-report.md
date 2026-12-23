@@ -14,7 +14,7 @@ for the scope given**; open items at the end.
 | Debug view | `overlay/debug/` (served at `/debug/`) | implemented, checked in headless Chromium |
 | Synthetic sample + generator | `overlay/sample/state_sample.jsonl`, `scripts/serve_make_sample.py` | deterministic, test asserts file == generator output |
 | obs-websocket v5 client | `src/dlns_live/capture/obsws.py` | implemented from the protocol document, tested against a fake server; **untested against a real OBS** |
-| OBS instructions | `docs/obs.md` | each step marked verified-here / unverified |
+| OBS instructions | `docs/use/obs.md` | each step marked verified-here / unverified |
 | Screenshots | `docs/images/overlay-states.png`, `overlay-1080p-layout.png`, `debug-view.png` | synthetic data on synthetic backgrounds only |
 | Tests | `tests/serve/` | 64 tests, offline, ~0.6 s |
 
@@ -143,7 +143,7 @@ Unverified:
 - Everything inside OBS: the Browser Source steps, transparency in CEF, cache behaviour, virtual
   camera through OpenCV/AVFoundation, and the obs-websocket client against a real server
   (including the `jpg` image format name and real screenshot sizes/timing). Latencies for inputs
-  a/b/c in `docs/obs.md` are estimates, not measurements.
+  a/b/c in `docs/use/obs.md` are estimates, not measurements.
 - The debug view's frame panel with a real provider (tested with fake bytes over HTTP only; the
   page path was seen only in the "no frame" state).
 - The overlay against the real engine's snapshots (only the synthetic sample and the test
@@ -169,7 +169,7 @@ Unverified:
 
 ## Open issues / next steps
 
-- Run the OBS steps on a machine with OBS and correct `docs/obs.md`; run `ObsFrameGrabber`
+- Run the OBS steps on a machine with OBS and correct `docs/use/obs.md`; run `ObsFrameGrabber`
   against it and measure grab latency and sustainable rate.
 - `overlay/` is found relative to the source tree (`live-intelligence/overlay`, or
   `$DLNS_LIVE_OVERLAY_DIR`); it is not packaged into a wheel. Fine for `uv run`, not for an

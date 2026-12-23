@@ -7,7 +7,7 @@ logistic regression (weights in `scene_model.json`, trained by `tools/eval_scene
 development recording only) turns them into a label.
 
 What a single frame cannot show: an instant replay or a rerun without the banner looks
-exactly like live play. Those stay the engine's clock rules' job; see docs/scene.md.
+exactly like live play. Those stay the engine's clock rules' job; see docs/readers/scene.md.
 """
 
 from __future__ import annotations

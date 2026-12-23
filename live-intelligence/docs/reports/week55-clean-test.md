@@ -43,7 +43,7 @@ The win probability uses model v5 at the 9 API snapshots. The video side ran at 
   Mid Boss claims matched on 17 of 18. Whether this broadcast's minimap differs, as weeks 40
   and 52 did, has not been checked yet.
 
-  **Update (D45, `docs/minimap.md`):** it uses the round map of weeks 40 and 52. With a
+  **Update (D45, `docs/readers/minimap.md`):** it uses the round map of weeks 40 and 52. With a
   geometry for that map, measured on week 52 only, this game reads 16 of 16 structure losses
   (patron excluded) with none invented, the counts equal the API's on 54 of 54
   side-snapshots, the video side is at tier 3 on all 9 snapshots, and the median distance

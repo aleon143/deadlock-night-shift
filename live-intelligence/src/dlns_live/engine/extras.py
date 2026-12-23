@@ -30,8 +30,8 @@ PENDING_KILL_S = 60  # a kill with no claimant evidence after this stays unresol
 FEED_GAP_S = 12  # feed unread this long may hide a Mid Boss line
 FEED_KNOWN_FROM_S = 300  # the count is stated only if the feed was watched from this early
 # Rejuvenator credits are drawn as icons under the claiming side's team total for about 180 s
-# (178-179 s measured on four expiries; docs/portraits.md), appearing 6-10 s after the kill on
-# the API's claiming side in all 8 kills seen. Icons appearing are claimant evidence, and a
+# (178-179 s measured on four expiries; docs/readers/portraits.md), appearing 6-10 s after the kill
+# on the API's claiming side in all 8 kills seen. Icons appearing are claimant evidence, and a
 # credit box watched without long gaps cannot miss a claim. A gap is kept well under 180 s
 # because credits spent on revives end the icons early.
 CREDIT_CLAIM_SEP_S = 240  # icons appearing again within this are the same claim
@@ -49,8 +49,8 @@ COUNTDOWN_FRESH_S = 2
 # (112691800 at 1013: icons at 1012, countdown 3-2-1 with no icons). Icons seen this recently
 # still count as held (Codex extras r2 #5).
 REVIVE_CREDIT_LOOKBACK_S = 8
-# Kill feed (docs/killfeed.md): a Mid Boss kill is a line of kind "mid_boss", detail "killed",
-# in the killing side's colour; the claim is one "rejuv_claimed" line per player of the
+# Kill feed (docs/readers/killfeed.md): a Mid Boss kill is a line of kind "mid_boss", detail
+# "killed", in the killing side's colour; the claim is one "rejuv_claimed" line per player of the
 # claiming side. Lines stay 5-9 s, so each frame showing one is a vote.
 FEED_VOTE_S = 15  # claim lines are counted for this long, then the majority decides
 # On the four games, a real kill line shows on 7-8 consecutive frames at 1 fps and real claim
@@ -61,7 +61,7 @@ KILL_FRAMES_WITHIN_S = 6
 # Kill lines as a second witness of deaths (D33): lines are followed across frames by the
 # kill feed's own tracker (position and panel width, never the hero reading, which flickers
 # and repeats), and a line voted "kill" on at least FEED_KILL_FRAMES frames is one kill, timed
-# by its first frame. The same minimum as the feed evaluation (docs/killfeed.md).
+# by its first frame. The same minimum as the feed evaluation (docs/readers/killfeed.md).
 FEED_KILL_FRAMES = 2
 # The tracker joins kill lines of the same sides that stack one after another into one long
 # event (one of 21 frames covered deaths at 1398 and 1406 s in 112714806). A line stays 5-9 s,
@@ -587,7 +587,7 @@ class ExtraTracker:
         """A death whose countdown reads at most `REVIVE_COUNTDOWN_S` while the side holds a
         Rejuvenator credit: the credit brings the player back at once. The API does not list
         these as deaths (27 of 33 short countdowns on held-out alive-labelled portraits,
-        docs/portraits.md)."""
+        docs/readers/portraits.md)."""
         reading = self.respawn[screen][slot]
         on_t = self.credit_on_t[screen]
         held = self.rejuv_active(screen, t) == 1.0 or (

@@ -1,3 +1,5 @@
+> Kept as a record; parts are out of date. The current list is [../project/status.md](../project/status.md).
+
 # Backlog
 
 Ordered by what most improves the live number or the trust in it. "Why not done" is the
@@ -9,7 +11,7 @@ honest reason, not a plan.
    and engine ended with "do not sign off"; sixteen of its nineteen findings were fixed
    afterwards and nobody has reviewed those fixes. The same holds for all eighteen fixes of
    the model and service review. A fresh review of `engine/engine.py` and `pipeline.py` is
-   the first thing to run. Open and not fixed (docs/review-log.md): r3 #12 (partial
+   the first thing to run. Open and not fixed (docs/project/review-log.md): r3 #12 (partial
    reprocessing of the same footage through a second pipeline can duplicate a match start),
    r3 #14 (void corrections stored before the event-ID change are not migrated), r3 #15
    (a capture device blocked in a read cannot be cancelled).
@@ -44,7 +46,7 @@ honest reason, not a plan.
 1b2. **Week 55 NA Challenger (unseen, `docs/reports/week55-clean-test.md`).** Check the 4
    missed and 1 extra kill by eye. The minimap is done (D45: round-map geometry). Left there:
    a drained guardian on the round map is drawn dark and can read as lost early (one case in
-   seven games, `docs/minimap.md`).
+   seven games, `docs/readers/minimap.md`).
 1c. **Countdown and portrait readers on unseen broadcasts.** The countdown position differed
    by 7 px on week 40 (D34, fitted there); the 21 missed and 19 extra week-40 deaths are not
    looked at by eye yet.
@@ -54,7 +56,7 @@ honest reason, not a plan.
 1. **Try everything inside OBS** (blocker B1). Browser source, virtual camera as input,
    obs-websocket scene awareness. Nothing here has run inside OBS.
 2. **Held-out footage from more broadcasts.** Two older layouts are now profiled
-   (docs/layouts.md) on partial scans; full games on them, and their deaths, are not scored
+   (docs/readers/layouts.md) on partial scans; full games on them, and their deaths, are not scored
    (player slots could not be mapped for week 20).
 3. **Done in the second iteration: Mid Boss, Rejuvenator, kill feed, respawn countdown**
    (PROGRESS section 0). Left: use the feed's "revived" lines as a second revive signal; pass
@@ -81,7 +83,7 @@ honest reason, not a plan.
 10. Scene awareness from obs-websocket. The frame-based scene reader exists (D27); the OBS
     side does not.
 11. Windows: built and passing its automated tests there (D55); the test on a real PC with OBS
-    is open ([windows.md](windows.md)). Linux uses the same readers and is untested.
+    is open ([windows.md](../use/windows.md)). Linux uses the same readers and is untested.
 12. Correction tooling: corrections are rows in the database (`set_match_id`, `set_sides`,
     `void_event`) with no interface to enter them.
 
@@ -89,5 +91,5 @@ honest reason, not a plan.
 
 - **720p input (docs/reports/res720.md).** Digit templates or a resolution-aware reader for upscaled 720p glyphs with a meaningful confidence; then kill feed and portraits re-measured at 720p. Engine guards independent of the reader were tried twice and removed (D48b): fix the reader; any new guard must pass `tests/test_misread_guard_traps.py`. The scan replays read the match ID every 10 s, so one stray ID read holds frames for 10-20 s and breaks kill coverage there; the live pipeline re-reads the ID on every held frame. Replaying with the live cadence would remove that artefact from the evaluations.
 - **Naming an unnamed game (Codex late r9 #11, older path).** Check that events stored before the ID is known follow a later `set_sides` correction, and that the overlay's probability history survives the change of match key.
-- **Restart during a live game (docs/reports/restart-test.md).** (1) Done: D49, models without the kill count ([report](reports/kill-gap.md)); (2) and (3) Done: D50, `--resume` ([report](reports/live-resume.md)). Start-up on long sessions: done, D51. Open: test with a real camera and OBS.
+- **Restart during a live game (docs/reports/restart-test.md).** (1) Done: D49, models without the kill count ([report](../reports/kill-gap.md)); (2) and (3) Done: D50, `--resume` ([report](../reports/live-resume.md)). Start-up on long sessions: done, D51. Open: test with a real camera and OBS.
 - **A feed that stops for 5 to 11 s can hide a kill line (Claude r4, older path).** The death is found but stays uncounted while the count says complete. The rule for skips (`Engine._near_skip`) could cover such gaps; measure first how often it would mark real games incomplete.

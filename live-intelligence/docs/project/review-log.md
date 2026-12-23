@@ -1,10 +1,10 @@
 # Review log (live intelligence)
 
-Codex reviews this project read-only; the reports are in [reviews/](reviews/). Each finding
+Codex reviews this project read-only; the reports are in [reviews/](../reviews/). Each finding
 gets a verdict here. "Test" names the regression test. This log is separate from the
-dashboard's `docs/review-log.md`, which this project does not touch.
+dashboard's `docs/project/review-log.md`, which this project does not touch.
 
-## CV and engine, round 1 ([report](reviews/live-intelligence-cv-engine-r1.md))
+## CV and engine, round 1 ([report](../reviews/live-intelligence-cv-engine-r1.md))
 
 All 21 findings were confirmed. Round 2 found 13 of the fixes incomplete; see below. Tests are in `tests/test_engine_review.py` (engine)
 and `tests/test_review_r1.py` (the rest), named `test_r1_<finding>_…`.
@@ -33,7 +33,7 @@ and `tests/test_review_r1.py` (the rest), named `test_r1_<finding>_…`.
 | 20 | P2 | Output paths could leave the project | Confirmed | D21. Test `r1_20` |
 | 21 | P2 | CLI offered readers that are not in the checkout | Confirmed | A clear error naming the reader that works. Test `r1_21` |
 
-## CV and engine, round 2 ([report](reviews/live-intelligence-cv-engine-r2.md))
+## CV and engine, round 2 ([report](../reviews/live-intelligence-cv-engine-r2.md))
 
 19 findings, all confirmed. 8 of the round-1 fixes were verified, 13 were found partial; the
 round-2 findings cover those. Tests: `tests/test_engine_review_r2.py` and
@@ -70,9 +70,9 @@ Found while fixing, not in the report:
 | The NA finals VOD shows game 2 twice with the same match ID | D20 |
 
 After the round-2 fixes all five scans were evaluated against the API; the numbers, and what
-was and was not checked by eye, are in [reports/cv-eval.md](reports/cv-eval.md).
+was and was not checked by eye, are in [reports/cv-eval.md](../reports/cv-eval.md).
 
-## CV and engine, round 3 ([report](reviews/live-intelligence-cv-engine-r3.md))
+## CV and engine, round 3 ([report](../reviews/live-intelligence-cv-engine-r3.md))
 
 Last round allowed (three per disagreement). 0 P0, 7 P1, 12 P2; of the round-2 fixes Codex
 verified 5 and found 14 partial. Its recommendation was not to sign off. Sixteen findings are
@@ -110,7 +110,7 @@ Found while fixing, not in the report:
 | The stricter hold lost three real deaths (two in A3, one in B1) because IDs read with three digits missing held frames | D22 widened to dropped digits. Test `misread_rule_covers_dropped_digits_seen_on_footage`; all five games back to the round-2 counts |
 
 
-## Model, minimap, glyph reader and service, round 1 ([report](reviews/live-intelligence-model-serve-r1.md))
+## Model, minimap, glyph reader and service, round 1 ([report](../reviews/live-intelligence-model-serve-r1.md))
 
 0 P0, 4 P1, 14 P2. All confirmed, all fixed, by the agent that owns each part and by the lead
 for the service and the pipeline. **No second round was run: none of these fixes has been
@@ -118,7 +118,7 @@ reviewed.**
 
 | # | Sev | Finding | Fix |
 |---|---|---|---|
-| 1 | P1 | The glyph reader's "unseen" game repeats a training match | Splits carry a match ID and a role; a split that shares a match with training is refused. Evaluated instead on the other broadcast (docs/glyph-reader.md) |
+| 1 | P1 | The glyph reader's "unseen" game repeats a training match | Splits carry a match ID and a role; a split that shares a match with training is refused. Evaluated instead on the other broadcast (docs/readers/glyph-reader.md) |
 | 2 | P1 | The model reversed the effect of a soul lead in long games | Time weights frozen after minute 40, coefficients constrained to be non-negative, retrained as v2. Cost: about 0.005 log loss at tier 3. Monotonicity tests from 20 to 75 minutes |
 | 3 | P1 | The minimap tracker counted frames, not seconds, and could declare a standing structure destroyed above 1 fps | Evidence is elapsed time. Real readings replayed at 1, 2 and 6 fps as a test |
 | 4 | P1 | Tier 3 used the Mid Boss claimant before it could be known | A claim counts 10 s after the kill. Live never supplies it, so tier 3 is not reached live |
@@ -137,7 +137,7 @@ reviewed.**
 | 17 | P2 | Missing event lists became observed zeros in training | They raise; explicit empty lists stay valid |
 | 18 | P2 | Evaluation rows lacked `label_source` | Added in the ML, glyph and minimap evaluators; mixed sources are refused |
 
-## Second iteration: engine use of the new readers ([report](reviews/live-intelligence-extras-r1.md))
+## Second iteration: engine use of the new readers ([report](../reviews/live-intelligence-extras-r1.md))
 
 Round 1 on commits `87a65e2..306fcd1`: 6 P0, 5 P1, 4 P2. All confirmed (Codex reproduced
 each with scripts; I re-checked them against the code), all fixed with regression tests in
@@ -161,7 +161,7 @@ each with scripts; I re-checked them against the code), all fixed with regressio
 | 14 | P2 | D25 overstated its evidence; player boxes under 1000 were offset | Evidence limits stated; boxes use their real display precision |
 | 15 | P2 | The start-time test never tested a recorded game | Tests with a mocked archive, an unidentified recording and a live capture |
 
-## Second iteration, round 2 ([report](reviews/live-intelligence-extras-r2.md))
+## Second iteration, round 2 ([report](../reviews/live-intelligence-extras-r2.md))
 
 Range `74cc9c7~1..381de54`. Round-1 verdicts: 6 verified (#5, #7, #9, #10, #12, #13), 9 not
 fixed or reopened. Verdict: do not sign off. Every finding was reproduced by Codex with a
@@ -171,10 +171,10 @@ unless stated.
 | # | Sev | Finding | Fix |
 |---|---|---|---|
 | 1 | P0 | Live cutoff = wall time at first prediction, keyed by object id; rebuilds took a new wall time | Kickoff estimated once as wall time minus game clock, stored in `meta` by source and match; a rebuild reuses it or passes no team. Archived start still first, now tested through the real `load_match`. The model side (results count only once their game ended) is in the ML fix of #2 |
-| 2 | P0 | Results were available from kickoff, so overlapping games leaked unfinished results (153 pairs; draft prior) | A result counts once its game ended (start + duration), in the context table and the bundle history; model v4 (`docs/model.md`). Ablation regenerated: no conclusion changed; draft weight 0.218 -> 0.077 |
+| 2 | P0 | Results were available from kickoff, so overlapping games leaked unfinished results (153 pairs; draft prior) | A result counts once its game ended (start + duration), in the context table and the bundle history; model v4 (`docs/how-it-works/model.md`). Ablation regenerated: no conclusion changed; draft weight 0.218 -> 0.077 |
 | 3 | P0 | Context-head CV fitted on features that included held-fold outcomes | Forward-chaining time folds, each fold's features rebuilt from results that ended before it; test flips a held outcome and checks the fold's fitting inputs. Chosen L2 moved to the grid edge (noted) |
 | 9 | P0 | Feed hero accuracy was scored on pairs chosen by hero agreement | Pairing by time and sides only; crowded windows reported apart. Held-out known victim heroes now 17/28 and 23/25 on unambiguous pairs (was 32/46 and 40/45) |
-| 13 | P1 | Objective lines double-matched and a walker matched a core; objective 8 labelled as non-walker | One-to-one typed matching; shared ID table. Now 8/10, 9/11, 8/8, 8/9, owner side all right. The corrected classifier was installed on 2026-12-19 on the owner's instruction; scans re-enriched, checks re-run (docs/killfeed.md) |
+| 13 | P1 | Objective lines double-matched and a walker matched a core; objective 8 labelled as non-walker | One-to-one typed matching; shared ID table. Now 8/10, 9/11, 8/8, 8/9, owner side all right. The corrected classifier was installed on 2026-12-19 on the owner's instruction; scans re-enriched, checks re-run (docs/readers/killfeed.md) |
 | 14 | P1 | "9 of 18 extras" was wrong; extra detections confused with count error | 16 extras; the two measures separated (now 11 of 16 revives, net error 3, see the report) |
 | 15 | P1 | Rejuvenator agreement was with a duration proxy, called API truth | Labelled `weak` proxy; abstentions with coverage; of the 56 snapshot values, 46 are certain zeros (api), 5 manual (5/5), 5 proxy only |
 | 16 | P1 | Scene training printed one accuracy over manual and weak rows | Reported per source: manual 0.9977 (3,521), weak 1.0 (33) |
@@ -191,7 +191,7 @@ unless stated.
 | 19 | P2 | Cutoff, jitter, comparison and precision tests were weak | Archive-backed and rebuild cutoff tests, one-second jitter test (found and fixed: coverage now tolerates 2 s of clock jitter), `tests/test_model_on_video.py`, player-box midpoint test |
 | 20 | P2 | D25 misstated the sample boundary and the discrepancy | Corrected in decisions, the report and the engine comment |
 
-## Second iteration, round 3, the last allowed ([report](reviews/live-intelligence-extras-r3.md))
+## Second iteration, round 3, the last allowed ([report](../reviews/live-intelligence-extras-r3.md))
 
 Range `381de54..254445a`. Round-2 verdicts: 13 verified, 7 not fixed. 9 new findings. Verdict:
 do not sign off. No fourth round (CLAUDE.md: three rounds, then the owner decides). Fixed
@@ -217,7 +217,7 @@ after the round, with tests `test_r3_*`, and **not reviewed again**:
 | 9 | P2 | model.md said the report was still v3 | Updated; the report heading now follows the model name | Fixed |
 
 
-## Week-40 work (D33-D36, pro adaptation), round 1 ([report](reviews/live-intelligence-week40-r1.md))
+## Week-40 work (D33-D36, pro adaptation), round 1 ([report](../reviews/live-intelligence-week40-r1.md))
 
 All 16 confirmed. Fixes on branches `fix/w40-feed` (1, 2, 11, 14), `fix/w40-deaths` (3, 4, 8, 9, 10, 12), `fix/w40-style` (13), the rest on the research branch. After all fixes: kills one-to-one unchanged (week 40 167 / 172, finals 218 / 219), feed scores unchanged. **The fixes are unreviewed.**
 
@@ -240,7 +240,7 @@ All 16 confirmed. Fixes on branches `fix/w40-feed` (1, 2, 11, 14), `fix/w40-deat
 | 15 | P2 | Compact evaluation said every death was observed | Observed denominators 54/54, 59/60, 58/58 in killfeed.md; near-held-out stated | Fixed |
 | 16 | P2 | One-to-one scorer had no label_source and took missing deaths as zero | `label_source: api`; a missing `death_details` list is refused; tests | Fixed |
 
-## Week-52 work (D38-D40), round 1 ([report](reviews/live-intelligence-week52-r1.md))
+## Week-52 work (D38-D40), round 1 ([report](../reviews/live-intelligence-week52-r1.md))
 
 Range `20294b5..ec4c12a`. Verdict "do not sign off". All 12 confirmed: each scenario is now a
 regression test (`tests/test_week52_r1.py`, `tests/test_id_misreads.py`): 14 of the 15 new
@@ -265,7 +265,7 @@ are unreviewed.**
 | 11 | P2 | "No other portrait over 16 %" is false (24.7 % on 109111762, per Codex's replay); backlog residuals wrong | Comment scoped to week 52 with the higher finals figure; residuals restated from the new run | Fixed |
 | 12 | P3 | Two tests did not isolate their fix | Full-length unrelated ID at 0.5 added; panel tests now exercise `is_kill_panel`, which the reader calls. A full synthetic compact line through `read_killfeed_compact` is not built | Fixed (partly) |
 
-## Week-52 work, round 2 ([report](reviews/live-intelligence-week52-r2.md))
+## Week-52 work, round 2 ([report](../reviews/live-intelligence-week52-r2.md))
 
 Range `ec4c12a..4fcb6f9`. Verdict "do not sign off": round-1 #1, #4, #5, #6, #8 resolved; #2,
 #3, #7, #9, #10, #12 partly; #11 not. New findings A-H below. Regressions in
@@ -287,7 +287,7 @@ unchanged in all six games. Remaining week-52 misses: 867 s of 100512229, 1276 s
 | H | P2 | 16 % claim and residual list still wrong | Engine comment and report give 17.0 % (week 52) and 24.7 % (others) from Codex's tally; residuals from the current run; event-level assignment changes on other games noted | Fixed |
 
 
-## Week-52 work, round 3, the last allowed ([report](reviews/live-intelligence-week52-r3.md))
+## Week-52 work, round 3, the last allowed ([report](../reviews/live-intelligence-week52-r3.md))
 
 Range `4fcb6f9..8d69528`. Verdict "do not sign off". Codex reproduced every aggregate (finals
 218 of 219, week 40 169 of 172, week 52 176 of 178 with 1 extra; compact feed scores; 17.0 % /
@@ -312,7 +312,7 @@ and `tests/test_week52_r3_readers.py` (18). After: week 52 175 of 178, 1 extra (
 | 10 | P2 | The 1276 miss is BRAEDEN (slot 3, hero 77) behind a chat bubble, not the long-name player; five-case grouping and finals dates (1753, 1744) need correcting | Report and backlog corrected from the frames: long names 3 (272, 947, 1681), chat bubble 1 (1276, LOMEIN kills BRAEDEN), kill-streak banner 1 (2278, cause not traced); finals dates 1744 -> 1753 and 1754 -> 1744 | Fixed |
 | 11 | P3 | EOF tests do not exercise `cv_eval.run_engine` / `Pipeline.run`; the clock reversal exceeds the 1.6 s tolerance | Integration tests drive `cv_eval.run_engine` from a written scan and `Pipeline.run`; the deferred case asserts the deferral; the misleading r2 test comments fixed | Fixed |
 
-## Week-52 work, round 4, owner-approved extra round ([report](reviews/live-intelligence-week52-r4.md))
+## Week-52 work, round 4, owner-approved extra round ([report](../reviews/live-intelligence-week52-r4.md))
 
 Range `8d69528..97f97c3`. Verdict "do not sign off". Codex reproduced every aggregate (finals 218
 of 219, week 40 169 of 172, week 52 175 of 178 with 1 extra; feed scores; panel measurements;
@@ -340,7 +340,7 @@ the sensitivity measurement puts well inside the noise. **D40d is unreviewed.**
 | J | P2 | `None`/`[]` payloads raise `AttributeError` in the D38 check; an unusable recheck leaves an older "held" evaluation stored | A non-object payload is unusable; an unusable recheck deletes the earlier stored result | Fixed |
 | P3 | P3 | Tests: permissive bus, `None` allowed for a feature that is 1.0, no continuation test | Real bus added (A); rest open | Partly |
 
-## Late decisions (D40d-D45), round 1 ([report](reviews/live-intelligence-late-r1.md))
+## Late decisions (D40d-D45), round 1 ([report](../reviews/live-intelligence-late-r1.md))
 
 Range `47eba21..8cbb560`. Verdict "do not sign off": 12 findings (3 P1, 9 P2). Codex reproduced
 the souls figures, the Mid Boss claim distribution, week-55 kills and the week-55 tier-3
@@ -364,7 +364,7 @@ engine.
 | 11 | P2 | Unreadable archive wrapper bypassed the D38 unusable path | Decode and wrapper errors go to the unusable path, which removes the earlier result; tests through `load_match` | Fixed |
 | 12 | P2 | Round-map claims exceeded the evidence (shrines "never read wrongly"; tier promotion) | Frame errors and declared losses stated apart; tier promotion 37 of 41 | Fixed |
 
-## Late decisions, round 2 ([report](reviews/live-intelligence-late-r2.md))
+## Late decisions, round 2 ([report](../reviews/live-intelligence-late-r2.md))
 
 Range `8cbb560..2a5e0bf`. Verdict "do not sign off". Round 1: #1, #4, #5, #6, #7, #12 resolved;
 #2, #3, #8, #9, #10, #11 partly. Ten new findings (3 P1, 7 P2), all confirmed and fixed (D45b).
@@ -385,7 +385,7 @@ figures, and found no API truth in live features.
 | 9 | P2 | Old additions accepted at the first snapshot | Excluded; tables regenerated (old ±3 p90 1.30 -> 1.15 points) | Fixed |
 | 10 | P2 | Report figures from an older engine or inconsistent across reports; a Brier interval claimed to include 0 | Regenerated on the current branch and reconciled; API labels and video inputs named; the tier-3 ±1 Brier interval excludes 0 (tiny cost) | Fixed |
 
-## Late decisions, round 3, the last allowed ([report](reviews/live-intelligence-late-r3.md))
+## Late decisions, round 3, the last allowed ([report](../reviews/live-intelligence-late-r3.md))
 
 Range `2a5e0bf..961a31c`. Verdict "do not sign off". Round 2: #1, #4, #5, #7, #9 resolved; #2, #3,
 #6, #8, #10 partly. Round 1's remaining items: #2, #3, #10, #11 resolved; #8, #9 partly. Six new
@@ -405,7 +405,7 @@ fills, so their resume guarantee needs reprocessing.
 
 **Owner decision (2026-12-21):** run three more Codex rounds (4 to 6) on the late decisions after round 3.
 
-## Late decisions, round 4, owner-approved ([report](reviews/live-intelligence-late-r4.md))
+## Late decisions, round 4, owner-approved ([report](../reviews/live-intelligence-late-r4.md))
 
 Range `961a31c..ea7693e`. Verdict "do not sign off", on one new P2. Every round-3 finding (1-6)
 resolved, and every earlier one still open (r2 #2, #3, #6, #8, #10; r1 #8, #9) resolved. Codex
@@ -415,7 +415,7 @@ reproduced every figure in `data/eval/r11/kill_sensitivity.json` and the replay 
 |---|---|---|---|---|
 | 1 | P2 | The first continuation frame is published before its commit; if the commit fails, the database and engine are restored but the overlay keeps the rolled-back live frame | On any failure before the continuation is confirmed, the restored final state is published again (a publish failure there does not mask the original error); test with a failing first commit (D45d) | Fixed |
 
-## Late decisions, round 5, owner-approved ([report](reviews/live-intelligence-late-r5.md))
+## Late decisions, round 5, owner-approved ([report](../reviews/live-intelligence-late-r5.md))
 
 Range `ea7693e..4195725`, broader `47eba21..4195725`. Verdict "do not sign off", on two P1
 and four P2. Round-4 #1 is resolved for its reproduction; #3 and #4 below are what remained of
@@ -431,7 +431,7 @@ replay measurements.
 | 5 | P2 | A revive already decided and dated after the final clock was not marked `after_result`, so it stayed published | Confirmed. `_uncount_after` amends every non-voided death past the final clock; only counted kills lower the total. Test: Codex's scenario (D45e) | Fixed |
 | 6 | P2 | After the clock stepped back, structure counts and tier-3 features still held a loss confirmed at a later second | Confirmed. `_structures_lost_at(faction, t)` leaves out objective events dated after `t` (late-join losses, which have no event, stay); features and published state share it. Test: 199, 200, 199, 200 (D45e) | Fixed |
 
-## Late decisions, round 6, the last owner-approved ([report](reviews/live-intelligence-late-r6.md))
+## Late decisions, round 6, the last owner-approved ([report](../reviews/live-intelligence-late-r6.md))
 
 Range `4195725..4add55f`. Verdict "do not sign off", on two P1 and five P2. Round-5 #1, #3,
 #4, #5 and #6 resolved; #2 partly (health still `live`; the guard blocked later games, #1,
@@ -450,7 +450,7 @@ Range `4195725..4add55f`. Verdict "do not sign off", on two P1 and five P2. Roun
 
 **Owner decision (2026-12-21):** one more narrow Codex round (7) on the round-6 fixes only, then end the late-decision reviews and run a second unseen broadcast test.
 
-## Late decisions, round 7, the last (owner-approved, narrow) ([report](reviews/live-intelligence-late-r7.md))
+## Late decisions, round 7, the last (owner-approved, narrow) ([report](../reviews/live-intelligence-late-r7.md))
 
 Range `4add55f..55d49a4`. Verdict "do not sign off", on two P1 and one P2, all regressions of
 the round-6 fixes. Round-6 #4-#7 resolved; #1-#3 partly (their remainders are the findings
@@ -470,7 +470,7 @@ Replays after D45g: kills one-to-one (562 of 569), tier-3 snapshots and week 55 
 **Owner decision (2026-12-21):** a Codex review (late round 8) of everything since round 7
 (D45g, the week-57 report, D46) before the live OBS trial or a third unseen broadcast.
 
-## Late decisions, round 8, owner-approved ([report](reviews/live-intelligence-late-r8.md))
+## Late decisions, round 8, owner-approved ([report](../reviews/live-intelligence-late-r8.md))
 
 Range `55d49a4..4ec80fa` (D45g, the week-57 report, D46). Do not sign off: four P1, six P2.
 Round-7 verdicts: #1 partly, #2 resolved, #3 partly (findings 1 and 3 below). Every finding
@@ -492,7 +492,7 @@ was confirmed; each code fix has a regression test that fails before it (D46a).
 Kills one-to-one, tier 3 on the ten games, week 55 and week 57 identical to before; week 57
 Mid Boss still 14 of 14, weeks 40/52 13 of 13 claims right.
 
-## Late decisions, round 9, owner-approved ([report](reviews/live-intelligence-late-r9.md))
+## Late decisions, round 9, owner-approved ([report](../reviews/live-intelligence-late-r9.md))
 
 Reviewed: a8344e5 (D48) only. Verdict: do not sign off. All eleven confirmed by reading or by a
 test; the design was simplified instead of patched (D48a). Findings 1-10 each have a regression test
@@ -514,7 +514,7 @@ both used 14 opening reads where the report used 8 and 10, which hid it.
 | 10 | P2 | A named game stayed unsettled or held when only the misread was read | Confirmed. The misreads that named the game settle it and end a hold | Fixed |
 | 11 | P2 | Stored team attribution and the published history diverged on a rename | Confirmed for the rename, which is gone. The older step that names an unnamed game was not examined: backlog | Fixed; older path in backlog |
 
-## Late decisions, round 10, owner-approved ([report](reviews/live-intelligence-late-r10.md))
+## Late decisions, round 10, owner-approved ([report](../reviews/live-intelligence-late-r10.md))
 
 Reviewed: D48 and D48a together (1bed54f). Verdict: do not sign off; 7 P1 and 6 P2 (one of them older
 behaviour the guards expose). The seven P1 were reproduced here on 1bed54f, and none occurs on the
@@ -526,7 +526,7 @@ in `tests/test_misread_guard_traps.py`; the round 9 tests went with the guards. 
 stays in the backlog. The guards changed no frame of any 1080p scan; their only
 measured benefit was at 720p, which is not supported.
 
-## No-kill-count model, resume and saved state (D49-D51), Claude round 1 ([report](reviews/live-intelligence-claude-r1.md))
+## No-kill-count model, resume and saved state (D49-D51), Claude round 1 ([report](../reviews/live-intelligence-claude-r1.md))
 
 Reviewed: ead0246, ba0f70a, 6f36731, by an independent Claude reviewer (owner's choice, 2026-12-21),
 not by Codex. Each fix has a regression test that fails on 6f36731.
@@ -540,7 +540,7 @@ not by Codex. Each fix has a regression test that fails on 6f36731.
 | - | <P2 | The key is made outside the guard, so an unreadable file could stop a live run | Confirmed. Inside it | Fixed |
 | - | <P2 | `model.md` says v6 is not yet current | Corrected | Fixed |
 
-## Fixes of Claude round 1 and `dlns_live.live` (D52, D53), Claude round 2 ([report](reviews/live-intelligence-claude-r2.md))
+## Fixes of Claude round 1 and `dlns_live.live` (D52, D53), Claude round 2 ([report](../reviews/live-intelligence-claude-r2.md))
 
 Reviewed: f53a7b2. Round 1's #2, #3 and the notes: resolved. #1: partial (A, B). Each fix has a
 regression test; A, C and D were also repeated with the reviewer's scripts.
@@ -555,7 +555,7 @@ regression test; A, C and D were also repeated with the reviewer's scripts.
 | - | <P2 | Left-out frames publish nothing, so the launcher could take the analyzer for hung | Confirmed. An `idle` state is published | Fixed |
 | - | <P2 | A second Ctrl-C skips the clean-up | Confirmed by reading | Fixed |
 
-## Fixes of Claude round 2, Claude round 3 ([report](reviews/live-intelligence-claude-r3.md))
+## Fixes of Claude round 2, Claude round 3 ([report](../reviews/live-intelligence-claude-r3.md))
 
 Reviewed: 2a490a4. A, B, E and the notes resolved; C and D partial. No P1. This was the last of three
 rounds: the fixes below have regression tests but were not reviewed again.
@@ -567,7 +567,7 @@ rounds: the fixes below have regression tests but were not reviewed again.
 | 2 | P2 | A cut-off playlist reply ends the launcher | Confirmed. Any failure to read it means "not over" | Fixed |
 | - | <P2 | `nohup` no longer protects the launcher; `Rejoin` counts frames instead of seconds; a flaky test | Confirmed | Fixed |
 
-## Clock skips, freeze limit and the OBS-test fixes (D54), Claude round 4 ([report](reviews/live-intelligence-claude-r4.md))
+## Clock skips, freeze limit and the OBS-test fixes (D54), Claude round 4 ([report](../reviews/live-intelligence-claude-r4.md))
 
 Reviewed: 587f9c6..6d940a3 (owner's choice, 2026-12-22), by an independent Claude reviewer, not by
 Codex. No P0 or P1. The fixes have regression tests and were repeated with the reviewer's scripts;
@@ -579,7 +579,7 @@ they were not reviewed again.
 | 2 | P2 | With 4 s a healthy analyzer is taken for hung while it reads the first draft panel (4.36 s) | Confirmed on the recorded publish times. 5 s | Fixed: 0 of 10 watches (4 to 6 of 10 at 4 s) |
 | - | older | A feed that stops for 8 s has the same hole as #1 | Confirmed; predates the change | Backlog |
 
-## Windows port and portable text reader (D55), Claude round 5 ([report](reviews/live-intelligence-claude-r5.md))
+## Windows port and portable text reader (D55), Claude round 5 ([report](../reviews/live-intelligence-claude-r5.md))
 
 Reviewed: 2960ba4..49f4b60 (owner's choice, 2026-12-22), by an independent Claude reviewer, not by
 Codex. No P0 or P1. Signed off for macOS; for a Windows broadcast only after #1 is fixed or the
@@ -594,7 +594,7 @@ test on a PC shows no false restart. The fixes were not reviewed again.
 | 5 | P3 | `--cameras` can list a microphone | Confirmed in the pattern. The device path decides | Fixed |
 | 6 | P3 | The guide does not name the Visual C++ runtime | Added | Fixed |
 
-## Background team strength (D57) and the round 5 fixes, Claude round 6 ([report](reviews/live-intelligence-claude-r6.md))
+## Background team strength (D57) and the round 5 fixes, Claude round 6 ([report](../reviews/live-intelligence-claude-r6.md))
 
 Reviewed: 97cc13b..b2ebab9 and 49f4b60..529ff21 (owner's request, 2026-12-22), by an independent Claude
 reviewer, not by Codex. No P0 or P1. Fit for a supervised private rehearsal; for a public broadcast on this

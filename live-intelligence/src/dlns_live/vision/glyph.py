@@ -17,7 +17,7 @@ pipeline is plain numpy + OpenCV, with no state between frames:
    trades coverage for precision.
 
 Rejecting is preferred over guessing: an unreadable crop returns `EMPTY`.
-See docs/glyph-reader.md for the measured accuracy, coverage and latency.
+See docs/readers/glyph-reader.md for the measured accuracy, coverage and latency.
 """
 
 from __future__ import annotations
@@ -96,8 +96,8 @@ MAX_MERGE = 4  # a glyph is at most this many consecutive pieces
 MAX_GLYPH_W = 1.1  # ... and at most this wide, as a fraction of the band height
 SLANT = 2 * UPSCALE  # columns of overhang handed over at a slanted cut
 JUNK = len(CLASSES) - 1
-# Readings below this are not returned by default (docs/glyph-reader.md). Pass 0.0 explicitly
-# to see everything, as the evaluation does.
+# Readings below this are not returned by default (docs/readers/glyph-reader.md). Pass 0.0
+# explicitly to see everything, as the evaluation does.
 DEFAULT_MIN_CONFIDENCE = 0.9
 
 

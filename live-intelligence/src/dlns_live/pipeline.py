@@ -672,7 +672,7 @@ class Pipeline:
         is read. A match the archive does not hold cannot be in the model's result history,
         so a delayed capture cannot leak its own result; an archived match always uses its
         archived start instead. Results of other games that ended during a broadcast delay
-        can still enter the rating (docs/decisions.md D30)."""
+        can still enter the rating (docs/project/decisions.md D30)."""
         if m.match_id is None:
             return None
         key = f"kickoff_utc:{self.source_id}:{m.match_id}"

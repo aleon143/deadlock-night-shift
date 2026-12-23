@@ -1,9 +1,12 @@
+> Kept as a record: what was tried in OBS, step by step, and what was only read in documentation. The guide
+> to follow is [../use/obs.md](../use/obs.md).
+
 # OBS integration
 
 How to show the live win probability in OBS and how to feed the analyzer from OBS.
 
 **Verification status.** Written before OBS was available; then tested with OBS Studio 33.0.3 on
-macOS (2026-12-21, [report](reports/live-trial-obs.md)). Each step is marked:
+macOS (2026-12-21, [report](../reports/live-trial-obs.md)). Each step is marked:
 
 - **[verified here]** run on the development machine (headless Chromium 1920x1080, real HTTP
   server, automated tests);
@@ -126,7 +129,7 @@ also blanks `win_probability` in what it serves whenever the status is not `live
 ## 3. Feeding the analyzer
 
 The analyzer needs clean game frames (the HUD regions it reads). Three ways to get them (written for macOS;
-for Windows see [windows.md](windows.md)):
+for Windows see [windows.md](../use/windows.md)):
 
 ### a. OBS Virtual Camera, read with OpenCV (AVFoundation)
 
@@ -146,7 +149,7 @@ for Windows see [windows.md](windows.md)):
 |---|---|
 | Pros | Full frame rate; lowest latency; no polling load on OBS; plain OpenCV |
 | Cons | Device index is not stable; Camera permission prompt; one consumer at a time in practice; resolution and colour are whatever the virtual camera outputs (may be scaled from the canvas); occupies the virtual camera if the production already uses it |
-| Measured latency | the overlay clock was equal to the clock in the OBS picture or 1 s behind it (734 samples, mean 0.33 s): the analyzer's 1 fps sampling plus about 0.5 s to serve; the camera adds nothing a 1 s clock shows ([report](reports/live-trial-obs.md)) |
+| Measured latency | the overlay clock was equal to the clock in the OBS picture or 1 s behind it (734 samples, mean 0.33 s): the analyzer's 1 fps sampling plus about 0.5 s to serve; the camera adds nothing a 1 s clock shows ([report](../reports/live-trial-obs.md)) |
 
 ### b. obs-websocket `GetSourceScreenshot` polling
 
@@ -212,7 +215,7 @@ launcher itself is killed, the analyzer stops too. `--source-id <name>` names th
 **[verified here]** on a replayed stream, with the analyzer killed, frozen and left without its
 feed: next frame stored 4 to 6 s after a kill, 25 s after a freeze (stream limit), 9 s after the
 feed came back, one session throughout. **[verified in OBS]** with the Virtual Camera
-([report](reports/obs-restart.md)): next frame 11 to 16 s after a kill and 19 s after a freeze
+([report](../reports/obs-restart.md)): next frame 11 to 16 s after a kill and 19 s after a freeze
 (3 to 5 s and 12 s of the game missed; the freeze with a limit of 6 s, since lowered to 5 s), and the same session after the camera was off and after
 OBS was quit and reopened.
 
@@ -257,8 +260,8 @@ uv run python -m dlns_live.run --source device:2 --serve --resume
 ```
 
 - **[verified here]** with a stream replayed from the week 57 VOD and the process killed with
-  `SIGKILL` ([report](reports/live-resume.md)); **[verified in OBS]** through the launcher
-  ([report](reports/obs-restart.md)).
+  `SIGKILL` ([report](../reports/live-resume.md)); **[verified in OBS]** through the launcher
+  ([report](../reports/obs-restart.md)).
 - Without `--resume` nothing changes: a new session with its own ID, as before.
 - `--resume` takes the session of the same device with the newest frame. To name one, add
   `--source-id <id>`; the ID is printed at every start (`source=device:2@2026…`). A stream

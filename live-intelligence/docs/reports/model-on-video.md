@@ -44,7 +44,7 @@ the offset 227, sum of player boxes 418. Limits of that evidence:
 - 5 of the 49 API totals lay outside [shown, shown + 1000). The largest difference from the
   shown value was 2,183, which is 1,183 beyond the top of that range; the cause is not known
   (a timing gap between broadcast and API is one candidate, seen once by eye in
-  docs/layouts.md);
+  docs/readers/layouts.md);
 - so the +500 is an empirical estimate of where the total lies, not a certain midpoint;
 - the held-out recording was part of the sample, so the offset is not held out.
 

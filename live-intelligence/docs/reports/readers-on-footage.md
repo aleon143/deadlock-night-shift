@@ -1,6 +1,6 @@
 # Second-iteration readers inside the engine, on real footage
 
-The portrait readers (`docs/portraits.md`) were run on the cached top-bar strips of all five
+The portrait readers (`docs/readers/portraits.md`) were run on the cached top-bar strips of all five
 scans (`tools/enrich.py --portraits`; the strips cover the portraits and the Rejuvenator
 credit boxes), and the engine was replayed over them. Scored against the API payload of each
 match (`label_source = api`) unless a row says otherwise (the Rejuvenator proxy is `weak`,
@@ -94,7 +94,7 @@ What the 56 `rejuv_active` values say about actual credits, split by what can be
 - 5 values fall in the manually labelled icon windows (`label_source = manual`, icons read
   by eye, `tools.eval_portraits.MANUAL_REJUV`): icons shown on all 5, video 1 on all 5.
 - 5 values are 226–629 s after the side's last claim, past the ~180 s lifetime measured on
-  footage (`docs/portraits.md`) but not labelled by eye; only the proxy covers them (video 0,
+  footage (`docs/readers/portraits.md`) but not labelled by eye; only the proxy covers them (video 0,
   proxy 0).
 
 So agreement with actual remaining credits is measured on 5 snapshot values (5/5); the 46

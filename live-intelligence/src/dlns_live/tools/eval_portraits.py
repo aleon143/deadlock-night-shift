@@ -4,7 +4,7 @@
         --game data/scans/qp0mpcj7qYs:109111762 --game data/scans/qp0mpcj7qYs:109130915 \\
         [--model <npz>] [--json <out>] [--latency 200]
 
-Truth is kept apart by provenance (docs/contracts.md §5), one metric per source:
+Truth is kept apart by provenance (docs/how-it-works/contracts.md §5), one metric per source:
 
 - hero, respawn: `api` (player hero per HUD slot via `slot_map`; seconds left from
   `death_details` at the frame's game clock);

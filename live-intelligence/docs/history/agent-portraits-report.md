@@ -1,6 +1,6 @@
 # Agent report: portrait state (contract §6.3)
 
-Branch `research/li-portraits`. Details, tables and method in [portraits.md](../portraits.md).
+Branch `research/li-portraits`. Details, tables and method in [portraits.md](../readers/portraits.md).
 
 ## Built
 
@@ -10,7 +10,7 @@ Branch `research/li-portraits`. Details, tables and method in [portraits.md](../
   layout) -> {screen: (credits 0-3 | None, conf)}` and `PortraitModel`.
 - `src/dlns_live/vision/portrait_state_model.npz` (82 KB): hero and digit weights.
 - `src/dlns_live/tools/train_portraits.py`, `src/dlns_live/tools/eval_portraits.py`.
-- `tests/portraits/` (20 tests, 10 crops of 1.4-4 KB) and `docs/portraits.md`.
+- `tests/portraits/` (20 tests, 10 crops of 1.4-4 KB) and `docs/readers/portraits.md`.
 
 ## Results on the held-out EU finals (109111762 / 109130915)
 

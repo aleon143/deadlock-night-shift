@@ -23,7 +23,8 @@ fitted by `dlns_live.tools.train_portraits`):
    digit with probability >= `DIGIT_MIN_CONF`.
 3. Rejuvenator: on these broadcasts the Rejuvenator does not tint the portraits. A team that
    claims crystals gets one yellow winged icon per credit (one to three) under its team
-   souls box, for about three minutes or until the credit revives someone (docs/portraits.md).
+   souls box, for about three minutes or until the credit revives someone
+   (docs/readers/portraits.md).
    The icons are counted; `rejuv` is True on all six portraits of a side holding at least
    one credit. `read_rejuv_credits` gives the count.
 """

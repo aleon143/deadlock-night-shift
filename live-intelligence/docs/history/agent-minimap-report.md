@@ -1,6 +1,6 @@
 # Minimap agent report
 
-Branch `research/li-minimap`, 2026-12-19. Details and all tables: [minimap.md](../minimap.md).
+Branch `research/li-minimap`, 2026-12-19. Details and all tables: [minimap.md](../readers/minimap.md).
 
 ## Delivered
 
@@ -12,7 +12,7 @@ Branch `research/li-minimap`, 2026-12-19. Details and all tables: [minimap.md](.
   OCR) and `eval` (reader and tracker against API objectives).
 - `tests/minimap/`: 31 tests, six real crops and one reading sequence (240 KB): all standing, guardians destroyed,
   occluded, low health, lane line over a destroyed spot, minimap not drawn.
-- `docs/minimap.md`: mapping, method, results, limits, Mid Boss / Rejuvenator / Urn note.
+- `docs/readers/minimap.md`: mapping, method, results, limits, Mid Boss / Rejuvenator / Urn note.
 
 ## Results (truth: api)
 

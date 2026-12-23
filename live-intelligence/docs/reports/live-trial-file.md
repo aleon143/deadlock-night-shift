@@ -38,7 +38,7 @@ re-evaluate at 2 fps.
 **2. The card flickered.** 124 live frames had no game clock read ("clock reading pending"),
 mostly single frames during fights; each one blanked the probability, so the card greyed out to
 "Calculating" about 60 times in the game. **Fix:** the overlay keeps the last probability and
-clock of the same match for at most 2 s on such frames (`overlay/overlay.js`, `docs/obs.md`),
+clock of the same match for at most 2 s on such frames (`overlay/overlay.js`, `docs/use/obs.md`),
 verified in Chromium with the replay tool on frames from this run: held 2.0 s, then off.
 
 ## Not tested yet (part 2, needs OBS)

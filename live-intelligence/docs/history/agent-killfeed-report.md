@@ -1,6 +1,6 @@
 # Agent report: kill feed and banners
 
-Branch `research/li-killfeed`. Full method, tables and failure modes: `docs/killfeed.md`.
+Branch `research/li-killfeed`. Full method, tables and failure modes: `docs/readers/killfeed.md`.
 All numbers `label_source = api` (match payload via on-screen match ID, aligned by the
 engine's trusted clock); held-out = EU finals 109111762, 109130915.
 

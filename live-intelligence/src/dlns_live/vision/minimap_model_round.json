@@ -1,7 +1,7 @@
 {
  "version": 1,
  "layout": "dlns_2026_round",
- "source": "round minimap of the 2026 regular-season broadcasts (weeks 40, 52, 55): positions from the median of 300 crops of VOD N1SiFHm7XiA (week 52 NA finals), game clock 12..312 s, colour blobs of the reference colours; sizes as the finals map. Identity checked against API destruction times on weeks 40 and 52 (docs/minimap.md)",
+ "source": "round minimap of the 2026 regular-season broadcasts (weeks 40, 52, 55): positions from the median of 300 crops of VOD N1SiFHm7XiA (week 52 NA finals), game clock 12..312 s, colour blobs of the reference colours; sizes as the finals map. Identity checked against API destruction times on weeks 40 and 52 (docs/readers/minimap.md)",
  "size": [
   400,
   430

@@ -1,6 +1,6 @@
 """Minimap structure reader and tracker. Fixtures are real 400x430 crops (JPEG as scanned)
 of VOD kSoLtekXbKk; the expected states come from the API payloads of matches 112691800
-(game 1) and 112714806 (game 2), see docs/minimap.md."""
+(game 1) and 112714806 (game 2), see docs/readers/minimap.md."""
 
 import json
 from pathlib import Path

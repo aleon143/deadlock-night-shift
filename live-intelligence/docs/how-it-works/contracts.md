@@ -38,7 +38,7 @@ Tier `n` models use tiers `0..n`. Inference picks the highest tier whose inputs 
 and reports which tier it used. Lane counts differ between patches (4 lanes before 2025, 3 now):
 counts are capped to what the payload contains, and the patch is recorded with each match.
 
-**Incomplete kill count (2026-12-21, [reports/kill-gap.md](reports/kill-gap.md)).** After a gap
+**Incomplete kill count (2026-12-21, [reports/kill-gap.md](../reports/kill-gap.md)).** After a gap
 in coverage or a late start the engine gives `<side>_kills` as `None` for the rest of the game,
 so no tier above 1 is complete. A bundle may carry models fitted without the cumulative kill
 count for that state (`kills_unknown` in the manifest, v6): when neither side's `_kills` is

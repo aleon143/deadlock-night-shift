@@ -7,10 +7,10 @@ over-segmented pieces with the current model (forced alignment), the model is re
 the aligned glyphs plus every other candidate span as junk, and this repeats a few rounds.
 
     uv run python -m dlns_live.tools.train_glyph train            # writes vision/glyph_model.npz
-    uv run python -m dlns_live.tools.train_glyph eval             # tables for docs/glyph-reader.md
+    uv run python -m dlns_live.tools.train_glyph eval    # tables for docs/readers/glyph-reader.md
     uv run python -m dlns_live.tools.train_glyph collect VIDEO --start S --duration D --out NAME
 
-Data lives under `data/` (git-ignored); see docs/glyph-reader.md for the splits.
+Data lives under `data/` (git-ignored); see docs/readers/glyph-reader.md for the splits.
 """
 
 from __future__ import annotations

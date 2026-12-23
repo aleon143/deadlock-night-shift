@@ -164,7 +164,7 @@ NONE6 = [None] * 6
          {"left": False, "right": False}, 10),
         # 26:06, five countdowns on the right (23 has touching digits); one Rejuvenator icon
         # under the left (amber) souls box. Left 1 and 2 have a cyan glow that is not the
-        # Rejuvenator (it is seen before any Mid Boss kill, docs/portraits.md).
+        # Rejuvenator (it is seen before any Mid Boss kill, docs/readers/portraits.md).
         ("top_g2_5327.jpg", G2, {"left": NONE6, "right": [38, None, 57, 12, 20, 23]},
          {"left": True, "right": False}, 8),
     ],

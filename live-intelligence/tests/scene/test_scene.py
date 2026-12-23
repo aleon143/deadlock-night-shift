@@ -1,5 +1,5 @@
 """Scene classifier: features and model plumbing on synthetic frames (`label_source =
-synthetic`). Accuracy on real footage is in docs/scene.md."""
+synthetic`). Accuracy on real footage is in docs/readers/scene.md."""
 
 from __future__ import annotations
 

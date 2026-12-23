@@ -145,7 +145,7 @@ Above, the ranked models were fitted on ranked games that are mostly later than 
 
 ### Lobby-average Eternus versus all twelve players Eternus
 
-The eligibility criterion is the lobby average (see `docs/data.md`); it admits Ascendant players. 7034 of the 19521 matches have twelve Eternus players (6089 in the training window, 722 in validation, 223 in test). Models trained on each set, same time windows, evaluated on the same test sets:
+The eligibility criterion is the lobby average (see `docs/how-it-works/data.md`); it admits Ascendant players. 7034 of the 19521 matches have twelve Eternus players (6089 in the training window, 722 in validation, 223 in test). Models trained on each set, same time windows, evaluated on the same test sets:
 
 | model / evaluation | matches | rows | log loss | Brier | ECE | ROC-AUC | accuracy |
 |---|---|---|---|---|---|---|---|

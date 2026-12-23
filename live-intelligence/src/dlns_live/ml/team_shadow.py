@@ -193,7 +193,7 @@ def load_shadow(model: Any, file: Path = FILE) -> TeamShadow | None:
         if missing:
             print(
                 f"  {missing} archived matches are not in the registry at {registry}: it is out "
-                "of date, and so are the ratings (docs/obs.md, 'Before a show')", flush=True,
+                "of date, and so are the ratings (docs/use/obs.md, 'Before a show')", flush=True,
             )  # fmt: skip
         return shadow
     except Exception as exc:

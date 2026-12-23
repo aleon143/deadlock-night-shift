@@ -3,7 +3,7 @@
 Inspected: Night Shift #59 NA finals (YouTube `kSoLtekXbKk`, 1080p60, uploaded 2026-10-08,
 three games) frame by frame, and the API payloads of its games. A second broadcast
 (`qp0mpcj7qYs`, Night Shift #58 EU finals) is the held-out check; see
-[reports/cv-eval.md](reports/cv-eval.md) for what was measured on each.
+[reports/cv-eval.md](../reports/cv-eval.md) for what was measured on each.
 
 The layout below is the one in use after the 2026-09-29 game update, which changed the
 spectator HUD. Older VODs need their own layout profile (`vision/layout.py`).
@@ -17,7 +17,7 @@ spectator HUD. Older VODs need their own layout profile (`vision/layout.py`).
 | Highlights after a game | Same HUD under a "HIGHLIGHTS" banner, clock from the past | Same as a replay |
 | Pause | Clock stands still while video runs | Marks `paused`, keeps state (130 s pause in game 1) |
 | Caster desk, draft, end slate | No soul bars | `idle`, no probability shown |
-| Post-game scoreboard | No soul bars; shows VICTORY / DEFEAT, kills, net worth, match ID | Not read yet (backlog) |
+| Post-game scoreboard | No soul bars; shows VICTORY / DEFEAT, kills, net worth, match ID | Reads winner, length and match ID |
 
 ## Observable, inferable, unavailable
 
@@ -35,18 +35,18 @@ with a stated rule. Status says what this project does today.
 | Player souls | Observable | Box under each portrait (`8.1k`, `14k`, `600`) | Read; used to cross-check totals and to map HUD slots to API players |
 | Soul difference | Inferable | Difference of the totals | Model feature |
 | Player handles | Observable | Under the team names | Not stored yet |
-| Hero portraits | Observable | Top bar | Not classified (the match ID gives heroes through the API) |
-| Death and respawn timer | Observable | Portrait turns grey with a red countdown | Death detected; countdown value not read |
+| Hero portraits | Observable | Top bar | Read; see [portraits.md](../readers/portraits.md) |
+| Death and respawn timer | Observable | Portrait turns grey with a red countdown | Both read |
 | Players alive | Inferable | 6 minus dead portraits | Model feature |
 | Team kills | Inferable | Deaths of the other side | Counted; complete only if the game was watched without a gap |
-| Kill feed (killer, victim) | Observable | Right edge, short-lived rows | Not read (backlog): killer identity is unknown today |
-| Guardians, Walkers, base structures, Patron | Observable | Minimap icons | See [minimap.md](minimap.md) |
-| Mid Boss kill, Rejuvenator | Observable (partly) | Icons under the soul bars, portrait glow | Not read; a Rejuvenator revive shows as a 3 s death |
+| Kill feed (killer, victim) | Observable | Top left, short-lived rows | Read; see [killfeed.md](../readers/killfeed.md) |
+| Guardians, Walkers, base structures, Patron | Observable | Minimap icons | See [minimap.md](../readers/minimap.md) |
+| Mid Boss kill, Rejuvenator | Observable (partly) | Icons under the soul bars, kill feed | Read; a revive is told apart from a death |
 | Soul Urn, Unstable Rift | Observable | Minimap / announcements | Not read |
 | Series score | Observable | Diamonds beside the bans, draft screen | Not read; the registry gives game number |
-| Bans | Observable | Icons beside the team name; draft screen | Not read |
+| Bans | Observable | Icons beside the team name; draft screen | Read from the draft screen; see [draft.md](../readers/draft.md) |
 | Match start | Inferable | New match ID, or clock restarting near 0:00 | Emitted as `match_start` |
-| Match end and winner | Observable | Post-game scoreboard | Not read (backlog); winner comes from the API after the fact |
+| Match end and winner | Observable | Post-game scoreboard | Read |
 | Patron health, item builds, ability levels | Unavailable | Only on the observed player's own HUD, if at all | Not used |
 | Exact souls between thousands | Unavailable | Totals are floored | Player boxes give 0.1k steps below 10k |
 

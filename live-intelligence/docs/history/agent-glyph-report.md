@@ -12,7 +12,7 @@ cv-engine r3 finding 5). Branch `research/li-glyph`.
   the fixes.
 - `src/dlns_live/tools/train_glyph.py`: `train`, `eval`, `collect`.
 - `tests/glyph/`: 75 offline tests, 15 PNG fixtures.
-- `docs/glyph-reader.md`: method, splits, every measured number, limits.
+- `docs/readers/glyph-reader.md`: method, splits, every measured number, limits.
 
 ## Review findings
 

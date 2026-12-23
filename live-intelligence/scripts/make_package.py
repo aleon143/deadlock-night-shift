@@ -17,13 +17,13 @@ from dlns_live.config import DATA_ROOT, MODELS_ROOT, PROJECT_ROOT, writable_path
 
 ROOT = "night-shift-live"
 CONTENT = ("pyproject.toml", "uv.lock", "src", "overlay", "windows",
-           "docs/show-day.md", "docs/windows-manual-setup.md")  # fmt: skip
+           "docs/use/show-day.md", "docs/use/windows-manual-setup.md")  # fmt: skip
 REGISTRY = ("games", "series", "teams", "team_aliases", "patches")
 START_HERE = """NIGHT SHIFT LIVE WIN PROBABILITY (experimental)
 
 1. Double-click 1-setup.cmd and wait for READY. Needed once.
-   Would you rather type every step yourself? docs\\windows-manual-setup.md
-2. Set up the scenes in OBS: docs\\show-day.md
+   Would you rather type every step yourself? docs\\use\\windows-manual-setup.md
+2. Set up the scenes in OBS: docs\\use\\show-day.md
 3. Start OBS and its virtual camera, then double-click 2-start.cmd.
 
 The guides open in Notepad. Easier to read, with the code, online:

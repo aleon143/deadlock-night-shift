@@ -2,7 +2,7 @@
 #   In the unpacked ZIP: 1-setup.cmd
 #   Without it, in PowerShell:
 #   irm https://raw.githubusercontent.com/aleon143/deadlock-night-shift/research/live-intelligence/live-intelligence/windows/setup.ps1 | iex
-# The same by hand: docs/windows-manual-setup.md
+# The same by hand: docs/use/windows-manual-setup.md
 # Plain ASCII on purpose: Windows PowerShell 5 reads files without a mark as ANSI.
 & {
     param([string]$Here)

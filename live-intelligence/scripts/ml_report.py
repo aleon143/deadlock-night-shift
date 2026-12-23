@@ -624,7 +624,7 @@ def main() -> int:
     strict_rank = Data(data.dlns, d, strict_all, strict_split)
     out.append("### Lobby-average Eternus versus all twelve players Eternus\n")
     out.append(
-        "The eligibility criterion is the lobby average (see `docs/data.md`); it admits "
+        "The eligibility criterion is the lobby average (see `docs/how-it-works/data.md`); it admits "
         f"Ascendant players. {strict_all['match_id'].nunique()} of the "
         f"{data.highrank['match_id'].nunique()} matches have twelve Eternus players "
         f"({strict_split.train['match_id'].nunique()} in the training window, "

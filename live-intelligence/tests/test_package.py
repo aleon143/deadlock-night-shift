@@ -33,7 +33,7 @@ def test_the_package_is_complete_and_small(tmp_path, monkeypatch):
         "uv.lock",
         "models/v6/manifest.json",
         "data/registry/games.csv",
-        "docs/show-day.md",
+        "docs/use/show-day.md",
         "windows/start.ps1",
         "src/dlns_live/live.py",
         "overlay/index.html",
