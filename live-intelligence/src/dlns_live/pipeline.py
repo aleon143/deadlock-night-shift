@@ -27,6 +27,7 @@ from dlns_live import checkpoint
 from dlns_live.db.store import Store, now_iso
 from dlns_live.engine.engine import FACTIONS, Engine, Tick
 from dlns_live.engine.structures import StructureFeed
+from dlns_live.ml.team_shadow import results_of_evening
 from dlns_live.video.source import Frame, capture_clock
 from dlns_live.vision.hud import HudObservation, observation_from_dict, read_hud
 from dlns_live.vision.layout import LayoutProfile, crop
@@ -146,6 +147,7 @@ class Pipeline:
         minimap=None,
         postgame=None,
         model=None,
+        shadow=None,
         bus=None,
         run_id: str | None = None,
         static_every: int = 10,
@@ -170,6 +172,10 @@ class Pipeline:
         self.postgame = postgame  # PostGameReader or None
         self.postgame_every = max(int(round(fps * 2)), 1)  # idle frames between scoreboard reads
         self.model = model
+        # ml/team_shadow.py: a second probability, stored and never published.
+        self.shadow = shadow
+        self._shadow_gap: tuple[tuple, float] | None = None  # rating gap of the current match
+        self._pregame: dict = {}  # the context of the last live prediction
         self.bus = bus
         self.fps = fps
         self.static_every = static_every
@@ -568,6 +574,7 @@ class Pipeline:
                 pred.tier,
                 pred.p_amber,
             )
+            self._predict_in_background(tick.features, m, pred, round(obs.video_time_s * 1000))
         health = self._health(obs, tick, started)
         snapshot["wall_time"] = now_iso()
         snapshot["health"] = health
@@ -613,6 +620,7 @@ class Pipeline:
         ended before the cutoff (ml/context.py)."""
         import inspect
 
+        self._pregame = {}
         if "context" not in inspect.signature(self.model.predict).parameters:
             return self.model.predict(features)
         context = self.engine.context()
@@ -624,7 +632,33 @@ class Pipeline:
             context.pop("sapphire_team", None)
         else:
             context["match_start_utc"] = start
+        self._pregame = context
         return self.model.predict(features, context=context)
+
+    def _predict_in_background(self, features: dict, m, pred, video_time_ms: int) -> None:
+        """Store the background model's probability for a frame the live model predicted
+        (docs/reports/team-strength.md, section 5). It is in no snapshot and never published.
+        Nothing without both teams and a kickoff, nor when a kills-unknown model gave the live
+        number: there is no such model with ratings. A failure turns it off, nothing else."""
+        if self.shadow is None or getattr(pred, "variant", None) is not None:
+            return
+        try:
+            c = self._pregame
+            teams = (c.get("amber_team"), c.get("sapphire_team"))
+            if m.match_id is None or not all(teams) or "match_start_utc" not in c:
+                return
+            key = (m.match_id, *teams, int(c["match_start_utc"]))
+            if self._shadow_gap is None or self._shadow_gap[0] != key:
+                evening = results_of_evening(self.store.conn)
+                self._shadow_gap = (key, self.shadow.gap(*key, evening))
+            p = self.shadow.predict(features, pred.tier, self._shadow_gap[1])
+            if p is not None:
+                self.store.put_prediction(
+                    m.match_key, video_time_ms, self.shadow.model_version, pred.tier, p
+                )
+        except Exception as exc:
+            self.shadow = None
+            print(f"team strength in the background: off ({type(exc).__name__}: {exc})", flush=True)
 
     def _live_kickoff(self, m, game_time_s: int | None) -> int | None:
         """Only for a match identified by its on-screen ID and not in the archive (Codex

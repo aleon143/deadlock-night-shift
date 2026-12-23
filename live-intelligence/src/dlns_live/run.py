@@ -32,6 +32,8 @@ from pathlib import Path
 from dlns_live import process
 from dlns_live.config import DATA_ROOT, MODELS_ROOT, dashboard_registry_dir
 from dlns_live.db.store import Store
+from dlns_live.ml.team_shadow import FILE as SHADOW_FILE
+from dlns_live.ml.team_shadow import load_shadow
 from dlns_live.pipeline import Pipeline
 from dlns_live.video.source import LiveBuffer, open_source
 from dlns_live.vision import extra_readers
@@ -399,6 +401,9 @@ def main(argv: list[str] | None = None) -> None:
 def _run(args, store: Store, source_id: str, kind: str, last_stored, buffer) -> None:
     live = kind != "file"
     model = load_win_model(args.model)
+    shadow = load_shadow(model) if model is not None else None
+    if shadow is not None:
+        store.register_model(shadow.model_version, str(SHADOW_FILE), {})
     if model is not None:
         store.register_model(
             model.model_version,
@@ -416,6 +421,7 @@ def _run(args, store: Store, source_id: str, kind: str, last_stored, buffer) -> 
         minimap=None if args.no_minimap else load_minimap(),
         postgame=load_postgame(reader_name),
         model=model,
+        shadow=shadow,
         fps=args.fps,
         live_capture=kind == "device" or args.live,
         keep_capture_clock=live,

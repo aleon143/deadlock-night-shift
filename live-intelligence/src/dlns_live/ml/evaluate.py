@@ -259,3 +259,29 @@ def paired_bootstrap(
         }
         for name, v in diffs.items()
     }
+
+
+def row_losses(y: np.ndarray, p: np.ndarray) -> np.ndarray:
+    p = np.clip(p, 1e-12, 1 - 1e-12)
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+
+
+def paired(
+    rows: pd.DataFrame, a: str, b: str, level: float = 0.95, n_boot: int = 10_000, seed: int = 7
+) -> dict[str, Any]:
+    """Mean log loss of column ``a`` minus ``b`` and its interval over resampled **series**
+    (``group``): games of one series share the teams, so this is stricter than matches."""
+    y = rows["label"].to_numpy(float)
+    la, lb = row_losses(y, rows[a].to_numpy()), row_losses(y, rows[b].to_numpy())
+    g = pd.DataFrame({"g": rows["group"].to_numpy(), "d": la - lb, "n": 1}).groupby("g").sum()
+    d, n = g["d"].to_numpy(), g["n"].to_numpy()
+    pick = np.random.default_rng(seed).integers(0, len(g), (n_boot, len(g)))
+    boot = d[pick].sum(1) / n[pick].sum(1)
+    tail = (1 - level) / 2
+    return {
+        "matches": int(rows["match_id"].nunique()), "series": len(g), "rows": len(rows),
+        "log_loss": [float(la.mean()), float(lb.mean())], "diff": float((la - lb).mean()),
+        "ci": [float(x) for x in np.quantile(boot, [tail, 1 - tail])], "level": level,
+        "auc": [auc(y, rows[a].to_numpy()), auc(y, rows[b].to_numpy())],
+        "ece": [ece(y, rows[a].to_numpy()), ece(y, rows[b].to_numpy())],
+    }  # fmt: skip

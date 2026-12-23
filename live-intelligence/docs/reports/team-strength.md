@@ -84,3 +84,55 @@ Team strength carries real information, worth roughly 0.015-0.02 log loss, mostl
 Under the conditions of the live system the gain is not established, so **the shipped model stays v6
 without it** (D56). What would change that: ratings that follow every finished game, a capped gap,
 and new matches scored with settings fixed beforehand. About 35 rated matches are played a month.
+
+## 5. In the background, from 2026-12-22 (D57)
+
+`ml/team_shadow.py` computes a second probability beside the live one. **It is shown nowhere**: not in
+the overlay, the state or the graph. All settings were fixed in `ml/team_shadow.json` on 2026-12-22 at
+16:33 PST, before any match it will be judged on, and are not changed afterwards.
+
+| | |
+|---|---|
+| Model | v6's tier score with a rating head; fitted on all 582 matches known on that day |
+| Ratings | Elo, K 64, no decay (chosen on the same matches); gap at most 300 points, in fitting too |
+| Follows results | every archived game, plus games the analyzer itself saw end the same evening |
+| Silent | a team or the kickoff is unknown, the sides are disputed, or the kill count is incomplete (v6 then uses another model, which has no rating version) |
+
+### Rule, written before any new match was scored
+
+Counted are matches that **start after the freeze**, with both teams known, from archived match data.
+Looked at after the first **70, 200 and 400** of them, never in between: the scorer shows only the
+number of matches until then. At about 35 a month that is two months, six months and a year.
+
+- **Main measure:** log loss, background minus live, over the first ten minutes, tiers 1 and 2, resampled by
+  series.
+- **Better** (propose it to the owner): at 200 or 400, both 97.5% intervals entirely below 0, and the
+  difference over the whole game below 0 at both tiers.
+- **Worse** (drop it): at any look, one interval entirely above 0 (95% at 70, 97.5% later).
+- Otherwise go on; after 400 it is dropped as not shown to be better.
+
+**Why the first ten minutes.** That is where the gain was. With these settings on the old matches it is
+-0.039 there (standard error 0.014 on 426 matches) against -0.021 over the whole game, so a true gain of that size
+needs about 410 matches there and about 740 over the whole game for an 80% chance to show at one 95%
+test. With the two looks the chance is roughly 40% at 200 and 70% at 400. **It can therefore stay
+undecided although it works**, and it is more likely if the old gain was partly luck.
+
+Also reported, decides nothing: the ratings alone (same slope refit in both arms), without Cloud9, favourites above
+80% and 85%, and how many frames the live system recorded.
+
+```sh
+# needs the current registry (DLNS_REGISTRY_DIR) and archive
+uv run python -m dlns_live.ml.team_shadow score --db data/live.sqlite
+```
+
+### Checked
+
+- A stored three-game broadcast (`dzTBAt8Ec7c`) replayed with and without it: 6,013 states and 5,991
+  live probabilities identical.
+- The same broadcast treated as played tonight (its results removed from the history): game 1's result
+  moved the gap in game 2 from 147 to 57 points. Game 2's own result was not used in game 3: its
+  scoreboard shows the teams the wrong way round and is marked uncertain, as it should be.
+- Recorded on 727 and 718 frames of games 1 and 3 and on none of game 2, because the kill count or the
+  souls were incomplete elsewhere. Ratings would need a version for incomplete kill counts before
+  they could be shipped.
+- Not run on a real live game yet.

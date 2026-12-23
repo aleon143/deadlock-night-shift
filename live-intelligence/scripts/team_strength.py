@@ -15,20 +15,15 @@ import pandas as pd
 from dlns_live.config import MODELS_ROOT, writable_path
 from dlns_live.ml.context import ContextModel, TeamRatings, games_from_context_frame, with_end_times
 from dlns_live.ml.context_fit import context_arrays, match_context, tune_elo_games
-from dlns_live.ml.evaluate import auc, ece
+from dlns_live.ml.evaluate import paired
 from dlns_live.ml.inference import load_model
 from dlns_live.ml.model import _sigmoid, fit_context_head
 from dlns_live.ml.splits import chrono_split
 from dlns_live.ml.train import load_dataset
 
-BLOCKS, BURN_IN, C, N_BOOT, SEED = 10, 2, 10.0, 10_000, 7
+BLOCKS, BURN_IN, C = 10, 2, 10.0
 NAMES = ("elo_diff",)
 MINUTES = ((0, 5), (5, 10), (10, 16), (16, 26), (26, 999))
-
-
-def losses(y: np.ndarray, p: np.ndarray) -> np.ndarray:
-    p = np.clip(p, 1e-12, 1 - 1e-12)
-    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
 
 
 def blocks_of(frame: pd.DataFrame) -> np.ndarray:
@@ -92,23 +87,6 @@ def walk(
              "half_life_days": elo["half_life_days"], "weights": weights}
         )  # fmt: skip
     return pd.concat(out, ignore_index=True), info
-
-
-def paired(rows: pd.DataFrame, a: str, b: str) -> dict:
-    """Mean log loss of ``a`` minus ``b`` and its interval over resampled series."""
-    y = rows["label"].to_numpy(float)
-    la, lb = losses(y, rows[a].to_numpy()), losses(y, rows[b].to_numpy())
-    g = pd.DataFrame({"g": rows["group"].to_numpy(), "d": la - lb, "n": 1}).groupby("g").sum()
-    d, n = g["d"].to_numpy(), g["n"].to_numpy()
-    pick = np.random.default_rng(SEED).integers(0, len(g), (N_BOOT, len(g)))
-    boot = d[pick].sum(1) / n[pick].sum(1)
-    return {
-        "matches": int(rows["match_id"].nunique()), "series": len(g), "rows": len(rows),
-        "log_loss": [float(la.mean()), float(lb.mean())], "diff": float((la - lb).mean()),
-        "ci95": [float(x) for x in np.quantile(boot, [0.025, 0.975])],
-        "auc": [auc(y, rows[a].to_numpy()), auc(y, rows[b].to_numpy())],
-        "ece": [ece(y, rows[a].to_numpy()), ece(y, rows[b].to_numpy())],
-    }  # fmt: skip
 
 
 def variants(frame: pd.DataFrame, ctx: pd.DataFrame, tiers: dict, reported: set) -> None:
@@ -188,7 +166,7 @@ def main() -> None:
     }
     d = result["with minus without"]
     result["rule"] = {
-        "interval below 0 at tiers 1 and 2": all(d["all"][t]["ci95"][1] < 0 for t in (1, 2)),
+        "interval below 0 at tiers 1 and 2": all(d["all"][t]["ci"][1] < 0 for t in (1, 2)),
         "below 0 where not reported before": all(
             d["not reported before"][t]["diff"] < 0 for t in (1, 2)
         ),
@@ -200,7 +178,7 @@ def main() -> None:
         print({k: v for k, v in f.items() if k != "weights"}, f["weights"][2])
     for name, by_tier in d.items():
         for t, r in by_tier.items():
-            lo, hi = r["ci95"]
+            lo, hi = r["ci"]
             print(f"{name:20} tier {t} n={r['matches']:3} ({r['series']} series) "
                   f"{r['log_loss'][1]:.4f} -> {r['log_loss'][0]:.4f}  {r['diff']:+.4f} "
                   f"[{lo:+.4f}, {hi:+.4f}]  AUC {r['auc'][1]:.3f} -> {r['auc'][0]:.3f}  "
