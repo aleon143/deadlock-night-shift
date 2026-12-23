@@ -73,10 +73,12 @@ const { sections, label = 'On this page' } = Astro.props;
 
 <style>
   /* Room under the last section for its heading to reach the bar; otherwise the last few links all
-     stop at the end of the page, on the same view. 19rem is less than the main padding and footer
-     that follow at any width. */
-  .section-nav ~ :global(.container > :last-child) {
-    min-height: calc(100vh - var(--header-height) - var(--section-nav-height) - 19rem);
+     stop at the end of the page, on the same view. Where the last block is a row of sections that
+     stacks on narrow screens (match page), its last section needs the room too. 18rem is less than
+     the main padding and footer that follow at any width. */
+  .section-nav ~ :global(.container > :last-child),
+  .section-nav ~ :global(.container > div:last-child > section:last-child) {
+    min-height: calc(100vh - var(--header-height) - var(--section-nav-height) - 18rem);
     align-content: start;
   }
   .section-nav {
