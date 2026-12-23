@@ -223,6 +223,7 @@ def test_overlay_and_debug_pages_are_served(clock):
         assert overlay.headers["Content-Type"].startswith("text/html")
         assert overlay.headers["Cache-Control"] == "no-store"
         assert "overlay.js" in await overlay.text()
+        assert ">Experimental<" in await overlay.text()  # shown unless ?experimental=0
 
         for path in ("/overlay/overlay.js", "/overlay/overlay.css", "/overlay/live-client.js"):
             assert (await client.get(path)).status == 200, path

@@ -20,21 +20,17 @@ On macOS `--reader portable` uses the Windows reader for `dlns_live.run`.
 
 ## Set up
 
-The new text reader needs Microsoft's
-[Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe); many PCs have it already.
-If `--check` says `FAIL text`, install it first.
-
-In PowerShell, with [Git](https://git-scm.com/download/win), [uv](https://docs.astral.sh/uv/)
-and OBS installed:
+[show-day.md](show-day.md) is the checklist for the broadcast PC. In short: the folder `v6` from the Mac
+(`live-intelligence/models/`; models are not in Git) goes into Downloads, then in PowerShell
 
 ```powershell
-git clone --branch research/live-intelligence https://github.com/aleon143/deadlock-night-shift.git
-cd deadlock-night-shift\live-intelligence
-uv sync
+irm https://raw.githubusercontent.com/aleon143/deadlock-night-shift/research/live-intelligence/live-intelligence/windows/setup.ps1 | iex
 ```
 
-Then copy the folder `models\v6` from the Mac into `live-intelligence\models\` (one small file;
-models are not in Git). Without it there is no win probability.
+installs what is missing (Git, uv, Microsoft's Visual C++ runtime, which the text reader needs),
+downloads the project into the user folder and fetches the current teams and matches. GitHub's Windows machine runs
+this same script on every change. `windows\start.cmd` starts a show; it updates teams and matches, and finds
+the OBS camera by its name (`--source obs`).
 
 ## The test on a real PC (about an hour)
 

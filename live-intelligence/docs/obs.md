@@ -72,6 +72,7 @@ not cover the top bar, the minimap, the player HUD or the ability bar.
 | `compact` | `1` | off | names, percentages and bar only |
 | `events` | `0` | on | hide the event list |
 | `graph` | `0` | on | hide the history sparkline |
+| `experimental` | `0` | on | hide the "Experimental" label next to the title |
 | `autohide` | `1` | off | fade the card out while there is no game (`idle`) |
 | `server` | base URL | same origin | where to fetch state from, if the page is not served by the service |
 | `demo` | `1`, or a fixed state: `live` `stale` `idle` `unreliable` `disconnected` `replay` | off | built-in synthetic data, for layout checks |

@@ -394,6 +394,20 @@ def list_cameras() -> int:
     return 0 if names else 1
 
 
+def obs_camera() -> str:
+    """Windows: the source `obs`. The number of the OBS camera changes with the cameras there."""
+    if not process.WINDOWS:
+        raise ValueError("--source obs works on Windows only: use device:<n>")
+    names = camera_names()
+    for n, name in enumerate(names):
+        if "obs virtual camera" in name.lower():
+            return f"device:{n}"
+    raise ValueError(
+        "no OBS Virtual Camera found: is OBS installed? Cameras here: "
+        + (", ".join(names) or "none")
+    )
+
+
 def last_session(db: Path, source: str, named: str | None) -> tuple[str | None, str]:
     """The session `--resume` would continue, or why there is none."""
     store = Store(db)
@@ -407,7 +421,7 @@ def last_session(db: Path, source: str, named: str | None) -> tuple[str | None, 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--source", help="device:<n> or a live stream URL")
+    ap.add_argument("--source", help="device:<n>, a live stream URL, or obs (Windows)")
     ap.add_argument("--cameras", action="store_true", help="Windows: list the cameras and stop")
     ap.add_argument("--check", action="store_true", help="check the set-up and stop")
     ap.add_argument("--resume", action="store_true", help="go on with the source's last session")
@@ -423,6 +437,13 @@ def main(argv: list[str] | None = None) -> int:
         return list_cameras()
     if args.source is None:
         ap.error("--source is needed: device:<n> or a live stream URL")
+    if args.source == "obs":
+        try:
+            args.source = obs_camera()
+        except ValueError as why:
+            say(f"not started: {why}")
+            return 1
+        say(f"the OBS Virtual Camera is {args.source}")
     if source_id_for(args.source)[1] == "file":
         ap.error("this is for a device or a live stream; use dlns_live.run for a video file")
 

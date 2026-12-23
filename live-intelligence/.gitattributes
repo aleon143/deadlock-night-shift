@@ -3,3 +3,4 @@
 *.jpg binary
 *.npz binary
 *.npy binary
+*.cmd text eol=crlf

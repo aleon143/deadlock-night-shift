@@ -529,3 +529,15 @@ def test_the_help_runs_as_a_module():
         [sys.executable, "-m", "dlns_live.live", "--help"], capture_output=True, text=True
     )
     assert out.returncode == 0 and "--check" in out.stdout
+
+
+def test_the_obs_camera_is_found_by_its_name(monkeypatch, capsys):
+    monkeypatch.setattr(live.process, "WINDOWS", True)
+    monkeypatch.setattr(live, "camera_names", lambda: ["Logitech", "OBS Virtual Camera"])
+    assert live.obs_camera() == "device:1"
+    monkeypatch.setattr(live, "camera_names", lambda: ["Logitech"])
+    assert live.main(["--source", "obs"]) == 1
+    assert "Cameras here: Logitech" in capsys.readouterr().out
+    monkeypatch.setattr(live.process, "WINDOWS", False)
+    assert live.main(["--source", "obs"]) == 1
+    assert "Windows only" in capsys.readouterr().out

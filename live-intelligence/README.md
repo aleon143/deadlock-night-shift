@@ -23,7 +23,7 @@ Text readers (`--reader`): `glyph` reads the numeric fields (clock, souls) with 
 of its own, about 8 ms a frame. Match ID, team names and the post-game scoreboard need a general
 reader beside it: `hybrid`, the default on macOS, uses Apple's Vision framework (`ocrmac`);
 `portable`, the default elsewhere, uses RapidOCR. `vision` reads everything with Apple's.
-Windows: see [docs/windows.md](docs/windows.md).
+Windows: see [docs/windows.md](docs/windows.md). On a broadcast PC: [docs/show-day.md](docs/show-day.md).
 
 The win-probability model is not in Git (`models/` is ignored). Build it with the commands
 in [docs/model.md](docs/model.md); `models/current` is what a run loads. Without a model

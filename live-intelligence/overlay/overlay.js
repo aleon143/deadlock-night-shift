@@ -60,6 +60,7 @@
   });
   if (flag('compact')) el.card.classList.add('compact');
   if (off('events')) el.card.classList.add('no-events');
+  if (off('experimental')) el.card.classList.add('no-tag');
   if (off('graph')) el.card.classList.add('no-graph');
   var bg = params.get('bg'); // layout checks only
   if (bg === 'bright' || bg === 'dark') el.stage.classList.add('bg-' + bg);

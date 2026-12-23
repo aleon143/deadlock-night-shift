@@ -32,3 +32,31 @@ jobs:
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run pytest -q -p no:cacheprovider -m "not network and not footage"
+
+  # What docs/show-day.md asks of a new PC, in the PowerShell that every Windows has. There is no
+  # OBS and no model here, so it must end with "NOT READY" and refuse to start.
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up from nothing
+        shell: powershell
+        run: |
+          Get-Content live-intelligence/windows/setup.ps1 -Raw | iex 6>&1 | Tee-Object -Variable said
+          if (-not ("$said" -match 'NOT READY: the model is missing')) { throw 'unexpected end' }
+          if (-not (Test-Path $HOME/deadlock-night-shift/live-intelligence/data/registry/data/nightshift/games.csv)) { throw 'no registry' }
+      - name: Again, with a model in Downloads
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force $HOME/Downloads/v6 | Out-Null
+          Set-Content $HOME/Downloads/v6/manifest.json '{}'
+          Get-Content live-intelligence/windows/setup.ps1 -Raw | iex 6>&1 | Tee-Object -Variable said
+          if (-not ("$said" -match '\] READY')) { throw 'the model was not taken' }
+      - name: Start without OBS
+        shell: cmd
+        run: |
+          live-intelligence\windows\start.cmd -Check > said.txt 2>&1
+          if %errorlevel%==0 exit /b 1
+          type said.txt
+          findstr /c:"no OBS Virtual Camera found" said.txt
