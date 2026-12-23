@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1920" />
+    <title>Night Shift live win probability overlay</title>
+    <link rel="stylesheet" href="overlay.css" />
+  </head>
+  <body>
+    <!-- OBS Browser Source, 1920x1080, transparent. Options: see docs/use/obs.md
+         ?pos=mr|ml|tr|tl|br|bl|bc|tc|lower  ?scale=1  ?theme=dark|light|contrast
+         ?compact=1  ?events=0  ?graph=0  ?autohide=1  ?experimental=0  ?x=24&y=24  ?demo=1  ?server=http://host:port -->
+    <div id="stage">
+      <section id="card" class="card is-off" data-status="idle" aria-label="Live win probability">
+        <header class="head">
+          <span class="head__title">Win probability</span>
+          <span class="head__tag" id="tag">Experimental</span>
+          <span class="head__clock" id="clock">–:––</span>
+        </header>
+
+        <div class="teams">
+          <span class="team team--l" id="name-l" data-side="amber">AMBER</span>
+          <span class="team team--r" id="name-r" data-side="sapphire">SAPPHIRE</span>
+        </div>
+
+        <div class="figures">
+          <span class="pct pct--l" id="pct-l" data-side="amber">–</span>
+          <span class="figures__msg" id="msg">Waiting for match</span>
+          <span class="pct pct--r" id="pct-r" data-side="sapphire">–</span>
+        </div>
+
+        <div class="bar" id="bar" role="img" aria-label="Win probability bar">
+          <div class="bar__seg bar__seg--l" id="bar-l" data-side="amber"></div>
+          <div class="bar__seg bar__seg--r" id="bar-r" data-side="sapphire"></div>
+          <div class="bar__mid"></div>
+        </div>
+
+        <div class="graph" id="graph">
+          <svg id="spark" viewBox="0 0 368 44" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <clipPath id="clip-top"><rect x="0" y="0" width="368" height="22" /></clipPath>
+              <clipPath id="clip-bottom"><rect x="0" y="22" width="368" height="22" /></clipPath>
+            </defs>
+            <path id="area-top" class="spark__area" data-side="amber" clip-path="url(#clip-top)" />
+            <path
+              id="area-bottom"
+              class="spark__area"
+              data-side="sapphire"
+              clip-path="url(#clip-bottom)"
+            />
+            <line class="spark__mid" x1="0" y1="22" x2="368" y2="22" />
+            <path id="line" class="spark__line" />
+            <circle id="tip" class="spark__tip" r="2.5" cx="-10" cy="-10" />
+          </svg>
+        </div>
+
+        <ol class="events" id="events" aria-label="Recent events"></ol>
+
+        <footer class="foot">
+          <span class="foot__dot" id="dot"></span>
+          <span class="foot__status" id="status">Idle</span>
+          <span class="foot__conf" id="conf" title="Reading confidence">
+            <i></i><i></i><i></i>
+          </span>
+          <span class="foot__meta" id="meta"></span>
+        </footer>
+      </section>
+    </div>
+    <script src="live-client.js"></script>
+    <script src="overlay.js"></script>
+  </body>
+</html>

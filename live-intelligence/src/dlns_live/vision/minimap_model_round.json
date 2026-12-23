@@ -1,0 +1,240 @@
+{
+ "version": 1,
+ "layout": "dlns_2026_round",
+ "source": "round minimap of the 2026 regular-season broadcasts (weeks 40, 52, 55): positions from the median of 300 crops of VOD N1SiFHm7XiA (week 52 NA finals), game clock 12..312 s, colour blobs of the reference colours; sizes as the finals map. Identity checked against API destruction times on weeks 40 and 52 (docs/readers/minimap.md)",
+ "size": [
+  400,
+  430
+ ],
+ "colors": {
+  "amber": {
+   "h": [
+    10,
+    28
+   ],
+   "s_min": 80,
+   "v_min": 45,
+   "dim": {
+    "h": [
+     [
+      0,
+      34
+     ],
+     [
+      170,
+      180
+     ]
+    ],
+    "s_min": 85,
+    "v": [
+     27,
+     110
+    ]
+   }
+  },
+  "sapphire": {
+   "h": [
+    105,
+    122
+   ],
+   "s_min": 80,
+   "v_min": 45,
+   "dim": {
+    "h": [
+     [
+      105,
+      170
+     ]
+    ],
+    "s_min": 100,
+    "v": [
+     27,
+     110
+    ]
+   }
+  }
+ },
+ "open_radius": 3,
+ "busy": {
+  "v_min": 100,
+  "s_min": 80,
+  "s_v_min": 60
+ },
+ "thresholds": {
+  "present_min": 0.75,
+  "absent_max": 0.3,
+  "busy_max": 0.5
+ },
+ "visibility": {
+  "arcs": {
+   "sapphire": {
+    "cx": 200.5,
+    "cy": 48.0,
+    "r_in": 17.0,
+    "r_out": 28.0,
+    "half": "up"
+   },
+   "amber": {
+    "cx": 200.0,
+    "cy": 384.0,
+    "r_in": 17.0,
+    "r_out": 28.0,
+    "half": "down"
+   }
+  },
+  "arc_min": 0.5
+ },
+ "tracker": {
+  "arm_s": 8.0,
+  "window_s": 12.0,
+  "absent_s": 10.0,
+  "late_absent_s": 30.0,
+  "max_dt_s": 1.5
+ },
+ "structures": [
+  {
+   "key": "sapphire:patron",
+   "cx": 200.5,
+   "cy": 48.0,
+   "r": 9.0
+  },
+  {
+   "key": "sapphire:shrine:1",
+   "cx": 172.0,
+   "cy": 68.5,
+   "r": 6.5
+  },
+  {
+   "key": "sapphire:shrine:0",
+   "cx": 228.0,
+   "cy": 69.4,
+   "r": 6.5
+  },
+  {
+   "key": "sapphire:base_guardian:left",
+   "cx": 157.7,
+   "cy": 93.9,
+   "r": 9.5
+  },
+  {
+   "key": "sapphire:base_guardian:center",
+   "cx": 200.4,
+   "cy": 114.1,
+   "r": 9.5
+  },
+  {
+   "key": "sapphire:base_guardian:right",
+   "cx": 242.0,
+   "cy": 93.9,
+   "r": 9.5
+  },
+  {
+   "key": "sapphire:walker:left",
+   "cx": 98.6,
+   "cy": 122.1,
+   "r": 15.0
+  },
+  {
+   "key": "sapphire:walker:center",
+   "cx": 230.8,
+   "cy": 156.9,
+   "r": 15.0
+  },
+  {
+   "key": "sapphire:walker:right",
+   "cx": 315.2,
+   "cy": 128.6,
+   "r": 15.0
+  },
+  {
+   "key": "sapphire:guardian:left",
+   "cx": 69.6,
+   "cy": 177.6,
+   "r": 10.0
+  },
+  {
+   "key": "sapphire:guardian:center",
+   "cx": 195.5,
+   "cy": 182.6,
+   "r": 10.0
+  },
+  {
+   "key": "sapphire:guardian:right",
+   "cx": 350.3,
+   "cy": 183.6,
+   "r": 10.0
+  },
+  {
+   "key": "amber:guardian:left",
+   "cx": 49.5,
+   "cy": 251.5,
+   "r": 9.5
+  },
+  {
+   "key": "amber:guardian:center",
+   "cx": 204.3,
+   "cy": 249.1,
+   "r": 9.5
+  },
+  {
+   "key": "amber:guardian:right",
+   "cx": 329.5,
+   "cy": 253.5,
+   "r": 9.5
+  },
+  {
+   "key": "amber:walker:left",
+   "cx": 83.7,
+   "cy": 303.5,
+   "r": 14.0
+  },
+  {
+   "key": "amber:walker:center",
+   "cx": 168.7,
+   "cy": 274.8,
+   "r": 14.0
+  },
+  {
+   "key": "amber:walker:right",
+   "cx": 301.0,
+   "cy": 309.7,
+   "r": 14.0
+  },
+  {
+   "key": "amber:base_guardian:left",
+   "cx": 157.1,
+   "cy": 337.7,
+   "r": 8.0
+  },
+  {
+   "key": "amber:base_guardian:center",
+   "cx": 199.4,
+   "cy": 317.5,
+   "r": 8.0
+  },
+  {
+   "key": "amber:base_guardian:right",
+   "cx": 241.3,
+   "cy": 337.9,
+   "r": 8.0
+  },
+  {
+   "key": "amber:shrine:1",
+   "cx": 169.7,
+   "cy": 363.0,
+   "r": 5.5
+  },
+  {
+   "key": "amber:shrine:0",
+   "cx": 229.7,
+   "cy": 362.2,
+   "r": 5.5
+  },
+  {
+   "key": "amber:patron",
+   "cx": 200.0,
+   "cy": 384.0,
+   "r": 9.0
+  }
+ ]
+}

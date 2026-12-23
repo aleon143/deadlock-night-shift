@@ -1,0 +1,105 @@
+# Tests of the live-intelligence research project (live-intelligence/). They run on Windows, which
+# nobody here develops on; on macOS they run by hand. Not a required check, and no part of the
+# dashboard's CI.
+name: Live intelligence
+
+on:
+  push:
+    branches: [research/live-intelligence]
+    paths: ["live-intelligence/**", ".github/workflows/live-intelligence.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-intelligence-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: live-intelligence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run pytest -q -p no:cacheprovider -m "not network and not footage"
+
+  # What docs/use/show-day.md and docs/use/windows-manual-setup.md ask of a new PC, with the ZIP it gets, in the
+  # PowerShell that every Windows has. No OBS here, so the start must say so; the model is a stand-in.
+  # Not covered: a PC without the Visual C++ runtime (this machine has it).
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      UV_PYTHON_PREFERENCE: only-managed  # a new PC has no Python: uv must bring it
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the ZIP and unpack it
+        shell: powershell
+        run: |
+          winget install --id astral-sh.uv -e --accept-source-agreements --accept-package-agreements | Out-Null
+          $env:Path += ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+          git fetch --depth 1 origin main
+          cd live-intelligence
+          uv run --locked python tests/ml/stand_in_model.py models/v6
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          uv run --locked python scripts/make_package.py --registry-ref FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          # With a space, as a user folder may have.
+          Expand-Archive data/package/night-shift-live.zip "$HOME\test folder"
+          Expand-Archive data/package/night-shift-live.zip $HOME
+      - name: 1-setup.cmd and 2-start.cmd
+        shell: powershell
+        run: |
+          function Said([string]$text) { [bool](Select-String -Path said.txt -SimpleMatch $text -Quiet) }
+          cd "$HOME\test folder\night-shift-live"
+          cmd /c "1-setup.cmd > said.txt 2>&1"
+          Get-Content said.txt
+          if (-not (Said '] READY') -or -not (Said 'up to date')) { throw 'setup did not end with READY' }
+          if ((Said 'warn  ') -or (Said 'not available')) { throw 'something is missing in the package' }
+          cmd /c "2-start.cmd -Check > said.txt 2>&1"
+          $code = $LASTEXITCODE
+          Get-Content said.txt
+          if ($code -eq 0 -or -not (Said 'no OBS Virtual Camera found')) { throw 'unexpected answer' }
+          # Clicked inside the ZIP, Windows unpacks that one file only.
+          mkdir alone | Out-Null
+          copy 1-setup.cmd alone
+          cmd /c "alone\1-setup.cmd > said.txt 2>&1"
+          if ($LASTEXITCODE -ne 1 -or -not (Said 'Unpack the whole ZIP')) { throw 'no hint to unpack' }
+          exit 0
+      - name: Every command of the manual guide
+        shell: powershell
+        run: |
+          $env:Path += ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+          $page = Get-Content live-intelligence/docs/use/windows-manual-setup.md -Raw
+          $blocks = [regex]::Matches($page, '(?s)```powershell\r?\n(.*?)```') | ForEach-Object { $_.Groups[1].Value }
+          if ($blocks.Count -ne 6) { throw "the page has $($blocks.Count) blocks" }
+          foreach ($i in 0..3) {
+            foreach ($line in $blocks[$i].Trim() -split '\r?\n') {
+              Write-Host "> $line"
+              $global:LASTEXITCODE = 0
+              Invoke-Expression $line
+              if (-not $? -or $LASTEXITCODE -ne 0) { throw "failed: $line" }
+            }
+          }
+          foreach ($i in 4, 5) {  # check and start: both end at the missing camera
+            Invoke-Expression $blocks[$i] | Tee-Object -Variable said
+            if (-not ("$said" -match 'no OBS Virtual Camera found')) { throw 'unexpected answer' }
+          }
+          exit 0
+      - name: The setup script straight from the web
+        shell: powershell
+        run: |
+          Remove-Item $HOME/night-shift-live -Recurse -Force
+          Get-Content live-intelligence/windows/setup.ps1 -Raw | iex 6>&1 | Tee-Object -Variable said
+          if (-not ("$said" -match 'NOT READY: the model is missing')) { throw 'unexpected end' }
+          exit 0

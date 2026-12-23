@@ -1,0 +1,538 @@
+/* Night Shift live overlay. Token values copied from the dashboard's design system
+   (site/src/styles/tokens.css) so the overlay shares its visual language; nothing is imported. */
+:root {
+  --surface: 10 15 20; /* #0a0f14 */
+  --panel-alpha: 0.86;
+  --border: #2a3b48;
+  --border-strong: #628097;
+  --text: #e6eef2;
+  --text-muted: #93a7b4;
+  --amber: #f29a3a;
+  --sapphire: #6b97ff;
+  --positive: #5ad19a;
+  --negative: #ff6b6b;
+  --warning: #e9d66b;
+  --off: #7d8b95;
+  --track: rgb(255 255 255 / 0.08);
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --scale: 1;
+  --mx: 24px;
+  --my: 24px;
+}
+
+.theme-light {
+  --surface: 244 247 249;
+  --panel-alpha: 0.92;
+  --border: #c3ced6;
+  --border-strong: #5b7386;
+  --text: #0e161d;
+  --text-muted: #44576a;
+  --amber: #a85a00;
+  --sapphire: #2450c8;
+  --positive: #0f7a4b;
+  --negative: #b3261e;
+  --warning: #7a6400;
+  --off: #5f6d78;
+  --track: rgb(0 0 0 / 0.1);
+}
+
+.theme-contrast {
+  --surface: 0 0 0;
+  --panel-alpha: 1;
+  --border: #ffffff;
+  --text: #ffffff;
+  --text-muted: #d6dee4;
+  --amber: #ffb04d;
+  --sapphire: #8fb2ff;
+  --off: #b9c3ca;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+#stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background-size: cover;
+}
+
+/* Layout checks only (?bg=): never set in a broadcast. */
+#stage.bg-bright {
+  background: linear-gradient(135deg, #fff6d8, #cfe9ff 55%, #ffffff);
+}
+#stage.bg-dark {
+  background: linear-gradient(135deg, #05070a, #1b1420 60%, #0b1a24);
+}
+
+/* ── Card ──────────────────────────────────────────────────────────── */
+.card {
+  position: absolute;
+  width: 400px;
+  padding: 12px 16px 10px;
+  background: rgb(var(--surface) / var(--panel-alpha));
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 6px 24px rgb(0 0 0 / 0.45);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  transform: scale(var(--scale));
+  transition: opacity 400ms var(--ease);
+}
+
+[data-side='amber'] {
+  --c: var(--amber);
+}
+[data-side='sapphire'] {
+  --c: var(--sapphire);
+}
+
+/* Positions: the game HUD owns the top bar, the minimap (bottom right) and the player HUD
+   (bottom left and bottom centre). Default `mr` sits in the free column above the minimap. */
+.pos-mr {
+  right: var(--mx);
+  top: 250px;
+  transform-origin: top right;
+}
+.pos-ml {
+  left: var(--mx);
+  top: 250px;
+  transform-origin: top left;
+}
+.pos-tr {
+  right: var(--mx);
+  top: var(--my);
+  transform-origin: top right;
+}
+.pos-tl {
+  left: var(--mx);
+  top: var(--my);
+  transform-origin: top left;
+}
+.pos-br {
+  right: var(--mx);
+  bottom: var(--my);
+  transform-origin: bottom right;
+}
+.pos-bl {
+  left: var(--mx);
+  bottom: var(--my);
+  transform-origin: bottom left;
+}
+.pos-bc {
+  left: 760px;
+  bottom: var(--my);
+  transform-origin: bottom center;
+}
+.pos-tc {
+  left: 760px;
+  top: var(--my);
+  transform-origin: top center;
+}
+/* Between the ability bar and the minimap; meant to be used with ?compact=1. */
+.pos-lower {
+  right: 436px;
+  bottom: var(--my);
+  transform-origin: bottom right;
+}
+
+.card.is-hidden {
+  opacity: 0;
+}
+
+/* ── Header ────────────────────────────────────────────────────────── */
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.head__title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.head__tag {
+  margin: 0 auto 0 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.no-tag .head__tag {
+  display: none;
+}
+
+.head__clock {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 48px;
+  text-align: right;
+}
+
+/* ── Teams ─────────────────────────────────────────────────────────── */
+.teams {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.team {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--c);
+  transition: color 300ms var(--ease);
+}
+
+.team--r {
+  text-align: right;
+}
+
+/* ── Figures ───────────────────────────────────────────────────────── */
+.figures {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+}
+
+.pct {
+  width: 110px;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  transition: color 300ms var(--ease);
+}
+
+.pct--r {
+  text-align: right;
+}
+
+.figures__msg {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
+
+/* ── Bar ───────────────────────────────────────────────────────────── */
+.bar {
+  position: relative;
+  display: flex;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--track);
+}
+
+.bar__seg {
+  height: 100%;
+  background: var(--c);
+  transition:
+    flex-basis 700ms var(--ease),
+    background-color 300ms var(--ease),
+    opacity 300ms var(--ease);
+}
+
+.bar__seg--l {
+  flex: 0 0 50%;
+}
+
+.bar__seg--r {
+  flex: 1 1 0;
+}
+
+.bar__mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  margin-left: -1px;
+  background: rgb(var(--surface) / 0.9);
+}
+
+/* ── Graph ─────────────────────────────────────────────────────────── */
+.graph {
+  margin-top: 8px;
+  height: 44px;
+  border-bottom: 1px solid var(--border);
+  transition: opacity 300ms var(--ease);
+}
+
+#spark {
+  display: block;
+  width: 100%;
+  height: 44px;
+}
+
+.spark__area {
+  fill: var(--c);
+  fill-opacity: 0.28;
+  stroke: none;
+}
+
+.spark__mid {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.7;
+}
+
+.spark__line {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.spark__tip {
+  fill: var(--text);
+}
+
+/* ── Events ────────────────────────────────────────────────────────── */
+.events {
+  list-style: none;
+  padding: 0;
+  margin-top: 8px;
+  min-height: 0;
+}
+
+.event {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+  font-size: 12.5px;
+  color: var(--text);
+  animation: event-in 400ms var(--ease);
+}
+
+.event__time {
+  flex: 0 0 38px;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.event__mark {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--c, var(--off));
+}
+
+.event__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event__text b {
+  font-weight: 700;
+  color: var(--c, var(--text));
+}
+
+.event--unsure {
+  opacity: 0.7;
+}
+
+/* A detection the analyzer is not sure of is shown, but marked. */
+.event--unsure .event__text::after {
+  content: ' ?';
+  color: var(--text-muted);
+}
+
+@keyframes event-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* ── Footer ────────────────────────────────────────────────────────── */
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.foot__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--off);
+  transition: background-color 300ms var(--ease);
+}
+
+.foot__conf {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 9px;
+  margin-left: 4px;
+}
+
+.foot__conf i {
+  width: 3px;
+  background: var(--border-strong);
+  opacity: 0.35;
+  border-radius: 1px;
+}
+.foot__conf i:nth-child(1) {
+  height: 4px;
+}
+.foot__conf i:nth-child(2) {
+  height: 6.5px;
+}
+.foot__conf i:nth-child(3) {
+  height: 9px;
+}
+.foot__conf[data-level='1'] i:nth-child(-n + 1),
+.foot__conf[data-level='2'] i:nth-child(-n + 2),
+.foot__conf[data-level='3'] i:nth-child(-n + 3) {
+  background: var(--text);
+  opacity: 0.9;
+}
+.foot__conf[data-level='0'],
+.foot__conf:not([data-level]) {
+  display: none;
+}
+
+.foot__meta {
+  margin-left: auto;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+/* ── States ────────────────────────────────────────────────────────── */
+.card[data-status='live'] .foot__dot {
+  background: var(--positive);
+}
+.card[data-status='unreliable'] .foot__dot {
+  background: var(--warning);
+}
+.card[data-status='stale'] .foot__dot,
+.card[data-status='disconnected'] .foot__dot {
+  background: var(--negative);
+}
+
+/* Not live: no figures, no side colours, an explicit message. Nothing old reads as current. */
+.card.is-off .team,
+.card.is-off .pct {
+  color: var(--off);
+}
+.card.is-off .pct {
+  width: 36px;
+  font-size: 26px;
+  font-weight: 600;
+}
+.card.is-off .bar__seg {
+  background: var(--off);
+  opacity: 0.28;
+}
+.card.is-off .bar {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    rgb(127 140 150 / 0.22) 6px 12px
+  );
+}
+.card.is-off .figures__msg {
+  opacity: 1;
+}
+.card.is-off .graph {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.card.is-off .events {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.card.is-off .head__clock {
+  color: var(--off);
+}
+.card[data-status='stale'] .figures__msg,
+.card[data-status='disconnected'] .figures__msg {
+  color: var(--negative);
+}
+.card[data-status='unreliable'] .figures__msg {
+  color: var(--warning);
+}
+
+/* ── Options ───────────────────────────────────────────────────────── */
+.no-events .events,
+.no-graph .graph,
+.compact .events,
+.compact .graph {
+  display: none;
+}
+.compact .foot {
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card * {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

@@ -1,0 +1,23 @@
+{
+ "machine": "arm64 Darwin 25.6.0",
+ "cpu_count": 10,
+ "load_average_1m": 10.2,
+ "reader": "hybrid",
+ "model": "v1+0aad8176-0d42dd0d",
+ "frames": 120,
+ "decode_and_resize_s_per_frame": 0.1416,
+ "read_hud": {
+  "n": 120,
+  "median_ms": 7.7,
+  "p95_ms": 121.6,
+  "max_ms": 417.7
+ },
+ "whole_frame": {
+  "n": 120,
+  "median_ms": 10.5,
+  "p95_ms": 128.6,
+  "max_ms": 140.4
+ },
+ "engine_model_store_median_ms": 2.8,
+ "sustainable_fps": 7.8
+}
