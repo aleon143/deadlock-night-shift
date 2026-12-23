@@ -55,13 +55,13 @@ jobs:
           uv run --locked python scripts/make_package.py --registry-ref FETCH_HEAD
           if ($LASTEXITCODE -ne 0) { exit 1 }
           # A user folder may have an accent and a space in it.
-          Expand-Archive data/package/night-shift-live.zip "$HOME\Jos$([char]233) x"
+          Expand-Archive data/package/night-shift-live.zip "$HOME\accent $([char]233) and space test"
           Expand-Archive data/package/night-shift-live.zip $HOME
       - name: 1-setup.cmd and 2-start.cmd
         shell: powershell
         run: |
           function Said([string]$text) { [bool](Select-String -Path said.txt -SimpleMatch $text -Quiet) }
-          cd "$HOME\Jos$([char]233) x\night-shift-live"
+          cd "$HOME\accent $([char]233) and space test\night-shift-live"
           cmd /c "1-setup.cmd > said.txt 2>&1"
           Get-Content said.txt
           if (-not (Said '] READY') -or -not (Said 'up to date')) { throw 'setup did not end with READY' }

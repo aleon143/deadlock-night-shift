@@ -10,7 +10,7 @@ import numpy as np
 
 def read_image(path: Path, flags: int = cv2.IMREAD_COLOR) -> np.ndarray | None:
     """`cv2.imread`, also for a path with accents: on Windows that one cannot open
-    C:\\Users\\José (Claude r7 #2). None if there is no such file or it is no image."""
+    C:\\Users\\<name with é> (Claude r7 #2). None if there is no such file or it is no image."""
     try:
         data = np.frombuffer(path.read_bytes(), np.uint8)
     except FileNotFoundError:
