@@ -5,7 +5,8 @@
     uv run python -m winprob_lab.dataset ranked --fresh    # the fresh test days, read once
 
 The fresh days (from ``FRESH_FROM``) are refused without ``--fresh`` and written to their own
-file, so development code cannot load them by accident.
+file, so development code cannot load them by accident. Its column ``event`` marks the days of
+the holiday event (from ``EVENT_FROM``), which are not part of the primary fresh test.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from winprob_lab.features import PayloadError, snapshot_rows
 from winprob_lab.paths import archive_dir, data_root, registry_dir
 
 FRESH_FROM = date(2026, 12, 19)  # first day never used by any model work (plan 1.3)
+EVENT_FROM = date(2026, 12, 22)  # holiday event with free items (plan 1.8): reported apart
 FRESH_TO = date(2026, 12, 25)
 NS_STATUSES = ("eligible", "eligible_no_sides")
 
@@ -84,7 +86,7 @@ def ranked_frame(fresh: bool) -> tuple[pd.DataFrame, dict[str, Any]]:
                     skipped[str(exc)[:60]] += 1
                     continue
                 for row in match_rows:
-                    rows.append(row | {"group": str(row["match_id"])})
+                    rows.append(row | {"group": str(row["match_id"]), "event": day >= EVENT_FROM})
     frame = pd.DataFrame(rows)
     info = {"matches": int(frame["match_id"].nunique()), "rows": len(frame), "days": days}
     return frame, info | {"skipped": dict(skipped)}

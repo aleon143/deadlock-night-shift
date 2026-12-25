@@ -173,3 +173,24 @@ the 582 matches (share of points and of matches moving by 5 and by 10 percentage
 changes to key moments (top-three swings), biggest swing, comebacks (25 % line) and throws;
 curve roughness (mean absolute step between snapshots); a few worked examples; missing-data
 cases across all 582 matches; limits; reproduction commands.
+
+### 1.8 Amendment of 2026-12-25 (after the plan's commit `d558e69`, before any fresh result)
+
+The coordinator reported a temporary holiday event in Standard and Ranked games from
+2026-12-22 (Steam announcement "The Broker Arrives for the Holidays", posted 21:54 UTC): a
+booth gives every player a free item of tier 1 at 7:00, tier 2 at 14:00, tier 3 at 21:00 and
+tier 4 at 28:00, in four extra slots, for no souls. Levels, health and damage can therefore mean
+something else in those games while souls do not show it.
+
+- **Primary fresh test: matches that started from 2026-12-19 00:00 to 2026-12-21 23:59 UTC**
+  (three whole days, all before the event). Rule 1 of section 1.6 is applied to these, unchanged.
+- **Event days, 2026-12-22 to 2026-12-25:** scored in the same single run and reported
+  separately as a robustness check. They cannot make a candidate pass; a clearly worse result
+  there is reported as a limit.
+- State when this was written: the fresh days 12-19 to 12-24 were on disk (the download walks
+  backwards), and I had seen their match counts per day in the download log. No fresh match had
+  been parsed into inputs, no model had been fitted at all, and no result of any kind existed.
+- Cost: the primary test shrinks from seven days to three (about 750 matches), so the interval
+  that rule 1 asks for is harder to reach. The rule is not relaxed.
+- No Night Shift match was played after 2026-12-18 (checked by the coordinator), so the
+  archive stays at 582 matches.
