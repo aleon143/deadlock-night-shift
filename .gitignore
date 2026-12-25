@@ -247,3 +247,6 @@ test-results/
 
 # Exported JSON (python -m dlns.export); rebuilt from the database on every build
 site/public/data/
+
+# Win-probability experiments: copied training data and downloads
+data/winprob-lab/
